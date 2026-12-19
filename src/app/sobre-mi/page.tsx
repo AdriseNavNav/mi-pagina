@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero";
+import RedesSociales from "@/components/RedesSociales";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Sobre mí" };
@@ -43,13 +44,10 @@ export default function SobreMi() {
         </ul>
 
         <h2>Contacto</h2>
-        <p>
-          Puedes encontrarme en{" "}
-          <a href={site.github} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          .
-        </p>
+        <p>Puedes encontrarme en:</p>
+        <div className="pt-10">
+          <RedesSociales />
+        </div>
         {/* TODO(Adrián): agrega un correo de contacto si quieres que aparezca públicamente. */}
       </div>
     </>

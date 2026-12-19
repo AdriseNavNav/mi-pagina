@@ -15,3 +15,17 @@ export const navegacion = [
   { href: "/proyectos", label: "Proyectos" },
   { href: "/documentos", label: "Documentos y CV" },
 ] as const;
+
+// Redes sociales. Deja la URL vacía ("") para ocultar una red.
+export type Red = {
+  id: "github" | "linkedin" | "instagram" | "youtube";
+  nombre: string;
+  url: string;
+};
+
+export const redes: Red[] = [
+  { id: "github", nombre: "GitHub", url: site.github },
+  { id: "linkedin", nombre: "LinkedIn", url: "" }, // TODO(Adrián): tu perfil de LinkedIn
+  { id: "youtube", nombre: "YouTube", url: "" }, // TODO(Adrián): tu canal (útil para videos largos de Manim)
+  { id: "instagram", nombre: "Instagram", url: "" }, // TODO(Adrián): tu perfil de Instagram
+];
