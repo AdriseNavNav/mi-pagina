@@ -18,7 +18,7 @@ export const navegacion = [
 
 // Redes sociales. Deja la URL vacía ("") para ocultar una red.
 export type Red = {
-  id: "github" | "linkedin" | "instagram" | "youtube";
+  id: "github" | "linkedin" | "instagram" | "youtube" | "wattpad";
   nombre: string;
   url: string;
 };
@@ -26,6 +26,7 @@ export type Red = {
 export const redes: Red[] = [
   { id: "github", nombre: "GitHub", url: site.github },
   { id: "linkedin", nombre: "LinkedIn", url: "" }, // TODO(Adrián): tu perfil de LinkedIn
-  { id: "youtube", nombre: "YouTube", url: "" }, // TODO(Adrián): tu canal (útil para videos largos de Manim)
-  { id: "instagram", nombre: "Instagram", url: "" }, // TODO(Adrián): tu perfil de Instagram
+  { id: "youtube", nombre: "YouTube", url: "https://www.youtube.com/@YetAnotherAlgebra" },
+  { id: "instagram", nombre: "Instagram", url: "https://www.instagram.com/axiomandtheorem" },
+  { id: "wattpad", nombre: "Wattpad", url: "https://www.wattpad.com/user/AdriseNav" },
 ];
