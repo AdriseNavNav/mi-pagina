@@ -1,36 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# mi-pagina
 
-## Getting Started
+Página personal y profesional de Carlos Adrián Navarro Navarro. Hecha con Next.js (App Router, TypeScript, Tailwind) y MDX con KaTeX.
 
-First, run the development server:
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev   # http://localhost:3000
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cómo agregar contenido
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Entrada de investigación:** crea `src/content/investigacion/<slug>.mdx` con `export const metadata = { titulo, resumen, fecha, borrador }` y agrega el slug en `src/lib/investigacion.ts`. Las fórmulas se escriben como en LaTeX: `$...$` en línea y `$$...$$` en bloque.
+- **Video de Manim:** exporta el MP4 (H.264, por ejemplo `manim -qm`) a `public/videos/` y úsalo en el MDX con `<VideoManim src="/videos/archivo.mp4" poster="/videos/archivo.jpg" titulo="..." />`. Si el archivo aún no existe, se muestra un recuadro de "animación pendiente".
+- **Documentos y CV:** coloca los PDF en `public/docs/` (por ejemplo `public/docs/cv.pdf`) y regístralos en `src/app/documentos/page.tsx`.
+- **Proyectos:** edita la lista en `src/app/proyectos/page.tsx`.
+- **Datos generales y menú:** `src/lib/site.ts`.

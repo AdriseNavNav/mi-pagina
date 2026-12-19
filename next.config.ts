@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
+import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Permite usar archivos .md y .mdx como páginas o importarlos como componentes.
+  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   turbopack: {
     rules: {
       "*.css": {
@@ -14,4 +16,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Con Turbopack los plugins se indican por nombre (cadena), no importados.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ["remark-math"],
+    rehypePlugins: [["rehype-katex", { strict: false, throwOnError: false }]],
+  },
+});
+
+export default withMDX(nextConfig);
