@@ -1,20 +1,44 @@
 // Registro de libros.
-// Para agregar uno nuevo: añade un objeto a `libros` y coloca su PDF en public/libros/<slug>/.
-// Todo lo opcional (páginas del índice, anexos, etc.) se puede ir completando con el tiempo.
+//
+// Cada libro tiene:
+//  - su PDF en public/libros/<carpeta>/ (para descargar),
+//  - su contenido web en src/content/libros/<carpeta>/: índice, macros y un .mdx por capítulo,
+//    todo generado desde el .tex con scripts/latex-a-web/convertir.py.
+//    Las entradas del índice sin .mdx se muestran como "solo en PDF".
+//
+// Los títulos del índice pueden llevar fórmulas entre $...$.
 
-export type Capitulo = {
-  /** Número o letra que se muestra antes del título ("1", "A"...). */
+import type { ComponentType } from "react";
+import indiceZfc from "@/content/libros/zfc/indice.json";
+import { capitulos as capitulosZfc } from "@/content/libros/zfc/capitulos";
+
+export type Seccion = {
   numero?: string;
   titulo: string;
-  /** Página del PDF donde empieza. Si se indica, el índice permite saltar ahí en el lector. */
-  pagina?: number;
-  /** Resumen corto (opcional) que se muestra al expandir el capítulo. */
-  resumen?: string;
+  /** id del encabezado dentro de la página web. */
+  ancla?: string;
+  paginaPdf?: number;
+};
+
+export type Entrada = {
+  slug: string;
+  numero?: string;
+  titulo: string;
+  paginaPdf?: number;
+  secciones: Seccion[];
 };
 
 export type Parte = {
+  numero: string;
   titulo: string;
-  capitulos: Capitulo[];
+  entradas: Entrada[];
+};
+
+export type Indice = {
+  preliminares: Entrada[];
+  partes: Parte[];
+  apendices: Entrada[];
+  finales: Entrada[];
 };
 
 export type Anexo = {
@@ -22,6 +46,13 @@ export type Anexo = {
   descripcion: string;
   /** Ruta dentro de /public. */
   pdf?: string;
+};
+
+type CargadorMdx = () => Promise<{ default: ComponentType; metadata?: MetadataCapitulo }>;
+
+export type MetadataCapitulo = {
+  /** Aviso que se muestra arriba del capítulo (por ejemplo, si está incompleto). */
+  aviso?: string;
 };
 
 export type Libro = {
@@ -32,19 +63,21 @@ export type Libro = {
   resumen: string;
   /** Párrafos de la descripción larga. */
   descripcion: string[];
+  autor: string;
   idioma: string;
   paginas: number;
-  estado: "en progreso" | "terminado";
-  /** AAAA-MM-DD de la última versión del PDF. */
-  actualizado?: string;
+  edicion: string;
+  /** AAAA-MM-DD de la versión del PDF. */
+  fecha?: string;
   /** Ruta del PDF dentro de /public. */
   pdf: string;
+  /** Texto corto y destacado de la portada generada, por ejemplo "ZFC". */
+  siglaPortada?: string;
   /** Símbolo grande que decora la portada generada. */
   simbolo: string;
   etiquetas: string[];
-  preliminares: Capitulo[];
-  partes: Parte[];
-  apendices: Capitulo[];
+  indice: Indice;
+  capitulosWeb: Record<string, CargadorMdx>;
   anexos: Anexo[];
 };
 
@@ -52,68 +85,25 @@ export const libros: Libro[] = [
   {
     slug: "teoria-formal-de-conjuntos-zfc",
     titulo: "Teoría formal de conjuntos",
-    subtitulo: "ZFC",
+    subtitulo: "El sistema ZFC: del lenguaje formal a los números reales y complejos",
     resumen:
-      "De la lógica de primer orden a los axiomas de Zermelo–Fraenkel, la construcción de los sistemas numéricos y el infinito.",
-    // TODO(Adrián): reemplaza esta descripción con la tuya (por ejemplo, un extracto del prólogo).
+      "ZFC como teoría formal de primer orden: lenguaje, semántica y deducción; los axiomas uno a uno; la construcción de los sistemas numéricos; ordinales, cardinales y metamatemática.",
+    // Tomado del prólogo.
     descripcion: [
-      "Un desarrollo formal de la teoría de conjuntos de Zermelo–Fraenkel con el axioma de elección (ZFC). El libro empieza por la lógica: el lenguaje, la semántica y el cálculo deductivo con el que se demuestran los teoremas.",
-      "Después presenta los axiomas y, a partir de ellos, construye relaciones, funciones y los números naturales, enteros, racionales, reales y complejos. La última parte trata los ordinales, el axioma de elección, los cardinales, el axioma de fundación y cuestiones de metamatemática.",
+      "Este libro expone la teoría de conjuntos de Zermelo y Fraenkel con el axioma de elección, ZFC, como lo que es: una teoría formal de primer orden, con un lenguaje preciso, unos axiomas escritos en ese lenguaje y un cálculo deductivo que permite obtener teoremas de manera mecánica.",
+      "Sobre esa base se construyen los objetos de la matemática habitual —los números naturales, enteros, racionales, reales y complejos— y se desarrolla la teoría del infinito: ordinales, cardinales, el axioma de elección y la jerarquía acumulativa, hasta llegar a los resultados de independencia.",
     ],
+    autor: "Carlos Adrián Navarro Navarro",
     idioma: "Español",
     paginas: 204,
-    estado: "en progreso",
+    edicion: "Edición preliminar",
+    fecha: "2026-12-19",
     pdf: "/libros/zfc/teoria-formal-de-conjuntos-zfc.pdf",
+    siglaPortada: "ZFC",
     simbolo: "∈",
     etiquetas: ["Lógica", "Teoría de conjuntos", "Fundamentos"],
-    preliminares: [{ titulo: "Prólogo" }, { titulo: "Notación" }],
-    partes: [
-      {
-        titulo: "Parte I · Lógica",
-        capitulos: [
-          { numero: "1", titulo: "Introducción" },
-          { numero: "2", titulo: "El lenguaje" },
-          { numero: "3", titulo: "Semántica" },
-          { numero: "4", titulo: "Deducción" },
-          { numero: "5", titulo: "Definiciones" },
-        ],
-      },
-      {
-        // TODO(Adrián): esta parte tiene los capítulos 6 a 11; completa los títulos exactos y su número.
-        titulo: "Parte II · Los axiomas",
-        capitulos: [
-          { titulo: "Los axiomas" },
-          { titulo: "Relaciones" },
-          { titulo: "Funciones" },
-          { titulo: "Los números naturales ℕ" },
-          { titulo: "Conjuntos finitos y numerables" },
-        ],
-      },
-      {
-        titulo: "Parte III · Los números",
-        capitulos: [
-          { numero: "12", titulo: "Los enteros ℤ" },
-          { numero: "13", titulo: "Los racionales ℚ" },
-          { numero: "14", titulo: "Los reales ℝ" },
-          { numero: "15", titulo: "Análisis" },
-          { numero: "16", titulo: "Los complejos ℂ y los cuaterniones" },
-        ],
-      },
-      {
-        titulo: "Parte IV · El infinito",
-        capitulos: [
-          { numero: "17", titulo: "Ordinales" },
-          { numero: "18", titulo: "El axioma de elección" },
-          { numero: "19", titulo: "Cardinales" },
-          { numero: "20", titulo: "Fundación" },
-          { numero: "21", titulo: "Metamatemática" },
-        ],
-      },
-    ],
-    apendices: [
-      { numero: "A", titulo: "Lista de axiomas" },
-      { numero: "B", titulo: "Cálculo deductivo" },
-    ],
+    indice: indiceZfc as Indice,
+    capitulosWeb: capitulosZfc,
     anexos: [
       {
         // TODO(Adrián): ajusta el título y la descripción del anexo.
@@ -130,6 +120,18 @@ export function buscarLibro(slug: string) {
   return libros.find((l) => l.slug === slug);
 }
 
-export function contarCapitulos(libro: Libro) {
-  return libro.partes.reduce((n, p) => n + p.capitulos.length, 0);
+/** Todas las entradas del índice en orden de lectura. */
+export function entradasEnOrden(libro: Libro): Entrada[] {
+  const { preliminares, partes, apendices, finales } = libro.indice;
+  return [...preliminares, ...partes.flatMap((p) => p.entradas), ...apendices, ...finales];
+}
+
+export function tieneVersionWeb(libro: Libro, slug: string) {
+  return slug in libro.capitulosWeb;
+}
+
+/** "Capítulo 6", "Apéndice A" o simplemente el título para prólogo, notación, etc. */
+export function etiquetaEntrada(entrada: Entrada) {
+  if (!entrada.numero) return undefined;
+  return /^\d+$/.test(entrada.numero) ? `Capítulo ${entrada.numero}` : `Apéndice ${entrada.numero}`;
 }

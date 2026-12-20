@@ -1,0 +1,452 @@
+{/* Archivo generado por scripts/latex-a-web/convertir.py a partir del proyecto LaTeX. No lo edites a mano: cambia el .tex y vuelve a ejecutar el script. */}
+
+El lenguaje $\Lin$ solo tiene el símbolo $\in$. Sin embargo, la matemática
+habla de $\vacio$, de $\pow(x)$, de pares ordenados, de funciones, de $\RR$…
+En este capítulo justificamos el procedimiento por el que se introducen nuevos
+símbolos mediante definiciones: probamos que las definiciones son
+<em>eliminables</em> (toda fórmula con símbolos definidos equivale a una del
+lenguaje primitivo) y <em>conservativas</em> (no permiten demostrar nada nuevo en
+el lenguaje primitivo). Introducimos también los <em>términos de clase</em>
+$\setof{x}{\varphi}$, una notación cómoda para hablar de colecciones que no
+son necesariamente conjuntos.
+
+<Seccion numero="5.1" nivel="h2">Teorías y esquemas de axiomas</Seccion>
+
+Recordemos (definición [4.30](/libros/teoria-formal-de-conjuntos-zfc/capitulo-4#definicion-4.30)) que una teoría es un conjunto de sentencias. Los
+axiomas de $\ZFC$ se presentarán en los próximos capítulos; algunos de ellos son
+<strong className="dfn">esquemas de axiomas</strong>: reglas que producen un axioma por cada fórmula del
+lenguaje. Por ejemplo, el esquema de separación (capítulo [6](/libros/teoria-formal-de-conjuntos-zfc/capitulo-6)) afirma,
+para cada fórmula $\varphi(x,w_1,\dots,w_n)$, la sentencia
+
+$$
+\forall w_1\cdots\forall w_n\,\forall a\,\exists b\,\forall x\,(x\in b\leftrightarrow x\in a\wedge\varphi).
+$$
+
+Hay, pues, infinitos axiomas de separación, uno por cada fórmula $\varphi$.
+
+<Enunciado tipo="Definición" numero="5.1" estilo="definicion" id="definicion-5.1">
+
+Las teorías de conjuntos que consideraremos son, con los nombres de los axiomas
+que se introducirán en los capítulos indicados:
+
+<Lista tipo="vinetas">
+
+<Item>
+
+$\ZF$: Extensionalidad ($\Ax{Ext}$, capítulo [6](/libros/teoria-formal-de-conjuntos-zfc/capitulo-6)), Separación
+($\Ax{Sep}$, capítulo [6](/libros/teoria-formal-de-conjuntos-zfc/capitulo-6)), Par, Unión, Potencia, Infinitud y
+Fundación ($\Ax{Par}$, $\Ax{Unión}$, $\Ax{Pot}$, $\Ax{Inf}$, $\Ax{Fund}$,
+capítulo [7](/libros/teoria-formal-de-conjuntos-zfc/capitulo-7)) y Reemplazo ($\Ax{Reem}$, capítulo [9](/libros/teoria-formal-de-conjuntos-zfc/capitulo-9)).
+
+</Item>
+
+<Item>
+
+$\ZFC=\ZF+\AC$, donde $\AC$ es el axioma de elección (capítulo [9](/libros/teoria-formal-de-conjuntos-zfc/capitulo-9)).
+
+</Item>
+
+<Item>
+
+$\Zer$ (teoría de Zermelo): $\ZF$ sin el esquema de reemplazo;
+$\ZC=\Zer+\AC$.
+
+</Item>
+
+</Lista>
+
+Cuando un resultado se demuestre en una teoría más débil que $\ZFC$ lo
+indicaremos si es relevante; los resultados que usan $\AC$ se marcan siempre
+con <span className="recta">(</span>$\AC$<span className="recta">)</span>.
+
+</Enunciado>
+
+<Seccion numero="5.2" nivel="h2">Extensiones por definiciones</Seccion>
+
+Sea $T$ una teoría en un lenguaje $\Lang$.
+
+<Enunciado tipo="Definición" numero="5.2" estilo="definicion" id="definicion-5.2" nombre={"Definición de un predicado"}>
+
+Sea $\varphi(x_1,\dots,x_n)$ una fórmula de $\Lang$ cuyas variables libres
+están entre las variables distintas $x_1,\dots,x_n$, y sea $R$ un símbolo de
+relación $n$-ario que no está en $\Lang$. El <strong className="dfn">axioma de definición</strong> de $R$
+es
+
+$$
+\delta_R:\quad\forall x_1\cdots\forall x_n\,\bigl(R(x_1,\dots,x_n)\leftrightarrow\varphi\bigr).
+$$
+
+La teoría $T'=T\cup\{\delta_R\}$, en el lenguaje $\Lang\cup\{R\}$, es una
+<strong className="dfn">extensión por definiciones</strong> de $T$.
+
+</Enunciado>
+
+<Enunciado tipo="Definición" numero="5.3" estilo="definicion" id="definicion-5.3" nombre={"Definición de una función"}>
+
+Sea $\varphi(x_1,\dots,x_n,y)$ una fórmula de $\Lang$ tal que
+
+$$
+T\der\forall x_1\cdots\forall x_n\,\exists!y\ \varphi(x_1,\dots,x_n,y),
+$$
+
+y sea $f$ un símbolo de función $n$-ario nuevo (una constante si $n=0$). El
+<strong className="dfn">axioma de definición</strong> de $f$ es
+
+$$
+\delta_f:\quad\forall x_1\cdots\forall x_n\,\forall y\,\bigl(y=f(x_1,\dots,x_n)\leftrightarrow\varphi(x_1,\dots,x_n,y)\bigr),
+$$
+
+y $T'=T\cup\{\delta_f\}$ es una <strong className="dfn">extensión por definiciones</strong> de $T$.
+
+</Enunciado>
+
+Es decir: podemos dar nombre a una propiedad cualquiera, y podemos dar nombre a
+una operación siempre que <em>hayamos demostrado</em> que su resultado existe y es
+único. Nótese que $T'\der\forall\bar x\,\varphi(\bar x,f(\bar x))$.
+
+<Enunciado tipo="Metateorema" numero="5.4" estilo="teorema" id="metateorema-5.4" nombre={"Conservatividad"}>
+
+Si $T'$ es una extensión por definiciones de $T$ y $\psi$ es una fórmula de
+$\Lang$, entonces
+
+$$
+T'\der\psi\ \sii\ T\der\psi .
+$$
+
+</Enunciado>
+
+<Demostracion>
+
+Si $T\der\psi$, entonces $T'\der\psi$ por monotonía. Para el recíproco
+podemos suponer que $\psi$ es una sentencia (si no, se sustituye por su
+clausura universal, que es derivable si y solo si lo es $\psi$, por $\forall$E y
+el metalema [4.12](/libros/teoria-formal-de-conjuntos-zfc/capitulo-4#metalema-4.12)). Supongamos $T'\der\psi$ y sea
+$\str{A}\sat T$. Definimos una expansión $\str{A}'$ de $\str{A}$ al lenguaje
+ampliado:
+
+<Lista tipo="vinetas">
+
+<Item>
+
+en el caso de un predicado,
+$R^{\str{A}'}=\setof{(a_1,\dots,a_n)\in A^n}{\str{A}\sat\varphi[a_1,\dots,a_n]}$;
+
+</Item>
+
+<Item>
+
+en el caso de una función, como $T\der\forall\bar x\,\exists!y\,\varphi$,
+por corrección $\str{A}\sat\forall\bar x\,\exists!y\,\varphi$, y podemos
+definir $f^{\str{A}'}(\bar a)$ como el único $b\in A$ tal que
+$\str{A}\sat\varphi[\bar a,b]$.
+
+</Item>
+
+</Lista>
+
+Una inducción inmediata muestra que las fórmulas de $\Lang$ se satisfacen igual
+en $\str{A}$ que en $\str{A}'$, de modo que $\str{A}'\sat T$, y por construcción
+$\str{A}'\sat\delta$. Así $\str{A}'\sat T'$, y por corrección
+$\str{A}'\sat\psi$, es decir, $\str{A}\sat\psi$. Como $\str{A}$ era un modelo
+arbitrario de $T$, $T\sat\psi$, y por completitud, $T\der\psi$.
+
+</Demostracion>
+
+La demostración anterior usa el teorema de completitud, y por tanto la
+metateoría semántica. Existe también una demostración puramente sintáctica, que
+transforma cada derivación en $T'$ de una fórmula de $\Lang$ en una derivación
+en $T$ \[[Sho67](/libros/teoria-formal-de-conjuntos-zfc/bibliografia#ref-Shoenfield1967), §4.6\]; tiene la ventaja de ser finitaria.
+
+<Enunciado tipo="Metateorema" numero="5.5" estilo="teorema" id="metateorema-5.5" nombre={"Eliminabilidad"}>
+
+Si $T'$ es una extensión por definiciones de $T$, para cada fórmula $\psi$ del
+lenguaje ampliado existe una fórmula $\psi^*$ de $\Lang$, con las mismas
+variables libres, tal que $T'\der\psi\leftrightarrow\psi^*$.
+
+</Enunciado>
+
+<Demostracion>
+
+<em>Caso de un predicado $R$.</em> Sea $\psi^*$ el resultado de reemplazar cada
+subfórmula atómica $R(t_1,\dots,t_n)$ de $\psi$ por $\varphi(t_1,\dots,t_n)$
+(renombrando previamente las variables ligadas de $\varphi$ para que los $t_i$
+sean sustituibles). Por $\forall$E aplicado a $\delta_R$,
+$T'\der R(t_1,\dots,t_n)\leftrightarrow\varphi(t_1,\dots,t_n)$, y el
+metalema [4.15](/libros/teoria-formal-de-conjuntos-zfc/capitulo-4#metalema-4.15) da $T'\der\psi\leftrightarrow\psi^*$.
+
+<em>Caso de una función $f$.</em> Procedemos por inducción sobre el número de
+apariciones de $f$ en $\psi$. Por el metalema [4.15](/libros/teoria-formal-de-conjuntos-zfc/capitulo-4#metalema-4.15) basta tratar el
+caso en que $\psi$ es atómica. Elijamos una aparición de $f$ en $\psi$ de la
+forma $f(t_1,\dots,t_n)$ en la que los $t_i$ no contienen $f$ (una aparición
+«interior»), sea $y$ una variable que no aparece en $\psi$ ni en $\varphi$, y
+sea $\psi_0$ el resultado de reemplazar en $\psi$ esa aparición por $y$, de modo
+que $\psi=\sust{\psi_0}{y}{f(\bar t)}$. Afirmamos que
+
+$$
+T'\der\psi\leftrightarrow\exists y\,\bigl(\varphi(\bar t,y)\wedge\psi_0\bigr).
+$$
+
+En efecto, si $\psi$, tomando $y=f(\bar t)$, que cumple $\varphi(\bar t,f(\bar t))$
+por $\delta_f$, se obtiene el miembro derecho por $\exists$I. Recíprocamente, si
+$y$ cumple $\varphi(\bar t,y)\wedge\psi_0$, por $\delta_f$ es $y=f(\bar t)$, y por
+$=$E, $\sust{\psi_0}{y}{f(\bar t)}$, es decir, $\psi$. La fórmula de la derecha
+tiene una aparición de $f$ menos que $\psi$, y aplicamos la hipótesis de
+inducción.
+
+</Demostracion>
+
+<Enunciado tipo="Metacorolario" numero="5.6" estilo="teorema" id="metacorolario-5.6">
+
+Sea $T_0\subseteq T_1\subseteq T_2\subseteq\cdots$ una sucesión de teorías en
+la que cada $T_{k+1}$ es una extensión por definiciones de $T_k$, y sea
+$T_\omega=\bigcup_kT_k$. Para toda fórmula $\psi$ del lenguaje de $T_0$,
+$T_\omega\der\psi$ si y solo si $T_0\der\psi$; y toda fórmula del lenguaje de
+$T_\omega$ es equivalente en $T_\omega$ a una fórmula del lenguaje de $T_0$.
+
+</Enunciado>
+
+<Demostracion>
+
+Una derivación en $T_\omega$ usa solo un número finito de axiomas, todos de
+algún $T_k$; aplíquense $k$ veces los metateoremas [5.4](#metateorema-5.4) y [5.5](#metateorema-5.5).
+
+</Demostracion>
+
+Esto es exactamente lo que haremos en el resto del libro: partiendo de
+$\ZFC$ (o de un fragmento suyo), introduciremos uno tras otro símbolos definidos
+—$\subseteq$, $\vacio$, $\{x,y\}$, $\bigcup$, $\pow$, $\op{x}{y}$, $\omega$,
+$+$, $\ZZ$, $\RR$, …— y cada teorema que enunciemos con ellos será, en
+principio, un teorema de $\ZFC$ en el lenguaje $\Lin$.
+
+<Seccion numero="5.3" nivel="h2">Descripciones y valores por defecto</Seccion>
+
+A menudo una operación solo tiene sentido bajo cierta condición: $\bigcap x$
+solo para $x\neq\vacio$, $f(x)$ solo si $f$ es una función y $x$ está en su
+dominio, $p/q$ solo si $q\neq0$. Para poder usar un símbolo de función (que
+debe estar definido para todos los argumentos) adoptamos el siguiente
+convenio.
+
+<Enunciado tipo="Convenio" numero="5.7" estilo="definicion" id="convenio-5.7" nombre={"Descripciones"}>
+
+Sea $\varphi(\bar x,y)$ una fórmula y supongamos que ya disponemos de una
+constante definida, que será el conjunto vacío $\vacio$ (definición [6.7](/libros/teoria-formal-de-conjuntos-zfc/capitulo-6#definicion-6.7)).
+Definimos
+
+$$
+\varphi^{\iota}(\bar x,y)\ :\equiv\
+\bigl(\exists!z\,\varphi(\bar x,z)\wedge\varphi(\bar x,y)\bigr)\vee
+\bigl(\neg\exists!z\,\varphi(\bar x,z)\wedge y=\vacio\bigr).
+$$
+
+Claramente $\der\forall\bar x\,\exists!y\,\varphi^{\iota}(\bar x,y)$ (con el
+axioma que define $\vacio$), de modo que podemos introducir un símbolo de
+función $f$ con $\delta_f$ basado en $\varphi^{\iota}$. Escribimos
+
+$$
+f(\bar x)\ :=\ \iota y\,\varphi(\bar x,y)
+$$
+
+y leemos «$f(\bar x)$ es <em>el único</em> $y$ tal que $\varphi(\bar x,y)$». Si
+$\exists!y\,\varphi(\bar x,y)$, entonces $\varphi(\bar x,f(\bar x))$; en caso
+contrario $f(\bar x)=\vacio$. Este valor por defecto es irrelevante: solo
+usaremos $f(\bar x)$ cuando hayamos demostrado que $\exists!y\,\varphi(\bar x,y)$.
+
+</Enunciado>
+
+<Seccion numero="5.4" nivel="h2">Términos de clase</Seccion>
+
+Muchas colecciones interesantes —la de todos los conjuntos, la de todos los
+ordinales, la de los conjuntos que no se pertenecen a sí mismos— no son
+conjuntos. Aun así es cómodo hablar de ellas con notación conjuntista. Para
+ello introducimos los términos de clase como <em>abreviaturas
+metalingüísticas</em>: no añaden nada al lenguaje.
+
+<Enunciado tipo="Definición" numero="5.8" estilo="definicion" id="definicion-5.8" nombre={"Términos de clase"}>
+
+Un <strong className="dfn">término de clase</strong> es una expresión $\setof{x}{\varphi}$, donde
+$\varphi$ es una fórmula (que puede tener otras variables libres, llamadas
+<em>parámetros</em>). Las fórmulas en las que aparecen términos de clase se
+entienden como abreviaturas según las reglas siguientes (en cada una, las
+variables ligadas que se introducen son nuevas):
+
+$$
+\begin{aligned}y\in\setof{x}{\varphi} &\ \text{ abrevia }\ \sust{\varphi}{x}{y},\\
+y=\setof{x}{\varphi} &\ \text{ abrevia }\ \forall z\,\bigl(z\in y\leftrightarrow\sust{\varphi}{x}{z}\bigr),\\
+\setof{x}{\varphi}=\setof{x}{\psi} &\ \text{ abrevia }\ \forall z\,\bigl(\sust{\varphi}{x}{z}\leftrightarrow\sust{\psi}{x}{z}\bigr),\\
+\setof{x}{\varphi}\in y &\ \text{ abrevia }\ \exists z\,\bigl(z\in y\wedge z=\setof{x}{\varphi}\bigr),\\
+\setof{x}{\varphi}\in\setof{x}{\psi} &\ \text{ abrevia }\ \exists z\,\bigl(\sust{\psi}{x}{z}\wedge z=\setof{x}{\varphi}\bigr).\end{aligned}
+$$
+
+Una <strong className="dfn">clase</strong> es lo denotado por un término de clase. Las denotamos con
+letras mayúsculas negritas: $\clA,\clB,\clC,\dots$
+
+</Enunciado>
+
+Con estas reglas, toda fórmula que contenga términos de clase (en posiciones
+de término de una fórmula atómica) se traduce a una fórmula de $\Lin$. Por
+ejemplo, la sentencia «$\setof{x}{x\notin x}\in y$» abrevia
+$\exists z\,(z\in y\wedge\forall u\,(u\in z\leftrightarrow u\notin u))$.
+
+<Enunciado tipo="Definición" numero="5.9" estilo="definicion" id="definicion-5.9">
+
+Para clases $\clA,\clB$ definimos (como abreviaturas)
+
+$$
+\begin{aligned}\clA\subseteq\clB &\ :\equiv\ \forall x\,(x\in\clA\to x\in\clB), &
+\clA\cup\clB &:=\setof{x}{x\in\clA\vee x\in\clB},\\
+\clA\cap\clB &:=\setof{x}{x\in\clA\wedge x\in\clB}, &
+\clA\setminus\clB &:=\setof{x}{x\in\clA\wedge x\notin\clB},\\
+\V &:=\setof{x}{x=x}, &
+\clR &:=\setof{x}{x\notin x}.\end{aligned}
+$$
+
+$\V$ es la <strong className="dfn">clase universal</strong> y $\clR$ la <strong className="dfn">clase de Russell</strong>. Una clase
+$\clA$ es un <strong className="dfn">conjunto</strong> si $\exists y\,(y=\clA)$, y una <strong className="dfn">clase propia</strong>
+en caso contrario.
+
+</Enunciado>
+
+Todo conjunto $a$ puede verse como una clase, pues
+$\der a=\setof{x}{x\in a}$. Por eso las letras que denotan conjuntos pueden
+aparecer donde se espera una clase.
+
+<Enunciado tipo="Teorema" numero="5.10" estilo="teorema" id="teorema-5.10">
+
+La clase de Russell es una clase propia.
+
+<Formalizacion>
+
+$$
+\neg\exists y\,\bigl(y=\setof{x}{x\notin x}\bigr),\quad\text{es decir,}\quad
+\neg\exists y\,\forall z\,(z\in y\leftrightarrow z\notin z).
+$$
+
+</Formalizacion>
+
+</Enunciado>
+
+<Demostracion>
+
+Es la sentencia del metateorema [3.12](/libros/teoria-formal-de-conjuntos-zfc/capitulo-3#metateorema-3.12), derivada en el
+ejemplo [4.7](/libros/teoria-formal-de-conjuntos-zfc/capitulo-4#ejemplo-4.7). No usa ningún axioma.
+
+</Demostracion>
+
+En el teorema [6.10](/libros/teoria-formal-de-conjuntos-zfc/capitulo-6#teorema-6.10) veremos que, con el esquema de separación,
+tampoco $\V$ es un conjunto.
+
+<Seccion id="clases-y-esquemas" nivel="h3">Clases y esquemas</Seccion>
+
+En $\Lin$ las variables recorren conjuntos; no hay variables para clases. Por
+tanto, un enunciado «para toda clase $\clA$, …» no es una sentencia de
+$\Lin$, sino un <strong className="dfn">esquema</strong>: para cada término de clase $\clA$ (es decir, para
+cada fórmula), la sentencia correspondiente es un teorema. Por ejemplo, el
+principio de inducción sobre los números naturales (teorema [10.5](/libros/teoria-formal-de-conjuntos-zfc/capitulo-10#teorema-10.5)) y el
+de inducción transfinita (teorema [17.7](/libros/teoria-formal-de-conjuntos-zfc/capitulo-17#teorema-17.7)) son esquemas de
+teoremas. Las relaciones y funciones entre clases (como «la función que asigna
+a cada conjunto su conjunto potencia») se tratarán de la misma manera, mediante
+fórmulas, en la apartado [9.5](/libros/teoria-formal-de-conjuntos-zfc/capitulo-9#s9.5).
+
+<Enunciado tipo="Observación" numero="5.11" estilo="observacion" id="observacion-5.11">
+
+Existen teorías de conjuntos con clases como objetos de primera categoría, como
+la de von Neumann–Bernays–Gödel ($\mathsf{NBG}$) y la de Morse–Kelley
+($\mathsf{MK}$). La teoría $\mathsf{NBG}$ es una extensión conservativa de
+$\ZFC$: prueba exactamente los mismos enunciados sobre conjuntos
+\[[Men15](/libros/teoria-formal-de-conjuntos-zfc/bibliografia#ref-Mendelson2015)\]. El tratamiento de las clases como abreviaturas que
+seguimos aquí es el de Kunen \[[Kun80](/libros/teoria-formal-de-conjuntos-zfc/bibliografia#ref-Kunen1980)\] y Takeuti y Zaring \[[TZ71](/libros/teoria-formal-de-conjuntos-zfc/bibliografia#ref-TakeutiZaring1971)\].
+
+</Enunciado>
+
+<Seccion numero="5.5" nivel="h2">Convenios para el resto del libro</Seccion>
+
+<Lista tipo="numerada">
+
+<Item etiqueta={"(1)"}>
+
+Cada símbolo nuevo se introduce mediante una extensión por definiciones
+(definiciones [5.2](#definicion-5.2) y [5.3](#definicion-5.3)) o como abreviatura
+de clase. Cuando se trate de una operación, antes de definirla
+demostraremos el teorema de existencia y unicidad correspondiente.
+
+</Item>
+
+<Item etiqueta={"(2)"}>
+
+Las cajas <span className="sf">Formalización</span> contienen fórmulas del lenguaje
+ampliado con los símbolos definidos hasta ese momento. Por el
+metacorolario [5.6](#metacorolario-5.6), cada una equivale a una fórmula de
+$\Lin$, y es demostrable en $\ZFC$ ampliada si y solo si su traducción lo
+es en $\ZFC$.
+
+</Item>
+
+<Item etiqueta={"(3)"}>
+
+Los axiomas se escriben siempre en el lenguaje primitivo $\Lin$, a
+veces acompañados de una forma abreviada equivalente.
+
+</Item>
+
+<Item etiqueta={"(4)"}>
+
+Usamos letras minúsculas para conjuntos, mayúsculas cursivas para
+conjuntos que pensamos como «colecciones» (como $A$ o $X$) y mayúsculas
+negritas para clases. Es solo una ayuda para el lector: formalmente,
+todas las variables de $\Lin$ recorren conjuntos.
+
+</Item>
+
+</Lista>
+
+<Enunciado tipo="Ejemplo" numero="5.12" estilo="definicion" id="ejemplo-5.12" nombre={"Una eliminación completa"}>
+
+En el capítulo [7](/libros/teoria-formal-de-conjuntos-zfc/capitulo-7) definiremos $x\subseteq y$ y $y\cup z$. La fórmula
+$x\subseteq y\cup z$ se elimina así:
+
+$$
+\begin{aligned}x\subseteq y\cup z
+&\ \leftrightarrow\ \forall w\,(w\in x\to w\in y\cup z)\\
+&\ \leftrightarrow\ \forall w\,\Bigl(w\in x\to\exists u\,\bigl(\forall v\,(v\in u\leftrightarrow v\in y\vee v\in z)\wedge w\in u\bigr)\Bigr),\end{aligned}
+$$
+
+donde la segunda línea es la eliminación mecánica del símbolo $\cup$ según el
+metateorema [5.5](#metateorema-5.5). Usando los axiomas, esta fórmula es a su vez
+equivalente a la más sencilla $\forall w\,(w\in x\to w\in y\vee w\in z)$.
+
+</Enunciado>
+
+<Seccion id="ejercicios" nivel="h2">Ejercicios</Seccion>
+
+<Enunciado tipo="Ejercicio" numero="5.1" estilo="definicion" id="ejercicio-5.1">
+
+Sea $T$ una teoría y $T'$ la extensión por la definición de un símbolo de
+función $f$ mediante $\varphi(\bar x,y)$. Pruebe que
+$T'\der\forall\bar x\,\varphi(\bar x,f(\bar x))$ y que
+$T'\der\forall\bar x\,\forall y\,(\varphi(\bar x,y)\to y=f(\bar x))$.
+
+</Enunciado>
+
+<Enunciado tipo="Ejercicio" numero="5.2" estilo="definicion" id="ejercicio-5.2">
+
+Muestre con un ejemplo que, si se introdujera un símbolo de función $f$ con el
+axioma $\forall x\,\varphi(x,f(x))$ <em>sin</em> haber demostrado
+$\forall x\,\exists!y\,\varphi(x,y)$, la extensión podría no ser conservativa.
+<em>Indicación</em>: tome $\varphi(x,y)$ tal que $T\nder\forall x\,\exists y\,\varphi$.
+
+</Enunciado>
+
+<Enunciado tipo="Ejercicio" numero="5.3" estilo="definicion" id="ejercicio-5.3">
+
+Escriba en $\Lin$, sin términos de clase, las fórmulas
+$\setof{x}{x=x}\in\setof{x}{x\notin x}$ y
+$\setof{x}{\exists y\,(y\in x)}=\setof{x}{x\neq\setof{z}{z\neq z}}$.
+
+</Enunciado>
+
+<Enunciado tipo="Ejercicio" numero="5.4" estilo="definicion" id="ejercicio-5.4">
+
+Pruebe, usando solo lógica, que $\der\forall y\,\bigl(y\in\clR\leftrightarrow y\notin y\bigr)$
+y que, para todo conjunto $a$, $\der a\in\clR\to a\neq\clR$.
+
+</Enunciado>
