@@ -13,6 +13,7 @@ export const navegacion = [
   { href: "/sobre-mi", label: "Sobre mí" },
   { href: "/investigacion", label: "Investigación" },
   { href: "/proyectos", label: "Proyectos" },
+  { href: "/libros", label: "Libros" },
   { href: "/documentos", label: "Documentos y CV" },
 ] as const;
 

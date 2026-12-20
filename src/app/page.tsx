@@ -35,6 +35,10 @@ export default function Inicio() {
           <Tarjeta href="/proyectos" titulo="Proyectos" simbolo="λ">
             Proyectos de programación, entre ellos un juego en Python con pygame-ce.
           </Tarjeta>
+          <Tarjeta href="/libros" titulo="Libros" simbolo="∈">
+            Libros que he escrito, como «Teoría formal de conjuntos: ZFC», para leer en línea o
+            descargar.
+          </Tarjeta>
           <Tarjeta href="/documentos" titulo="Documentos y CV" simbolo="∫">
             Currículum, apuntes y documentos escritos en LaTeX, listos para descargar.
           </Tarjeta>
