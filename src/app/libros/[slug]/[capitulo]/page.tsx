@@ -47,7 +47,7 @@ export default async function Capitulo({ params }: PageProps<"/libros/[slug]/[ca
       <script dangerouslySetInnerHTML={{ __html: scriptTemaInicial }} />
       <div className="mx-auto flex max-w-7xl">
         {/* Índice lateral (escritorio) */}
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-80 shrink-0 overflow-y-auto border-r border-[var(--l-borde)] px-4 py-6 lg:block">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] scroll-fino w-80 shrink-0 overflow-y-auto border-r border-[var(--l-borde)] px-4 py-6 lg:block">
           <Link href={`/libros/${libro.slug}`} className="mb-4 block px-2 font-slab text-[var(--l-titulo)] hover:text-[var(--l-acento)]">
             {libro.titulo}
           </Link>
