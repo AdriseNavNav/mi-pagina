@@ -1,4 +1,4 @@
-// Programas de WebGL del grafo. Todo se suma sobre el muro oscuro, como luz: por eso el alfa es 0.
+// Programas de WebGL del grafo. Todo se suma sobre el fondo oscuro, como luz: por eso el alfa es 0.
 
 /** Ancho de las texturas que guardan un dato por nodo. */
 export const FILA = 128;

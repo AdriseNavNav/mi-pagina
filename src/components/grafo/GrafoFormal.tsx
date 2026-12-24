@@ -165,7 +165,7 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
         luz.current.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
       }}
     >
-      <div className="grafo-muro" aria-hidden />
+      <div className="grafo-fondo" aria-hidden />
       <div ref={luz} className="grafo-luz" aria-hidden />
       <canvas ref={lienzo} className="grafo-lienzo" tabIndex={0} role="application" aria-label="Grafo de dependencias. Flechas para moverse, más y menos para acercarse, 0 para verlo entero. Para elegir un enunciado, usa el buscador." />
       <div ref={nombres} className="grafo-nombres" aria-hidden />

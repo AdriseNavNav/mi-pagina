@@ -528,7 +528,7 @@ export class Cielo {
     const [mx, my] = this.margenNiebla();
     gl.uniform4f(u("uCaja"), limites.x0 - mx, limites.y0 - my, limites.x1 - limites.x0 + 2 * mx, limites.y1 - limites.y0 + 2 * my);
     gl.uniform1f(u("uMezcla"), this.quieto.matches ? 1 : Math.min(1, desde / (this.dura + 0.6)));
-    // De cerca se desvanece: si no, taparía el muro con un solo color.
+    // De cerca se desvanece: si no, llenaría la pantalla de un solo color.
     gl.uniform1f(u("uFuerza"), (1 - 0.75 * this.enfocado) * Math.min(1, (1.6 * this.zoomEntero()) / camara.z));
     gl.bindVertexArray(null);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
