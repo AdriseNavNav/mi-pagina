@@ -1,7 +1,30 @@
-// Programas de WebGL del grafo. Todo se suma sobre el muro oscuro, como luz: por eso el alfa es 0.
+// Programas de WebGL del grafo. Todo se suma sobre el fondo oscuro, como luz: por eso el alfa es 0.
 
 /** Ancho de las texturas que guardan un dato por nodo. */
 export const FILA = 128;
+
+/**
+ * Color de lo demostrado según lo lejos que esté de lo aceptado: del verde del tronco al violeta y
+ * magenta de las puntas. El azul queda para lo aceptado y el rojo para lo negado.
+ */
+export const PALETA: [number, [number, number, number]][] = [
+  [0, [0.74, 1, 0.55]],
+  [0.16, [0.24, 0.95, 0.52]],
+  [0.42, [0.08, 0.8, 0.68]],
+  [0.62, [0.42, 0.5, 1]],
+  [0.8, [0.72, 0.36, 1]],
+  [1, [1, 0.32, 0.72]],
+];
+
+export function colorDeNivel(l: number): [number, number, number] {
+  const k = Math.max(1, PALETA.findIndex(([hasta]) => l <= hasta));
+  const [[a, ca], [b, cb]] = [PALETA[k - 1], PALETA[k]];
+  const t = Math.max(0, Math.min(1, (l - a) / (b - a)));
+  return [0, 1, 2].map((i) => ca[i] + (cb[i] - ca[i]) * t) as [number, number, number];
+}
+
+const vec3 = (c: number[]) => `vec3(${c.map((x) => x.toFixed(3)).join(",")})`;
+const PALETA_GLSL = PALETA.slice(1).map(([hasta, c], k) => `c = mix(c, ${vec3(c)}, smoothstep(${PALETA[k][0].toFixed(3)}, ${hasta.toFixed(3)}, l));`).join("\n  ");
 
 // Lo que comparten: la cámara y cómo brilla cada nodo según su estado.
 const COMUN = `#version 300 es
@@ -10,12 +33,12 @@ uniform vec2 uVista;       // px
 uniform vec3 uCamara;      // x, y, px por unidad
 uniform vec2 uCentro;      // px, dónde cae la cámara
 uniform float uDpr;
-uniform sampler2D uAntes;  // estado, nivel
+uniform sampler2D uAntes;  // estado, nivel (0..1), cuánto está encendido lo que cuelga
 uniform sampler2D uAhora;
 uniform sampler2D uFoco;   // 1 raíz, 2 rama, 3 el elegido
 uniform float uEnfocado;   // 0..1
 uniform float uDesde;      // segundos desde el último cambio
-uniform float uRitmo;      // segundos por nivel
+uniform float uOleada;     // segundos que tarda la luz en llegar al último nivel
 
 vec4 aPantalla(vec2 px) { return vec4(px.x / uVista.x * 2. - 1., 1. - px.y / uVista.y * 2., 0., 1.); }
 vec2 lugar(vec2 p) { return (p - uCamara.xy) * uCamara.z + uCentro; }
@@ -24,169 +47,137 @@ float foco(int i) { return floor(texelFetch(uFoco, celda(i), 0).r * 255. + .5); 
 
 struct Luz { vec3 color; float brillo; float destello; float estado; float nivel; };
 
-vec3 tinte(float estado, float nivel, float definicion) {
-  if (estado == 0.) return vec3(.42, .53, .47);
-  if (estado == 1.) return vec3(.36, .70, 1.);
-  if (estado == 2.) return vec3(1., .22, .27);
-  if (estado == 4.) return vec3(1., .40, .26);
-  if (estado == 5.) return vec3(1., .30, .62);
-  float l = clamp(nivel / 70., 0., 1.);
-  if (definicion > .5) return mix(vec3(1., .90, .50), vec3(.80, .58, .16), l);
-  vec3 cerca = vec3(.80, 1., .62), medio = vec3(.20, .95, .50), lejos = vec3(.03, .58, .42);
-  return l < .3 ? mix(cerca, medio, l / .3) : mix(medio, lejos, (l - .3) / .7);
+vec3 deNivel(float l) {
+  vec3 c = ${vec3(PALETA[0][1])};
+  ${PALETA_GLSL}
+  return c;
 }
-float fuerza(float estado, float nivel) {
-  if (estado == 0.) return .2;
-  if (estado == 3.) return mix(1., .62, clamp(nivel / 70., 0., 1.));
-  return 1.15;
+vec3 tinte(float estado, float nivel) {
+  if (estado == 0.) return vec3(.40, .50, .50);
+  if (estado == 1.) return vec3(.40, .72, 1.);
+  if (estado == 2.) return vec3(1., .20, .25);
+  if (estado == 4.) return vec3(1., .45, .18);
+  if (estado == 5.) return vec3(1., .85, .30);
+  return deNivel(nivel);
 }
-Luz luz(int i, float definicion) {
-  vec2 a = floor(texelFetch(uAntes, celda(i), 0).rg * 255. + .5), b = floor(texelFetch(uAhora, celda(i), 0).rg * 255. + .5);
+float fuerza(float estado) { return estado == 0. ? .22 : estado == 3. ? 1. : 1.15; }
+Luz luz(int i, float oculto) {
+  vec3 a = texelFetch(uAntes, celda(i), 0).rgb, b = texelFetch(uAhora, celda(i), 0).rgb;
+  float ea = floor(a.x * 255. + .5), eb = floor(b.x * 255. + .5);
   // La luz llega a cada nodo según su nivel: se enciende por oleadas.
-  float llega = b.x >= 3. ? b.y * uRitmo : 0.;
+  float llega = eb >= 3. ? b.y * uOleada : 0.;
   float m = smoothstep(llega, llega + .4, uDesde);
-  float destello = a.x != b.x && b.x != 0. ? exp(-pow((uDesde - llega - .25) / .3, 2.)) : 0.;
-  return Luz(mix(tinte(a.x, a.y, definicion), tinte(b.x, b.y, definicion), m), mix(fuerza(a.x, a.y), fuerza(b.x, b.y), m), destello, m > .5 ? b.x : a.x, b.y);
+  float destello = ea != eb && eb != 0. ? exp(-pow((uDesde - llega - .25) / .3, 2.)) : 0.;
+  // Una punta con ramas plegadas brilla según lo que haya encendido dentro.
+  float fa = fuerza(ea) * mix(1., .3 + .7 * a.z, oculto), fb = fuerza(eb) * mix(1., .3 + .7 * b.z, oculto);
+  return Luz(mix(tinte(ea, a.y), tinte(eb, b.y), m), mix(fa, fb, m), destello, m > .5 ? eb : ea, b.y);
 }
 `;
 
+/** Una rama por instancia: una curva de Bézier con grosor. */
 export const RAMAS_V = `${COMUN}
-layout(location=0) in vec2 aPos;
-layout(location=1) in vec2 aNormal;
-layout(location=2) in vec4 aDatos;  // lado, t, grosor, y la fuerza si es un arco de lo elegido
-layout(location=3) in vec4 aNodos;  // padre, hijo, y si son definiciones
-out vec3 vColor; out float vLado; out float vNucleo; out float vMedio; out float vNivel; out float vViva;
+layout(location=0) in vec2 aForma;   // t, lado
+layout(location=1) in vec4 aPuntas;  // padre, hijo
+layout(location=2) in vec2 aControl;
+layout(location=3) in vec4 aDatos;   // grosor en cada punta, índices
+layout(location=4) in vec2 aModo;    // opacidad, y la fuerza si es un arco de lo elegido
+out vec3 vColor; out float vLado; out float vNucleo; out float vMedio; out float vNivel;
 void main() {
-  int a = int(aNodos.x), b = int(aNodos.y);
-  Luz la = luz(a, aNodos.z), lb = luz(b, aNodos.w);
-  float t = aDatos.y;
+  int a = int(aDatos.z), b = int(aDatos.w);
+  Luz la = luz(a, 0.), lb = luz(b, 0.);
+  float t = aForma.x, u = 1. - t;
   float fa = foco(a), fb = foco(b);
   bool juntos = fa > 0. && fb > 0. && (fa == fb || fa == 3. || fb == 3.);
-  float brillo = mix(la.brillo, lb.brillo, t);
   // Una rama solo está viva si lo están sus dos extremos.
-  float viva = min(la.estado == 0. ? 0. : 1., lb.estado == 0. ? 0. : 1.);
-  brillo *= mix(.5, 1., viva) + 1.4 * mix(la.destello, lb.destello, t);
-  brillo *= mix(1., juntos ? 1.35 : .1, uEnfocado);
-  if (aDatos.w > 0.) brillo = juntos ? max(brillo, .35) * aDatos.w * uEnfocado : 0.;
+  float viva = la.estado == 0. || lb.estado == 0. ? 0. : 1.;
+  float brillo = mix(la.brillo, lb.brillo, t) * mix(.5, 1., viva) + 1.4 * mix(la.destello, lb.destello, t);
+  brillo *= mix(1., juntos ? 1.35 : .12, uEnfocado) * aModo.x;
+  if (aModo.y > 0.) brillo = juntos ? max(brillo, .35) * aModo.y * uEnfocado : 0.;
   vColor = mix(la.color, lb.color, t) * brillo;
-  vNivel = mix(la.nivel, lb.nivel, t);
-  vViva = viva;
-  float grosor = aDatos.z * pow(uCamara.z / .25, .5) * .5 * uDpr;
+  vNivel = viva * (1. + mix(la.nivel, lb.nivel, t));
+  float grosor = mix(aDatos.x, aDatos.y, t) * pow(uCamara.z / uDpr / .25, .5) * .5 * uDpr;
   vNucleo = max(grosor, .55 * uDpr);
-  vMedio = vNucleo * 3.2 + 2.5 * uDpr;
-  vLado = aDatos.x * vMedio;
-  gl_Position = aPantalla(lugar(aPos) + aNormal * vLado);
+  vMedio = vNucleo * 2.6 + 2. * uDpr;
+  vLado = aForma.y * vMedio;
+  vec2 p = u * u * aPuntas.xy + 2. * u * t * aControl + t * t * aPuntas.zw;
+  vec2 d = u * (aControl - aPuntas.xy) + t * (aPuntas.zw - aControl);
+  vec2 n = vec2(-d.y, d.x) / max(length(d), .0001);
+  gl_Position = aPantalla(lugar(p) + n * vLado);
 }`;
 
 export const RAMAS_F = `#version 300 es
-precision highp float;
-uniform float uReloj;
-in vec3 vColor; in float vLado; in float vNucleo; in float vMedio; in float vNivel; in float vViva;
+precision mediump float;
+uniform float uPulso;   // fuerza de los pulsos: se apagan solos
+uniform highp float uReloj;
+in vec3 vColor; in float vLado; in float vNucleo; in float vMedio; in highp float vNivel;
 out vec4 sale;
 void main() {
   float d = abs(vLado);
   float nucleo = 1. - smoothstep(vNucleo - .7, vNucleo + .7, d);
-  float halo = exp(-4. * d * d / (vMedio * vMedio)) - .018;
-  // Pulsos que suben de los axiomas hacia los teoremas.
-  float fase = fract(vNivel * .085 - uReloj * .3);
-  float pulso = vViva * smoothstep(.72, 1., fase) * smoothstep(1., .985, fase);
-  sale = vec4(vColor * (nucleo * (.42 + 1.1 * pulso) + max(halo, 0.) * (.15 + .5 * pulso)), 0.);
+  float borde = 1. - d / vMedio;
+  float pulso = 0.;
+  if (uPulso > 0. && vNivel > 0.) {
+    float fase = fract(vNivel * 7. - uReloj * .45);
+    pulso = uPulso * smoothstep(.72, 1., fase) * smoothstep(1., .985, fase);
+  }
+  sale = vec4(vColor * (nucleo * (.5 + 1.1 * pulso) + borde * borde * (.2 + .5 * pulso)), 0.);
 }`;
-
-export const HILOS_V = `${COMUN}
-uniform float uFuerza;
-layout(location=0) in vec2 aPos;
-layout(location=1) in vec4 aDatos;  // padre, hijo, t, atenuación
-out vec3 vColor;
-void main() {
-  int a = int(aDatos.x), b = int(aDatos.y);
-  Luz la = luz(a, 0.), lb = luz(b, 0.);
-  float fa = foco(a), fb = foco(b);
-  bool juntos = fa > 0. && fb > 0. && (fa == fb || fa == 3. || fb == 3.);
-  float viva = la.estado == 0. || lb.estado == 0. ? .07 : 1.;
-  float destello = aDatos.z < .5 ? la.destello : lb.destello;
-  vColor = (aDatos.z < .5 ? la.color : lb.color) * viva * aDatos.w * uFuerza * (1. + 3. * destello) * mix(1., juntos ? 1.7 : .06, uEnfocado);
-  gl_Position = aPantalla(lugar(aPos));
-}`;
-
-export const HILOS_F = `#version 300 es
-precision highp float;
-in vec3 vColor; out vec4 sale;
-void main() { sale = vec4(vColor, 0.); }`;
 
 export const ESTRELLAS_V = `${COMUN}
-uniform float uReloj;
-uniform float uNube;        // 1: solo el resplandor de fondo
-uniform float uTope;        // tamaño máximo de un punto
-layout(location=0) in vec2 aPos;
-layout(location=1) in vec4 aDatos;  // índice, radio, clase (0 resultado, 1 definición, 2 axioma), azar
-out vec3 vColor; out float vNucleo; out float vMitad; flat out vec4 vForma;
+uniform float uTope;                 // tamaño máximo de un punto
+layout(location=0) in vec4 aPos;     // x, y, índice, radio
+layout(location=1) in vec3 aModo;    // axioma, opacidad, si tiene ramas plegadas
+out vec3 vColor; out float vNucleo; out float vMitad; flat out vec2 vForma;
 void main() {
-  int i = int(aDatos.x);
-  Luz l = luz(i, aDatos.z == 1. ? 1. : 0.);
+  int i = int(aPos.z);
+  Luz l = luz(i, aModo.z);
   float f = foco(i);
-  float brillo = l.brillo * mix(1., f > 0. ? 1.25 : .1, uEnfocado) * (1. + 2.2 * l.destello);
   bool puesta = l.estado == 1. || l.estado == 2. || l.estado == 5.;
-  float radio = aDatos.y;
-  if (puesta) radio = max(radio, 3.4);
+  float radio = puesta ? max(aPos.w, 3.4) : aPos.w;
   if (l.estado == 0.) radio *= .85;
   if (f == 3.) radio *= 1. + .35 * uEnfocado;
-  vNucleo = radio * pow(uCamara.z / .25, .42) * uDpr * (1. + .5 * l.destello);
-  float titila = 1. + .22 * sin(uReloj * (1. + 2. * aDatos.w) + aDatos.w * 40.) * (l.estado == 0. ? 0. : 1.);
-  if (l.estado == 5.) titila = 1. + .6 * sin(uReloj * 7.);
-  float picos = puesta || aDatos.z == 2. ? 1. : 0.;
-  vMitad = picos > 0. ? vNucleo * 7. : vNucleo * 4.2 + 2. * uDpr;
-  vColor = l.color * brillo * titila;
-  if (uNube > .5) {
-    vMitad = min(110. * pow(uCamara.z, .8) * uDpr, 190. * uDpr);
-    vColor = l.estado == 0. ? vec3(0.) : l.color * brillo * .032 * smoothstep(3., .5, uCamara.z);
-  }
-  vMitad = min(vMitad, uTope * .5);
-  // De lejos los puntos se amontonan: se quedan con menos halo para que no se vuelva todo blanco.
-  float lejos = smoothstep(.12, .8, uCamara.z / uDpr);
-  vForma = vec4(aDatos.z == 1. ? 1. : 0., l.estado == 2. || l.estado == 5. ? 1. : 0., picos * (l.estado == 0. ? .25 : 1.), max(lejos, picos));
-  vColor *= mix(.62, 1., vForma.w);
+  vNucleo = radio * pow(uCamara.z / uDpr / .25, .42) * uDpr * (1. + .5 * l.destello);
+  float picos = puesta || aModo.x > .5 ? 1. : 0.;
+  vMitad = min(picos > 0. ? vNucleo * 6. : vNucleo * 3.4 + 2. * uDpr, uTope * .5);
+  vColor = l.color * l.brillo * mix(1., f > 0. ? 1.25 : .12, uEnfocado) * (1. + 2.2 * l.destello) * aModo.y;
+  vForma = vec2(l.estado == 2. || l.estado == 5. ? 1. : 0., picos * (l.estado == 0. ? .25 : 1.));
   gl_PointSize = vMitad * 2.;
-  gl_Position = aPantalla(lugar(aPos));
+  gl_Position = aPantalla(lugar(aPos.xy));
 }`;
 
 export const ESTRELLAS_F = `#version 300 es
-precision highp float;
-uniform float uNube;
-in vec3 vColor; in float vNucleo; in float vMitad; flat in vec4 vForma;
+precision mediump float;
+in vec3 vColor; in float vNucleo; in float vMitad; flat in vec2 vForma;
 out vec4 sale;
 void main() {
   vec2 p = (gl_PointCoord * 2. - 1.) * vMitad;
   float r = length(p);
   float borde = max(0., 1. - r / vMitad);
-  if (uNube > .5) { sale = vec4(vColor * borde * borde, 0.); return; }
-  // Las definiciones son rombos; lo negado, un anillo.
-  float d = vForma.x > .5 ? (abs(p.x) + abs(p.y)) * .82 : r;
-  float centro = 1. - smoothstep(vNucleo - 1., vNucleo + 1., d);
-  if (vForma.y > .5) centro = 1. - smoothstep(vNucleo * .22, vNucleo * .22 + 1.5, abs(r - vNucleo * 1.1));
-  float halo = exp(-r / (vNucleo * 1.25)) * borde;
-  vec2 q = abs(p) / vNucleo;
-  float picos = vForma.z * (exp(-q.x * 5. - q.y * .55) + exp(-q.y * 5. - q.x * .55)) * borde;
-  vec3 blanco = vec3(dot(vColor, vec3(.33))) * centro * (vForma.y > .5 ? 0. : .45 * vForma.w);
-  sale = vec4(vColor * (centro + halo * mix(.22, .75, vForma.w) + picos * 1.1) + blanco, 0.);
+  float centro = 1. - smoothstep(vNucleo - 1., vNucleo + 1., r);
+  // Lo negado es un anillo.
+  if (vForma.x > .5) centro = 1. - smoothstep(vNucleo * .22, vNucleo * .22 + 1.5, abs(r - vNucleo * 1.1));
+  float luz = centro + borde * borde * borde * .55;
+  if (vForma.y > 0.) {
+    vec2 q = abs(p) / vNucleo;
+    luz += vForma.y * (exp(-q.x * 5. - q.y * .55) + exp(-q.y * 5. - q.x * .55)) * borde;
+  }
+  sale = vec4(vColor * luz + dot(vColor, vec3(.33)) * centro * (1. - vForma.x) * .35, 0.);
 }`;
 
-/** Polvo de estrellas muy lejanas, que casi no se mueve con la cámara. */
-export const POLVO_V = `${COMUN}
-uniform float uReloj;
-layout(location=0) in vec4 aPos;  // x, y, profundidad, azar
-out float vBrillo;
+/** Resplandor de fondo: una imagen pequeña, difuminada de antemano, que se estira. */
+export const NIEBLA_V = `${COMUN}
+uniform vec4 uCaja;  // x, y, ancho, alto
+out vec2 vLugar;
 void main() {
-  vec2 p = fract(aPos.xy - vec2(-uCamara.x, -uCamara.y) * -.00006 * aPos.z);
-  vBrillo = (.12 + .4 * aPos.w * aPos.w) * (.75 + .25 * sin(uReloj * (.4 + aPos.w) + aPos.x * 60.)) * mix(1., .5, uEnfocado);
-  gl_PointSize = (1. + 1.4 * aPos.z * aPos.w) * uDpr;
-  gl_Position = vec4(p * 2. - 1., 0., 1.);
+  vLugar = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  gl_Position = aPantalla(lugar(uCaja.xy + vLugar * uCaja.zw));
 }`;
 
-export const POLVO_F = `#version 300 es
-precision highp float;
-in float vBrillo; out vec4 sale;
-void main() {
-  float r = length(gl_PointCoord * 2. - 1.);
-  sale = vec4(vec3(.72, .90, .80) * vBrillo * (1. - r * r), 0.) * step(r, 1.);
-}`;
+export const NIEBLA_F = `#version 300 es
+precision mediump float;
+uniform sampler2D uNieblaAntes;
+uniform sampler2D uNiebla;
+uniform float uMezcla;
+uniform float uFuerza;
+in vec2 vLugar; out vec4 sale;
+void main() { sale = vec4(mix(texture(uNieblaAntes, vLugar).rgb, texture(uNiebla, vLugar).rgb, uMezcla) * uFuerza, 0.); }`;

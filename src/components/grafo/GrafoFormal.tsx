@@ -1,31 +1,29 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { ACEPTADO, CONTRADICCION, DEMOSTRADO, NEGADO, Teoria, type Eleccion, type Grafo } from "@/lib/grafo/teoria";
+import { ACEPTADO, CONTRADICCION, DEMOSTRADO, NEGADO, RUTA, Teoria, type Eleccion, type Grafo } from "@/lib/grafo/teoria";
 import Buscador from "./Buscador";
 import { Cielo } from "./cielo";
 import Panel from "./Panel";
 
-const RUTA = "/proyectos/grafo-formal";
 const cifra = (n: number) => n.toLocaleString("es-MX");
 
-/** Las dos teorías del libro. En ZF falta el axioma de elección. */
-const axiomasDe = (g: Grafo, sin: string[] = []) => g.nodos.flatMap((n, i) => (n.sigla && !sin.includes(n.sigla) ? [i] : []));
 const aceptar = (nodos: number[]): Eleccion => new Map(nodos.map((i) => [i, true]));
 
-export default function GrafoFormal() {
+export default function GrafoFormal({ teoria }: { teoria: string }) {
   const [grafo, setGrafo] = useState<Grafo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
 
   const pedir = useCallback(() => {
-    fetch(`${RUTA}/datos.json`)
+    fetch(`${RUTA}/${teoria}/datos.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`${r.status}`);
         return r.json();
       })
       .then(setGrafo, () => setError("No se pudo cargar el grafo."));
-  }, []);
+  }, [teoria]);
   useEffect(pedir, [pedir]);
 
   return (
@@ -34,6 +32,7 @@ export default function GrafoFormal() {
         <h1>Grafo formal de las matemáticas</h1>
         {grafo && (
           <p>
+            <Teorias grafo={grafo} />
             {cifra(grafo.nodos.length)} enunciados y {cifra(grafo.dependencias)} dependencias
           </p>
         )}
@@ -54,27 +53,42 @@ export default function GrafoFormal() {
   );
 }
 
+/** El nombre de la teoría o, si hay varias, la lista para cambiar. */
+function Teorias({ grafo: { teoria, teorias } }: { grafo: Grafo }) {
+  const router = useRouter();
+  if (teorias.length < 2) return <strong>{teoria.nombre}</strong>;
+  return (
+    <select aria-label="Teoría" value={teoria.slug} onChange={(e) => router.push(`${RUTA}/${e.target.value}`)}>
+      {teorias.map((t) => (
+        <option key={t.slug} value={t.slug}>
+          {t.nombre}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: string) => void; alRecuperar: () => void }) {
   const teoria = useMemo(() => new Teoria(grafo), [grafo]);
-  const [eleccion, setEleccion] = useState<Eleccion>(() => aceptar(axiomasDe(grafo)));
+  const [eleccion, setEleccion] = useState<Eleccion>(() => aceptar(grafo.sistemas[0]?.axiomas ?? teoria.axiomas));
   const [elegido, setElegido] = useState(() => {
-    const carpeta = decodeURIComponent(location.hash.slice(1));
-    return carpeta ? grafo.nodos.findIndex((n) => n.carpeta === carpeta) : -1;
+    const id = decodeURIComponent(location.hash.slice(1));
+    return id ? grafo.nodos.findIndex((n) => n.id === id) : -1;
   });
   const [ayuda, setAyuda] = useState(false);
   const deduccion = useMemo(() => teoria.deducir(eleccion), [teoria, eleccion]);
 
   const raiz = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const nombres = useRef<HTMLCanvasElement>(null);
+  const nombres = useRef<HTMLDivElement>(null);
   const mariposa = useRef<HTMLSpanElement>(null);
-  const muro = useRef<HTMLDivElement>(null);
+  const luz = useRef<HTMLDivElement>(null);
   const cielo = useRef<Cielo>(null);
   const recuperar = useEffectEvent(alRecuperar);
 
   useEffect(() => {
     try {
-      cielo.current = new Cielo(lienzo.current!, nombres.current!, grafo, {
+      cielo.current = new Cielo(lienzo.current!, nombres.current!, grafo, teoria.deducir(aceptar(teoria.axiomas)).nivelMaximo || 1, {
         alElegir: (i) => {
           setElegido(i);
           setAyuda(false);
@@ -92,7 +106,7 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
       cielo.current?.cerrar();
       cielo.current = null;
     };
-  }, [grafo, alFallar]);
+  }, [grafo, teoria, alFallar]);
 
   useEffect(() => cielo.current?.ponerDeduccion(deduccion), [deduccion]);
 
@@ -109,13 +123,13 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
     });
     if (abierto) cielo.current?.volarA(elegido);
     else cielo.current?.encuadrar();
-    history.replaceState(history.state, "", abierto ? `#${grafo.nodos[elegido].carpeta}` : location.pathname);
+    history.replaceState(history.state, "", abierto ? `#${grafo.nodos[elegido].id}` : location.pathname);
   }, [elegido, grafo]);
 
   useEffect(() => {
-    if (elegido < 0) return cielo.current?.enfocar(-1, new Set(), new Set(), []);
-    cielo.current?.enfocar(elegido, teoria.raices(elegido, deduccion), teoria.ramas(elegido), [...grafo.requiere[elegido], ...teoria.usan(elegido)]);
-  }, [elegido, deduccion, teoria, grafo]);
+    if (elegido < 0) return cielo.current?.enfocar(-1, new Set(), new Set(), [], []);
+    cielo.current?.enfocar(elegido, teoria.raices(elegido, eleccion), teoria.ramas(elegido), grafo.requiere[elegido], teoria.usan[elegido]);
+  }, [elegido, eleccion, teoria, grafo]);
 
   useEffect(() => {
     const teclas = (e: KeyboardEvent) => {
@@ -138,8 +152,7 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
   const hayContradiccion = deduccion.contradicciones.length > 0;
   const culpables = useMemo(() => (hayContradiccion ? teoria.culpables(eleccion) : []), [hayContradiccion, teoria, eleccion]);
   const nombre = (i: number) => grafo.nodos[i].sigla ?? grafo.nodos[i].nombre ?? grafo.nodos[i].rotulo;
-  const axiomas = axiomasDe(grafo);
-  const otros = [...eleccion.keys()].filter((i) => !grafo.nodos[i].sigla);
+  const otros = [...eleccion.keys()].filter((i) => !grafo.nodos[i].axioma);
 
   return (
     <div
@@ -147,15 +160,15 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
       className="grafo-escena"
       data-abierto={elegido >= 0 || undefined}
       onPointerMove={(e) => {
-        if (e.pointerType === "touch" || !muro.current) return;
+        if (e.pointerType === "touch" || !luz.current) return;
         const r = raiz.current!.getBoundingClientRect();
-        muro.current.style.setProperty("--x", `${e.clientX - r.left}px`);
-        muro.current.style.setProperty("--y", `${e.clientY - r.top}px`);
+        luz.current.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
       }}
     >
-      <div ref={muro} className="grafo-muro" aria-hidden />
+      <div className="grafo-fondo" aria-hidden />
+      <div ref={luz} className="grafo-luz" aria-hidden />
       <canvas ref={lienzo} className="grafo-lienzo" tabIndex={0} role="application" aria-label="Grafo de dependencias. Flechas para moverse, más y menos para acercarse, 0 para verlo entero. Para elegir un enunciado, usa el buscador." />
-      <canvas ref={nombres} className="grafo-nombres" aria-hidden />
+      <div ref={nombres} className="grafo-nombres" aria-hidden />
       {elegido >= 0 && deduccion.estado[elegido] === DEMOSTRADO && (
         <span ref={mariposa} className="grafo-mariposa" aria-hidden>
           <span className="ala ala-izquierda" />
@@ -200,7 +213,7 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
         )}
         <div className="grafo-teoria" aria-label="Tu teoría">
           <div className="grafo-formula">
-            {[...axiomas, ...otros].map((i) => (
+            {[...teoria.axiomas, ...otros].map((i) => (
               <button key={i} type="button" className="grafo-sigla" data-estado={deduccion.estado[i]} data-propio={eleccion.has(i) || undefined} aria-pressed={i === elegido} title={`${grafo.nodos[i].rotulo}: ${estadoEnPalabras(deduccion.estado[i])}`} onClick={() => setElegido(i)}>
                 {eleccion.get(i) === false && "¬"}
                 {nombre(i)}
@@ -213,8 +226,9 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
           </div>
           <div className="grafo-teorias">
             <button type="button" title="No aceptar nada" onClick={() => setEleccion(new Map())}>∅</button>
-            <button type="button" title="Zermelo–Fraenkel, sin elección" onClick={() => setEleccion(aceptar(axiomasDe(grafo, ["AC"])))}>ZF</button>
-            <button type="button" title="Zermelo–Fraenkel con elección" onClick={() => setEleccion(aceptar(axiomas))}>ZFC</button>
+            {grafo.sistemas.map((s) => (
+              <button key={s.nombre} type="button" title={s.titulo} onClick={() => setEleccion(aceptar(s.axiomas))}>{s.nombre}</button>
+            ))}
           </div>
         </div>
       </div>
@@ -248,18 +262,17 @@ function Ayuda() {
   return (
     <div className="grafo-ayuda">
       <p>
-        Cada luz es un enunciado de <em>Teoría formal de conjuntos</em> y cada rama lleva a algo que se demuestra con él. Toca cualquiera y acéptalo o niégalo, aunque sea un teorema: el resto se enciende según lo que se siga.
+        Cada luz es un axioma o un resultado, y cada rama lleva a algo que se demuestra con él. Acércate para que se abran las ramas más finas. Toca cualquiera y acéptalo o niégalo, aunque sea un teorema: el resto se enciende según lo que se siga.
       </p>
       <ul>
         <li><i data-luz="aceptado" />Lo aceptas</li>
         <li><i data-luz="negado" />Lo niegas</li>
-        <li><i data-luz="demostrado" />Se demuestra: más intenso cuanto más cerca está de lo que aceptas</li>
-        <li><i data-luz="definicion" />Definición disponible</li>
+        <li><i data-luz="demostrado" />Se demuestra: verde cerca de lo que aceptas, violeta y magenta cuanto más lejos</li>
         <li><i data-luz="refutado" />Se demuestra su negación</li>
-        <li><i data-luz="oscuro" />No se sigue de lo que aceptas por las demostraciones del libro</li>
+        <li><i data-luz="oscuro" />No se sigue de lo que aceptas por las demostraciones que hay</li>
       </ul>
       <p>
-        Las dependencias salen de las fichas de cada resultado. Los metateoremas no aparecen porque hablan sobre el lenguaje y no registran dependencias.
+        Las dependencias salen de la ficha de cada resultado. Las definiciones no son resultados: se mencionan en el enunciado que las usa.
       </p>
     </div>
   );

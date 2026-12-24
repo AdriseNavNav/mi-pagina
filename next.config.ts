@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Los .tex y .proof solo se leen al construir la web; no hay que copiarlos al servidor.
   outputFileTracingExcludes: { "/**": ["./math/**"] },
+  // La primera teoría del grafo es la que se abre sin elegir otra.
+  redirects: async () => [{ source: "/proyectos/grafo-formal", destination: "/proyectos/grafo-formal/zfc", permanent: false }],
   // Permite usar archivos .md y .mdx como páginas o importarlos como componentes.
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   turbopack: {

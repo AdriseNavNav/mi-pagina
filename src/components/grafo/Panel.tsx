@@ -3,28 +3,25 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Texto from "@/components/libro/Texto";
-import type { Enunciado } from "@/lib/grafo/datos";
-import { ACEPTADO, CONTRADICCION, DEMOSTRADO, NEGADO, REFUTADO, type Deduccion, type Eleccion, type Teoria } from "@/lib/grafo/teoria";
-import { LENGUAJES, NOMBRES, useLenguaje } from "@/lib/lenguaje";
+import { ACEPTADO, CONTRADICCION, DEMOSTRADO, NEGADO, REFUTADO, RUTA, type Deduccion, type Eleccion, type Enunciado, type Teoria } from "@/lib/grafo/teoria";
+import { LENGUAJES, NOMBRES, type Lenguaje } from "@/lib/lenguaje";
 import { anchoSimbolo, colorear } from "@/lib/proof";
 import { detalle } from "./Buscador";
 
-const RUTA = "/proyectos/grafo-formal";
-const RESULTADOS = "/math/proposition";
-const LIBRO = "/libros/teoria-formal-de-conjuntos-zfc";
 /** En una lista de cientos solo se muestran los que sostienen más cosas. */
 const MAXIMO = 60;
 
-const capitulos = new Map<string, Promise<Record<string, Enunciado>>>();
-function pedirCapitulo(slug: string) {
-  let c = capitulos.get(slug);
+const grupos = new Map<string, Promise<Record<string, Enunciado>>>();
+function pedirGrupo(teoria: string, slug: string) {
+  const ruta = `${RUTA}/${teoria}/enunciados/${slug}`;
+  let c = grupos.get(ruta);
   if (!c) {
-    c = fetch(`${RUTA}/enunciados/${slug}`).then((r) => {
+    c = fetch(ruta).then((r) => {
       if (!r.ok) throw new Error(`${r.status}`);
       return r.json();
     });
-    capitulos.set(slug, c);
-    c.catch(() => capitulos.delete(slug));
+    grupos.set(ruta, c);
+    c.catch(() => grupos.delete(ruta));
   }
   return c;
 }
@@ -39,32 +36,34 @@ type Props = {
 };
 
 export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alDecidir }: Props) {
-  const { nodos, requiere, capitulos: indice } = teoria.grafo;
+  const { nodos, requiere } = teoria.grafo;
   const n = nodos[nodo];
-  const capitulo = indice[n.capitulo];
+  const grupo = teoria.grafo.grupos[n.grupo];
+  const slug = teoria.grafo.teoria.slug;
   const estado = deduccion.estado[nodo];
   const valor = eleccion.get(nodo);
   const [enunciado, setEnunciado] = useState<Enunciado | "error" | null>(null);
-  const [preferido, setLenguaje] = useLenguaje(n.carpeta);
+  // Cada enunciado se abre en natural, aunque en el libro se esté leyendo en otro lenguaje.
+  const [preferido, setLenguaje] = useState<Lenguaje>("natural");
 
   useEffect(() => {
     let vigente = true;
-    pedirCapitulo(capitulo.slug).then(
-      (c) => vigente && setEnunciado(c[n.carpeta]),
+    pedirGrupo(slug, grupo.slug).then(
+      (c) => vigente && setEnunciado(c[n.id]),
       () => vigente && setEnunciado("error"),
     );
     return () => {
       vigente = false;
     };
-  }, [capitulo.slug, n.carpeta]);
+  }, [slug, grupo.slug, n.id]);
 
   const listo = enunciado && enunciado !== "error" ? enunciado : null;
   const tiene = { natural: true, formulas: !listo || Boolean(listo.formulas), codigo: !listo || Boolean(listo.codigo) };
   const lenguaje = tiene[preferido] ? preferido : "natural";
 
-  const axiomas = useMemo(() => teoria.axiomas(nodo), [teoria, nodo]);
+  const axiomas = useMemo(() => teoria.axiomasDe(nodo), [teoria, nodo]);
   const faltan = axiomas.filter((a) => !eleccion.has(a) && deduccion.estado[a] !== DEMOSTRADO);
-  const usan = useMemo(() => teoria.usan(nodo), [teoria, nodo]);
+  const usan = teoria.usan[nodo];
   // ¿Se seguiría igual si no se aceptara?
   const sobra = useMemo(() => {
     if (valor !== true) return false;
@@ -78,19 +77,19 @@ export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alD
     [ACEPTADO]: sobra ? "Lo aceptas como axioma, aunque ya se sigue de lo demás." : "Lo aceptas como axioma.",
     [NEGADO]: "Aceptas su negación.",
     [CONTRADICCION]: "Lo niegas, pero se demuestra con lo que aceptas.",
-    [DEMOSTRADO]: n.clase === "definicion" ? `Disponible, a ${plural(pasos)} de lo que aceptas.` : `Demostrado, a ${plural(pasos)} de lo que aceptas.`,
+    [DEMOSTRADO]: `Demostrado, a ${plural(pasos)} de lo que aceptas.`,
     [REFUTADO]: "Es falso en tu teoría: se demuestra su negación.",
-  }[estado] ?? "No se sigue de lo que aceptas por las demostraciones del libro.";
+  }[estado] ?? "No se sigue de lo que aceptas por las demostraciones que hay.";
 
-  /** Los enlaces del enunciado llevan al nodo, sin salir del grafo. */
+  /** Los enlaces del enunciado llevan a su nodo. Lo que no está en el grafo se abre en otra pestaña. */
   function seguir(e: React.MouseEvent) {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     const destino = (e.target as Element).closest("a")?.getAttribute("href");
-    const carpeta = destino?.startsWith(`${RESULTADOS}/`) ? destino.slice(RESULTADOS.length + 1) : undefined;
-    const i = carpeta ? nodos.findIndex((x) => x.carpeta === carpeta) : -1;
-    if (i < 0) return;
+    if (!destino) return;
     e.preventDefault();
-    alElegir(i);
+    const i = nodos.findIndex((x) => destino.endsWith(`/${x.id}`));
+    if (i >= 0) alElegir(i);
+    else window.open(destino, "_blank", "noopener");
   }
 
   return (
@@ -100,8 +99,8 @@ export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alD
       </button>
       <p className="grafo-lugar">
         {detalle(n)} ·{" "}
-        <Link href={`${LIBRO}/${capitulo.slug}`} prefetch={false}>
-          Capítulo {capitulo.numero}
+        <Link href={grupo.href} prefetch={false} target="_blank">
+          {grupo.texto}
         </Link>
       </p>
       <h2>{n.nombre ?? n.rotulo}</h2>
@@ -109,13 +108,11 @@ export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alD
 
       <div className="grafo-decidir">
         <button type="button" data-valor="si" aria-pressed={valor === true} onClick={() => alDecidir([nodo], valor === true ? undefined : true)}>
-          {n.clase === "definicion" ? "Suponer disponible" : valor === true ? "Aceptado" : "Aceptar como axioma"}
+          {valor === true ? "Aceptado" : "Aceptar como axioma"}
         </button>
-        {n.clase !== "definicion" && (
-          <button type="button" data-valor="no" aria-pressed={valor === false} onClick={() => alDecidir([nodo], valor === false ? undefined : false)}>
-            {valor === false ? "Negado" : "Aceptar su negación"}
-          </button>
-        )}
+        <button type="button" data-valor="no" aria-pressed={valor === false} onClick={() => alDecidir([nodo], valor === false ? undefined : false)}>
+          {valor === false ? "Negado" : "Aceptar su negación"}
+        </button>
       </div>
 
       <div className="grafo-lenguajes" role="group" aria-label="Lenguaje del enunciado">
@@ -136,19 +133,32 @@ export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alD
           <Texto key={lenguaje} html={lenguaje === "formulas" ? listo.formulas! : listo.natural} />
         )}
       </div>
-      <Link className="grafo-demostracion" href={`${RESULTADOS}/${n.carpeta}`} prefetch={false}>
-        {n.clase === "resultado" ? "Ver la demostración completa" : "Abrir su página"} →
-      </Link>
+      {listo && listo.nociones.length > 0 && (
+        <p className="grafo-nociones">
+          Definiciones:{" "}
+          {listo.nociones.map((d, k) => (
+            <span key={d.href}>
+              {k > 0 && ", "}
+              <a href={d.href} target="_blank" rel="noopener">{d.nombre}</a>
+            </span>
+          ))}
+        </p>
+      )}
+      {listo && (
+        <a className="grafo-demostracion" href={listo.href} target="_blank" rel="noopener">
+          {n.axioma ? "Abrir su página" : "Ver la demostración completa"} <span aria-label="(en otra pestaña)">↗</span>
+        </a>
+      )}
 
-      {n.clase !== "axioma" && (
+      {!n.axioma && (
         <section>
-          <h3>{axiomas.length > 0 ? "En el libro depende de" : "No depende de ningún axioma"}</h3>
+          <h3>{axiomas.length > 0 ? "Depende de" : "No depende de ningún axioma"}</h3>
           {axiomas.length > 0 && (
             <p className="grafo-axiomas">
               {axiomas.map((a) => (
                 <button key={a} type="button" className="grafo-sigla" data-estado={deduccion.estado[a]} data-propio={eleccion.has(a) || undefined} onClick={() => alElegir(a)}>
                   {eleccion.get(a) === false && "¬"}
-                  {nodos[a].sigla}
+                  {nodos[a].sigla ?? nodos[a].nombre ?? nodos[a].rotulo}
                 </button>
               ))}
               {faltan.length > 0 && valor === undefined && estado !== DEMOSTRADO && (
@@ -160,7 +170,7 @@ export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alD
           )}
         </section>
       )}
-      <Vecinos titulo="Usa" lista={n.clase === "axioma" ? [] : requiere[nodo]} teoria={teoria} deduccion={deduccion} alElegir={alElegir} />
+      <Vecinos titulo="Usa" lista={requiere[nodo]} teoria={teoria} deduccion={deduccion} alElegir={alElegir} />
       <Vecinos titulo="Lo usan" lista={usan} teoria={teoria} deduccion={deduccion} alElegir={alElegir} />
     </aside>
   );
@@ -180,7 +190,7 @@ function Vecinos({ titulo, lista, teoria, deduccion, alElegir }: { titulo: strin
       <ul>
         {orden.slice(0, MAXIMO).map((i) => (
           <li key={i}>
-            <button type="button" data-estado={deduccion.estado[i]} data-clase={nodos[i].clase} onClick={() => alElegir(i)}>
+            <button type="button" data-estado={deduccion.estado[i]} onClick={() => alElegir(i)}>
               <span>{nodos[i].nombre ?? nodos[i].rotulo}</span>
               <small>{detalle(nodos[i])}</small>
             </button>
