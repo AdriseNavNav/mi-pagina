@@ -1,17 +1,34 @@
+import Mariposa from "./Mariposa";
+import Muro from "./Muro";
+
 type Props = {
   titulo: string;
+  /** Símbolo de la sección, en su color. */
+  simbolo?: string;
+  tono?: "verde" | "azul" | "dorado" | "violeta";
   children?: React.ReactNode;
   grande?: boolean;
+  mariposa?: boolean;
 };
 
-/** Banda de encabezado oscura con fondo de "cielo nocturno", al estilo del sitio de referencia. */
-export default function Hero({ titulo, children, grande = false }: Props) {
+/** Encabezado de cada página: un muro de piedra con un círculo de luz detrás del título. */
+export default function Hero({ titulo, simbolo, tono = "verde", children, grande = false, mariposa = true }: Props) {
   return (
-    <section className={`hero relative overflow-hidden border-b border-white/10 ${grande ? "py-24 sm:py-32" : "py-14 sm:py-16"}`}>
-      <div className="relative mx-auto max-w-5xl px-5">
-        <h1 className={`font-slab text-white ${grande ? "text-3xl sm:text-5xl" : "text-3xl sm:text-4xl"}`}>{titulo}</h1>
-        {children && <div className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-200 sm:text-lg">{children}</div>}
-      </div>
-    </section>
+    <Muro className={`hero tono-${tono} ${grande ? "hero-grande" : ""}`} encima={mariposa && <Mariposa />}>
+      {(copia) => {
+        const Titulo = copia ? "p" : "h1";
+        return (
+          <>
+            {simbolo && (
+              <span className="hero-simbolo" aria-hidden>
+                {simbolo}
+              </span>
+            )}
+            <Titulo className="hero-titulo">{titulo}</Titulo>
+            {children && <div className="hero-texto">{children}</div>}
+          </>
+        );
+      }}
+    </Muro>
   );
 }

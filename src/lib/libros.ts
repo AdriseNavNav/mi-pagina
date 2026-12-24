@@ -1,58 +1,16 @@
 // Registro de libros.
 //
-// Cada libro tiene:
-//  - su PDF en public/libros/<carpeta>/ (para descargar),
-//  - su contenido web en src/content/libros/<carpeta>/: índice, macros y un .mdx por capítulo,
-//    todo generado desde el .tex con scripts/latex-a-web/convertir.py.
-//    Las entradas del índice sin .mdx se muestran como "solo en PDF".
-//
-// Los títulos del índice pueden llevar fórmulas entre $...$.
+// Cada libro tiene su PDF y sus láminas en public/libros/<carpeta>/. Lo que se lee en la web se
+// genera al construirla, directamente de sus fuentes en math/ (ver src/lib/zfc/libro.ts).
 
-import type { ComponentType } from "react";
-import indiceZfc from "@/content/libros/zfc/indice.json";
-import { capitulos as capitulosZfc } from "@/content/libros/zfc/capitulos";
-
-export type Seccion = {
-  numero?: string;
-  titulo: string;
-  /** id del encabezado dentro de la página web. */
-  ancla?: string;
-  paginaPdf?: number;
-};
-
-export type Entrada = {
-  slug: string;
-  numero?: string;
-  titulo: string;
-  paginaPdf?: number;
-  secciones: Seccion[];
-};
-
-export type Parte = {
-  numero: string;
-  titulo: string;
-  entradas: Entrada[];
-};
-
-export type Indice = {
-  preliminares: Entrada[];
-  partes: Parte[];
-  apendices: Entrada[];
-  finales: Entrada[];
-};
+import { site } from "./site";
+import { libroZfc, type LibroZfc } from "./zfc/libro";
 
 export type Anexo = {
   titulo: string;
   descripcion: string;
   /** Ruta dentro de /public. */
   pdf?: string;
-};
-
-type CargadorMdx = () => Promise<{ default: ComponentType; metadata?: MetadataCapitulo }>;
-
-export type MetadataCapitulo = {
-  /** Aviso que se muestra arriba del capítulo (por ejemplo, si está incompleto). */
-  aviso?: string;
 };
 
 export type Libro = {
@@ -65,27 +23,28 @@ export type Libro = {
   descripcion: string[];
   autor: string;
   idioma: string;
-  paginas: number;
   edicion: string;
-  /** AAAA-MM-DD de la versión del PDF. */
-  fecha?: string;
-  /** Ruta del PDF dentro de /public. */
-  pdf: string;
-  /** Texto corto y destacado de la portada generada, por ejemplo "ZFC". */
-  siglaPortada?: string;
-  /** Símbolo grande que decora la portada generada. */
-  simbolo: string;
+  pdf: {
+    /** Ruta dentro de /public. */
+    ruta: string;
+    paginas: number;
+    /** AAAA-MM-DD */
+    fecha: string;
+  };
+  /** Lámina de la portada, dentro de /public. */
+  portada: string;
+  /** Todos los .proof en un solo archivo. Pesa demasiado para servirlo desde la web: se descarga del repositorio. */
+  codigo: { ruta: string; tamano: string };
   etiquetas: string[];
-  indice: Indice;
-  capitulosWeb: Record<string, CargadorMdx>;
   anexos: Anexo[];
+  contenido: () => LibroZfc;
 };
 
 export const libros: Libro[] = [
   {
     slug: "teoria-formal-de-conjuntos-zfc",
     titulo: "Teoría formal de conjuntos",
-    subtitulo: "El sistema ZFC: del lenguaje formal a los números reales y complejos",
+    subtitulo: "Lógica, axiomas, construcción de los números, ordinales y cardinales",
     resumen:
       "ZFC como teoría formal de primer orden: lenguaje, semántica y deducción; los axiomas uno a uno; la construcción de los sistemas numéricos; ordinales, cardinales y metamatemática.",
     // Tomado del prólogo.
@@ -95,15 +54,15 @@ export const libros: Libro[] = [
     ],
     autor: "Carlos Adrián Navarro Navarro",
     idioma: "Español",
-    paginas: 204,
     edicion: "Edición preliminar",
-    fecha: "2026-12-19",
-    pdf: "/libros/zfc/teoria-formal-de-conjuntos-zfc.pdf",
-    siglaPortada: "ZFC",
-    simbolo: "∈",
+    pdf: {
+      ruta: "/libros/zfc/teoria-formal-de-conjuntos-zfc.pdf",
+      paginas: 204,
+      fecha: "2026-12-19",
+    },
+    portada: "/libros/zfc/portadas/portada.jpg",
+    codigo: { ruta: `${site.github}/mi-pagina/raw/master/math/resultados/ZFC1/ZFC1.proof`, tamano: "35 MB" },
     etiquetas: ["Lógica", "Teoría de conjuntos", "Fundamentos"],
-    indice: indiceZfc as Indice,
-    capitulosWeb: capitulosZfc,
     anexos: [
       {
         // TODO(Adrián): ajusta el título y la descripción del anexo.
@@ -113,25 +72,10 @@ export const libros: Libro[] = [
         pdf: "/libros/zfc/biyeccion-omega-R.pdf",
       },
     ],
+    contenido: libroZfc,
   },
 ];
 
 export function buscarLibro(slug: string) {
   return libros.find((l) => l.slug === slug);
-}
-
-/** Todas las entradas del índice en orden de lectura. */
-export function entradasEnOrden(libro: Libro): Entrada[] {
-  const { preliminares, partes, apendices, finales } = libro.indice;
-  return [...preliminares, ...partes.flatMap((p) => p.entradas), ...apendices, ...finales];
-}
-
-export function tieneVersionWeb(libro: Libro, slug: string) {
-  return slug in libro.capitulosWeb;
-}
-
-/** "Capítulo 6", "Apéndice A" o simplemente el título para prólogo, notación, etc. */
-export function etiquetaEntrada(entrada: Entrada) {
-  if (!entrada.numero) return undefined;
-  return /^\d+$/.test(entrada.numero) ? `Capítulo ${entrada.numero}` : `Apéndice ${entrada.numero}`;
 }

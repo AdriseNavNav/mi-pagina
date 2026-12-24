@@ -10,7 +10,7 @@ export default async function Investigacion() {
 
   return (
     <>
-      <Hero titulo="Investigación">
+      <Hero titulo="Investigación" simbolo="∑" tono="azul">
         <p>Notas, avances y animaciones de mis proyectos de investigación.</p>
       </Hero>
       <div className="mx-auto max-w-3xl px-5 py-12">
@@ -20,9 +20,9 @@ export default async function Investigacion() {
               <Link href={`/investigacion/${slug}`} className="group block">
                 <p className="text-xs uppercase tracking-wider text-texto-suave">
                   {formatearFecha(metadata.fecha)}
-                  {metadata.borrador && <span className="ml-2 text-acento">· borrador</span>}
+                  {metadata.borrador && <span className="ml-2 text-aviso">· borrador</span>}
                 </p>
-                <h2 className="mt-1 font-slab text-xl text-acento underline decoration-acento/30 underline-offset-4 group-hover:decoration-acento">
+                <h2 className="mt-1 font-titulo text-3xl text-white underline decoration-azul/50 decoration-1 underline-offset-4 group-hover:decoration-azul">
                   {metadata.titulo}
                 </h2>
                 <p className="mt-2 text-texto-suave">{metadata.resumen}</p>

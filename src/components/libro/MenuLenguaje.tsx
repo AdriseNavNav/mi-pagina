@@ -1,0 +1,95 @@
+"use client";
+
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { LENGUAJES, NOMBRES, type Lenguaje } from "@/lib/lenguaje";
+
+type Props = {
+  valor: Lenguaje;
+  alElegir: (l: Lenguaje) => void;
+  /** Por qué no se puede elegir alguno. */
+  faltan?: Partial<Record<Lenguaje, string>>;
+  /** A qué se aplica, para lectores de pantalla: "Teorema 6.6", "toda la página". */
+  de: string;
+  className?: string;
+};
+
+/** Botón «Lenguaje» que abre las tres opciones: Natural, Fórmulas y Código. */
+export default function MenuLenguaje({ valor, alElegir, faltan = {}, de, className = "" }: Props) {
+  const [abierto, setAbierto] = useState(false);
+  const raiz = useRef<HTMLDivElement>(null);
+  const id = useId();
+
+  // Next conserva la página al salir de ella: que al volver no siga abierto.
+  useLayoutEffect(() => () => setAbierto(false), []);
+
+  useEffect(() => {
+    if (!abierto) return;
+    const elegido = raiz.current?.querySelector<HTMLElement>('[aria-checked="true"]');
+    elegido?.focus({ preventScroll: true });
+    const fuera = (e: PointerEvent) => {
+      if (!raiz.current?.contains(e.target as Node)) setAbierto(false);
+    };
+    document.addEventListener("pointerdown", fuera);
+    return () => document.removeEventListener("pointerdown", fuera);
+  }, [abierto]);
+
+  function cerrar() {
+    setAbierto(false);
+    raiz.current?.querySelector("button")?.focus({ preventScroll: true });
+  }
+
+  function teclas(e: React.KeyboardEvent) {
+    if (!abierto) return;
+    if (e.key === "Escape") cerrar();
+    else if (e.key === "Tab") setAbierto(false);
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const opciones = [...raiz.current!.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+      const i = opciones.indexOf(document.activeElement as HTMLElement) + (e.key === "ArrowDown" ? 1 : -1);
+      opciones[(i + opciones.length) % opciones.length].focus();
+    }
+  }
+
+  return (
+    <div ref={raiz} className={`menu-lenguaje ${className}`} onKeyDown={teclas}>
+      <button
+        type="button"
+        className="boton-lector"
+        aria-haspopup="menu"
+        aria-expanded={abierto}
+        aria-controls={abierto ? id : undefined}
+        aria-label={`Lenguaje de ${de}: ${NOMBRES[valor]}`}
+        onClick={() => setAbierto((a) => !a)}
+      >
+        <span className="menu-lenguaje-rotulo">Lenguaje</span>
+        <span className="menu-lenguaje-valor">{NOMBRES[valor]}</span>
+        <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden>
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </button>
+      {abierto && (
+        <ul id={id} role="menu" aria-label="Lenguaje" className="menu-lenguaje-opciones">
+          {LENGUAJES.map((l) => (
+            <li key={l} role="none">
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked={valor === l}
+                aria-disabled={l in faltan}
+                tabIndex={-1}
+                onClick={() => {
+                  if (l in faltan) return;
+                  alElegir(l);
+                  cerrar();
+                }}
+              >
+                <span>{NOMBRES[l]}</span>
+                {faltan[l] && <small>{faltan[l]}</small>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -8,6 +8,10 @@ function esSlugValido(slug: string): slug is (typeof slugsInvestigacion)[number]
   return (slugsInvestigacion as readonly string[]).includes(slug);
 }
 
+export const ensureStatic = "navigation";
+// Toda la página depende de la dirección: al navegar se espera a que llegue en vez de mostrar un hueco.
+export const instant = false;
+
 export function generateStaticParams() {
   return slugsInvestigacion.map((slug) => ({ slug }));
 }
@@ -27,8 +31,8 @@ export default async function Entrada({ params }: PageProps<"/investigacion/[slu
 
   return (
     <>
-      <Hero titulo={metadata.titulo}>
-        <p className="text-sm text-neutral-400">{formatearFecha(metadata.fecha)}</p>
+      <Hero titulo={metadata.titulo} simbolo="∑" tono="azul">
+        <p className="text-sm opacity-75">{formatearFecha(metadata.fecha)}</p>
       </Hero>
       <article className="prosa mx-auto max-w-3xl px-5 py-12">
         <Contenido />
