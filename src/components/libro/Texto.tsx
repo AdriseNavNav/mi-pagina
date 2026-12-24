@@ -4,6 +4,7 @@ import { createContext, useContext, useLayoutEffect, useMemo, useRef, type React
 import { componer, tex, type Macros } from "@/lib/mate";
 
 const ContextoMacros = createContext<Macros>({});
+export const useMacros = () => useContext(ContextoMacros);
 
 /** Da a los componentes de dentro las macros de LaTeX del libro (math/libros/ZFC1/preambulo/macros.tex). */
 export function ProveedorMacros({ macros, children }: { macros: Macros; children: ReactNode }) {
@@ -15,7 +16,7 @@ const MARGEN = 900;
 /** Trozos de texto que se componen de una vez. */
 const UNIDAD = ".unidad, p, li, tr, figure, h2, h3, h4, .formal-linea";
 
-function componerDentro(unidad: Element, macros: Macros) {
+export function componerDentro(unidad: Element, macros: Macros) {
   const pendientes = unidad.matches(".tx") ? [unidad] : unidad.querySelectorAll(".tx");
   for (const el of pendientes) {
     el.innerHTML = tex(el.textContent ?? "", macros, el.classList.contains("d"));
@@ -72,7 +73,7 @@ type Props = {
 
 /** Trozo de texto del libro. */
 export default function Texto({ html, servidor = false, className, como: Tag = "div" }: Props) {
-  const macros = useContext(ContextoMacros);
+  const macros = useMacros();
   const ref = useRef<HTMLDivElement & HTMLSpanElement>(null);
   // En el navegador se pasa el texto sin componer: al hidratar, React conserva lo que mandó el servidor.
   const contenido = useMemo(() => (servidor && typeof window === "undefined" ? componer(html, macros) : html), [html, macros, servidor]);

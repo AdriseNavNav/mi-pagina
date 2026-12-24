@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import "../../lector.css";
 import Hero from "@/components/Hero";
+import DescargarProof from "@/components/libro/DescargarProof";
 import IndiceLibro from "@/components/libro/IndiceLibro";
 import { formatearFecha } from "@/lib/investigacion";
 import { buscarLibro, libros } from "@/lib/libros";
@@ -109,13 +110,13 @@ export default async function PaginaLibro({ params }: PageProps<"/libros/[slug]"
           <h2 className="mt-10 font-titulo text-3xl text-white">Cómo se lee en la web</h2>
           <ul className="prosa mt-3">
             <li>
-              Cada resultado tiene un botón <strong>Lenguaje</strong> para verlo en palabras, en fórmulas o en código. Con{" "}
-              <strong>Lenguaje por defecto</strong>, arriba, se cambian todos los que no tengan uno elegido.
+              Cada resultado tiene un botón <strong>Lenguaje</strong> para verlo en palabras, en fórmulas o en código. El
+              botón de arriba cambia todos los que no tengan uno elegido.
             </li>
             <li>Las referencias llevan al resultado citado, y un botón regresa al punto de donde se salió.</li>
             <li>
               El código está escrito en .proof, un lenguaje para demostraciones. También se puede{" "}
-              <a href={libro.codigo.ruta}>descargar completo</a> ({libro.codigo.tamano}).
+              <DescargarProof ruta={libro.codigo}>descargar completo</DescargarProof>.
             </li>
           </ul>
 

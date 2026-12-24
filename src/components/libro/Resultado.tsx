@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import type { Linea } from "@/lib/latex/conversor";
 import { LENGUAJES, useLenguaje, type Lenguaje } from "@/lib/lenguaje";
 import type { DatosResultado } from "@/lib/zfc/resultado";
 import Codigo from "./Codigo";
+import DescargarCaja from "./DescargarCaja";
 import MenuLenguaje from "./MenuLenguaje";
 import Texto from "./Texto";
 
@@ -38,15 +39,6 @@ function htmlCuadro(lineas: Linea[]) {
   return `<div class="fitch">${filas.join("")}</div>`;
 }
 
-function Caja({ clase, titulo, children }: { clase: string; titulo: string; children: ReactNode }) {
-  return (
-    <section className={`caja ${clase}`}>
-      <h4 className="caja-rotulo">{titulo}</h4>
-      {children}
-    </section>
-  );
-}
-
 type Desplegable = { abierta: boolean; alAbrir: (abierta: boolean) => void };
 
 function Demostracion({ titulo, html, abierta, alAbrir }: { titulo: string; html: string } & Desplegable) {
@@ -63,7 +55,7 @@ function Demostracion({ titulo, html, abierta, alAbrir }: { titulo: string; html
 }
 
 function Formulas({ datos, abierta, alAbrir }: { datos: DatosResultado } & Desplegable) {
-  const { formal, cuadro, nota } = datos;
+  const { carpeta, rotulo, formal, cuadro, nota } = datos;
   const html = useMemo(() => (cuadro ? htmlCuadro(cuadro.lineas) : ""), [cuadro]);
   if (datos.estilo === "axioma") {
     // Un axioma ya va en su propia caja.
@@ -77,18 +69,21 @@ function Formulas({ datos, abierta, alAbrir }: { datos: DatosResultado } & Despl
   return (
     <>
       {formal && (
-        <Caja clase="caja-formal" titulo="Enunciado formal">
+        <section className="caja-formal" data-caja>
+          <h4 className="caja-rotulo">Enunciado formal</h4>
           <Texto html={formal} />
-        </Caja>
+          <DescargarCaja nombre={`Enunciado formal: ${rotulo}`} archivo={`${carpeta}-enunciado`} />
+        </section>
       )}
       {datos.requiere && <Texto className="requiere" html={`Requiere ${datos.requiere}.`} />}
       {cuadro && (
         // Cerrada es solo su nombre; al abrirla aparece el cuadro.
-        <details open={abierta} onToggle={(e) => alAbrir(e.currentTarget.open)} className="caja-derivacion">
+        <details open={abierta} onToggle={(e) => alAbrir(e.currentTarget.open)} className="caja-derivacion" data-caja>
           <summary className="caja-rotulo">Derivación formal</summary>
           {cuadro.requiere && <Texto className="requiere" html={`Requiere ${cuadro.requiere}.`} />}
           {cuadro.abreviaturas && <Texto className="requiere" html={`En ella, ${cuadro.abreviaturas}`} />}
           <Texto className="unidad derivacion" html={html} />
+          <DescargarCaja nombre={`Derivación formal: ${rotulo}`} archivo={`${carpeta}-derivacion`} />
         </details>
       )}
     </>
@@ -126,6 +121,8 @@ export default function Resultado({ datos, modo = "todo", propia = false }: Prop
   const faltan = faltantes(datos);
   const opciones = rotulo.startsWith("Meta") ? SOLO_NATURAL : LENGUAJES;
   const lenguaje = opciones.includes(preferido) && !(preferido in faltan) ? preferido : "natural";
+  // Un axioma va en una caja, salvo su código.
+  const enCaja = estilo === "axioma" && lenguaje !== "codigo";
   const nombre = (
     <>
       <span className="resultado-rotulo">{propia ? rotulo : <Link href={`/math/proposition/${carpeta}`} prefetch={false} title="Abrir su página">{rotulo}</Link>}</span>
@@ -140,10 +137,13 @@ export default function Resultado({ datos, modo = "todo", propia = false }: Prop
   );
 
   return (
-    <section id={propia ? undefined : carpeta} data-origen={rotulo} data-lenguaje={lenguaje} className={`resultado resultado-${estilo}`}>
+    <section id={propia ? undefined : carpeta} data-origen={rotulo} data-lenguaje={lenguaje} data-caja={enCaja || undefined} className={`resultado resultado-${estilo}`}>
       <header className="resultado-cabecera">
         <h3>{nombre}</h3>
-        <MenuLenguaje valor={lenguaje} alElegir={setLenguaje} opciones={opciones} faltan={faltan} de={rotulo} />
+        <div className="resultado-botones">
+          {enCaja && <DescargarCaja nombre={rotulo} archivo={carpeta} />}
+          <MenuLenguaje valor={lenguaje} alElegir={setLenguaje} opciones={opciones} faltan={faltan} de={rotulo} />
+        </div>
       </header>
       <div className="resultado-cuerpo">
         {lenguaje === "natural" && (
