@@ -11,7 +11,14 @@ export default function BarraLector({ ruta, titulo, indice }: { ruta: string; ti
   const [abierto, setAbierto] = useState(false);
   const boton = useRef<HTMLButtonElement>(null);
 
-  useLayoutEffect(() => () => setAbierto(false), []);
+  useLayoutEffect(() => {
+    // El índice está fijo a la izquierda: el pie de página del sitio le deja su lugar (lector.css).
+    document.body.dataset.indice = "";
+    return () => {
+      delete document.body.dataset.indice;
+      setAbierto(false);
+    };
+  }, []);
   useEffect(() => {
     if (!abierto) return;
     const tecla = (e: KeyboardEvent) => {
@@ -25,7 +32,7 @@ export default function BarraLector({ ruta, titulo, indice }: { ruta: string; ti
 
   return (
     <>
-      <aside id="indice-lector" className="lector-lateral scroll-fino" data-abierto={abierto || undefined}>
+      <aside id="indice-lector" className="lector-lateral" data-abierto={abierto || undefined}>
         <Link href={ruta} className="lector-libro">
           {titulo}
         </Link>

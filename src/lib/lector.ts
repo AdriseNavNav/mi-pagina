@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from "react";
 
 export type Tema = "claro" | "oscuro";
-export const TAMANOS = ["pequeno", "normal", "grande", "enorme"] as const;
+export const TAMANOS = ["minimo", "pequeno", "normal", "grande", "enorme", "maximo"] as const;
 export type Tamano = (typeof TAMANOS)[number];
 
 const oyentes = new Set<() => void>();

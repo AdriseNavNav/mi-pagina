@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { Linea } from "@/lib/latex/conversor";
-import { useLenguaje, type Lenguaje } from "@/lib/lenguaje";
+import { LENGUAJES, useLenguaje, type Lenguaje } from "@/lib/lenguaje";
 import type { DatosResultado } from "@/lib/zfc/resultado";
 import Codigo from "./Codigo";
 import MenuLenguaje from "./MenuLenguaje";
@@ -47,9 +47,11 @@ function Caja({ clase, titulo, children }: { clase: string; titulo: string; chil
   );
 }
 
-function Demostracion({ titulo, html }: { titulo: string; html: string }) {
+type Desplegable = { abierta: boolean; alAbrir: (abierta: boolean) => void };
+
+function Demostracion({ titulo, html, abierta, alAbrir }: { titulo: string; html: string } & Desplegable) {
   return (
-    <details open className="demostracion">
+    <details open={abierta} onToggle={(e) => alAbrir(e.currentTarget.open)} className="demostracion">
       <summary>
         <Texto como="span" html={titulo} servidor />
       </summary>
@@ -60,7 +62,7 @@ function Demostracion({ titulo, html }: { titulo: string; html: string }) {
   );
 }
 
-function Formulas({ datos }: { datos: DatosResultado }) {
+function Formulas({ datos, abierta, alAbrir }: { datos: DatosResultado } & Desplegable) {
   const { formal, cuadro, nota } = datos;
   const html = useMemo(() => (cuadro ? htmlCuadro(cuadro.lineas) : ""), [cuadro]);
   if (datos.estilo === "axioma") {
@@ -81,23 +83,25 @@ function Formulas({ datos }: { datos: DatosResultado }) {
       )}
       {datos.requiere && <Texto className="requiere" html={`Requiere ${datos.requiere}.`} />}
       {cuadro && (
-        <Caja clase="caja-derivacion" titulo="Derivación formal">
+        // Cerrada es solo su nombre; al abrirla aparece el cuadro.
+        <details open={abierta} onToggle={(e) => alAbrir(e.currentTarget.open)} className="caja-derivacion">
+          <summary className="caja-rotulo">Derivación formal</summary>
           {cuadro.requiere && <Texto className="requiere" html={`Requiere ${cuadro.requiere}.`} />}
           {cuadro.abreviaturas && <Texto className="requiere" html={`En ella, ${cuadro.abreviaturas}`} />}
           <Texto className="unidad derivacion" html={html} />
-        </Caja>
+        </details>
       )}
     </>
   );
 }
 
-const SOBRE_EL_LENGUAJE = "Habla sobre el lenguaje formal: no se escribe como una fórmula.";
+/** Los metarresultados hablan sobre el lenguaje formal: solo están en lenguaje natural. */
+const SOLO_NATURAL: readonly Lenguaje[] = ["natural"];
 
 function faltantes(datos: DatosResultado): Partial<Record<Lenguaje, string>> {
-  const meta = datos.rotulo.startsWith("Meta");
   return {
-    ...(datos.formal ? {} : { formulas: meta ? SOBRE_EL_LENGUAJE : "Este resultado no tiene fórmula." }),
-    ...(datos.codigo ? {} : { codigo: meta ? "Tampoco tiene código que verificar." : "Este resultado no tiene archivo .proof." }),
+    ...(datos.formal ? {} : { formulas: "Este resultado no tiene fórmula." }),
+    ...(datos.codigo ? {} : { codigo: "Este resultado no tiene archivo .proof." }),
   };
 }
 
@@ -112,12 +116,16 @@ type Props = {
 /** Un resultado del libro, con el botón Lenguaje para verlo en palabras, en fórmulas o en código. */
 export default function Resultado({ datos, modo = "todo", propia = false }: Props) {
   const [preferido, setLenguaje] = useLenguaje(datos.carpeta);
+  // La demostración y su derivación se abren y se cierran juntas.
+  const [abierta, setAbierta] = useState(true);
+  const desplegable = { abierta, alAbrir: setAbierta };
   const { carpeta, estilo, rotulo, titulo, sigla } = datos;
 
-  if (modo === "demostracion") return datos.demostracion ? <Demostracion {...datos.demostracion} /> : null;
+  if (modo === "demostracion") return datos.demostracion ? <Demostracion {...datos.demostracion} {...desplegable} /> : null;
 
   const faltan = faltantes(datos);
-  const lenguaje = preferido in faltan ? "natural" : preferido;
+  const opciones = rotulo.startsWith("Meta") ? SOLO_NATURAL : LENGUAJES;
+  const lenguaje = opciones.includes(preferido) && !(preferido in faltan) ? preferido : "natural";
   const nombre = (
     <>
       <span className="resultado-rotulo">{propia ? rotulo : <Link href={`/math/proposition/${carpeta}`} prefetch={false} title="Abrir su página">{rotulo}</Link>}</span>
@@ -135,7 +143,7 @@ export default function Resultado({ datos, modo = "todo", propia = false }: Prop
     <section id={propia ? undefined : carpeta} data-origen={rotulo} data-lenguaje={lenguaje} className={`resultado resultado-${estilo}`}>
       <header className="resultado-cabecera">
         <h3>{nombre}</h3>
-        <MenuLenguaje valor={lenguaje} alElegir={setLenguaje} faltan={faltan} de={rotulo} />
+        <MenuLenguaje valor={lenguaje} alElegir={setLenguaje} opciones={opciones} faltan={faltan} de={rotulo} />
       </header>
       <div className="resultado-cuerpo">
         {lenguaje === "natural" && (
@@ -144,10 +152,10 @@ export default function Resultado({ datos, modo = "todo", propia = false }: Prop
             {datos.formula && <Texto className="resultado-formula" html={datos.formula} servidor />}
             {datos.formula && datos.nota && <Texto html={datos.nota} servidor />}
             {!datos.formula && datos.requiere && <Texto className="requiere" html={`Requiere ${datos.requiere}.`} servidor />}
-            {datos.demostracion && <Demostracion {...datos.demostracion} />}
+            {datos.demostracion && <Demostracion {...datos.demostracion} {...desplegable} />}
           </>
         )}
-        {lenguaje === "formulas" && <Formulas datos={datos} />}
+        {lenguaje === "formulas" && <Formulas datos={datos} {...desplegable} />}
         {lenguaje === "codigo" && datos.codigo && <Codigo carpeta={carpeta} {...datos.codigo} />}
       </div>
     </section>

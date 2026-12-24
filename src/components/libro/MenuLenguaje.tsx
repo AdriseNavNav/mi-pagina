@@ -6,15 +6,16 @@ import { LENGUAJES, NOMBRES, type Lenguaje } from "@/lib/lenguaje";
 type Props = {
   valor: Lenguaje;
   alElegir: (l: Lenguaje) => void;
-  /** Por qué no se puede elegir alguno. */
+  opciones?: readonly Lenguaje[];
+  /** Por qué no se puede elegir alguna. */
   faltan?: Partial<Record<Lenguaje, string>>;
-  /** A qué se aplica, para lectores de pantalla: "Teorema 6.6", "toda la página". */
-  de: string;
-  className?: string;
+  rotulo?: string;
+  /** A qué resultado se aplica, para lectores de pantalla: "Teorema 6.6". */
+  de?: string;
 };
 
-/** Botón «Lenguaje» que abre las tres opciones: Natural, Fórmulas y Código. */
-export default function MenuLenguaje({ valor, alElegir, faltan = {}, de, className = "" }: Props) {
+/** Botón «Lenguaje» que abre las opciones: Natural, Fórmulas y Código. */
+export default function MenuLenguaje({ valor, alElegir, opciones = LENGUAJES, faltan = {}, rotulo = "Lenguaje", de }: Props) {
   const [abierto, setAbierto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -44,32 +45,32 @@ export default function MenuLenguaje({ valor, alElegir, faltan = {}, de, classNa
     else if (e.key === "Tab") setAbierto(false);
     else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      const opciones = [...raiz.current!.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
-      const i = opciones.indexOf(document.activeElement as HTMLElement) + (e.key === "ArrowDown" ? 1 : -1);
-      opciones[(i + opciones.length) % opciones.length].focus();
+      const botones = [...raiz.current!.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+      const i = botones.indexOf(document.activeElement as HTMLElement) + (e.key === "ArrowDown" ? 1 : -1);
+      botones[(i + botones.length) % botones.length].focus();
     }
   }
 
   return (
-    <div ref={raiz} className={`menu-lenguaje ${className}`} onKeyDown={teclas}>
+    <div ref={raiz} className="menu-lenguaje" onKeyDown={teclas}>
       <button
         type="button"
         className="boton-lector"
         aria-haspopup="menu"
         aria-expanded={abierto}
         aria-controls={abierto ? id : undefined}
-        aria-label={`Lenguaje de ${de}: ${NOMBRES[valor]}`}
+        aria-label={`${rotulo}${de ? ` de ${de}` : ""}: ${NOMBRES[valor]}`}
         onClick={() => setAbierto((a) => !a)}
       >
-        <span className="menu-lenguaje-rotulo">Lenguaje</span>
+        <span className="menu-lenguaje-rotulo">{rotulo}</span>
         <span className="menu-lenguaje-valor">{NOMBRES[valor]}</span>
         <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden>
           <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </button>
       {abierto && (
-        <ul id={id} role="menu" aria-label="Lenguaje" className="menu-lenguaje-opciones">
-          {LENGUAJES.map((l) => (
+        <ul id={id} role="menu" aria-label={rotulo} className="menu-lenguaje-opciones">
+          {opciones.map((l) => (
             <li key={l} role="none">
               <button
                 type="button"
