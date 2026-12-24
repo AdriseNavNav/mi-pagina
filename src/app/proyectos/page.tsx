@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import Hero from "@/components/Hero";
 
 export const metadata: Metadata = { title: "Proyectos" };
@@ -28,6 +30,24 @@ export default function Proyectos() {
         <p>Programación, animaciones y otros proyectos personales.</p>
       </Hero>
       <div className="mx-auto grid max-w-5xl gap-1.5 px-5 py-12 md:grid-cols-2">
+        <Link href="/proyectos/grafo-formal" className="piedra group flex flex-col md:col-span-2">
+          <Image
+            src="/images/grafo-formal.webp"
+            alt="Árbol luminoso con miles de teoremas que crecen desde los axiomas"
+            width={1600}
+            height={800}
+            sizes="(max-width: 64rem) 100vw, 64rem"
+            className="h-auto w-full"
+            priority
+          />
+          <div className="p-6 pt-4">
+            <h2 className="font-titulo text-4xl text-white decoration-acento decoration-1 underline-offset-8 group-hover:underline">Grafo formal de las matemáticas</h2>
+            <p className="mt-3 max-w-3xl leading-relaxed text-texto-suave">
+              Todos los axiomas, definiciones y teoremas de «Teoría formal de conjuntos» en un solo árbol. Acepta o niega
+              cualquiera de ellos y mira qué parte de las matemáticas se enciende.
+            </p>
+          </div>
+        </Link>
         {proyectos.map((p) => (
           <article key={p.titulo} className="piedra p-6">
             <h2 className="font-titulo text-3xl text-white">{p.titulo}</h2>
