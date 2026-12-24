@@ -30,7 +30,7 @@ export default function Proyectos() {
         <p>Programación, animaciones y otros proyectos personales.</p>
       </Hero>
       <div className="mx-auto grid max-w-5xl gap-1.5 px-5 py-12 md:grid-cols-2">
-        <Link href="/proyectos/grafo-formal" className="piedra group flex flex-col md:col-span-2">
+        <Link href="/proyectos/grafo-formal/zfc" className="piedra group flex flex-col md:col-span-2">
           <Image
             src="/images/grafo-formal.webp"
             alt="Árbol luminoso con miles de teoremas que crecen desde los axiomas"
@@ -43,7 +43,7 @@ export default function Proyectos() {
           <div className="p-6 pt-4">
             <h2 className="font-titulo text-4xl text-white decoration-acento decoration-1 underline-offset-8 group-hover:underline">Grafo formal de las matemáticas</h2>
             <p className="mt-3 max-w-3xl leading-relaxed text-texto-suave">
-              Todos los axiomas, definiciones y teoremas de «Teoría formal de conjuntos» en un solo árbol. Acepta o niega
+              Todos los axiomas y teoremas de «Teoría formal de conjuntos» en un solo árbol. Acepta o niega
               cualquiera de ellos y mira qué parte de las matemáticas se enciende.
             </p>
           </div>

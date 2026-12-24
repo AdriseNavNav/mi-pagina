@@ -1,49 +1,71 @@
-// El dibujo del grafo: WebGL para las estrellas y las ramas, y encima un lienzo normal para los nombres.
+// El dibujo del grafo en WebGL.
+//
+// Para que vaya fluido:
+// - Solo se dibuja cuando algo cambia. En reposo no hace nada.
+// - Solo se dibuja lo que está en pantalla y, de lejos, solo las ramas principales: las demás
+//   están plegadas y se abren al acercarse.
+// - Mientras algo se mueve, si el equipo no llega, baja la resolución; al parar vuelve a ser nítido.
 
-import { ACEPTADO, CONTRADICCION, NEGADO, OSCURO, type Deduccion, type Grafo } from "@/lib/grafo/teoria";
-import { ESTRELLAS_F, ESTRELLAS_V, FILA, HILOS_F, HILOS_V, POLVO_F, POLVO_V, RAMAS_F, RAMAS_V } from "./sombreadores";
+import { ACEPTADO, CONTRADICCION, NEGADO, OSCURO, REFUTADO, type Deduccion, type Grafo } from "@/lib/grafo/teoria";
+import { Nombres, type Candidato } from "./nombres";
+import { colorDeNivel, ESTRELLAS_F, ESTRELLAS_V, FILA, NIEBLA_F, NIEBLA_V, RAMAS_F, RAMAS_V } from "./sombreadores";
 
 type Camara = { x: number; y: number; z: number };
 export type Margen = { arriba: number; derecha: number; abajo: number; izquierda: number };
 type Sucesos = {
   /** Se tocó un nodo, o el fondo (-1). */
   alElegir: (nodo: number) => void;
-  /** Dónde está el nodo elegido, en px, en cada cuadro. */
+  /** Dónde está el nodo elegido, en px. */
   alMover: (x: number, y: number, zoom: number) => void;
   /** El navegador quitó y devolvió la tarjeta gráfica: hay que empezar de nuevo. */
   alRecuperar: () => void;
 };
-type Malla = { vao: WebGLVertexArrayObject; cuantos: number };
 type Programa = { id: WebGLProgram; u: (nombre: string) => WebGLUniformLocation | null };
+type Lote = { vao: WebGLVertexArrayObject; buffer: WebGLBuffer; datos: Float32Array; cuantos: number };
 
-/** Trozos rectos de cada curva: los arcos hacia lo elegido son más largos y necesitan más. */
-const SEGMENTOS = 7;
-const SEGMENTOS_ARCO = 28;
+const SEGMENTOS = 6;
+const SEGMENTOS_ARCO = 24;
 const ZOOM_MAXIMO = 7;
-/** Lo que tarda la luz en llegar al último nivel, en segundos. */
-const OLEADA = 3.4;
+/** Nodos que se ven con el árbol entero en una pantalla de escritorio. */
+const DE_LEJOS = 1400;
+/** Arcos que se dibujan hacia los que usan el nodo elegido. */
+const ARCOS = 160;
+/** Lo que tarda la luz en llegar al último nivel, y los pulsos en apagarse, en segundos. */
+const OLEADA = 2.6;
+const PULSOS = 5;
+/** Números por rama y por estrella. */
+const RAMA = 12;
+const ESTRELLA = 7;
+const ANCHO_NIEBLA = 160;
 
 export class Cielo {
   private gl: WebGL2RenderingContext;
-  private pincel: CanvasRenderingContext2D;
-  private programas: Record<"ramas" | "hilos" | "estrellas" | "polvo", Programa>;
-  private ramas: Malla;
-  private hilos: Malla;
-  private estrellas: Malla;
-  private nubes: Malla;
-  private polvo: Malla;
-  private directas: Malla & { datos: WebGLBuffer; indices: WebGLBuffer };
-  private texturas: { antes: WebGLTexture; ahora: WebGLTexture; foco: WebGLTexture };
+  private programas: Record<"ramas" | "estrellas" | "niebla", Programa>;
+  private ramas: Lote;
+  private arcos: Lote;
+  private estrellas: Lote;
+  private texturas: Record<"antes" | "ahora" | "foco" | "nieblaAntes" | "niebla", WebGLTexture>;
   private filas: number;
   private estados: Uint8Array;
+  private niebla: Uint8Array;
+  private altoNiebla: number;
   private estado: Uint8Array;
+  private nombres: Nombres;
+
+  /** Todas las ramas, listas para copiar: la del nodo i empieza en i * RAMA. */
+  private todas: Float32Array;
+  /** Nodos de más a menos importantes. Un padre siempre va antes que sus hijos. */
+  private orden: number[];
+  private puesto: Int32Array;
+  private hijos: Int32Array;
+  private visibles: number[] = [];
+  private vecinos: number[] = [];
 
   private camara: Camara = { x: 0, y: 0, z: 0.2 };
   private meta: Camara = { x: 0, y: 0, z: 0.2 };
   private margen: Margen = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 };
   private ancho = 1;
   private alto = 1;
-  private dpr = 1;
   private limites = { x0: 0, x1: 0, y0: 0, y1: 0 };
   private topePunto: number;
 
@@ -51,66 +73,83 @@ export class Cielo {
   private sobre = -1;
   private enfocado = 0;
   private cambio = -100;
-  private ritmo = 0.03;
-  private inicio = performance.now();
-  private antes = 0;
+  private pulsos = -100;
+  /** Lo que tardaría la luz en llegar al nivel más hondo, y lo que tarda en llegar al último de ahora. */
+  private oleada = 0;
+  private dura = 0;
+  private entrada = true;
+
   private cuadro = 0;
-  private rotular = true;
-  private letra: string;
+  private antes = 0;
+  private seguidos = 0;
+  /** Fracción de la resolución que aguanta este equipo mientras algo se mueve. */
+  private calidad = 1;
+  private demora = 12;
+  private nombrado = { x: 0, y: 0, z: 0, cuando: 0 };
+  private renombrar = true;
+
   private quieto = matchMedia("(prefers-reduced-motion: reduce)");
-  private prioridad: number[];
-  private constelaciones: { titulo: string; lugares: { x: number; y: number }[] }[];
   private soltar = new AbortController();
   private observador: ResizeObserver;
 
   constructor(
     private lienzo: HTMLCanvasElement,
-    private nombres: HTMLCanvasElement,
+    capa: HTMLElement,
     private grafo: Grafo,
+    /** El nivel más hondo de la teoría completa: ahí la paleta llega al magenta. */
+    private nivelMaximo: number,
     private sucesos: Sucesos,
   ) {
-    const gl = lienzo.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "high-performance" });
+    const gl = lienzo.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" });
     if (!gl) throw new Error("Este navegador no tiene WebGL 2.");
     this.gl = gl;
     // El árbol es más ancho que alto. En una pantalla vertical, se acuesta.
     if (lienzo.clientHeight > lienzo.clientWidth) this.grafo = { ...grafo, nodos: grafo.nodos.map((n) => ({ ...n, x: -n.y, y: n.x })) };
-    this.pincel = nombres.getContext("2d")!;
-    this.letra = getComputedStyle(nombres).fontFamily;
+    this.nombres = new Nombres(capa);
     this.topePunto = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as Float32Array)[1];
-    this.programas = {
-      ramas: this.programa(RAMAS_V, RAMAS_F),
-      hilos: this.programa(HILOS_V, HILOS_F),
-      estrellas: this.programa(ESTRELLAS_V, ESTRELLAS_F),
-      polvo: this.programa(POLVO_V, POLVO_F),
-    };
+    this.programas = { ramas: this.programa(RAMAS_V, RAMAS_F), estrellas: this.programa(ESTRELLAS_V, ESTRELLAS_F), niebla: this.programa(NIEBLA_V, NIEBLA_F) };
 
     const { nodos } = this.grafo;
-    this.filas = Math.ceil(nodos.length / FILA);
-    this.estados = new Uint8Array(FILA * this.filas * 4);
-    this.estado = new Uint8Array(nodos.length);
-    const textura = () => this.textura(gl.RGBA8, gl.RGBA, this.estados);
-    this.texturas = { antes: textura(), ahora: textura(), foco: this.textura(gl.R8, gl.RED, new Uint8Array(FILA * this.filas)) };
-
-    const ramas = this.mallaDeRamas(nodos.flatMap((n, i) => (n.padre < 0 ? [] : [[n.padre, i] as [number, number]])), false);
-    this.ramas = this.subirRamas(ramas);
-    this.directas = this.subirRamas({ datos: new Float32Array(0), indices: new Uint32Array(0) });
-    this.hilos = this.mallaDeHilos();
-    [this.estrellas, this.nubes] = this.mallasDeEstrellas();
-    this.polvo = this.mallaDePolvo();
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
-
     for (const n of nodos) {
       this.limites.x0 = Math.min(this.limites.x0, n.x);
       this.limites.x1 = Math.max(this.limites.x1, n.x);
       this.limites.y0 = Math.min(this.limites.y0, n.y);
       this.limites.y1 = Math.max(this.limites.y1, n.y);
     }
-    const usos = nodos.map(() => 0);
-    for (const lista of grafo.requiere) for (const p of lista) usos[p]++;
-    const valor = (i: number) => (nodos[i].clase === "axioma" ? 1e6 : (nodos[i].nombre ? 300 : 0) + (nodos[i].clase === "resultado" ? 40 : 0) + usos[i] + nodos[i].peso * 0.3);
-    this.prioridad = nodos.map((_, i) => i).sort((a, b) => valor(b) - valor(a));
-    this.constelaciones = this.agrupar();
+
+    // Importancia: lo que cuelga de cada nodo. Lo que tiene nombre propio cuenta más.
+    const valor = nodos.map((n) => (n.nombre ? 7 : 1));
+    this.hijos = new Int32Array(nodos.length);
+    for (let i = nodos.length - 1; i >= 0; i--) {
+      if (nodos[i].padre < 0) continue;
+      valor[nodos[i].padre] += valor[i];
+      this.hijos[nodos[i].padre]++;
+    }
+    this.orden = nodos.map((_, i) => i).sort((a, b) => Number(nodos[b].axioma) - Number(nodos[a].axioma) || valor[b] - valor[a] || a - b);
+    this.puesto = new Int32Array(nodos.length);
+    this.orden.forEach((i, k) => (this.puesto[i] = k));
+
+    this.todas = new Float32Array(nodos.length * RAMA);
+    nodos.forEach((n, i) => n.padre >= 0 && this.curva(this.todas, i, n.padre, i, 0));
+    this.ramas = this.loteDeCurvas(SEGMENTOS, nodos.length);
+    this.arcos = this.loteDeCurvas(SEGMENTOS_ARCO, 0);
+    this.estrellas = this.loteDeEstrellas(nodos.length);
+
+    this.filas = Math.ceil(nodos.length / FILA);
+    this.estados = new Uint8Array(FILA * this.filas * 4);
+    this.estado = new Uint8Array(nodos.length);
+    const { x0, x1, y0, y1 } = this.limites;
+    this.altoNiebla = Math.max(16, Math.round((ANCHO_NIEBLA * (y1 - y0)) / (x1 - x0)));
+    this.niebla = new Uint8Array(ANCHO_NIEBLA * this.altoNiebla * 4);
+    this.texturas = {
+      antes: this.textura(FILA, this.filas, gl.RGBA8, gl.RGBA, this.estados),
+      ahora: this.textura(FILA, this.filas, gl.RGBA8, gl.RGBA, this.estados),
+      foco: this.textura(FILA, this.filas, gl.R8, gl.RED, new Uint8Array(FILA * this.filas)),
+      nieblaAntes: this.textura(ANCHO_NIEBLA, this.altoNiebla, gl.RGBA8, gl.RGBA, this.niebla, true),
+      niebla: this.textura(ANCHO_NIEBLA, this.altoNiebla, gl.RGBA8, gl.RGBA, this.niebla, true),
+    };
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
 
     this.escuchar();
     this.observador = new ResizeObserver(() => this.medir());
@@ -118,61 +157,84 @@ export class Cielo {
     this.medir();
     this.encuadrar();
     // Al entrar, la cámara está sobre las raíces y se aleja mientras se enciende el árbol.
-    this.camara = this.quieto.matches ? { ...this.meta } : { x: 0, y: 0, z: this.meta.z * 2.6 };
-    this.cuadro = requestAnimationFrame(this.dibujar);
+    this.camara = this.quieto.matches ? { ...this.meta } : { x: 0, y: 0, z: this.meta.z * 2.2 };
   }
 
   cerrar() {
     cancelAnimationFrame(this.cuadro);
     this.soltar.abort();
     this.observador.disconnect();
+    this.nombres.vaciar();
   }
 
   // ── Lo que se le pide desde fuera ─────────────────────────────────────────
 
   ponerDeduccion(d: Deduccion) {
-    const { gl } = this;
-    this.subir(this.texturas.antes, gl.RGBA, this.estados);
+    const { gl, texturas } = this;
+    const { nodos } = this.grafo;
+    this.subir(texturas.antes, FILA, this.filas, gl.RGBA, this.estados);
     this.estados = new Uint8Array(this.estados.length);
-    d.estado.forEach((e, i) => {
-      this.estados[i * 4] = e;
-      this.estados[i * 4 + 1] = d.nivel[i];
-    });
+    const encendidos = new Float32Array(nodos.length);
+    const profundo = (i: number) => Math.min(1, d.nivel[i] / this.nivelMaximo);
+    for (let i = nodos.length - 1; i >= 0; i--) {
+      encendidos[i] += d.estado[i] === OSCURO ? 0 : 1;
+      if (nodos[i].padre >= 0) encendidos[nodos[i].padre] += encendidos[i];
+      this.estados.set([d.estado[i], profundo(i) * 255, (encendidos[i] / nodos[i].peso) * 255], i * 4);
+    }
     this.estado = d.estado;
-    this.subir(this.texturas.ahora, gl.RGBA, this.estados);
-    this.ritmo = this.quieto.matches ? 0 : Math.min(0.09, OLEADA / Math.max(1, d.nivelMaximo));
-    this.cambio = this.reloj();
-    this.rotular = true;
+    this.subir(texturas.ahora, FILA, this.filas, gl.RGBA, this.estados);
+    this.subir(texturas.nieblaAntes, ANCHO_NIEBLA, this.altoNiebla, gl.RGBA, this.niebla);
+    this.niebla = this.difuminar(d, profundo);
+    this.subir(texturas.niebla, ANCHO_NIEBLA, this.altoNiebla, gl.RGBA, this.niebla);
+    this.dura = this.quieto.matches ? 0 : Math.min(OLEADA, d.nivelMaximo * 0.09);
+    this.oleada = this.dura * (this.nivelMaximo / Math.max(1, d.nivelMaximo));
+    this.cambio = this.pulsos = performance.now();
+    this.renombrar = true;
+    this.pedir();
   }
 
-  enfocar(nodo: number, raices: Set<number>, ramas: Set<number>, vecinos: number[]) {
+  enfocar(nodo: number, raices: Set<number>, ramas: Set<number>, usa: number[], usan: number[]) {
     this.elegido = nodo;
-    this.rotular = true;
-    if (nodo < 0) return;
+    this.renombrar = true;
+    this.pedir();
+    if (nodo < 0) {
+      this.vecinos = [];
+      return;
+    }
     const foco = new Uint8Array(FILA * this.filas);
     for (const i of ramas) foco[i] = 2;
     for (const i of raices) foco[i] = 1;
     foco[nodo] = 3;
-    this.subir(this.texturas.foco, this.gl.RED, foco);
-    this.enfocado = Math.min(this.enfocado, 0.3);
-    const pares = vecinos.slice(0, 500).map((v) => (raices.has(v) ? [v, nodo] : [nodo, v]) as [number, number]);
-    this.llenarRamas(this.directas, this.mallaDeRamas(pares, true));
+    this.subir(this.texturas.foco, FILA, this.filas, this.gl.RED, foco);
+    this.pulsos = performance.now();
+
+    const principales = [...usan].sort((a, b) => this.puesto[a] - this.puesto[b]).slice(0, ARCOS);
+    const { nodos } = this.grafo;
+    this.vecinos = [nodo, ...usa, ...principales];
+    const pares = [...usa.map((p) => [p, nodo]), ...principales.map((h) => [nodo, h])].filter(([a, b]) => nodos[b].padre !== a);
+    const fuerza = 0.8 * Math.min(1, (14 / Math.max(1, pares.length)) ** 0.6);
+    const datos = new Float32Array(pares.length * RAMA);
+    pares.forEach(([a, b], k) => this.curva(datos, k, a, b, fuerza));
+    this.llenar(this.arcos, datos, pares.length);
   }
 
   ponerMargen(margen: Margen) {
     this.margen = margen;
-    this.rotular = true;
+    this.renombrar = true;
+    this.pedir();
   }
 
   volarA(nodo: number) {
     const { x, y } = this.grafo.nodos[nodo];
     this.meta = { x, y, z: Math.max(this.meta.z, 0.6) };
+    this.entrada = false;
+    this.pedir();
   }
 
   encuadrar() {
     const { x0, x1, y0, y1 } = this.limites;
-    const [w, h] = this.hueco();
-    this.meta = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(w / (x1 - x0), h / (y1 - y0)) * 0.97 };
+    this.meta = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: this.zoomEntero() };
+    this.pedir();
   }
 
   acercar(factor: number) {
@@ -191,29 +253,45 @@ export class Cielo {
     return [this.margen.izquierda + w / 2, this.margen.arriba + h / 2];
   }
 
+  private zoomEntero() {
+    const { x0, x1, y0, y1 } = this.limites;
+    const [w, h] = this.hueco();
+    return Math.min(w / (x1 - x0), h / (y1 - y0)) * 0.96;
+  }
+
   private zoom(factor: number, px: number, py: number) {
     const [cx, cy] = this.centro();
     const m = this.meta;
-    const minimo = (Math.min(...this.hueco()) / (this.limites.x1 - this.limites.x0)) * 0.6;
-    const z = Math.min(ZOOM_MAXIMO, Math.max(minimo, m.z * factor));
+    const z = Math.min(ZOOM_MAXIMO, Math.max(this.zoomEntero() * 0.6, m.z * factor));
     // El punto que está bajo el cursor no se mueve.
     this.meta = { x: m.x + (px - cx) / m.z - (px - cx) / z, y: m.y + (py - cy) / m.z - (py - cy) / z, z };
+    this.entrada = false;
+    this.pedir();
   }
 
-  private enPantalla(i: number): [number, number] {
+  private mover(dx: number, dy: number) {
+    this.meta = { ...this.meta, x: this.meta.x - dx / this.meta.z, y: this.meta.y - dy / this.meta.z };
+    this.entrada = false;
+    this.pedir();
+  }
+
+  private enPantalla = (i: number): [number, number] => {
     const n = this.grafo.nodos[i];
     const [cx, cy] = this.centro();
     return [(n.x - this.camara.x) * this.camara.z + cx, (n.y - this.camara.y) * this.camara.z + cy];
-  }
+  };
 
+  /** El nodo visible más cercano a un punto. */
   private cerca(px: number, py: number, radio: number) {
+    const { nodos } = this.grafo;
+    const [cx, cy] = this.centro();
+    const { x, y, z } = this.camara;
     let mejor = -1;
     let menor = radio;
-    for (let i = 0; i < this.grafo.nodos.length; i++) {
-      const [x, y] = this.enPantalla(i);
+    for (const i of this.visibles) {
       // Los axiomas y lo que se ha elegido son más grandes: se alcanzan desde más lejos.
-      const ventaja = this.grafo.nodos[i].clase === "axioma" || this.estado[i] === ACEPTADO || this.estado[i] === NEGADO ? 6 : 0;
-      const d = Math.hypot(x - px, y - py) - ventaja;
+      const ventaja = nodos[i].axioma || this.estado[i] === ACEPTADO || this.estado[i] === NEGADO ? 6 : 0;
+      const d = Math.hypot((nodos[i].x - x) * z + cx - px, (nodos[i].y - y) * z + cy - py) - ventaja;
       if (d < menor) {
         menor = d;
         mejor = i;
@@ -227,16 +305,23 @@ export class Cielo {
     const signal = this.soltar.signal;
     const dedos = new Map<number, [number, number]>();
     let recorrido = 0;
+    const punto = (e: MouseEvent): [number, number] => {
+      const r = lienzo.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
+    const senalar = (i: number) => {
+      if (i === this.sobre) return;
+      this.sobre = i;
+      this.renombrar = true;
+      lienzo.style.cursor = i < 0 ? "" : "pointer";
+      this.pedir();
+    };
+
     lienzo.addEventListener("webglcontextlost", (e) => {
       e.preventDefault();
       cancelAnimationFrame(this.cuadro);
     }, { signal });
     lienzo.addEventListener("webglcontextrestored", () => this.sucesos.alRecuperar(), { signal });
-    const punto = (e: MouseEvent): [number, number] => {
-      const r = lienzo.getBoundingClientRect();
-      return [e.clientX - r.left, e.clientY - r.top];
-    };
-
     lienzo.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       lienzo.setPointerCapture(e.pointerId);
@@ -247,12 +332,7 @@ export class Cielo {
       const p = punto(e);
       const previo = dedos.get(e.pointerId);
       if (!previo) {
-        const i = e.pointerType === "touch" ? -1 : this.cerca(...p, 14);
-        if (i !== this.sobre) {
-          this.sobre = i;
-          this.rotular = true;
-          lienzo.style.cursor = i < 0 ? "" : "pointer";
-        }
+        if (e.pointerType !== "touch") senalar(this.cerca(...p, 14));
         return;
       }
       const otro = [...dedos].find(([id]) => id !== e.pointerId)?.[1];
@@ -261,9 +341,8 @@ export class Cielo {
         this.zoom(factor, (p[0] + otro[0]) / 2, (p[1] + otro[1]) / 2);
       }
       const parte = otro ? 2 : 1;
-      this.meta.x -= (p[0] - previo[0]) / this.meta.z / parte;
-      this.meta.y -= (p[1] - previo[1]) / this.meta.z / parte;
       recorrido += Math.hypot(p[0] - previo[0], p[1] - previo[1]) + (otro ? 100 : 0);
+      this.mover((p[0] - previo[0]) / parte, (p[1] - previo[1]) / parte);
       dedos.set(e.pointerId, p);
       // Al arrastrar, el dibujo va pegado al cursor.
       if (recorrido > 6) this.camara = { ...this.meta };
@@ -274,10 +353,7 @@ export class Cielo {
     };
     lienzo.addEventListener("pointerup", levantar, { signal });
     lienzo.addEventListener("pointercancel", levantar, { signal });
-    lienzo.addEventListener("pointerleave", () => {
-      this.sobre = -1;
-      this.rotular = true;
-    }, { signal });
+    lienzo.addEventListener("pointerleave", () => senalar(-1), { signal });
     lienzo.addEventListener("wheel", (e) => {
       e.preventDefault();
       const paso = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
@@ -285,16 +361,15 @@ export class Cielo {
     }, { signal, passive: false });
     lienzo.addEventListener("dblclick", (e) => this.zoom(1.9, ...punto(e)), { signal });
     lienzo.addEventListener("keydown", (e) => {
-      const paso = 90 / this.meta.z;
       const teclas: Record<string, () => void> = {
         "+": () => this.acercar(1.4),
         "=": () => this.acercar(1.4),
         "-": () => this.acercar(1 / 1.4),
         "0": () => this.encuadrar(),
-        ArrowLeft: () => (this.meta.x -= paso),
-        ArrowRight: () => (this.meta.x += paso),
-        ArrowUp: () => (this.meta.y -= paso),
-        ArrowDown: () => (this.meta.y += paso),
+        ArrowLeft: () => this.mover(90, 0),
+        ArrowRight: () => this.mover(-90, 0),
+        ArrowUp: () => this.mover(0, 90),
+        ArrowDown: () => this.mover(0, -90),
       };
       if (!teclas[e.key] || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
@@ -306,96 +381,170 @@ export class Cielo {
     const primera = this.ancho === 1;
     this.ancho = this.lienzo.clientWidth || 1;
     this.alto = this.lienzo.clientHeight || 1;
-    this.dpr = Math.min(2, devicePixelRatio || 1);
-    for (const l of [this.lienzo, this.nombres]) {
-      l.width = Math.round(this.ancho * this.dpr);
-      l.height = Math.round(this.alto * this.dpr);
-    }
-    this.rotular = true;
+    this.nombres.medir();
+    this.renombrar = true;
     if (!primera && this.elegido < 0) this.encuadrar();
+    this.pedir();
   }
 
-  // ── Cada cuadro ───────────────────────────────────────────────────────────
+  // ── Cuándo se dibuja ──────────────────────────────────────────────────────
 
-  private reloj() {
-    return (performance.now() - this.inicio) / 1000;
+  private pedir() {
+    if (this.cuadro === 0) this.cuadro = requestAnimationFrame(this.dibujar);
   }
 
-  private dibujar = () => {
-    this.cuadro = requestAnimationFrame(this.dibujar);
-    const ahora = this.reloj();
-    const paso = Math.min(0.1, ahora - this.antes);
+  private dibujar = (ahora: number) => {
+    const paso = this.seguidos === 0 ? 0.016 : Math.min(0.1, (ahora - this.antes) / 1000);
+    if (this.seguidos > 0) this.medirRitmo(ahora - this.antes);
     this.antes = ahora;
 
     const { camara, meta } = this;
-    const suave = this.quieto.matches ? 1 : 1 - Math.exp(-paso * (ahora < 5 && this.elegido < 0 ? 1.5 : 7));
-    const lejos = Math.abs(meta.x - camara.x) * camara.z + Math.abs(meta.y - camara.y) * camara.z + Math.abs(Math.log(meta.z / camara.z)) * 200;
-    if (lejos > 0.05) {
+    const suave = this.quieto.matches ? 1 : 1 - Math.exp(-paso * (this.entrada ? 1.8 : 9));
+    const lejos = Math.abs(meta.x - camara.x) * camara.z + Math.abs(meta.y - camara.y) * camara.z + Math.abs(Math.log(meta.z / camara.z)) * 300;
+    if (lejos > 0.3) {
       camara.x += (meta.x - camara.x) * suave;
       camara.y += (meta.y - camara.y) * suave;
       camara.z *= (meta.z / camara.z) ** suave;
-      this.rotular = true;
-    }
+    } else this.camara = { ...meta };
     const enfoque = this.elegido < 0 ? 0 : 1;
-    this.enfocado += (enfoque - this.enfocado) * (1 - Math.exp(-paso * 6));
+    this.enfocado += (enfoque - this.enfocado) * (this.quieto.matches ? 1 : 1 - Math.exp(-paso * 8));
+    if (Math.abs(enfoque - this.enfocado) < 0.01) this.enfocado = enfoque;
 
-    this.pintar(ahora);
-    if (this.rotular) {
-      this.rotular = false;
-      this.ponerNombres();
-    }
-    if (this.elegido >= 0) this.sucesos.alMover(...this.enPantalla(this.elegido), camara.z);
+    const tiempo = performance.now();
+    const cambiando = tiempo - this.cambio < (this.dura + 1) * 1000;
+    const latiendo = !this.quieto.matches && tiempo - this.pulsos < PULSOS * 1000;
+    const sigue = lejos > 0.3 || cambiando || latiendo || this.enfocado !== enfoque;
+
+    // El último cuadro, el que se queda, va siempre a toda resolución.
+    this.ajustar(sigue ? this.calidad : 1);
+    this.reunir();
+    this.pintar(tiempo, latiendo);
+    this.ponerNombres(tiempo, sigue);
+    if (this.elegido >= 0) this.sucesos.alMover(...this.enPantalla(this.elegido), this.camara.z);
+
+    this.seguidos = sigue ? this.seguidos + 1 : 0;
+    this.cuadro = sigue ? requestAnimationFrame(this.dibujar) : 0;
   };
 
-  private pintar(ahora: number) {
-    const { gl, programas, camara, dpr } = this;
+  /** Baja o sube la resolución según lo que tarden los cuadros. */
+  private medirRitmo(ms: number) {
+    this.demora += (Math.min(ms, 120) - this.demora) * 0.2;
+    if (this.seguidos % 8 !== 0) return;
+    if (this.demora > 24) this.calidad = Math.max(0.35, this.calidad * 0.8);
+    else if (this.demora < 17.5 && this.calidad < 1) this.calidad = Math.min(1, this.calidad * 1.1);
+  }
+
+  private ajustar(calidad: number) {
+    const dpr = Math.min(2, devicePixelRatio || 1) * calidad;
+    const w = Math.max(1, Math.round(this.ancho * dpr));
+    const h = Math.max(1, Math.round(this.alto * dpr));
+    if (this.lienzo.width === w && this.lienzo.height === h) return;
+    this.lienzo.width = w;
+    this.lienzo.height = h;
+  }
+
+  /** Elige lo que hay que dibujar: lo que está en pantalla y tiene bastante importancia para este zoom. */
+  private reunir() {
+    const { nodos } = this.grafo;
+    const { x, y, z } = this.camara;
     const [cx, cy] = this.centro();
+    const base = DE_LEJOS * Math.min(1, Math.sqrt((this.ancho * this.alto) / 1_100_000));
+    const limite = base * Math.max(1, z / this.zoomEntero()) ** 1.7;
+    const borde = 60 / z;
+    const x0 = x - cx / z - borde;
+    const x1 = x + (this.ancho - cx) / z + borde;
+    const y0 = y - cy / z - borde;
+    const y1 = y + (this.alto - cy) / z + borde;
+    const { datos: r } = this.ramas;
+    const { datos: e } = this.estrellas;
+    const abiertos = Math.min(nodos.length, Math.ceil(limite));
+    let nr = 0;
+    let ne = 0;
+    this.visibles.length = 0;
+
+    const poner = (i: number, k: number, fijo: boolean) => {
+      const n = nodos[i];
+      // Lo último en abrirse aparece poco a poco.
+      const opacidad = fijo ? 1 : Math.min(1, (limite - k) / (limite * 0.2));
+      const dentro = n.x > x0 && n.x < x1 && n.y > y0 && n.y < y1;
+      if (n.padre >= 0) {
+        const p = nodos[n.padre];
+        if (Math.max(n.x, p.x) > x0 && Math.min(n.x, p.x) < x1 && Math.max(n.y, p.y) > y0 && Math.min(n.y, p.y) < y1) {
+          const de = i * RAMA;
+          for (let j = 0; j < RAMA; j++) r[nr + j] = this.todas[de + j];
+          r[nr + 10] = opacidad;
+          nr += RAMA;
+        }
+      }
+      if (!dentro) return;
+      const plegado = this.hijos[i] > 0 && k > limite * 0.5 ? 1 : 0;
+      e[ne] = n.x;
+      e[ne + 1] = n.y;
+      e[ne + 2] = i;
+      e[ne + 3] = n.axioma ? 4.2 : 1 + Math.min(1.7, Math.log2(n.peso) * 0.17) + (n.nombre ? 0.45 : 0);
+      e[ne + 4] = n.axioma ? 1 : 0;
+      e[ne + 5] = opacidad;
+      e[ne + 6] = plegado;
+      ne += ESTRELLA;
+      this.visibles.push(i);
+    };
+    for (let k = 0; k < abiertos; k++) poner(this.orden[k], k, false);
+    // Lo elegido, sus vecinos y lo que se ha decidido se ven a cualquier distancia.
+    const aparte = new Set(this.vecinos);
+    this.estado.forEach((s, i) => (s === ACEPTADO || s === NEGADO || s === CONTRADICCION || s === REFUTADO) && aparte.add(i));
+    for (const i of aparte) if (this.puesto[i] >= abiertos) poner(i, 0, true);
+
+    this.llenar(this.ramas, r.subarray(0, nr), nr / RAMA);
+    this.llenar(this.estrellas, e.subarray(0, ne), ne / ESTRELLA);
+  }
+
+  private pintar(tiempo: number, latiendo: boolean) {
+    const { gl, programas, camara, texturas, limites } = this;
+    const dpr = this.lienzo.width / this.ancho;
+    const [cx, cy] = this.centro();
+    const desde = (tiempo - this.cambio) / 1000;
     gl.viewport(0, 0, this.lienzo.width, this.lienzo.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    [this.texturas.antes, this.texturas.ahora, this.texturas.foco].forEach((t, k) => {
+    const nombres = { uAntes: texturas.antes, uAhora: texturas.ahora, uFoco: texturas.foco, uNieblaAntes: texturas.nieblaAntes, uNiebla: texturas.niebla };
+    Object.values(nombres).forEach((t, k) => {
       gl.activeTexture(gl.TEXTURE0 + k);
       gl.bindTexture(gl.TEXTURE_2D, t);
     });
     const usar = (p: Programa) => {
       gl.useProgram(p.id);
+      Object.keys(nombres).forEach((n, k) => gl.uniform1i(p.u(n), k));
       gl.uniform2f(p.u("uVista"), this.lienzo.width, this.lienzo.height);
       gl.uniform3f(p.u("uCamara"), camara.x, camara.y, camara.z * dpr);
       gl.uniform2f(p.u("uCentro"), cx * dpr, cy * dpr);
       gl.uniform1f(p.u("uDpr"), dpr);
-      gl.uniform1i(p.u("uAntes"), 0);
-      gl.uniform1i(p.u("uAhora"), 1);
-      gl.uniform1i(p.u("uFoco"), 2);
       gl.uniform1f(p.u("uEnfocado"), this.enfocado);
-      gl.uniform1f(p.u("uDesde"), ahora - this.cambio);
-      gl.uniform1f(p.u("uRitmo"), this.ritmo);
-      gl.uniform1f(p.u("uReloj"), this.quieto.matches ? 0 : ahora);
+      gl.uniform1f(p.u("uDesde"), desde);
+      gl.uniform1f(p.u("uOleada"), this.oleada);
+      return p.u;
     };
 
-    usar(programas.polvo);
-    gl.bindVertexArray(this.polvo.vao);
-    gl.drawArrays(gl.POINTS, 0, this.polvo.cuantos);
+    let u = usar(programas.niebla);
+    const [mx, my] = this.margenNiebla();
+    gl.uniform4f(u("uCaja"), limites.x0 - mx, limites.y0 - my, limites.x1 - limites.x0 + 2 * mx, limites.y1 - limites.y0 + 2 * my);
+    gl.uniform1f(u("uMezcla"), this.quieto.matches ? 1 : Math.min(1, desde / (this.dura + 0.6)));
+    // De cerca se desvanece: si no, taparía el muro con un solo color.
+    gl.uniform1f(u("uFuerza"), (1 - 0.75 * this.enfocado) * Math.min(1, (1.6 * this.zoomEntero()) / camara.z));
+    gl.bindVertexArray(null);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    usar(programas.estrellas);
-    gl.uniform1f(programas.estrellas.u("uTope"), this.topePunto);
-    gl.uniform1f(programas.estrellas.u("uNube"), 1);
-    gl.bindVertexArray(this.nubes.vao);
-    gl.drawArrays(gl.POINTS, 0, this.nubes.cuantos);
-
-    usar(programas.hilos);
-    gl.uniform1f(programas.hilos.u("uFuerza"), 0.04 * Math.min(3, (camara.z / 0.2) ** 0.5));
-    gl.bindVertexArray(this.hilos.vao);
-    gl.drawArrays(gl.LINES, 0, this.hilos.cuantos);
-
-    usar(programas.ramas);
-    for (const malla of this.elegido < 0 && this.enfocado < 0.02 ? [this.ramas] : [this.ramas, this.directas]) {
-      gl.bindVertexArray(malla.vao);
-      gl.drawElements(gl.TRIANGLES, malla.cuantos, gl.UNSIGNED_INT, 0);
+    u = usar(programas.ramas);
+    gl.uniform1f(u("uReloj"), (tiempo / 1000) % 1000);
+    gl.uniform1f(u("uPulso"), latiendo ? Math.min(1, PULSOS - (tiempo - this.pulsos) / 1000) : 0);
+    gl.bindVertexArray(this.ramas.vao);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTOS + 1) * 2, this.ramas.cuantos);
+    if (this.elegido >= 0 && this.arcos.cuantos > 0) {
+      gl.bindVertexArray(this.arcos.vao);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTOS_ARCO + 1) * 2, this.arcos.cuantos);
     }
 
-    usar(programas.estrellas);
-    gl.uniform1f(programas.estrellas.u("uTope"), this.topePunto);
-    gl.uniform1f(programas.estrellas.u("uNube"), 0);
+    u = usar(programas.estrellas);
+    gl.uniform1f(u("uTope"), this.topePunto);
     gl.bindVertexArray(this.estrellas.vao);
     gl.drawArrays(gl.POINTS, 0, this.estrellas.cuantos);
     gl.bindVertexArray(null);
@@ -403,114 +552,118 @@ export class Cielo {
 
   // ── Nombres ───────────────────────────────────────────────────────────────
 
-  /** Cada capítulo es una constelación. Su nombre va donde hay más nodos suyos y menos de otros. */
-  private agrupar() {
-    const { nodos, capitulos } = this.grafo;
-    const LADO = 380;
-    const zonas = new Map<string, number[]>();
-    nodos.forEach((n, i) => {
-      const clave = `${Math.round(n.x / LADO)},${Math.round(n.y / LADO)}`;
-      zonas.set(clave, [...(zonas.get(clave) ?? []), i]);
-    });
-    return capitulos
-      .map((c, k) => {
-        const lugares = [...zonas.values()]
-          .map((zona) => ({ zona, suyos: zona.filter((i) => nodos[i].capitulo === k) }))
-          .filter(({ suyos }) => suyos.length >= 12)
-          .map(({ zona, suyos }) => {
-            const media = (eje: "x" | "y") => suyos.reduce((s, i) => s + nodos[i][eje], 0) / suyos.length;
-            return { x: media("x"), y: media("y"), valor: suyos.length ** 2 / zona.length };
-          })
-          .sort((a, b) => b.valor - a.valor)
-          .slice(0, 5);
-        return { titulo: c.titulo, lugares };
-      })
-      .filter((c) => c.lugares.length > 0)
-      .sort((a, b) => b.lugares[0].valor - a.lugares[0].valor);
-  }
-
-  private ponerNombres() {
-    const { pincel: c, camara, dpr, letra } = this;
-    const { nodos } = this.grafo;
-    const [cx, cy] = this.centro();
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, this.ancho, this.alto);
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.lineJoin = "round";
-    const ocupado: [number, number, number, number][] = [];
-    const cabe = (x: number, y: number, w: number, h: number) => {
-      const caja: [number, number, number, number] = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
-      if (ocupado.some((o) => caja[0] < o[2] && caja[2] > o[0] && caja[1] < o[3] && caja[3] > o[1])) return false;
-      ocupado.push(caja);
-      return true;
-    };
-    const escribir = (texto: string, x: number, y: number, color: string) => {
-      c.strokeStyle = "rgb(6 10 8 / 0.8)";
-      c.lineWidth = 4;
-      c.strokeText(texto, x, y);
-      c.fillStyle = color;
-      c.fillText(texto, x, y);
-    };
-    const rotulo = (i: number, tam: number, forzar = false) => {
+  private ponerNombres(tiempo: number, sigue: boolean) {
+    const { camara, nombrado } = this;
+    const movido = camara.x !== nombrado.x || camara.y !== nombrado.y || camara.z !== nombrado.z;
+    if (!movido && !this.renombrar) return;
+    const donde = (i: number): [number, number] => {
       const [x, y] = this.enPantalla(i);
-      if (x < -60 || y < -20 || x > this.ancho + 60 || y > this.alto + 20) return false;
-      const n = nodos[i];
-      const texto = n.sigla ?? n.nombre ?? n.rotulo;
-      c.font = `${n.clase === "definicion" ? "italic " : ""}600 ${tam}px ${letra}`;
-      const alto = y + 11 + tam * 0.7 + Math.min(10, camara.z * 3);
-      const ancho = c.measureText(texto).width;
-      if (!cabe(x, alto, ancho + 14, tam + 7) && !forzar) return false;
-      const e = this.estado[i];
-      const color = e === ACEPTADO ? "#9fd4ff" : e === NEGADO || e === CONTRADICCION ? "#ff9aa2" : e === OSCURO ? "#8c9c93" : n.clase === "definicion" ? "#f0dc8c" : "#eafff2";
-      escribir(texto, x, alto, color);
-      return true;
+      return [x, y + 9 + Math.min(12, camara.z * 4)];
     };
-
-    if (this.sobre >= 0 && this.sobre !== this.elegido) rotulo(this.sobre, 18, true);
-    // El elegido ya tiene su nombre en el panel, pero aquí se ve cuál es.
-    if (this.elegido >= 0) {
-      rotulo(this.elegido, 20, true);
-      c.beginPath();
-      c.arc(...this.enPantalla(this.elegido), 9 + camara.z * 4, 0, 2 * Math.PI);
-      c.strokeStyle = "rgb(255 255 255 / 0.75)";
-      c.lineWidth = 1.25;
-      c.stroke();
+    // Mientras se mueve, los nombres siguen a su nodo; qué nombres se ven se decide de vez en cuando.
+    if (!this.renombrar && sigue && tiempo - nombrado.cuando < 160) {
+      this.nombres.seguir(donde);
+      return;
     }
-    this.estado.forEach((e, i) => {
-      if (nodos[i].clase === "axioma" || e === ACEPTADO || e === NEGADO || e === CONTRADICCION) rotulo(i, 16);
-    });
-    if (this.elegido >= 0) return;
-
-    // De lejos se leen los capítulos y, al acercarse, los teoremas.
-    const de = Math.max(0, Math.min(1, (0.75 - camara.z) / 0.3));
-    if (de > 0) {
-      const tam = Math.max(13, Math.min(22, this.ancho / 72));
-      c.font = `italic 500 ${tam}px ${letra}`;
-      c.globalAlpha = de;
-      for (const { titulo, lugares } of this.constelaciones) {
-        const lineas = partir(titulo);
-        const ancho = Math.max(...lineas.map((l) => c.measureText(l).width));
-        for (const g of lugares) {
-          const x = (g.x - camara.x) * camara.z + cx;
-          const y = (g.y - camara.y) * camara.z + cy;
-          if (x < 0 || x > this.ancho || y < 0 || y > this.alto || !cabe(x, y, ancho + 12, tam * 1.05 * lineas.length + 4)) continue;
-          lineas.forEach((l, k) => escribir(l, x, y + (k - (lineas.length - 1) / 2) * tam * 1.05, "rgb(240 250 244 / 0.92)"));
-          break;
-        }
-      }
-      c.globalAlpha = 1;
-    }
-    const cuantos = camara.z < 0.35 ? 0 : Math.min(120, Math.round(20 + camara.z * 45));
-    let puestos = 0;
-    for (const i of this.prioridad) {
-      if (puestos >= cuantos) break;
-      if (!nodos[i].nombre && camara.z < 1.6) continue;
-      if (rotulo(i, 15)) puestos++;
-    }
+    this.renombrar = false;
+    this.nombrado = { ...camara, cuando: tiempo };
+    const cerca = camara.z / this.zoomEntero();
+    this.nombres.elegir(this.candidatos(donde, cerca), Math.round(Math.min(46, (this.ancho < 700 ? 14 : 24) + cerca * 3)));
+    // Al parar tiene que quedar todo en su sitio: si se decidió a medio camino, se repite.
+    if (sigue) this.nombrado.z = NaN;
   }
 
-  // ── Mallas ────────────────────────────────────────────────────────────────
+  private *candidatos(donde: (i: number) => [number, number], cerca: number): Iterable<Candidato> {
+    const { nodos } = this.grafo;
+    const tono = (i: number) => {
+      const e = this.estado[i];
+      return e === ACEPTADO ? "aceptado" : e === NEGADO ? "negado" : e === REFUTADO ? "refutado" : e === CONTRADICCION ? "contradiccion" : e === OSCURO ? "oscuro" : "demostrado";
+    };
+    const uno = (nodo: number, extra: Partial<Candidato> = {}): Candidato => {
+      const n = nodos[nodo];
+      const [x, y] = donde(nodo);
+      return { nodo, texto: n.sigla ?? n.nombre ?? n.rotulo, x, y, tono: tono(nodo), ...extra };
+    };
+    if (this.elegido >= 0) yield uno(this.elegido, { grande: true, fijo: true });
+    if (this.sobre >= 0 && this.sobre !== this.elegido) yield uno(this.sobre, { fijo: true });
+    const resto = this.visibles.filter((i) => i !== this.elegido && i !== this.sobre);
+    const decididos = resto.filter((i) => nodos[i].axioma || this.estado[i] === ACEPTADO || this.estado[i] === NEGADO || this.estado[i] === CONTRADICCION);
+    for (const i of decididos) yield uno(i);
+    const vecinos = new Set(this.vecinos);
+    const interesan = this.elegido >= 0 ? resto.filter((i) => vecinos.has(i)) : resto;
+    for (const i of interesan) if (!nodos[i].axioma && nodos[i].nombre) yield uno(i);
+    // Los que no tienen nombre propio solo se rotulan de cerca.
+    if (cerca > 7 || this.elegido >= 0) for (const i of interesan) if (!nodos[i].axioma && !nodos[i].nombre) yield uno(i);
+  }
+
+  // ── Mallas y texturas ─────────────────────────────────────────────────────
+
+  /** Curva de a hasta b. Las ramas salen en la dirección en que venía la anterior, como en un árbol. */
+  private curva(datos: Float32Array, k: number, a: number, b: number, arco: number) {
+    const { nodos } = this.grafo;
+    const p = nodos[a];
+    const q = nodos[b];
+    const largo = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+    const dx = (q.x - p.x) / largo;
+    const dy = (q.y - p.y) / largo;
+    let [tx, ty] = [dx, dy];
+    if (arco > 0) [tx, ty] = [dx * 0.9 - dy * 0.45, dy * 0.9 + dx * 0.45];
+    else if (p.padre >= 0) {
+      const abuelo = nodos[p.padre];
+      const l = Math.hypot(p.x - abuelo.x, p.y - abuelo.y) || 1;
+      tx = dx * 0.45 + ((p.x - abuelo.x) / l) * 0.55;
+      ty = dy * 0.45 + ((p.y - abuelo.y) / l) * 0.55;
+    }
+    const grosor = (peso: number) => 0.7 + Math.log2(peso) * 0.42;
+    const fino = 0.5 + 1.25 * arco;
+    const ga = arco > 0 ? fino : Math.min(grosor(p.peso), grosor(q.peso) * 1.5);
+    const gb = arco > 0 ? fino : grosor(q.peso);
+    datos.set([p.x, p.y, q.x, q.y, p.x + tx * largo * 0.5, p.y + ty * largo * 0.5, ga, gb, a, b, 1, arco], k * RAMA);
+  }
+
+  private margenNiebla(): [number, number] {
+    const { x0, x1, y0, y1 } = this.limites;
+    return [(x1 - x0) * 0.12, (y1 - y0) * 0.12];
+  }
+
+  /** Reparte la luz de cada nodo en una imagen muy pequeña y la difumina. */
+  private difuminar(d: Deduccion, profundo: (i: number) => number) {
+    const w = ANCHO_NIEBLA;
+    const h = this.altoNiebla;
+    const { x0, x1, y0, y1 } = this.limites;
+    const [mx, my] = this.margenNiebla();
+    let luz = new Float32Array(w * h * 3);
+    this.grafo.nodos.forEach((n, i) => {
+      const e = d.estado[i];
+      if (e === OSCURO) return;
+      const c = e === ACEPTADO ? [0.8, 1.6, 3] : e === NEGADO || e === CONTRADICCION ? [8, 1, 2] : e === REFUTADO ? [6, 2, 0.6] : colorDeNivel(profundo(i));
+      const px = Math.floor(((n.x - x0 + mx) / (x1 - x0 + 2 * mx)) * w);
+      const py = Math.floor(((n.y - y0 + my) / (y1 - y0 + 2 * my)) * h);
+      for (let k = 0; k < 3; k++) luz[(py * w + px) * 3 + k] += c[k] ** 1.6;
+    });
+    // Tres medias móviles seguidas se parecen mucho a un desenfoque gaussiano.
+    const R = 5;
+    for (let vez = 0; vez < 3; vez++) {
+      for (const [paso, largo, otros, salto] of [[3, w, h, w * 3], [w * 3, h, w, 3]]) {
+        const sale = new Float32Array(luz.length);
+        for (let o = 0; o < otros; o++)
+          for (let k = 0; k < 3; k++) {
+            const base = o * salto + k;
+            let suma = 0;
+            for (let t = -R; t < largo; t++) {
+              if (t + R < largo) suma += luz[base + (t + R) * paso];
+              if (t - R - 1 >= 0) suma -= luz[base + (t - R - 1) * paso];
+              if (t >= 0) sale[base + t * paso] = suma / (2 * R + 1);
+            }
+          }
+        luz = sale;
+      }
+    }
+    const imagen = new Uint8Array(w * h * 4);
+    // Se comprime para que donde hay mucho no se queme.
+    for (let i = 0; i < w * h; i++) for (let k = 0; k < 3; k++) imagen[i * 4 + k] = 120 * (1 - Math.exp(-luz[i * 3 + k] * 1.5));
+    return imagen;
+  }
 
   private programa(vertices: string, fragmentos: string): Programa {
     const { gl } = this;
@@ -532,166 +685,64 @@ export class Cielo {
     return { id, u };
   }
 
-  private textura(interno: number, formato: number, datos: Uint8Array) {
+  private textura(w: number, h: number, interno: number, formato: number, datos: Uint8Array, suave = false) {
     const { gl } = this;
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, interno, FILA, this.filas, 0, formato, gl.UNSIGNED_BYTE, datos);
-    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, interno, w, h, 0, formato, gl.UNSIGNED_BYTE, datos);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, suave ? gl.LINEAR : gl.NEAREST);
     for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
     return t;
   }
 
-  private subir(t: WebGLTexture, formato: number, datos: Uint8Array) {
+  private subir(t: WebGLTexture, w: number, h: number, formato: number, datos: Uint8Array) {
     const { gl } = this;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, FILA, this.filas, formato, gl.UNSIGNED_BYTE, datos);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, formato, gl.UNSIGNED_BYTE, datos);
   }
 
-  /** Sube números en grupos y dice qué atributo es cada uno. */
-  private malla(datos: Float32Array, partes: number[], cuantos?: number): Malla & { datos: WebGLBuffer } {
+  /** Lote cuyos datos cambian: los atributos son grupos seguidos de números. */
+  private lote(partes: number[], desde: number, cuantos: number, porInstancia: boolean): Lote {
     const { gl } = this;
     const vao = gl.createVertexArray();
     const buffer = gl.createBuffer();
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, datos, gl.STATIC_DRAW);
     const total = partes.reduce((a, b) => a + b, 0);
-    let desde = 0;
+    let salto = 0;
     partes.forEach((n, k) => {
-      gl.enableVertexAttribArray(k);
-      gl.vertexAttribPointer(k, n, gl.FLOAT, false, total * 4, desde * 4);
-      desde += n;
+      gl.enableVertexAttribArray(desde + k);
+      gl.vertexAttribPointer(desde + k, n, gl.FLOAT, false, total * 4, salto * 4);
+      if (porInstancia) gl.vertexAttribDivisor(desde + k, 1);
+      salto += n;
     });
     gl.bindVertexArray(null);
-    return { vao, cuantos: cuantos ?? datos.length / total, datos: buffer };
+    return { vao, buffer, datos: new Float32Array(cuantos * total), cuantos: 0 };
   }
 
-  /** Curvas entre pares de nodos. Las ramas salen en la dirección en que venía la anterior, como en un árbol. */
-  private mallaDeRamas(pares: [number, number][], directas: boolean) {
-    const { nodos } = this.grafo;
-    const POR_VERTICE = 12;
-    const trozos = directas ? SEGMENTOS_ARCO : SEGMENTOS;
-    const datos = new Float32Array(pares.length * (trozos + 1) * 2 * POR_VERTICE);
-    const indices = new Uint32Array(pares.length * trozos * 6);
-    // Cuando son cientos, cada arco es más tenue y más fino: si no, sumados se vuelven blancos.
-    const fuerza = directas ? 0.8 * Math.min(1, (14 / pares.length) ** 0.75) : 0;
-    const grosorArco = 0.5 + 1.25 * fuerza;
-    let v = 0;
-    let k = 0;
-    for (const [a, b] of pares) {
-      const p = nodos[a];
-      const q = nodos[b];
-      const dx = q.x - p.x;
-      const dy = q.y - p.y;
-      const largo = Math.hypot(dx, dy) || 1;
-      let tx = dx / largo;
-      let ty = dy / largo;
-      if (directas) {
-        // Un arco, siempre hacia el mismo lado.
-        [tx, ty] = [tx * 0.9 - ty * 0.45, ty * 0.9 + tx * 0.45];
-      } else if (p.padre >= 0) {
-        const abuelo = nodos[p.padre];
-        const l = Math.hypot(p.x - abuelo.x, p.y - abuelo.y) || 1;
-        tx = tx * 0.45 + ((p.x - abuelo.x) / l) * 0.55;
-        ty = ty * 0.45 + ((p.y - abuelo.y) / l) * 0.55;
-      }
-      // Curva cuadrática con el punto de control en esa dirección.
-      const mx = p.x + tx * largo * 0.5;
-      const my = p.y + ty * largo * 0.5;
-      const grosor = (n: number) => 0.7 + Math.log2(n) * 0.42;
-      const ga = directas ? grosorArco : Math.min(grosor(p.peso), grosor(q.peso) * 1.5);
-      const gb = directas ? grosorArco : grosor(q.peso);
-      const base = v / POR_VERTICE;
-      for (let s = 0; s <= trozos; s++) {
-        const t = s / trozos;
-        const u = 1 - t;
-        const x = u * u * p.x + 2 * u * t * mx + t * t * q.x;
-        const y = u * u * p.y + 2 * u * t * my + t * t * q.y;
-        const ux = 2 * u * (mx - p.x) + 2 * t * (q.x - mx);
-        const uy = 2 * u * (my - p.y) + 2 * t * (q.y - my);
-        const l = Math.hypot(ux, uy) || 1;
-        for (const lado of [-1, 1]) {
-          datos.set([x, y, -uy / l, ux / l, lado, t, ga + (gb - ga) * t, fuerza, a, b, p.clase === "definicion" ? 1 : 0, q.clase === "definicion" ? 1 : 0], v);
-          v += POR_VERTICE;
-        }
-        if (s < trozos) {
-          const i = base + s * 2;
-          indices.set([i, i + 1, i + 2, i + 1, i + 3, i + 2], k);
-          k += 6;
-        }
-      }
-    }
-    return { datos, indices };
-  }
-
-  private subirRamas(m: { datos: Float32Array; indices: Uint32Array }) {
+  private loteDeCurvas(segmentos: number, cuantos: number) {
     const { gl } = this;
-    const malla = { ...this.malla(m.datos, [2, 2, 4, 4]), indices: gl.createBuffer() };
-    gl.bindVertexArray(malla.vao);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, malla.indices);
+    const lote = this.lote([4, 2, 4, 2], 1, cuantos, true);
+    const forma = Array.from({ length: segmentos + 1 }, (_, s) => [s / segmentos, -1, s / segmentos, 1]).flat();
+    gl.bindVertexArray(lote.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(forma), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
-    this.llenarRamas(malla, m);
-    return malla;
+    return lote;
   }
 
-  private llenarRamas(malla: Cielo["directas"], m: { datos: Float32Array; indices: Uint32Array }) {
+  private loteDeEstrellas(cuantos: number) {
+    return this.lote([4, 3], 0, cuantos, false);
+  }
+
+  private llenar(lote: Lote, datos: Float32Array, cuantos: number) {
     const { gl } = this;
-    gl.bindVertexArray(malla.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, malla.datos);
-    gl.bufferData(gl.ARRAY_BUFFER, m.datos, gl.STATIC_DRAW);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.indices, gl.STATIC_DRAW);
-    gl.bindVertexArray(null);
-    malla.cuantos = m.indices.length;
+    gl.bindBuffer(gl.ARRAY_BUFFER, lote.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, datos, gl.DYNAMIC_DRAW);
+    lote.cuantos = cuantos;
   }
-
-  /** Las demás dependencias entre resultados: hilos finísimos que, juntos, forman la niebla. */
-  private mallaDeHilos() {
-    const { nodos, requiere } = this.grafo;
-    const datos: number[] = [];
-    requiere.forEach((lista, i) => {
-      for (const p of lista) {
-        if (p === nodos[i].padre || nodos[p].clase === "definicion") continue;
-        const largo = Math.hypot(nodos[p].x - nodos[i].x, nodos[p].y - nodos[i].y);
-        const luz = Math.min(1, (260 / largo) ** 0.8);
-        datos.push(nodos[p].x, nodos[p].y, p, i, 0, luz, nodos[i].x, nodos[i].y, p, i, 1, luz);
-      }
-    });
-    return this.malla(new Float32Array(datos), [2, 4]);
-  }
-
-  private mallasDeEstrellas() {
-    const { nodos } = this.grafo;
-    const clase = { resultado: 0, definicion: 1, axioma: 2 };
-    const datos = nodos.map((n, i) => {
-      const radio = n.clase === "axioma" ? 4.2 : 1 + Math.min(1.7, Math.log2(n.peso) * 0.17) + (n.nombre ? 0.45 : 0);
-      return [n.x, n.y, i, radio, clase[n.clase], azar(i)];
-    });
-    const malla = (d: number[][]) => this.malla(new Float32Array(d.flat()), [2, 4]);
-    return [malla(datos), malla(datos.filter((_, i) => i % 4 === 0))];
-  }
-
-  private mallaDePolvo() {
-    return this.malla(new Float32Array(Array.from({ length: 520 * 4 }, (_, i) => azar(i + 9000))), [4]);
-  }
-}
-
-/** Un número entre 0 y 1 que siempre es el mismo para el mismo i. */
-function azar(i: number) {
-  const x = Math.sin(i * 127.1 + 11.7) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-/** Parte un título largo en dos líneas parecidas. */
-function partir(titulo: string) {
-  if (titulo.length < 24) return [titulo];
-  const palabras = titulo.split(" ");
-  let mejor = [titulo];
-  for (let i = 1; i < palabras.length; i++) {
-    const par = [palabras.slice(0, i).join(" "), palabras.slice(i).join(" ")];
-    if (Math.max(...par.map((l) => l.length)) < Math.max(...mejor.map((l) => l.length))) mejor = par;
-  }
-  return mejor;
 }

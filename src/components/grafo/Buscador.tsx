@@ -8,7 +8,7 @@ const simple = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerC
 
 type Props = { grafo: Grafo; estado: Uint8Array; alElegir: (nodo: number) => void };
 
-/** Busca por nombre («Cantor»), por número («teorema 6.6») o por el nombre de la carpeta. */
+/** Busca por nombre («Cantor»), por número («teorema 6.6») o por su identificador. */
 export default function Buscador({ grafo, estado, alElegir }: Props) {
   const [texto, setTexto] = useState("");
   const [abierto, setAbierto] = useState(false);
@@ -16,14 +16,14 @@ export default function Buscador({ grafo, estado, alElegir }: Props) {
   const campo = useRef<HTMLInputElement>(null);
 
   const indice = useMemo(
-    () => grafo.nodos.map((n) => ({ nombre: simple(`${n.nombre ?? ""} ${n.sigla ?? ""}`), todo: simple(`${n.nombre ?? ""} ${n.sigla ?? ""} ${n.rotulo} ${n.carpeta.replace(/-/g, " ")}`) })),
+    () => grafo.nodos.map((n) => ({ nombre: simple(`${n.nombre ?? ""} ${n.sigla ?? ""}`), todo: simple(`${n.nombre ?? ""} ${n.sigla ?? ""} ${n.rotulo} ${n.id.replace(/-/g, " ")}`) })),
     [grafo],
   );
   const hallados = useMemo(() => {
     const palabras = simple(texto).split(/\s+/).filter(Boolean);
     if (palabras.length === 0) return [];
     const puntos = (i: number) =>
-      palabras.reduce((s, p) => s + (indice[i].nombre.includes(p) ? 1000 : 0) + (` ${indice[i].todo} `.includes(` ${p} `) ? 500 : 0), 0) + Math.min(400, grafo.nodos[i].peso) + (grafo.nodos[i].clase === "axioma" ? 600 : 0);
+      palabras.reduce((s, p) => s + (indice[i].nombre.includes(p) ? 1000 : 0) + (` ${indice[i].todo} `.includes(` ${p} `) ? 500 : 0), 0) + Math.min(400, grafo.nodos[i].peso) + (grafo.nodos[i].axioma ? 600 : 0);
     return indice
       .flatMap((e, i) => (palabras.every((p) => e.todo.includes(p)) ? [i] : []))
       .sort((a, b) => puntos(b) - puntos(a))
@@ -95,7 +95,7 @@ export default function Buscador({ grafo, estado, alElegir }: Props) {
   );
 }
 
-/** Lo que acompaña al nombre. Los que no tienen nombre propio se reconocen por el de su carpeta: «omega-doble». */
+/** Lo que acompaña al nombre. Los que no tienen nombre propio se reconocen por su identificador: «omega-doble». */
 export function detalle(n: Nodo) {
-  return n.sigla ?? (n.nombre ? n.rotulo : n.carpeta.replace(/^[a-z]+-/, ""));
+  return n.sigla ?? (n.nombre ? n.rotulo : n.id.replace(/^[a-z]+-/, ""));
 }

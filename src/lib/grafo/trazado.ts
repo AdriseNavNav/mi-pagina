@@ -4,21 +4,18 @@
 
 import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from "d3-force";
 
-type Entrada = { axiomas: number[]; definiciones: number[]; resultados: number[] };
+type Entrada = { axiomas: number[]; resultados: number[] };
 type Punto = SimulationNodeDatum & { x: number; y: number; peso: number };
 
 const PASOS = 320;
 
 export function trazar(entradas: Entrada[]) {
   const usos = entradas.map(() => 0);
-  for (const e of entradas) for (const lista of Object.values(e) as number[][]) for (const p of lista) usos[p]++;
+  for (const e of entradas) for (const p of [...e.axiomas, ...e.resultados]) usos[p]++;
 
   // Cuelga del menos usado, que es el más propio de él: lo que usan todos no dice de qué trata.
   const elegir = (lista: number[]) => lista.reduce((a, b) => (usos[b] < usos[a] ? b : a));
-  const padres = entradas.map(({ axiomas, definiciones, resultados }) => {
-    const lista = [resultados, definiciones, axiomas].find((l) => l.length > 0);
-    return lista ? elegir(lista) : -1;
-  });
+  const padres = entradas.map(({ axiomas, resultados }) => (resultados.length > 0 ? elegir(resultados) : axiomas.length > 0 ? elegir(axiomas) : -1));
 
   const hijos: number[][] = entradas.map(() => []);
   const pesos = entradas.map(() => 1);

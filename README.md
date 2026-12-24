@@ -43,11 +43,11 @@ En un `.tex` se puede insertar un componente de React con `\web{<Componente prop
 
 ## El grafo formal
 
-`/proyectos/grafo-formal` dibuja todos los resultados del libro y lo que usa cada uno. También sale de `math/`: al añadir resultados y volver a construir, aparecen solos.
+`/proyectos/grafo-formal/<teoría>` dibuja los axiomas y resultados de una teoría y lo que usa cada uno. La de conjuntos (`zfc`) sale de `math/`: al añadir resultados y volver a construir, aparecen solos.
 
-- Las dependencias se leen de `requiere` en cada `ficha.json`. Los metarresultados (`"estado": "no_aplica"`) no entran porque no las registran.
-- `src/lib/grafo/datos.ts` arma los datos y `trazado.ts` calcula dónde va cada nodo.
-- `src/lib/grafo/teoria.ts` decide qué se demuestra y qué se refuta con lo que se acepta o se niega.
-- `src/lib/grafo/equivalencias.ts` anota las demostraciones que dan la vuelta, como «el lema de Zorn implica elección». Es lo único escrito a mano: añade ahí otras equivalencias.
-- `src/components/grafo/` tiene el dibujo en WebGL (`cielo.ts`, `sombreadores.ts`), el panel y el buscador.
+- `src/lib/grafo/teorias/` tiene una fuente por teoría. Para añadir otra, escribe su `FuenteTeoria` (el modelo es `zfc.ts`) y ponla en `index.ts`. Posiciones, ramas, nombres a la vista, colores y lógica se calculan solos.
+- En `zfc.ts`, las dependencias se leen de `requiere.axiomas` y `requiere.resultados` de cada `ficha.json`. Las definiciones no son nodos: el panel las menciona. Los metarresultados (`"estado": "no_aplica"`) no entran porque no registran dependencias.
+- Si `axiomas_totales` incluye un axioma que no llega por ningún resultado citado (suele venir de una definición), `datos.ts` lo enlaza directamente. Así lo demostrado coincide con el libro.
+- `src/lib/grafo/trazado.ts` calcula dónde va cada nodo, y `teoria.ts` decide qué se demuestra y qué se refuta.
+- `src/components/grafo/cielo.ts` es el dibujo en WebGL. Solo dibuja cuando algo cambia, solo lo que está en pantalla y, de lejos, solo las ramas principales (`DE_LEJOS`).
 - La imagen de la tarjeta de Proyectos es `public/images/grafo-formal.webp`.

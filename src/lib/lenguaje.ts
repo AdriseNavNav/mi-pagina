@@ -8,8 +8,9 @@ export const LENGUAJES = ["natural", "formulas", "codigo"] as const;
 export type Lenguaje = (typeof LENGUAJES)[number];
 export const NOMBRES: Record<Lenguaje, string> = { natural: "Natural", formulas: "Fórmulas", codigo: "Código" };
 
-const DEFECTO = "lector-lenguaje-defecto"; // localStorage: se recuerda siempre
-const PROPIOS = "lector-lenguaje-resultados"; // sessionStorage: mientras dure la pestaña
+// En sessionStorage: se recuerda mientras dure la pestaña. Una pestaña nueva siempre empieza en natural.
+const DEFECTO = "lector-lenguaje-defecto";
+const PROPIOS = "lector-lenguaje-resultados";
 
 type Estado = { defecto: Lenguaje; propios: Record<string, Lenguaje> };
 const INICIAL: Estado = { defecto: "natural", propios: {} };
@@ -20,7 +21,7 @@ function leer(): Estado {
   if (estado) return estado;
   estado = INICIAL;
   try {
-    const defecto = localStorage.getItem(DEFECTO) as Lenguaje;
+    const defecto = sessionStorage.getItem(DEFECTO) as Lenguaje;
     estado = {
       defecto: LENGUAJES.includes(defecto) ? defecto : "natural",
       propios: JSON.parse(sessionStorage.getItem(PROPIOS) ?? "{}"),
@@ -34,7 +35,7 @@ function leer(): Estado {
 function cambiar(nuevo: Estado) {
   estado = nuevo;
   try {
-    localStorage.setItem(DEFECTO, nuevo.defecto);
+    sessionStorage.setItem(DEFECTO, nuevo.defecto);
     sessionStorage.setItem(PROPIOS, JSON.stringify(nuevo.propios));
   } catch {}
   for (const o of oyentes) o();
