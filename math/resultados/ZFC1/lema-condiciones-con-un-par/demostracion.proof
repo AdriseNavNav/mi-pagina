@@ -1,0 +1,103 @@
+# lema:condiciones-con-un-par
+# Lema
+theorem lema_condiciones_con_un_par: forall A, I, w: A subset fun_fin(I)
+    and finito(sep{x => not w in x and (x cup pair(w, w)) in A}(fun_fin(I))) -> finito(sep{x => w in x}(A))
+proof
+  box b1a: let A, I, w
+    box b1b: assume n1: A subset fun_fin(I)
+        and finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+      n2: A subset fun_fin(I)                                 by part n1
+      n3: finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))  by part n1
+      box b4a: let u
+        box b4b: assume n4: u in sep{q => w in q}(A)
+          n5: u in A and w in u                               by apply prop_separacion_elementos{x => w in x}(A, u), n4
+          n6: u in A                                          by part n5
+          n7: w in u                                          by part n5
+          n8a: A subset fun_fin(I) and u in A                 by both n2, n6
+          n8: u in fun_fin(I)                                 by apply lema_elemento_de_contenido(A, fun_fin(I), u), n8a
+          n9: dif(u, pair(w, w)) subset u                     by lema_diferencia_contenida(u, pair(w, w))
+          n10: u in fun_fin(I) and dif(u, pair(w, w)) subset u  by both n8, n9
+          n11: dif(u, pair(w, w)) in fun_fin(I)
+              by apply lema_parte_de_condicion(u, I, dif(u, pair(w, w))), n10
+          box b12a: assume n12: w in dif(u, pair(w, w))
+            n13: w in u and not w in pair(w, w)               by apply prop_diferencia_elementos(u, pair(w, w), w), n12
+            n14: w in pair(w, w)                              by prop_unitario_pertenece(w)
+            n15a: not w in pair(w, w)                         by part n13
+            n15: false                                        by apply n15a, n14
+          n16: not w in dif(u, pair(w, w))                    by intro b12a
+          n17: (dif(u, pair(w, w)) cup pair(w, w)) = u        by apply lema_quitar_poner(w, u), n7
+          n18: (dif(u, pair(w, w)) cup pair(w, w)) in A       by rewrite n17, n6
+          n19: not w in dif(u, pair(w, w)) and (dif(u, pair(w, w)) cup pair(w, w)) in A  by both n16, n18
+          n20: dif(u, pair(w, w)) in fun_fin(I)
+              and (not w in dif(u, pair(w, w)) and (dif(u, pair(w, w)) cup pair(w, w)) in A)
+              by both n11, n19
+          n21: dif(u, pair(w, w)) in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+              by apply prop_separacion_elementos{x => not w in x and (x cup pair(w, w)) in A}(fun_fin(I),
+                  dif(u, pair(w, w))), n20
+          n22a: u = u                                         by refl
+          n22: u = (dif(u, pair(w, w)) cup pair(w, w))        by rewrite n17, n22a
+          n23: dif(u, pair(w, w)) in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+              and u = (dif(u, pair(w, w)) cup pair(w, w))
+              by both n21, n22
+          n24: exists s: s in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+              and u = (s cup pair(w, w))
+              by witness dif(u, pair(w, w)) for n23
+        n25: u in sep{q => w in q}(A) -> exists s:
+            s in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) and u = (s cup pair(w, w))
+            by intro b4b
+      n26: forall u: u in sep{q => w in q}(A) -> exists s:
+          s in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) and u = (s cup pair(w, w))
+          by intro b4a
+      n27: finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+          and (forall u: u in sep{q => w in q}(A) -> exists s:
+          s in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) and u = (s cup pair(w, w)))
+          by both n3, n26
+      box b28a: assume n28a: finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+          and (forall u: u in sep{q => w in q}(A) -> exists s:
+          s in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) and u = (s cup pair(w, w)))
+        box b28b: let q
+          box b28c: assume n28b: q in sep{q => w in q}(A)
+            n28c: exists s: s in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+                and q = (s cup pair(w, w))
+                by apply n26(q), n28b
+            box b28d: let x; assume n28d:
+                x in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) and q = (x cup pair(w, w))
+              n28e: x in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))  by part n28d
+              n28f: q = (x cup pair(w, w))                    by part n28d
+              n28g: q = desc{x' => x' = (x cup pair(w, w))}(A)
+                  by rewrite aux_desc_termino(A, x cup pair(w, w)), n28f
+              n28h: x in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+                  and q = desc{x' => x' = (x cup pair(w, w))}(A)
+                  by both n28e, n28g
+              n28i: exists x: x in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+                  and q = desc{x' => x' = (x cup pair(w, w))}(A)
+                  by witness x for n28h
+            n28j: exists x: x in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+                and q = desc{x' => x' = (x cup pair(w, w))}(A)
+                by obtain n28c, b28d
+          n28k: q in sep{q => w in q}(A) -> exists x:
+              x in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+              and q = desc{x' => x' = (x cup pair(w, w))}(A)
+              by intro b28c
+        n28l: forall q: q in sep{q' => w in q'}(A) -> exists x:
+            x in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+            and q = desc{x' => x' = (x cup pair(w, w))}(A)
+            by intro b28b
+        n28m: finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+            and (forall q: q in sep{q' => w in q'}(A) -> exists x:
+            x in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+            and q = desc{x' => x' = (x cup pair(w, w))}(A))
+            by both n3, n28l
+        n28n: finito(sep{q => w in q}(A))
+            by apply lema_finito_por_termino{x, y => y = (x cup pair(w, w))}(A,
+                sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)), sep{q => w in q}(A)), n28m
+      n28o: finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+          and (forall u: u in sep{q => w in q}(A) -> exists s:
+          s in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) and u = (s cup pair(w, w)))
+          -> finito(sep{q => w in q}(A))
+          by intro b28a
+      n28: finito(sep{q => w in q}(A))                        by apply n28o, n27
+    n29: A subset fun_fin(I) and finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+        -> finito(sep{q => w in q}(A))
+        by intro b1b
+qed by intro b1a

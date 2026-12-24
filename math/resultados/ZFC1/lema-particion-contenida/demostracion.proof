@@ -1,0 +1,26 @@
+# lema:particion-contenida
+# Lema
+theorem lema_particion_contenida: forall Pi, A: particion(Pi, A) -> rel_part(Pi) subset prod(A, A)
+proof
+  box b1a: let Pi, A
+    box b1b: assume n1: particion(Pi, A)
+      n2: (not empty in Pi and union(Pi) = A)
+          and (forall X, Y: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty)
+          by apply def particion(Pi, A), n1
+      n3: union(Pi) = A                                       by part n2
+      n4: rel_part(Pi) = sep{p => exists X: X in Pi and p in prod(X, X)}(prod(union(Pi), union(Pi)))
+          by def rel_part(Pi)
+      box b5a: let p
+        box b5b: assume n5: p in rel_part(Pi)
+          n6: p in sep{p => exists X: X in Pi and p in prod(X, X)}(prod(union(Pi), union(Pi)))
+              by rewrite n4, n5
+          n7: p in prod(union(Pi), union(Pi)) and (exists X: X in Pi and p in prod(X, X))
+              by apply prop_separacion_elementos{x => exists X: X in Pi
+                  and x in prod(X, X)}(prod(union(Pi), union(Pi)), p), n6
+          n8: p in prod(union(Pi), union(Pi))                 by part n7
+          n9: p in prod(A, A)                                 by rewrite n3, n8
+        n10: p in rel_part(Pi) -> p in prod(A, A)             by intro b5b
+      n11: forall p: p in rel_part(Pi) -> p in prod(A, A)     by intro b5a
+      n12: rel_part(Pi) subset prod(A, A)                     by apply def subset(rel_part(Pi), prod(A, A)), n11
+    n13: particion(Pi, A) -> rel_part(Pi) subset prod(A, A)   by intro b1b
+qed by intro b1a

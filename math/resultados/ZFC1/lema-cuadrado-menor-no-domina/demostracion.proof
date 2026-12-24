@@ -1,0 +1,52 @@
+# lema:cuadrado-menor-no-domina
+# Lema
+theorem lema_cuadrado_menor_no_domina: forall kappa, beta:
+    ((cardinal(kappa) and omega <= kappa)
+    and (forall beta': beta' in kappa -> omega <= beta' -> equip(prod(beta', beta'), beta')))
+    and beta in kappa -> not dominado(kappa, prod(beta, beta))
+proof
+  box b1a: let kappa, beta
+    box b1b: assume n1:
+        ((cardinal(kappa) and omega <= kappa)
+        and (forall beta': beta' in kappa -> omega <= beta' -> equip(prod(beta', beta'), beta')))
+        and beta in kappa
+      n2: cardinal(kappa)                                     by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: forall beta: beta in kappa -> omega <= beta -> equip(prod(beta, beta), beta)  by part n1
+      n5: beta in kappa                                       by part n1
+      n6: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n7a: ordinal(kappa) and beta in kappa                   by both n6, n5
+      n7: ordinal(beta)                                       by apply lem_elemento_ordinal(kappa, beta), n7a
+      n8: beta < kappa                                        by apply def <(beta, kappa), n5
+      box b9a: assume n9: dominado(kappa, prod(beta, beta))
+        box b10a: assume n10: omega <= beta
+          n11: beta in kappa -> omega <= beta -> equip(prod(beta, beta), beta)  by n4(beta)
+          n12: equip(prod(beta, beta), beta)                  by apply n11, n5, n10
+          n13: dominado(prod(beta, beta), beta)
+              by apply prop_equipotencia_dominacion(prod(beta, beta), beta), n12
+          n14a: dominado(kappa, prod(beta, beta)) and dominado(prod(beta, beta), beta)  by both n9, n13
+          n14: dominado(kappa, beta)
+              by apply prop_dominacion_transitiva(kappa, prod(beta, beta), beta), n14a
+          n15a: cardinal(kappa) and beta < kappa              by both n2, n8
+          n15: not dominado(kappa, beta)                      by apply prop_cardinal_menor_no_domina(kappa, beta), n15a
+          n16: false                                          by apply n15, n14
+        n17: not omega <= beta                                by intro b10a
+        n18a: beta < omega                                    by apply aux_odn_nd(omega, beta), prop_omega_ordinal, n7, n17
+        n18: beta in omega                                    by apply def <(beta, omega), n18a
+        n19: finito(beta)                                     by apply prop_natural_finito(beta), n18
+        n20a: finito(beta) and finito(beta)                   by both n19, n19
+        n20: finito(prod(beta, beta))                         by apply prop_producto_finito(beta, beta), n20a
+        n21a: ordinal(kappa) and omega <= kappa               by both n6, n3
+        n21: dominado(omega, kappa)                           by apply lema_menor_igual_dominado(kappa, omega), n21a
+        n22a: dominado(omega, kappa) and dominado(kappa, prod(beta, beta))  by both n21, n9
+        n22: dominado(omega, prod(beta, beta))
+            by apply prop_dominacion_transitiva(omega, kappa, prod(beta, beta)), n22a
+        n23: not dominado(omega, prod(beta, beta))
+            by apply lema_finito_no_domina_omega(prod(beta, beta)), n20
+        n24: false                                            by apply n23, n22
+      n25: not dominado(kappa, prod(beta, beta))              by intro b9a
+    n26: ((cardinal(kappa) and omega <= kappa)
+        and (forall beta': beta' in kappa -> omega <= beta' -> equip(prod(beta', beta'), beta')))
+        and beta in kappa -> not dominado(kappa, prod(beta, beta))
+        by intro b1b
+qed by intro b1a

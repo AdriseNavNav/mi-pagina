@@ -1,0 +1,31 @@
+# prop:potencia-en-omega
+# Proposición
+theorem prop_potencia_en_omega: forall m, n: m in omega and n in omega -> (m ^ n) in omega
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m in omega and n in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: exists! f: (app(f, omega, omega) and val(f, 0) = 1)
+          and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * m)
+          by apply lema_potencia_existe(m), n2
+      box b5a: let f; assume n5:
+          ((app(f, omega, omega) and val(f, 0) = 1)
+          and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * m))
+          and (forall g: (app(g, omega, omega) and val(g, 0) = 1)
+          and (forall k: k in omega -> val(g, suc(k)) = val(g, k) * m) -> g = f)
+        n6: (app(f, omega, omega) and val(f, 0) = 1)
+            and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * m)
+            by part n5
+        n7a: m in omega
+            and ((app(f, omega, omega) and val(f, 0) = 1)
+            and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * m))
+            by both n2, n6
+        n7: (m ^ n) = val(f, n)                               by apply lema_potencia_valor(m, f, n), n7a
+        n8: app(f, omega, omega)                              by part n5
+        n9a: app(f, omega, omega) and n in omega              by both n8, n3
+        n9: val(f, n) in omega                                by apply prop_aplicacion_valor(f, omega, omega, n), n9a
+        n10: (m ^ n) in omega                                 by rewrite n7, n9
+      n11: (m ^ n) in omega                                   by obtain n4, b5a
+    n12: m in omega and n in omega -> (m ^ n) in omega        by intro b1b
+qed by intro b1a

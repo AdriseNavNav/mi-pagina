@@ -1,0 +1,81 @@
+# lema:coordenada-ajena
+# Lema
+theorem lema_coordenada_ajena: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B, b, x:
+    (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and B subset V) and b in B)
+    and x in B) and x != b -> cero_K in K
+    and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+    and x = val(mas_V, tuple(w, val(por_V, tuple(cero_K, b)))))
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B, b, x
+    box b1b: assume n1:
+        (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and B subset V) and b in B)
+        and x in B) and x != b
+      n2: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)  by part n1
+      n3: B subset V                                          by part n1
+      n4: forall z: z in B -> z in V                          by apply def subset(B, V), n3
+      n5: b in B -> b in V                                    by n4(b)
+      n6: x in B -> x in V                                    by n4(x)
+      n7a: b in B                                             by part n1
+      n7: b in V                                              by apply n5, n7a
+      n8a: x in B                                             by part n1
+      n8: x in V                                              by apply n6, n8a
+      n9: x in pair(b, b) <-> x = b                           by prop_unitario_elementos(b, x)
+      box b10a: assume n10a: x in pair(b, b)
+        n10b: x != b                                          by part n1
+        n10c: x = b                                           by apply n9, n10a
+        n10d: false                                           by apply n10b, n10c
+      n10e: not x in pair(b, b)                               by intro b10a
+      n10: x in B and not x in pair(b, b)                     by both n8a, n10e
+      n11: x in dif(B, pair(b, b))                            by apply prop_diferencia_elementos(B, pair(b, b), x), n10
+      n12: dif(B, pair(b, b)) subset B                        by lema_diferencia_contenida(B, pair(b, b))
+      n13a: dif(B, pair(b, b)) subset B and B subset V        by both n12, n3
+      n13: dif(B, pair(b, b)) subset V                        by apply prop_inclusion_transitiva(dif(B, pair(b, b)), B, V), n13a
+      n14: dif(B, pair(b, b)) subset generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          by apply prop_generado_contiene(dif(B, pair(b, b)), V, mas_V, por_V, cero_V, K), n13
+      n15: forall z: z in dif(B, pair(b, b))
+          -> z in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          by apply def subset(dif(B, pair(b, b)),
+              generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))), n14
+      n16: x in dif(B, pair(b, b)) -> x in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          by n15(x)
+      n17: x in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))  by apply n16, n11
+      n18a: cuerpo(K, mas_K, por_K, cero_K, uno_K)
+          by apply prop_espacio_cuerpo(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K), n2
+      n18b: anillo(K, mas_K, por_K, cero_K, uno_K)
+          by apply prop_cuerpo_anillo(K, mas_K, por_K, cero_K, uno_K), n18a
+      n18c: grupo(K, mas_K, cero_K)                           by apply prop_anillo_grupo(K, mas_K, por_K, cero_K, uno_K), n18b
+      n18d: ((((app(mas_K, prod(K, K), K) and cero_K in K)
+          and (forall x, y, z: (x in K and y in K) and z in K
+          -> val(mas_K, tuple(val(mas_K, tuple(x, y)), z)) = val(mas_K,
+          tuple(x, val(mas_K, tuple(y, z))))))
+          and (forall x, y: x in K and y in K -> val(mas_K, tuple(x, y)) = val(mas_K, tuple(y, x))))
+          and (forall x: x in K -> val(mas_K, tuple(x, cero_K)) = x))
+          and (forall x: x in K -> exists y: y in K and val(mas_K, tuple(x, y)) = cero_K)
+          by apply def grupo(K, mas_K, cero_K), n18c
+      n18: cero_K in K                                        by part n18d
+      n19a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and b in V  by both n2, n7
+      n19: val(por_V, tuple(cero_K, b)) = cero_V
+          by apply prop_espacio_cero_escalar(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, b),
+              n19a
+      n20a: grupo(V, mas_V, cero_V)
+          by apply prop_espacio_grupo(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K), n2
+      n20b: val(mas_V, tuple(x, cero_V)) = x                  by apply aux_gr_nd(V, mas_V, cero_V, x), n20a, n8
+      n20c: val(mas_V, tuple(x, cero_V)) = val(mas_V, tuple(x, cero_V))  by refl
+      n20d: x = val(mas_V, tuple(x, cero_V))                  by rewrite n20b, n20c
+      n20: x = val(mas_V, tuple(x, val(por_V, tuple(cero_K, b))))  by rewrite n19, n20d
+      n21: x in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and x = val(mas_V, tuple(x, val(por_V, tuple(cero_K, b))))
+          by both n17, n20
+      n22: exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and x = val(mas_V, tuple(w, val(por_V, tuple(cero_K, b))))
+          by witness x for n21
+      n23: cero_K in K
+          and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and x = val(mas_V, tuple(w, val(por_V, tuple(cero_K, b)))))
+          by both n18, n22
+    n24: (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and B subset V) and b in B)
+        and x in B) and x != b -> cero_K in K
+        and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+        and x = val(mas_V, tuple(w, val(por_V, tuple(cero_K, b)))))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,37 @@
+# prop:cardinales-dominacion-estricta
+# Proposición
+theorem prop_cardinales_dominacion_estricta: forall kappa, lambda: cardinal(kappa) and cardinal(lambda)
+    -> (dominado_est(kappa, lambda) <-> kappa < lambda)
+proof
+  box b1a: let kappa, lambda
+    box b1b: assume n1: cardinal(kappa) and cardinal(lambda)
+      n2: cardinal(kappa)                                     by part n1
+      n3: cardinal(lambda)                                    by part n1
+      n4: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n5: ordinal(lambda)                                     by apply prop_cardinal_es_ordinal(lambda), n3
+      box b6a: assume n6: dominado_est(kappa, lambda)
+        n7: dominado(kappa, lambda) and not equip(kappa, lambda)
+            by apply def dominado_est(kappa, lambda), n6
+        n8: dominado(kappa, lambda)                           by part n7
+        n9: not equip(kappa, lambda)                          by part n7
+        n10a: cardinal(kappa) and ordinal(lambda)             by both n2, n5
+        n10b: (cardinal(kappa) and ordinal(lambda)) and dominado(kappa, lambda)  by both n10a, n8
+        n10: kappa <= lambda                                  by apply prop_cardinal_minimo(kappa, lambda), n10b
+        box b11a: assume n11: kappa = lambda
+          n12: equip(kappa, kappa)                            by prop_equipotencia_reflexiva(kappa)
+          n13: equip(kappa, lambda)                           by rewrite n11, n12
+          n14: false                                          by apply n9, n13
+        n15: kappa != lambda                                  by intro b11a
+        n16: kappa < lambda                                   by apply aux_ord_dn(kappa, lambda), n10, n15
+      box b17a: assume n17: kappa < lambda
+        n18: kappa <= lambda                                  by apply aux_ord_md(kappa, lambda), n17
+        n19a: ordinal(lambda) and kappa <= lambda             by both n5, n18
+        n19: dominado(kappa, lambda)                          by apply lema_menor_igual_dominado(lambda, kappa), n19a
+        n20a: cardinal(lambda) and kappa < lambda             by both n3, n17
+        n20: not equip(kappa, lambda)                         by apply prop_cardinal_menor_no_equipotente(lambda, kappa), n20a
+        n21: dominado(kappa, lambda) and not equip(kappa, lambda)  by both n19, n20
+        n22: dominado_est(kappa, lambda)                      by apply def dominado_est(kappa, lambda), n21
+      n23: dominado_est(kappa, lambda) <-> kappa < lambda     by iff b6a, b17a
+    n24: cardinal(kappa) and cardinal(lambda) -> (dominado_est(kappa, lambda) <-> kappa < lambda)
+        by intro b1b
+qed by intro b1a

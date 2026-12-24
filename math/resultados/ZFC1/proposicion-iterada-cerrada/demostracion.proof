@@ -1,0 +1,34 @@
+# prop:iterada-cerrada
+# Proposición
+theorem prop_iterada_cerrada: forall g, A, e, s, n:
+    ((app(g, prod(A, A), A) and e in A) and app(s, omega, A)) and n in omega -> iterada(A, g, e, s, n) in A
+proof
+  box b1a: let g, A, e, s, n
+    box b1b: assume n1: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A)) and n in omega
+      n2: (app(g, prod(A, A), A) and e in A) and app(s, omega, A)  by part n1
+      n3: n in omega                                          by part n1
+      n4: exists! P: (app(P, omega, A) and val(P, 0) = e)
+          and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+          by apply teo_operacion_iterada(g, A, e, s), n2
+      box b5a: let P; assume n5:
+          ((app(P, omega, A) and val(P, 0) = e)
+          and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k)))))
+          and (forall Q: (app(Q, omega, A) and val(Q, 0) = e)
+          and (forall k: k in omega -> val(Q, suc(k)) = val(g, tuple(val(Q, k), val(s, k)))) -> Q = P)
+        n6: (app(P, omega, A) and val(P, 0) = e)
+            and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+            by part n5
+        n7a: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A))
+            and ((app(P, omega, A) and val(P, 0) = e)
+            and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k)))))
+            by both n2, n6
+        n7: iterada(A, g, e, s, n) = val(P, n)                by apply lema_iterada_valor(g, A, e, s, P, n), n7a
+        n8: app(P, omega, A)                                  by part n5
+        n9a: app(P, omega, A) and n in omega                  by both n8, n3
+        n9: val(P, n) in A                                    by apply prop_aplicacion_valor(P, omega, A, n), n9a
+        n10: iterada(A, g, e, s, n) in A                      by rewrite n7, n9
+      n11: iterada(A, g, e, s, n) in A                        by obtain n4, b5a
+    n12: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A)) and n in omega
+        -> iterada(A, g, e, s, n) in A
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,42 @@
+# lema:cantor-aplicacion
+# Lema
+theorem lema_cantor_aplicacion: forall T: (app(T, omega, omega) and val(T, 0) = 0)
+    and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)) -> exists J:
+    app(J, prod(omega, omega), omega)
+    and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a)
+proof
+  box b1a: let T
+    box b1b: assume n1: (app(T, omega, omega) and val(T, 0) = 0)
+        and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k))
+      n2: app(T, omega, omega)                                by part n1
+      box b3a: let a, b
+        box b3b: assume n3: a in omega and b in omega
+          n4: exists! y: y = val(T, a + b) + a                by lema_existe_unico_termino(val(T, a + b) + a)
+        n5: a in omega and b in omega -> exists! y: y = val(T, a + b) + a  by intro b3b
+      n6: forall a, b: a in omega and b in omega -> exists! y: y = val(T, a + b) + a  by intro b3a
+      box b7a: let a, b, y
+        box b7b: assume n7: (a in omega and b in omega) and y = val(T, a + b) + a
+          n8: a in omega                                      by part n7
+          n9: b in omega                                      by part n7
+          n10: y = val(T, a + b) + a                          by part n7
+          n11a: a in omega and b in omega                     by part n7
+          n11: a + b in omega                                 by apply prop_suma_en_omega(a, b), n11a
+          n12a: app(T, omega, omega) and a + b in omega       by both n2, n11
+          n12: val(T, a + b) in omega                         by apply prop_aplicacion_valor(T, omega, omega, a + b), n12a
+          n13a: val(T, a + b) in omega and a in omega         by both n12, n8
+          n13: val(T, a + b) + a in omega                     by apply prop_suma_en_omega(val(T, a + b), a), n13a
+          n14: y in omega                                     by rewrite n10, n13
+        n15: (a in omega and b in omega) and y = val(T, a + b) + a -> y in omega  by intro b7b
+      n16: forall a, b, y: (a in omega and b in omega) and y = val(T, a + b) + a -> y in omega  by intro b7a
+      n17a: (forall a, b: a in omega and b in omega -> exists! y: y = val(T, a + b) + a)
+          and (forall a, b, y: (a in omega and b in omega) and y = val(T, a + b) + a -> y in omega)
+          by both n6, n16
+      n17: exists J: app(J, prod(omega, omega), omega)
+          and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a)
+          by apply lema_funcion_producto{x, y, z => z = val(T, x + y) + x}(omega, omega, omega), n17a
+    n18: (app(T, omega, omega) and val(T, 0) = 0)
+        and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)) -> exists J:
+        app(J, prod(omega, omega), omega)
+        and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a)
+        by intro b1b
+qed by intro b1a

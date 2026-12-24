@@ -1,0 +1,91 @@
+# lema:cardinales-de-miembros-acotados
+# Lema
+theorem lema_cardinales_de_miembros_acotados: forall kappa, mu, F:
+    (((ordinal(kappa) and ordinal(mu)) and mu < cofinalidad(kappa)) and dominado(F, mu))
+    and (forall x: x in F -> card(x) in kappa) -> exists gamma: gamma in kappa
+    and (forall x: x in F -> card(x) in gamma)
+proof
+  box b1a: let kappa, mu, F
+    box b1b: assume n1:
+        (((ordinal(kappa) and ordinal(mu)) and mu < cofinalidad(kappa)) and dominado(F, mu))
+        and (forall x: x in F -> card(x) in kappa)
+      n2: ordinal(kappa)                                      by part n1
+      n3: ordinal(mu)                                         by part n1
+      n4: mu < cofinalidad(kappa)                             by part n1
+      n5: dominado(F, mu)                                     by part n1
+      n6: forall x: x in F -> card(x) in kappa                by part n1
+      box b7a: let alpha
+        box b7b: assume n7: alpha in sep{x => exists z: z in F and x = card(z)}(kappa)
+          n8: alpha in kappa and (exists z: z in F and alpha = card(z))
+              by apply prop_separacion_elementos{x => exists z: z in F and x = card(z)}(kappa, alpha), n7
+          n9: exists z: z in F and alpha = card(z)            by part n8
+        n10: alpha in sep{x => exists z: z in F and x = card(z)}(kappa) -> exists z: z in F
+            and alpha = card(z)
+            by intro b7b
+      n11: forall alpha: alpha in sep{x => exists z: z in F and x = card(z)}(kappa) -> exists z: z in F
+          and alpha = card(z)
+          by intro b7a
+      box b12a: let x, y, z
+        box b12b: assume n12: (x in F and y = card(x)) and z = card(x)
+          n13: y = card(x)                                    by part n12
+          n14: z = card(x)                                    by part n12
+          n15: y = z                                          by rewrite n14, n13
+        n16: (x in F and y = card(x)) and z = card(x) -> y = z  by intro b12b
+      n17: forall x, y, z: (x in F and y = card(x)) and z = card(x) -> y = z  by intro b12a
+      n18a: ordinal(mu) and dominado(F, mu)                   by both n3, n5
+      n18b: (ordinal(mu) and dominado(F, mu))
+          and (forall alpha: alpha in sep{x => exists z: z in F and x = card(z)}(kappa) -> exists z:
+          z in F and alpha = card(z))
+          by both n18a, n11
+      n18c: ((ordinal(mu) and dominado(F, mu))
+          and (forall alpha: alpha in sep{x => exists z: z in F and x = card(z)}(kappa) -> exists z:
+          z in F and alpha = card(z)))
+          and (forall x, y, z: (x in F and y = card(x)) and z = card(x) -> y = z)
+          by both n18b, n17
+      n18: dominado(sep{x => exists z: z in F and x = card(z)}(kappa), mu)
+          by apply teo_imagen_dominada{x, y => y = card(x)}(mu, F,
+              sep{x => exists z: z in F and x = card(z)}(kappa)), n18c
+      n19: sep{x => exists z: z in F and x = card(z)}(kappa) subset kappa
+          by lema_separacion_contenida{x, y => exists z: z in F and x = card(z)}(kappa)
+      n20a: (ordinal(kappa) and ordinal(mu)) and mu < cofinalidad(kappa)  by part n1
+      n20b: ((ordinal(kappa) and ordinal(mu)) and mu < cofinalidad(kappa))
+          and sep{x => exists z: z in F and x = card(z)}(kappa) subset kappa
+          by both n20a, n19
+      n20c: (((ordinal(kappa) and ordinal(mu)) and mu < cofinalidad(kappa))
+          and sep{x => exists z: z in F and x = card(z)}(kappa) subset kappa)
+          and dominado(sep{x => exists z: z in F and x = card(z)}(kappa), mu)
+          by both n20b, n18
+      n20: exists gamma: gamma in kappa and sep{x => exists z: z in F and x = card(z)}(kappa) subset gamma
+          by apply lema_subconjunto_acotado(kappa, mu, sep{x => exists z: z in F and x = card(z)}(kappa)),
+              n20c
+      box b21a: let gamma; assume n21: gamma in kappa
+          and sep{x => exists z: z in F and x = card(z)}(kappa) subset gamma
+        n22: gamma in kappa                                   by part n21
+        n23: sep{x => exists z: z in F and x = card(z)}(kappa) subset gamma  by part n21
+        n24: forall alpha: alpha in sep{x => exists z: z in F and x = card(z)}(kappa) -> alpha in gamma
+            by apply def subset(sep{x => exists z: z in F and x = card(z)}(kappa), gamma), n23
+        box b25a: let x
+          box b25b: assume n25: x in F
+            n26: x in F -> card(x) in kappa                   by n6(x)
+            n27: card(x) in kappa                             by apply n26, n25
+            n28: card(x) = card(x)                            by refl
+            n29: x in F and card(x) = card(x)                 by both n25, n28
+            n30: exists z: z in F and card(x) = card(z)       by witness x for n29
+            n31: card(x) in kappa and (exists z: z in F and card(x) = card(z))  by both n27, n30
+            n32: card(x) in sep{x => exists z: z in F and x = card(z)}(kappa)
+                by apply prop_separacion_elementos{x => exists z: z in F and x = card(z)}(kappa, card(x)),
+                    n31
+            n33: card(x) in sep{x => exists z: z in F and x = card(z)}(kappa) -> card(x) in gamma
+                by n24(card(x))
+            n34: card(x) in gamma                             by apply n33, n32
+          n35: x in F -> card(x) in gamma                     by intro b25b
+        n36: forall x: x in F -> card(x) in gamma             by intro b25a
+        n37: gamma in kappa and (forall x: x in F -> card(x) in gamma)  by both n22, n36
+        n38: exists gamma: gamma in kappa and (forall x: x in F -> card(x) in gamma)
+            by witness gamma for n37
+      n39: exists gamma: gamma in kappa and (forall x: x in F -> card(x) in gamma)  by obtain n20, b21a
+    n40: (((ordinal(kappa) and ordinal(mu)) and mu < cofinalidad(kappa)) and dominado(F, mu))
+        and (forall x: x in F -> card(x) in kappa) -> exists gamma: gamma in kappa
+        and (forall x: x in F -> card(x) in gamma)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,91 @@
+Probamos, por inducción sobre la longitud de una derivación, que todos sus
+secuentes son válidos. Basta comprobar que cada regla de la
+\cref{tab:reglas} lleva de premisas válidas a una conclusión válida. En lo que
+sigue, $\str{A}$ es una estructura cualquiera y $s$ una $X$-asignación en
+$\str{A}$ que satisface todas las fórmulas de $\Gamma$, donde $X$ y $\Gamma$
+son el contexto y las hipótesis de la conclusión; hay que ver que $s$
+satisface la conclusión.
+\begin{itemize}
+  \item \emph{Hip.} $\varphi\in\Gamma$, luego $s$ satisface $\varphi$.
+  \item \emph{Deb.} La conclusión es $\Delta\Rightarrow_Y\varphi$, con
+        $\Gamma\subseteq\Delta$ y $X\subseteq Y$, y la premisa
+        $\Gamma\Rightarrow_X\varphi$ es válida. Sea $s$ una $Y$-asignación que
+        satisface $\Delta$. Su restricción $s\restr X$ es una $X$-asignación que
+        coincide con $s$ en $\Lib(\Gamma)\cup\Lib(\varphi)\subseteq X$; por el
+        \cref{mlem:coincidencia}, satisface $\Gamma$, luego satisface
+        $\varphi$, y de nuevo por coincidencia $s$ satisface $\varphi$.
+  \item \emph{$\wedge$I, $\wedge$E, $\vee$I, $\to$E, $\leftrightarrow$E,
+        $\neg$E.} Por la validez de las premisas, $s$ satisface sus
+        conclusiones, y las cláusulas de los conectores
+        (\cref{mdef:satisfaccion}) dan que satisface la conclusión de la regla.
+        Por ejemplo, en $\to$E, $s$ satisface $\varphi\to\psi$ y $\varphi$,
+        luego satisface $\psi$; en $\neg$E, satisfaría $\varphi$ y
+        $\neg\varphi$, lo cual es imposible, de modo que no hay tal $s$ y la
+        conclusión es válida trivialmente. En $\vee$I, las variables libres
+        de la otra disyunta están en $X$, de modo que la disyunción puede
+        evaluarse con $s$.
+  \item \emph{$\vee$E.} $s$ satisface $\varphi\vee\psi$. Si satisface
+        $\varphi$, satisface $\Gamma\cup\{\varphi\}$, y por la segunda premisa,
+        $\chi$; si satisface $\psi$, por la tercera, $\chi$.
+  \item \emph{$\to$I.} Si $s$ satisface $\varphi$, satisface
+        $\Gamma\cup\{\varphi\}$, luego $\psi$ por la premisa. Así, $s$ satisface
+        $\varphi\to\psi$. \emph{$\leftrightarrow$I} es igual, en los dos
+        sentidos.
+  \item \emph{$\neg$I.} Si $s$ satisficiese $\varphi$, satisfaría
+        $\Gamma\cup\{\varphi\}$ y, por la premisa, $\bot$, lo cual es
+        imposible. Luego $s$ satisface $\neg\varphi$.
+  \item \emph{$\bot$E.} Por la premisa, $s$ satisfaría $\bot$; luego no hay
+        tal $s$ y la conclusión es válida.
+  \item \emph{RAA.} Si $s$ no satisficiese $\varphi$, satisfaría
+        $\Gamma\cup\{\neg\varphi\}$ y, por la premisa, $\bot$. Luego $s$
+        satisface $\varphi$.
+  \item \emph{$\forall$I.} La premisa $\Gamma\Rightarrow_{X,y}\sust{\varphi}{x}{y}$
+        es válida, $y\notin X$ e $y$ es sustituible por $x$ en $\varphi$. Sea
+        $a\in A$ y $s'=\asg{s}{y}{a}$, que es una $(X\cup\{y\})$-asignación. Como
+        $s'$ coincide con $s$ en $X\supseteq\Lib(\Gamma)$, satisface $\Gamma$
+        (\cref{mlem:coincidencia}), y por la premisa satisface
+        $\sust{\varphi}{x}{y}$. El valor de $y$ en $s'$ es $a$, y
+        $\Lib(\varphi)\subseteq\Lib(\forall x\,\varphi)\cup\{x\}\subseteq\dom s'\cup\{x\}$;
+        por el \cref{mlem:sustitucion}, $\str{A}\sat\varphi[\asg{s'}{x}{a}]$.
+        Las asignaciones $\asg{s'}{x}{a}$ y $\asg{s}{x}{a}$ coinciden en
+        $\Lib(\varphi)$: en $x$ ambas valen $a$, y si $z\in\Lib(\varphi)$,
+        $z\neq x$, entonces $z\in\Lib(\forall x\,\varphi)\subseteq X$, luego
+        $z\neq y$ y ambas valen $s(z)$. Por coincidencia,
+        $\str{A}\sat\varphi[\asg{s}{x}{a}]$. Como $a$ era arbitrario,
+        $\str{A}\sat\forall x\,\varphi[s]$.
+  \item \emph{$\forall$E.} Por la premisa, $\str{A}\sat\forall x\,\varphi[s]$.
+        Como $\Var(t)\subseteq X$, el valor $b=t^{\str{A}}[s]$ está definido, y
+        la cláusula~(9) da $\str{A}\sat\varphi[\asg{s}{x}{b}]$. Por el
+        \cref{mlem:sustitucion} (pues $t$ es sustituible por $x$ en $\varphi$),
+        $\str{A}\sat\sust{\varphi}{x}{t}[s]$.
+  \item \emph{$\exists$I.} Por la premisa, $\str{A}\sat\sust{\varphi}{x}{t}[s]$.
+        Con $b=t^{\str{A}}[s]$, que está definido porque $\Var(t)\subseteq X$,
+        el \cref{mlem:sustitucion} da $\str{A}\sat\varphi[\asg{s}{x}{b}]$, y la
+        cláusula~(10) da $\str{A}\sat\exists x\,\varphi[s]$.
+  \item \emph{$\exists$E.} Por la primera premisa,
+        $\str{A}\sat\exists x\,\varphi[s]$: existe $a\in A$ con
+        $\str{A}\sat\varphi[\asg{s}{x}{a}]$. Sea $s'=\asg{s}{y}{a}$. Como en el
+        caso de $\forall$I, $s'$ satisface $\Gamma$, y las asignaciones
+        $\asg{s'}{x}{a}$ y $\asg{s}{x}{a}$ coinciden en $\Lib(\varphi)$; por
+        coincidencia y por el \cref{mlem:sustitucion}, $s'$ satisface
+        $\sust{\varphi}{x}{y}$. Por la segunda premisa, $s'$ satisface $\chi$.
+        Como $\Lib(\chi)\subseteq X$ e $y\notin X$, $s$ y $s'$ coinciden en
+        $\Lib(\chi)$, y $s$ satisface $\chi$.
+  \item \emph{$=$I.} $\Var(t)\subseteq X$, y $t^{\str{A}}[s]=t^{\str{A}}[s]$.
+  \item \emph{$=$E.} Por las premisas, $b=s^{\str{A}}[\sigma]=t^{\str{A}}[\sigma]$
+        y $\str{A}\sat\sust{\varphi}{x}{s}[\sigma]$, donde ahora llamamos
+        $\sigma$ a la asignación para no confundirla con el término $s$. Si $x$
+        no es libre en $\varphi$, $\sust{\varphi}{x}{s}=\varphi=\sust{\varphi}{x}{t}$
+        (\cref{mlem:sust-libre}). Si lo es, las variables de
+        $\Lib(\varphi)\setminus\{x\}$ son libres en $\sust{\varphi}{x}{s}$, luego
+        están en $X$, y el \cref{mlem:sustitucion}, aplicado dos veces, da
+        $\str{A}\sat\varphi[\asg{\sigma}{x}{b}]$ y
+        $\str{A}\sat\sust{\varphi}{x}{t}[\sigma]$.
+\end{itemize}
+Para la segunda afirmación, sea $\Gamma_0\subseteq\Gamma$ finito tal que
+$\Gamma_0\Rightarrow_{X_0}\varphi$ es derivable, con
+$X_0=\Lib(\Gamma_0)\cup\Lib(\varphi)$. Por lo anterior, $\Gamma_0\sat_{X_0}\varphi$.
+Por la \cref{mprop:ampliacion-contexto}, $\Gamma_0\sat_X\varphi$ con
+$X=\Lib(\Gamma)\cup\Lib(\varphi)$, y como toda $X$-asignación que satisface
+$\Gamma$ satisface $\Gamma_0$, se tiene $\Gamma\sat_X\varphi$, es decir,
+$\Gamma\sat\varphi$.

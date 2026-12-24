@@ -1,0 +1,94 @@
+# prop:division-ordinal-unicidad
+# Proposición
+theorem prop_division_ordinal_unicidad: forall alpha, delta, epsilon, rho, theta:
+    (ordinal(alpha) and (((ordinal(delta) and ordinal(epsilon)) and rho < alpha) and theta < alpha))
+    and suma_ord(prod_ord(alpha, delta), rho) = suma_ord(prod_ord(alpha, epsilon), theta)
+    -> delta = epsilon and rho = theta
+proof
+  box b1a: let alpha, delta, epsilon, rho, theta
+    box b1b: assume n1:
+        (ordinal(alpha) and (((ordinal(delta) and ordinal(epsilon)) and rho < alpha) and theta < alpha))
+        and suma_ord(prod_ord(alpha, delta), rho) = suma_ord(prod_ord(alpha, epsilon), theta)
+      n2: ordinal(alpha)                                      by part n1
+      n3: ordinal(delta)                                      by part n1
+      n4: ordinal(epsilon)                                    by part n1
+      n5: rho < alpha                                         by part n1
+      n6: theta < alpha                                       by part n1
+      n7: suma_ord(prod_ord(alpha, delta), rho) = suma_ord(prod_ord(alpha, epsilon), theta)  by part n1
+      n8a: ordinal(alpha) and rho < alpha                     by both n2, n5
+      n8: ordinal(rho)                                        by apply lema_menor_ordinal(alpha, rho), n8a
+      n9a: ordinal(alpha) and theta < alpha                   by both n2, n6
+      n9: ordinal(theta)                                      by apply lema_menor_ordinal(alpha, theta), n9a
+      n10: (((ordinal(alpha) and delta < epsilon) and ordinal(epsilon)) and rho < alpha)
+          and ordinal(theta)
+          -> suma_ord(prod_ord(alpha, delta), rho) < suma_ord(prod_ord(alpha, epsilon), theta)
+          by lema_division_ordinal_cociente_menor(alpha, delta, epsilon, rho, theta)
+      n11: (((ordinal(alpha) and epsilon < delta) and ordinal(delta)) and theta < alpha) and ordinal(rho)
+          -> suma_ord(prod_ord(alpha, epsilon), theta) < suma_ord(prod_ord(alpha, delta), rho)
+          by lema_division_ordinal_cociente_menor(alpha, epsilon, delta, theta, rho)
+      n12a: ordinal(alpha) and ordinal(delta)                 by both n2, n3
+      n12b: ordinal(prod_ord(alpha, delta))                   by apply prop_producto_ordinal_cerrado(alpha, delta), n12a
+      n12c: ordinal(prod_ord(alpha, delta)) and ordinal(rho)  by both n12b, n8
+      n12: ordinal(suma_ord(prod_ord(alpha, delta), rho))
+          by apply prop_suma_ordinal_cerrada(prod_ord(alpha, delta), rho), n12c
+      n13a: ordinal(alpha) and ordinal(epsilon)               by both n2, n4
+      n13b: ordinal(prod_ord(alpha, epsilon))                 by apply prop_producto_ordinal_cerrado(alpha, epsilon), n13a
+      n13c: ordinal(prod_ord(alpha, epsilon)) and ordinal(theta)  by both n13b, n9
+      n13: ordinal(suma_ord(prod_ord(alpha, epsilon), theta))
+          by apply prop_suma_ordinal_cerrada(prod_ord(alpha, epsilon), theta), n13c
+      n14a: suma_ord(prod_ord(alpha, epsilon), theta) = suma_ord(prod_ord(alpha, epsilon), theta)  by refl
+      n14b: suma_ord(prod_ord(alpha, epsilon), theta) = suma_ord(prod_ord(alpha, delta), rho)
+          by rewrite n7, n14a
+      n14c: suma_ord(prod_ord(alpha, epsilon), theta) <= suma_ord(prod_ord(alpha, delta), rho)
+          by apply aux_ord_ig(suma_ord(prod_ord(alpha, epsilon), theta),
+              suma_ord(prod_ord(alpha, delta), rho)), n14b
+      n14: not suma_ord(prod_ord(alpha, delta), rho) < suma_ord(prod_ord(alpha, epsilon), theta)
+          by apply aux_odn_d_nm(suma_ord(prod_ord(alpha, delta), rho),
+              suma_ord(prod_ord(alpha, epsilon), theta)), n12, n14c
+      n15a: suma_ord(prod_ord(alpha, delta), rho) <= suma_ord(prod_ord(alpha, epsilon), theta)
+          by apply aux_ord_ig(suma_ord(prod_ord(alpha, delta), rho),
+              suma_ord(prod_ord(alpha, epsilon), theta)), n7
+      n15: not suma_ord(prod_ord(alpha, epsilon), theta) < suma_ord(prod_ord(alpha, delta), rho)
+          by apply aux_odn_d_nm(suma_ord(prod_ord(alpha, epsilon), theta),
+              suma_ord(prod_ord(alpha, delta), rho)), n13, n15a
+      box b16a: assume n16a: delta < epsilon
+        n16b: ordinal(alpha) and delta < epsilon              by both n2, n16a
+        n16c: (ordinal(alpha) and delta < epsilon) and ordinal(epsilon)  by both n16b, n4
+        n16d: ((ordinal(alpha) and delta < epsilon) and ordinal(epsilon)) and rho < alpha  by both n16c, n5
+        n16e: (((ordinal(alpha) and delta < epsilon) and ordinal(epsilon)) and rho < alpha)
+            and ordinal(theta)
+            by both n16d, n9
+        n16f: suma_ord(prod_ord(alpha, delta), rho) < suma_ord(prod_ord(alpha, epsilon), theta)
+            by apply n10, n16e
+        n16g: false                                           by apply n14, n16f
+      n16h: not delta < epsilon                               by intro b16a
+      box b16b: assume n16i: epsilon < delta
+        n16j: ordinal(alpha) and epsilon < delta              by both n2, n16i
+        n16k: (ordinal(alpha) and epsilon < delta) and ordinal(delta)  by both n16j, n3
+        n16l: ((ordinal(alpha) and epsilon < delta) and ordinal(delta)) and theta < alpha  by both n16k, n6
+        n16m: (((ordinal(alpha) and epsilon < delta) and ordinal(delta)) and theta < alpha) and ordinal(rho)
+            by both n16l, n8
+        n16n: suma_ord(prod_ord(alpha, epsilon), theta) < suma_ord(prod_ord(alpha, delta), rho)
+            by apply n11, n16m
+        n16o: false                                           by apply n15, n16n
+        n16p: false                                           by n16o
+      n16q: not epsilon < delta                               by intro b16b
+      n16: not delta < epsilon and not epsilon < delta        by both n16h, n16q
+      n17a: delta <= epsilon                                  by apply aux_odn_nm(epsilon, delta), n4, n3, n16q
+      n17b: epsilon <= delta                                  by apply aux_odn_nm(delta, epsilon), n3, n4, n16h
+      n17: delta = epsilon                                    by apply aux_odn_anti(epsilon, delta), n4, n17a, n17b
+      n18: ordinal(prod_ord(alpha, epsilon))                  by n13b
+      n19: suma_ord(prod_ord(alpha, epsilon), rho) = suma_ord(prod_ord(alpha, epsilon), theta)
+          by rewrite n17, n7
+      n20a: ordinal(prod_ord(alpha, epsilon)) and ordinal(rho)  by both n13b, n8
+      n20b: (ordinal(prod_ord(alpha, epsilon)) and ordinal(rho)) and ordinal(theta)  by both n20a, n9
+      n20c: ((ordinal(prod_ord(alpha, epsilon)) and ordinal(rho)) and ordinal(theta))
+          and suma_ord(prod_ord(alpha, epsilon), rho) = suma_ord(prod_ord(alpha, epsilon), theta)
+          by both n20b, n19
+      n20: rho = theta                                        by apply prop_suma_ordinal_cancelacion(prod_ord(alpha, epsilon), rho, theta), n20c
+      n21: delta = epsilon and rho = theta                    by both n17, n20
+    n22: (ordinal(alpha) and (((ordinal(delta) and ordinal(epsilon)) and rho < alpha) and theta < alpha))
+        and suma_ord(prod_ord(alpha, delta), rho) = suma_ord(prod_ord(alpha, epsilon), theta)
+        -> delta = epsilon and rho = theta
+        by intro b1b
+qed by intro b1a

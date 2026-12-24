@@ -1,0 +1,91 @@
+# lema:dedekind-paso
+# Lema
+theorem lema_dedekind_paso: forall N, e, s, f, k:
+    ((peano(N, e, s)
+    and ((app(f, omega, N) and val(f, 0) = e)
+    and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega)
+    and (forall m: m in omega -> val(f, m) = val(f, k) -> m = k) -> forall m: m in omega
+    -> val(f, m) = val(f, suc(k)) -> m = suc(k)
+proof
+  box b1a: let N, e, s, f, k
+    box b1b: assume n1:
+        ((peano(N, e, s)
+        and ((app(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega)
+        and (forall m: m in omega -> val(f, m) = val(f, k) -> m = k)
+      n2: peano(N, e, s)                                      by part n1
+      n3: (app(f, omega, N) and val(f, 0) = e)
+          and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+          by part n1
+      n4: k in omega                                          by part n1
+      n5: forall m: m in omega -> val(f, m) = val(f, k) -> m = k  by part n1
+      n6: (((e in N and app(s, N, N)) and iny(s)) and not e in im(s))
+          and (forall X: (X subset N and e in X) and (forall x: x in X -> val(s, x) in X) -> X = N)
+          by apply def peano(N, e, s), n2
+      n7: app(s, N, N)                                        by part n6
+      n8: iny(s)                                              by part n6
+      n9: app(f, omega, N)                                    by part n1
+      n10: val(f, 0) = e                                      by part n1
+      n11: forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))  by part n1
+      n12: (fun(s) and dom(s) = N) and im(s) subset N         by apply def app(s, N, N), n7
+      n13: fun(s)                                             by part n12
+      n14: dom(s) = N                                         by part n12
+      n15: iny(s) <-> forall a, c: (a in dom(s) and c in dom(s)) and val(s, a) = val(s, c) -> a = c
+          by apply prop_inyectiva_valores(s), n13
+      n16: forall a, c: (a in dom(s) and c in dom(s)) and val(s, a) = val(s, c) -> a = c  by apply n15, n8
+      n17a: (peano(N, e, s)
+          and ((app(f, omega, N) and val(f, 0) = e)
+          and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega
+          by part n1
+      n17: val(f, suc(k)) != e                                by apply lema_dedekind_no_inicial(N, e, s, f, k), n17a
+      n18: k in omega -> val(f, suc(k)) = val(s, val(f, k))   by n11(k)
+      n19: val(f, suc(k)) = val(s, val(f, k))                 by apply n18, n4
+      n20a: app(f, omega, N) and k in omega                   by both n9, n4
+      n20: val(f, k) in N                                     by apply prop_aplicacion_valor(f, omega, N, k), n20a
+      n21: val(f, k) in dom(s)                                by rewrite n14, n20
+      box b22a: let m
+        box b22b: assume n22: m in omega
+          box b23a: assume n23: val(f, m) = val(f, suc(k))
+            n24: m = 0 or (exists j: j in omega and m = suc(j))  by apply lem_cero_o_sucesor(m), n22
+            box b25a: assume n25: m = 0
+              n26: val(f, 0) = val(f, suc(k))                 by rewrite n25, n23
+              n27: e = val(f, suc(k))                         by rewrite n10, n26
+              n28: val(f, suc(k)) = val(f, suc(k))            by refl
+              n29: val(f, suc(k)) = e                         by rewrite n27, n28
+              n30: false                                      by apply n17, n29
+              n31: m = suc(k)                                 by absurd n30
+            box b32a: assume n32: exists j: j in omega and m = suc(j)
+              box b33a: let j; assume n33: j in omega and m = suc(j)
+                n34: j in omega                               by part n33
+                n35: m = suc(j)                               by part n33
+                n36: val(f, suc(j)) = val(f, suc(k))          by rewrite n35, n23
+                n37: j in omega -> val(f, suc(j)) = val(s, val(f, j))  by n11(j)
+                n38: val(f, suc(j)) = val(s, val(f, j))       by apply n37, n34
+                n39: val(s, val(f, j)) = val(f, suc(k))       by rewrite n38, n36
+                n40: val(s, val(f, j)) = val(s, val(f, k))    by rewrite n39, n19
+                n41a: app(f, omega, N) and j in omega         by both n9, n34
+                n41: val(f, j) in N                           by apply prop_aplicacion_valor(f, omega, N, j), n41a
+                n42: val(f, j) in dom(s)                      by rewrite n14, n41
+                n43: (val(f, j) in dom(s) and val(f, k) in dom(s))
+                    and val(s, val(f, j)) = val(s, val(f, k)) -> val(f, j) = val(f, k)
+                    by n16(val(f, j), val(f, k))
+                n44a: val(f, j) in dom(s) and val(f, k) in dom(s)  by both n42, n21
+                n44b: (val(f, j) in dom(s) and val(f, k) in dom(s))
+                    and val(s, val(f, j)) = val(s, val(f, k))
+                    by both n44a, n40
+                n44: val(f, j) = val(f, k)                    by apply n43, n44b
+                n45: j in omega -> val(f, j) = val(f, k) -> j = k  by n5(j)
+                n46: j = k                                    by apply n45, n34, n44
+                n47: m = suc(k)                               by rewrite n46, n35
+              n48: m = suc(k)                                 by obtain n32, b33a
+            n49: m = suc(k)                                   by cases n24, b25a, b32a
+          n50: val(f, m) = val(f, suc(k)) -> m = suc(k)       by intro b23a
+        n51: m in omega -> val(f, m) = val(f, suc(k)) -> m = suc(k)  by intro b22b
+      n52: forall m: m in omega -> val(f, m) = val(f, suc(k)) -> m = suc(k)  by intro b22a
+    n53: ((peano(N, e, s)
+        and ((app(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega)
+        and (forall m: m in omega -> val(f, m) = val(f, k) -> m = k) -> forall m: m in omega
+        -> val(f, m) = val(f, suc(k)) -> m = suc(k)
+        by intro b1b
+qed by intro b1a

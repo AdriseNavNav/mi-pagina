@@ -1,0 +1,55 @@
+# prop:clase-fund
+# Proposición
+theorem prop_clase_fund[M(_)]: forall x: M(x) -> (exists y: M(y) and y in x) -> exists y: M(y)
+    and (y in x and not (exists z: M(z) and (z in y and z in x)))
+proof
+  box b1a: let x
+    box b1b: assume n1: M(x)
+      box b2a: assume n2: exists y: M(y) and y in x
+        box b3a: let z
+          n3: z in sep{x => M(x)}(x) <-> z in x and M(z)      by prop_separacion_elementos{x => M(x)}(x, z)
+        n4: forall z: z in sep{x => M(x)}(x) <-> z in x and M(z)  by intro b3a
+        box b5a: let y; assume n5: M(y) and y in x
+          n6: y in sep{x => M(x)}(x) <-> y in x and M(y)      by n4(y)
+          n7a: y in x                                         by part n5
+          n7b: M(y)                                           by part n5
+          n7c: y in x and M(y)                                by both n7a, n7b
+          n7: y in sep{x => M(x)}(x)                          by apply n6, n7c
+          n8: exists y: y in sep{x => M(x)}(x)                by witness y for n7
+        n9: exists y: y in sep{x => M(x)}(x)                  by obtain n2, b5a
+        n10: exists y: y in sep{x => M(x)}(x) and not (exists z: z in y and z in sep{x => M(x)}(x))
+            by apply Fund(sep{x => M(x)}(x)), n9
+        box b11a: let y; assume n11: y in sep{x => M(x)}(x)
+            and not (exists z: z in y and z in sep{x => M(x)}(x))
+          n12: y in sep{x => M(x)}(x) <-> y in x and M(y)     by n4(y)
+          n13a: y in sep{x => M(x)}(x)                        by part n11
+          n13b: y in x and M(y)                               by apply n12, n13a
+          n13: y in x                                         by part n13b
+          n14: M(y)                                           by part n13b
+          n15: not (exists z: z in y and z in sep{x => M(x)}(x))  by part n11
+          box b16a: assume n16: exists z: M(z) and (z in y and z in x)
+            box b17a: let z; assume n17: M(z) and (z in y and z in x)
+              n18: z in sep{x => M(x)}(x) <-> z in x and M(z)  by n4(z)
+              n19a: z in y                                    by part n17
+              n19b: z in x                                    by part n17
+              n19c: M(z)                                      by part n17
+              n19d: z in x and M(z)                           by both n19b, n19c
+              n19e: z in sep{x => M(x)}(x)                    by apply n18, n19d
+              n19: z in y and z in sep{x => M(x)}(x)          by both n19a, n19e
+              n20: exists z: z in y and z in sep{x => M(x)}(x)  by witness z for n19
+            n21: exists z: z in y and z in sep{x => M(x)}(x)  by obtain n16, b17a
+            n22: false                                        by apply n15, n21
+          n23: not (exists z: M(z) and (z in y and z in x))   by intro b16a
+          n24a: y in x and not (exists z: M(z) and (z in y and z in x))  by both n13, n23
+          n24: M(y) and (y in x and not (exists z: M(z) and (z in y and z in x)))  by both n14, n24a
+          n25: exists y: M(y) and (y in x and not (exists z: M(z) and (z in y and z in x)))
+              by witness y for n24
+        n26: exists y: M(y) and (y in x and not (exists z: M(z) and (z in y and z in x)))
+            by obtain n10, b11a
+      n27: (exists y: M(y) and y in x) -> exists y: M(y)
+          and (y in x and not (exists z: M(z) and (z in y and z in x)))
+          by intro b2a
+    n28: M(x) -> (exists y: M(y) and y in x) -> exists y: M(y)
+        and (y in x and not (exists z: M(z) and (z in y and z in x)))
+        by intro b1b
+qed by intro b1a

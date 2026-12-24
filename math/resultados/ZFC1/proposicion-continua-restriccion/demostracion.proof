@@ -1,0 +1,141 @@
+# prop:continua-restriccion
+# Proposición
+theorem prop_continua_restriccion: forall f, A, a, B, g:
+    (((continua(f, A, a) and B subset A) and a in B) and app(g, B, RR))
+    and (forall x: x in B -> val(g, x) = val(f, x)) -> continua(g, B, a)
+proof
+  box b1a: let f, A, a, B, g
+    box b1b: assume n1: (((continua(f, A, a) and B subset A) and a in B) and app(g, B, RR))
+        and (forall x: x in B -> val(g, x) = val(f, x))
+      n2: continua(f, A, a)                                   by part n1
+      n3: B subset A                                          by part n1
+      n4: a in B                                              by part n1
+      n5: app(g, B, RR)                                       by part n1
+      n6: forall x: x in B -> val(g, x) = val(f, x)           by part n1
+      n7: A subset RR                                         by apply lema_continua_dominio(f, A, a), n2
+      n8a: B subset A and A subset RR                         by both n3, n7
+      n8: B subset RR                                         by apply prop_inclusion_transitiva(B, A, RR), n8a
+      n9: forall x: x in B -> x in A                          by apply def subset(B, A), n3
+      n10: a in B -> val(g, a) = val(f, a)                    by n6(a)
+      n11: val(g, a) = val(f, a)                              by apply n10, n4
+      box b12a: let epsilon
+        box b12b: assume n12: tuple(cero_RR, epsilon) in menor_RR
+          n13a: continua(f, A, a) and tuple(cero_RR, epsilon) in menor_RR  by both n2, n12
+          n13: exists delta: tuple(cero_RR, delta) in menor_RR
+              and (forall x: x in A
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), delta) in menor_RR
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(f, a))))), epsilon) in menor_RR)
+              by apply lema_continua_cerca(f, A, a, epsilon), n13a
+          box b14a: let d; assume n14: tuple(cero_RR, d) in menor_RR
+              and (forall x: x in A
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(f, a))))), epsilon) in menor_RR)
+            n15: tuple(cero_RR, d) in menor_RR                by part n14
+            n16: forall x: x in A
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(f, a))))),
+                epsilon) in menor_RR
+                by part n14
+            box b17a: let x
+              box b17b: assume n17: x in B
+                n18: x in B -> x in A                         by n9(x)
+                n19: x in A -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+                    -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(f, a))))),
+                    epsilon) in menor_RR
+                    by n16(x)
+                n20: x in B -> val(g, x) = val(f, x)          by n6(x)
+                n21: val(g, x) = val(f, x)                    by apply n20, n17
+                n22a: x in A                                  by apply n18, n17
+                n22: tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+                    -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(f, a))))),
+                    epsilon) in menor_RR
+                    by apply n19, n22a
+                n23a: tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+                    -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(f, a))))),
+                    epsilon) in menor_RR
+                    by rewrite n21, n22
+                n23: tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+                    -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))),
+                    epsilon) in menor_RR
+                    by rewrite n11, n23a
+              n24: x in B -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                  val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+                  -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                  val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))),
+                  epsilon) in menor_RR
+                  by intro b17b
+            n25: forall x: x in B
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))),
+                epsilon) in menor_RR
+                by intro b17a
+            n26: tuple(cero_RR, d) in menor_RR
+                and (forall x: x in B
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), d) in menor_RR
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))),
+                epsilon) in menor_RR)
+                by both n15, n25
+            n27: exists delta: tuple(cero_RR, delta) in menor_RR
+                and (forall x: x in B
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), delta) in menor_RR
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))),
+                epsilon) in menor_RR)
+                by witness d for n26
+          n28: exists delta: tuple(cero_RR, delta) in menor_RR
+              and (forall x: x in B
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), delta) in menor_RR
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))), epsilon) in menor_RR)
+              by obtain n13, b14a
+        n29: tuple(cero_RR, epsilon) in menor_RR -> exists delta: tuple(cero_RR, delta) in menor_RR
+            and (forall x: x in B
+            -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+            val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), delta) in menor_RR
+            -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+            val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))), epsilon) in menor_RR)
+            by intro b12b
+      n30: forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> exists delta:
+          tuple(cero_RR, delta) in menor_RR
+          and (forall x: x in B
+          -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+          val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), delta) in menor_RR
+          -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+          val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))), epsilon) in menor_RR)
+          by intro b12a
+      n31a: app(g, B, RR) and B subset RR                     by both n5, n8
+      n31b: (app(g, B, RR) and B subset RR) and a in B        by both n31a, n4
+      n31c: ((app(g, B, RR) and B subset RR) and a in B)
+          and (forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> exists delta:
+          tuple(cero_RR, delta) in menor_RR
+          and (forall x: x in B
+          -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+          val(mas_RR, tuple(x, opuesto(RR, mas_RR, cero_RR, a)))), delta) in menor_RR
+          -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+          val(mas_RR, tuple(val(g, x), opuesto(RR, mas_RR, cero_RR, val(g, a))))), epsilon) in menor_RR))
+          by both n31b, n30
+      n31: continua(g, B, a)                                  by apply lema_continua_de_cerca(g, B, a), n31c
+    n32: (((continua(f, A, a) and B subset A) and a in B) and app(g, B, RR))
+        and (forall x: x in B -> val(g, x) = val(f, x)) -> continua(g, B, a)
+        by intro b1b
+qed by intro b1a

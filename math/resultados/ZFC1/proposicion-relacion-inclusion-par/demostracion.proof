@@ -1,0 +1,52 @@
+# prop:relacion-inclusion-par
+# Proposición
+theorem prop_relacion_inclusion_par: forall X, Y, F: tuple(X, Y) in rel_inc(F) <-> (X in F and Y in F)
+    and X subset Y
+proof
+  box b1a: let X, Y, F
+    n1: rel_inc(F) = sep{p => exists x, y: p = tuple(x, y) and x subset y}(prod(F, F))  by def rel_inc(F)
+    n2: tuple(X, Y) in sep{p => exists x, y: p = tuple(x, y) and x subset y}(prod(F, F))
+        <-> tuple(X, Y) in prod(F, F) and (exists x, y: tuple(X, Y) = tuple(x, y) and x subset y)
+        by prop_separacion_elementos{x => exists u, v: x = tuple(u, v) and u subset v}(prod(F, F),
+            tuple(X, Y))
+    n3: tuple(X, Y) in rel_inc(F) <-> tuple(X, Y) in prod(F, F)
+        and (exists x, y: tuple(X, Y) = tuple(x, y) and x subset y)
+        by rewrite n1, n2
+    n4: tuple(X, Y) in prod(F, F) <-> X in F and Y in F       by prop_par_en_producto(F, F, X, Y)
+    box b5a: assume n5: exists x, y: tuple(X, Y) = tuple(x, y) and x subset y
+      box b6a: let u; assume n6: exists y: tuple(X, Y) = tuple(u, y) and u subset y
+        box b7a: let v; assume n7: tuple(X, Y) = tuple(u, v) and u subset v
+          n8: tuple(X, Y) = tuple(u, v)                       by part n7
+          n9: X = u and Y = v                                 by apply teo_par_ordenado(X, Y, u, v), n8
+          n10: X = u                                          by part n9
+          n11: Y = v                                          by part n9
+          n12: u subset v                                     by part n7
+          n13a: X subset v                                    by rewrite n10, n12
+          n13: X subset Y                                     by rewrite n11, n13a
+        n14: X subset Y                                       by obtain n6, b7a
+      n15: X subset Y                                         by obtain n5, b6a
+    n16: (exists x, y: tuple(X, Y) = tuple(x, y) and x subset y) -> X subset Y  by intro b5a
+    box b17a: assume n17: X subset Y
+      n18: tuple(X, Y) = tuple(X, Y)                          by refl
+      n19: tuple(X, Y) = tuple(X, Y) and X subset Y           by both n18, n17
+      n20: exists y: tuple(X, Y) = tuple(X, y) and X subset y  by witness Y for n19
+      n21: exists x, y: tuple(X, Y) = tuple(x, y) and x subset y  by witness X for n20
+    n22: X subset Y -> exists x, y: tuple(X, Y) = tuple(x, y) and x subset y  by intro b17a
+    box b23a: assume n23a: tuple(X, Y) in rel_inc(F)
+      n23b: tuple(X, Y) in prod(F, F) and (exists x, y: tuple(X, Y) = tuple(x, y) and x subset y)
+          by apply n3, n23a
+      n23c: tuple(X, Y) in prod(F, F)                         by part n23b
+      n23d: X in F and Y in F                                 by apply n4, n23c
+      n23e: exists x, y: tuple(X, Y) = tuple(x, y) and x subset y  by part n23b
+      n23f: X subset Y                                        by apply n16, n23e
+      n23g: (X in F and Y in F) and X subset Y                by both n23d, n23f
+    box b23b: assume n23h: (X in F and Y in F) and X subset Y
+      n23i: X in F and Y in F                                 by part n23h
+      n23j: tuple(X, Y) in prod(F, F)                         by apply n4, n23i
+      n23k: X subset Y                                        by part n23h
+      n23l: exists x, y: tuple(X, Y) = tuple(x, y) and x subset y  by apply n22, n23k
+      n23m: tuple(X, Y) in prod(F, F) and (exists x, y: tuple(X, Y) = tuple(x, y) and x subset y)
+          by both n23j, n23l
+      n23n: tuple(X, Y) in rel_inc(F)                         by apply n3, n23m
+    n23: tuple(X, Y) in rel_inc(F) <-> (X in F and Y in F) and X subset Y  by iff b23a, b23b
+qed by intro b1a

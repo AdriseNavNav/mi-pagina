@@ -1,0 +1,99 @@
+# lema:bet-bajo-regular
+# Lema
+theorem lema_bet_bajo_regular: forall kappa, lambda:
+    ((regular(kappa) and limite(lambda)) and lambda < kappa)
+    and (forall beta: beta in lambda -> bet(beta) in kappa) -> bet(lambda) < kappa
+proof
+  box b1a: let kappa, lambda
+    box b1b: assume n1: ((regular(kappa) and limite(lambda)) and lambda < kappa)
+        and (forall beta: beta in lambda -> bet(beta) in kappa)
+      n2: regular(kappa)                                      by part n1
+      n3: limite(lambda)                                      by part n1
+      n4: lambda < kappa                                      by part n1
+      n5: forall beta: beta in lambda -> bet(beta) in kappa   by part n1
+      n6: (cardinal(kappa) and omega <= kappa) and cofinalidad(kappa) = kappa
+          by apply def regular(kappa), n2
+      n7: cardinal(kappa)                                     by part n6
+      n8: cofinalidad(kappa) = kappa                          by part n6
+      n9: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n7
+      n10: ordinal(lambda)                                    by apply prop_limite_ordinal(lambda), n3
+      n11: lambda < cofinalidad(kappa)                        by rewrite n8, n4
+      box b12a: assume n12a: forall beta: beta in lambda -> bet(beta) in kappa
+        box b12b: let x
+          n12b: x in lambda -> desc{x' => x' = bet(x)}(kappa) in kappa
+              by rewrite aux_desc_termino(kappa, bet(x)), n12a(x)
+        n12c: forall x: x in lambda -> desc{x' => x' = bet(x)}(kappa) in kappa  by intro b12b
+        n12d: exists f: app(f, lambda, kappa)
+            and (forall x: x in lambda -> val(f, x) = desc{x' => x' = bet(x)}(kappa))
+            by apply lema_aplicacion_de_termino{x, y => y = bet(x)}(kappa, lambda, kappa), n12c
+        box b12c: let f; assume n12e: app(f, lambda, kappa)
+            and (forall x: x in lambda -> val(f, x) = desc{x' => x' = bet(x)}(kappa))
+          n12f: app(f, lambda, kappa)                         by part n12e
+          n12g: forall x: x in lambda -> val(f, x) = desc{x' => x' = bet(x)}(kappa)  by part n12e
+          box b12d: let x
+            n12h: x in lambda -> val(f, x) = bet(x)           by rewrite aux_desc_termino(kappa, bet(x)), n12g(x)
+          n12i: forall x: x in lambda -> val(f, x) = bet(x)   by intro b12d
+          n12j: app(f, lambda, kappa) and (forall x: x in lambda -> val(f, x) = bet(x))  by both n12f, n12i
+          n12k: exists f: app(f, lambda, kappa) and (forall x: x in lambda -> val(f, x) = bet(x))
+              by witness f for n12j
+        n12l: exists f: app(f, lambda, kappa) and (forall x: x in lambda -> val(f, x) = bet(x))
+            by obtain n12d, b12c
+      n12m: (forall beta: beta in lambda -> bet(beta) in kappa) -> exists f: app(f, lambda, kappa)
+          and (forall x: x in lambda -> val(f, x) = bet(x))
+          by intro b12a
+      n12: exists f: app(f, lambda, kappa) and (forall x: x in lambda -> val(f, x) = bet(x))
+          by apply n12m, n5
+      n13: forall y: y in bet(lambda) <-> exists beta: beta in lambda and y in bet(beta)
+          by apply prop_bet_limite(lambda), n3
+      n14: cardinal(bet(lambda))                              by apply teo_bet_es_cardinal(lambda), n10
+      n15: ordinal(bet(lambda))                               by apply prop_cardinal_es_ordinal(bet(lambda)), n14
+      box b16a: let f; assume n16: app(f, lambda, kappa) and (forall x: x in lambda -> val(f, x) = bet(x))
+        n17: app(f, lambda, kappa)                            by part n16
+        n18: forall x: x in lambda -> val(f, x) = bet(x)      by part n16
+        n19a: ordinal(kappa) and ordinal(lambda)              by both n9, n10
+        n19b: (ordinal(kappa) and ordinal(lambda)) and lambda < cofinalidad(kappa)  by both n19a, n11
+        n19c: ((ordinal(kappa) and ordinal(lambda)) and lambda < cofinalidad(kappa))
+            and app(f, lambda, kappa)
+            by both n19b, n17
+        n19: exists gamma: gamma in kappa and (forall xi: xi in lambda -> val(f, xi) in gamma)
+            by apply lema_bajo_cofinalidad_acotado(kappa, lambda, f), n19c
+        box b20a: let gamma; assume n20: gamma in kappa and (forall xi: xi in lambda -> val(f, xi) in gamma)
+          n21: gamma in kappa                                 by part n20
+          n22: forall xi: xi in lambda -> val(f, xi) in gamma  by part n20
+          n23a: ordinal(kappa) and gamma in kappa             by both n9, n21
+          n23: ordinal(gamma)                                 by apply lem_elemento_ordinal(kappa, gamma), n23a
+          box b24a: let y
+            box b24b: assume n24: y in bet(lambda)
+              n25: y in bet(lambda) <-> exists beta: beta in lambda and y in bet(beta)  by n13(y)
+              n26: exists beta: beta in lambda and y in bet(beta)  by apply n25, n24
+              box b27a: let beta; assume n27: beta in lambda and y in bet(beta)
+                n28: beta in lambda                           by part n27
+                n29: y in bet(beta)                           by part n27
+                n30: beta in lambda -> val(f, beta) = bet(beta)  by n18(beta)
+                n31: val(f, beta) = bet(beta)                 by apply n30, n28
+                n32: beta in lambda -> val(f, beta) in gamma  by n22(beta)
+                n33: val(f, beta) in gamma                    by apply n32, n28
+                n34: bet(beta) in gamma                       by rewrite n31, n33
+                n35a: ordinal(gamma) and bet(beta) in gamma   by both n23, n34
+                n35: ordinal(bet(beta))                       by apply lem_elemento_ordinal(gamma, bet(beta)), n35a
+                n36a: ordinal(bet(beta)) and y in bet(beta)   by both n35, n29
+                n36: ordinal(y)                               by apply lem_elemento_ordinal(bet(beta), y), n36a
+                n37a: y < bet(beta)                           by apply def <(y, bet(beta)), n29
+                n37b: bet(beta) < gamma                       by apply def <(bet(beta), gamma), n34
+                n37c: y < gamma                               by apply aux_odn_tr(gamma, y, bet(beta)), n23, n37a, n37b
+                n37: y in gamma                               by apply def <(y, gamma), n37c
+              n38: y in gamma                                 by obtain n26, b27a
+            n39: y in bet(lambda) -> y in gamma               by intro b24b
+          n40: forall y: y in bet(lambda) -> y in gamma       by intro b24a
+          n41: bet(lambda) subset gamma                       by apply def subset(bet(lambda), gamma), n40
+          n42a: ordinal(bet(lambda)) and ordinal(gamma)       by both n15, n23
+          n42: bet(lambda) <= gamma
+              by apply prop_ordinal_menor_igual_inclusion(bet(lambda), gamma), n42a, n41
+          n43a: gamma < kappa                                 by apply def <(gamma, kappa), n21
+          n43: bet(lambda) < kappa                            by apply aux_odn_tr_md(kappa, bet(lambda), gamma), n9, n42, n43a
+        n44: bet(lambda) < kappa                              by obtain n19, b20a
+      n45: bet(lambda) < kappa                                by obtain n12, b16a
+    n46: ((regular(kappa) and limite(lambda)) and lambda < kappa)
+        and (forall beta: beta in lambda -> bet(beta) in kappa) -> bet(lambda) < kappa
+        by intro b1b
+qed by intro b1a

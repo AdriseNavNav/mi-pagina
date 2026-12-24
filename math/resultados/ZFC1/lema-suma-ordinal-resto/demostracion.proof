@@ -1,0 +1,77 @@
+# lema:suma-ordinal-resto
+# Lema
+theorem lema_suma_ordinal_resto: forall alpha, beta, y: ordinal(alpha) and ordinal(beta)
+    -> (y in dif(suma_ord(alpha, beta), alpha) <-> exists x: x in beta and y = suma_ord(alpha, x))
+proof
+  box b1a: let alpha, beta, y
+    box b1b: assume n1: ordinal(alpha) and ordinal(beta)
+      n2: ordinal(alpha)                                      by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: y in dif(suma_ord(alpha, beta), alpha) <-> y in suma_ord(alpha, beta) and not y in alpha
+          by prop_diferencia_elementos(suma_ord(alpha, beta), alpha, y)
+      n5: ordinal(suma_ord(alpha, beta))                      by apply prop_suma_ordinal_cerrada(alpha, beta), n1
+      box b6a: assume n6: y in dif(suma_ord(alpha, beta), alpha)
+        n7: y in suma_ord(alpha, beta) and not y in alpha     by apply n4, n6
+        n8: y in suma_ord(alpha, beta)                        by part n7
+        n9: not y in alpha                                    by part n7
+        n10a: ordinal(suma_ord(alpha, beta)) and y in suma_ord(alpha, beta)  by both n5, n8
+        n10: ordinal(y)                                       by apply lem_elemento_ordinal(suma_ord(alpha, beta), y), n10a
+        box b11a: assume n11a: y < alpha
+          n11b: y in alpha                                    by apply def <(y, alpha), n11a
+          n11c: false                                         by apply n9, n11b
+        n11d: not y < alpha                                   by intro b11a
+        n11: alpha <= y                                       by apply aux_odn_nm(y, alpha), n10, n2, n11d
+        n12a: ordinal(y) and alpha <= y                       by both n10, n11
+        n12: exists! delta: ordinal(delta) and suma_ord(alpha, delta) = y
+            by apply teo_resta_ordinal(y, alpha), n12a
+        box b13a: let delta; assume n13: (ordinal(delta) and suma_ord(alpha, delta) = y)
+            and (forall w: ordinal(w) and suma_ord(alpha, w) = y -> w = delta)
+          n14: ordinal(delta)                                 by part n13
+          n15: suma_ord(alpha, delta) = y                     by part n13
+          n16: suma_ord(alpha, delta) in suma_ord(alpha, beta)  by rewrite n15, n8
+          n17: suma_ord(alpha, delta) < suma_ord(alpha, beta)
+              by apply def <(suma_ord(alpha, delta), suma_ord(alpha, beta)), n16
+          n18a: ordinal(alpha) and ordinal(delta)             by both n2, n14
+          n18b: (ordinal(alpha) and ordinal(delta)) and ordinal(beta)  by both n18a, n3
+          n18: suma_ord(alpha, delta) < suma_ord(alpha, beta) <-> delta < beta
+              by apply prop_suma_ordinal_estricta_derecha(alpha, delta, beta), n18b
+          n19: delta < beta                                   by apply n18, n17
+          n20: delta in beta                                  by apply def <(delta, beta), n19
+          n21a: y = y                                         by refl
+          n21: y = suma_ord(alpha, delta)                     by rewrite n15, n21a
+          n22: delta in beta and y = suma_ord(alpha, delta)   by both n20, n21
+          n23: exists x: x in beta and y = suma_ord(alpha, x)  by witness delta for n22
+        n24: exists x: x in beta and y = suma_ord(alpha, x)   by obtain n12, b13a
+      box b25a: assume n25: exists x: x in beta and y = suma_ord(alpha, x)
+        box b26a: let x; assume n26: x in beta and y = suma_ord(alpha, x)
+          n27: x in beta                                      by part n26
+          n28: y = suma_ord(alpha, x)                         by part n26
+          n29a: ordinal(beta) and x in beta                   by both n3, n27
+          n29: ordinal(x)                                     by apply lem_elemento_ordinal(beta, x), n29a
+          n30: x < beta                                       by apply def <(x, beta), n27
+          n31a: ordinal(alpha) and ordinal(x)                 by both n2, n29
+          n31b: (ordinal(alpha) and ordinal(x)) and ordinal(beta)  by both n31a, n3
+          n31: suma_ord(alpha, x) < suma_ord(alpha, beta) <-> x < beta
+              by apply prop_suma_ordinal_estricta_derecha(alpha, x, beta), n31b
+          n32: suma_ord(alpha, x) < suma_ord(alpha, beta)     by apply n31, n30
+          n33: suma_ord(alpha, x) in suma_ord(alpha, beta)
+              by apply def <(suma_ord(alpha, x), suma_ord(alpha, beta)), n32
+          n34: alpha <= suma_ord(alpha, x)                    by apply prop_suma_ordinal_mayor_izquierdo(alpha, x), n31a
+          n35: ordinal(suma_ord(alpha, x))                    by apply prop_suma_ordinal_cerrada(alpha, x), n31a
+          box b36a: assume n36a: suma_ord(alpha, x) in alpha
+            n36b: suma_ord(alpha, x) < alpha                  by apply def <(suma_ord(alpha, x), alpha), n36a
+            n36c: false                                       by apply aux_odn_d_nm(suma_ord(alpha, x), alpha), n35, n34, n36b
+          n36: not suma_ord(alpha, x) in alpha                by intro b36a
+          n37: suma_ord(alpha, x) in suma_ord(alpha, beta) and not suma_ord(alpha, x) in alpha
+              by both n33, n36
+          n38a: y in suma_ord(alpha, beta)                    by rewrite n28, n33
+          n38b: not y in alpha                                by rewrite n28, n36
+          n38: y in suma_ord(alpha, beta) and not y in alpha  by both n38a, n38b
+          n39: y in dif(suma_ord(alpha, beta), alpha)         by apply n4, n38
+        n40: y in dif(suma_ord(alpha, beta), alpha)           by obtain n25, b26a
+      n41: y in dif(suma_ord(alpha, beta), alpha) <-> exists x: x in beta and y = suma_ord(alpha, x)
+          by iff b6a, b25a
+    n42: ordinal(alpha) and ordinal(beta)
+        -> (y in dif(suma_ord(alpha, beta), alpha) <-> exists x: x in beta and y = suma_ord(alpha, x))
+        by intro b1b
+qed by intro b1a

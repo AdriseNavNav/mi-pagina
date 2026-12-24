@@ -1,0 +1,66 @@
+# lema:subconjunto-acotado
+# Lema
+theorem lema_subconjunto_acotado: forall lambda, beta, X:
+    (((ordinal(lambda) and ordinal(beta)) and beta < cofinalidad(lambda)) and X subset lambda)
+    and dominado(X, beta) -> exists gamma: gamma in lambda and X subset gamma
+proof
+  box b1a: let lambda, beta, X
+    box b1b: assume n1:
+        (((ordinal(lambda) and ordinal(beta)) and beta < cofinalidad(lambda)) and X subset lambda)
+        and dominado(X, beta)
+      n2: ordinal(lambda)                                     by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: beta < cofinalidad(lambda)                          by part n1
+      n5: X subset lambda                                     by part n1
+      n6: dominado(X, beta)                                   by part n1
+      n7a: ordinal(beta) and dominado(X, beta)                by both n3, n6
+      n7: equip(X, card(X))                                   by apply prop_dominado_ordinal_cardinal(beta, X), n7a
+      n8: card(X) <= beta                                     by apply prop_cardinal_dominado_cota(beta, X), n7a
+      n9: cardinal(card(X))                                   by prop_cardinal_de_conjunto_es_cardinal(X)
+      n10: ordinal(card(X))                                   by apply prop_cardinal_es_ordinal(card(X)), n9
+      n11: ordinal(cofinalidad(lambda))                       by apply prop_cofinalidad_ordinal(lambda), n2
+      n12: card(X) < cofinalidad(lambda)
+          by apply aux_odn_tr_md(cofinalidad(lambda), card(X), beta), n11, n8, n4
+      n13: equip(card(X), X)                                  by apply prop_equipotencia_simetrica(X, card(X)), n7
+      n14: exists g: biy(g, card(X), X)                       by apply def equip(card(X), X), n13
+      box b15a: let g; assume n15: biy(g, card(X), X)
+        n16: iny(g) and sobre(g, card(X), X)                  by apply def biy(g, card(X), X), n15
+        n17: sobre(g, card(X), X)                             by part n16
+        n18: app(g, card(X), X) and im(g) = X                 by apply def sobre(g, card(X), X), n17
+        n19: app(g, card(X), X)                               by part n18
+        n20a: app(g, card(X), X) and X subset lambda          by both n19, n5
+        n20: app(g, card(X), lambda)                          by apply lema_aplicacion_codominio(g, card(X), X, lambda), n20a
+        n21a: ordinal(lambda) and ordinal(card(X))            by both n2, n10
+        n21b: (ordinal(lambda) and ordinal(card(X))) and card(X) < cofinalidad(lambda)  by both n21a, n12
+        n21c: ((ordinal(lambda) and ordinal(card(X))) and card(X) < cofinalidad(lambda))
+            and app(g, card(X), lambda)
+            by both n21b, n20
+        n21: exists gamma: gamma in lambda and (forall xi: xi in card(X) -> val(g, xi) in gamma)
+            by apply lema_bajo_cofinalidad_acotado(lambda, card(X), g), n21c
+        box b22a: let gamma; assume n22: gamma in lambda
+            and (forall xi: xi in card(X) -> val(g, xi) in gamma)
+          n23: gamma in lambda                                by part n22
+          n24: forall xi: xi in card(X) -> val(g, xi) in gamma  by part n22
+          box b25a: let x
+            box b25b: assume n25: x in X
+              n26a: sobre(g, card(X), X) and x in X           by both n17, n25
+              n26: exists xi: xi in card(X) and x = val(g, xi)
+                  by apply lema_sobreyectiva_preimagen(g, card(X), X, x), n26a
+              box b27a: let xi; assume n27: xi in card(X) and x = val(g, xi)
+                n28: xi in card(X)                            by part n27
+                n29: x = val(g, xi)                           by part n27
+                n30: xi in card(X) -> val(g, xi) in gamma     by n24(xi)
+                n31: val(g, xi) in gamma                      by apply n30, n28
+                n32: x in gamma                               by rewrite n29, n31
+              n33: x in gamma                                 by obtain n26, b27a
+            n34: x in X -> x in gamma                         by intro b25b
+          n35: forall x: x in X -> x in gamma                 by intro b25a
+          n36: X subset gamma                                 by apply def subset(X, gamma), n35
+          n37: gamma in lambda and X subset gamma             by both n23, n36
+          n38: exists gamma: gamma in lambda and X subset gamma  by witness gamma for n37
+        n39: exists gamma: gamma in lambda and X subset gamma  by obtain n21, b22a
+      n40: exists gamma: gamma in lambda and X subset gamma   by obtain n14, b15a
+    n41: (((ordinal(lambda) and ordinal(beta)) and beta < cofinalidad(lambda)) and X subset lambda)
+        and dominado(X, beta) -> exists gamma: gamma in lambda and X subset gamma
+        by intro b1b
+qed by intro b1a

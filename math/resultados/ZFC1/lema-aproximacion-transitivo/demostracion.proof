@@ -1,0 +1,67 @@
+# lema:aproximacion-transitivo
+# Lema
+theorem lema_aproximacion_transitivo[T(_, _)]: forall c, D: trans(D) and bien_fundada(pert(D), D)
+    -> exists! F: (fun(F) and dom(F) = D)
+    and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+proof
+  box b1a: let c, D
+    box b1b: assume n1: trans(D) and bien_fundada(pert(D), D)
+      n2: trans(D)                                            by part n1
+      n3: bien_fundada(pert(D), D)                            by part n1
+      n4: exists! F: (fun(F) and dom(F) = D)
+          and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+          by apply teo_recursion_bien_fundada{x, y, z => T(y, z)}(c, pert(D), D), n3
+      box b5a: let F; assume n5:
+          ((fun(F) and dom(F) = D)
+          and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)))
+          and (forall G: (fun(G) and dom(G) = D)
+          and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, pred(D, y, pert(D))), x)}(c)) -> G = F)
+        n6: (fun(F) and dom(F) = D)
+            and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+            by part n5
+        n7: forall G: (fun(G) and dom(G) = D)
+            and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, pred(D, y, pert(D))), x)}(c)) -> G = F
+            by part n5
+        n8: (fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+            <-> (fun(F) and dom(F) = D)
+            and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+            by apply lema_aproximacion_pertenencia_bf{x, y => T(x, y)}(c, D, F), n2
+        n9: (fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+            by apply n8, n6
+        box b10a: let G
+          n10: (fun(G) and dom(G) = D)
+              and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c))
+              <-> (fun(G) and dom(G) = D)
+              and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, pred(D, y, pert(D))), x)}(c))
+              by apply lema_aproximacion_pertenencia_bf{x, y => T(x, y)}(c, D, G), n2
+          n11: (fun(G) and dom(G) = D)
+              and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, pred(D, y, pert(D))), x)}(c))
+              -> G = F
+              by n7(G)
+          box b12a: assume n12a: (fun(G) and dom(G) = D)
+              and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c))
+            n12b: (fun(G) and dom(G) = D)
+                and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, pred(D, y, pert(D))), x)}(c))
+                by apply n10, n12a
+            n12c: G = F                                       by apply n11, n12b
+          n12: (fun(G) and dom(G) = D)
+              and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c)) -> G = F
+              by intro b12a
+        n13: forall G: (fun(G) and dom(G) = D)
+            and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c)) -> G = F
+            by intro b10a
+        n14: ((fun(F) and dom(F) = D)
+            and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c)))
+            and (forall G: (fun(G) and dom(G) = D)
+            and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c)) -> G = F)
+            by both n9, n13
+        n15: exists! F: (fun(F) and dom(F) = D)
+            and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+            by witness F for n14
+      n16: exists! F: (fun(F) and dom(F) = D)
+          and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+          by obtain n4, b5a
+    n17: trans(D) and bien_fundada(pert(D), D) -> exists! F: (fun(F) and dom(F) = D)
+        and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+        by intro b1b
+qed by intro b1a

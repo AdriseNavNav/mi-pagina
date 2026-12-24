@@ -1,0 +1,424 @@
+# teo:verdad-igualdad
+# Teorema (Verdad de las igualdades en la extensión)
+theorem teo_verdad_igualdad: forall P, R, G, M, x, y:
+    ((((ord_cond(P, R) and generico(G, P, R, M)) and cerr_nom(M))
+    and (forall x', y': x' in M and y' in M
+    -> sep{x'' => x'' in sep{x''' => exists d, t: (tuple(d, t) in y' and tuple(x''', t) in R)
+    and x''' in fuer_ig(R, x', d)}(P)
+    or (forall q: tuple(q, x'') in R
+    -> not q in sep{x''' => exists d, t: (tuple(d, t) in y' and tuple(x''', t) in R)
+    and x''' in fuer_ig(R, x', d)}(P))}(P) in M
+    and (fuer_ig(R, x',
+    y') cup (sep{x'' => exists c, r: (tuple(c, r) in x' and tuple(x'', r) in R)
+    and (forall q: tuple(q, x'') in R -> not q in fuer_per(R, c, y'))}(P) cup sep{x'' => exists c, r:
+    (tuple(c, r) in y' and tuple(x'', r) in R)
+    and (forall q: tuple(q, x'') in R -> not q in fuer_per(R, c, x'))}(P))) in M)) and x in M) and y in M
+    -> (valn(G, x) = valn(G, y) <-> exists p: p in G and p in fuer_ig(R, x, y))
+proof
+  box b1a: let P, R, G, M, x, y
+    box b1b: assume n1:
+        ((((ord_cond(P, R) and generico(G, P, R, M)) and cerr_nom(M))
+        and (forall x', y': x' in M and y' in M
+        -> sep{x => x in sep{x'' => exists a, b: (tuple(a, b) in y' and tuple(x'', b) in R)
+        and x'' in fuer_ig(R, x', a)}(P)
+        or (forall q: tuple(q, x) in R
+        -> not q in sep{x'' => exists a, b: (tuple(a, b) in y' and tuple(x'', b) in R)
+        and x'' in fuer_ig(R, x', a)}(P))}(P) in M
+        and (fuer_ig(R, x',
+        y') cup (sep{x => exists a, b: (tuple(a, b) in x' and tuple(x, b) in R)
+        and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, y'))}(P) cup sep{x => exists a, b:
+        (tuple(a, b) in y' and tuple(x, b) in R)
+        and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, x'))}(P))) in M)) and x in M) and y in M
+      n2: ord_cond(P, R)                                      by part n1
+      n3: generico(G, P, R, M)                                by part n1
+      n4: cerr_nom(M)                                         by part n1
+      n5: forall x, y: x in M and y in M
+          -> sep{x' => x' in sep{x'' => exists a, b: (tuple(a, b) in y and tuple(x'', b) in R)
+          and x'' in fuer_ig(R, x, a)}(P)
+          or (forall q: tuple(q, x') in R
+          -> not q in sep{x'' => exists a, b: (tuple(a, b) in y and tuple(x'', b) in R)
+          and x'' in fuer_ig(R, x, a)}(P))}(P) in M
+          and (fuer_ig(R, x,
+          y) cup (sep{x' => exists a, b: (tuple(a, b) in x and tuple(x', b) in R)
+          and (forall q: tuple(q, x') in R -> not q in fuer_per(R, a, y))}(P) cup sep{x' => exists a, b:
+          (tuple(a, b) in y and tuple(x', b) in R)
+          and (forall q: tuple(q, x') in R -> not q in fuer_per(R, a, x))}(P))) in M
+          by part n1
+      n6: forall x, y, p: x in M and tuple(y, p) in x -> y in M  by apply def cerr_nom(M), n4
+      box b7a: let alpha
+        box b7b: assume n7: ordinal(alpha)
+            and (forall beta: beta in alpha -> forall u, v: (u in M and v in M)
+            and rango(tuple(u, v)) = beta
+            -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v)))
+          n8: forall beta: beta in alpha -> forall u, v: (u in M and v in M) and rango(tuple(u, v)) = beta
+              -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+              by part n7
+          box b9a: let u, v
+            box b9b: assume n9: (u in M and v in M) and rango(tuple(u, v)) = alpha
+              n10: u in M                                     by part n9
+              n11: v in M                                     by part n9
+              n12: rango(tuple(u, v)) = alpha                 by part n9
+              box b13a: let c, r, d, t
+                box b13b: assume n13: tuple(c, r) in u and tuple(d, t) in v
+                  n14: u in M and tuple(c, r) in u -> c in M  by n6(u, c, r)
+                  n15: v in M and tuple(d, t) in v -> d in M  by n6(v, d, t)
+                  n16: rango(tuple(c, d)) in rango(tuple(u, v))
+                      by apply lema_rango_de_pares_de_coordenadas(c, r, u, d, t, v), n13
+                  n17: rango(tuple(d, c)) in rango(tuple(u, v))
+                      by apply lema_rango_de_pares_cruzados(c, r, u, d, t, v), n13
+                  n18: rango(tuple(c, d)) in alpha            by rewrite n12, n16
+                  n19: rango(tuple(d, c)) in alpha            by rewrite n12, n17
+                  n20: rango(tuple(c, d)) in alpha -> forall u, v: (u in M and v in M)
+                      and rango(tuple(u, v)) = rango(tuple(c, d))
+                      -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+                      by n8(rango(tuple(c, d)))
+                  n21: rango(tuple(d, c)) in alpha -> forall u, v: (u in M and v in M)
+                      and rango(tuple(u, v)) = rango(tuple(d, c))
+                      -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+                      by n8(rango(tuple(d, c)))
+                  n22: forall u, v: (u in M and v in M) and rango(tuple(u, v)) = rango(tuple(c, d))
+                      -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+                      by apply n20, n18
+                  n23: forall u, v: (u in M and v in M) and rango(tuple(u, v)) = rango(tuple(d, c))
+                      -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+                      by apply n21, n19
+                  n24: (c in M and d in M) and rango(tuple(c, d)) = rango(tuple(c, d))
+                      -> (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                      by n22(c, d)
+                  n25: (d in M and c in M) and rango(tuple(d, c)) = rango(tuple(d, c))
+                      -> (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                      by n23(d, c)
+                  n26: rango(tuple(c, d)) = rango(tuple(c, d))  by refl
+                  n27: rango(tuple(d, c)) = rango(tuple(d, c))  by refl
+                  n28a: tuple(c, r) in u                      by part n13
+                  n28b: u in M and tuple(c, r) in u           by both n10, n28a
+                  n28c: c in M                                by apply n14, n28b
+                  n28d: tuple(d, t) in v                      by part n13
+                  n28e: v in M and tuple(d, t) in v           by both n11, n28d
+                  n28f: d in M                                by apply n15, n28e
+                  n28g: c in M and d in M                     by both n28c, n28f
+                  n28h: (c in M and d in M) and rango(tuple(c, d)) = rango(tuple(c, d))  by both n28g, n26
+                  n28i: valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d)
+                      by apply n24, n28h
+                  n28j: d in M and c in M                     by both n28f, n28c
+                  n28k: (d in M and c in M) and rango(tuple(d, c)) = rango(tuple(d, c))  by both n28j, n27
+                  n28l: valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c)
+                      by apply n25, n28k
+                  n28: (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                      and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                      by both n28i, n28l
+                n29: tuple(c, r) in u and tuple(d, t) in v
+                    -> (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                    and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                    by intro b13b
+              n30: forall c, r, d, t: tuple(c, r) in u and tuple(d, t) in v
+                  -> (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                  and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                  by intro b13a
+              box b31a: let c, r
+                box b31b: assume n31: tuple(c, r) in u
+                  n32: u in M and tuple(c, r) in u -> c in M  by n6(u, c, r)
+                  n33a: u in M and tuple(c, r) in u           by both n10, n31
+                  n33b: c in M                                by apply n32, n33a
+                  n33: c in M and v in M                      by both n33b, n11
+                  n34: c in M and v in M
+                      -> sep{x => x in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P))}(P) in M
+                      and (fuer_ig(R, c,
+                      v) cup (sep{x => exists a, b: (tuple(a, b) in c and tuple(x, b) in R)
+                      and (forall q: tuple(q, x) in R
+                      -> not q in fuer_per(R, a, v))}(P) cup sep{x => exists a, b:
+                      (tuple(a, b) in v and tuple(x, b) in R)
+                      and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, c))}(P))) in M
+                      by n5(c, v)
+                  n35a: sep{x => x in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P))}(P) in M
+                      and (fuer_ig(R, c,
+                      v) cup (sep{x => exists a, b: (tuple(a, b) in c and tuple(x, b) in R)
+                      and (forall q: tuple(q, x) in R
+                      -> not q in fuer_per(R, a, v))}(P) cup sep{x => exists a, b:
+                      (tuple(a, b) in v and tuple(x, b) in R)
+                      and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, c))}(P))) in M
+                      by apply n34, n33
+                  n35: sep{x => x in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P))}(P) in M
+                      by part n35a
+                  box b36a: let d, t
+                    n36: tuple(c, r) in u and tuple(d, t) in v
+                        -> (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                        and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                        by n30(c, r, d, t)
+                    box b37a: assume n37a: tuple(d, t) in v
+                      box b37b: assume n37b: valn(G, c) = valn(G, d)
+                        n37c: tuple(c, r) in u and tuple(d, t) in v  by both n31, n37a
+                        n37d: (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                            and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                            by apply n36, n37c
+                        n37e: valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d)
+                            by part n37d
+                        n37f: exists p: p in G and p in fuer_ig(R, c, d)  by apply n37e, n37b
+                      box b37c: assume n37g: exists p: p in G and p in fuer_ig(R, c, d)
+                        n37h: tuple(c, r) in u and tuple(d, t) in v  by both n31, n37a
+                        n37i: (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                            and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                            by apply n36, n37h
+                        n37j: valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d)
+                            by part n37i
+                        n37k: valn(G, c) = valn(G, d)         by apply n37j, n37g
+                      n37l: valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d)
+                          by iff b37b, b37c
+                    n37: tuple(d, t) in v
+                        -> (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                        by intro b37a
+                  n38: forall d, t: tuple(d, t) in v
+                      -> (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                      by intro b36a
+                  n39a: ord_cond(P, R) and generico(G, P, R, M)  by part n1
+                  n39b: (ord_cond(P, R) and generico(G, P, R, M))
+                      and sep{x => x in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P))}(P) in M
+                      by both n39a, n35
+                  n39c: ((ord_cond(P, R) and generico(G, P, R, M))
+                      and sep{x => x in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                      and x' in fuer_ig(R, c, a)}(P))}(P) in M)
+                      and (forall d, t: tuple(d, t) in v
+                      -> (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d)))
+                      by both n39b, n38
+                  n39: valn(G, c) in valn(G, v) <-> exists p: p in G and p in fuer_per(R, c, v)
+                      by apply lema_verdad_pertenencia_local(P, R, G, M, v, c), n39c
+                n40: tuple(c, r) in u
+                    -> (valn(G, c) in valn(G, v) <-> exists p: p in G and p in fuer_per(R, c, v))
+                    by intro b31b
+              n41: forall c, r: tuple(c, r) in u
+                  -> (valn(G, c) in valn(G, v) <-> exists p: p in G and p in fuer_per(R, c, v))
+                  by intro b31a
+              box b42a: let d, t
+                box b42b: assume n42: tuple(d, t) in v
+                  n43: v in M and tuple(d, t) in v -> d in M  by n6(v, d, t)
+                  n44a: v in M and tuple(d, t) in v           by both n11, n42
+                  n44b: d in M                                by apply n43, n44a
+                  n44: d in M and u in M                      by both n44b, n10
+                  n45: d in M and u in M
+                      -> sep{x => x in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P))}(P) in M
+                      and (fuer_ig(R, d,
+                      u) cup (sep{x => exists a, b: (tuple(a, b) in d and tuple(x, b) in R)
+                      and (forall q: tuple(q, x) in R
+                      -> not q in fuer_per(R, a, u))}(P) cup sep{x => exists a, b:
+                      (tuple(a, b) in u and tuple(x, b) in R)
+                      and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, d))}(P))) in M
+                      by n5(d, u)
+                  n46a: sep{x => x in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P))}(P) in M
+                      and (fuer_ig(R, d,
+                      u) cup (sep{x => exists a, b: (tuple(a, b) in d and tuple(x, b) in R)
+                      and (forall q: tuple(q, x) in R
+                      -> not q in fuer_per(R, a, u))}(P) cup sep{x => exists a, b:
+                      (tuple(a, b) in u and tuple(x, b) in R)
+                      and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, d))}(P))) in M
+                      by apply n45, n44
+                  n46: sep{x => x in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P))}(P) in M
+                      by part n46a
+                  box b47a: let c, r
+                    n47: tuple(c, r) in u and tuple(d, t) in v
+                        -> (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                        and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                        by n30(c, r, d, t)
+                    box b48a: assume n48a: tuple(c, r) in u
+                      box b48b: assume n48b: valn(G, d) = valn(G, c)
+                        n48c: tuple(c, r) in u and tuple(d, t) in v  by both n48a, n42
+                        n48d: (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                            and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                            by apply n47, n48c
+                        n48e: valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c)
+                            by part n48d
+                        n48f: exists p: p in G and p in fuer_ig(R, d, c)  by apply n48e, n48b
+                      box b48c: assume n48g: exists p: p in G and p in fuer_ig(R, d, c)
+                        n48h: tuple(c, r) in u and tuple(d, t) in v  by both n48a, n42
+                        n48i: (valn(G, c) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, c, d))
+                            and (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                            by apply n47, n48h
+                        n48j: valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c)
+                            by part n48i
+                        n48k: valn(G, d) = valn(G, c)         by apply n48j, n48g
+                      n48l: valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c)
+                          by iff b48b, b48c
+                    n48: tuple(c, r) in u
+                        -> (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                        by intro b48a
+                  n49: forall c, r: tuple(c, r) in u
+                      -> (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c))
+                      by intro b47a
+                  n50a: ord_cond(P, R) and generico(G, P, R, M)  by part n1
+                  n50b: (ord_cond(P, R) and generico(G, P, R, M))
+                      and sep{x => x in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P))}(P) in M
+                      by both n50a, n46
+                  n50c: ((ord_cond(P, R) and generico(G, P, R, M))
+                      and sep{x => x in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P)
+                      or (forall q: tuple(q, x) in R
+                      -> not q in sep{x' => exists a, b: (tuple(a, b) in u and tuple(x', b) in R)
+                      and x' in fuer_ig(R, d, a)}(P))}(P) in M)
+                      and (forall c, r: tuple(c, r) in u
+                      -> (valn(G, d) = valn(G, c) <-> exists p: p in G and p in fuer_ig(R, d, c)))
+                      by both n50b, n49
+                  n50: valn(G, d) in valn(G, u) <-> exists p: p in G and p in fuer_per(R, d, u)
+                      by apply lema_verdad_pertenencia_local(P, R, G, M, u, d), n50c
+                n51: tuple(d, t) in v
+                    -> (valn(G, d) in valn(G, u) <-> exists p: p in G and p in fuer_per(R, d, u))
+                    by intro b42b
+              n52: forall d, t: tuple(d, t) in v
+                  -> (valn(G, d) in valn(G, u) <-> exists p: p in G and p in fuer_per(R, d, u))
+                  by intro b42a
+              n53: u in M and v in M
+                  -> sep{x => x in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                  and x' in fuer_ig(R, u, a)}(P)
+                  or (forall q: tuple(q, x) in R
+                  -> not q in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                  and x' in fuer_ig(R, u, a)}(P))}(P) in M
+                  and (fuer_ig(R, u,
+                  v) cup (sep{x => exists a, b: (tuple(a, b) in u and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R
+                  -> not q in fuer_per(R, a, v))}(P) cup sep{x => exists a, b:
+                  (tuple(a, b) in v and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, u))}(P))) in M
+                  by n5(u, v)
+              n54a: u in M and v in M                         by part n9
+              n54b: sep{x => x in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                  and x' in fuer_ig(R, u, a)}(P)
+                  or (forall q: tuple(q, x) in R
+                  -> not q in sep{x' => exists a, b: (tuple(a, b) in v and tuple(x', b) in R)
+                  and x' in fuer_ig(R, u, a)}(P))}(P) in M
+                  and (fuer_ig(R, u,
+                  v) cup (sep{x => exists a, b: (tuple(a, b) in u and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R
+                  -> not q in fuer_per(R, a, v))}(P) cup sep{x => exists a, b:
+                  (tuple(a, b) in v and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, u))}(P))) in M
+                  by apply n53, n54a
+              n54: (fuer_ig(R, u,
+                  v) cup (sep{x => exists a, b: (tuple(a, b) in u and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R
+                  -> not q in fuer_per(R, a, v))}(P) cup sep{x => exists a, b:
+                  (tuple(a, b) in v and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, u))}(P))) in M
+                  by part n54b
+              n55a: ord_cond(P, R) and generico(G, P, R, M)   by part n1
+              n55b: (ord_cond(P, R) and generico(G, P, R, M))
+                  and (fuer_ig(R, u,
+                  v) cup (sep{x => exists a, b: (tuple(a, b) in u and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R
+                  -> not q in fuer_per(R, a, v))}(P) cup sep{x => exists a, b:
+                  (tuple(a, b) in v and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, u))}(P))) in M
+                  by both n55a, n54
+              n55c: ((ord_cond(P, R) and generico(G, P, R, M))
+                  and (fuer_ig(R, u,
+                  v) cup (sep{x => exists a, b: (tuple(a, b) in u and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R
+                  -> not q in fuer_per(R, a, v))}(P) cup sep{x => exists a, b:
+                  (tuple(a, b) in v and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, u))}(P))) in M)
+                  and (forall c, r: tuple(c, r) in u
+                  -> (valn(G, c) in valn(G, v) <-> exists p: p in G and p in fuer_per(R, c, v)))
+                  by both n55b, n41
+              n55d: (((ord_cond(P, R) and generico(G, P, R, M))
+                  and (fuer_ig(R, u,
+                  v) cup (sep{x => exists a, b: (tuple(a, b) in u and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R
+                  -> not q in fuer_per(R, a, v))}(P) cup sep{x => exists a, b:
+                  (tuple(a, b) in v and tuple(x, b) in R)
+                  and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, u))}(P))) in M)
+                  and (forall c, r: tuple(c, r) in u
+                  -> (valn(G, c) in valn(G, v) <-> exists p: p in G and p in fuer_per(R, c, v))))
+                  and (forall d, t: tuple(d, t) in v
+                  -> (valn(G, d) in valn(G, u) <-> exists p: p in G and p in fuer_per(R, d, u)))
+                  by both n55c, n52
+              n55: valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v)
+                  by apply lema_verdad_igualdad_local(P, R, G, M, u, v), n55d
+            n56: (u in M and v in M) and rango(tuple(u, v)) = alpha
+                -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+                by intro b9b
+          n57: forall u, v: (u in M and v in M) and rango(tuple(u, v)) = alpha
+              -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+              by intro b9a
+        n58: ordinal(alpha)
+            and (forall beta: beta in alpha -> forall u, v: (u in M and v in M)
+            and rango(tuple(u, v)) = beta
+            -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))) -> forall u, v:
+            (u in M and v in M) and rango(tuple(u, v)) = alpha
+            -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+            by intro b7b
+      n59: forall alpha: ordinal(alpha)
+          and (forall beta: beta in alpha -> forall u, v: (u in M and v in M)
+          and rango(tuple(u, v)) = beta
+          -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))) -> forall u, v:
+          (u in M and v in M) and rango(tuple(u, v)) = alpha
+          -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+          by intro b7a
+      n60: forall alpha: ordinal(alpha) -> forall u, v: (u in M and v in M) and rango(tuple(u, v)) = alpha
+          -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+          by apply teo_induccion_transfinita{x => forall u, v: (u in M and v in M)
+              and rango(tuple(u, v)) = x
+              -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))}, n59
+      n61: ordinal(rango(tuple(x, y))) -> forall u, v: (u in M and v in M)
+          and rango(tuple(u, v)) = rango(tuple(x, y))
+          -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+          by n60(rango(tuple(x, y)))
+      n62: ordinal(rango(tuple(x, y)))                        by prop_rango_ordinal(tuple(x, y))
+      n63: forall u, v: (u in M and v in M) and rango(tuple(u, v)) = rango(tuple(x, y))
+          -> (valn(G, u) = valn(G, v) <-> exists p: p in G and p in fuer_ig(R, u, v))
+          by apply n61, n62
+      n64: (x in M and y in M) and rango(tuple(x, y)) = rango(tuple(x, y))
+          -> (valn(G, x) = valn(G, y) <-> exists p: p in G and p in fuer_ig(R, x, y))
+          by n63(x, y)
+      n65: rango(tuple(x, y)) = rango(tuple(x, y))            by refl
+      n66a: x in M                                            by part n1
+      n66b: y in M                                            by part n1
+      n66c: x in M and y in M                                 by both n66a, n66b
+      n66d: (x in M and y in M) and rango(tuple(x, y)) = rango(tuple(x, y))  by both n66c, n65
+      n66: valn(G, x) = valn(G, y) <-> exists p: p in G and p in fuer_ig(R, x, y)  by apply n64, n66d
+    n67: ((((ord_cond(P, R) and generico(G, P, R, M)) and cerr_nom(M))
+        and (forall x', y': x' in M and y' in M
+        -> sep{x => x in sep{x'' => exists a, b: (tuple(a, b) in y' and tuple(x'', b) in R)
+        and x'' in fuer_ig(R, x', a)}(P)
+        or (forall q: tuple(q, x) in R
+        -> not q in sep{x'' => exists a, b: (tuple(a, b) in y' and tuple(x'', b) in R)
+        and x'' in fuer_ig(R, x', a)}(P))}(P) in M
+        and (fuer_ig(R, x',
+        y') cup (sep{x => exists a, b: (tuple(a, b) in x' and tuple(x, b) in R)
+        and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, y'))}(P) cup sep{x => exists a, b:
+        (tuple(a, b) in y' and tuple(x, b) in R)
+        and (forall q: tuple(q, x) in R -> not q in fuer_per(R, a, x'))}(P))) in M)) and x in M)
+        and y in M -> (valn(G, x) = valn(G, y) <-> exists p: p in G and p in fuer_ig(R, x, y))
+        by intro b1b
+qed by intro b1a

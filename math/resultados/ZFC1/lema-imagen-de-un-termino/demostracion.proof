@@ -1,0 +1,53 @@
+# lema:imagen-de-un-termino
+# Lema
+theorem lema_imagen_de_un_termino[T(_, _)]: forall c, A: exists B: forall y: y in B <-> exists x: x in A
+    and y = desc{x' => T(x, x')}(c)
+proof
+  box b1a: let c, A
+    n1: exists f: (fun(f) and dom(f) = A) and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+        by lema_funcion_de_termino{x, y => T(x, y)}(c, A)
+    box b2a: let f; assume n2: (fun(f) and dom(f) = A)
+        and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+      n3: fun(f) and dom(f) = A                               by part n2
+      n4: fun(f)                                              by part n2
+      n5: dom(f) = A                                          by part n2
+      n6: forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by part n2
+      box b7a: let y
+        n7: y in im(f) <-> exists x: x in dom(f) and y = val(f, x)
+            by apply prop_imagen_funcion_elementos(f, y), n4
+        box b8a: assume n8: exists x: x in dom(f) and y = val(f, x)
+          box b9a: let x; assume n9: x in dom(f) and y = val(f, x)
+            n10: x in dom(f)                                  by part n9
+            n11: y = val(f, x)                                by part n9
+            n12: x in A                                       by rewrite n5, n10
+            n13: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by n6(x)
+            n14: val(f, x) = desc{x' => T(x, x')}(c)          by apply n13, n12
+            n15: y = desc{x' => T(x, x')}(c)                  by rewrite n14, n11
+            n16: x in A and y = desc{x' => T(x, x')}(c)       by both n12, n15
+            n17: exists x: x in A and y = desc{x' => T(x, x')}(c)  by witness x for n16
+          n18: exists x: x in A and y = desc{x' => T(x, x')}(c)  by obtain n8, b9a
+        box b19a: assume n19: exists x: x in A and y = desc{x' => T(x, x')}(c)
+          box b20a: let x; assume n20: x in A and y = desc{x' => T(x, x')}(c)
+            n21: x in A                                       by part n20
+            n22: y = desc{x' => T(x, x')}(c)                  by part n20
+            n23: x in dom(f)                                  by rewrite n5, n21
+            n24: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by n6(x)
+            n25: val(f, x) = desc{x' => T(x, x')}(c)          by apply n24, n21
+            n26: y = val(f, x)                                by rewrite n25, n22
+            n27: x in dom(f) and y = val(f, x)                by both n23, n26
+            n28: exists x: x in dom(f) and y = val(f, x)      by witness x for n27
+          n29: exists x: x in dom(f) and y = val(f, x)        by obtain n19, b20a
+        n30: (exists x: x in dom(f) and y = val(f, x)) <-> exists x: x in A and y = desc{x' => T(x, x')}(c)
+            by iff b8a, b19a
+        box b31a: assume n31a: y in im(f)
+          n31b: exists x: x in dom(f) and y = val(f, x)       by apply n7, n31a
+          n31c: exists x: x in A and y = desc{x' => T(x, x')}(c)  by apply n30, n31b
+        box b31b: assume n31d: exists x: x in A and y = desc{x' => T(x, x')}(c)
+          n31e: exists x: x in dom(f) and y = val(f, x)       by apply n30, n31d
+          n31f: y in im(f)                                    by apply n7, n31e
+        n31: y in im(f) <-> exists x: x in A and y = desc{x' => T(x, x')}(c)  by iff b31a, b31b
+      n32: forall y: y in im(f) <-> exists x: x in A and y = desc{x' => T(x, x')}(c)  by intro b7a
+      n33: exists B: forall y: y in B <-> exists x: x in A and y = desc{x' => T(x, x')}(c)
+          by witness im(f) for n32
+    n34: exists B: forall y: y in B <-> exists x: x in A and y = desc{x' => T(x, x')}(c)  by obtain n1, b2a
+qed by intro b1a

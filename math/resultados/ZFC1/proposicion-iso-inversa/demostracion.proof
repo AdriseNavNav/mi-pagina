@@ -1,0 +1,66 @@
+# prop:iso-inversa
+# Proposición
+theorem prop_iso_inversa: forall h, A, R, B, Q: isomorfismo(h, A, R, B, Q)
+    -> isomorfismo(inversa(h), B, Q, A, R)
+proof
+  box b1a: let h, A, R, B, Q
+    box b1b: assume n1: isomorfismo(h, A, R, B, Q)
+      n2: biy(h, A, B)
+          and (forall x, y: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q))
+          by apply def isomorfismo(h, A, R, B, Q), n1
+      n3: biy(h, A, B)                                        by part n2
+      n4: forall x, y: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q)
+          by part n2
+      n5: iny(h) and sobre(h, A, B)                           by apply def biy(h, A, B), n3
+      n6: iny(h)                                              by part n5
+      n7: sobre(h, A, B)                                      by part n5
+      n8: app(h, A, B) and im(h) = B                          by apply def sobre(h, A, B), n7
+      n9: im(h) = B                                           by part n8
+      n10: biy(inversa(h), B, A)                              by apply prop_inversa_biyectiva(h, A, B), n3
+      n11: iny(inversa(h)) and sobre(inversa(h), B, A)        by apply def biy(inversa(h), B, A), n10
+      n12: sobre(inversa(h), B, A)                            by part n11
+      n13: app(inversa(h), B, A) and im(inversa(h)) = A       by apply def sobre(inversa(h), B, A), n12
+      n14: app(inversa(h), B, A)                              by part n13
+      box b15a: let u, v
+        box b15b: assume n15: u in B and v in B
+          n16: u in B                                         by part n15
+          n17: v in B                                         by part n15
+          n18a: app(inversa(h), B, A) and u in B              by both n14, n16
+          n18: val(inversa(h), u) in A                        by apply prop_aplicacion_valor(inversa(h), B, A, u), n18a
+          n19a: app(inversa(h), B, A) and v in B              by both n14, n17
+          n19: val(inversa(h), v) in A                        by apply prop_aplicacion_valor(inversa(h), B, A, v), n19a
+          n20: u in im(h)                                     by rewrite n9, n16
+          n21: v in im(h)                                     by rewrite n9, n17
+          n22a: iny(h) and u in im(h)                         by both n6, n20
+          n22: val(h, val(inversa(h), u)) = u                 by apply prop_inversa_valor_der(h, u), n22a
+          n23a: iny(h) and v in im(h)                         by both n6, n21
+          n23: val(h, val(inversa(h), v)) = v                 by apply prop_inversa_valor_der(h, v), n23a
+          n24: val(inversa(h), u) in A and val(inversa(h), v) in A  by both n18, n19
+          n25: val(inversa(h), u) in A and val(inversa(h), v) in A
+              -> (tuple(val(inversa(h), u), val(inversa(h), v)) in R
+              <-> tuple(val(h, val(inversa(h), u)), val(h, val(inversa(h), v))) in Q)
+              by n4(val(inversa(h), u), val(inversa(h), v))
+          n26: tuple(val(inversa(h), u), val(inversa(h), v)) in R
+              <-> tuple(val(h, val(inversa(h), u)), val(h, val(inversa(h), v))) in Q
+              by apply n25, n24
+          n27: tuple(val(inversa(h), u), val(inversa(h), v)) in R
+              <-> tuple(u, val(h, val(inversa(h), v))) in Q
+              by rewrite n22, n26
+          n28: tuple(val(inversa(h), u), val(inversa(h), v)) in R <-> tuple(u, v) in Q  by rewrite n23, n27
+          box b29a: assume n29a: tuple(u, v) in Q
+            n29b: tuple(val(inversa(h), u), val(inversa(h), v)) in R  by apply n28, n29a
+          box b29b: assume n29c: tuple(val(inversa(h), u), val(inversa(h), v)) in R
+            n29d: tuple(u, v) in Q                            by apply n28, n29c
+          n29: tuple(u, v) in Q <-> tuple(val(inversa(h), u), val(inversa(h), v)) in R  by iff b29a, b29b
+        n30: u in B and v in B -> (tuple(u, v) in Q <-> tuple(val(inversa(h), u), val(inversa(h), v)) in R)
+            by intro b15b
+      n31: forall u, v: u in B and v in B
+          -> (tuple(u, v) in Q <-> tuple(val(inversa(h), u), val(inversa(h), v)) in R)
+          by intro b15a
+      n32a: biy(inversa(h), B, A)
+          and (forall u, v: u in B and v in B
+          -> (tuple(u, v) in Q <-> tuple(val(inversa(h), u), val(inversa(h), v)) in R))
+          by both n10, n31
+      n32: isomorfismo(inversa(h), B, Q, A, R)                by apply def isomorfismo(inversa(h), B, Q, A, R), n32a
+    n33: isomorfismo(h, A, R, B, Q) -> isomorfismo(inversa(h), B, Q, A, R)  by intro b1b
+qed by intro b1a

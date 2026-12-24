@@ -1,0 +1,80 @@
+# lema:union-funciones
+# Lema
+theorem lema_union_funciones: forall f, g: (fun(f) and fun(g)) and cap(dom(f), dom(g)) = empty
+    -> fun(f cup g)
+proof
+  box b1a: let f, g
+    box b1b: assume n1: (fun(f) and fun(g)) and cap(dom(f), dom(g)) = empty
+      n2: fun(f)                                              by part n1
+      n3: fun(g)                                              by part n1
+      n4: cap(dom(f), dom(g)) = empty                         by part n1
+      n5: rel(f) and (forall u, v, w: tuple(u, v) in f and tuple(u, w) in f -> v = w)
+          by apply def fun(f), n2
+      n6: rel(g) and (forall u, v, w: tuple(u, v) in g and tuple(u, w) in g -> v = w)
+          by apply def fun(g), n3
+      n7: rel(f)                                              by part n5
+      n8: rel(g)                                              by part n6
+      n9a: rel(f) and rel(g)                                  by both n7, n8
+      n9: rel(f cup g)                                        by apply prop_union_relaciones(f, g), n9a
+      n10: forall u, v, w: tuple(u, v) in f and tuple(u, w) in f -> v = w  by part n5
+      n11: forall u, v, w: tuple(u, v) in g and tuple(u, w) in g -> v = w  by part n6
+      box b12a: let u, v, w
+        box b12b: assume n12: tuple(u, v) in (f cup g) and tuple(u, w) in (f cup g)
+          n13: tuple(u, v) in (f cup g)                       by part n12
+          n14: tuple(u, w) in (f cup g)                       by part n12
+          n15: tuple(u, v) in f or tuple(u, v) in g           by apply prop_union_elementos(f, g, tuple(u, v)), n13
+          n16: tuple(u, w) in f or tuple(u, w) in g           by apply prop_union_elementos(f, g, tuple(u, w)), n14
+          n17: tuple(u, v) in f and tuple(u, w) in f -> v = w  by n10(u, v, w)
+          n18: tuple(u, v) in g and tuple(u, w) in g -> v = w  by n11(u, v, w)
+          n19: not (u in dom(f) and u in dom(g))              by apply lema_disjuntos(dom(f), dom(g), u), n4
+          n20: tuple(u, v) in f -> u in dom(f) and v in im(f)  by prop_componentes_dominio_imagen(f, u, v)
+          n21: tuple(u, w) in f -> u in dom(f) and w in im(f)  by prop_componentes_dominio_imagen(f, u, w)
+          n22: tuple(u, v) in g -> u in dom(g) and v in im(g)  by prop_componentes_dominio_imagen(g, u, v)
+          n23: tuple(u, w) in g -> u in dom(g) and w in im(g)  by prop_componentes_dominio_imagen(g, u, w)
+          box b24a: assume n24a: tuple(u, v) in f and tuple(u, w) in g
+            n24b: tuple(u, v) in f                            by part n24a
+            n24c: u in dom(f) and v in im(f)                  by apply n20, n24b
+            n24d: u in dom(f)                                 by part n24c
+            n24e: tuple(u, w) in g                            by part n24a
+            n24f: u in dom(g) and w in im(g)                  by apply n23, n24e
+            n24g: u in dom(g)                                 by part n24f
+            n24h: u in dom(f) and u in dom(g)                 by both n24d, n24g
+            n24i: false                                       by apply n19, n24h
+          n24: not (tuple(u, v) in f and tuple(u, w) in g)    by intro b24a
+          box b25a: assume n25a: tuple(u, v) in g and tuple(u, w) in f
+            n25b: tuple(u, w) in f                            by part n25a
+            n25c: u in dom(f) and w in im(f)                  by apply n21, n25b
+            n25d: u in dom(f)                                 by part n25c
+            n25e: tuple(u, v) in g                            by part n25a
+            n25f: u in dom(g) and v in im(g)                  by apply n22, n25e
+            n25g: u in dom(g)                                 by part n25f
+            n25h: u in dom(f) and u in dom(g)                 by both n25d, n25g
+            n25i: false                                       by apply n19, n25h
+          n25: not (tuple(u, v) in g and tuple(u, w) in f)    by intro b25a
+          box b26a: assume n26a: tuple(u, v) in f
+            box b26b: assume n26b: tuple(u, w) in f
+            box b26c: assume n26c: tuple(u, w) in g
+              n26d: tuple(u, v) in f and tuple(u, w) in g     by both n26a, n26c
+              n26e: false                                     by apply n24, n26d
+              n26f: tuple(u, w) in f                          by absurd n26e
+            n26g: tuple(u, w) in f                            by cases n16, b26b, b26c
+            n26h: tuple(u, v) in f and tuple(u, w) in f       by both n26a, n26g
+            n26i: v = w                                       by apply n17, n26h
+          box b26d: assume n26j: tuple(u, v) in g
+            box b26e: assume n26k: tuple(u, w) in f
+              n26l: tuple(u, v) in g and tuple(u, w) in f     by both n26j, n26k
+              n26m: false                                     by apply n25, n26l
+              n26n: tuple(u, w) in g                          by absurd n26m
+            box b26f: assume n26o: tuple(u, w) in g
+            n26p: tuple(u, w) in g                            by cases n16, b26e, b26f
+            n26q: tuple(u, v) in g and tuple(u, w) in g       by both n26j, n26p
+            n26r: v = w                                       by apply n18, n26q
+          n26: v = w                                          by cases n15, b26a, b26d
+        n27: tuple(u, v) in (f cup g) and tuple(u, w) in (f cup g) -> v = w  by intro b12b
+      n28: forall u, v, w: tuple(u, v) in (f cup g) and tuple(u, w) in (f cup g) -> v = w  by intro b12a
+      n29a: rel(f cup g)
+          and (forall u, v, w: tuple(u, v) in (f cup g) and tuple(u, w) in (f cup g) -> v = w)
+          by both n9, n28
+      n29: fun(f cup g)                                       by apply def fun(f cup g), n29a
+    n30: (fun(f) and fun(g)) and cap(dom(f), dom(g)) = empty -> fun(f cup g)  by intro b1b
+qed by intro b1a

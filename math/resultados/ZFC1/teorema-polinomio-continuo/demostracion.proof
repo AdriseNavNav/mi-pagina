@@ -1,0 +1,1250 @@
+# teo:polinomio-continuo
+# Teorema (Continuidad)
+theorem teo_polinomio_continuo: forall P, mas_P, por_P, cero_P, uno_P, p, w, epsilon:
+    ((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+    and w in CC) and tuple(cero_RR, epsilon) in menor_RR -> exists delta:
+    tuple(cero_RR, delta) in menor_RR
+    and (forall z: z in CC
+    and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), delta) in menor_RR
+    -> tuple(modulo(val(mas_CC,
+    tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+    opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+    epsilon) in menor_RR)
+proof
+  box b1a: let P, mas_P, por_P, cero_P, uno_P, p, w, epsilon
+    box b1b: assume n1:
+        ((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+        and w in CC) and tuple(cero_RR, epsilon) in menor_RR
+      n2: tuple(cero_RR, epsilon) in menor_RR                 by part n1
+      n3: w in CC                                             by part n1
+      n4a: polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)  by part n1
+      n4b: anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)
+          by both teo_C_anillo, n4a
+      n4c: p in P                                             by part n1
+      n4d: (anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)) and p in P
+          by both n4b, n4c
+      n4e: ((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)) and p in P)
+          and w in CC
+          by both n4d, n3
+      n4: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w) in CC
+          by apply lema_valor_en_anillo(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P, cero_P,
+              uno_P, p, w), n4e
+      n5a: cuerpo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)
+          by both teo_C_cuerpo, n4a
+      n5b: (cuerpo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)) and p in P
+          by both n5a, n4c
+      n5c: ((cuerpo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)) and p in P)
+          and w in CC
+          by both n5b, n3
+      n5: exists q: q in P
+          and p = val(mas_P,
+          tuple(val(por_P,
+          tuple(val(mas_P,
+          tuple(monomio(CC, cero_CC, uno_CC, 1), opuesto(P, mas_P, cero_P, monomio(CC, cero_CC, w, 0)))),
+          q)), monomio(CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w), 0)))
+          by apply teo_resto(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P, cero_P, uno_P, p, w), n5c
+      box b6a: let q; assume n6: q in P
+          and p = val(mas_P,
+          tuple(val(por_P,
+          tuple(val(mas_P,
+          tuple(monomio(CC, cero_CC, uno_CC, 1), opuesto(P, mas_P, cero_P, monomio(CC, cero_CC, w, 0)))),
+          q)), monomio(CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w), 0)))
+        n7: q in P                                            by part n6
+        n8: p = val(mas_P,
+            tuple(val(por_P,
+            tuple(val(mas_P,
+            tuple(monomio(CC, cero_CC, uno_CC, 1),
+            opuesto(P, mas_P, cero_P, monomio(CC, cero_CC, w, 0)))), q)),
+            monomio(CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w), 0)))
+            by part n6
+        n9: tuple(cero_RR, modulo(w)) in menor_RR or cero_RR = modulo(w)
+            by apply prop_modulo_no_negativo(w), n3
+        n10a: tuple(cero_RR, uno_RR) in menor_RR
+            by apply prop_cero_menor_uno(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR),
+                teo_R_anillo_ordenado
+        n10b: tuple(val(mas_RR, tuple(cero_RR, cero_RR)), val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+            by apply aux_go_dm(RR, mas_RR, cero_RR, menor_RR, cero_RR, modulo(w), cero_RR, uno_RR),
+                teo_R_grupo_ordenado, prop_cero_en_R, n9, n10a
+        n10c: val(mas_RR, tuple(cero_RR, cero_RR)) = cero_RR
+            by apply aux_gr_nd(RR, mas_RR, cero_RR, cero_RR), teo_grupo_R, prop_cero_en_R
+        n10d: tuple(cero_RR, val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR  by rewrite n10c, n10b
+        n10: tuple(cero_RR, val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+            or cero_RR = val(mas_RR, tuple(modulo(w), uno_RR))
+            by either n10d
+        n11a: grupo_ord(RR, mas_RR, cero_RR, menor_RR)
+            and tuple(cero_RR, val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+            by both teo_R_grupo_ordenado, n10d
+        n11b: cero_RR in RR and val(mas_RR, tuple(modulo(w), uno_RR)) in RR
+            by apply prop_grupoord_elementos(RR, mas_RR, cero_RR, menor_RR, cero_RR,
+                val(mas_RR, tuple(modulo(w), uno_RR))), n11a
+        n11: val(mas_RR, tuple(modulo(w), uno_RR)) in RR      by part n11b
+        n12a: polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and q in P
+            by both n4a, n7
+        n12b: (polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and q in P)
+            and val(mas_RR, tuple(modulo(w), uno_RR)) in RR
+            by both n12a, n11
+        n12c: ((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)
+            and q in P) and val(mas_RR, tuple(modulo(w), uno_RR)) in RR)
+            and (tuple(cero_RR, val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+            or cero_RR = val(mas_RR, tuple(modulo(w), uno_RR)))
+            by both n12b, n10
+        n12: exists b: (b in RR and (tuple(cero_RR, b) in menor_RR or cero_RR = b))
+            and (forall z: z in CC
+            and (tuple(modulo(z), val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+            or modulo(z) = val(mas_RR, tuple(modulo(w), uno_RR)))
+            -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)), b) in menor_RR
+            or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) = b)
+            by apply prop_polinomio_acotado_disco(P, mas_P, por_P, cero_P, uno_P, q,
+                val(mas_RR, tuple(modulo(w), uno_RR))), n12c
+        box b13a: let b; assume n13: (b in RR and (tuple(cero_RR, b) in menor_RR or cero_RR = b))
+            and (forall z: z in CC
+            and (tuple(modulo(z), val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+            or modulo(z) = val(mas_RR, tuple(modulo(w), uno_RR)))
+            -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)), b) in menor_RR
+            or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) = b)
+          n14: b in RR                                        by part n13
+          n15: tuple(cero_RR, b) in menor_RR or cero_RR = b   by part n13
+          n16: forall z: z in CC
+              and (tuple(modulo(z), val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+              or modulo(z) = val(mas_RR, tuple(modulo(w), uno_RR)))
+              -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)), b) in menor_RR
+              or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) = b
+              by part n13
+          n17a: b in RR and (tuple(cero_RR, b) in menor_RR or cero_RR = b)  by part n13
+          n17b: (b in RR and (tuple(cero_RR, b) in menor_RR or cero_RR = b))
+              and tuple(cero_RR, epsilon) in menor_RR
+              by both n17a, n2
+          n17: exists delta: (tuple(cero_RR, delta) in menor_RR and tuple(delta, uno_RR) in menor_RR)
+              and tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), epsilon) in menor_RR
+              by apply lema_delta_lineal(b, epsilon), n17b
+          box b18a: let delta; assume n18:
+              (tuple(cero_RR, delta) in menor_RR and tuple(delta, uno_RR) in menor_RR)
+              and tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), epsilon) in menor_RR
+            n19: tuple(cero_RR, delta) in menor_RR            by part n18
+            n20: tuple(delta, uno_RR) in menor_RR             by part n18
+            n21: tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), epsilon) in menor_RR
+                by part n18
+            box b22a: let z
+              box b22b: assume n22: z in CC
+                  and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                  delta) in menor_RR
+                n23: z in CC                                  by part n22
+                n24: tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    delta) in menor_RR
+                    by part n22
+                n25a: grupo(CC, mas_CC, cero_CC) and z in CC  by both teo_C_grupo, n23
+                n25b: grupo(CC, mas_CC, cero_CC)              by part n25a
+                n25c: grupo(CC, mas_CC, cero_CC) and w in CC  by both n25b, n3
+                n25d: opuesto(CC, mas_CC, cero_CC, w) in CC
+                    by apply prop_opuesto_en_grupo(CC, mas_CC, cero_CC, w), n25c
+                n25e: (grupo(CC, mas_CC, cero_CC) and z in CC) and opuesto(CC, mas_CC, cero_CC, w) in CC
+                    by both n25a, n25d
+                n25: val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))) in CC
+                    by apply prop_grupo_suma(CC, mas_CC, cero_CC, z, opuesto(CC, mas_CC, cero_CC, w)), n25e
+                n26a: z in CC and w in CC                     by both n23, n3
+                n26: tuple(modulo(z),
+                    val(mas_RR,
+                    tuple(modulo(w),
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))))) in menor_RR
+                    or modulo(z) = val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))))
+                    by apply lema_modulo_cercano(z, w), n26a
+                n27a: modulo(z) in RR                         by apply prop_modulo_en_R(z), n23
+                n27b: tuple(val(mas_RR,
+                    tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta))) in menor_RR
+                    by apply aux_go_dm(RR, mas_RR, cero_RR, menor_RR, modulo(z),
+                        val(mas_RR,
+                        tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), delta),
+                        teo_R_grupo_ordenado, n27a, n26, n24
+                n27c: tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), uno_RR))) in menor_RR
+                    by apply aux_go_mm(RR, mas_RR, cero_RR, menor_RR,
+                        val(mas_RR,
+                        tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                        val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                        delta)), delta, uno_RR), teo_R_grupo_ordenado, n27b, n20
+                n27d: tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), uno_RR))) in menor_RR
+                    or val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)) = val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), uno_RR))
+                    by either n27c
+                box b27a: let x1, x2, x3, x4, s; assume n27e:
+                    (((x1 in RR and x2 in RR) and x3 in RR) and x4 in RR)
+                    and s = val(mas_RR,
+                    tuple(x2,
+                    val(mas_RR, tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x3)), x4)), uno_RR))))
+                  n27f: s = val(mas_RR,
+                      tuple(x2,
+                      val(mas_RR, tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x3)), x4)), uno_RR))))
+                      by part n27e
+                  n27g: x1 in RR                              by part n27e
+                  n27h: x3 in RR                              by part n27e
+                  n27i: val(mas_RR, tuple(x1, x3)) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR, x1, x3), teo_grupo_R, n27g, n27h
+                  n27j: x4 in RR                              by part n27e
+                  n27k: val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x3)), x4)), uno_RR)) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x3)), uno_RR)), x4))
+                      by apply aux_gr_rc(RR, mas_RR, cero_RR, val(mas_RR, tuple(x1, x3)), x4, uno_RR),
+                          teo_grupo_R, n27i, n27j, prop_uno_en_R
+                  n27l: val(mas_RR, tuple(val(mas_RR, tuple(x1, x3)), uno_RR)) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, uno_RR)), x3))
+                      by apply aux_gr_rc(RR, mas_RR, cero_RR, x1, x3, uno_RR), teo_grupo_R, n27g, n27h,
+                          prop_uno_en_R
+                  n27m: x2 in RR                              by part n27e
+                  n27n: val(mas_RR, tuple(x1, uno_RR)) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR, x1, uno_RR), teo_grupo_R, n27g, prop_uno_en_R
+                  n27o: val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x3)) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR, val(mas_RR, tuple(x1, uno_RR)), x3),
+                          teo_grupo_R, n27n, n27h
+                  n27p: val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(x2, val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x3)))),
+                      x4)) = val(mas_RR,
+                      tuple(x2,
+                      val(mas_RR, tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x3)), x4))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, x2,
+                          val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x3)), x4), teo_grupo_R, n27m,
+                          n27o, n27j
+                  n27q: val(mas_RR,
+                      tuple(val(mas_RR, tuple(x2, val(mas_RR, tuple(x1, uno_RR)))), x3)) = val(mas_RR,
+                      tuple(x2, val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x3))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, x2, val(mas_RR, tuple(x1, uno_RR)), x3),
+                          teo_grupo_R, n27m, n27n, n27h
+                  n27r: val(mas_RR, tuple(val(mas_RR, tuple(x2, x1)), uno_RR)) = val(mas_RR,
+                      tuple(x2, val(mas_RR, tuple(x1, uno_RR))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, x2, x1, uno_RR), teo_grupo_R, n27m, n27g,
+                          prop_uno_en_R
+                  n27s: val(mas_RR, tuple(x2, x1)) = val(mas_RR, tuple(x1, x2))
+                      by apply aux_gr_co(RR, mas_RR, cero_RR, x2, x1), teo_grupo_R, n27m, n27g
+                  n27t: val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), uno_RR)) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, uno_RR)), x2))
+                      by apply aux_gr_rc(RR, mas_RR, cero_RR, x1, x2, uno_RR), teo_grupo_R, n27g, n27m,
+                          prop_uno_en_R
+                  n27u: val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x2)), x3)) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, uno_RR)), val(mas_RR, tuple(x2, x3))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, val(mas_RR, tuple(x1, uno_RR)), x2, x3),
+                          teo_grupo_R, n27n, n27m, n27h
+                  n27v: val(mas_RR, tuple(x2, x3)) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR, x2, x3), teo_grupo_R, n27m, n27h
+                  n27w: val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, uno_RR)), val(mas_RR, tuple(x2, x3)))),
+                      x4)) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, uno_RR)),
+                      val(mas_RR, tuple(val(mas_RR, tuple(x2, x3)), x4))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, val(mas_RR, tuple(x1, uno_RR)),
+                          val(mas_RR, tuple(x2, x3)), x4), teo_grupo_R, n27n, n27v, n27j
+                  n27x: s = val(mas_RR,
+                      tuple(x2,
+                      val(mas_RR, tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x3)), uno_RR)), x4))))
+                      by rewrite n27k, n27f
+                  n27y: s = val(mas_RR,
+                      tuple(x2,
+                      val(mas_RR, tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x3)), x4))))
+                      by rewrite n27l, n27x
+                  n27z: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(x2, val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x3)))), x4))
+                      by rewrite n27p, n27y
+                  n27aa: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(x2, val(mas_RR, tuple(x1, uno_RR)))), x3)), x4))
+                      by rewrite n27q, n27z
+                  n27ab: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x2, x1)), uno_RR)), x3)), x4))
+                      by rewrite n27r, n27aa
+                  n27ac: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), uno_RR)), x3)), x4))
+                      by rewrite n27s, n27ab
+                  n27ad: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, uno_RR)), x2)), x3)), x4))
+                      by rewrite n27t, n27ac
+                  n27ae: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, uno_RR)), val(mas_RR, tuple(x2, x3)))), x4))
+                      by rewrite n27u, n27ad
+                  n27af: s = val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, uno_RR)),
+                      val(mas_RR, tuple(val(mas_RR, tuple(x2, x3)), x4))))
+                      by rewrite n27w, n27ae
+                n27ag: forall x1, x2, x3, x4, s: (((x1 in RR and x2 in RR) and x3 in RR) and x4 in RR)
+                    and s = val(mas_RR,
+                    tuple(x2,
+                    val(mas_RR, tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x3)), x4)), uno_RR))))
+                    -> s = val(mas_RR,
+                    tuple(val(mas_RR, tuple(x1, uno_RR)),
+                    val(mas_RR, tuple(val(mas_RR, tuple(x2, x3)), x4))))
+                    by intro b27a
+                n27ah: modulo(w) in RR                        by apply prop_modulo_en_R(w), n3
+                n27ai: modulo(w) in RR and modulo(z) in RR    by both n27ah, n27a
+                n27aj: modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))) in RR
+                    by apply prop_modulo_en_R(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), n25
+                n27ak: (modulo(w) in RR and modulo(z) in RR)
+                    and modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))) in RR
+                    by both n27ai, n27aj
+                n27al: grupo_ord(RR, mas_RR, cero_RR, menor_RR) and tuple(delta, uno_RR) in menor_RR
+                    by both teo_R_grupo_ordenado, n20
+                n27am: delta in RR and uno_RR in RR
+                    by apply prop_grupoord_elementos(RR, mas_RR, cero_RR, menor_RR, delta, uno_RR), n27al
+                n27an: delta in RR                            by part n27am
+                n27ao: ((modulo(w) in RR and modulo(z) in RR)
+                    and modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))) in RR)
+                    and delta in RR
+                    by both n27ak, n27an
+                n27ap: val(mas_RR,
+                    tuple(modulo(z),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), uno_RR)))) = val(mas_RR,
+                    tuple(modulo(z),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), uno_RR))))
+                    by refl
+                n27aq: (((modulo(w) in RR and modulo(z) in RR)
+                    and modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))) in RR)
+                    and delta in RR)
+                    and val(mas_RR,
+                    tuple(modulo(z),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), uno_RR)))) = val(mas_RR,
+                    tuple(modulo(z),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), uno_RR))))
+                    by both n27ao, n27ap
+                n27ar: val(mas_RR,
+                    tuple(modulo(z),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)), uno_RR)))) = val(mas_RR,
+                    tuple(val(mas_RR, tuple(modulo(w), uno_RR)),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta))))
+                    by apply n27ag(modulo(w), modulo(z),
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), delta,
+                        val(mas_RR,
+                        tuple(modulo(z),
+                        val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                        delta)), uno_RR))))), n27aq
+                n27as: val(mas_RR,
+                    tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))) in RR
+                    by apply aux_gr_cl(RR, mas_RR, cero_RR, modulo(z),
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))), teo_grupo_R,
+                        n27a, n27aj
+                n27at: val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    delta)) in RR
+                    by apply aux_gr_cl(RR, mas_RR, cero_RR,
+                        val(mas_RR,
+                        tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                        delta), teo_grupo_R, n27as, n27an
+                n27: tuple(modulo(z), val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+                    or modulo(z) = val(mas_RR, tuple(modulo(w), uno_RR))
+                    by apply aux_go_fd(RR, mas_RR, cero_RR, menor_RR, modulo(z),
+                        val(mas_RR, tuple(modulo(w), uno_RR)),
+                        val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(modulo(z), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                        delta)), val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(modulo(w), modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                        delta)), uno_RR))), teo_R_grupo_ordenado, n27a, n11, n27at, n27d, n27ar
+                n28: z in CC and (tuple(modulo(z), val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+                    or modulo(z) = val(mas_RR, tuple(modulo(w), uno_RR)))
+                    -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)), b) in menor_RR
+                    or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) = b
+                    by n16(z)
+                n29a: z in CC
+                    and (tuple(modulo(z), val(mas_RR, tuple(modulo(w), uno_RR))) in menor_RR
+                    or modulo(z) = val(mas_RR, tuple(modulo(w), uno_RR)))
+                    by both n23, n27
+                n29: tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)), b) in menor_RR
+                    or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) = b
+                    by apply n28, n29a
+                n30a: (anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+                    and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+                    and q in P
+                    by both n4b, n7
+                n30b: ((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+                    and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+                    and q in P) and z in CC
+                    by both n30a, n23
+                n30: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z) in CC
+                    by apply lema_valor_en_anillo(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P,
+                        cero_P, uno_P, q, z), n30b
+                n31a: ((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+                    and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+                    and q in P) and w in CC
+                    by both n30a, n3
+                n31b: (((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+                    and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+                    and q in P) and w in CC) and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w) in CC
+                    by both n31a, n4
+                n31c: ((((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+                    and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+                    and q in P) and w in CC) and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w) in CC)
+                    and z in CC
+                    by both n31b, n23
+                n31: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC,
+                    val(mas_P,
+                    tuple(val(por_P,
+                    tuple(val(mas_P,
+                    tuple(monomio(CC, cero_CC, uno_CC, 1),
+                    opuesto(P, mas_P, cero_P, monomio(CC, cero_CC, w, 0)))), q)),
+                    monomio(CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w), 0))),
+                    z) = val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)))
+                    by apply lema_valor_resto(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P,
+                        cero_P, uno_P, q, w, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w), z), n31c
+                n32: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z) = val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)))
+                    by rewrite n8, n31
+                n33a: anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)  by part n4b
+                box b33a: let x1, x2, x3, x4, s; assume n33b:
+                    (((x1 in CC and x2 in CC) and x3 in CC) and x4 in CC)
+                    and s = val(mas_CC,
+                    tuple(val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(x1, opuesto(CC, mas_CC, cero_CC, x3))), x2)), x4)),
+                    opuesto(CC, mas_CC, cero_CC, x4)))
+                  n33c: s = val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(por_CC,
+                      tuple(val(mas_CC, tuple(x1, opuesto(CC, mas_CC, cero_CC, x3))), x2)), x4)),
+                      opuesto(CC, mas_CC, cero_CC, x4)))
+                      by part n33b
+                  n33d: x1 in CC                              by part n33b
+                  n33e: x3 in CC                              by part n33b
+                  n33f: opuesto(CC, mas_CC, cero_CC, x3) in CC
+                      by apply aux_gr_op(CC, mas_CC, cero_CC, x3), n25b, n33e
+                  n33g: x2 in CC                              by part n33b
+                  n33h: val(por_CC,
+                      tuple(val(mas_CC, tuple(x1, opuesto(CC, mas_CC, cero_CC, x3))), x2)) = val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      val(por_CC, tuple(opuesto(CC, mas_CC, cero_CC, x3), x2))))
+                      by apply aux_an_dd(CC, mas_CC, por_CC, cero_CC, uno_CC, x1,
+                          opuesto(CC, mas_CC, cero_CC, x3), x2), n33a, n33d, n33f, n33g
+                  n33i: val(por_CC, tuple(opuesto(CC, mas_CC, cero_CC, x3), x2)) = opuesto(CC, mas_CC,
+                      cero_CC, val(por_CC, tuple(x3, x2)))
+                      by apply aux_an_oi(CC, mas_CC, por_CC, cero_CC, uno_CC, x3, x2), n33a, n33e, n33g
+                  n33j: val(por_CC, tuple(x3, x2)) = val(por_CC, tuple(x2, x3))
+                      by apply aux_an_co(CC, mas_CC, por_CC, cero_CC, uno_CC, x3, x2), n33a, n33e, n33g
+                  n33k: val(por_CC, tuple(x1, x2)) in CC
+                      by apply aux_an_cl(CC, mas_CC, por_CC, cero_CC, uno_CC, x1, x2), n33a, n33d, n33g
+                  n33l: val(por_CC, tuple(x2, x3)) in CC
+                      by apply aux_an_cl(CC, mas_CC, por_CC, cero_CC, uno_CC, x2, x3), n33a, n33g, n33e
+                  n33m: opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3))) in CC
+                      by apply aux_gr_op(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3))), n25b, n33l
+                  n33n: val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3))))) in CC
+                      by apply aux_gr_cl(CC, mas_CC, cero_CC, val(por_CC, tuple(x1, x2)),
+                          opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3)))), n25b, n33k, n33m
+                  n33o: x4 in CC                              by part n33b
+                  n33p: val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3))))), x4)),
+                      opuesto(CC, mas_CC, cero_CC, x4))) = val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3)))))
+                      by apply aux_gr_cd(CC, mas_CC, cero_CC,
+                          val(mas_CC,
+                          tuple(val(por_CC, tuple(x1, x2)),
+                          opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3))))), x4), n25b, n33n, n33o
+                  n33q: s = val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      val(por_CC, tuple(opuesto(CC, mas_CC, cero_CC, x3), x2)))), x4)),
+                      opuesto(CC, mas_CC, cero_CC, x4)))
+                      by rewrite n33h, n33c
+                  n33r: s = val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x3, x2))))), x4)),
+                      opuesto(CC, mas_CC, cero_CC, x4)))
+                      by rewrite n33i, n33q
+                  n33s: s = val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3))))), x4)),
+                      opuesto(CC, mas_CC, cero_CC, x4)))
+                      by rewrite n33j, n33r
+                  n33t: s = val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x2, x3)))))
+                      by rewrite n33p, n33s
+                  n33u: s = val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      opuesto(CC, mas_CC, cero_CC, val(por_CC, tuple(x3, x2)))))
+                      by rewrite n33j, n33t
+                  n33v: s = val(mas_CC,
+                      tuple(val(por_CC, tuple(x1, x2)),
+                      val(por_CC, tuple(opuesto(CC, mas_CC, cero_CC, x3), x2))))
+                      by rewrite n33i, n33u
+                  n33w: s = val(por_CC, tuple(val(mas_CC, tuple(x1, opuesto(CC, mas_CC, cero_CC, x3))), x2))
+                      by rewrite n33h, n33v
+                n33x: forall x1, x2, x3, x4, s: (((x1 in CC and x2 in CC) and x3 in CC) and x4 in CC)
+                    and s = val(mas_CC,
+                    tuple(val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(x1, opuesto(CC, mas_CC, cero_CC, x3))), x2)), x4)),
+                    opuesto(CC, mas_CC, cero_CC, x4)))
+                    -> s = val(por_CC, tuple(val(mas_CC, tuple(x1, opuesto(CC, mas_CC, cero_CC, x3))), x2))
+                    by intro b33a
+                n33y: z in CC and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z) in CC  by both n23, n30
+                n33z: (z in CC and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z) in CC) and w in CC
+                    by both n33y, n3
+                n33aa: ((z in CC and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z) in CC)
+                    and w in CC) and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w) in CC
+                    by both n33z, n4
+                n33ab: val(mas_CC,
+                    tuple(val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))),
+                    opuesto(CC, mas_CC, cero_CC,
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)))) = val(mas_CC,
+                    tuple(val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))),
+                    opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))
+                    by refl
+                n33ac: (((z in CC and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z) in CC)
+                    and w in CC) and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w) in CC)
+                    and val(mas_CC,
+                    tuple(val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))),
+                    opuesto(CC, mas_CC, cero_CC,
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)))) = val(mas_CC,
+                    tuple(val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))),
+                    opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))
+                    by both n33aa, n33ab
+                n33ad: val(mas_CC,
+                    tuple(val(mas_CC,
+                    tuple(val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))),
+                    opuesto(CC, mas_CC, cero_CC,
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)))) = val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))
+                    by apply n33x(z, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z), w,
+                        val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w),
+                        val(mas_CC,
+                        tuple(val(mas_CC,
+                        tuple(val(por_CC,
+                        tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                        val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))),
+                        val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))),
+                        opuesto(CC, mas_CC, cero_CC,
+                        val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))), n33ac
+                n33: val(mas_CC,
+                    tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                    opuesto(CC, mas_CC, cero_CC,
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)))) = val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))
+                    by rewrite n32, n33ad
+                n34a: val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))) in CC
+                    and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z) in CC
+                    by both n25, n30
+                n34: modulo(val(por_CC,
+                    tuple(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))) = val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))))
+                    by apply prop_modulo_producto(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))),
+                        val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)), n34a
+                n35: modulo(val(mas_CC,
+                    tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                    opuesto(CC, mas_CC, cero_CC,
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))) = val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z))))
+                    by rewrite n33, n34
+                n36: tuple(cero_RR,
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))) in menor_RR
+                    or cero_RR = modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))
+                    by apply prop_modulo_no_negativo(val(mas_CC,
+                        tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), n25
+                n37a: modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) in RR
+                    by apply prop_modulo_en_R(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)), n30
+                n37b: tuple(val(por_RR,
+                    tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))))) in menor_RR
+                    or val(por_RR,
+                    tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))) = val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))))
+                    by apply aux_ao_rd(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR,
+                        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)), b,
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))),
+                        teo_R_anillo_ordenado, n37a, n14, n27aj, n29, n36
+                n37c: tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    delta) in menor_RR
+                    or modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))) = delta
+                    by either n24
+                n37d: tuple(val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), b)),
+                    val(por_RR, tuple(delta, b))) in menor_RR
+                    or val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    b)) = val(por_RR, tuple(delta, b))
+                    by apply aux_ao_rd(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR,
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), delta, b),
+                        teo_R_anillo_ordenado, n27aj, n27an, n14, n37c, n15
+                n37e: tuple(val(mas_RR,
+                    tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), cero_RR)),
+                    val(mas_RR, tuple(epsilon, delta))) in menor_RR
+                    by apply aux_go_mm(RR, mas_RR, cero_RR, menor_RR,
+                        val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), epsilon, cero_RR,
+                        delta), teo_R_grupo_ordenado, n21, n19
+                n37f: val(por_RR,
+                    tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))) in RR
+                    by apply aux_an_cl(RR, mas_RR, por_RR, cero_RR, uno_RR,
+                        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))), teo_R_anillo,
+                        n37a, n27aj
+                n37g: tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), cero_RR)),
+                    val(por_RR,
+                    tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(mas_RR,
+                    tuple(val(mas_RR, tuple(epsilon, delta)),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))))))) in menor_RR
+                    by apply aux_go_md(RR, mas_RR, cero_RR, menor_RR,
+                        val(por_RR,
+                        tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))),
+                        val(mas_RR,
+                        tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), cero_RR)),
+                        val(mas_RR, tuple(epsilon, delta)),
+                        val(por_RR,
+                        tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w))))))),
+                        teo_R_grupo_ordenado, n37f, n37e, n37b
+                n37h: val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), b)) in RR
+                    by apply aux_an_cl(RR, mas_RR, por_RR, cero_RR, uno_RR,
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), b), teo_R_anillo,
+                        n27aj, n14
+                n37i: tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), cero_RR)),
+                    val(por_RR,
+                    tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), b)))),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR, tuple(epsilon, delta)),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR, tuple(delta, b))))) in menor_RR
+                    by apply aux_go_md(RR, mas_RR, cero_RR, menor_RR,
+                        val(por_RR,
+                        tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), b)),
+                        val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), cero_RR)),
+                        val(por_RR,
+                        tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                        val(mas_RR,
+                        tuple(val(mas_RR, tuple(epsilon, delta)),
+                        val(por_RR,
+                        tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                        val(por_RR, tuple(delta, b))), teo_R_grupo_ordenado, n37h, n37g, n37d
+                box b37a: let x1, x2, x3, x4, x5, s; assume n37j:
+                    ((((x1 in RR and x2 in RR) and x3 in RR) and x4 in RR) and x5 in RR)
+                    and s = val(mas_RR,
+                    tuple(val(por_RR, tuple(x5, x4)),
+                    val(mas_RR,
+                    tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), val(por_RR, tuple(x3, x5)))),
+                    val(por_RR, tuple(x2, x3))))))
+                  n37k: s = val(mas_RR,
+                      tuple(val(por_RR, tuple(x5, x4)),
+                      val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), val(por_RR, tuple(x3, x5)))),
+                      val(por_RR, tuple(x2, x3))))))
+                      by part n37j
+                  n37l: x5 in RR                              by part n37j
+                  n37m: x4 in RR                              by part n37j
+                  n37n: val(por_RR, tuple(x5, x4)) = val(por_RR, tuple(x4, x5))
+                      by apply aux_an_co(RR, mas_RR, por_RR, cero_RR, uno_RR, x5, x4), teo_R_anillo, n37l,
+                          n37m
+                  n37o: x1 in RR                              by part n37j
+                  n37p: x2 in RR                              by part n37j
+                  n37q: val(mas_RR, tuple(x1, x2)) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR, x1, x2), teo_grupo_R, n37o, n37p
+                  n37r: x3 in RR                              by part n37j
+                  n37s: val(por_RR, tuple(x3, x5)) in RR
+                      by apply aux_an_cl(RR, mas_RR, por_RR, cero_RR, uno_RR, x3, x5), teo_R_anillo, n37r,
+                          n37l
+                  n37t: val(por_RR, tuple(x2, x3)) in RR
+                      by apply aux_an_cl(RR, mas_RR, por_RR, cero_RR, uno_RR, x2, x3), teo_R_anillo, n37p,
+                          n37r
+                  n37u: val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), val(por_RR, tuple(x3, x5)))),
+                      val(por_RR, tuple(x2, x3)))) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), val(por_RR, tuple(x2, x3)))),
+                      val(por_RR, tuple(x3, x5))))
+                      by apply aux_gr_rc(RR, mas_RR, cero_RR, val(mas_RR, tuple(x1, x2)),
+                          val(por_RR, tuple(x3, x5)), val(por_RR, tuple(x2, x3))), teo_grupo_R, n37q,
+                          n37s, n37t
+                  n37v: val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, x2)), val(por_RR, tuple(x2, x3)))) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2))
+                      by apply aux_gr_rc(RR, mas_RR, cero_RR, x1, x2, val(por_RR, tuple(x2, x3))),
+                          teo_grupo_R, n37o, n37p, n37t
+                  n37w: val(por_RR, tuple(x4, x5)) in RR
+                      by apply aux_an_cl(RR, mas_RR, por_RR, cero_RR, uno_RR, x4, x5), teo_R_anillo, n37m,
+                          n37l
+                  n37x: val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR, x1, val(por_RR, tuple(x2, x3))),
+                          teo_grupo_R, n37o, n37t
+                  n37y: val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR,
+                          val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2), teo_grupo_R, n37x, n37p
+                  n37z: val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)))),
+                      val(por_RR, tuple(x3, x5)))) = val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)),
+                      val(por_RR, tuple(x3, x5))))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, val(por_RR, tuple(x4, x5)),
+                          val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)),
+                          val(por_RR, tuple(x3, x5))), teo_grupo_R, n37w, n37y, n37s
+                  n37aa: val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))))), x2)) = val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, val(por_RR, tuple(x4, x5)),
+                          val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2), teo_grupo_R, n37w,
+                          n37x, n37p
+                  n37ab: val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x4, x5)), x1)),
+                      val(por_RR, tuple(x2, x3)))) = val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)), val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3))))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, val(por_RR, tuple(x4, x5)), x1,
+                          val(por_RR, tuple(x2, x3))), teo_grupo_R, n37w, n37o, n37t
+                  n37ac: val(mas_RR, tuple(val(por_RR, tuple(x4, x5)), x1)) = val(mas_RR,
+                      tuple(x1, val(por_RR, tuple(x4, x5))))
+                      by apply aux_gr_co(RR, mas_RR, cero_RR, val(por_RR, tuple(x4, x5)), x1),
+                          teo_grupo_R, n37w, n37o
+                  n37ad: val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x4, x5)))),
+                      val(por_RR, tuple(x2, x3)))) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), val(por_RR, tuple(x4, x5))))
+                      by apply aux_gr_rc(RR, mas_RR, cero_RR, x1, val(por_RR, tuple(x4, x5)),
+                          val(por_RR, tuple(x2, x3))), teo_grupo_R, n37o, n37w, n37t
+                  n37ae: val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))),
+                      val(por_RR, tuple(x4, x5)))), x2)) = val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)),
+                      val(por_RR, tuple(x4, x5))))
+                      by apply aux_gr_rc(RR, mas_RR, cero_RR,
+                          val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), val(por_RR, tuple(x4, x5)),
+                          x2), teo_grupo_R, n37x, n37w, n37p
+                  n37af: val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)) = val(mas_RR,
+                      tuple(x1, val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, x1, val(por_RR, tuple(x2, x3)), x2),
+                          teo_grupo_R, n37o, n37t, n37p
+                  n37ag: val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR, val(por_RR, tuple(x2, x3)), x2),
+                          teo_grupo_R, n37t, n37p
+                  n37ah: val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)))),
+                      val(por_RR, tuple(x4, x5)))) = val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)),
+                      val(por_RR, tuple(x4, x5))))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, x1,
+                          val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)), val(por_RR, tuple(x4, x5))),
+                          teo_grupo_R, n37o, n37ag, n37w
+                  n37ai: val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)),
+                      val(por_RR, tuple(x4, x5)))) in RR
+                      by apply aux_gr_cl(RR, mas_RR, cero_RR,
+                          val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)), val(por_RR, tuple(x4, x5))),
+                          teo_grupo_R, n37ag, n37w
+                  n37aj: val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)),
+                      val(por_RR, tuple(x4, x5)))))), val(por_RR, tuple(x3, x5)))) = val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)),
+                      val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x3, x5))))))
+                      by apply aux_gr_as(RR, mas_RR, cero_RR, x1,
+                          val(mas_RR,
+                          tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)),
+                          val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x3, x5))), teo_grupo_R, n37o,
+                          n37ai, n37s
+                  n37ak: val(por_RR, tuple(x5, x3)) = val(por_RR, tuple(x3, x5))
+                      by apply aux_an_co(RR, mas_RR, por_RR, cero_RR, uno_RR, x5, x3), teo_R_anillo, n37l,
+                          n37r
+                  n37al: val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)), cero_RR)) = val(mas_RR,
+                      tuple(val(por_RR, tuple(x2, x3)), x2))
+                      by apply aux_gr_nd(RR, mas_RR, cero_RR,
+                          val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2))), teo_grupo_R, n37ag
+                  n37am: val(por_RR, tuple(x2, uno_RR)) = x2
+                      by apply aux_an_ud(RR, mas_RR, por_RR, cero_RR, uno_RR, x2), teo_R_anillo, n37p
+                  n37an: uno_RR in RR                         by part n27am
+                  n37ao: val(por_RR, tuple(x2, val(mas_RR, tuple(x3, uno_RR)))) = val(mas_RR,
+                      tuple(val(por_RR, tuple(x2, x3)), val(por_RR, tuple(x2, uno_RR))))
+                      by apply aux_an_di(RR, mas_RR, por_RR, cero_RR, uno_RR, x2, x3, uno_RR),
+                          teo_R_anillo, n37p, n37r, n37an
+                  n37ap: s = val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), val(por_RR, tuple(x3, x5)))),
+                      val(por_RR, tuple(x2, x3))))))
+                      by rewrite n37n, n37k
+                  n37aq: s = val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), val(por_RR, tuple(x2, x3)))),
+                      val(por_RR, tuple(x3, x5))))))
+                      by rewrite n37u, n37ap
+                  n37ar: s = val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)),
+                      val(por_RR, tuple(x3, x5))))))
+                      by rewrite n37v, n37aq
+                  n37as: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)))),
+                      val(por_RR, tuple(x3, x5))))
+                      by rewrite n37z, n37ar
+                  n37at: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(por_RR, tuple(x4, x5)),
+                      val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))))), x2)),
+                      val(por_RR, tuple(x3, x5))))
+                      by rewrite n37aa, n37as
+                  n37au: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x4, x5)), x1)),
+                      val(por_RR, tuple(x2, x3)))), x2)), val(por_RR, tuple(x3, x5))))
+                      by rewrite n37ab, n37at
+                  n37av: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x4, x5)))),
+                      val(por_RR, tuple(x2, x3)))), x2)), val(por_RR, tuple(x3, x5))))
+                      by rewrite n37ac, n37au
+                  n37aw: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))),
+                      val(por_RR, tuple(x4, x5)))), x2)), val(por_RR, tuple(x3, x5))))
+                      by rewrite n37ad, n37av
+                  n37ax: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, val(por_RR, tuple(x2, x3)))), x2)),
+                      val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x3, x5))))
+                      by rewrite n37ae, n37aw
+                  n37ay: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(x1, val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)))),
+                      val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x3, x5))))
+                      by rewrite n37af, n37ax
+                  n37az: s = val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)),
+                      val(por_RR, tuple(x4, x5)))))), val(por_RR, tuple(x3, x5))))
+                      by rewrite n37ah, n37ay
+                  n37ba: s = val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)),
+                      val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x3, x5))))))
+                      by rewrite n37aj, n37az
+                  n37bb: s = val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)),
+                      val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x5, x3))))))
+                      by rewrite n37ak, n37ba
+                  n37bc: s = val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR, tuple(val(por_RR, tuple(x2, x3)), x2)), cero_RR)),
+                      val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x5, x3))))))
+                      by rewrite n37al, n37bb
+                  n37bd: s = val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(por_RR, tuple(x2, x3)), val(por_RR, tuple(x2, uno_RR)))), cero_RR)),
+                      val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x5, x3))))))
+                      by rewrite n37am, n37bc
+                  n37be: s = val(mas_RR,
+                      tuple(x1,
+                      val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(mas_RR,
+                      tuple(val(por_RR, tuple(x2, val(mas_RR, tuple(x3, uno_RR)))), cero_RR)),
+                      val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x5, x3))))))
+                      by rewrite n37ao, n37bd
+                n37bf: forall x1, x2, x3, x4, x5, s:
+                    ((((x1 in RR and x2 in RR) and x3 in RR) and x4 in RR) and x5 in RR)
+                    and s = val(mas_RR,
+                    tuple(val(por_RR, tuple(x5, x4)),
+                    val(mas_RR,
+                    tuple(val(mas_RR, tuple(val(mas_RR, tuple(x1, x2)), val(por_RR, tuple(x3, x5)))),
+                    val(por_RR, tuple(x2, x3))))))
+                    -> s = val(mas_RR,
+                    tuple(x1,
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(por_RR, tuple(x2, val(mas_RR, tuple(x3, uno_RR)))), cero_RR)),
+                    val(por_RR, tuple(x4, x5)))), val(por_RR, tuple(x5, x3))))))
+                    by intro b37a
+                n37bg: grupo_ord(RR, mas_RR, cero_RR, menor_RR)
+                    and tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), epsilon) in menor_RR
+                    by both teo_R_grupo_ordenado, n21
+                n37bh: val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))) in RR and epsilon in RR
+                    by apply prop_grupoord_elementos(RR, mas_RR, cero_RR, menor_RR,
+                        val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), epsilon), n37bg
+                n37bi: epsilon in RR                          by part n37bh
+                n37bj: epsilon in RR and delta in RR          by both n37bi, n27an
+                n37bk: (epsilon in RR and delta in RR) and b in RR  by both n37bj, n14
+                n37bl: ((epsilon in RR and delta in RR) and b in RR)
+                    and modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) in RR
+                    by both n37bk, n37a
+                n37bm: (((epsilon in RR and delta in RR) and b in RR)
+                    and modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) in RR)
+                    and modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))) in RR
+                    by both n37bl, n27aj
+                n37bn: val(mas_RR,
+                    tuple(val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR, tuple(epsilon, delta)),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR, tuple(delta, b)))))) = val(mas_RR,
+                    tuple(val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR, tuple(epsilon, delta)),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR, tuple(delta, b))))))
+                    by refl
+                n37bo: ((((epsilon in RR and delta in RR) and b in RR)
+                    and modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)) in RR)
+                    and modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))) in RR)
+                    and val(mas_RR,
+                    tuple(val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR, tuple(epsilon, delta)),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR, tuple(delta, b)))))) = val(mas_RR,
+                    tuple(val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR, tuple(epsilon, delta)),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR, tuple(delta, b))))))
+                    by both n37bm, n37bn
+                n37bp: val(mas_RR,
+                    tuple(val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR, tuple(epsilon, delta)),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR, tuple(delta, b)))))) = val(mas_RR,
+                    tuple(epsilon,
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), cero_RR)),
+                    val(por_RR,
+                    tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), b))))))
+                    by apply n37bf(epsilon, delta, b,
+                        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                        val(mas_RR,
+                        tuple(val(por_RR,
+                        tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)))),
+                        val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(val(mas_RR, tuple(epsilon, delta)),
+                        val(por_RR,
+                        tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                        val(por_RR, tuple(delta, b))))))), n37bo
+                n37bq: val(mas_RR,
+                    tuple(modulo(val(mas_CC,
+                    tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                    opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR, tuple(epsilon, delta)),
+                    val(por_RR,
+                    tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR, tuple(delta, b)))))) = val(mas_RR,
+                    tuple(epsilon,
+                    val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(mas_RR,
+                    tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), cero_RR)),
+                    val(por_RR,
+                    tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                    modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                    val(por_RR,
+                    tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), b))))))
+                    by rewrite n35, n37bp
+                n37br: ((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+                    and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+                    and p in P) and z in CC
+                    by both n4d, n23
+                n37bs: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z) in CC
+                    by apply lema_valor_en_anillo(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P,
+                        cero_P, uno_P, p, z), n37br
+                n37bt: grupo(CC, mas_CC, cero_CC)
+                    and val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w) in CC
+                    by both n25b, n4
+                n37bu: opuesto(CC, mas_CC, cero_CC,
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) in CC
+                    by apply prop_opuesto_en_grupo(CC, mas_CC, cero_CC,
+                        val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)), n37bt
+                n37bv: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z) in CC
+                    and opuesto(CC, mas_CC, cero_CC,
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) in CC
+                    by both n37bs, n37bu
+                n37bw: val(mas_CC,
+                    tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                    opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)))) in CC
+                    by apply lema_suma_en_C(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                        opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))),
+                        n37bv
+                n37bx: modulo(val(mas_CC,
+                    tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                    opuesto(CC, mas_CC, cero_CC,
+                    val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))) in RR
+                    by apply prop_modulo_en_R(val(mas_CC,
+                        tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                        opuesto(CC, mas_CC, cero_CC,
+                        val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))), n37bw
+                n37: tuple(modulo(val(mas_CC,
+                    tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                    opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+                    epsilon) in menor_RR
+                    by apply aux_go_fm(RR, mas_RR, cero_RR, menor_RR,
+                        modulo(val(mas_CC,
+                        tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                        opuesto(CC, mas_CC, cero_CC,
+                        val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))), epsilon,
+                        val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(val(por_RR, tuple(delta, val(mas_RR, tuple(b, uno_RR)))), cero_RR)),
+                        val(por_RR,
+                        tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, q, z)),
+                        modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                        val(por_RR,
+                        tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), b)))),
+                        val(mas_RR,
+                        tuple(val(mas_RR,
+                        tuple(val(mas_RR, tuple(epsilon, delta)),
+                        val(por_RR,
+                        tuple(b, modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))))))),
+                        val(por_RR, tuple(delta, b))))), teo_R_grupo_ordenado, n37bx, n37bi, n37i, n37bq
+              n38: z in CC and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                  delta) in menor_RR
+                  -> tuple(modulo(val(mas_CC,
+                  tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                  opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+                  epsilon) in menor_RR
+                  by intro b22b
+            n39: forall z: z in CC
+                and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                delta) in menor_RR
+                -> tuple(modulo(val(mas_CC,
+                tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+                epsilon) in menor_RR
+                by intro b22a
+            n40: tuple(cero_RR, delta) in menor_RR
+                and (forall z: z in CC
+                and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                delta) in menor_RR
+                -> tuple(modulo(val(mas_CC,
+                tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+                epsilon) in menor_RR)
+                by both n19, n39
+            n41: exists delta: tuple(cero_RR, delta) in menor_RR
+                and (forall z: z in CC
+                and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))),
+                delta) in menor_RR
+                -> tuple(modulo(val(mas_CC,
+                tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+                opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+                epsilon) in menor_RR)
+                by witness delta for n40
+          n42: exists delta: tuple(cero_RR, delta) in menor_RR
+              and (forall z: z in CC
+              and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), delta) in menor_RR
+              -> tuple(modulo(val(mas_CC,
+              tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+              opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+              epsilon) in menor_RR)
+              by obtain n17, b18a
+        n43: exists delta: tuple(cero_RR, delta) in menor_RR
+            and (forall z: z in CC
+            and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), delta) in menor_RR
+            -> tuple(modulo(val(mas_CC,
+            tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+            opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+            epsilon) in menor_RR)
+            by obtain n12, b13a
+      n44: exists delta: tuple(cero_RR, delta) in menor_RR
+          and (forall z: z in CC
+          and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), delta) in menor_RR
+          -> tuple(modulo(val(mas_CC,
+          tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+          opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+          epsilon) in menor_RR)
+          by obtain n5, b6a
+    n45: ((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+        and w in CC) and tuple(cero_RR, epsilon) in menor_RR -> exists delta:
+        tuple(cero_RR, delta) in menor_RR
+        and (forall z: z in CC
+        and tuple(modulo(val(mas_CC, tuple(z, opuesto(CC, mas_CC, cero_CC, w)))), delta) in menor_RR
+        -> tuple(modulo(val(mas_CC,
+        tuple(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z),
+        opuesto(CC, mas_CC, cero_CC, val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w))))),
+        epsilon) in menor_RR)
+        by intro b1b
+qed by intro b1a

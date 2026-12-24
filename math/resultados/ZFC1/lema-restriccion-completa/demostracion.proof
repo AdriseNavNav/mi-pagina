@@ -1,0 +1,31 @@
+# lema:restriccion-completa
+# Lema
+theorem lema_restriccion_completa: forall f: fun(f) -> restr(f, dom(f)) = f
+proof
+  box b1a: let f
+    box b1b: assume n1: fun(f)
+      n2: rel(f) and (forall a, v, w: tuple(a, v) in f and tuple(a, w) in f -> v = w)
+          by apply def fun(f), n1
+      n3: rel(f)                                              by part n2
+      n4: rel(restr(f, dom(f)))                               by prop_restriccion_relacion(f, dom(f))
+      box b5a: let a, b
+        n5: tuple(a, b) in restr(f, dom(f)) <-> tuple(a, b) in f and a in dom(f)
+            by prop_restriccion_par(f, dom(f), a, b)
+        n6: tuple(a, b) in f -> a in dom(f) and b in im(f)    by prop_componentes_dominio_imagen(f, a, b)
+        box b7a: assume n7a: tuple(a, b) in restr(f, dom(f))
+          n7b: tuple(a, b) in f and a in dom(f)               by apply n5, n7a
+          n7c: tuple(a, b) in f                               by part n7b
+        box b7b: assume n7d: tuple(a, b) in f
+          n7e: a in dom(f) and b in im(f)                     by apply n6, n7d
+          n7f: a in dom(f)                                    by part n7e
+          n7g: tuple(a, b) in f and a in dom(f)               by both n7d, n7f
+          n7h: tuple(a, b) in restr(f, dom(f))                by apply n5, n7g
+        n7: tuple(a, b) in restr(f, dom(f)) <-> tuple(a, b) in f  by iff b7a, b7b
+      n8: forall a, b: tuple(a, b) in restr(f, dom(f)) <-> tuple(a, b) in f  by intro b5a
+      n9a: rel(restr(f, dom(f))) and rel(f)                   by both n4, n3
+      n9: (rel(restr(f, dom(f))) and rel(f))
+          and (forall a, b: tuple(a, b) in restr(f, dom(f)) <-> tuple(a, b) in f)
+          by both n9a, n8
+      n10: restr(f, dom(f)) = f                               by apply teo_relacion_extensional(restr(f, dom(f)), f), n9
+    n11: fun(f) -> restr(f, dom(f)) = f                       by intro b1b
+qed by intro b1a

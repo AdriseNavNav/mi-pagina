@@ -1,0 +1,29 @@
+# prop:uniformizacion-implica-inversas
+# Proposición
+theorem prop_uniformizacion_implica_inversas:
+    (forall R: rel(R) -> exists g: (fun(g) and g subset R) and dom(g) = dom(R)) -> forall f, A, B:
+    sobre(f, A, B) -> exists g: app(g, B, A) and comp(f, g) = id(B)
+proof
+  box b1a: assume n1: forall R: rel(R) -> exists g: (fun(g) and g subset R) and dom(g) = dom(R)
+    box b2a: let f, A, B
+      box b2b: assume n2: sobre(f, A, B)
+        n3: rel(inversa(f)) -> exists g: (fun(g) and g subset inversa(f)) and dom(g) = dom(inversa(f))
+            by n1(inversa(f))
+        n4: rel(inversa(f))                                   by prop_inversa_relacion(f)
+        n5: exists g: (fun(g) and g subset inversa(f)) and dom(g) = dom(inversa(f))  by apply n3, n4
+        box b6a: let g; assume n6: (fun(g) and g subset inversa(f)) and dom(g) = dom(inversa(f))
+          n7: fun(g)                                          by part n6
+          n8: g subset inversa(f)                             by part n6
+          n9: dom(g) = dom(inversa(f))                        by part n6
+          n10a: sobre(f, A, B) and fun(g)                     by both n2, n7
+          n10b: (sobre(f, A, B) and fun(g)) and g subset inversa(f)  by both n10a, n8
+          n10c: ((sobre(f, A, B) and fun(g)) and g subset inversa(f)) and dom(g) = dom(inversa(f))
+              by both n10b, n9
+          n10: app(g, B, A)                                   by apply lema_seccion_aplicacion(f, A, B, g), n10c
+          n11: comp(f, g) = id(B)                             by apply lema_seccion_inversa_derecha(f, A, B, g), n10c
+          n12: app(g, B, A) and comp(f, g) = id(B)            by both n10, n11
+          n13: exists g: app(g, B, A) and comp(f, g) = id(B)  by witness g for n12
+        n14: exists g: app(g, B, A) and comp(f, g) = id(B)    by obtain n5, b6a
+      n15: sobre(f, A, B) -> exists g: app(g, B, A) and comp(f, g) = id(B)  by intro b2b
+    n16: forall f, A, B: sobre(f, A, B) -> exists g: app(g, B, A) and comp(f, g) = id(B)  by intro b2a
+qed by intro b1a

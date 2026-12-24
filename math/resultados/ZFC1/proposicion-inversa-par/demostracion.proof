@@ -1,0 +1,44 @@
+# prop:inversa-par
+# Proposición
+theorem prop_inversa_par: forall R, a, b: tuple(b, a) in inversa(R) <-> tuple(a, b) in R
+proof
+  box b1a: let R, a, b
+    n1: inversa(R) = sep{p => exists a, b: tuple(a, b) in R and p = tuple(b, a)}(prod(im(R), dom(R)))
+        by def inversa(R)
+    n2: tuple(b, a) in sep{p => exists a', b': tuple(a', b') in R
+        and p = tuple(b', a')}(prod(im(R), dom(R))) <-> tuple(b, a) in prod(im(R), dom(R))
+        and (exists a', b': tuple(a', b') in R and tuple(b, a) = tuple(b', a'))
+        by prop_separacion_elementos{x => exists a, b: tuple(a, b) in R
+            and x = tuple(b, a)}(prod(im(R), dom(R)), tuple(b, a))
+    n3: tuple(b, a) in inversa(R) <-> tuple(b, a) in prod(im(R), dom(R))
+        and (exists a', b': tuple(a', b') in R and tuple(b, a) = tuple(b', a'))
+        by rewrite n1, n2
+    box b4a: assume n4: tuple(b, a) in inversa(R)
+      n5a: tuple(b, a) in prod(im(R), dom(R))
+          and (exists a', b': tuple(a', b') in R and tuple(b, a) = tuple(b', a'))
+          by apply n3, n4
+      n5: exists a', b': tuple(a', b') in R and tuple(b, a) = tuple(b', a')  by part n5a
+      box b6a: let x, y; assume n6: tuple(x, y) in R and tuple(b, a) = tuple(y, x)
+        n7: tuple(x, y) in R                                  by part n6
+        n8: tuple(b, a) = tuple(y, x)                         by part n6
+        n9: b = y and a = x                                   by apply teo_par_ordenado(b, a, y, x), n8
+        n10: b = y                                            by part n9
+        n11: a = x                                            by part n9
+        n12: tuple(a, y) in R                                 by rewrite n11, n7
+        n13: tuple(a, b) in R                                 by rewrite n10, n12
+      n14: tuple(a, b) in R                                   by obtain n5, b6a
+    box b15a: assume n15: tuple(a, b) in R
+      n16: tuple(b, a) = tuple(b, a)                          by refl
+      n17: tuple(a, b) in R and tuple(b, a) = tuple(b, a)     by both n15, n16
+      n18: exists a', b': tuple(a', b') in R and tuple(b, a) = tuple(b', a')  by witness a, b for n17
+      n19: a in dom(R) and b in im(R)                         by apply prop_componentes_dominio_imagen(R, a, b), n15
+      n20: a in dom(R)                                        by part n19
+      n21: b in im(R)                                         by part n19
+      n22a: b in im(R) and a in dom(R)                        by both n21, n20
+      n22: tuple(b, a) in prod(im(R), dom(R))                 by apply prop_par_en_producto(im(R), dom(R), b, a), n22a
+      n23a: tuple(b, a) in prod(im(R), dom(R))
+          and (exists a', b': tuple(a', b') in R and tuple(b, a) = tuple(b', a'))
+          by both n22, n18
+      n23: tuple(b, a) in inversa(R)                          by apply n3, n23a
+    n24: tuple(b, a) in inversa(R) <-> tuple(a, b) in R       by iff b4a, b15a
+qed by intro b1a

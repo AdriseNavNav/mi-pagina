@@ -1,0 +1,120 @@
+# prop:potencia-dominada
+# Proposición
+theorem prop_potencia_dominada: forall A, B: dominado(A, B) -> dominado(power(A), power(B))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: dominado(A, B)
+      n2: exists f: app(f, A, B) and iny(f)                   by apply def dominado(A, B), n1
+      box b3a: let f; assume n3: app(f, A, B) and iny(f)
+        n4: app(f, A, B)                                      by part n3
+        n5: iny(f)                                            by part n3
+        n6: (fun(f) and dom(f) = A) and im(f) subset B        by apply def app(f, A, B), n4
+        n7: dom(f) = A                                        by part n6
+        n8: im(f) subset B                                    by part n6
+        box b9a: let u
+          box b9b: assume n9: u in power(A)
+            n10: imagen(f, u) subset im(f)                    by lema_imagen_conjunto_contenida(f, u)
+            n11a: imagen(f, u) subset im(f) and im(f) subset B  by both n10, n8
+            n11: imagen(f, u) subset B                        by apply prop_inclusion_transitiva(imagen(f, u), im(f), B), n11a
+            n12: imagen(f, u) in power(B)                     by apply prop_potencia_elementos(B, imagen(f, u)), n11
+          n13: u in power(A) -> imagen(f, u) in power(B)      by intro b9b
+        n14: forall u: u in power(A) -> imagen(f, u) in power(B)  by intro b9a
+        box b15a: assume n15a: forall u: u in power(A) -> imagen(f, u) in power(B)
+          box b15b: let x
+            n15b: x in power(A) -> desc{x' => x' = imagen(f, x)}(f) in power(B)
+                by rewrite aux_desc_termino(f, imagen(f, x)), n15a(x)
+          n15c: forall x: x in power(A) -> desc{x' => x' = imagen(f, x)}(f) in power(B)  by intro b15b
+          n15d: exists! f': app(f', power(A), power(B))
+              and (forall x: x in power(A) -> val(f', x) = desc{x' => x' = imagen(f, x)}(f))
+              by apply lema_funcion_explicita{x, y => y = imagen(f, x)}(f, power(A), power(B)), n15c
+          box b15c: let g; assume n15e:
+              (app(g, power(A), power(B))
+              and (forall x: x in power(A) -> val(g, x) = desc{x' => x' = imagen(f, x)}(f)))
+              and (forall y: app(y, power(A), power(B))
+              and (forall x: x in power(A) -> val(y, x) = desc{x' => x' = imagen(f, x)}(f)) -> y = g)
+            n15f: app(g, power(A), power(B))                  by part n15e
+            n15g: forall x: x in power(A) -> val(g, x) = desc{x' => x' = imagen(f, x)}(f)  by part n15e
+            box b15d: let u
+              n15h: u in power(A) -> val(g, u) = imagen(f, u)
+                  by rewrite aux_desc_termino(f, imagen(f, u)), n15g(u)
+            n15i: forall u: u in power(A) -> val(g, u) = imagen(f, u)  by intro b15d
+            n15j: app(g, power(A), power(B)) and (forall u: u in power(A) -> val(g, u) = imagen(f, u))
+                by both n15f, n15i
+            n15k: forall y: app(y, power(A), power(B))
+                and (forall x: x in power(A) -> val(y, x) = desc{x' => x' = imagen(f, x)}(f)) -> y = g
+                by part n15e
+            box b15e: let w
+              box b15f: assume n15l: app(w, power(A), power(B))
+                  and (forall u: u in power(A) -> val(w, u) = imagen(f, u))
+                n15m: app(w, power(A), power(B))              by part n15l
+                n15n: forall u: u in power(A) -> val(w, u) = imagen(f, u)  by part n15l
+                box b15g: let x
+                  n15o: x in power(A) -> val(w, x) = desc{x' => x' = imagen(f, x)}(f)
+                      by rewrite aux_desc_termino(f, imagen(f, x)), n15n(x)
+                n15p: forall x: x in power(A) -> val(w, x) = desc{x' => x' = imagen(f, x)}(f)  by intro b15g
+                n15q: app(w, power(A), power(B))
+                    and (forall x: x in power(A) -> val(w, x) = desc{x' => x' = imagen(f, x)}(f))
+                    by both n15m, n15p
+                n15r: w = g                                   by apply n15k(w), n15q
+              n15s: app(w, power(A), power(B)) and (forall u: u in power(A) -> val(w, u) = imagen(f, u))
+                  -> w = g
+                  by intro b15f
+            n15t: forall w: app(w, power(A), power(B))
+                and (forall u: u in power(A) -> val(w, u) = imagen(f, u)) -> w = g
+                by intro b15e
+            n15u: (app(g, power(A), power(B)) and (forall u: u in power(A) -> val(g, u) = imagen(f, u)))
+                and (forall w: app(w, power(A), power(B))
+                and (forall u: u in power(A) -> val(w, u) = imagen(f, u)) -> w = g)
+                by both n15j, n15t
+            n15v: exists! g: app(g, power(A), power(B))
+                and (forall u: u in power(A) -> val(g, u) = imagen(f, u))
+                by witness g for n15u
+          n15w: exists! g: app(g, power(A), power(B))
+              and (forall u: u in power(A) -> val(g, u) = imagen(f, u))
+              by obtain n15d, b15c
+        n15x: (forall u: u in power(A) -> imagen(f, u) in power(B)) -> exists! g:
+            app(g, power(A), power(B)) and (forall u: u in power(A) -> val(g, u) = imagen(f, u))
+            by intro b15a
+        n15: exists! g: app(g, power(A), power(B)) and (forall u: u in power(A) -> val(g, u) = imagen(f, u))
+            by apply n15x, n14
+        box b16a: let g; assume n16:
+            (app(g, power(A), power(B)) and (forall u: u in power(A) -> val(g, u) = imagen(f, u)))
+            and (forall w: app(w, power(A), power(B))
+            and (forall u: u in power(A) -> val(w, u) = imagen(f, u)) -> w = g)
+          n17: app(g, power(A), power(B))                     by part n16
+          n18: forall u: u in power(A) -> val(g, u) = imagen(f, u)  by part n16
+          box b19a: let a, c
+            box b19b: assume n19: (a in power(A) and c in power(A)) and val(g, a) = val(g, c)
+              n20: a in power(A)                              by part n19
+              n21: c in power(A)                              by part n19
+              n22: val(g, a) = val(g, c)                      by part n19
+              n23: a in power(A) -> val(g, a) = imagen(f, a)  by n18(a)
+              n24: val(g, a) = imagen(f, a)                   by apply n23, n20
+              n25: c in power(A) -> val(g, c) = imagen(f, c)  by n18(c)
+              n26: val(g, c) = imagen(f, c)                   by apply n25, n21
+              n27a: imagen(f, a) = val(g, c)                  by rewrite n24, n22
+              n27: imagen(f, a) = imagen(f, c)                by rewrite n26, n27a
+              n28: a subset A                                 by apply prop_potencia_elementos(A, a), n20
+              n29: c subset A                                 by apply prop_potencia_elementos(A, c), n21
+              n30: a subset dom(f)                            by rewrite n7, n28
+              n31: c subset dom(f)                            by rewrite n7, n29
+              n32a: iny(f) and a subset dom(f)                by both n5, n30
+              n32: imagen(inversa(f), imagen(f, a)) = a       by apply cor_preimagen_imagen_inyectiva(f, a), n32a
+              n33a: iny(f) and c subset dom(f)                by both n5, n31
+              n33: imagen(inversa(f), imagen(f, c)) = c       by apply cor_preimagen_imagen_inyectiva(f, c), n33a
+              n34a: imagen(inversa(f), imagen(f, a)) = c      by rewrite n27, n33
+              n34: a = c                                      by rewrite n32, n34a
+            n35: (a in power(A) and c in power(A)) and val(g, a) = val(g, c) -> a = c  by intro b19b
+          n36: forall a, c: (a in power(A) and c in power(A)) and val(g, a) = val(g, c) -> a = c
+              by intro b19a
+          n37a: app(g, power(A), power(B))
+              and (forall a, c: (a in power(A) and c in power(A)) and val(g, a) = val(g, c) -> a = c)
+              by both n17, n36
+          n37: iny(g)                                         by apply lema_inyectiva_de_valores(g, power(A), power(B)), n37a
+          n38: app(g, power(A), power(B)) and iny(g)          by both n17, n37
+          n39: exists f: app(f, power(A), power(B)) and iny(f)  by witness g for n38
+          n40: dominado(power(A), power(B))                   by apply def dominado(power(A), power(B)), n39
+        n41: dominado(power(A), power(B))                     by obtain n15, b16a
+      n42: dominado(power(A), power(B))                       by obtain n2, b3a
+    n43: dominado(A, B) -> dominado(power(A), power(B))       by intro b1b
+qed by intro b1a

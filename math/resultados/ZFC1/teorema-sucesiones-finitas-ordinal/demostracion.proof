@@ -1,0 +1,47 @@
+# teo:sucesiones-finitas-ordinal
+# Teorema
+theorem teo_sucesiones_finitas_ordinal: forall kappa, A: (ordinal(kappa) and omega <= kappa)
+    and dominado(A, kappa) -> dominado(finseq(A), kappa)
+proof
+  box b1a: let kappa, A
+    box b1b: assume n1: (ordinal(kappa) and omega <= kappa) and dominado(A, kappa)
+      n2: ordinal(kappa)                                      by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: dominado(A, kappa)                                  by part n1
+      n5: dominado(kappa, kappa)                              by prop_dominacion_reflexiva(kappa)
+      n6a: ordinal(kappa) and omega <= kappa                  by part n1
+      n6b: (ordinal(kappa) and omega <= kappa) and dominado(kappa, kappa)  by both n6a, n5
+      n6c: ((ordinal(kappa) and omega <= kappa) and dominado(kappa, kappa)) and dominado(kappa, kappa)
+          by both n6b, n5
+      n6: dominado(prod(kappa, kappa), kappa)                 by apply cor_producto_bajo_ordinal(kappa, kappa, kappa), n6c
+      n7: exists J: app(J, prod(kappa, kappa), kappa) and iny(J)
+          by apply def dominado(prod(kappa, kappa), kappa), n6
+      n8: 0 in omega                                          by prop_cero_en_omega
+      n9a: 0 < omega                                          by apply def <(0, omega), n8
+      n9b: 0 < kappa                                          by apply aux_odn_tr_dm(kappa, 0, omega), n2, n9a, n3
+      n9: 0 in kappa                                          by apply def <(0, kappa), n9b
+      box b10a: let J; assume n10: app(J, prod(kappa, kappa), kappa) and iny(J)
+        n11a: app(J, prod(kappa, kappa), kappa)               by part n10
+        n11b: 0 in kappa and app(J, prod(kappa, kappa), kappa)  by both n9, n11a
+        n11c: iny(J)                                          by part n10
+        n11d: (0 in kappa and app(J, prod(kappa, kappa), kappa)) and iny(J)  by both n11b, n11c
+        n11: dominado(finseq(kappa), prod(omega, kappa))
+            by apply prop_sucesiones_finitas_codificadas(0, kappa, J), n11d
+      n12: dominado(finseq(kappa), prod(omega, kappa))        by obtain n7, b10a
+      n13: dominado(omega, kappa)                             by apply lema_menor_igual_dominado(kappa, omega), n6a
+      n14a: (ordinal(kappa) and omega <= kappa) and dominado(omega, kappa)  by both n6a, n13
+      n14b: ((ordinal(kappa) and omega <= kappa) and dominado(omega, kappa)) and dominado(kappa, kappa)
+          by both n14a, n5
+      n14: dominado(prod(omega, kappa), kappa)
+          by apply cor_producto_bajo_ordinal(kappa, omega, kappa), n14b
+      n15a: dominado(finseq(kappa), prod(omega, kappa)) and dominado(prod(omega, kappa), kappa)
+          by both n12, n14
+      n15: dominado(finseq(kappa), kappa)
+          by apply prop_dominacion_transitiva(finseq(kappa), prod(omega, kappa), kappa), n15a
+      n16: dominado(finseq(A), finseq(kappa))                 by apply prop_sucesiones_finitas_dominadas(A, kappa), n4
+      n17a: dominado(finseq(A), finseq(kappa)) and dominado(finseq(kappa), kappa)  by both n16, n15
+      n17: dominado(finseq(A), kappa)
+          by apply prop_dominacion_transitiva(finseq(A), finseq(kappa), kappa), n17a
+    n18: (ordinal(kappa) and omega <= kappa) and dominado(A, kappa) -> dominado(finseq(A), kappa)
+        by intro b1b
+qed by intro b1a

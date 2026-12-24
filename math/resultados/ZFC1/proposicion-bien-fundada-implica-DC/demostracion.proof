@@ -1,0 +1,103 @@
+# prop:bien-fundada-implica-DC
+# Proposición
+theorem prop_bien_fundada_implica_DC:
+    (forall A, R:
+    not (exists f: app(f, omega, A) and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R))
+    -> bien_fundada(R, A)) -> DC
+proof
+  box b1a: assume n1: forall A, R:
+      not (exists f: app(f, omega, A) and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R))
+      -> bien_fundada(R, A)
+    box b2a: let A, R
+      box b2b: assume n2: (A != empty and R subset prod(A, A))
+          and (forall a: a in A -> exists b: b in A and tuple(a, b) in R)
+        n3: A != empty                                        by part n2
+        n4: forall a: a in A -> exists b: b in A and tuple(a, b) in R  by part n2
+        n5: not (exists f: app(f, omega, A)
+            and (forall n: n in omega
+            -> tuple(val(f, suc(n)), val(f, n)) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A))))
+            -> bien_fundada(sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)), A)
+            by n1(A, sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)))
+        box b6a: assume n6: bien_fundada(sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)), A)
+          n7: A subset A                                      by prop_inclusion_reflexiva(A)
+          n8a: bien_fundada(sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)), A) and A subset A
+              by both n6, n7
+          n8b: (bien_fundada(sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)), A) and A subset A)
+              and A != empty
+              by both n8a, n3
+          n8: exists m: m in A
+              and (forall x: x in A
+              -> not tuple(x, m) in sep{x' => tuple(seg(x'), pri(x')) in R}(prod(A, A)))
+              by apply prop_bien_fundada_minimal(sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)), A, A),
+                  n8b
+          box b9a: let a; assume n9: a in A
+              and (forall x: x in A
+              -> not tuple(x, a) in sep{x' => tuple(seg(x'), pri(x')) in R}(prod(A, A)))
+            n10: a in A                                       by part n9
+            n11: forall x: x in A -> not tuple(x, a) in sep{x' => tuple(seg(x'), pri(x')) in R}(prod(A, A))
+                by part n9
+            n12: a in A -> exists b: b in A and tuple(a, b) in R  by n4(a)
+            n13: exists b: b in A and tuple(a, b) in R        by apply n12, n10
+            box b14a: let b; assume n14: b in A and tuple(a, b) in R
+              n15: tuple(b, a) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)) <-> (b in A and a in A)
+                  and tuple(a, b) in R
+                  by lema_inversa_en_conjunto(b, a, R, A)
+              n16: b in A -> not tuple(b, a) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A))  by n11(b)
+              n17a: b in A                                    by part n14
+              n17b: tuple(a, b) in R                          by part n14
+              n17c: b in A and a in A                         by both n17a, n10
+              n17d: (b in A and a in A) and tuple(a, b) in R  by both n17c, n17b
+              n17e: tuple(b, a) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A))  by apply n15, n17d
+              n17: false                                      by apply n16, n17a, n17e
+            n18: false                                        by obtain n13, b14a
+          n19: false                                          by obtain n8, b9a
+        n20: not bien_fundada(sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)), A)  by intro b6a
+        box b21a: assume n21a:
+            not (exists f: app(f, omega, A)
+            and (forall n: n in omega
+            -> tuple(val(f, suc(n)), val(f, n)) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A))))
+          n21b: bien_fundada(sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)), A)  by apply n5, n21a
+          n21c: false                                         by apply n20, n21b
+        n21: exists f: app(f, omega, A)
+            and (forall n: n in omega
+            -> tuple(val(f, suc(n)), val(f, n)) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)))
+            by contradiction b21a
+        box b22a: let f; assume n22: app(f, omega, A)
+            and (forall n: n in omega
+            -> tuple(val(f, suc(n)), val(f, n)) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A)))
+          n23: app(f, omega, A)                               by part n22
+          n24: forall n: n in omega
+              -> tuple(val(f, suc(n)), val(f, n)) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A))
+              by part n22
+          box b25a: let n
+            box b25b: assume n25: n in omega
+              n26: n in omega
+                  -> tuple(val(f, suc(n)), val(f, n)) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A))
+                  by n24(n)
+              n27: tuple(val(f, suc(n)), val(f, n)) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A))
+                  <-> (val(f, suc(n)) in A and val(f, n) in A) and tuple(val(f, n), val(f, suc(n))) in R
+                  by lema_inversa_en_conjunto(val(f, suc(n)), val(f, n), R, A)
+              n28a: tuple(val(f, suc(n)), val(f, n)) in sep{x => tuple(seg(x), pri(x)) in R}(prod(A, A))
+                  by apply n26, n25
+              n28b: (val(f, suc(n)) in A and val(f, n) in A) and tuple(val(f, n), val(f, suc(n))) in R
+                  by apply n27, n28a
+              n28: tuple(val(f, n), val(f, suc(n))) in R      by part n28b
+            n29: n in omega -> tuple(val(f, n), val(f, suc(n))) in R  by intro b25b
+          n30: forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R  by intro b25a
+          n31: app(f, omega, A) and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+              by both n23, n30
+          n32: exists f: app(f, omega, A)
+              and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+              by witness f for n31
+        n33: exists f: app(f, omega, A) and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+            by obtain n21, b22a
+      n34: (A != empty and R subset prod(A, A))
+          and (forall a: a in A -> exists b: b in A and tuple(a, b) in R) -> exists f: app(f, omega, A)
+          and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+          by intro b2b
+    n35: forall A, R: (A != empty and R subset prod(A, A))
+        and (forall a: a in A -> exists b: b in A and tuple(a, b) in R) -> exists f: app(f, omega, A)
+        and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+        by intro b2a
+    n36: DC                                                   by apply def DC, n35
+qed by intro b1a

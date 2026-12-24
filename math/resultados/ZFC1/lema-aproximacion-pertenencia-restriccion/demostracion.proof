@@ -1,0 +1,48 @@
+# lema:aproximacion-pertenencia-restriccion
+# Lema
+theorem lema_aproximacion_pertenencia_restriccion[T(_, _)]: forall c, D, E, F: (trans(D) and D subset E)
+    and ((fun(F) and dom(F) = E) and (forall y: y in E -> val(F, y) = desc{x => T(restr(F, y), x)}(c)))
+    -> (fun(restr(F, D)) and dom(restr(F, D)) = D)
+    and (forall y: y in D -> val(restr(F, D), y) = desc{x => T(restr(restr(F, D), y), x)}(c))
+proof
+  box b1a: let c, D, E, F
+    box b1b: assume n1: (trans(D) and D subset E)
+        and ((fun(F) and dom(F) = E) and (forall y: y in E -> val(F, y) = desc{x => T(restr(F, y), x)}(c)))
+      n2: trans(D)                                            by part n1
+      n3: D subset E                                          by part n1
+      n4: fun(F)                                              by part n1
+      n5: dom(F) = E                                          by part n1
+      n6: forall y: y in E -> val(F, y) = desc{x => T(restr(F, y), x)}(c)  by part n1
+      n7: fun(restr(F, D))                                    by apply prop_restriccion_funcion(F, D), n4
+      n8: D subset dom(F)                                     by rewrite n5, n3
+      n9: dom(restr(F, D)) = D                                by apply lema_restriccion_dominio_parte(D, F), n8
+      box b10a: let y
+        box b10b: assume n10: y in D
+          n11a: D subset dom(F) and y in D                    by both n8, n10
+          n11: y in dom(F)                                    by apply lema_elemento_de_contenido(D, dom(F), y), n11a
+          n12a: fun(F) and y in dom(F)                        by both n4, n11
+          n12b: (fun(F) and y in dom(F)) and y in D           by both n12a, n10
+          n12: val(restr(F, D), y) = val(F, y)                by apply prop_restriccion_valor(F, y, D), n12b
+          n13a: D subset E and y in D                         by both n3, n10
+          n13: y in E                                         by apply lema_elemento_de_contenido(D, E, y), n13a
+          n14: y in E -> val(F, y) = desc{x => T(restr(F, y), x)}(c)  by n6(y)
+          n15: val(F, y) = desc{x => T(restr(F, y), x)}(c)    by apply n14, n13
+          n16a: trans(D) and y in D                           by both n2, n10
+          n16: y subset D                                     by apply lema_transitivo_subconjunto(D, y), n16a
+          n17: restr(restr(F, D), y) = restr(F, y)            by apply lema_restriccion_iterada(y, D, F), n16
+          n18a: val(restr(F, D), y) = desc{x => T(restr(F, y), x)}(c)  by rewrite n12, n15
+          n18: val(restr(F, D), y) = desc{x => T(restr(restr(F, D), y), x)}(c)  by rewrite n17, n18a
+        n19: y in D -> val(restr(F, D), y) = desc{x => T(restr(restr(F, D), y), x)}(c)  by intro b10b
+      n20: forall y: y in D -> val(restr(F, D), y) = desc{x => T(restr(restr(F, D), y), x)}(c)
+          by intro b10a
+      n21a: fun(restr(F, D)) and dom(restr(F, D)) = D         by both n7, n9
+      n21: (fun(restr(F, D)) and dom(restr(F, D)) = D)
+          and (forall y: y in D -> val(restr(F, D), y) = desc{x => T(restr(restr(F, D), y), x)}(c))
+          by both n21a, n20
+    n22: (trans(D) and D subset E)
+        and ((fun(F) and dom(F) = E)
+        and (forall y: y in E -> val(F, y) = desc{x => T(restr(F, y), x)}(c)))
+        -> (fun(restr(F, D)) and dom(restr(F, D)) = D)
+        and (forall y: y in D -> val(restr(F, D), y) = desc{x => T(restr(restr(F, D), y), x)}(c))
+        by intro b1b
+qed by intro b1a

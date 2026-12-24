@@ -1,0 +1,93 @@
+# prop:potencia-inyectiva
+# Proposición
+theorem prop_potencia_inyectiva: forall A, mas_A, por_A, cero_A, uno_A, menor_A, y, z, n:
+    (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and (y in A and z in A))
+    and ((tuple(cero_A, y) in menor_A or cero_A = y) and (tuple(cero_A, z) in menor_A or cero_A = z)))
+    and (n in omega and n != 0)) and pot(A, por_A, uno_A, y, n) = pot(A, por_A, uno_A, z, n) -> y = z
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, y, z, n
+    box b1b: assume n1:
+        (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and (y in A and z in A))
+        and ((tuple(cero_A, y) in menor_A or cero_A = y) and (tuple(cero_A, z) in menor_A or cero_A = z)))
+        and (n in omega and n != 0)) and pot(A, por_A, uno_A, y, n) = pot(A, por_A, uno_A, z, n)
+      n2: tuple(cero_A, y) in menor_A or cero_A = y           by part n1
+      n3: tuple(cero_A, z) in menor_A or cero_A = z           by part n1
+      n4: n in omega and n != 0                               by part n1
+      n5: pot(A, por_A, uno_A, y, n) = pot(A, por_A, uno_A, z, n)  by part n1
+      n6: exists m: m in omega and n = suc(m)                 by apply cor_predecesor_existe(n), n4
+      box b7a: let m; assume n7: m in omega and n = suc(m)
+        n8: n = suc(m)                                        by part n7
+        n9: pot(A, por_A, uno_A, y, suc(m)) = pot(A, por_A, uno_A, z, suc(m))  by rewrite n8, n5
+        n10a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+        n10b: grupo_ord(A, mas_A, cero_A, menor_A)
+            by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n10a
+        n10c: y in A                                          by part n1
+        n10d: grupo_ord(A, mas_A, cero_A, menor_A) and y in A  by both n10b, n10c
+        n10e: z in A                                          by part n1
+        n10f: (grupo_ord(A, mas_A, cero_A, menor_A) and y in A) and z in A  by both n10d, n10e
+        n10: (tuple(y, z) in menor_A or y = z) or tuple(z, y) in menor_A
+            by apply prop_grupoord_tricotomia(A, mas_A, cero_A, menor_A, y, z), n10f
+        box b11a: assume n11: tuple(y, z) in menor_A
+          n12a: m in omega                                    by part n7
+          n12b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A  by both n10a, n10c
+          n12c: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A) and z in A
+              by both n12b, n10e
+          n12d: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A) and z in A)
+              and (tuple(cero_A, y) in menor_A or cero_A = y)
+              by both n12c, n2
+          n12e: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A) and z in A)
+              and (tuple(cero_A, y) in menor_A or cero_A = y)) and tuple(y, z) in menor_A
+              by both n12d, n11
+          n12f: forall n: n in omega
+              -> tuple(pot(A, por_A, uno_A, y, suc(n)), pot(A, por_A, uno_A, z, suc(n))) in menor_A
+              by apply prop_potencia_anillo_estricta(A, mas_A, por_A, cero_A, uno_A, menor_A, y, z), n12e
+          n12: tuple(pot(A, por_A, uno_A, y, suc(m)), pot(A, por_A, uno_A, z, suc(m))) in menor_A
+              by apply n12f(m), n12a
+          n13a: tuple(pot(A, por_A, uno_A, y, suc(m)), pot(A, por_A, uno_A, y, suc(m))) in menor_A
+              by rewrite n9, n12
+          n13b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+              and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+              by apply def grupo_ord(A, mas_A, cero_A, menor_A), n10b
+          n13c: ord_total(menor_A, A)                         by part n13b
+          n13: false                                          by apply aux_tot_irr(menor_A, A, pot(A, por_A, uno_A, y, suc(m))), n13c, n13a
+        n14: not tuple(y, z) in menor_A                       by intro b11a
+        box b15a: assume n15: tuple(z, y) in menor_A
+          n16a: m in omega                                    by part n7
+          n16b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in A  by both n10a, n10e
+          n16c: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in A) and y in A
+              by both n16b, n10c
+          n16d: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in A) and y in A)
+              and (tuple(cero_A, z) in menor_A or cero_A = z)
+              by both n16c, n3
+          n16e: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in A) and y in A)
+              and (tuple(cero_A, z) in menor_A or cero_A = z)) and tuple(z, y) in menor_A
+              by both n16d, n15
+          n16f: forall n: n in omega
+              -> tuple(pot(A, por_A, uno_A, z, suc(n)), pot(A, por_A, uno_A, y, suc(n))) in menor_A
+              by apply prop_potencia_anillo_estricta(A, mas_A, por_A, cero_A, uno_A, menor_A, z, y), n16e
+          n16: tuple(pot(A, por_A, uno_A, z, suc(m)), pot(A, por_A, uno_A, y, suc(m))) in menor_A
+              by apply n16f(m), n16a
+          n17a: tuple(pot(A, por_A, uno_A, z, suc(m)), pot(A, por_A, uno_A, z, suc(m))) in menor_A
+              by rewrite n9, n16
+          n17b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+              and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+              by apply def grupo_ord(A, mas_A, cero_A, menor_A), n10b
+          n17c: ord_total(menor_A, A)                         by part n17b
+          n17: false                                          by apply aux_tot_irr(menor_A, A, pot(A, por_A, uno_A, z, suc(m))), n17c, n17a
+        n18: not tuple(z, y) in menor_A                       by intro b15a
+        box b19a: assume n19a: tuple(y, z) in menor_A
+          n19b: false                                         by apply n14, n19a
+          n19c: y = z                                         by absurd n19b
+        box b19b: assume n19d: y = z
+        box b19c: assume n19e: tuple(z, y) in menor_A
+          n19f: false                                         by apply n18, n19e
+          n19g: y = z                                         by absurd n19f
+        n19: y = z                                            by cases n10, b19a, b19b, b19c
+      n20: y = z                                              by obtain n6, b7a
+    n21: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and (y in A and z in A))
+        and ((tuple(cero_A, y) in menor_A or cero_A = y) and (tuple(cero_A, z) in menor_A or cero_A = z)))
+        and (n in omega and n != 0)) and pot(A, por_A, uno_A, y, n) = pot(A, por_A, uno_A, z, n) -> y = z
+        by intro b1b
+qed by intro b1a

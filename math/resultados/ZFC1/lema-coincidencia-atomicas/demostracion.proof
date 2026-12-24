@@ -1,0 +1,113 @@
+# lema:coincidencia-atomicas
+# Lema
+theorem lema_coincidencia_atomicas: forall n, i, j, M, E: (n in omega and i in n) and j in n
+    -> (forall s, t: (s in finseq(M) and t in finseq(M))
+    and ((n subset dom(s) and n subset dom(t)) and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+    -> (satisface(M, E, cod_per(i, j), s) <-> satisface(M, E, cod_per(i, j), t)))
+    and (forall s, t: (s in finseq(M) and t in finseq(M))
+    and ((n subset dom(s) and n subset dom(t)) and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+    -> (satisface(M, E, cod_ig(i, j), s) <-> satisface(M, E, cod_ig(i, j), t)))
+proof
+  box b1a: let n, i, j, M, E
+    box b1b: assume n1: (n in omega and i in n) and j in n
+      n2: n in omega                                          by part n1
+      n3: i in n                                              by part n1
+      n4: j in n                                              by part n1
+      n5: trans(omega)                                        by teo_omega_transitivo
+      n6a: trans(omega) and n in omega                        by both n5, n2
+      n6b: (trans(omega) and n in omega) and i in n           by both n6a, n3
+      n6: i in omega                                          by apply lema_transitivo_elemento(omega, n, i), n6b
+      n7a: (trans(omega) and n in omega) and j in n           by both n6a, n4
+      n7: j in omega                                          by apply lema_transitivo_elemento(omega, n, j), n7a
+      box b8a: let s, t
+        box b8b: assume n8: (s in finseq(M) and t in finseq(M))
+            and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+          n9: s in finseq(M)                                  by part n8
+          n10: t in finseq(M)                                 by part n8
+          n11: forall i: i in n -> valv(s, i) = valv(t, i)    by part n8
+          n12: i in n -> valv(s, i) = valv(t, i)              by n11(i)
+          n13: valv(s, i) = valv(t, i)                        by apply n12, n3
+          n14: j in n -> valv(s, j) = valv(t, j)              by n11(j)
+          n15: valv(s, j) = valv(t, j)                        by apply n14, n4
+          n16a: i in omega and j in omega                     by both n6, n7
+          n16b: (i in omega and j in omega) and s in finseq(M)  by both n16a, n9
+          n16: satisface(M, E, cod_per(i, j), s) <-> tuple(valv(s, i), valv(s, j)) in E
+              by apply prop_satisface_pertenencia(i, j, s, M, E), n16b
+          n17a: (i in omega and j in omega) and t in finseq(M)  by both n16a, n10
+          n17: satisface(M, E, cod_per(i, j), t) <-> tuple(valv(t, i), valv(t, j)) in E
+              by apply prop_satisface_pertenencia(i, j, t, M, E), n17a
+          n18a: satisface(M, E, cod_per(i, j), s) <-> tuple(valv(t, i), valv(s, j)) in E
+              by rewrite n13, n16
+          n18: satisface(M, E, cod_per(i, j), s) <-> tuple(valv(t, i), valv(t, j)) in E
+              by rewrite n15, n18a
+          box b19a: assume n19a: satisface(M, E, cod_per(i, j), s)
+            n19b: tuple(valv(t, i), valv(t, j)) in E          by apply n18, n19a
+            n19c: satisface(M, E, cod_per(i, j), t)           by apply n17, n19b
+          box b19b: assume n19d: satisface(M, E, cod_per(i, j), t)
+            n19e: tuple(valv(t, i), valv(t, j)) in E          by apply n17, n19d
+            n19f: satisface(M, E, cod_per(i, j), s)           by apply n18, n19e
+          n19: satisface(M, E, cod_per(i, j), s) <-> satisface(M, E, cod_per(i, j), t)  by iff b19a, b19b
+        n20: (s in finseq(M) and t in finseq(M))
+            and ((n subset dom(s) and n subset dom(t))
+            and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+            -> (satisface(M, E, cod_per(i, j), s) <-> satisface(M, E, cod_per(i, j), t))
+            by intro b8b
+      n21: forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((n subset dom(s) and n subset dom(t))
+          and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+          -> (satisface(M, E, cod_per(i, j), s) <-> satisface(M, E, cod_per(i, j), t))
+          by intro b8a
+      box b22a: let s, t
+        box b22b: assume n22: (s in finseq(M) and t in finseq(M))
+            and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+          n23: s in finseq(M)                                 by part n22
+          n24: t in finseq(M)                                 by part n22
+          n25: forall i: i in n -> valv(s, i) = valv(t, i)    by part n22
+          n26: i in n -> valv(s, i) = valv(t, i)              by n25(i)
+          n27: valv(s, i) = valv(t, i)                        by apply n26, n3
+          n28: j in n -> valv(s, j) = valv(t, j)              by n25(j)
+          n29: valv(s, j) = valv(t, j)                        by apply n28, n4
+          n30a: i in omega and j in omega                     by both n6, n7
+          n30b: (i in omega and j in omega) and s in finseq(M)  by both n30a, n23
+          n30: satisface(M, E, cod_ig(i, j), s) <-> valv(s, i) = valv(s, j)
+              by apply prop_satisface_igualdad(i, j, s, M, E), n30b
+          n31a: (i in omega and j in omega) and t in finseq(M)  by both n30a, n24
+          n31: satisface(M, E, cod_ig(i, j), t) <-> valv(t, i) = valv(t, j)
+              by apply prop_satisface_igualdad(i, j, t, M, E), n31a
+          n32a: satisface(M, E, cod_ig(i, j), s) <-> valv(t, i) = valv(s, j)  by rewrite n27, n30
+          n32: satisface(M, E, cod_ig(i, j), s) <-> valv(t, i) = valv(t, j)  by rewrite n29, n32a
+          box b33a: assume n33a: satisface(M, E, cod_ig(i, j), s)
+            n33b: valv(t, i) = valv(t, j)                     by apply n32, n33a
+            n33c: satisface(M, E, cod_ig(i, j), t)            by apply n31, n33b
+          box b33b: assume n33d: satisface(M, E, cod_ig(i, j), t)
+            n33e: valv(t, i) = valv(t, j)                     by apply n31, n33d
+            n33f: satisface(M, E, cod_ig(i, j), s)            by apply n32, n33e
+          n33: satisface(M, E, cod_ig(i, j), s) <-> satisface(M, E, cod_ig(i, j), t)  by iff b33a, b33b
+        n34: (s in finseq(M) and t in finseq(M))
+            and ((n subset dom(s) and n subset dom(t))
+            and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+            -> (satisface(M, E, cod_ig(i, j), s) <-> satisface(M, E, cod_ig(i, j), t))
+            by intro b22b
+      n35: forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((n subset dom(s) and n subset dom(t))
+          and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+          -> (satisface(M, E, cod_ig(i, j), s) <-> satisface(M, E, cod_ig(i, j), t))
+          by intro b22a
+      n36: (forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((n subset dom(s) and n subset dom(t))
+          and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+          -> (satisface(M, E, cod_per(i, j), s) <-> satisface(M, E, cod_per(i, j), t)))
+          and (forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((n subset dom(s) and n subset dom(t))
+          and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+          -> (satisface(M, E, cod_ig(i, j), s) <-> satisface(M, E, cod_ig(i, j), t)))
+          by both n21, n35
+    n37: (n in omega and i in n) and j in n
+        -> (forall s, t: (s in finseq(M) and t in finseq(M))
+        and ((n subset dom(s) and n subset dom(t)) and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+        -> (satisface(M, E, cod_per(i, j), s) <-> satisface(M, E, cod_per(i, j), t)))
+        and (forall s, t: (s in finseq(M) and t in finseq(M))
+        and ((n subset dom(s) and n subset dom(t)) and (forall i': i' in n -> valv(s, i') = valv(t, i')))
+        -> (satisface(M, E, cod_ig(i, j), s) <-> satisface(M, E, cod_ig(i, j), t)))
+        by intro b1b
+qed by intro b1a

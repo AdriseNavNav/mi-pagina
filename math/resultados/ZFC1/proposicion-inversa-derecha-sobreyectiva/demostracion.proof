@@ -1,0 +1,33 @@
+# prop:inversa-derecha-sobreyectiva
+# Proposición
+theorem prop_inversa_derecha_sobreyectiva: forall f, A, B, g: (app(f, A, B) and app(g, B, A))
+    and comp(f, g) = id(B) -> sobre(f, A, B)
+proof
+  box b1a: let f, A, B, g
+    box b1b: assume n1: (app(f, A, B) and app(g, B, A)) and comp(f, g) = id(B)
+      n2: app(f, A, B)                                        by part n1
+      n3: comp(f, g) = id(B)                                  by part n1
+      n4: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n5: im(f) subset B                                      by part n4
+      box b6a: let y
+        box b6b: assume n6: y in B
+          n7: y = y                                           by refl
+          n8: y in B and y = y                                by both n6, n7
+          n9: tuple(y, y) in id(B)                            by apply prop_identidad_par(B, y, y), n8
+          n10: tuple(y, y) in comp(f, g)                      by rewrite n3, n9
+          n11: exists u: tuple(y, u) in g and tuple(u, y) in f
+              by apply prop_composicion_par(f, g, y, y), n10
+          box b12a: let u; assume n12: tuple(y, u) in g and tuple(u, y) in f
+            n13: tuple(u, y) in f                             by part n12
+            n14: exists x: tuple(x, y) in f                   by witness u for n13
+            n15: y in im(f)                                   by apply prop_imagen_elementos(f, y), n14
+          n16: y in im(f)                                     by obtain n11, b12a
+        n17: y in B -> y in im(f)                             by intro b6b
+      n18: forall y: y in B -> y in im(f)                     by intro b6a
+      n19: B subset im(f)                                     by apply def subset(B, im(f)), n18
+      n20a: im(f) subset B and B subset im(f)                 by both n5, n19
+      n20: im(f) = B                                          by apply teo_doble_inclusion(im(f), B), n20a
+      n21a: app(f, A, B) and im(f) = B                        by both n2, n20
+      n21: sobre(f, A, B)                                     by apply def sobre(f, A, B), n21a
+    n22: (app(f, A, B) and app(g, B, A)) and comp(f, g) = id(B) -> sobre(f, A, B)  by intro b1b
+qed by intro b1a

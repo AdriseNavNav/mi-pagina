@@ -1,0 +1,35 @@
+# lema:cuadrupla-en-producto
+# Lema
+theorem lema_cuadrupla_en_producto: forall a, b, c, d, M, N:
+    tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N)) <-> ((a in M and b in N) and c in M)
+    and d in N
+proof
+  box b1a: let a, b, c, d, M, N
+    n1: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N)) <-> tuple(a, b) in prod(M, N)
+        and tuple(c, d) in prod(M, N)
+        by prop_par_en_producto(prod(M, N), prod(M, N), tuple(a, b), tuple(c, d))
+    n2: tuple(a, b) in prod(M, N) <-> a in M and b in N       by prop_par_en_producto(M, N, a, b)
+    n3: tuple(c, d) in prod(M, N) <-> c in M and d in N       by prop_par_en_producto(M, N, c, d)
+    box b4a: assume n4a: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))
+      n4b: tuple(a, b) in prod(M, N) and tuple(c, d) in prod(M, N)  by apply n1, n4a
+      n4c: tuple(a, b) in prod(M, N)                          by part n4b
+      n4d: a in M and b in N                                  by apply n2, n4c
+      n4e: tuple(c, d) in prod(M, N)                          by part n4b
+      n4f: c in M and d in N                                  by apply n3, n4e
+      n4g: c in M                                             by part n4f
+      n4h: (a in M and b in N) and c in M                     by both n4d, n4g
+      n4i: d in N                                             by part n4f
+      n4j: ((a in M and b in N) and c in M) and d in N        by both n4h, n4i
+    box b4b: assume n4k: ((a in M and b in N) and c in M) and d in N
+      n4l: a in M and b in N                                  by part n4k
+      n4m: tuple(a, b) in prod(M, N)                          by apply n2, n4l
+      n4n: c in M                                             by part n4k
+      n4o: d in N                                             by part n4k
+      n4p: c in M and d in N                                  by both n4n, n4o
+      n4q: tuple(c, d) in prod(M, N)                          by apply n3, n4p
+      n4r: tuple(a, b) in prod(M, N) and tuple(c, d) in prod(M, N)  by both n4m, n4q
+      n4s: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))  by apply n1, n4r
+    n4: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))
+        <-> ((a in M and b in N) and c in M) and d in N
+        by iff b4a, b4b
+qed by intro b1a

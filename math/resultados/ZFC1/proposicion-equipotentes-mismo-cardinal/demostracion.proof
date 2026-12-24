@@ -1,0 +1,43 @@
+# prop:equipotentes-mismo-cardinal
+# Proposición
+theorem prop_equipotentes_mismo_cardinal: forall A, B: equip(A, B) -> card(A) = card(B)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: equip(A, B)
+      n2: equip(B, A)                                         by apply prop_equipotencia_simetrica(A, B), n1
+      n3: equip(A, B) and (exists! y: cardinal(y) and equip(A, y)) -> card(A) = card(B)
+          by lema_equipotentes_cardinal_existe(A, B)
+      box b4a: assume n4: exists! y: cardinal(y) and equip(B, y)
+        n5a: equip(B, A) and (exists! y: cardinal(y) and equip(B, y))  by both n2, n4
+        n5: card(B) = card(A)                                 by apply lema_equipotentes_cardinal_existe(B, A), n5a
+        n6a: card(A) = card(A)                                by refl
+        n6: card(A) = card(B)                                 by rewrite n5, n6a
+      n7: (exists! y: cardinal(y) and equip(B, y)) -> card(A) = card(B)  by intro b4a
+      box b8a: assume n8: not (exists! y: cardinal(y) and equip(A, y))
+          and not (exists! y: cardinal(y) and equip(B, y))
+        n9: not (exists! y: cardinal(y) and equip(A, y))      by part n8
+        n10: not (exists! y: cardinal(y) and equip(B, y))     by part n8
+        n11: card(A) = empty                                  by apply lema_cardinal_conjunto_sin_orden(A), n9
+        n12: card(B) = empty                                  by apply lema_cardinal_conjunto_sin_orden(B), n10
+        n13: card(A) = card(B)                                by rewrite n12, n11
+      n14: not (exists! y: cardinal(y) and equip(A, y)) and not (exists! y: cardinal(y) and equip(B, y))
+          -> card(A) = card(B)
+          by intro b8a
+      box b15a: assume n15a: card(A) != card(B)
+        box b15b: assume n15b: not (exists! y: cardinal(y) and equip(A, y))
+          box b15c: assume n15c: not (exists! y: cardinal(y) and equip(B, y))
+            n15d: not (exists! y: cardinal(y) and equip(A, y))
+                and not (exists! y: cardinal(y) and equip(B, y))
+                by both n15b, n15c
+            n15e: card(A) = card(B)                           by apply n14, n15d
+            n15f: false                                       by apply n15a, n15e
+          n15g: exists! y: cardinal(y) and equip(B, y)        by contradiction b15c
+          n15h: card(A) = card(B)                             by apply n7, n15g
+          n15i: false                                         by apply n15a, n15h
+        n15j: exists! y: cardinal(y) and equip(A, y)          by contradiction b15b
+        n15k: equip(A, B) and (exists! y: cardinal(y) and equip(A, y))  by both n1, n15j
+        n15l: card(A) = card(B)                               by apply n3, n15k
+        n15m: false                                           by apply n15a, n15l
+      n15: card(A) = card(B)                                  by contradiction b15a
+    n16: equip(A, B) -> card(A) = card(B)                     by intro b1b
+qed by intro b1a

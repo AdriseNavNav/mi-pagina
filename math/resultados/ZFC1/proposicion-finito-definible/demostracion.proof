@@ -1,0 +1,45 @@
+# prop:finito-definible
+# Proposición (Los subconjuntos finitos son definibles)
+theorem prop_finito_definible: forall X, A: finito(X) and X subset A -> X in definibles(A)
+proof
+  box b1a: let X, A
+    box b1b: assume n1: finito(X) and X subset A
+      n2: X subset A                                          by part n1
+      n3: exists s: s in finseq(A) and im(s) = X              by apply lema_finito_enumerado(X, A), n1
+      box b4a: let s; assume n4: s in finseq(A) and im(s) = X
+        n5: s in finseq(A)                                    by part n4
+        n6: im(s) = X                                         by part n4
+        n7: dom(s) in omega and app(s, dom(s), A)             by apply lema_sucesion_dominio(s, A), n5
+        n8: dom(s) in omega                                   by part n7
+        n9: exists Y: Y in niv(omega)
+            and (forall b: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i))))
+            by apply lema_codigos_de_igualdad(dom(s)), n8
+        box b10a: let Y; assume n10: Y in niv(omega)
+            and (forall b: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i))))
+          n11: Y in niv(omega)                                by part n10
+          n12: cod_inc(Y) in niv(omega)                       by apply prop_codigo_incompatibilidad_hereditario(Y), n11
+          box b13a: let x
+            box b13b: assume n13: x in A
+              n14a: s in finseq(A) and x in A                 by both n5, n13
+              n14b: (s in finseq(A) and x in A) and Y in niv(omega)  by both n14a, n11
+              n14c: forall b: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i)))
+                  by part n10
+              n14d: ((s in finseq(A) and x in A) and Y in niv(omega))
+                  and (forall b: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i))))
+                  by both n14b, n14c
+              n14: x in im(s) <-> satisface(A, pert(A), cod_inc(Y), anadir(s, x))
+                  by apply lema_satisface_enumeracion(s, A, x, Y, pert(A)), n14d
+              n15: x in X <-> satisface(A, pert(A), cod_inc(Y), anadir(s, x))  by rewrite n6, n14
+            n16: x in A -> (x in X <-> satisface(A, pert(A), cod_inc(Y), anadir(s, x)))  by intro b13b
+          n17: forall x: x in A -> (x in X <-> satisface(A, pert(A), cod_inc(Y), anadir(s, x)))
+              by intro b13a
+          n18a: cod_inc(Y) in niv(omega) and s in finseq(A)   by both n12, n5
+          n18b: (cod_inc(Y) in niv(omega) and s in finseq(A)) and X subset A  by both n18a, n2
+          n18: ((cod_inc(Y) in niv(omega) and s in finseq(A)) and X subset A)
+              and (forall x: x in A -> (x in X <-> satisface(A, pert(A), cod_inc(Y), anadir(s, x))))
+              by both n18b, n17
+          n19: X in definibles(A)                             by apply lema_definible_por_codigo(cod_inc(Y), s, A, X), n18
+        n20: X in definibles(A)                               by obtain n9, b10a
+      n21: X in definibles(A)                                 by obtain n3, b4a
+    n22: finito(X) and X subset A -> X in definibles(A)       by intro b1b
+qed by intro b1a

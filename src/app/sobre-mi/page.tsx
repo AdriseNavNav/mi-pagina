@@ -16,7 +16,7 @@ const intereses = [
 export default function SobreMi() {
   return (
     <>
-      <Hero titulo="Sobre mí" />
+      <Hero titulo="Sobre mí" simbolo="ψ" tono="violeta" />
       <div className="prosa mx-auto max-w-3xl px-5 py-12">
         <p>
           Soy {site.nombre}, estudiante de la Licenciatura en Matemáticas Aplicadas y de la

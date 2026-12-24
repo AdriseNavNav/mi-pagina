@@ -1,0 +1,54 @@
+# lema:producto-Z-conmutativo
+# Lema
+theorem lema_producto_Z_conmutativo: forall x, y: x in ZZ and y in ZZ
+    -> val(por_ZZ, tuple(x, y)) = val(por_ZZ, tuple(y, x))
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x in ZZ and y in ZZ
+      n2a: x in ZZ                                            by part n1
+      n2: exists a, b: (a in omega and b in omega) and x = clz(a, b)  by apply prop_Z_representantes(x), n2a
+      n3a: y in ZZ                                            by part n1
+      n3: exists c, d: (c in omega and d in omega) and y = clz(c, d)  by apply prop_Z_representantes(y), n3a
+      box b4a: let a, b; assume n4: (a in omega and b in omega) and x = clz(a, b)
+        n5: x = clz(a, b)                                     by part n4
+        box b6a: let c, d; assume n6: (c in omega and d in omega) and y = clz(c, d)
+          n7: y = clz(c, d)                                   by part n6
+          n8a: a in omega and b in omega                      by part n4
+          n8b: c in omega                                     by part n6
+          n8c: (a in omega and b in omega) and c in omega     by both n8a, n8b
+          n8d: d in omega                                     by part n6
+          n8e: ((a in omega and b in omega) and c in omega) and d in omega  by both n8c, n8d
+          n8: val(por_ZZ, tuple(clz(a, b), clz(c, d))) = clz(a * c + b * d, a * d + b * c)
+              by apply prop_producto_Z(a, b, c, d), n8e
+          n9a: c in omega and d in omega                      by part n6
+          n9b: a in omega                                     by part n4
+          n9c: (c in omega and d in omega) and a in omega     by both n9a, n9b
+          n9d: b in omega                                     by part n4
+          n9e: ((c in omega and d in omega) and a in omega) and b in omega  by both n9c, n9d
+          n9: val(por_ZZ, tuple(clz(c, d), clz(a, b))) = clz(c * a + d * b, c * b + d * a)
+              by apply prop_producto_Z(c, d, a, b), n9e
+          n10a: a * c + b * d = a * c + b * d                 by refl
+          n10b: a * c = c * a                                 by apply aux_op_co(a, c), n9b, n8b
+          n10c: b * d = d * b                                 by apply aux_op_co(b, d), n9d, n8d
+          n10d: a * c + b * d = c * a + b * d                 by rewrite n10b, n10a
+          n10: a * c + b * d = c * a + d * b                  by rewrite n10c, n10d
+          n11a: a * d + b * c = a * d + b * c                 by refl
+          n11b: a * d = d * a                                 by apply aux_op_co(a, d), n9b, n8d
+          n11c: b * c = c * b                                 by apply aux_op_co(b, c), n9d, n8b
+          n11d: d * a in omega                                by apply aux_op_cl(d, a), n8d, n9b
+          n11e: c * b in omega                                by apply aux_op_cl(c, b), n8b, n9d
+          n11f: d * a + c * b = c * b + d * a                 by apply aux_om_co(d * a, c * b), n11d, n11e
+          n11g: a * d + b * c = d * a + b * c                 by rewrite n11b, n11a
+          n11h: a * d + b * c = d * a + c * b                 by rewrite n11c, n11g
+          n11: a * d + b * c = c * b + d * a                  by rewrite n11f, n11h
+          n12a: val(por_ZZ, tuple(x, clz(c, d))) = clz(a * c + b * d, a * d + b * c)  by rewrite n5, n8
+          n12b: val(por_ZZ, tuple(x, y)) = clz(a * c + b * d, a * d + b * c)  by rewrite n7, n12a
+          n12c: val(por_ZZ, tuple(x, y)) = clz(c * a + d * b, a * d + b * c)  by rewrite n10, n12b
+          n12d: val(por_ZZ, tuple(x, y)) = clz(c * a + d * b, c * b + d * a)  by rewrite n11, n12c
+          n12e: val(por_ZZ, tuple(x, y)) = val(por_ZZ, tuple(clz(c, d), clz(a, b)))  by rewrite n9, n12d
+          n12f: val(por_ZZ, tuple(x, y)) = val(por_ZZ, tuple(y, clz(a, b)))  by rewrite n7, n12e
+          n12: val(por_ZZ, tuple(x, y)) = val(por_ZZ, tuple(y, x))  by rewrite n5, n12f
+        n13: val(por_ZZ, tuple(x, y)) = val(por_ZZ, tuple(y, x))  by obtain n3, b6a
+      n14: val(por_ZZ, tuple(x, y)) = val(por_ZZ, tuple(y, x))  by obtain n2, b4a
+    n15: x in ZZ and y in ZZ -> val(por_ZZ, tuple(x, y)) = val(por_ZZ, tuple(y, x))  by intro b1b
+qed by intro b1a

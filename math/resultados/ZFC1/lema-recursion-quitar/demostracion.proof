@@ -1,0 +1,119 @@
+# lema:recursion-quitar
+# Lema
+theorem lema_recursion_quitar: forall F, A, a, g, p:
+    (((F subset prod(omega, A)
+    and (tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+    and (forall R: R subset prod(omega, A)
+    and (tuple(0, a) in R and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+    -> F subset R)) and p in F) and p != tuple(0, a) -> exists n, x: tuple(n, x) in F
+    and p = tuple(suc(n), val(g, tuple(n, x)))
+proof
+  box b1a: let F, A, a, g, p
+    box b1b: assume n1:
+        (((F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R))
+        and p in F) and p != tuple(0, a)
+      n2: (F subset prod(omega, A)
+          and (tuple(0, a) in F
+          and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+          and (forall R: R subset prod(omega, A)
+          and (tuple(0, a) in R
+          and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+          by part n1
+      n3: p in F                                              by part n1
+      n4: p != tuple(0, a)                                    by part n1
+      n5: F subset prod(omega, A)                             by part n1
+      n6: tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)
+          by part n1
+      n7: forall R: R subset prod(omega, A)
+          and (tuple(0, a) in R
+          and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R
+          by part n1
+      n8: tuple(0, a) in F                                    by part n1
+      n9: forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F  by part n1
+      box b10a: assume n10: not (exists n, x: tuple(n, x) in F and p = tuple(suc(n), val(g, tuple(n, x))))
+        box b11a: let z
+          box b11b: assume n11: z in dif(F, pair(p, p))
+            n12: z in F and not z in pair(p, p)               by apply prop_diferencia_elementos(F, pair(p, p), z), n11
+            n13: z in F                                       by part n12
+          n14: z in dif(F, pair(p, p)) -> z in F              by intro b11b
+        n15: forall z: z in dif(F, pair(p, p)) -> z in F      by intro b11a
+        n16: dif(F, pair(p, p)) subset F                      by apply def subset(dif(F, pair(p, p)), F), n15
+        n17a: dif(F, pair(p, p)) subset F and F subset prod(omega, A)  by both n16, n5
+        n17: dif(F, pair(p, p)) subset prod(omega, A)
+            by apply prop_inclusion_transitiva(dif(F, pair(p, p)), F, prod(omega, A)), n17a
+        box b18a: assume n18: tuple(0, a) in pair(p, p)
+          n19: tuple(0, a) = p                                by apply prop_unitario_elementos(p, tuple(0, a)), n18
+          n20: p = p                                          by refl
+          n21: p = tuple(0, a)                                by rewrite n19, n20
+          n22: false                                          by apply n4, n21
+        n23: not tuple(0, a) in pair(p, p)                    by intro b18a
+        n24: tuple(0, a) in F and not tuple(0, a) in pair(p, p)  by both n8, n23
+        n25: tuple(0, a) in dif(F, pair(p, p))
+            by apply prop_diferencia_elementos(F, pair(p, p), tuple(0, a)), n24
+        box b26a: let n, x
+          box b26b: assume n26: tuple(n, x) in dif(F, pair(p, p))
+            n27: tuple(n, x) in F and not tuple(n, x) in pair(p, p)
+                by apply prop_diferencia_elementos(F, pair(p, p), tuple(n, x)), n26
+            n28: tuple(n, x) in F                             by part n27
+            n29: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F  by n9(n, x)
+            n30: tuple(suc(n), val(g, tuple(n, x))) in F      by apply n29, n28
+            box b31a: assume n31: tuple(suc(n), val(g, tuple(n, x))) in pair(p, p)
+              n32: tuple(suc(n), val(g, tuple(n, x))) = p
+                  by apply prop_unitario_elementos(p, tuple(suc(n), val(g, tuple(n, x)))), n31
+              n33: p = p                                      by refl
+              n34: p = tuple(suc(n), val(g, tuple(n, x)))     by rewrite n32, n33
+              n35: tuple(n, x) in F and p = tuple(suc(n), val(g, tuple(n, x)))  by both n28, n34
+              n36: exists x: tuple(n, x) in F and p = tuple(suc(n), val(g, tuple(n, x)))
+                  by witness x for n35
+              n37: exists n, x: tuple(n, x) in F and p = tuple(suc(n), val(g, tuple(n, x)))
+                  by witness n for n36
+              n38: false                                      by apply n10, n37
+            n39: not tuple(suc(n), val(g, tuple(n, x))) in pair(p, p)  by intro b31a
+            n40: tuple(suc(n), val(g, tuple(n, x))) in F
+                and not tuple(suc(n), val(g, tuple(n, x))) in pair(p, p)
+                by both n30, n39
+            n41: tuple(suc(n), val(g, tuple(n, x))) in dif(F, pair(p, p))
+                by apply prop_diferencia_elementos(F, pair(p, p), tuple(suc(n), val(g, tuple(n, x)))), n40
+          n42: tuple(n, x) in dif(F, pair(p, p)) -> tuple(suc(n), val(g, tuple(n, x))) in dif(F, pair(p, p))
+              by intro b26b
+        n43: forall n, x: tuple(n, x) in dif(F, pair(p, p))
+            -> tuple(suc(n), val(g, tuple(n, x))) in dif(F, pair(p, p))
+            by intro b26a
+        n44: tuple(0, a) in dif(F, pair(p, p))
+            and (forall n, x: tuple(n, x) in dif(F, pair(p, p))
+            -> tuple(suc(n), val(g, tuple(n, x))) in dif(F, pair(p, p)))
+            by both n25, n43
+        n45: dif(F, pair(p, p)) subset prod(omega, A)
+            and (tuple(0, a) in dif(F, pair(p, p))
+            and (forall n, x: tuple(n, x) in dif(F, pair(p, p))
+            -> tuple(suc(n), val(g, tuple(n, x))) in dif(F, pair(p, p)))) -> F subset dif(F, pair(p, p))
+            by n7(dif(F, pair(p, p)))
+        n46: dif(F, pair(p, p)) subset prod(omega, A)
+            and (tuple(0, a) in dif(F, pair(p, p))
+            and (forall n, x: tuple(n, x) in dif(F, pair(p, p))
+            -> tuple(suc(n), val(g, tuple(n, x))) in dif(F, pair(p, p))))
+            by both n17, n44
+        n47: F subset dif(F, pair(p, p))                      by apply n45, n46
+        n48: forall z: z in F -> z in dif(F, pair(p, p))      by apply def subset(F, dif(F, pair(p, p))), n47
+        n49: p in F -> p in dif(F, pair(p, p))                by n48(p)
+        n50: p in dif(F, pair(p, p))                          by apply n49, n3
+        n51: p in F and not p in pair(p, p)                   by apply prop_diferencia_elementos(F, pair(p, p), p), n50
+        n52: not p in pair(p, p)                              by part n51
+        n53: p in pair(p, p)                                  by prop_unitario_pertenece(p)
+        n54: false                                            by apply n52, n53
+      n55: exists n, x: tuple(n, x) in F and p = tuple(suc(n), val(g, tuple(n, x)))  by contradiction b10a
+    n56: (((F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R))
+        and p in F) and p != tuple(0, a) -> exists n, x: tuple(n, x) in F
+        and p = tuple(suc(n), val(g, tuple(n, x)))
+        by intro b1b
+qed by intro b1a

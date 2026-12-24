@@ -1,0 +1,132 @@
+# teo:cofinalidad-normal
+# Teorema
+theorem teo_cofinalidad_normal[U(_, _)]: forall c, delta:
+    (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+    and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+    and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+    beta in gamma and y in desc{x => U(beta, x)}(c))) and limite(delta)
+    -> cofinalidad(desc{x => U(delta, x)}(c)) = cofinalidad(delta)
+proof
+  box b1a: let c, delta
+    box b1b: assume n1:
+        (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+        and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))) and limite(delta)
+      n2: ((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+          and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+          and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => U(beta, x)}(c))
+          by part n1
+      n3: limite(delta)                                       by part n1
+      n4: ordinal(delta)                                      by apply prop_limite_ordinal(delta), n3
+      n5: forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))  by part n1
+      n6: forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => U(beta, x)}(c)
+          by part n1
+      n7: ordinal(delta) -> ordinal(desc{x => U(delta, x)}(c))  by n5(delta)
+      n8: ordinal(desc{x => U(delta, x)}(c))                  by apply n7, n4
+      n9: forall beta: ordinal(beta) -> forall xi: xi in beta
+          -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+          by apply teo_normal_creciente{x, y => U(x, y)}(c), n2
+      n10: ordinal(delta) -> forall xi: xi in delta -> desc{x => U(xi, x)}(c) < desc{x => U(delta, x)}(c)
+          by n9(delta)
+      n11: forall xi: xi in delta -> desc{x => U(xi, x)}(c) < desc{x => U(delta, x)}(c)  by apply n10, n4
+      box b12a: let x
+        n12: x in delta -> desc{x' => U(x, x')}(c) < desc{x => U(delta, x)}(c)  by n11(x)
+        box b13a: assume n13: x in delta
+          n14: desc{x' => U(x, x')}(c) < desc{x => U(delta, x)}(c)  by apply n12, n13
+          n15: desc{x' => U(x, x')}(c) in desc{x => U(delta, x)}(c)
+              by apply def <(desc{x' => U(x, x')}(c), desc{x => U(delta, x)}(c)), n14
+        n16: x in delta -> desc{x' => U(x, x')}(c) in desc{x => U(delta, x)}(c)  by intro b13a
+      n17: forall x: x in delta -> desc{x' => U(x, x')}(c) in desc{x' => U(delta, x')}(c)  by intro b12a
+      n18: exists f: app(f, delta, desc{x => U(delta, x)}(c))
+          and (forall x: x in delta -> val(f, x) = desc{x' => U(x, x')}(c))
+          by apply lema_aplicacion_de_termino{x, y => U(x, y)}(c, delta, desc{x => U(delta, x)}(c)), n17
+      box b19a: let f; assume n19: app(f, delta, desc{x => U(delta, x)}(c))
+          and (forall x: x in delta -> val(f, x) = desc{x' => U(x, x')}(c))
+        n20: app(f, delta, desc{x => U(delta, x)}(c))         by part n19
+        n21: forall x: x in delta -> val(f, x) = desc{x' => U(x, x')}(c)  by part n19
+        box b22a: let xi, eta
+          box b22b: assume n22: xi in eta and eta in delta
+            n23: xi in eta                                    by part n22
+            n24: eta in delta                                 by part n22
+            n25a: xi < eta                                    by apply def <(xi, eta), n23
+            n25b: eta < delta                                 by apply def <(eta, delta), n24
+            n25c: xi < delta                                  by apply aux_odn_tr(delta, xi, eta), n4, n25a, n25b
+            n25: xi in delta                                  by apply def <(xi, delta), n25c
+            n26a: ordinal(delta) and eta in delta             by both n4, n24
+            n26: ordinal(eta)                                 by apply lem_elemento_ordinal(delta, eta), n26a
+            n27: ordinal(eta) -> forall xi: xi in eta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)
+                by n9(eta)
+            n28: forall xi: xi in eta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)  by apply n27, n26
+            n29: xi in eta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)  by n28(xi)
+            n30: desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)  by apply n29, n23
+            n31: desc{x => U(xi, x)}(c) in desc{x => U(eta, x)}(c)
+                by apply def <(desc{x => U(xi, x)}(c), desc{x => U(eta, x)}(c)), n30
+            n32: xi in delta -> val(f, xi) = desc{x => U(xi, x)}(c)  by n21(xi)
+            n33: eta in delta -> val(f, eta) = desc{x => U(eta, x)}(c)  by n21(eta)
+            n34: val(f, xi) = desc{x => U(xi, x)}(c)          by apply n32, n25
+            n35: val(f, eta) = desc{x => U(eta, x)}(c)        by apply n33, n24
+            n36a: val(f, xi) in desc{x => U(eta, x)}(c)       by rewrite n34, n31
+            n36: val(f, xi) in val(f, eta)                    by rewrite n35, n36a
+          n37: xi in eta and eta in delta -> val(f, xi) in val(f, eta)  by intro b22b
+        n38: forall xi, eta: xi in eta and eta in delta -> val(f, xi) in val(f, eta)  by intro b22a
+        n39: limite(delta) -> forall y: y in desc{x => U(delta, x)}(c) <-> exists beta: beta in delta
+            and y in desc{x => U(beta, x)}(c)
+            by n6(delta)
+        n40: forall y: y in desc{x => U(delta, x)}(c) <-> exists beta: beta in delta
+            and y in desc{x => U(beta, x)}(c)
+            by apply n39, n3
+        box b41a: let y
+          box b41b: assume n41: y in desc{x => U(delta, x)}(c)
+            n42: y in desc{x => U(delta, x)}(c) <-> exists beta: beta in delta
+                and y in desc{x => U(beta, x)}(c)
+                by n40(y)
+            n43: exists beta: beta in delta and y in desc{x => U(beta, x)}(c)  by apply n42, n41
+            n44a: ordinal(desc{x => U(delta, x)}(c)) and y in desc{x => U(delta, x)}(c)  by both n8, n41
+            n44: ordinal(y)                                   by apply lem_elemento_ordinal(desc{x => U(delta, x)}(c), y), n44a
+            box b45a: let beta; assume n45: beta in delta and y in desc{x => U(beta, x)}(c)
+              n46: beta in delta                              by part n45
+              n47: y in desc{x => U(beta, x)}(c)              by part n45
+              n48: beta in delta -> val(f, beta) = desc{x => U(beta, x)}(c)  by n21(beta)
+              n49: val(f, beta) = desc{x => U(beta, x)}(c)    by apply n48, n46
+              n50: y in val(f, beta)                          by rewrite n49, n47
+              n51a: app(f, delta, desc{x => U(delta, x)}(c)) and beta in delta  by both n20, n46
+              n51: val(f, beta) in desc{x => U(delta, x)}(c)
+                  by apply prop_aplicacion_valor(f, delta, desc{x => U(delta, x)}(c), beta), n51a
+              n52a: ordinal(desc{x => U(delta, x)}(c)) and val(f, beta) in desc{x => U(delta, x)}(c)
+                  by both n8, n51
+              n52: ordinal(val(f, beta))
+                  by apply lem_elemento_ordinal(desc{x => U(delta, x)}(c), val(f, beta)), n52a
+              n53a: y < val(f, beta)                          by apply def <(y, val(f, beta)), n50
+              n53: y <= val(f, beta)                          by apply aux_ord_md(y, val(f, beta)), n53a
+              n54: beta in delta and y <= val(f, beta)        by both n46, n53
+              n55: exists xi: xi in delta and y <= val(f, xi)  by witness beta for n54
+            n56: exists xi: xi in delta and y <= val(f, xi)   by obtain n43, b45a
+          n57: y in desc{x => U(delta, x)}(c) -> exists xi: xi in delta and y <= val(f, xi)  by intro b41b
+        n58: forall y: y in desc{x => U(delta, x)}(c) -> exists xi: xi in delta and y <= val(f, xi)
+            by intro b41a
+        n59: app(f, delta, desc{x => U(delta, x)}(c))
+            and (forall y: y in desc{x => U(delta, x)}(c) -> exists xi: xi in delta and y <= val(f, xi))
+            by both n20, n58
+        n60: cofinal(f, delta, desc{x => U(delta, x)}(c))
+            by apply def cofinal(f, delta, desc{x => U(delta, x)}(c)), n59
+        n61a: ordinal(desc{x => U(delta, x)}(c)) and ordinal(delta)  by both n8, n4
+        n61b: (ordinal(desc{x => U(delta, x)}(c)) and ordinal(delta))
+            and cofinal(f, delta, desc{x => U(delta, x)}(c))
+            by both n61a, n60
+        n61: ((ordinal(desc{x => U(delta, x)}(c)) and ordinal(delta))
+            and cofinal(f, delta, desc{x => U(delta, x)}(c)))
+            and (forall xi, eta: xi in eta and eta in delta -> val(f, xi) in val(f, eta))
+            by both n61b, n38
+        n62: cofinalidad(desc{x => U(delta, x)}(c)) = cofinalidad(delta)
+            by apply teo_cofinalidad_por_creciente(desc{x => U(delta, x)}(c), delta, f), n61
+      n63: cofinalidad(desc{x => U(delta, x)}(c)) = cofinalidad(delta)  by obtain n18, b19a
+    n64: (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+        and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))) and limite(delta)
+        -> cofinalidad(desc{x => U(delta, x)}(c)) = cofinalidad(delta)
+        by intro b1b
+qed by intro b1a

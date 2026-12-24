@@ -1,0 +1,47 @@
+# prop:inversa-izquierda-inyectiva
+# Proposición
+theorem prop_inversa_izquierda_inyectiva: forall f, A, B, g: (app(f, A, B) and app(g, B, A))
+    and comp(g, f) = id(A) -> iny(f)
+proof
+  box b1a: let f, A, B, g
+    box b1b: assume n1: (app(f, A, B) and app(g, B, A)) and comp(g, f) = id(A)
+      n2: app(f, A, B)                                        by part n1
+      n3: app(g, B, A)                                        by part n1
+      n4: comp(g, f) = id(A)                                  by part n1
+      n5: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n6: (fun(g) and dom(g) = B) and im(g) subset A          by apply def app(g, B, A), n3
+      n7: fun(f)                                              by part n5
+      n8: fun(g)                                              by part n6
+      n9: dom(g) = B                                          by part n6
+      n10: im(f) subset B                                     by part n5
+      n11: forall z: z in im(f) -> z in B                     by apply def subset(im(f), B), n10
+      box b12a: let x, z, y
+        box b12b: assume n12: tuple(x, y) in f and tuple(z, y) in f
+          n13: tuple(x, y) in f                               by part n12
+          n14: tuple(z, y) in f                               by part n12
+          n15: x in dom(f) and y in im(f)                     by apply prop_componentes_dominio_imagen(f, x, y), n13
+          n16: y in im(f)                                     by part n15
+          n17: y in im(f) -> y in B                           by n11(y)
+          n18: y in B                                         by apply n17, n16
+          n19: y in dom(g)                                    by rewrite n9, n18
+          n20a: fun(g) and y in dom(g)                        by both n8, n19
+          n20: tuple(y, val(g, y)) in g                       by apply prop_valor_par(g, y), n20a
+          n21: tuple(x, y) in f and tuple(y, val(g, y)) in g  by both n13, n20
+          n22: tuple(z, y) in f and tuple(y, val(g, y)) in g  by both n14, n20
+          n23: exists u: tuple(x, u) in f and tuple(u, val(g, y)) in g  by witness y for n21
+          n24: exists u: tuple(z, u) in f and tuple(u, val(g, y)) in g  by witness y for n22
+          n25: tuple(x, val(g, y)) in comp(g, f)              by apply prop_composicion_par(g, f, x, val(g, y)), n23
+          n26: tuple(z, val(g, y)) in comp(g, f)              by apply prop_composicion_par(g, f, z, val(g, y)), n24
+          n27: tuple(x, val(g, y)) in id(A)                   by rewrite n4, n25
+          n28: tuple(z, val(g, y)) in id(A)                   by rewrite n4, n26
+          n29: x in A and x = val(g, y)                       by apply prop_identidad_par(A, x, val(g, y)), n27
+          n30: z in A and z = val(g, y)                       by apply prop_identidad_par(A, z, val(g, y)), n28
+          n31: x = val(g, y)                                  by part n29
+          n32: z = val(g, y)                                  by part n30
+          n33: x = z                                          by rewrite n32, n31
+        n34: tuple(x, y) in f and tuple(z, y) in f -> x = z   by intro b12b
+      n35: forall x, c, b: tuple(x, b) in f and tuple(c, b) in f -> x = c  by intro b12a
+      n36a: fun(f) and (forall x, c, b: tuple(x, b) in f and tuple(c, b) in f -> x = c)  by both n7, n35
+      n36: iny(f)                                             by apply def iny(f), n36a
+    n37: (app(f, A, B) and app(g, B, A)) and comp(g, f) = id(A) -> iny(f)  by intro b1b
+qed by intro b1a

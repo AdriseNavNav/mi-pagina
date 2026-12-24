@@ -1,0 +1,54 @@
+# lema:konig-testigo-unico
+# Lema
+theorem lema_konig_testigo_unico: forall L, K, g, k, p: (fun(L) and dom(K) = dom(L))
+    and (((g in prod_gen(L) and k in prod_gen(L))
+    and (val(g, seg(p)) = pri(p) and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))))
+    and (val(k, seg(p)) = pri(p) and (forall j: j in dom(K) and j != seg(p) -> val(k, j) = val(K, j))))
+    -> g = k
+proof
+  box b1a: let L, K, g, k, p
+    box b1b: assume n1: (fun(L) and dom(K) = dom(L))
+        and (((g in prod_gen(L) and k in prod_gen(L))
+        and (val(g, seg(p)) = pri(p)
+        and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))))
+        and (val(k, seg(p)) = pri(p) and (forall j: j in dom(K) and j != seg(p) -> val(k, j) = val(K, j))))
+      n2: fun(L)                                              by part n1
+      n3: dom(K) = dom(L)                                     by part n1
+      n4: g in prod_gen(L)                                    by part n1
+      n5: k in prod_gen(L)                                    by part n1
+      n6: val(g, seg(p)) = pri(p)                             by part n1
+      n7: val(k, seg(p)) = pri(p)                             by part n1
+      n8: forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j)  by part n1
+      n9: forall j: j in dom(K) and j != seg(p) -> val(k, j) = val(K, j)  by part n1
+      box b10a: let i
+        box b10b: assume n10: i in dom(L)
+          n11: i in dom(K)                                    by rewrite n3, n10
+          box b12a: assume n12: i = seg(p)
+            n13a: val(g, i) = pri(p)                          by rewrite n12, n6
+            n13b: val(g, i) = val(k, seg(p))                  by rewrite n7, n13a
+            n13: val(g, i) = val(k, i)                        by rewrite n12, n13b
+          box b14a: assume n14: i != seg(p)
+            n15: i in dom(K) and i != seg(p) -> val(g, i) = val(K, i)  by n8(i)
+            n16: i in dom(K) and i != seg(p) -> val(k, i) = val(K, i)  by n9(i)
+            n17a: i in dom(K) and i != seg(p)                 by both n11, n14
+            n17: val(g, i) = val(K, i)                        by apply n15, n17a
+            n18: val(k, i) = val(K, i)                        by apply n16, n17a
+            n19: val(g, i) = val(k, i)                        by rewrite n18, n17
+          n20: i = seg(p) or i != seg(p)                      by ej_tercio_excluso{i = seg(p)}
+          n21: val(g, i) = val(k, i)                          by cases n20, b12a, b14a
+        n22: i in dom(L) -> val(g, i) = val(k, i)             by intro b10b
+      n23: forall i: i in dom(L) -> val(g, i) = val(k, i)     by intro b10a
+      n24a: fun(L) and g in prod_gen(L)                       by both n2, n4
+      n24b: (fun(L) and g in prod_gen(L)) and k in prod_gen(L)  by both n24a, n5
+      n24: ((fun(L) and g in prod_gen(L)) and k in prod_gen(L))
+          and (forall i: i in dom(L) -> val(g, i) = val(k, i))
+          by both n24b, n23
+      n25: g = k                                              by apply lema_producto_familia_iguales(L, g, k), n24
+    n26: (fun(L) and dom(K) = dom(L))
+        and (((g in prod_gen(L) and k in prod_gen(L))
+        and (val(g, seg(p)) = pri(p)
+        and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))))
+        and (val(k, seg(p)) = pri(p)
+        and (forall j: j in dom(K) and j != seg(p) -> val(k, j) = val(K, j)))) -> g = k
+        by intro b1b
+qed by intro b1a

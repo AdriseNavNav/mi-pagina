@@ -1,0 +1,49 @@
+# teo:nivel-por-rango-construible
+# Teorema
+theorem teo_nivel_por_rango_construible: forall alpha, x: ordinal(alpha) and construible(x)
+    -> (x in nic(alpha) <-> rango_L(x) in alpha)
+proof
+  box b1a: let alpha, x
+    box b1b: assume n1: ordinal(alpha) and construible(x)
+      n2: ordinal(alpha)                                      by part n1
+      n3: construible(x)                                      by part n1
+      n4: x in nic(suc(rango_L(x))) and (forall beta: beta in rango_L(x) -> not x in nic(suc(beta)))
+          by apply prop_rango_construible_propiedad(x), n3
+      n5: x in nic(suc(rango_L(x)))                           by part n4
+      n6: forall beta: beta in rango_L(x) -> not x in nic(suc(beta))  by part n4
+      n7: ordinal(rango_L(x))                                 by prop_rango_construible_ordinal(x)
+      box b8a: assume n8: x in nic(alpha)
+        n9a: ordinal(alpha) and x in nic(alpha)               by both n2, n8
+        n9: exists beta: beta in alpha and x in nic(suc(beta))
+            by apply lema_nivel_construible_anterior(alpha, x), n9a
+        box b10a: let beta; assume n10: beta in alpha and x in nic(suc(beta))
+          n11: beta in alpha                                  by part n10
+          n12a: ordinal(alpha) and beta in alpha              by both n2, n11
+          n12: ordinal(beta)                                  by apply lem_elemento_ordinal(alpha, beta), n12a
+          n13: beta in rango_L(x) -> not x in nic(suc(beta))  by n6(beta)
+          box b14a: assume n14a: beta in rango_L(x)
+            n14b: x in nic(suc(beta))                         by part n10
+            n14c: false                                       by apply n13, n14a, n14b
+          n14: not beta in rango_L(x)                         by intro b14a
+          n15a: beta < alpha                                  by apply def <(beta, alpha), n11
+          box b15a: assume n15b: beta < rango_L(x)
+            n15c: beta in rango_L(x)                          by apply def <(beta, rango_L(x)), n15b
+            n15d: false                                       by apply n14, n15c
+          n15e: not beta < rango_L(x)                         by intro b15a
+          n15f: rango_L(x) <= beta                            by apply aux_odn_nm(beta, rango_L(x)), n12, n7, n15e
+          n15g: rango_L(x) < alpha                            by apply aux_odn_tr_md(alpha, rango_L(x), beta), n2, n15f, n15a
+          n15: rango_L(x) in alpha                            by apply def <(rango_L(x), alpha), n15g
+        n16: rango_L(x) in alpha                              by obtain n9, b10a
+      box b17a: assume n17: rango_L(x) in alpha
+        n18a: rango_L(x) < alpha                              by apply def <(rango_L(x), alpha), n17
+        n18: suc(rango_L(x)) <= alpha                         by apply aux_odn_suc(alpha, rango_L(x)), n2, n18a
+        n19a: ordinal(suc(rango_L(x)))                        by apply prop_sucesor_ordinal(rango_L(x)), n7
+        n19b: ordinal(suc(rango_L(x))) and ordinal(alpha)     by both n19a, n2
+        n19c: (ordinal(suc(rango_L(x))) and ordinal(alpha)) and suc(rango_L(x)) <= alpha  by both n19b, n18
+        n19: nic(suc(rango_L(x))) subset nic(alpha)
+            by apply teo_niveles_construibles_crecientes(suc(rango_L(x)), alpha), n19c
+        n20a: nic(suc(rango_L(x))) subset nic(alpha) and x in nic(suc(rango_L(x)))  by both n19, n5
+        n20: x in nic(alpha)                                  by apply lema_elemento_de_contenido(nic(suc(rango_L(x))), nic(alpha), x), n20a
+      n21: x in nic(alpha) <-> rango_L(x) in alpha            by iff b8a, b17a
+    n22: ordinal(alpha) and construible(x) -> (x in nic(alpha) <-> rango_L(x) in alpha)  by intro b1b
+qed by intro b1a

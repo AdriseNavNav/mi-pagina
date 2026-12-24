@@ -1,0 +1,53 @@
+# prop:acotada-par-ordenado
+# Proposición
+theorem prop_acotada_par_ordenado: forall x, y, p: p = tuple(x, y) <-> exists u: u in p
+    and (exists v: v in p and ((u = pair(x, x) and v = pair(x, y)) and p = pair(u, v)))
+proof
+  box b1a: let x, y, p
+    n1: tuple(x, y) = pair(pair(x, x), pair(x, y))            by def tuple(x, y)
+    box b2a: assume n2: p = tuple(x, y)
+      n3: p = pair(pair(x, x), pair(x, y))                    by rewrite n1, n2
+      n4: pair(x, x) in pair(pair(x, x), pair(x, y)) and pair(x, y) in pair(pair(x, x), pair(x, y))
+          by prop_par_pertenece(pair(x, x), pair(x, y))
+      n5a: pair(x, x) in pair(pair(x, x), pair(x, y))         by part n4
+      n5b: pair(x, y) in pair(pair(x, x), pair(x, y))         by part n4
+      n5c: pair(x, x) in p                                    by rewrite n3, n5a
+      n5d: pair(x, y) in p                                    by rewrite n3, n5b
+      n5: pair(x, x) in p and pair(x, y) in p                 by both n5c, n5d
+      n6: pair(x, x) in p                                     by n5c
+      n7: pair(x, y) in p                                     by n5d
+      n8: pair(x, x) = pair(x, x)                             by refl
+      n9: pair(x, y) = pair(x, y)                             by refl
+      n10a: pair(x, x) = pair(x, x) and pair(x, y) = pair(x, y)  by both n8, n9
+      n10: (pair(x, x) = pair(x, x) and pair(x, y) = pair(x, y)) and p = pair(pair(x, x), pair(x, y))
+          by both n10a, n3
+      n11: pair(x, y) in p
+          and ((pair(x, x) = pair(x, x) and pair(x, y) = pair(x, y)) and p = pair(pair(x, x), pair(x, y)))
+          by both n5d, n10
+      n12: exists v: v in p and ((pair(x, x) = pair(x, x) and v = pair(x, y)) and p = pair(pair(x, x), v))
+          by witness pair(x, y) for n11
+      n13: pair(x, x) in p
+          and (exists v: v in p
+          and ((pair(x, x) = pair(x, x) and v = pair(x, y)) and p = pair(pair(x, x), v)))
+          by both n5c, n12
+      n14: exists u: u in p
+          and (exists v: v in p and ((u = pair(x, x) and v = pair(x, y)) and p = pair(u, v)))
+          by witness pair(x, x) for n13
+    box b15a: assume n15: exists u: u in p
+        and (exists v: v in p and ((u = pair(x, x) and v = pair(x, y)) and p = pair(u, v)))
+      box b16a: let u; assume n16: u in p
+          and (exists v: v in p and ((u = pair(x, x) and v = pair(x, y)) and p = pair(u, v)))
+        n17: exists v: v in p and ((u = pair(x, x) and v = pair(x, y)) and p = pair(u, v))  by part n16
+        box b18a: let v; assume n18: v in p and ((u = pair(x, x) and v = pair(x, y)) and p = pair(u, v))
+          n19: u = pair(x, x)                                 by part n18
+          n20: v = pair(x, y)                                 by part n18
+          n21: p = pair(u, v)                                 by part n18
+          n22a: p = pair(pair(x, x), v)                       by rewrite n19, n21
+          n22b: p = pair(pair(x, x), pair(x, y))              by rewrite n20, n22a
+          n22: p = tuple(x, y)                                by rewrite n1, n22b
+        n23: p = tuple(x, y)                                  by obtain n17, b18a
+      n24: p = tuple(x, y)                                    by obtain n15, b16a
+    n25: p = tuple(x, y) <-> exists u: u in p
+        and (exists v: v in p and ((u = pair(x, x) and v = pair(x, y)) and p = pair(u, v)))
+        by iff b2a, b15a
+qed by intro b1a

@@ -1,0 +1,34 @@
+# lema:hs-imagen-por-automorfismo
+# Lema
+theorem lema_hs_imagen_por_automorfismo: forall F, P, R, h, y: (sis_sim(F, P, R) and h in union(F))
+    and her_sim(F, y) -> exists x: her_sim(F, x) and y = accion(h, x)
+proof
+  box b1a: let F, P, R, h, y
+    box b1b: assume n1: (sis_sim(F, P, R) and h in union(F)) and her_sim(F, y)
+      n2: sis_sim(F, P, R)                                    by part n1
+      n3: her_sim(F, y)                                       by part n1
+      n4: sis_sim(F, P, R) and h in union(F)                  by part n1
+      n5: isomorfismo(h, P, R, P, R) and inversa(h) in union(F)
+          by apply lema_sistema_automorfismo(F, P, R, h), n4
+      n6: isomorfismo(h, P, R, P, R)                          by part n5
+      n7a: inversa(h) in union(F)                             by part n5
+      n7: sis_sim(F, P, R) and inversa(h) in union(F)         by both n2, n7a
+      n8: forall x: her_sim(F, x) -> her_sim(F, accion(inversa(h), x))
+          by apply teo_accion_hs(F, P, R, inversa(h)), n7
+      n9: her_sim(F, y) -> her_sim(F, accion(inversa(h), y))  by n8(y)
+      n10: her_sim(F, accion(inversa(h), y))                  by apply n9, n3
+      n11: nom_sim(F, y)                                      by apply prop_hs_simetrico(F, y), n3
+      n12: sis_sim(F, P, R) and nom_sim(F, y)                 by both n2, n11
+      n13: accion(id(P), y) = y                               by apply lema_simetrico_fijo_por_la_identidad(F, P, R, y), n12
+      n14: isomorfismo(h, P, R, P, R) and accion(id(P), y) = y  by both n6, n13
+      n15: accion(h, accion(inversa(h), y)) = y and accion(inversa(h), accion(h, y)) = y
+          by apply lema_accion_e_inversa(h, P, R, y), n14
+      n16: accion(h, accion(inversa(h), y)) = y               by part n15
+      n17a: y = y                                             by refl
+      n17: y = accion(h, accion(inversa(h), y))               by rewrite n16, n17a
+      n18: her_sim(F, accion(inversa(h), y)) and y = accion(h, accion(inversa(h), y))  by both n10, n17
+      n19: exists x: her_sim(F, x) and y = accion(h, x)       by witness accion(inversa(h), y) for n18
+    n20: (sis_sim(F, P, R) and h in union(F)) and her_sim(F, y) -> exists x: her_sim(F, x)
+        and y = accion(h, x)
+        by intro b1b
+qed by intro b1a

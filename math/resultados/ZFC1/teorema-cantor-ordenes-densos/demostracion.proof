@@ -1,0 +1,219 @@
+# teo:cantor-ordenes-densos
+# Teorema (Cantor)
+theorem teo_cantor_ordenes_densos: forall R, A, Q, B:
+    ((ord_denso(R, A) and ord_denso(Q, B)) and dominado(A, omega)) and dominado(B, omega)
+    -> isomorfos(A, R, B, Q)
+proof
+  box b1a: let R, A, Q, B
+    box b1b: assume n1: ((ord_denso(R, A) and ord_denso(Q, B)) and dominado(A, omega))
+        and dominado(B, omega)
+      n2: ord_denso(R, A)                                     by part n1
+      n3: ord_denso(Q, B)                                     by part n1
+      n4: dominado(A, omega)                                  by part n1
+      n5: dominado(B, omega)                                  by part n1
+      n6: (((ord_total(R, A) and A != empty)
+          and (forall x, y: (x in A and y in A) and tuple(x, y) in R -> exists z:
+          (z in A and tuple(x, z) in R) and tuple(z, y) in R))
+          and (forall x: x in A -> exists b: b in A and tuple(x, b) in R))
+          and (forall x: x in A -> exists a: a in A and tuple(a, x) in R)
+          by apply def ord_denso(R, A), n2
+      n7: (((ord_total(Q, B) and B != empty)
+          and (forall x, y: (x in B and y in B) and tuple(x, y) in Q -> exists z:
+          (z in B and tuple(x, z) in Q) and tuple(z, y) in Q))
+          and (forall a: a in B -> exists b: b in B and tuple(a, b) in Q))
+          and (forall x: x in B -> exists a: a in B and tuple(a, x) in Q)
+          by apply def ord_denso(Q, B), n3
+      n8: ord_total(R, A)                                     by part n6
+      n9: ord_total(Q, B)                                     by part n7
+      n10: A != empty                                         by part n6
+      n11: B != empty                                         by part n7
+      n12: exists s: sobre(s, omega, A)                       by apply cor_sobreyeccion_omega(A), n10, n4
+      n13: exists t: sobre(t, omega, B)                       by apply cor_sobreyeccion_omega(B), n11, n5
+      box b14a: let s; assume n14: sobre(s, omega, A)
+        box b15a: let t; assume n15: sobre(t, omega, B)
+          n16a: ord_denso(R, A) and ord_denso(Q, B)           by part n1
+          n16b: (ord_denso(R, A) and ord_denso(Q, B)) and sobre(s, omega, A)  by both n16a, n14
+          n16c: ((ord_denso(R, A) and ord_denso(Q, B)) and sobre(s, omega, A)) and sobre(t, omega, B)
+              by both n16b, n15
+          n16: exists f: (fun(f) and dom(f) = omega)
+              and (forall n: n in omega
+              -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+              and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+              and val(t, n) in im(val(f, suc(n)))))
+              by apply lema_cadena_exhaustiva(R, A, Q, B, s, t), n16c
+          box b17a: let f; assume n17: (fun(f) and dom(f) = omega)
+              and (forall n: n in omega
+              -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+              and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+              and val(t, n) in im(val(f, suc(n)))))
+            n18: fun(f)                                       by part n17
+            n19: dom(f) = omega                               by part n17
+            n20: forall n: n in omega
+                -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                and val(t, n) in im(val(f, suc(n))))
+                by part n17
+            box b21a: let n
+              n21: n in omega
+                  -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                  and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                  -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                  and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                  and val(t, n) in im(val(f, suc(n))))
+                  by n20(n)
+              box b22a: assume n22a: n in omega
+                n22b: ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                    and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                    and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                    and val(t, n) in im(val(f, suc(n))))
+                    by apply n21, n22a
+                n22c: forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                    by part n22b
+              n22: n in omega -> forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                  -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                  by intro b22a
+            n23: forall n: n in omega -> forall x, y, u, v: tuple(x, y) in val(f, n)
+                and tuple(u, v) in val(f, n) -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                by intro b21a
+            box b24a: let n
+              n24: n in omega
+                  -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                  and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                  -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                  and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                  and val(t, n) in im(val(f, suc(n))))
+                  by n20(n)
+              box b25a: assume n25a: n in omega
+                n25b: ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                    and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                    and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                    and val(t, n) in im(val(f, suc(n))))
+                    by apply n24, n25a
+                n25c: val(f, n) subset val(f, suc(n))         by part n25b
+              n25: n in omega -> val(f, n) subset val(f, suc(n))  by intro b25a
+            n26: forall n: n in omega -> val(f, n) subset val(f, suc(n))  by intro b24a
+            n27a: fun(f) and dom(f) = omega                   by part n17
+            n27b: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) subset val(f, suc(n)))
+                by both n27a, n26
+            n27c: ((fun(f) and dom(f) = omega)
+                and (forall n: n in omega -> val(f, n) subset val(f, suc(n))))
+                and (forall n: n in omega -> forall x, y, u, v: tuple(x, y) in val(f, n)
+                and tuple(u, v) in val(f, n) -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+                by both n27b, n23
+            n27: forall x, y, u, v: tuple(x, y) in union(im(f)) and tuple(u, v) in union(im(f))
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                by apply lema_union_cadena_isomorfismos(f, R, Q), n27c
+            box b28a: let w
+              box b28b: assume n28: w in im(f)
+                n29: exists n: n in dom(f) and w = val(f, n)
+                    by apply prop_imagen_funcion_elementos(f, w), n18, n28
+                box b30a: let n; assume n30: n in dom(f) and w = val(f, n)
+                  n31: n in dom(f)                            by part n30
+                  n32: w = val(f, n)                          by part n30
+                  n33: n in omega                             by rewrite n19, n31
+                  n34: n in omega
+                      -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                      and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                      -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                      and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                      and val(t, n) in im(val(f, suc(n))))
+                      by n20(n)
+                  n35a: ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                      and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                      -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                      and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                      and val(t, n) in im(val(f, suc(n))))
+                      by apply n34, n33
+                  n35: val(f, n) subset prod(A, B)            by part n35a
+                  n36: w subset prod(A, B)                    by rewrite n32, n35
+                n37: w subset prod(A, B)                      by obtain n29, b30a
+              n38: w in im(f) -> w subset prod(A, B)          by intro b28b
+            n39: forall w: w in im(f) -> w subset prod(A, B)  by intro b28a
+            n40: union(im(f)) subset prod(A, B)               by apply prop_union_minima_general(im(f), prod(A, B)), n39
+            n41a: ord_total(R, A) and ord_total(Q, B)         by both n8, n9
+            n41b: (ord_total(R, A) and ord_total(Q, B)) and union(im(f)) subset prod(A, B)
+                by both n41a, n40
+            n41c: ((ord_total(R, A) and ord_total(Q, B)) and union(im(f)) subset prod(A, B))
+                and (forall x, y, u, v: tuple(x, y) in union(im(f)) and tuple(u, v) in union(im(f))
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+                by both n41b, n27
+            n41: iny(union(im(f)))
+                by apply lema_isomorfismo_parcial_inyectivo(R, A, Q, B, union(im(f))), n41c
+            n42a: iny(union(im(f)))
+                and (forall x, y, u, v: tuple(x, y) in union(im(f)) and tuple(u, v) in union(im(f))
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+                by both n41, n27
+            n42: isomorfismo(union(im(f)), dom(union(im(f))), R, im(union(im(f))), Q)
+                by apply lema_iso_dominio_imagen(union(im(f)), R, Q), n42a
+            box b43a: let n
+              n43: n in omega
+                  -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                  and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                  -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                  and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                  and val(t, n) in im(val(f, suc(n))))
+                  by n20(n)
+              box b44a: assume n44a: n in omega
+                n44b: ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                    and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                    and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                    and val(t, n) in im(val(f, suc(n))))
+                    by apply n43, n44a
+                n44c: val(s, n) in dom(val(f, suc(n)))        by part n44b
+              n44: n in omega -> val(s, n) in dom(val(f, suc(n)))  by intro b44a
+            n45: forall n: n in omega -> val(s, n) in dom(val(f, suc(n)))  by intro b43a
+            box b46a: let n
+              n46: n in omega
+                  -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                  and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                  -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                  and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                  and val(t, n) in im(val(f, suc(n))))
+                  by n20(n)
+              box b47a: assume n47a: n in omega
+                n47b: ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                    and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                    and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                    and val(t, n) in im(val(f, suc(n))))
+                    by apply n46, n47a
+                n47c: val(t, n) in im(val(f, suc(n)))         by part n47b
+              n47: n in omega -> val(t, n) in im(val(f, suc(n)))  by intro b47a
+            n48: forall n: n in omega -> val(t, n) in im(val(f, suc(n)))  by intro b46a
+            n49a: (fun(f) and dom(f) = omega) and sobre(s, omega, A)  by both n27a, n14
+            n49b: ((fun(f) and dom(f) = omega) and sobre(s, omega, A))
+                and (forall n: n in omega -> val(s, n) in dom(val(f, suc(n))))
+                by both n49a, n45
+            n49: A subset dom(union(im(f)))                   by apply lema_union_cadena_dominio(f, s, A), n49b
+            n50: dom(union(im(f))) subset A                   by apply lema_dominio_en_producto(union(im(f)), A, B), n40
+            n51a: dom(union(im(f))) subset A and A subset dom(union(im(f)))  by both n50, n49
+            n51: dom(union(im(f))) = A                        by apply teo_doble_inclusion(dom(union(im(f))), A), n51a
+            n52a: (fun(f) and dom(f) = omega) and sobre(t, omega, B)  by both n27a, n15
+            n52b: ((fun(f) and dom(f) = omega) and sobre(t, omega, B))
+                and (forall n: n in omega -> val(t, n) in im(val(f, suc(n))))
+                by both n52a, n48
+            n52: B subset im(union(im(f)))                    by apply lema_union_cadena_imagen(f, t, B), n52b
+            n53: im(union(im(f))) subset B                    by apply lema_imagen_en_producto(union(im(f)), A, B), n40
+            n54a: im(union(im(f))) subset B and B subset im(union(im(f)))  by both n53, n52
+            n54: im(union(im(f))) = B                         by apply teo_doble_inclusion(im(union(im(f))), B), n54a
+            n55a: isomorfismo(union(im(f)), A, R, im(union(im(f))), Q)  by rewrite n51, n42
+            n55: isomorfismo(union(im(f)), A, R, B, Q)        by rewrite n54, n55a
+            n56: exists h: isomorfismo(h, A, R, B, Q)         by witness union(im(f)) for n55
+            n57: isomorfos(A, R, B, Q)                        by apply def isomorfos(A, R, B, Q), n56
+          n58: isomorfos(A, R, B, Q)                          by obtain n16, b17a
+        n59: isomorfos(A, R, B, Q)                            by obtain n13, b15a
+      n60: isomorfos(A, R, B, Q)                              by obtain n12, b14a
+    n61: ((ord_denso(R, A) and ord_denso(Q, B)) and dominado(A, omega)) and dominado(B, omega)
+        -> isomorfos(A, R, B, Q)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,96 @@
+# lema:producto-sucesiones-nulo
+# Lema
+theorem lema_producto_sucesiones_nulo: forall A, mas_A, por_A, cero_A, uno_A, p, q, n:
+    (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)) and n in omega)
+    and (forall i: i in omega -> i <= n -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A)
+    -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = cero_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, p, q, n
+    box b1b: assume n1:
+        (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+        and n in omega)
+        and (forall i: i in omega -> i <= n -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A)
+      n2a: app(p, omega, A)                                   by part n1
+      n2b: app(q, omega, A)                                   by part n1
+      n2: app(p, omega, A) and app(q, omega, A)               by both n2a, n2b
+      n3: n in omega                                          by part n1
+      n4: forall i: i in omega -> i <= n -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A  by part n1
+      n5a: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)  by part n1
+      n5: app(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A)
+          by apply lema_producto_sucesiones_termino_aplicacion(A, mas_A, por_A, cero_A, uno_A, p, q, n), n5a
+      box b6a: let i
+        box b6b: assume n6: i in omega and i < suc(n)
+          n7: i in omega                                      by part n6
+          n8: i < suc(n)                                      by part n6
+          n9: i <= n                                          by apply aux_ord_msuc(i, n), n8
+          n10: i in omega -> i <= n -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A  by n4(i)
+          n11: val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A  by apply n10, n7, n9
+          n12a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+              and i in omega
+              by both n5a, n7
+          n12: val(sep{v => exists i', y: v = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = val(por_A,
+              tuple(val(p, i), val(q, n - i)))
+              by apply lema_producto_sucesiones_termino_valor(A, mas_A, por_A, cero_A, uno_A, p, q, i, n),
+                  n12a
+          n13: val(sep{v => exists i', y: v = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+              by rewrite n11, n12
+        n14: i in omega and i < suc(n)
+            -> val(sep{v => exists i', y: v = tuple(i', y)
+            and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+            by intro b6b
+        box b15a: assume n15a: i in omega
+          box b15b: assume n15b: i < suc(n)
+            n15c: i in omega and i < suc(n)                   by both n15a, n15b
+            n15d: val(sep{v => exists i', y: v = tuple(i', y)
+                and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+                by apply n14, n15c
+          n15e: i < suc(n)
+              -> val(sep{v => exists i', y: v = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+              by intro b15b
+        n15: i in omega -> i < suc(n)
+            -> val(sep{v => exists i', y: v = tuple(i', y)
+            and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+            by intro b15a
+      n16: forall i: i in omega -> i < suc(n)
+          -> val(sep{v => exists i', y: v = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+          by intro b6a
+      n17: suc(n) in omega                                    by apply prop_sucesor_en_omega(n), n3
+      n18a: anillo(A, mas_A, por_A, cero_A, uno_A)            by part n1
+      n18b: grupo(A, mas_A, cero_A)                           by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n18a
+      n18c: grupo(A, mas_A, cero_A)
+          and app(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A)
+          by both n18b, n5
+      n18d: forall n': n' in omega
+          -> (forall i: i in omega -> i < n'
+          -> val(sep{v => exists i', y: v = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A,
+          sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), n') = cero_A
+          by apply lema_suma_finita_nula(A, mas_A, cero_A,
+              sep{v => exists i, y: v = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A))), n18c
+      n18: suma_fin(A, mas_A, cero_A,
+          sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)) = cero_A
+          by apply n18d(suc(n)), n17, n16
+      n19a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+          and n in omega
+          by part n1
+      n19: val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = suma_fin(A, mas_A, cero_A,
+          sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+          by apply prop_producto_sucesiones_valor(A, mas_A, por_A, cero_A, uno_A, p, q, n), n19a
+      n20: val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = cero_A  by rewrite n18, n19
+    n21: (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+        and n in omega)
+        and (forall i: i in omega -> i <= n -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A)
+        -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = cero_A
+        by intro b1b
+qed by intro b1a

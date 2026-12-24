@@ -1,0 +1,42 @@
+# prop:ordinal-comparables
+# Proposición
+theorem prop_ordinal_comparables: forall alpha, beta, gamma: (ordinal(alpha) and beta in alpha)
+    and gamma in alpha -> (beta in gamma or beta = gamma) or gamma in beta
+proof
+  box b1a: let alpha, beta, gamma
+    box b1b: assume n1: (ordinal(alpha) and beta in alpha) and gamma in alpha
+      n2: ordinal(alpha)                                      by part n1
+      n3a: beta in alpha                                      by part n1
+      n3b: gamma in alpha                                     by part n1
+      n3: beta in alpha and gamma in alpha                    by both n3a, n3b
+      n4: buen_orden(pert(alpha), alpha)                      by apply prop_ordinal_buen_orden(alpha), n2
+      n5: conexa(pert(alpha), alpha)                          by apply prop_buen_orden_conexa(pert(alpha), alpha), n4
+      n6: forall a, b: a in alpha and b in alpha -> (tuple(a, b) in pert(alpha) or a = b)
+          or tuple(b, a) in pert(alpha)
+          by apply def conexa(pert(alpha), alpha), n5
+      n7: beta in alpha and gamma in alpha -> (tuple(beta, gamma) in pert(alpha) or beta = gamma)
+          or tuple(gamma, beta) in pert(alpha)
+          by n6(beta, gamma)
+      n8: tuple(beta, gamma) in pert(alpha) <-> (beta in alpha and gamma in alpha) and beta in gamma
+          by prop_pertenencia_par(beta, gamma, alpha)
+      n9: tuple(gamma, beta) in pert(alpha) <-> (gamma in alpha and beta in alpha) and gamma in beta
+          by prop_pertenencia_par(gamma, beta, alpha)
+      n10a: (tuple(beta, gamma) in pert(alpha) or beta = gamma) or tuple(gamma, beta) in pert(alpha)
+          by apply n7, n3
+      box b10a: assume n10b: tuple(beta, gamma) in pert(alpha)
+        n10c: (beta in alpha and gamma in alpha) and beta in gamma  by apply n8, n10b
+        n10d: beta in gamma                                   by part n10c
+        n10e: beta in gamma or beta = gamma                   by either n10d
+        n10f: (beta in gamma or beta = gamma) or gamma in beta  by either n10e
+      box b10b: assume n10g: beta = gamma
+        n10h: beta in gamma or beta = gamma                   by either n10g
+        n10i: (beta in gamma or beta = gamma) or gamma in beta  by either n10h
+      box b10c: assume n10j: tuple(gamma, beta) in pert(alpha)
+        n10k: (gamma in alpha and beta in alpha) and gamma in beta  by apply n9, n10j
+        n10l: gamma in beta                                   by part n10k
+        n10m: (beta in gamma or beta = gamma) or gamma in beta  by either n10l
+      n10: (beta in gamma or beta = gamma) or gamma in beta   by cases n10a, b10a, b10b, b10c
+    n11: (ordinal(alpha) and beta in alpha) and gamma in alpha -> (beta in gamma or beta = gamma)
+        or gamma in beta
+        by intro b1b
+qed by intro b1a

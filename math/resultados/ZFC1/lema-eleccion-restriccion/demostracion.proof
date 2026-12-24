@@ -1,0 +1,57 @@
+# lema:eleccion-restriccion
+# Lema
+theorem lema_eleccion_restriccion: forall f, x: fun(f)
+    and (forall y: y in x -> exists z: z in y and tuple(y, z) in f) -> elec(restr(f, x), x)
+proof
+  box b1a: let f, x
+    box b1b: assume n1: fun(f) and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+      n2: fun(f)                                              by part n1
+      n3: forall y: y in x -> exists z: z in y and tuple(y, z) in f  by part n1
+      n4: fun(restr(f, x))                                    by apply prop_restriccion_funcion(f, x), n2
+      n5: dom(restr(f, x)) = cap(dom(f), x)                   by prop_restriccion_dominio(f, x)
+      box b6a: let y
+        box b6b: assume n6: y in x
+          n7: y in x -> exists z: z in y and tuple(y, z) in f  by n3(y)
+          n8: exists z: z in y and tuple(y, z) in f           by apply n7, n6
+          box b9a: let z; assume n9: z in y and tuple(y, z) in f
+            n10: tuple(y, z) in f                             by part n9
+            n11: y in dom(f) and z in im(f)                   by apply prop_componentes_dominio_imagen(f, y, z), n10
+            n12: y in dom(f)                                  by part n11
+            n13a: fun(f) and tuple(y, z) in f                 by both n2, n10
+            n13: val(f, y) = z                                by apply prop_valor_caracterizacion(f, y, z), n13a
+            n14: z in y                                       by part n9
+            n15: val(f, y) in y                               by rewrite n13, n14
+            n16a: fun(f) and y in dom(f)                      by both n2, n12
+            n16b: (fun(f) and y in dom(f)) and y in x         by both n16a, n6
+            n16: val(restr(f, x), y) = val(f, y)              by apply prop_restriccion_valor(f, y, x), n16b
+            n17: val(restr(f, x), y) in y                     by rewrite n16, n15
+            n18: y in dom(f) and val(restr(f, x), y) in y     by both n12, n17
+          n19: y in dom(f) and val(restr(f, x), y) in y       by obtain n8, b9a
+        n20: y in x -> y in dom(f) and val(restr(f, x), y) in y  by intro b6b
+      n21: forall y: y in x -> y in dom(f) and val(restr(f, x), y) in y  by intro b6a
+      box b22a: let y
+        box b22b: assume n22: y in x
+          n23: y in x -> y in dom(f) and val(restr(f, x), y) in y  by n21(y)
+          n24a: y in dom(f) and val(restr(f, x), y) in y      by apply n23, n22
+          n24: y in dom(f)                                    by part n24a
+        n25: y in x -> y in dom(f)                            by intro b22b
+      n26: forall y: y in x -> y in dom(f)                    by intro b22a
+      n27: x subset dom(f)                                    by apply def subset(x, dom(f)), n26
+      n28: cap(x, dom(f)) = x                                 by apply prop_inclusion_interseccion(x, dom(f)), n27
+      n29: cap(dom(f), x) = cap(x, dom(f))                    by prop_interseccion_conmutativa(dom(f), x)
+      n30: dom(restr(f, x)) = cap(x, dom(f))                  by rewrite n5, n29
+      n31: dom(restr(f, x)) = x                               by rewrite n30, n28
+      box b32a: let y
+        box b32b: assume n32: y in x
+          n33: y in x -> y in dom(f) and val(restr(f, x), y) in y  by n21(y)
+          n34a: y in dom(f) and val(restr(f, x), y) in y      by apply n33, n32
+          n34: val(restr(f, x), y) in y                       by part n34a
+        n35: y in x -> val(restr(f, x), y) in y               by intro b32b
+      n36: forall y: y in x -> val(restr(f, x), y) in y       by intro b32a
+      n37a: fun(restr(f, x)) and dom(restr(f, x)) = x         by both n4, n31
+      n37b: (fun(restr(f, x)) and dom(restr(f, x)) = x) and (forall y: y in x -> val(restr(f, x), y) in y)
+          by both n37a, n36
+      n37: elec(restr(f, x), x)                               by apply def elec(restr(f, x), x), n37b
+    n38: fun(f) and (forall y: y in x -> exists z: z in y and tuple(y, z) in f) -> elec(restr(f, x), x)
+        by intro b1b
+qed by intro b1a

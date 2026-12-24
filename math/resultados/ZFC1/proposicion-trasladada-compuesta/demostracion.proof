@@ -1,0 +1,93 @@
+# prop:trasladada-compuesta
+# Proposición
+theorem prop_trasladada_compuesta: forall sigma, pi, p:
+    (app(sigma, omega, omega) and app(pi, omega, omega)) and p in fun_fin(prod(omega, omega))
+    -> trasladada(pi, trasladada(sigma, p)) = trasladada(comp(pi, sigma), p)
+proof
+  box b1a: let sigma, pi, p
+    box b1b: assume n1: (app(sigma, omega, omega) and app(pi, omega, omega))
+        and p in fun_fin(prod(omega, omega))
+      n2: app(sigma, omega, omega)                            by part n1
+      n3: app(pi, omega, omega)                               by part n1
+      n4: p in fun_fin(prod(omega, omega))                    by part n1
+      n5: (fun(sigma) and dom(sigma) = omega) and im(sigma) subset omega
+          by apply def app(sigma, omega, omega), n2
+      n6: (fun(pi) and dom(pi) = omega) and im(pi) subset omega  by apply def app(pi, omega, omega), n3
+      n7: dom(sigma) = omega                                  by part n5
+      n8: dom(pi) = omega                                     by part n6
+      box b9a: let n, m, i
+        box b9b: assume n9: tuple(tuple(n, m), i) in p
+          n10: p in fun_fin(prod(omega, omega)) and tuple(tuple(n, m), i) in p  by both n4, n9
+          n11: (n in omega and m in omega) and i in 2
+              by apply lema_indices_de_las_condiciones(p, n, m, i), n10
+          n12: n in omega                                     by part n11
+          n13a: app(sigma, omega, omega) and n in omega       by both n2, n12
+          n13: val(sigma, n) in omega                         by apply prop_aplicacion_valor(sigma, omega, omega, n), n13a
+          n14: n in dom(sigma)                                by rewrite n7, n12
+          n15: val(sigma, n) in dom(pi)                       by rewrite n8, n13
+          n16a: fun(sigma)                                    by part n5
+          n16b: fun(pi)                                       by part n6
+          n16c: fun(sigma) and fun(pi)                        by both n16a, n16b
+          n16d: (fun(sigma) and fun(pi)) and n in dom(sigma)  by both n16c, n14
+          n16: ((fun(sigma) and fun(pi)) and n in dom(sigma)) and val(sigma, n) in dom(pi)
+              by both n16d, n15
+          n17: val(comp(pi, sigma), n) = val(pi, val(sigma, n))
+              by apply prop_composicion_valor(sigma, pi, n), n16
+        n18: tuple(tuple(n, m), i) in p -> val(comp(pi, sigma), n) = val(pi, val(sigma, n))  by intro b9b
+      n19: forall n, m, i: tuple(tuple(n, m), i) in p -> val(comp(pi, sigma), n) = val(pi, val(sigma, n))
+          by intro b9a
+      box b20a: let z
+        box b20b: assume n20: z in trasladada(pi, trasladada(sigma, p))
+          n21: exists n, m, i: tuple(tuple(n, m), i) in trasladada(sigma, p)
+              and z = tuple(tuple(val(pi, n), m), i)
+              by apply prop_trasladada_elementos(z, pi, trasladada(sigma, p)), n20
+          box b22a: let k, m, i; assume n22: tuple(tuple(k, m), i) in trasladada(sigma, p)
+              and z = tuple(tuple(val(pi, k), m), i)
+            n23: tuple(tuple(k, m), i) in trasladada(sigma, p)  by part n22
+            n24: z = tuple(tuple(val(pi, k), m), i)           by part n22
+            n25: exists n: tuple(tuple(n, m), i) in p and k = val(sigma, n)
+                by apply lema_terna_de_trasladada(k, m, i, sigma, p), n23
+            box b26a: let n; assume n26: tuple(tuple(n, m), i) in p and k = val(sigma, n)
+              n27: tuple(tuple(n, m), i) in p                 by part n26
+              n28: k = val(sigma, n)                          by part n26
+              n29: tuple(tuple(n, m), i) in p -> val(comp(pi, sigma), n) = val(pi, val(sigma, n))
+                  by n19(n, m, i)
+              n30: val(comp(pi, sigma), n) = val(pi, val(sigma, n))  by apply n29, n27
+              n31: tuple(tuple(val(comp(pi, sigma), n), m), i) in trasladada(comp(pi, sigma), p)
+                  by apply lema_terna_en_trasladada(n, m, i, p, comp(pi, sigma)), n27
+              n32a: tuple(tuple(val(pi, val(sigma, n)), m), i) in trasladada(comp(pi, sigma), p)
+                  by rewrite n30, n31
+              n32b: tuple(tuple(val(pi, k), m), i) in trasladada(comp(pi, sigma), p)  by rewrite n28, n32a
+              n32: z in trasladada(comp(pi, sigma), p)        by rewrite n24, n32b
+            n33: z in trasladada(comp(pi, sigma), p)          by obtain n25, b26a
+          n34: z in trasladada(comp(pi, sigma), p)            by obtain n21, b22a
+        box b35a: assume n35: z in trasladada(comp(pi, sigma), p)
+          n36: exists n, m, i: tuple(tuple(n, m), i) in p
+              and z = tuple(tuple(val(comp(pi, sigma), n), m), i)
+              by apply prop_trasladada_elementos(z, comp(pi, sigma), p), n35
+          box b37a: let n, m, i; assume n37: tuple(tuple(n, m), i) in p
+              and z = tuple(tuple(val(comp(pi, sigma), n), m), i)
+            n38: tuple(tuple(n, m), i) in p                   by part n37
+            n39: z = tuple(tuple(val(comp(pi, sigma), n), m), i)  by part n37
+            n40: tuple(tuple(n, m), i) in p -> val(comp(pi, sigma), n) = val(pi, val(sigma, n))
+                by n19(n, m, i)
+            n41: val(comp(pi, sigma), n) = val(pi, val(sigma, n))  by apply n40, n38
+            n42: tuple(tuple(val(sigma, n), m), i) in trasladada(sigma, p)
+                by apply lema_terna_en_trasladada(n, m, i, p, sigma), n38
+            n43: tuple(tuple(val(pi, val(sigma, n)), m), i) in trasladada(pi, trasladada(sigma, p))
+                by apply lema_terna_en_trasladada(val(sigma, n), m, i, trasladada(sigma, p), pi), n42
+            n44a: tuple(tuple(val(comp(pi, sigma), n), m), i) in trasladada(pi, trasladada(sigma, p))
+                by rewrite n41, n43
+            n44: z in trasladada(pi, trasladada(sigma, p))    by rewrite n39, n44a
+          n45: z in trasladada(pi, trasladada(sigma, p))      by obtain n36, b37a
+        n46: z in trasladada(pi, trasladada(sigma, p)) <-> z in trasladada(comp(pi, sigma), p)
+            by iff b20b, b35a
+      n47: forall z: z in trasladada(pi, trasladada(sigma, p)) <-> z in trasladada(comp(pi, sigma), p)
+          by intro b20a
+      n48: trasladada(pi, trasladada(sigma, p)) = trasladada(comp(pi, sigma), p)
+          by apply cor_igualdad_extensional(trasladada(pi, trasladada(sigma, p)),
+              trasladada(comp(pi, sigma), p)), n47
+    n49: (app(sigma, omega, omega) and app(pi, omega, omega)) and p in fun_fin(prod(omega, omega))
+        -> trasladada(pi, trasladada(sigma, p)) = trasladada(comp(pi, sigma), p)
+        by intro b1b
+qed by intro b1a

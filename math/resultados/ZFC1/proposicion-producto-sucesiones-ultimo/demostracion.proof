@@ -1,0 +1,258 @@
+# prop:producto-sucesiones-ultimo
+# Proposición
+theorem prop_producto_sucesiones_ultimo: forall A, mas_A, por_A, cero_A, uno_A, p, q, n:
+    ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)) and n in omega
+    -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), suc(n)) = val(mas_A,
+    tuple(val(por_A, tuple(val(p, suc(n)), val(q, 0))),
+    val(prod_suc(A, mas_A, por_A, cero_A, p, desplazada(q)), n)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, p, q, n
+    box b1b: assume n1:
+        ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)) and n in omega
+      n2: app(p, omega, A)                                    by part n1
+      n3: app(q, omega, A)                                    by part n1
+      n4: n in omega                                          by part n1
+      n5a: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)  by part n1
+      n5: app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), omega, A)
+          by apply lema_producto_sucesiones_termino_aplicacion(A, mas_A, por_A, cero_A, uno_A, p, q,
+              suc(n)), n5a
+      n6a: anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)  by part n1
+      n6b: app(desplazada(q), omega, A)                       by apply lema_desplazada_aplicacion(q, A), n3
+      n6c: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(desplazada(q), omega, A)
+          by both n6a, n6b
+      n6: app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))}(prod(omega, A)), omega, A)
+          by apply lema_producto_sucesiones_termino_aplicacion(A, mas_A, por_A, cero_A, uno_A, p,
+              desplazada(q), n), n6c
+      box b7a: let i
+        box b7b: assume n7: i in omega and i < suc(n)
+          n8: i in omega                                      by part n7
+          n9: i < suc(n)                                      by part n7
+          n10: i <= n                                         by apply aux_ord_msuc(i, n), n9
+          n11a: i in omega and n in omega                     by both n8, n4
+          n11b: (i in omega and n in omega) and i <= n        by both n11a, n10
+          n11: suc(n) - i = suc(n - i)                        by apply prop_diferencia_sucesor(i, n), n11b
+          n12a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+              and i in omega
+              by both n5a, n8
+          n12: val(sep{x => exists i', y: x = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)), i) = val(por_A,
+              tuple(val(p, i), val(q, suc(n) - i)))
+              by apply lema_producto_sucesiones_termino_valor(A, mas_A, por_A, cero_A, uno_A, p, q, i,
+                  suc(n)), n12a
+          n13a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A))
+              and app(desplazada(q), omega, A)) and i in omega
+              by both n6c, n8
+          n13: val(sep{x => exists i', y: x = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(desplazada(q), n - i')))}(prod(omega, A)),
+              i) = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))
+              by apply lema_producto_sucesiones_termino_valor(A, mas_A, por_A, cero_A, uno_A, p,
+                  desplazada(q), i, n), n13a
+          n14a: app(q, omega, A) and n - i in omega           by both n3, lema_diferencia_en_omega(n, i)
+          n14: val(desplazada(q), n - i) = val(q, suc(n - i))
+              by apply prop_desplazada_valor(q, A, n - i), n14a
+          n15a: val(sep{x => exists i', y: x = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)), i) = val(por_A,
+              tuple(val(p, i), val(q, suc(n - i))))
+              by rewrite n11, n12
+          n15b: val(sep{x => exists i', y: x = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)), i) = val(por_A,
+              tuple(val(p, i), val(desplazada(q), n - i)))
+              by rewrite n14, n15a
+          n15: val(sep{x => exists i', y: x = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)),
+              i) = val(sep{x => exists i', y: x = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(desplazada(q), n - i')))}(prod(omega, A)), i)
+              by rewrite n13, n15b
+        n16: i in omega and i < suc(n)
+            -> val(sep{x => exists i', y: x = tuple(i', y)
+            and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)),
+            i) = val(sep{x => exists i', y: x = tuple(i', y)
+            and y = val(por_A, tuple(val(p, i'), val(desplazada(q), n - i')))}(prod(omega, A)), i)
+            by intro b7b
+        box b17a: assume n17a: i in omega
+          box b17b: assume n17b: i < suc(n)
+            n17c: i in omega and i < suc(n)                   by both n17a, n17b
+            n17d: val(sep{x => exists i', y: x = tuple(i', y)
+                and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)),
+                i) = val(sep{x => exists i', y: x = tuple(i', y)
+                and y = val(por_A, tuple(val(p, i'), val(desplazada(q), n - i')))}(prod(omega, A)), i)
+                by apply n16, n17c
+          n17e: i < suc(n)
+              -> val(sep{x => exists i', y: x = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)),
+              i) = val(sep{x => exists i', y: x = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(desplazada(q), n - i')))}(prod(omega, A)), i)
+              by intro b17b
+        n17: i in omega -> i < suc(n)
+            -> val(sep{x => exists i', y: x = tuple(i', y)
+            and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)),
+            i) = val(sep{x => exists i', y: x = tuple(i', y)
+            and y = val(por_A, tuple(val(p, i'), val(desplazada(q), n - i')))}(prod(omega, A)), i)
+            by intro b17a
+      n18: forall i: i in omega -> i < suc(n)
+          -> val(sep{x => exists i', y: x = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)),
+          i) = val(sep{x => exists i', y: x = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(desplazada(q), n - i')))}(prod(omega, A)), i)
+          by intro b7a
+      n19a: anillo(A, mas_A, por_A, cero_A, uno_A)            by part n1
+      n19b: grupo(A, mas_A, cero_A)                           by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n19a
+      n19c: grupo(A, mas_A, cero_A)
+          and app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), omega, A)
+          by both n19b, n5
+      n19d: (grupo(A, mas_A, cero_A)
+          and app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), omega, A))
+          and app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))}(prod(omega, A)), omega, A)
+          by both n19c, n6
+      n19e: suc(n) in omega                                   by apply prop_sucesor_en_omega(n), n4
+      n19f: ((grupo(A, mas_A, cero_A)
+          and app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), omega, A))
+          and app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))}(prod(omega, A)), omega, A))
+          and suc(n) in omega
+          by both n19d, n19e
+      n19g: (((grupo(A, mas_A, cero_A)
+          and app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), omega, A))
+          and app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))}(prod(omega, A)), omega, A))
+          and suc(n) in omega)
+          and (forall i: i in omega -> i < suc(n)
+          -> val(sep{x => exists i', y: x = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(q, suc(n) - i')))}(prod(omega, A)),
+          i) = val(sep{x => exists i', y: x = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(desplazada(q), n - i')))}(prod(omega, A)), i))
+          by both n19f, n18
+      n19: suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)) = suma_fin(A,
+          mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))}(prod(omega, A)), suc(n))
+          by apply prop_suma_finita_coincide(A, mas_A, cero_A,
+              sep{x => exists i, y: x = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)),
+              sep{x => exists i, y: x = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))}(prod(omega, A)), suc(n)),
+              n19g
+      n20a: (grupo(A, mas_A, cero_A)
+          and app(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), omega, A))
+          and suc(n) in omega
+          by both n19c, n19e
+      n20: suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)),
+          suc(suc(n))) = val(mas_A,
+          tuple(suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)),
+          val(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n))))
+          by apply prop_suma_finita_sucesor(A, mas_A, cero_A,
+              sep{x => exists i, y: x = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)), n20a
+      n21a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+          and suc(n) in omega
+          by both n5a, n19e
+      n21: val(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)) = val(por_A,
+          tuple(val(p, suc(n)), val(q, suc(n) - suc(n))))
+          by apply lema_producto_sucesiones_termino_valor(A, mas_A, por_A, cero_A, uno_A, p, q, suc(n),
+              suc(n)), n21a
+      n22: suc(n) - suc(n) = 0                                by apply prop_diferencia_misma(suc(n)), n19e
+      n23: val(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)) = val(por_A,
+          tuple(val(p, suc(n)), val(q, 0)))
+          by rewrite n22, n21
+      n24: val(prod_suc(A, mas_A, por_A, cero_A, p, q), suc(n)) = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(suc(n)))
+          by apply prop_producto_sucesiones_valor(A, mas_A, por_A, cero_A, uno_A, p, q, suc(n)), n21a
+      n25a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A))
+          and app(desplazada(q), omega, A)) and n in omega
+          by both n6c, n4
+      n25: val(prod_suc(A, mas_A, por_A, cero_A, p, desplazada(q)), n) = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))}(prod(omega, A)), suc(n))
+          by apply prop_producto_sucesiones_valor(A, mas_A, por_A, cero_A, uno_A, p, desplazada(q), n), n25a
+      n26a: suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)) in A
+          by apply prop_suma_finita_cerrada(A, mas_A, cero_A,
+              sep{x => exists i, y: x = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)), n20a
+      n26b: app(p, omega, A) and suc(n) in omega              by both n2, n19e
+      n26c: val(p, suc(n)) in A                               by apply prop_aplicacion_valor(p, omega, A, suc(n)), n26b
+      n26d: app(q, omega, A) and 0 in omega                   by both n3, prop_cero_en_omega
+      n26e: val(q, 0) in A                                    by apply prop_aplicacion_valor(q, omega, A, 0), n26d
+      n26f: val(por_A, tuple(val(p, suc(n)), val(q, 0))) in A
+          by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, val(p, suc(n)), val(q, 0)), n19a, n26c, n26e
+      n26g: val(mas_A,
+          tuple(suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)),
+          val(por_A, tuple(val(p, suc(n)), val(q, 0))))) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, suc(n)), val(q, 0))),
+          suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n))))
+          by apply aux_gr_co(A, mas_A, cero_A,
+              suma_fin(A, mas_A, cero_A,
+              sep{x => exists i, y: x = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)),
+              val(por_A, tuple(val(p, suc(n)), val(q, 0)))), n19b, n26a, n26f
+      n26h: val(mas_A,
+          tuple(suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n)),
+          val(sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)),
+          suc(n)))) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, suc(n)), val(q, 0))),
+          suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n))))
+          by rewrite n23, n26g
+      n26i: suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)),
+          suc(suc(n))) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, suc(n)), val(q, 0))),
+          suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)), suc(n))))
+          by rewrite n20, n26h
+      n26j: suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)),
+          suc(suc(n))) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, suc(n)), val(q, 0))),
+          suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(desplazada(q), n - i)))}(prod(omega, A)), suc(n))))
+          by rewrite n19, n26i
+      n26k: suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, suc(n) - i)))}(prod(omega, A)),
+          suc(suc(n))) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, suc(n)), val(q, 0))),
+          val(prod_suc(A, mas_A, por_A, cero_A, p, desplazada(q)), n)))
+          by rewrite n25, n26j
+      n26: val(prod_suc(A, mas_A, por_A, cero_A, p, q), suc(n)) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, suc(n)), val(q, 0))),
+          val(prod_suc(A, mas_A, por_A, cero_A, p, desplazada(q)), n)))
+          by rewrite n24, n26k
+    n27: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+        and n in omega
+        -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), suc(n)) = val(mas_A,
+        tuple(val(por_A, tuple(val(p, suc(n)), val(q, 0))),
+        val(prod_suc(A, mas_A, por_A, cero_A, p, desplazada(q)), n)))
+        by intro b1b
+qed by intro b1a

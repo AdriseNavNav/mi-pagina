@@ -1,0 +1,75 @@
+# lema:verdad-desigualdad
+# Lema
+theorem lema_verdad_desigualdad: forall P, R, G, p, x, y:
+    (((ord_cond(P, R) and filtro_cond(G, P, R)) and p in G)
+    and p in sep{x' => exists c, r: (tuple(c, r) in x and tuple(x', r) in R)
+    and (forall q: tuple(q, x') in R -> not q in fuer_per(R, c, y))}(P))
+    and (forall c, r: tuple(c, r) in x
+    -> (valn(G, c) in valn(G, y) <-> exists p': p' in G and p' in fuer_per(R, c, y)))
+    -> valn(G, x) != valn(G, y)
+proof
+  box b1a: let P, R, G, p, x, y
+    box b1b: assume n1:
+        (((ord_cond(P, R) and filtro_cond(G, P, R)) and p in G)
+        and p in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+        and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P))
+        and (forall c, r: tuple(c, r) in x
+        -> (valn(G, c) in valn(G, y) <-> exists p': p' in G and p' in fuer_per(R, c, y)))
+      n2: ord_cond(P, R)                                      by part n1
+      n3: filtro_cond(G, P, R)                                by part n1
+      n4: p in G                                              by part n1
+      n5: p in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+          and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P)
+          by part n1
+      n6: forall c, r: tuple(c, r) in x
+          -> (valn(G, c) in valn(G, y) <-> exists p: p in G and p in fuer_per(R, c, y))
+          by part n1
+      n7: p in P and (exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+          and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y)))
+          by apply prop_separacion_elementos{x' => exists c, r: (tuple(c, r) in x and tuple(x', r) in R)
+              and (forall q: tuple(q, x') in R -> not q in fuer_per(R, c, y))}(P, p), n5
+      n8: exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+          and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))
+          by part n7
+      box b9a: let c, r; assume n9: (tuple(c, r) in x and tuple(p, r) in R)
+          and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))
+        n10: tuple(c, r) in x                                 by part n9
+        n11: tuple(p, r) in R                                 by part n9
+        n12: forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y)  by part n9
+        n13a: filtro_cond(G, P, R) and p in G                 by both n3, n4
+        n13b: (filtro_cond(G, P, R) and p in G) and tuple(p, r) in R  by both n13a, n11
+        n13: r in G                                           by apply lema_filtro_hacia_arriba(G, P, R, p, r), n13b
+        n14a: r in G and tuple(c, r) in x                     by both n13, n10
+        n14: valn(G, c) in valn(G, x)                         by apply lema_valor_de_coordenada(r, G, c, x), n14a
+        box b15a: assume n15: valn(G, x) = valn(G, y)
+          n16: valn(G, c) in valn(G, y)                       by rewrite n15, n14
+          n17: tuple(c, r) in x
+              -> (valn(G, c) in valn(G, y) <-> exists p: p in G and p in fuer_per(R, c, y))
+              by n6(c, r)
+          n18: exists p: p in G and p in fuer_per(R, c, y)    by apply n17, n10, n16
+          box b19a: let u; assume n19: u in G and u in fuer_per(R, c, y)
+            n20: u in G                                       by part n19
+            n21: u in fuer_per(R, c, y)                       by part n19
+            n22a: (filtro_cond(G, P, R) and p in G) and u in G  by both n13a, n20
+            n22: exists s: (s in G and tuple(s, p) in R) and tuple(s, u) in R
+                by apply lema_filtro_cota_comun(G, P, R, p, u), n22a
+            box b23a: let s; assume n23: (s in G and tuple(s, p) in R) and tuple(s, u) in R
+              n24: tuple(s, p) in R                           by part n23
+              n25: tuple(s, u) in R                           by part n23
+              n26a: ord_cond(P, R) and u in fuer_per(R, c, y)  by both n2, n21
+              n26b: (ord_cond(P, R) and u in fuer_per(R, c, y)) and tuple(s, u) in R  by both n26a, n25
+              n26: s in fuer_per(R, c, y)                     by apply prop_fuerza_pertenencia_monotona(P, R, u, c, y, s), n26b
+              n27: tuple(s, p) in R -> not s in fuer_per(R, c, y)  by n12(s)
+              n28: false                                      by apply n27, n24, n26
+            n29: false                                        by obtain n22, b23a
+          n30: false                                          by obtain n18, b19a
+        n31: valn(G, x) != valn(G, y)                         by intro b15a
+      n32: valn(G, x) != valn(G, y)                           by obtain n8, b9a
+    n33: (((ord_cond(P, R) and filtro_cond(G, P, R)) and p in G)
+        and p in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+        and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P))
+        and (forall c, r: tuple(c, r) in x
+        -> (valn(G, c) in valn(G, y) <-> exists p': p' in G and p' in fuer_per(R, c, y)))
+        -> valn(G, x) != valn(G, y)
+        by intro b1b
+qed by intro b1a

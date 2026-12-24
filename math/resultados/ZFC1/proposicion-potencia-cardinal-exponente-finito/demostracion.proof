@@ -1,0 +1,36 @@
+# prop:potencia-cardinal-exponente-finito
+# Proposición
+theorem prop_potencia_cardinal_exponente_finito: forall kappa, n:
+    ((cardinal(kappa) and omega <= kappa) and n in omega) and n != 0 -> pot_card(kappa, n) = kappa
+proof
+  box b1a: let kappa, n
+    box b1b: assume n1: ((cardinal(kappa) and omega <= kappa) and n in omega) and n != 0
+      n2: cardinal(kappa)                                     by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: n in omega                                          by part n1
+      n5: n != 0                                              by part n1
+      n6: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n7: n = 0 or (exists m: m in omega and n = suc(m))      by apply lem_cero_o_sucesor(n), n4
+      box b8a: assume n8a: n = 0
+        n8b: false                                            by apply n5, n8a
+        n8c: exists m: m in omega and n = suc(m)              by absurd n8b
+      box b8b: assume n8d: exists m: m in omega and n = suc(m)
+      n8: exists m: m in omega and n = suc(m)                 by cases n7, b8a, b8b
+      n9a: ordinal(kappa) and omega <= kappa                  by both n6, n3
+      n9: forall n: n in omega -> equip(funcs(suc(n), kappa), kappa)
+          by apply lema_funciones_finitas_equipotentes(kappa), n9a
+      box b10a: let m; assume n10: m in omega and n = suc(m)
+        n11: m in omega                                       by part n10
+        n12: n = suc(m)                                       by part n10
+        n13: m in omega -> equip(funcs(suc(m), kappa), kappa)  by n9(m)
+        n14: equip(funcs(suc(m), kappa), kappa)               by apply n13, n11
+        n15: equip(funcs(n, kappa), kappa)                    by rewrite n12, n14
+        n16a: cardinal(kappa) and equip(funcs(n, kappa), kappa)  by both n2, n15
+        n16: card(funcs(n, kappa)) = kappa
+            by apply prop_cardinal_de_conjunto_caracterizacion(kappa, funcs(n, kappa)), n16a
+        n17: pot_card(kappa, n) = card(funcs(n, kappa))       by def pot_card(kappa, n)
+        n18: pot_card(kappa, n) = kappa                       by rewrite n16, n17
+      n19: pot_card(kappa, n) = kappa                         by obtain n8, b10a
+    n20: ((cardinal(kappa) and omega <= kappa) and n in omega) and n != 0 -> pot_card(kappa, n) = kappa
+        by intro b1b
+qed by intro b1a

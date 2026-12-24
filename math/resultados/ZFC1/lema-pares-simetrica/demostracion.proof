@@ -1,0 +1,37 @@
+# lema:pares-simetrica
+# Lema
+theorem lema_pares_simetrica: forall R, M, N: R subset prod(prod(M, N), prod(M, N))
+    and (forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R -> tuple(tuple(c, d), tuple(a, b)) in R)
+    -> simetrica(R)
+proof
+  box b1a: let R, M, N
+    box b1b: assume n1: R subset prod(prod(M, N), prod(M, N))
+        and (forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R
+        -> tuple(tuple(c, d), tuple(a, b)) in R)
+      n2: R subset prod(prod(M, N), prod(M, N))               by part n1
+      n3: forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R -> tuple(tuple(c, d), tuple(a, b)) in R
+          by part n1
+      box b4a: let x, y
+        box b4b: assume n4: tuple(x, y) in R
+          n5a: R subset prod(prod(M, N), prod(M, N)) and tuple(x, y) in R  by both n2, n4
+          n5: exists a, b, c, d: x = tuple(a, b) and y = tuple(c, d)
+              by apply lema_relacion_pares_componentes(R, M, N, x, y), n5a
+          box b6a: let a, b, c, d; assume n6: x = tuple(a, b) and y = tuple(c, d)
+            n7: x = tuple(a, b)                               by part n6
+            n8: y = tuple(c, d)                               by part n6
+            n9a: tuple(tuple(a, b), y) in R                   by rewrite n7, n4
+            n9: tuple(tuple(a, b), tuple(c, d)) in R          by rewrite n8, n9a
+            n10: tuple(tuple(a, b), tuple(c, d)) in R -> tuple(tuple(c, d), tuple(a, b)) in R
+                by n3(a, b, c, d)
+            n11: tuple(tuple(c, d), tuple(a, b)) in R         by apply n10, n9
+            n12a: tuple(y, tuple(a, b)) in R                  by rewrite n8, n11
+            n12: tuple(y, x) in R                             by rewrite n7, n12a
+          n13: tuple(y, x) in R                               by obtain n5, b6a
+        n14: tuple(x, y) in R -> tuple(y, x) in R             by intro b4b
+      n15: forall x, b: tuple(x, b) in R -> tuple(b, x) in R  by intro b4a
+      n16: simetrica(R)                                       by apply def simetrica(R), n15
+    n17: R subset prod(prod(M, N), prod(M, N))
+        and (forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R
+        -> tuple(tuple(c, d), tuple(a, b)) in R) -> simetrica(R)
+        by intro b1b
+qed by intro b1a

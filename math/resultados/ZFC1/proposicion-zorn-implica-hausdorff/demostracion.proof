@@ -1,0 +1,86 @@
+# prop:zorn-implica-hausdorff
+# Proposición
+theorem prop_zorn_implica_hausdorff: forall C, P, R:
+    ((forall P', R': ord_inductivo(P', R') -> exists m: maximal(m, P', R')) and C subset P)
+    and cadena(C, R) -> exists M: C subset M
+    and ((M subset P and cadena(M, R))
+    and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))
+proof
+  box b1a: let C, P, R
+    box b1b: let X
+      n1: X in sep{X => cadena(X, R)}(power(P)) <-> X in power(P) and cadena(X, R)
+          by prop_separacion_elementos{x => cadena(x, R)}(power(P), X)
+      n2: X in power(P) <-> X subset P                        by prop_potencia_elementos(P, X)
+      box b3a: assume n3a: X in sep{X => cadena(X, R)}(power(P))
+        n3b: X in power(P) and cadena(X, R)                   by apply n1, n3a
+        n3c: X in power(P)                                    by part n3b
+        n3d: X subset P                                       by apply n2, n3c
+        n3e: cadena(X, R)                                     by part n3b
+        n3f: X subset P and cadena(X, R)                      by both n3d, n3e
+      box b3b: assume n3g: X subset P and cadena(X, R)
+        n3h: X subset P                                       by part n3g
+        n3i: X in power(P)                                    by apply n2, n3h
+        n3j: cadena(X, R)                                     by part n3g
+        n3k: X in power(P) and cadena(X, R)                   by both n3i, n3j
+        n3l: X in sep{X => cadena(X, R)}(power(P))            by apply n1, n3k
+      n3: X in sep{X => cadena(X, R)}(power(P)) <-> X subset P and cadena(X, R)  by iff b3a, b3b
+    n4: forall X: X in sep{X' => cadena(X', R)}(power(P)) <-> X subset P and cadena(X, R)  by intro b1b
+    box b5a: assume n5:
+        ((forall P', R': ord_inductivo(P', R') -> exists m: maximal(m, P', R')) and C subset P)
+        and cadena(C, R)
+      n6: forall P, R: ord_inductivo(P, R) -> exists m: maximal(m, P, R)  by part n5
+      n7: C in sep{X => cadena(X, R)}(power(P)) <-> C subset P and cadena(C, R)  by n4(C)
+      n8a: C subset P                                         by part n5
+      n8b: cadena(C, R)                                       by part n5
+      n8c: C subset P and cadena(C, R)                        by both n8a, n8b
+      n8: C in sep{X => cadena(X, R)}(power(P))               by apply n7, n8c
+      n9a: (forall P', R': ord_inductivo(P', R') -> exists m: maximal(m, P', R'))
+          and C in sep{X => cadena(X, R)}(power(P))
+          by both n6, n8
+      n9: exists M: C subset M
+          and (M in sep{X => cadena(X, R)}(power(P))
+          and (forall X: X in sep{X' => cadena(X', R)}(power(P)) and M subset X -> X = M))
+          by apply lema_zorn_cadena_maximal(C, R, P), n9a
+      box b10a: let M; assume n10: C subset M
+          and (M in sep{X => cadena(X, R)}(power(P))
+          and (forall X: X in sep{X' => cadena(X', R)}(power(P)) and M subset X -> X = M))
+        n11: C subset M                                       by part n10
+        n12: M in sep{X => cadena(X, R)}(power(P))
+            and (forall X: X in sep{X' => cadena(X', R)}(power(P)) and M subset X -> X = M)
+            by part n10
+        n13: M in sep{X => cadena(X, R)}(power(P))            by part n10
+        n14: forall X: X in sep{X' => cadena(X', R)}(power(P)) and M subset X -> X = M  by part n10
+        n15: M in sep{X => cadena(X, R)}(power(P)) <-> M subset P and cadena(M, R)  by n4(M)
+        n16: M subset P and cadena(M, R)                      by apply n15, n13
+        box b17a: let X
+          box b17b: assume n17: (X subset P and cadena(X, R)) and M subset X
+            n18: X in sep{X => cadena(X, R)}(power(P)) <-> X subset P and cadena(X, R)  by n4(X)
+            n19: X in sep{X => cadena(X, R)}(power(P)) and M subset X -> X = M  by n14(X)
+            n20a: X subset P and cadena(X, R)                 by part n17
+            n20b: X in sep{X => cadena(X, R)}(power(P))       by apply n18, n20a
+            n20c: M subset X                                  by part n17
+            n20d: X in sep{X => cadena(X, R)}(power(P)) and M subset X  by both n20b, n20c
+            n20: X = M                                        by apply n19, n20d
+          n21: (X subset P and cadena(X, R)) and M subset X -> X = M  by intro b17b
+        n22: forall X: (X subset P and cadena(X, R)) and M subset X -> X = M  by intro b17a
+        n23: (M subset P and cadena(M, R))
+            and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M)
+            by both n16, n22
+        n24: C subset M
+            and ((M subset P and cadena(M, R))
+            and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))
+            by both n11, n23
+        n25: exists M: C subset M
+            and ((M subset P and cadena(M, R))
+            and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))
+            by witness M for n24
+      n26: exists M: C subset M
+          and ((M subset P and cadena(M, R))
+          and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))
+          by obtain n9, b10a
+    n27: ((forall P', R': ord_inductivo(P', R') -> exists m: maximal(m, P', R')) and C subset P)
+        and cadena(C, R) -> exists M: C subset M
+        and ((M subset P and cadena(M, R))
+        and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))
+        by intro b5a
+qed by intro b1a

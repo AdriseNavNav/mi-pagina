@@ -1,0 +1,106 @@
+# lema:sucp-prolongacion
+# Lema
+theorem lema_sucp_prolongacion: forall s, k, p, t:
+    (((suc_primos(s, k) and primo(p)) and app(t, omega, ZZ))
+    and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)))
+    and (forall i: i in omega and i < k -> tuple(val(s, i), p) in menor_ZZ or val(s, i) = p)
+    -> suc_primos(t, suc(k))
+proof
+  box b1a: let s, k, p, t
+    box b1b: assume n1:
+        (((suc_primos(s, k) and primo(p)) and app(t, omega, ZZ))
+        and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)))
+        and (forall i: i in omega and i < k -> tuple(val(s, i), p) in menor_ZZ or val(s, i) = p)
+      n2: suc_primos(s, k)                                    by part n1
+      n3: primo(p)                                            by part n1
+      n4: forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)
+          by part n1
+      n5: forall i: i in omega and i < k -> tuple(val(s, i), p) in menor_ZZ or val(s, i) = p  by part n1
+      n6a: app(t, omega, ZZ)                                  by part n1
+      n6b: app(s, omega, ZZ) and k in omega                   by apply lema_sucp_datos(s, k), n2
+      n6c: k in omega                                         by part n6b
+      n6d: suc(k) in omega                                    by apply prop_sucesor_en_omega(k), n6c
+      n6: app(t, omega, ZZ) and suc(k) in omega               by both n6a, n6d
+      box b7a: let i
+        box b7b: assume n7: i in omega and i < suc(k)
+          n8: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)  by n4(i)
+          n9: i < k or not i < k                              by ej_tercio_excluso{i < k}
+          box b10a: assume n10: i < k
+            n11a: i in omega                                  by part n7
+            n11b: (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)  by apply n8, n11a
+            n11c: i < k -> val(t, i) = val(s, i)              by part n11b
+            n11: val(t, i) = val(s, i)                        by apply n11c, n10
+            n12a: suc_primos(s, k) and i in omega             by both n2, n11a
+            n12b: (suc_primos(s, k) and i in omega) and i < k  by both n12a, n10
+            n12: primo(val(s, i))                             by apply lema_sucp_primo(s, k, i), n12b
+            n13: primo(val(t, i))                             by rewrite n11, n12
+          box b14a: assume n14: not i < k
+            n15a: i in omega                                  by part n7
+            n15b: (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)  by apply n8, n15a
+            n15c: not i < k -> val(t, i) = p                  by part n15b
+            n15: val(t, i) = p                                by apply n15c, n14
+            n16: primo(val(t, i))                             by rewrite n15, n3
+          n17: primo(val(t, i))                               by cases n9, b10a, b14a
+        n18: i in omega and i < suc(k) -> primo(val(t, i))    by intro b7b
+      n19: forall i: i in omega and i < suc(k) -> primo(val(t, i))  by intro b7a
+      box b20a: let i, j
+        box b20b: assume n20: ((i in omega and j in omega) and i < j) and j < suc(k)
+          n21: i < j                                          by part n20
+          n22: j < suc(k)                                     by part n20
+          n23a: j <= k                                        by apply aux_ord_msuc(j, k), n22
+          n23: i < k                                          by apply aux_nat_tr_dm(k, i, j), n6c, n21, n23a
+          n24: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)  by n4(i)
+          n25a: (i in omega and j in omega) and i < j         by part n20
+          n25b: i in omega                                    by part n20
+          n25c: (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)  by apply n24, n25b
+          n25d: i < k -> val(t, i) = val(s, i)                by part n25c
+          n25: val(t, i) = val(s, i)                          by apply n25d, n23
+          n26: j in omega -> (j < k -> val(t, j) = val(s, j)) and (not j < k -> val(t, j) = p)  by n4(j)
+          n27: j < k or not j < k                             by ej_tercio_excluso{j < k}
+          box b28a: assume n28: j < k
+            n29a: j in omega                                  by part n20
+            n29b: (j < k -> val(t, j) = val(s, j)) and (not j < k -> val(t, j) = p)  by apply n26, n29a
+            n29c: j < k -> val(t, j) = val(s, j)              by part n29b
+            n29: val(t, j) = val(s, j)                        by apply n29c, n28
+            n30a: ((i in omega and j in omega) and i < j) and j < k  by both n25a, n28
+            n30b: suc_primos(s, k) and (((i in omega and j in omega) and i < j) and j < k)  by both n2, n30a
+            n30: tuple(val(s, i), val(s, j)) in menor_ZZ or val(s, i) = val(s, j)
+                by apply lema_sucp_orden(s, k, i, j), n30b
+            n31a: tuple(val(t, i), val(s, j)) in menor_ZZ or val(s, i) = val(s, j)  by rewrite n25, n30
+            n31b: tuple(val(t, i), val(t, j)) in menor_ZZ or val(s, i) = val(s, j)  by rewrite n29, n31a
+            n31c: tuple(val(t, i), val(t, j)) in menor_ZZ or val(t, i) = val(s, j)  by rewrite n25, n31b
+            n31: tuple(val(t, i), val(t, j)) in menor_ZZ or val(t, i) = val(t, j)  by rewrite n29, n31c
+          box b32a: assume n32: not j < k
+            n33a: j in omega                                  by part n20
+            n33b: (j < k -> val(t, j) = val(s, j)) and (not j < k -> val(t, j) = p)  by apply n26, n33a
+            n33c: not j < k -> val(t, j) = p                  by part n33b
+            n33: val(t, j) = p                                by apply n33c, n32
+            n34: i in omega and i < k -> tuple(val(s, i), p) in menor_ZZ or val(s, i) = p  by n5(i)
+            n35a: i in omega and i < k                        by both n25b, n23
+            n35: tuple(val(s, i), p) in menor_ZZ or val(s, i) = p  by apply n34, n35a
+            n36a: tuple(val(t, i), p) in menor_ZZ or val(s, i) = p  by rewrite n25, n35
+            n36b: tuple(val(t, i), val(t, j)) in menor_ZZ or val(s, i) = p  by rewrite n33, n36a
+            n36c: tuple(val(t, i), val(t, j)) in menor_ZZ or val(t, i) = p  by rewrite n25, n36b
+            n36: tuple(val(t, i), val(t, j)) in menor_ZZ or val(t, i) = val(t, j)  by rewrite n33, n36c
+          n37: tuple(val(t, i), val(t, j)) in menor_ZZ or val(t, i) = val(t, j)  by cases n27, b28a, b32a
+        n38: ((i in omega and j in omega) and i < j) and j < suc(k)
+            -> tuple(val(t, i), val(t, j)) in menor_ZZ or val(t, i) = val(t, j)
+            by intro b20b
+      n39: forall i, j: ((i in omega and j in omega) and i < j) and j < suc(k)
+          -> tuple(val(t, i), val(t, j)) in menor_ZZ or val(t, i) = val(t, j)
+          by intro b20a
+      n40a: (app(t, omega, ZZ) and suc(k) in omega)
+          and (forall i: i in omega and i < suc(k) -> primo(val(t, i)))
+          by both n6, n19
+      n40: ((app(t, omega, ZZ) and suc(k) in omega)
+          and (forall i: i in omega and i < suc(k) -> primo(val(t, i))))
+          and (forall i, j: ((i in omega and j in omega) and i < j) and j < suc(k)
+          -> tuple(val(t, i), val(t, j)) in menor_ZZ or val(t, i) = val(t, j))
+          by both n40a, n39
+      n41: suc_primos(t, suc(k))                              by apply def suc_primos(t, suc(k)), n40
+    n42: (((suc_primos(s, k) and primo(p)) and app(t, omega, ZZ))
+        and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)))
+        and (forall i: i in omega and i < k -> tuple(val(s, i), p) in menor_ZZ or val(s, i) = p)
+        -> suc_primos(t, suc(k))
+        by intro b1b
+qed by intro b1a

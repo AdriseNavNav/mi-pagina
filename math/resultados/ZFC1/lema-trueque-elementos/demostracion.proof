@@ -1,0 +1,47 @@
+# lema:trueque-elementos
+# Lema
+theorem lema_trueque_elementos: forall z, y: z in trueque(y) <-> y = empty and z = empty
+    or (y != empty and y != pair(empty, empty)) and z in y
+proof
+  box b1a: let z, y
+    n1: trueque(y) = sep{z => y = empty and z = empty or (y != empty and y != pair(empty, empty))
+        and z in y}(y cup pair(empty, empty))
+        by def trueque(y)
+    n2: z in sep{z => y = empty and z = empty or (y != empty and y != pair(empty, empty))
+        and z in y}(y cup pair(empty, empty)) <-> z in (y cup pair(empty, empty))
+        and (y = empty and z = empty or (y != empty and y != pair(empty, empty)) and z in y)
+        by prop_separacion_elementos{x => y = empty and x = empty
+            or (y != empty and y != pair(empty, empty)) and x in y}(y cup pair(empty, empty), z)
+    n3: z in (y cup pair(empty, empty)) <-> z in y or z in pair(empty, empty)
+        by prop_union_elementos(y, pair(empty, empty), z)
+    n4: z in pair(empty, empty) <-> z = empty                 by prop_unitario_elementos(empty, z)
+    box b5a: assume n5a:
+        z in sep{z => y = empty and z = empty or (y != empty and y != pair(empty, empty))
+        and z in y}(y cup pair(empty, empty))
+      n5b: z in (y cup pair(empty, empty))
+          and (y = empty and z = empty or (y != empty and y != pair(empty, empty)) and z in y)
+          by apply n2, n5a
+      n5c: y = empty and z = empty or (y != empty and y != pair(empty, empty)) and z in y  by part n5b
+    box b5b: assume n5d: y = empty and z = empty or (y != empty and y != pair(empty, empty)) and z in y
+      box b5c: assume n5e: y = empty and z = empty
+        n5f: z = empty                                        by part n5e
+        n5g: z in pair(empty, empty)                          by apply n4, n5f
+        n5h: z in y or z in pair(empty, empty)                by either n5g
+      box b5d: assume n5i: (y != empty and y != pair(empty, empty)) and z in y
+        n5j: z in y                                           by part n5i
+        n5k: z in y or z in pair(empty, empty)                by either n5j
+      n5l: z in y or z in pair(empty, empty)                  by cases n5d, b5c, b5d
+      n5m: z in (y cup pair(empty, empty))                    by apply n3, n5l
+      n5n: z in (y cup pair(empty, empty))
+          and (y = empty and z = empty or (y != empty and y != pair(empty, empty)) and z in y)
+          by both n5m, n5d
+      n5o: z in sep{z => y = empty and z = empty or (y != empty and y != pair(empty, empty))
+          and z in y}(y cup pair(empty, empty))
+          by apply n2, n5n
+    n5: z in sep{z => y = empty and z = empty or (y != empty and y != pair(empty, empty))
+        and z in y}(y cup pair(empty, empty)) <-> y = empty and z = empty
+        or (y != empty and y != pair(empty, empty)) and z in y
+        by iff b5a, b5b
+    n6: z in trueque(y) <-> y = empty and z = empty or (y != empty and y != pair(empty, empty)) and z in y
+        by rewrite n1, n5
+qed by intro b1a

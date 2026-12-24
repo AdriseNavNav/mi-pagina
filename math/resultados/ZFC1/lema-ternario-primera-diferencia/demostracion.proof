@@ -1,0 +1,62 @@
+# lema:ternario-primera-diferencia
+# Lema
+theorem lema_ternario_primera_diferencia: forall s, t: (app(s, omega, 2) and app(t, omega, 2)) and s != t
+    -> exists m: (m in omega and val(s, m) != val(t, m))
+    and (forall k: k in omega -> k < m -> val(s, k) = val(t, k))
+proof
+  box b1a: let s, t
+    box b1b: assume n1: (app(s, omega, 2) and app(t, omega, 2)) and s != t
+      n2: app(s, omega, 2)                                    by part n1
+      n3: app(t, omega, 2)                                    by part n1
+      n4: s != t                                              by part n1
+      box b5a: assume n5: not (exists n: n in omega and val(s, n) != val(t, n))
+        box b6a: let x
+          box b6b: assume n6: x in omega
+            box b7a: assume n7: val(s, x) != val(t, x)
+              n8: x in omega and val(s, x) != val(t, x)       by both n6, n7
+              n9: exists n: n in omega and val(s, n) != val(t, n)  by witness x for n8
+              n10: false                                      by apply n5, n9
+            n11: val(s, x) = val(t, x)                        by contradiction b7a
+          n12: x in omega -> val(s, x) = val(t, x)            by intro b6b
+        n13: forall x: x in omega -> val(s, x) = val(t, x)    by intro b6a
+        n14a: app(s, omega, 2) and app(t, omega, 2)           by part n1
+        n14b: (app(s, omega, 2) and app(t, omega, 2)) and (forall x: x in omega -> val(s, x) = val(t, x))
+            by both n14a, n13
+        n14: s = t                                            by apply lema_aplicacion_extensional(s, omega, 2, t, 2), n14b
+        n15: false                                            by apply n4, n14
+      n16: exists n: n in omega and val(s, n) != val(t, n)    by contradiction b5a
+      n17: exists! n: (n in omega and val(s, n) != val(t, n))
+          and (forall k: k in omega -> val(s, k) != val(t, k) -> n <= k)
+          by apply lema_minimo_esquema{x => val(s, x) != val(t, x)}, n16
+      box b18a: let m; assume n18:
+          ((m in omega and val(s, m) != val(t, m))
+          and (forall k: k in omega -> val(s, k) != val(t, k) -> m <= k))
+          and (forall w: (w in omega and val(s, w) != val(t, w))
+          and (forall k: k in omega -> val(s, k) != val(t, k) -> w <= k) -> w = m)
+        n19: m in omega and val(s, m) != val(t, m)            by part n18
+        n20: forall k: k in omega -> val(s, k) != val(t, k) -> m <= k  by part n18
+        box b21a: let k
+          box b21b: assume n21: k in omega
+            box b22a: assume n22: k < m
+              box b23a: assume n23: val(s, k) != val(t, k)
+                n24: k in omega -> val(s, k) != val(t, k) -> m <= k  by n20(k)
+                n25: m <= k                                   by apply n24, n21, n23
+                n26a: k < k                                   by apply aux_nat_tr_dm(k, k, m), n21, n22, n25
+                n26: false                                    by apply teo_orden_irreflexivo(k), n21, n26a
+              n27: val(s, k) = val(t, k)                      by contradiction b23a
+            n28: k < m -> val(s, k) = val(t, k)               by intro b22a
+          n29: k in omega -> k < m -> val(s, k) = val(t, k)   by intro b21b
+        n30: forall k: k in omega -> k < m -> val(s, k) = val(t, k)  by intro b21a
+        n31: (m in omega and val(s, m) != val(t, m))
+            and (forall k: k in omega -> k < m -> val(s, k) = val(t, k))
+            by both n19, n30
+        n32: exists m: (m in omega and val(s, m) != val(t, m))
+            and (forall k: k in omega -> k < m -> val(s, k) = val(t, k))
+            by witness m for n31
+      n33: exists m: (m in omega and val(s, m) != val(t, m))
+          and (forall k: k in omega -> k < m -> val(s, k) = val(t, k))
+          by obtain n17, b18a
+    n34: (app(s, omega, 2) and app(t, omega, 2)) and s != t -> exists m:
+        (m in omega and val(s, m) != val(t, m)) and (forall k: k in omega -> k < m -> val(s, k) = val(t, k))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,39 @@
+# lema:correspondencia-dominacion
+# Lema
+theorem lema_correspondencia_dominacion[P(_, _)]: forall A, B:
+    ((forall x: x in A -> exists y: y in B and P(x, y))
+    and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z))
+    and (forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+    -> dominado(A, B)
+proof
+  box b1a: let A, B
+    box b1b: assume n1:
+        ((forall x: x in A -> exists y: y in B and P(x, y))
+        and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z))
+        and (forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+      n2: (forall x: x in A -> exists y: y in B and P(x, y))
+          and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z)
+          by part n1
+      n3: forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z  by part n1
+      n4: exists f: app(f, A, B) and (forall x: x in A -> P(x, val(f, x)))
+          by apply lema_correspondencia_funcion{x, y => P(x, y)}(A, B), n2
+      box b5a: let f; assume n5: app(f, A, B) and (forall x: x in A -> P(x, val(f, x)))
+        n6: app(f, A, B)                                      by part n5
+        n7: forall x: x in A -> P(x, val(f, x))               by part n5
+        n8a: (forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+            and app(f, A, B)
+            by both n3, n6
+        n8b: ((forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+            and app(f, A, B)) and (forall x: x in A -> P(x, val(f, x)))
+            by both n8a, n7
+        n8: iny(f)                                            by apply lema_correspondencia_valores_distintos{x, y => P(x, y)}(A, B, f), n8b
+        n9: app(f, A, B) and iny(f)                           by both n6, n8
+        n10: exists f: app(f, A, B) and iny(f)                by witness f for n9
+        n11: dominado(A, B)                                   by apply def dominado(A, B), n10
+      n12: dominado(A, B)                                     by obtain n4, b5a
+    n13: ((forall x: x in A -> exists y: y in B and P(x, y))
+        and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z))
+        and (forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+        -> dominado(A, B)
+        by intro b1b
+qed by intro b1a

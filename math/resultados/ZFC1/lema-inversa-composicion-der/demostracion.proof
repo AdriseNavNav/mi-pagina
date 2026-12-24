@@ -1,0 +1,52 @@
+# lema:inversa-composicion-der
+# Lema
+theorem lema_inversa_composicion_der: forall f, B: fun(f) and im(f) = B -> comp(f, inversa(f)) = id(B)
+proof
+  box b1a: let f, B
+    box b1b: assume n1: fun(f) and im(f) = B
+      n2: fun(f)                                              by part n1
+      n3: im(f) = B                                           by part n1
+      n4: rel(f) and (forall u, v, w: tuple(u, v) in f and tuple(u, w) in f -> v = w)
+          by apply def fun(f), n2
+      n5: forall u, v, w: tuple(u, v) in f and tuple(u, w) in f -> v = w  by part n4
+      n6: rel(comp(f, inversa(f)))                            by prop_composicion_relacion(f, inversa(f))
+      n7: rel(id(B))                                          by prop_identidad_relacion(B)
+      box b8a: let y, z
+        box b8b: assume n8: tuple(y, z) in comp(f, inversa(f))
+          n9: exists x: tuple(y, x) in inversa(f) and tuple(x, z) in f
+              by apply prop_composicion_par(f, inversa(f), y, z), n8
+          box b10a: let x; assume n10: tuple(y, x) in inversa(f) and tuple(x, z) in f
+            n11: tuple(y, x) in inversa(f)                    by part n10
+            n12: tuple(x, z) in f                             by part n10
+            n13: tuple(x, y) in f                             by apply prop_inversa_par(f, x, y), n11
+            n14: tuple(x, y) in f and tuple(x, z) in f -> y = z  by n5(x, y, z)
+            n15a: tuple(x, y) in f and tuple(x, z) in f       by both n13, n12
+            n15: y = z                                        by apply n14, n15a
+            n16: x in dom(f) and y in im(f)                   by apply prop_componentes_dominio_imagen(f, x, y), n13
+            n17: y in im(f)                                   by part n16
+            n18: y in B                                       by rewrite n3, n17
+            n19: y in B and y = z                             by both n18, n15
+            n20: tuple(y, z) in id(B)                         by apply prop_identidad_par(B, y, z), n19
+          n21: tuple(y, z) in id(B)                           by obtain n9, b10a
+        box b22a: assume n22: tuple(y, z) in id(B)
+          n23: y in B and y = z                               by apply prop_identidad_par(B, y, z), n22
+          n24: y in B                                         by part n23
+          n25: y = z                                          by part n23
+          n26: y in im(f)                                     by rewrite n3, n24
+          n27: exists x: tuple(x, y) in f                     by apply prop_imagen_elementos(f, y), n26
+          box b28a: let x; assume n28: tuple(x, y) in f
+            n29: tuple(y, x) in inversa(f)                    by apply prop_inversa_par(f, x, y), n28
+            n30: tuple(y, x) in inversa(f) and tuple(x, y) in f  by both n29, n28
+            n31: exists u: tuple(y, u) in inversa(f) and tuple(u, y) in f  by witness x for n30
+            n32: tuple(y, y) in comp(f, inversa(f))           by apply prop_composicion_par(f, inversa(f), y, y), n31
+          n33: tuple(y, y) in comp(f, inversa(f))             by obtain n27, b28a
+          n34: tuple(y, z) in comp(f, inversa(f))             by rewrite n25, n33
+        n35: tuple(y, z) in comp(f, inversa(f)) <-> tuple(y, z) in id(B)  by iff b8b, b22a
+      n36: forall y, z: tuple(y, z) in comp(f, inversa(f)) <-> tuple(y, z) in id(B)  by intro b8a
+      n37a: rel(comp(f, inversa(f))) and rel(id(B))           by both n6, n7
+      n37b: (rel(comp(f, inversa(f))) and rel(id(B)))
+          and (forall y, z: tuple(y, z) in comp(f, inversa(f)) <-> tuple(y, z) in id(B))
+          by both n37a, n36
+      n37: comp(f, inversa(f)) = id(B)                        by apply teo_relacion_extensional(comp(f, inversa(f)), id(B)), n37b
+    n38: fun(f) and im(f) = B -> comp(f, inversa(f)) = id(B)  by intro b1b
+qed by intro b1a

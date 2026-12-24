@@ -1,0 +1,100 @@
+# lema:coincidencia-incompatibilidad
+# Lema
+theorem lema_coincidencia_incompatibilidad: forall X, M, n, E: X in niv(omega)
+    and (forall a: a in X -> forall s, t: (s in finseq(M) and t in finseq(M))
+    and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+    -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))) -> forall s, t:
+    (s in finseq(M) and t in finseq(M))
+    and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+    -> (satisface(M, E, cod_inc(X), s) <-> satisface(M, E, cod_inc(X), t))
+proof
+  box b1a: let X, M, n, E
+    box b1b: assume n1: X in niv(omega)
+        and (forall a: a in X -> forall s, t: (s in finseq(M) and t in finseq(M))
+        and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+        -> (satisface(M, E, a, s) <-> satisface(M, E, a, t)))
+      n2: X in niv(omega)                                     by part n1
+      n3: forall a: a in X -> forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+          -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))
+          by part n1
+      box b4a: let s, t
+        box b4b: assume n4: (s in finseq(M) and t in finseq(M))
+            and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+          n5: s in finseq(M)                                  by part n4
+          n6: t in finseq(M)                                  by part n4
+          n7a: X in niv(omega) and s in finseq(M)             by both n2, n5
+          n7: satisface(M, E, cod_inc(X), s) <-> exists a: a in X and not satisface(M, E, a, s)
+              by apply prop_satisface_incompatibilidad(X, s, M, E), n7a
+          n8a: X in niv(omega) and t in finseq(M)             by both n2, n6
+          n8: satisface(M, E, cod_inc(X), t) <-> exists a: a in X and not satisface(M, E, a, t)
+              by apply prop_satisface_incompatibilidad(X, t, M, E), n8a
+          box b9a: let a
+            n9: a in X -> forall s, t: (s in finseq(M) and t in finseq(M))
+                and ((n subset dom(s) and n subset dom(t))
+                and (forall i: i in n -> valv(s, i) = valv(t, i)))
+                -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))
+                by n3(a)
+            box b10a: assume n10: a in X
+              n11: forall s, t: (s in finseq(M) and t in finseq(M))
+                  and ((n subset dom(s) and n subset dom(t))
+                  and (forall i: i in n -> valv(s, i) = valv(t, i)))
+                  -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))
+                  by apply n9, n10
+              n12: (s in finseq(M) and t in finseq(M))
+                  and ((n subset dom(s) and n subset dom(t))
+                  and (forall i: i in n -> valv(s, i) = valv(t, i)))
+                  -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))
+                  by n11(s, t)
+              n13: satisface(M, E, a, s) <-> satisface(M, E, a, t)  by apply n12, n4
+            n14: a in X -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))  by intro b10a
+            box b15a: assume n15a: a in X and not satisface(M, E, a, s)
+              n15b: a in X                                    by part n15a
+              box b15b: assume n15c: satisface(M, E, a, t)
+                n15d: not satisface(M, E, a, s)               by part n15a
+                n15e: satisface(M, E, a, s)                   by apply n14, n15b, n15c
+                n15f: false                                   by apply n15d, n15e
+              n15g: not satisface(M, E, a, t)                 by intro b15b
+              n15h: a in X and not satisface(M, E, a, t)      by both n15b, n15g
+            box b15c: assume n15i: a in X and not satisface(M, E, a, t)
+              n15j: a in X                                    by part n15i
+              box b15d: assume n15k: satisface(M, E, a, s)
+                n15l: not satisface(M, E, a, t)               by part n15i
+                n15m: satisface(M, E, a, t)                   by apply n14, n15j, n15k
+                n15n: false                                   by apply n15l, n15m
+              n15o: not satisface(M, E, a, s)                 by intro b15d
+              n15p: a in X and not satisface(M, E, a, s)      by both n15j, n15o
+            n15: a in X and not satisface(M, E, a, s) <-> a in X and not satisface(M, E, a, t)
+                by iff b15a, b15c
+          n16: forall a: a in X and not satisface(M, E, a, s) <-> a in X and not satisface(M, E, a, t)
+              by intro b9a
+          n17: (exists a: a in X and not satisface(M, E, a, s)) <-> exists a: a in X
+              and not satisface(M, E, a, t)
+              by apply lema_existenciales_equivalentes{x => x in X and not satisface(M, E, x, s);
+                  x => x in X and not satisface(M, E, x, t)}, n16
+          box b18a: assume n18a: satisface(M, E, cod_inc(X), s)
+            n18b: exists a: a in X and not satisface(M, E, a, s)  by apply n7, n18a
+            n18c: exists a: a in X and not satisface(M, E, a, t)  by apply n17, n18b
+            n18d: satisface(M, E, cod_inc(X), t)              by apply n8, n18c
+          box b18b: assume n18e: satisface(M, E, cod_inc(X), t)
+            n18f: exists a: a in X and not satisface(M, E, a, t)  by apply n8, n18e
+            n18g: exists a: a in X and not satisface(M, E, a, s)  by apply n17, n18f
+            n18h: satisface(M, E, cod_inc(X), s)              by apply n7, n18g
+          n18: satisface(M, E, cod_inc(X), s) <-> satisface(M, E, cod_inc(X), t)  by iff b18a, b18b
+        n19: (s in finseq(M) and t in finseq(M))
+            and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+            -> (satisface(M, E, cod_inc(X), s) <-> satisface(M, E, cod_inc(X), t))
+            by intro b4b
+      n20: forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+          -> (satisface(M, E, cod_inc(X), s) <-> satisface(M, E, cod_inc(X), t))
+          by intro b4a
+    n21: X in niv(omega)
+        and (forall a: a in X -> forall s, t: (s in finseq(M) and t in finseq(M))
+        and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+        -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))) -> forall s, t:
+        (s in finseq(M) and t in finseq(M))
+        and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+        -> (satisface(M, E, cod_inc(X), s) <-> satisface(M, E, cod_inc(X), t))
+        by intro b1b
+qed by intro b1a

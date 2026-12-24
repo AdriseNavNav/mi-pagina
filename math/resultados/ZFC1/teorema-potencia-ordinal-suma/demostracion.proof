@@ -1,0 +1,60 @@
+# teo:potencia-ordinal-suma
+# Teorema (Suma de exponentes)
+theorem teo_potencia_ordinal_suma: forall alpha, beta, gamma:
+    ((ordinal(alpha) and 0 < alpha) and ordinal(beta)) and ordinal(gamma)
+    -> pot_ord(alpha, suma_ord(beta, gamma)) = prod_ord(pot_ord(alpha, beta), pot_ord(alpha, gamma))
+proof
+  box b1a: let alpha, beta, gamma
+    box b1b: assume n1: ((ordinal(alpha) and 0 < alpha) and ordinal(beta)) and ordinal(gamma)
+      n2: ordinal(alpha)                                      by part n1
+      n3: 0 < alpha                                           by part n1
+      n4: ordinal(beta)                                       by part n1
+      n5: ordinal(gamma)                                      by part n1
+      box b6a: assume n6a: not (alpha = 1 or 1 < alpha)
+        box b6b: assume n6b: alpha = 1
+          n6c: alpha = 1 or 1 < alpha                         by either n6b
+          n6d: false                                          by apply n6a, n6c
+        n6e: alpha != 1                                       by intro b6b
+        box b6c: assume n6f: 1 < alpha
+          n6g: alpha = 1 or 1 < alpha                         by either n6f
+          n6h: false                                          by apply n6a, n6g
+        n6i: not 1 < alpha                                    by intro b6c
+        n6j: ordinal(1)                                       by apply prop_natural_ordinal(1), prop_uno_en_omega
+        n6k: alpha <= 1                                       by apply aux_odn_nm(1, alpha), n6j, n2, n6i
+        n6l: suc(0) <= alpha                                  by apply aux_odn_suc(alpha, 0), n2, n3
+        n6m: 1 <= alpha                                       by rewrite def 1, n6l
+        n6n: alpha = 1                                        by apply aux_nat_anti(1, alpha), prop_uno_en_omega, n6k, n6m
+        n6o: false                                            by apply n6e, n6n
+      n6: alpha = 1 or 1 < alpha                              by contradiction b6a
+      box b7a: assume n7: alpha = 1
+        n8a: ordinal(beta) and ordinal(gamma)                 by both n4, n5
+        n8: ordinal(suma_ord(beta, gamma))                    by apply prop_suma_ordinal_cerrada(beta, gamma), n8a
+        n9: pot_ord(1, suma_ord(beta, gamma)) = 1
+            by apply prop_uno_potencia_ordinal(suma_ord(beta, gamma)), n8
+        n10: pot_ord(1, beta) = 1                             by apply prop_uno_potencia_ordinal(beta), n4
+        n11: pot_ord(1, gamma) = 1                            by apply prop_uno_potencia_ordinal(gamma), n5
+        n12: ordinal(1)                                       by apply prop_natural_ordinal(1), prop_uno_en_omega
+        n13: prod_ord(1, 1) = 1                               by apply prop_producto_ordinal_uno(1), n12
+        n14a: pot_ord(1, suma_ord(beta, gamma)) = prod_ord(1, 1)  by rewrite n13, n9
+        n14b: pot_ord(1, suma_ord(beta, gamma)) = prod_ord(pot_ord(1, beta), 1)  by rewrite n10, n14a
+        n14: pot_ord(1, suma_ord(beta, gamma)) = prod_ord(pot_ord(1, beta), pot_ord(1, gamma))
+            by rewrite n11, n14b
+        n15: pot_ord(alpha, suma_ord(beta, gamma)) = prod_ord(pot_ord(alpha, beta), pot_ord(alpha, gamma))
+            by rewrite n7, n14
+      box b16a: assume n16: 1 < alpha
+        n17a: ordinal(alpha) and 1 < alpha                    by both n2, n16
+        n17b: (ordinal(alpha) and 1 < alpha) and ordinal(beta)  by both n17a, n4
+        n17: forall gamma: ordinal(gamma)
+            -> pot_ord(alpha, suma_ord(beta, gamma)) = prod_ord(pot_ord(alpha, beta), pot_ord(alpha, gamma))
+            by apply lema_potencia_ordinal_suma_mayor(alpha, beta), n17b
+        n18: ordinal(gamma)
+            -> pot_ord(alpha, suma_ord(beta, gamma)) = prod_ord(pot_ord(alpha, beta), pot_ord(alpha, gamma))
+            by n17(gamma)
+        n19: pot_ord(alpha, suma_ord(beta, gamma)) = prod_ord(pot_ord(alpha, beta), pot_ord(alpha, gamma))
+            by apply n18, n5
+      n20: pot_ord(alpha, suma_ord(beta, gamma)) = prod_ord(pot_ord(alpha, beta), pot_ord(alpha, gamma))
+          by cases n6, b7a, b16a
+    n21: ((ordinal(alpha) and 0 < alpha) and ordinal(beta)) and ordinal(gamma)
+        -> pot_ord(alpha, suma_ord(beta, gamma)) = prod_ord(pot_ord(alpha, beta), pot_ord(alpha, gamma))
+        by intro b1b
+qed by intro b1a

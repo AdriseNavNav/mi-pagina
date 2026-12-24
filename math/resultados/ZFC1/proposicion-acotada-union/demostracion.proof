@@ -1,0 +1,61 @@
+# prop:acotada-union
+# Proposición
+theorem prop_acotada_union: forall x, y, z: z = (x cup y)
+    <-> ((forall z': z' in x -> z' in z) and (forall z': z' in y -> z' in z))
+    and (forall w: w in z -> w in x or w in y)
+proof
+  box b1a: let x, y, z
+    n1: forall w: w in (x cup y) <-> w in x or w in y         by prop_union_elementos(x, y)
+    box b2a: assume n2: z = (x cup y)
+      n3: forall w: w in z <-> w in x or w in y               by rewrite n2, n1
+      box b4a: let w
+        box b4b: assume n4: w in x
+          n5: w in z <-> w in x or w in y                     by n3(w)
+          n6a: w in x or w in y                               by either n4
+          n6: w in z                                          by apply n5, n6a
+        n7: w in x -> w in z                                  by intro b4b
+      n8: forall w: w in x -> w in z                          by intro b4a
+      box b9a: let w
+        box b9b: assume n9: w in y
+          n10: w in z <-> w in x or w in y                    by n3(w)
+          n11a: w in x or w in y                              by either n9
+          n11: w in z                                         by apply n10, n11a
+        n12: w in y -> w in z                                 by intro b9b
+      n13: forall w: w in y -> w in z                         by intro b9a
+      box b14a: let w
+        box b14b: assume n14: w in z
+          n15: w in z <-> w in x or w in y                    by n3(w)
+          n16: w in x or w in y                               by apply n15, n14
+        n17: w in z -> w in x or w in y                       by intro b14b
+      n18: forall w: w in z -> w in x or w in y               by intro b14a
+      n19a: (forall w: w in x -> w in z) and (forall w: w in y -> w in z)  by both n8, n13
+      n19: ((forall w: w in x -> w in z) and (forall w: w in y -> w in z))
+          and (forall w: w in z -> w in x or w in y)
+          by both n19a, n18
+    box b20a: assume n20: ((forall w: w in x -> w in z) and (forall w: w in y -> w in z))
+        and (forall w: w in z -> w in x or w in y)
+      n21: forall w: w in x -> w in z                         by part n20
+      n22: forall w: w in y -> w in z                         by part n20
+      n23: forall w: w in z -> w in x or w in y               by part n20
+      box b24a: let w
+        n24: w in x -> w in z                                 by n21(w)
+        n25: w in y -> w in z                                 by n22(w)
+        n26: w in z -> w in x or w in y                       by n23(w)
+        n27: w in (x cup y) <-> w in x or w in y              by n1(w)
+        box b28a: assume n28a: w in z
+          n28b: w in x or w in y                              by apply n26, n28a
+          n28c: w in (x cup y)                                by apply n27, n28b
+        box b28b: assume n28d: w in (x cup y)
+          n28e: w in x or w in y                              by apply n27, n28d
+          box b28c: assume n28f: w in x
+            n28g: w in z                                      by apply n24, n28f
+          box b28d: assume n28h: w in y
+            n28i: w in z                                      by apply n25, n28h
+          n28j: w in z                                        by cases n28e, b28c, b28d
+        n28: w in z <-> w in (x cup y)                        by iff b28a, b28b
+      n29: forall w: w in z <-> w in (x cup y)                by intro b24a
+      n30: z = (x cup y)                                      by apply cor_igualdad_extensional(z, x cup y), n29
+    n31: z = (x cup y) <-> ((forall w: w in x -> w in z) and (forall w: w in y -> w in z))
+        and (forall w: w in z -> w in x or w in y)
+        by iff b2a, b20a
+qed by intro b1a

@@ -1,0 +1,35 @@
+# prop:satisface-negacion
+# Proposición
+theorem prop_satisface_negacion: forall a, s, M, E: a in niv(omega) and s in finseq(M)
+    -> (satisface(M, E, cod_neg(a), s) <-> not satisface(M, E, a, s))
+proof
+  box b1a: let a, s, M, E
+    box b1b: assume n1: a in niv(omega) and s in finseq(M)
+      n2: a in niv(omega)                                     by part n1
+      n3: s in finseq(M)                                      by part n1
+      n4: pair(a, a) in niv(omega)                            by apply cor_unitario_hereditario(a), n2
+      n5a: pair(a, a) in niv(omega) and s in finseq(M)        by both n4, n3
+      n5: satisface(M, E, cod_inc(pair(a, a)), s) <-> exists b: b in pair(a, a)
+          and not satisface(M, E, b, s)
+          by apply prop_satisface_incompatibilidad(pair(a, a), s, M, E), n5a
+      n6: cod_neg(a) = cod_inc(pair(a, a))                    by def cod_neg(a)
+      n7: satisface(M, E, cod_neg(a), s) <-> exists b: b in pair(a, a) and not satisface(M, E, b, s)
+          by rewrite n6, n5
+      box b8a: assume n8: satisface(M, E, cod_neg(a), s)
+        n9: exists b: b in pair(a, a) and not satisface(M, E, b, s)  by apply n7, n8
+        box b10a: let b; assume n10: b in pair(a, a) and not satisface(M, E, b, s)
+          n11: b in pair(a, a)                                by part n10
+          n12: not satisface(M, E, b, s)                      by part n10
+          n13: b = a                                          by apply prop_unitario_elementos(a, b), n11
+          n14: not satisface(M, E, a, s)                      by rewrite n13, n12
+        n15: not satisface(M, E, a, s)                        by obtain n9, b10a
+      box b16a: assume n16: not satisface(M, E, a, s)
+        n17: a in pair(a, a)                                  by prop_unitario_pertenece(a)
+        n18: a in pair(a, a) and not satisface(M, E, a, s)    by both n17, n16
+        n19: exists b: b in pair(a, a) and not satisface(M, E, b, s)  by witness a for n18
+        n20: satisface(M, E, cod_neg(a), s)                   by apply n7, n19
+      n21: satisface(M, E, cod_neg(a), s) <-> not satisface(M, E, a, s)  by iff b8a, b16a
+    n22: a in niv(omega) and s in finseq(M)
+        -> (satisface(M, E, cod_neg(a), s) <-> not satisface(M, E, a, s))
+        by intro b1b
+qed by intro b1a

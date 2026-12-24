@@ -1,0 +1,88 @@
+# lem:creciente-buen-orden
+# Lema
+theorem lem_creciente_buen_orden: forall A, R, f:
+    ((forall X: X subset A and X != empty -> exists m: m in X
+    and (forall x: x in X -> not tuple(x, m) in R)) and app(f, A, A))
+    and (forall x, y: (x in A and y in A) and tuple(x, y) in R -> tuple(val(f, x), val(f, y)) in R)
+    -> forall a: a in A -> not tuple(val(f, a), a) in R
+proof
+  box b1a: let A, R, f
+    box b1b: assume n1:
+        ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and app(f, A, A))
+        and (forall x, y: (x in A and y in A) and tuple(x, y) in R -> tuple(val(f, x), val(f, y)) in R)
+      n2: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by part n1
+      n3: app(f, A, A)                                        by part n1
+      n4: forall x, y: (x in A and y in A) and tuple(x, y) in R -> tuple(val(f, x), val(f, y)) in R
+          by part n1
+      box b5a: let z
+        n5: z in sep{z => tuple(val(f, z), z) in R}(A) <-> z in A and tuple(val(f, z), z) in R
+            by prop_separacion_elementos{x => tuple(val(f, x), x) in R}(A, z)
+        box b6a: assume n6a: z in sep{z => tuple(val(f, z), z) in R}(A)
+          n6b: z in A and tuple(val(f, z), z) in R            by apply n5, n6a
+          n6c: z in A                                         by part n6b
+        n6: z in sep{z => tuple(val(f, z), z) in R}(A) -> z in A  by intro b6a
+      n7: forall z: z in sep{z' => tuple(val(f, z'), z') in R}(A) -> z in A  by intro b5a
+      n8: sep{z => tuple(val(f, z), z) in R}(A) subset A
+          by apply def subset(sep{z => tuple(val(f, z), z) in R}(A), A), n7
+      box b9a: assume n9: sep{z => tuple(val(f, z), z) in R}(A) != empty
+        n10: sep{z => tuple(val(f, z), z) in R}(A) subset A
+            and sep{z => tuple(val(f, z), z) in R}(A) != empty -> exists m:
+            m in sep{z => tuple(val(f, z), z) in R}(A)
+            and (forall x: x in sep{z => tuple(val(f, z), z) in R}(A) -> not tuple(x, m) in R)
+            by n2(sep{z => tuple(val(f, z), z) in R}(A))
+        n11: sep{z => tuple(val(f, z), z) in R}(A) subset A
+            and sep{z => tuple(val(f, z), z) in R}(A) != empty
+            by both n8, n9
+        n12: exists m: m in sep{z => tuple(val(f, z), z) in R}(A)
+            and (forall x: x in sep{z => tuple(val(f, z), z) in R}(A) -> not tuple(x, m) in R)
+            by apply n10, n11
+        box b13a: let b; assume n13: b in sep{z => tuple(val(f, z), z) in R}(A)
+            and (forall x: x in sep{z => tuple(val(f, z), z) in R}(A) -> not tuple(x, b) in R)
+          n14: b in sep{z => tuple(val(f, z), z) in R}(A)     by part n13
+          n15: forall x: x in sep{z => tuple(val(f, z), z) in R}(A) -> not tuple(x, b) in R  by part n13
+          n16: b in sep{z => tuple(val(f, z), z) in R}(A) <-> b in A and tuple(val(f, b), b) in R
+              by prop_separacion_elementos{x => tuple(val(f, x), x) in R}(A, b)
+          n17a: b in A and tuple(val(f, b), b) in R           by apply n16, n14
+          n17: b in A                                         by part n17a
+          n18: tuple(val(f, b), b) in R                       by part n17a
+          n19a: app(f, A, A) and b in A                       by both n3, n17
+          n19: val(f, b) in A                                 by apply prop_aplicacion_valor(f, A, A, b), n19a
+          n20: (val(f, b) in A and b in A) and tuple(val(f, b), b) in R
+              -> tuple(val(f, val(f, b)), val(f, b)) in R
+              by n4(val(f, b), b)
+          n21a: val(f, b) in A and b in A                     by both n19, n17
+          n21b: (val(f, b) in A and b in A) and tuple(val(f, b), b) in R  by both n21a, n18
+          n21: tuple(val(f, val(f, b)), val(f, b)) in R       by apply n20, n21b
+          n22: val(f, b) in sep{z => tuple(val(f, z), z) in R}(A) <-> val(f, b) in A
+              and tuple(val(f, val(f, b)), val(f, b)) in R
+              by prop_separacion_elementos{x => tuple(val(f, x), x) in R}(A, val(f, b))
+          n23a: val(f, b) in A and tuple(val(f, val(f, b)), val(f, b)) in R  by both n19, n21
+          n23: val(f, b) in sep{z => tuple(val(f, z), z) in R}(A)  by apply n22, n23a
+          n24: val(f, b) in sep{z => tuple(val(f, z), z) in R}(A) -> not tuple(val(f, b), b) in R
+              by n15(val(f, b))
+          n25: not tuple(val(f, b), b) in R                   by apply n24, n23
+          n26: false                                          by apply n25, n18
+        n27: false                                            by obtain n12, b13a
+      n28: sep{z => tuple(val(f, z), z) in R}(A) = empty      by contradiction b9a
+      box b29a: let a
+        box b29b: assume n29: a in A
+          box b30a: assume n30: tuple(val(f, a), a) in R
+            n31: a in sep{z => tuple(val(f, z), z) in R}(A) <-> a in A and tuple(val(f, a), a) in R
+                by prop_separacion_elementos{x => tuple(val(f, x), x) in R}(A, a)
+            n32a: a in A and tuple(val(f, a), a) in R         by both n29, n30
+            n32: a in sep{z => tuple(val(f, z), z) in R}(A)   by apply n31, n32a
+            n33: a in empty                                   by rewrite n28, n32
+            n34: not a in empty                               by prop_vacio_sin_elementos(a)
+            n35: false                                        by apply n34, n33
+          n36: not tuple(val(f, a), a) in R                   by intro b30a
+        n37: a in A -> not tuple(val(f, a), a) in R           by intro b29b
+      n38: forall a: a in A -> not tuple(val(f, a), a) in R   by intro b29a
+    n39: ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and app(f, A, A))
+        and (forall x, y: (x in A and y in A) and tuple(x, y) in R -> tuple(val(f, x), val(f, y)) in R)
+        -> forall a: a in A -> not tuple(val(f, a), a) in R
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,27 @@
+# prop:orden-inductivo-no-vacio
+# Proposición
+theorem prop_orden_inductivo_no_vacio: forall P, R: ord_inductivo(P, R) -> P != empty
+proof
+  box b1a: let P, R
+    box b1b: assume n1: ord_inductivo(P, R)
+      n2: ord_parcial(R, P)
+          and (forall C: C subset P and cadena(C, R) -> exists c: c in P
+          and (forall x: x in C -> tuple(x, c) in R))
+          by apply def ord_inductivo(P, R), n1
+      n3: forall C: C subset P and cadena(C, R) -> exists c: c in P
+          and (forall x: x in C -> tuple(x, c) in R)
+          by part n2
+      n4: empty subset P and cadena(empty, R) -> exists c: c in P
+          and (forall x: x in empty -> tuple(x, c) in R)
+          by n3(empty)
+      n5: empty subset P                                      by prop_vacio_subconjunto(P)
+      n6: cadena(empty, R)                                    by lema_cadena_vacia(R)
+      n7a: empty subset P and cadena(empty, R)                by both n5, n6
+      n7: exists c: c in P and (forall x: x in empty -> tuple(x, c) in R)  by apply n4, n7a
+      box b8a: let c; assume n8: c in P and (forall x: x in empty -> tuple(x, c) in R)
+        n9: c in P                                            by part n8
+        n10: exists z: z in P                                 by witness c for n9
+        n11: P != empty                                       by apply prop_no_vacio(P), n10
+      n12: P != empty                                         by obtain n7, b8a
+    n13: ord_inductivo(P, R) -> P != empty                    by intro b1b
+qed by intro b1a

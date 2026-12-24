@@ -1,0 +1,39 @@
+# prop:permutada-reemplazo
+# Proposición
+theorem prop_permutada_reemplazo[P(_, _, _), T(_, _)]: forall e:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x) -> forall A:
+    (forall x: x in desc{x' => T(A, x')}(e) -> exists! y: P(x, y, A)) -> exists b: forall x:
+    x in desc{x' => T(A, x')}(e) -> exists y: y in desc{x' => T(b, x')}(e) and P(x, y, A)
+proof
+  box b1a: let e
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x
+      box b2a: let A
+        box b2b: assume n2: forall x: x in desc{x' => T(A, x')}(e) -> exists! y: P(x, y, A)
+          n3: (forall x: x in desc{x' => T(A, x')}(e) -> exists! y: P(x, y, A)) -> exists c: forall x:
+              x in desc{x' => T(A, x')}(e) -> exists y: y in c and P(x, y, A)
+              by Reem{x, y => P(x, y, A)}(desc{x => T(A, x)}(e))
+          n4: exists c: forall x: x in desc{x' => T(A, x')}(e) -> exists y: y in c and P(x, y, A)
+              by apply n3, n2
+          box b5a: let c; assume n5: forall x: x in desc{x' => T(A, x')}(e) -> exists y: y in c
+              and P(x, y, A)
+            n6: desc{x => T(desc{x' => T(c, x')}(e), x)}(e) = c  by n1(c)
+            n7: forall x: x in desc{x' => T(A, x')}(e) -> exists y:
+                y in desc{x' => T(desc{x'' => T(c, x'')}(e), x')}(e) and P(x, y, A)
+                by rewrite n6, n5
+            n8: exists b: forall x: x in desc{x' => T(A, x')}(e) -> exists y: y in desc{x' => T(b, x')}(e)
+                and P(x, y, A)
+                by witness desc{x => T(c, x)}(e) for n7
+          n9: exists b: forall x: x in desc{x' => T(A, x')}(e) -> exists y: y in desc{x' => T(b, x')}(e)
+              and P(x, y, A)
+              by obtain n4, b5a
+        n10: (forall x: x in desc{x' => T(A, x')}(e) -> exists! y: P(x, y, A)) -> exists b: forall x:
+            x in desc{x' => T(A, x')}(e) -> exists y: y in desc{x' => T(b, x')}(e) and P(x, y, A)
+            by intro b2b
+      n11: forall A: (forall x: x in desc{x' => T(A, x')}(e) -> exists! y: P(x, y, A)) -> exists b:
+          forall x: x in desc{x' => T(A, x')}(e) -> exists y: y in desc{x' => T(b, x')}(e) and P(x, y, A)
+          by intro b2a
+    n12: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x) -> forall A:
+        (forall x: x in desc{x' => T(A, x')}(e) -> exists! y: P(x, y, A)) -> exists b: forall x:
+        x in desc{x' => T(A, x')}(e) -> exists y: y in desc{x' => T(b, x')}(e) and P(x, y, A)
+        by intro b1b
+qed by intro b1a

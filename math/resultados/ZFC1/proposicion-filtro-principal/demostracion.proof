@@ -1,0 +1,85 @@
+# prop:filtro-principal
+# Proposición
+theorem prop_filtro_principal: forall a, E: a in E -> filtro(sep{x => a in x}(power(E)), E)
+proof
+  box b1a: let a, E
+    box b1b: assume n1: a in E
+      box b2a: let X
+        box b2b: assume n2: X in sep{X => a in X}(power(E))
+          n3: X subset E and a in X                           by apply lema_principal_elementos(X, a, E), n2
+          n4: X subset E                                      by part n3
+          n5: X in power(E)                                   by apply prop_potencia_elementos(E, X), n4
+        n6: X in sep{X => a in X}(power(E)) -> X in power(E)  by intro b2b
+      n7: forall X: X in sep{X' => a in X'}(power(E)) -> X in power(E)  by intro b2a
+      n8: sep{X => a in X}(power(E)) subset power(E)
+          by apply def subset(sep{X => a in X}(power(E)), power(E)), n7
+      n9: E subset E                                          by prop_inclusion_reflexiva(E)
+      n10a: E subset E and a in E                             by both n9, n1
+      n10: E in sep{X => a in X}(power(E))                    by apply lema_principal_elementos(E, a, E), n10a
+      box b11a: assume n11: empty in sep{X => a in X}(power(E))
+        n12: empty subset E and a in empty                    by apply lema_principal_elementos(empty, a, E), n11
+        n13: a in empty                                       by part n12
+        n14: not a in empty                                   by prop_vacio_sin_elementos(a)
+        n15: false                                            by apply n14, n13
+      n16: not empty in sep{X => a in X}(power(E))            by intro b11a
+      box b17a: let X, Y
+        box b17b: assume n17: X in sep{X => a in X}(power(E)) and Y in sep{X => a in X}(power(E))
+          n18: X in sep{X => a in X}(power(E))                by part n17
+          n19: Y in sep{X => a in X}(power(E))                by part n17
+          n20: X subset E and a in X                          by apply lema_principal_elementos(X, a, E), n18
+          n21: Y subset E and a in Y                          by apply lema_principal_elementos(Y, a, E), n19
+          n22: cap(X, Y) subset X                             by prop_interseccion_contenida(X, Y)
+          n23: X subset E                                     by part n20
+          n24a: cap(X, Y) subset X and X subset E             by both n22, n23
+          n24: cap(X, Y) subset E                             by apply prop_inclusion_transitiva(cap(X, Y), X, E), n24a
+          n25: a in cap(X, Y) <-> a in X and a in Y           by prop_interseccion_elementos(X, Y, a)
+          n26a: a in X                                        by part n20
+          n26b: a in Y                                        by part n21
+          n26c: a in X and a in Y                             by both n26a, n26b
+          n26: a in cap(X, Y)                                 by apply n25, n26c
+          n27a: cap(X, Y) subset E and a in cap(X, Y)         by both n24, n26
+          n27: cap(X, Y) in sep{X => a in X}(power(E))
+              by apply lema_principal_elementos(cap(X, Y), a, E), n27a
+        n28: X in sep{X => a in X}(power(E)) and Y in sep{X => a in X}(power(E))
+            -> cap(X, Y) in sep{X => a in X}(power(E))
+            by intro b17b
+      n29: forall X, Y: X in sep{X' => a in X'}(power(E)) and Y in sep{X' => a in X'}(power(E))
+          -> cap(X, Y) in sep{X' => a in X'}(power(E))
+          by intro b17a
+      box b30a: let X, Y
+        box b30b: assume n30: (X in sep{X => a in X}(power(E)) and X subset Y) and Y subset E
+          n31: X in sep{X => a in X}(power(E))                by part n30
+          n32: X subset Y                                     by part n30
+          n33: Y subset E                                     by part n30
+          n34: X subset E and a in X                          by apply lema_principal_elementos(X, a, E), n31
+          n35: forall z: z in X -> z in Y                     by apply def subset(X, Y), n32
+          n36: a in X -> a in Y                               by n35(a)
+          n37a: a in X                                        by part n34
+          n37: a in Y                                         by apply n36, n37a
+          n38a: Y subset E and a in Y                         by both n33, n37
+          n38: Y in sep{X => a in X}(power(E))                by apply lema_principal_elementos(Y, a, E), n38a
+        n39: (X in sep{X => a in X}(power(E)) and X subset Y) and Y subset E
+            -> Y in sep{X => a in X}(power(E))
+            by intro b30b
+      n40: forall X, Y: (X in sep{X' => a in X'}(power(E)) and X subset Y) and Y subset E
+          -> Y in sep{X' => a in X'}(power(E))
+          by intro b30a
+      n41a: sep{X => a in X}(power(E)) subset power(E) and E in sep{X => a in X}(power(E))  by both n8, n10
+      n41b: (sep{X => a in X}(power(E)) subset power(E) and E in sep{X => a in X}(power(E)))
+          and not empty in sep{X => a in X}(power(E))
+          by both n41a, n16
+      n41c: ((sep{X => a in X}(power(E)) subset power(E) and E in sep{X => a in X}(power(E)))
+          and not empty in sep{X => a in X}(power(E)))
+          and (forall X, Y: X in sep{X' => a in X'}(power(E)) and Y in sep{X' => a in X'}(power(E))
+          -> cap(X, Y) in sep{X' => a in X'}(power(E)))
+          by both n41b, n29
+      n41: (((sep{X => a in X}(power(E)) subset power(E) and E in sep{X => a in X}(power(E)))
+          and not empty in sep{X => a in X}(power(E)))
+          and (forall X, Y: X in sep{X' => a in X'}(power(E)) and Y in sep{X' => a in X'}(power(E))
+          -> cap(X, Y) in sep{X' => a in X'}(power(E))))
+          and (forall X, Y: (X in sep{X' => a in X'}(power(E)) and X subset Y) and Y subset E
+          -> Y in sep{X' => a in X'}(power(E)))
+          by both n41c, n40
+      n42: filtro(sep{X => a in X}(power(E)), E)              by apply def filtro(sep{X => a in X}(power(E)), E), n41
+    n43: a in E -> filtro(sep{X => a in X}(power(E)), E)      by intro b1b
+qed by intro b1a

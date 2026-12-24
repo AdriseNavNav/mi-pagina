@@ -1,0 +1,40 @@
+# lema:union-numerable-sin-vacio
+# Lema
+theorem lema_union_numerable_sin_vacio: forall G: (G != empty and dominado(G, omega))
+    and (not empty in G and (forall x: x in G -> dominado(x, omega))) -> dominado(union(G), omega)
+proof
+  box b1a: let G
+    box b1b: assume n1: (G != empty and dominado(G, omega))
+        and (not empty in G and (forall x: x in G -> dominado(x, omega)))
+      n2a: dominado(G, omega)                                 by part n1
+      n2b: G != empty                                         by part n1
+      n2: dominado(G, omega) and G != empty                   by both n2a, n2b
+      n3: not empty in G and (forall x: x in G -> dominado(x, omega))  by part n1
+      n4: exists t: sobre(t, omega, G)                        by apply prop_dominacion_sobreyeccion(G, omega), n2
+      box b5a: let t; assume n5: sobre(t, omega, G)
+        n6: sobre(t, omega, G) and (not empty in G and (forall x: x in G -> dominado(x, omega)))
+            by both n5, n3
+        n7: exists g: forall n: n in omega -> sobre(val(g, n), omega, val(t, n))
+            by apply lema_eleccion_sobreyecciones(t, G), n6
+        box b8a: let g; assume n8: forall n: n in omega -> sobre(val(g, n), omega, val(t, n))
+          n9: sobre(t, omega, G) and (forall n: n in omega -> sobre(val(g, n), omega, val(t, n)))
+              by both n5, n8
+          n10: exists h: app(h, prod(omega, omega), union(G))
+              and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a))
+              by apply lema_union_aplicacion_producto(t, G, g), n9
+          box b11a: let h; assume n11: app(h, prod(omega, omega), union(G))
+              and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a))
+            n12a: (sobre(t, omega, G) and (forall n: n in omega -> sobre(val(g, n), omega, val(t, n))))
+                and (app(h, prod(omega, omega), union(G))
+                and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a)))
+                by both n9, n11
+            n12: sobre(h, prod(omega, omega), union(G))
+                by apply lema_union_sobreyeccion_producto(t, G, g, h), n12a
+            n13: dominado(union(G), omega)                    by apply lema_sobreyeccion_producto_dominado(h, union(G)), n12
+          n14: dominado(union(G), omega)                      by obtain n10, b11a
+        n15: dominado(union(G), omega)                        by obtain n7, b8a
+      n16: dominado(union(G), omega)                          by obtain n4, b5a
+    n17: (G != empty and dominado(G, omega))
+        and (not empty in G and (forall x: x in G -> dominado(x, omega))) -> dominado(union(G), omega)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,89 @@
+# lema:funciones-por-sobreyeccion
+# Lema
+theorem lema_funciones_por_sobreyeccion: forall f, A, C, B: sobre(f, A, C)
+    -> dominado(funcs(C, B), funcs(A, B))
+proof
+  box b1a: let f, A, C, B
+    box b1b: assume n1: sobre(f, A, C)
+      n2: app(f, A, C) and im(f) = C                          by apply def sobre(f, A, C), n1
+      n3: app(f, A, C)                                        by part n2
+      box b4a: let u
+        box b4b: assume n4: u in funcs(C, B)
+          n5: app(u, C, B)                                    by apply prop_conjunto_funciones_elementos(u, C, B), n4
+          n6a: app(f, A, C) and app(u, C, B)                  by both n3, n5
+          n6: app(comp(u, f), A, B)                           by apply prop_composicion_aplicacion(f, A, C, u, B), n6a
+          n7: comp(u, f) in funcs(A, B)                       by apply prop_conjunto_funciones_elementos(comp(u, f), A, B), n6
+        n8: u in funcs(C, B) -> comp(u, f) in funcs(A, B)     by intro b4b
+      n9: forall u: u in funcs(C, B) -> comp(u, f) in funcs(A, B)  by intro b4a
+      box b10a: let u, v
+        box b10b: assume n10: (u in funcs(C, B) and v in funcs(C, B)) and comp(u, f) = comp(v, f)
+          n11: u in funcs(C, B)                               by part n10
+          n12: v in funcs(C, B)                               by part n10
+          n13: comp(u, f) = comp(v, f)                        by part n10
+          n14: app(u, C, B)                                   by apply prop_conjunto_funciones_elementos(u, C, B), n11
+          n15: app(v, C, B)                                   by apply prop_conjunto_funciones_elementos(v, C, B), n12
+          box b16a: let c
+            box b16b: assume n16: c in C
+              n17a: sobre(f, A, C) and c in C                 by both n1, n16
+              n17: exists a: a in A and c = val(f, a)
+                  by apply lema_sobreyectiva_preimagen(f, A, C, c), n17a
+              box b18a: let a; assume n18: a in A and c = val(f, a)
+                n19: a in A                                   by part n18
+                n20: c = val(f, a)                            by part n18
+                n21a: app(f, A, C) and app(u, C, B)           by both n3, n14
+                n21b: (app(f, A, C) and app(u, C, B)) and a in A  by both n21a, n19
+                n21: val(comp(u, f), a) = val(u, val(f, a))
+                    by apply lema_composicion_valor_aplicacion(f, A, C, u, B, a), n21b
+                n22a: app(f, A, C) and app(v, C, B)           by both n3, n15
+                n22b: (app(f, A, C) and app(v, C, B)) and a in A  by both n22a, n19
+                n22: val(comp(v, f), a) = val(v, val(f, a))
+                    by apply lema_composicion_valor_aplicacion(f, A, C, v, B, a), n22b
+                n23a: val(comp(u, f), a) = val(v, val(f, a))  by rewrite n13, n22
+                n23b: val(u, val(f, a)) = val(v, val(f, a))   by rewrite n21, n23a
+                n23: val(u, c) = val(v, c)                    by rewrite n20, n23b
+              n24: val(u, c) = val(v, c)                      by obtain n17, b18a
+            n25: c in C -> val(u, c) = val(v, c)              by intro b16b
+          n26: forall c: c in C -> val(u, c) = val(v, c)      by intro b16a
+          n27a: app(u, C, B) and app(v, C, B)                 by both n14, n15
+          n27b: (app(u, C, B) and app(v, C, B)) and (forall c: c in C -> val(u, c) = val(v, c))
+              by both n27a, n26
+          n27: u = v                                          by apply lema_aplicacion_extensional(u, C, B, v, B), n27b
+        n28: (u in funcs(C, B) and v in funcs(C, B)) and comp(u, f) = comp(v, f) -> u = v  by intro b10b
+      n29: forall u, v: (u in funcs(C, B) and v in funcs(C, B)) and comp(u, f) = comp(v, f) -> u = v
+          by intro b10a
+      box b30a: assume n30a: (forall u: u in funcs(C, B) -> comp(u, f) in funcs(A, B))
+          and (forall u, v: (u in funcs(C, B) and v in funcs(C, B)) and comp(u, f) = comp(v, f) -> u = v)
+        box b30b: let x
+          n30b: x in funcs(C, B) -> desc{x' => x' = comp(x, f)}(f) in funcs(A, B)
+              by rewrite aux_desc_termino(f, comp(x, f)), n9(x)
+        n30c: forall x: x in funcs(C, B) -> desc{x' => x' = comp(x, f)}(f) in funcs(A, B)  by intro b30b
+        box b30c: let x
+          box b30d: let z
+            n30d: (x in funcs(C, B) and z in funcs(C, B)) and desc{x' => x' = comp(x, f)}(f) = comp(z, f)
+                -> x = z
+                by rewrite aux_desc_termino(f, comp(x, f)), n29(x, z)
+            n30e: (x in funcs(C, B) and z in funcs(C, B))
+                and desc{x' => x' = comp(x, f)}(f) = desc{x => x = comp(z, f)}(f) -> x = z
+                by rewrite aux_desc_termino(f, comp(z, f)), n30d
+          n30f: forall z: (x in funcs(C, B) and z in funcs(C, B))
+              and desc{x' => x' = comp(x, f)}(f) = desc{x => x = comp(z, f)}(f) -> x = z
+              by intro b30d
+        n30g: forall x, z: (x in funcs(C, B) and z in funcs(C, B))
+            and desc{x' => x' = comp(x, f)}(f) = desc{x' => x' = comp(z, f)}(f) -> x = z
+            by intro b30c
+        n30h: (forall x: x in funcs(C, B) -> desc{x' => x' = comp(x, f)}(f) in funcs(A, B))
+            and (forall x, z: (x in funcs(C, B) and z in funcs(C, B))
+            and desc{x' => x' = comp(x, f)}(f) = desc{x' => x' = comp(z, f)}(f) -> x = z)
+            by both n30c, n30g
+        n30i: dominado(funcs(C, B), funcs(A, B))
+            by apply lema_inyeccion_explicita{x, y => y = comp(x, f)}(f, funcs(C, B), funcs(A, B)), n30h
+      n30j: (forall u: u in funcs(C, B) -> comp(u, f) in funcs(A, B))
+          and (forall u, v: (u in funcs(C, B) and v in funcs(C, B)) and comp(u, f) = comp(v, f) -> u = v)
+          -> dominado(funcs(C, B), funcs(A, B))
+          by intro b30a
+      n30k: (forall u: u in funcs(C, B) -> comp(u, f) in funcs(A, B))
+          and (forall u, v: (u in funcs(C, B) and v in funcs(C, B)) and comp(u, f) = comp(v, f) -> u = v)
+          by both n9, n29
+      n30: dominado(funcs(C, B), funcs(A, B))                 by apply n30j, n30k
+    n31: sobre(f, A, C) -> dominado(funcs(C, B), funcs(A, B))  by intro b1b
+qed by intro b1a

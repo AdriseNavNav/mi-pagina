@@ -1,0 +1,39 @@
+# lema:union-complemento-propio
+# Lema
+theorem lema_union_complemento_propio: forall B, A, X: (B subset A and X subset B) and X != B
+    -> (X cup dif(A, B)) != A
+proof
+  box b1a: let B, A, X
+    box b1b: assume n1: (B subset A and X subset B) and X != B
+      n2: B subset A                                          by part n1
+      n3: X subset B                                          by part n1
+      n4: X != B                                              by part n1
+      n5a: X subset B and X != B                              by both n3, n4
+      n5: exists b: b in B and not b in X                     by apply lema_subconjunto_propio_elemento(X, B), n5a
+      n6: forall z: z in B -> z in A                          by apply def subset(B, A), n2
+      box b7a: let b; assume n7: b in B and not b in X
+        n8: b in B -> b in A                                  by n6(b)
+        n9: b in (X cup dif(A, B)) <-> b in X or b in dif(A, B)  by prop_union_elementos(X, dif(A, B), b)
+        n10: b in dif(A, B) <-> b in A and not b in B         by prop_diferencia_elementos(A, B, b)
+        n11a: b in B                                          by part n7
+        n11: b in A                                           by apply n8, n11a
+        box b12a: assume n12a: b in (X cup dif(A, B))
+          n12b: not b in X                                    by part n7
+          n12c: b in X or b in dif(A, B)                      by apply n9, n12a
+          box b12b: assume n12d: b in X
+            n12e: false                                       by apply n12b, n12d
+            n12f: b in dif(A, B)                              by absurd n12e
+          box b12c: assume n12g: b in dif(A, B)
+          n12h: b in dif(A, B)                                by cases n12c, b12b, b12c
+          n12i: b in A and not b in B                         by apply n10, n12h
+          n12j: not b in B                                    by part n12i
+          n12k: false                                         by apply n12j, n11a
+          n12l: false                                         by n12k
+        n12: not b in (X cup dif(A, B))                       by intro b12a
+        box b13a: assume n13: (X cup dif(A, B)) = A
+          n14: b in (X cup dif(A, B))                         by rewrite n13, n11
+          n15: false                                          by apply n12, n14
+        n16: (X cup dif(A, B)) != A                           by intro b13a
+      n17: (X cup dif(A, B)) != A                             by obtain n5, b7a
+    n18: (B subset A and X subset B) and X != B -> (X cup dif(A, B)) != A  by intro b1b
+qed by intro b1a

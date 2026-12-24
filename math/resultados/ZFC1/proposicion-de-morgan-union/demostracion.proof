@@ -1,0 +1,59 @@
+# prop:de-morgan-union
+# Proposición (De Morgan)
+theorem prop_de_morgan_union: forall x, y, z: dif(x, y cup z) = cap(dif(x, y), dif(x, z))
+proof
+  box b1a: let x, y, z
+    box b1b: let w
+      n1: w in dif(x, y cup z) <-> w in x and not w in (y cup z)
+          by prop_diferencia_elementos(x, y cup z, w)
+      n2: w in (y cup z) <-> w in y or w in z                 by prop_union_elementos(y, z, w)
+      n3: w in cap(dif(x, y), dif(x, z)) <-> w in dif(x, y) and w in dif(x, z)
+          by prop_interseccion_elementos(dif(x, y), dif(x, z), w)
+      n4: w in dif(x, y) <-> w in x and not w in y            by prop_diferencia_elementos(x, y, w)
+      n5: w in dif(x, z) <-> w in x and not w in z            by prop_diferencia_elementos(x, z, w)
+      box b6a: assume n6a: w in dif(x, y cup z)
+        n6b: w in x and not w in (y cup z)                    by apply n1, n6a
+        n6c: w in x                                           by part n6b
+        box b6b: assume n6d: w in y
+          n6e: w in y or w in z                               by either n6d
+          n6f: w in (y cup z)                                 by apply n2, n6e
+          n6g: not w in (y cup z)                             by part n6b
+          n6h: false                                          by apply n6g, n6f
+        n6i: not w in y                                       by intro b6b
+        n6j: w in x and not w in y                            by both n6c, n6i
+        n6k: w in dif(x, y)                                   by apply n4, n6j
+        box b6c: assume n6l: w in z
+          n6m: w in y or w in z                               by either n6l
+          n6n: w in (y cup z)                                 by apply n2, n6m
+          n6o: not w in (y cup z)                             by part n6b
+          n6p: false                                          by apply n6o, n6n
+        n6q: not w in z                                       by intro b6c
+        n6r: w in x and not w in z                            by both n6c, n6q
+        n6s: w in dif(x, z)                                   by apply n5, n6r
+        n6t: w in dif(x, y) and w in dif(x, z)                by both n6k, n6s
+        n6u: w in cap(dif(x, y), dif(x, z))                   by apply n3, n6t
+      box b6d: assume n6v: w in cap(dif(x, y), dif(x, z))
+        n6w: w in dif(x, y) and w in dif(x, z)                by apply n3, n6v
+        n6x: w in dif(x, z)                                   by part n6w
+        n6y: w in x and not w in z                            by apply n5, n6x
+        n6z: w in x                                           by part n6y
+        box b6e: assume n6aa: w in (y cup z)
+          n6ab: w in y or w in z                              by apply n2, n6aa
+          n6ac: w in dif(x, y)                                by part n6w
+          n6ad: w in x and not w in y                         by apply n4, n6ac
+          n6ae: not w in y                                    by part n6ad
+          n6af: not w in z                                    by part n6y
+          box b6f: assume n6ag: w in y
+          box b6g: assume n6ah: w in z
+            n6ai: false                                       by apply n6af, n6ah
+            n6aj: w in y                                      by absurd n6ai
+          n6ak: w in y                                        by cases n6ab, b6f, b6g
+          n6al: false                                         by apply n6ae, n6ak
+        n6am: not w in (y cup z)                              by intro b6e
+        n6an: w in x and not w in (y cup z)                   by both n6z, n6am
+        n6ao: w in dif(x, y cup z)                            by apply n1, n6an
+      n6: w in dif(x, y cup z) <-> w in cap(dif(x, y), dif(x, z))  by iff b6a, b6d
+    n7: forall w: w in dif(x, y cup z) <-> w in cap(dif(x, y), dif(x, z))  by intro b1b
+    n8: dif(x, y cup z) = cap(dif(x, y), dif(x, z))
+        by apply Ext(dif(x, y cup z), cap(dif(x, y), dif(x, z))), n7
+qed by intro b1a

@@ -1,0 +1,86 @@
+# lema:orden-total-inverso
+# Lema
+theorem lema_orden_total_inverso: forall R, A: ord_total(R, A) -> ord_total(inversa(R), A)
+proof
+  box b1a: let R, A
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: let a, b
+        box b2b: assume n2: tuple(a, b) in inversa(R)
+          n3: tuple(b, a) in R                                by apply prop_inversa_par(R, b, a), n2
+          n4a: ord_total(R, A) and tuple(b, a) in R           by both n1, n3
+          n4: b in A and a in A                               by apply lema_orden_total_campo(R, A, b, a), n4a
+          n5a: a in A                                         by part n4
+          n5b: b in A                                         by part n4
+          n5: a in A and b in A                               by both n5a, n5b
+          n6: tuple(a, b) in prod(A, A)                       by apply prop_par_en_producto(A, A, a, b), n5
+        n7: tuple(a, b) in inversa(R) -> tuple(a, b) in prod(A, A)  by intro b2b
+      n8: forall a, b: tuple(a, b) in inversa(R) -> tuple(a, b) in prod(A, A)  by intro b2a
+      n9: rel(inversa(R))                                     by prop_inversa_relacion(R)
+      n10a: rel(inversa(R)) and (forall a, b: tuple(a, b) in inversa(R) -> tuple(a, b) in prod(A, A))
+          by both n9, n8
+      n10: inversa(R) subset prod(A, A)                       by apply lema_relacion_inclusion(inversa(R), prod(A, A)), n10a
+      box b11a: let a
+        n11: not tuple(a, a) in R                             by apply lema_orden_total_irreflexivo(R, A, a), n1
+        n12: tuple(a, a) in inversa(R) <-> tuple(a, a) in R   by prop_inversa_par(R, a, a)
+        box b13a: assume n13a: a in A
+          box b13b: assume n13b: tuple(a, a) in inversa(R)
+            n13c: tuple(a, a) in R                            by apply n12, n13b
+            n13d: false                                       by apply n11, n13c
+          n13e: not tuple(a, a) in inversa(R)                 by intro b13b
+        n13: a in A -> not tuple(a, a) in inversa(R)          by intro b13a
+      n14: forall a: a in A -> not tuple(a, a) in inversa(R)  by intro b11a
+      n15: irreflexiva(inversa(R), A)                         by apply def irreflexiva(inversa(R), A), n14
+      box b16a: let a, b, c
+        box b16b: assume n16: tuple(a, b) in inversa(R) and tuple(b, c) in inversa(R)
+          n17: tuple(a, b) in inversa(R)                      by part n16
+          n18: tuple(b, c) in inversa(R)                      by part n16
+          n19: tuple(b, a) in R                               by apply prop_inversa_par(R, b, a), n17
+          n20: tuple(c, b) in R                               by apply prop_inversa_par(R, c, b), n18
+          n21a: ord_total(R, A) and tuple(c, b) in R          by both n1, n20
+          n21b: (ord_total(R, A) and tuple(c, b) in R) and tuple(b, a) in R  by both n21a, n19
+          n21: tuple(c, a) in R                               by apply lema_orden_total_transitivo(R, A, c, b, a), n21b
+          n22: tuple(a, c) in inversa(R)                      by apply prop_inversa_par(R, c, a), n21
+        n23: tuple(a, b) in inversa(R) and tuple(b, c) in inversa(R) -> tuple(a, c) in inversa(R)
+            by intro b16b
+      n24: forall a, b, c: tuple(a, b) in inversa(R) and tuple(b, c) in inversa(R)
+          -> tuple(a, c) in inversa(R)
+          by intro b16a
+      n25: transitiva(inversa(R))                             by apply def transitiva(inversa(R)), n24
+      box b26a: let a, b
+        box b26b: assume n26: a in A and b in A
+          n27a: a in A                                        by part n26
+          n27b: ord_total(R, A) and a in A                    by both n1, n27a
+          n27c: b in A                                        by part n26
+          n27d: (ord_total(R, A) and a in A) and b in A       by both n27b, n27c
+          n27e: ((((tuple(a, b) in R or a = b) or tuple(b, a) in R) and not (tuple(a, b) in R and a = b))
+              and not (tuple(a, b) in R and tuple(b, a) in R)) and not (a = b and tuple(b, a) in R)
+              by apply prop_tricotomia(R, A, a, b), n27d
+          n27: (tuple(a, b) in R or a = b) or tuple(b, a) in R  by part n27e
+          n28: tuple(a, b) in inversa(R) <-> tuple(b, a) in R  by prop_inversa_par(R, b, a)
+          n29: tuple(b, a) in inversa(R) <-> tuple(a, b) in R  by prop_inversa_par(R, a, b)
+          box b30a: assume n30a: tuple(a, b) in R
+            n30b: tuple(b, a) in inversa(R)                   by apply n29, n30a
+            n30c: (tuple(a, b) in inversa(R) or a = b) or tuple(b, a) in inversa(R)  by either n30b
+          box b30b: assume n30d: a = b
+            n30e: tuple(a, b) in inversa(R) or a = b          by either n30d
+            n30f: (tuple(a, b) in inversa(R) or a = b) or tuple(b, a) in inversa(R)  by either n30e
+          box b30c: assume n30g: tuple(b, a) in R
+            n30h: tuple(a, b) in inversa(R)                   by apply n28, n30g
+            n30i: tuple(a, b) in inversa(R) or a = b          by either n30h
+            n30j: (tuple(a, b) in inversa(R) or a = b) or tuple(b, a) in inversa(R)  by either n30i
+          n30: (tuple(a, b) in inversa(R) or a = b) or tuple(b, a) in inversa(R)
+              by cases n27, b30a, b30b, b30c
+        n31: a in A and b in A -> (tuple(a, b) in inversa(R) or a = b) or tuple(b, a) in inversa(R)
+            by intro b26b
+      n32: forall a, b: a in A and b in A -> (tuple(a, b) in inversa(R) or a = b)
+          or tuple(b, a) in inversa(R)
+          by intro b26a
+      n33: conexa(inversa(R), A)                              by apply def conexa(inversa(R), A), n32
+      n34a: inversa(R) subset prod(A, A) and irreflexiva(inversa(R), A)  by both n10, n15
+      n34: (inversa(R) subset prod(A, A) and irreflexiva(inversa(R), A)) and transitiva(inversa(R))
+          by both n34a, n25
+      n35: ord_estricto(inversa(R), A)                        by apply def ord_estricto(inversa(R), A), n34
+      n36: ord_estricto(inversa(R), A) and conexa(inversa(R), A)  by both n35, n33
+      n37: ord_total(inversa(R), A)                           by apply def ord_total(inversa(R), A), n36
+    n38: ord_total(R, A) -> ord_total(inversa(R), A)          by intro b1b
+qed by intro b1a

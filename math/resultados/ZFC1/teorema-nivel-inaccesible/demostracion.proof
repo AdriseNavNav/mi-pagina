@@ -1,0 +1,98 @@
+# teo:nivel-inaccesible
+# Teorema
+theorem teo_nivel_inaccesible: forall kappa: inaccesible(kappa) -> equip(niv(kappa), kappa)
+proof
+  box b1a: let kappa
+    box b1b: assume n1: inaccesible(kappa)
+      n2: cardinal(kappa)                                     by apply lema_inaccesible_cardinal(kappa), n1
+      n3: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n4: limite(kappa)                                       by apply lema_inaccesible_limite(kappa), n1
+      n5: (omega < kappa and regular(kappa)) and lim_fuerte(kappa)  by apply def inaccesible(kappa), n1
+      n6: omega < kappa                                       by part n5
+      n7: omega <= kappa                                      by apply aux_ord_md(omega, kappa), n6
+      box b8a: let f; assume n8a: (fun(f) and dom(f) = kappa)
+          and (forall x: x in kappa -> val(f, x) = desc{x' => x' = niv(x)}(kappa))
+        n8b: fun(f) and dom(f) = kappa                        by part n8a
+        n8c: forall x: x in kappa -> val(f, x) = desc{x' => x' = niv(x)}(kappa)  by part n8a
+        box b8b: let beta
+          n8d: beta in kappa -> val(f, beta) = niv(beta)
+              by rewrite aux_desc_termino(kappa, niv(beta)), n8c(beta)
+        n8e: forall beta: beta in kappa -> val(f, beta) = niv(beta)  by intro b8b
+        n8f: (fun(f) and dom(f) = kappa) and (forall beta: beta in kappa -> val(f, beta) = niv(beta))
+            by both n8b, n8e
+        n8g: exists f: (fun(f) and dom(f) = kappa)
+            and (forall beta: beta in kappa -> val(f, beta) = niv(beta))
+            by witness f for n8f
+      n8: exists f: (fun(f) and dom(f) = kappa) and (forall beta: beta in kappa -> val(f, beta) = niv(beta))
+          by obtain lema_funcion_de_termino{x, y => y = niv(x)}(kappa, kappa), b8a
+      box b9a: let f; assume n9: (fun(f) and dom(f) = kappa)
+          and (forall beta: beta in kappa -> val(f, beta) = niv(beta))
+        n10: fun(f)                                           by part n9
+        n11: dom(f) = kappa                                   by part n9
+        n12: forall beta: beta in kappa -> val(f, beta) = niv(beta)  by part n9
+        n13a: fun(f) and dom(f) = kappa                       by part n9
+        n13: app(f, kappa, im(f))                             by apply lema_funcion_sobre_imagen(f, kappa), n13a
+        n14: dominado(kappa, kappa)                           by prop_dominacion_reflexiva(kappa)
+        n15a: ordinal(kappa) and dominado(kappa, kappa)       by both n3, n14
+        n15b: (ordinal(kappa) and dominado(kappa, kappa)) and app(f, kappa, im(f))  by both n15a, n13
+        n15: dominado(im(f), kappa)                           by apply lema_imagen_de_ordinal_dominada(kappa, kappa, f, im(f)), n15b
+        box b16a: let x
+          box b16b: assume n16: x in im(f)
+            n17: exists beta: beta in dom(f) and x = val(f, beta)
+                by apply prop_imagen_funcion_elementos(f, x), n10, n16
+            box b18a: let beta; assume n18: beta in dom(f) and x = val(f, beta)
+              n19: beta in dom(f)                             by part n18
+              n20: x = val(f, beta)                           by part n18
+              n21: beta in kappa                              by rewrite n11, n19
+              n22: beta in kappa -> val(f, beta) = niv(beta)  by n12(beta)
+              n23: val(f, beta) = niv(beta)                   by apply n22, n21
+              n24a: inaccesible(kappa) and beta in kappa      by both n1, n21
+              n24: dominado_est(niv(beta), kappa)             by apply lema_nivel_bajo_inaccesible(kappa, beta), n24a
+              n25: dominado(niv(beta), kappa) and not equip(niv(beta), kappa)
+                  by apply def dominado_est(niv(beta), kappa), n24
+              n26: dominado(niv(beta), kappa)                 by part n25
+              n27a: dominado(val(f, beta), kappa)             by rewrite n23, n26
+              n27: dominado(x, kappa)                         by rewrite n20, n27a
+            n28: dominado(x, kappa)                           by obtain n17, b18a
+          n29: x in im(f) -> dominado(x, kappa)               by intro b16b
+        n30: forall x: x in im(f) -> dominado(x, kappa)       by intro b16a
+        n31a: ordinal(kappa) and omega <= kappa               by both n3, n7
+        n31b: (ordinal(kappa) and omega <= kappa) and dominado(im(f), kappa)  by both n31a, n15
+        n31c: ((ordinal(kappa) and omega <= kappa) and dominado(im(f), kappa))
+            and (forall x: x in im(f) -> dominado(x, kappa))
+            by both n31b, n30
+        n31: dominado(union(im(f)), kappa)                    by apply teo_union_de_dominados(kappa, im(f)), n31c
+        n32: forall x: x in niv(kappa) <-> exists beta: beta in kappa and x in niv(beta)
+            by apply prop_jerarquia_limite(kappa), n4
+        box b33a: let x
+          box b33b: assume n33: x in niv(kappa)
+            n34: x in niv(kappa) <-> exists beta: beta in kappa and x in niv(beta)  by n32(x)
+            n35: exists beta: beta in kappa and x in niv(beta)  by apply n34, n33
+            box b36a: let beta; assume n36: beta in kappa and x in niv(beta)
+              n37: beta in kappa                              by part n36
+              n38: x in niv(beta)                             by part n36
+              n39: beta in kappa -> val(f, beta) = niv(beta)  by n12(beta)
+              n40: val(f, beta) = niv(beta)                   by apply n39, n37
+              n41: x in val(f, beta)                          by rewrite n40, n38
+              n42: beta in dom(f)                             by rewrite n11, n37
+              n43a: fun(f) and beta in dom(f)                 by both n10, n42
+              n43: val(f, beta) in im(f)                      by apply prop_valor_en_imagen(f, beta), n43a
+              n44: val(f, beta) in im(f) and x in val(f, beta)  by both n43, n41
+              n45: exists w: w in im(f) and x in w            by witness val(f, beta) for n44
+              n46: x in union(im(f))                          by apply prop_union_general_elementos(im(f), x), n45
+            n47: x in union(im(f))                            by obtain n35, b36a
+          n48: x in niv(kappa) -> x in union(im(f))           by intro b33b
+        n49: forall x: x in niv(kappa) -> x in union(im(f))   by intro b33a
+        n50: niv(kappa) subset union(im(f))                   by apply def subset(niv(kappa), union(im(f))), n49
+        n51: dominado(niv(kappa), union(im(f)))
+            by apply prop_inclusion_dominacion(niv(kappa), union(im(f))), n50
+        n52a: dominado(niv(kappa), union(im(f))) and dominado(union(im(f)), kappa)  by both n51, n31
+        n52: dominado(niv(kappa), kappa)
+            by apply prop_dominacion_transitiva(niv(kappa), union(im(f)), kappa), n52a
+      n53: dominado(niv(kappa), kappa)                        by obtain n8, b9a
+      n54: kappa subset niv(kappa)                            by apply cor_ordinal_contenido_en_su_nivel(kappa), n3
+      n55: dominado(kappa, niv(kappa))                        by apply prop_inclusion_dominacion(kappa, niv(kappa)), n54
+      n56a: dominado(niv(kappa), kappa) and dominado(kappa, niv(kappa))  by both n53, n55
+      n56: equip(niv(kappa), kappa)                           by apply teo_csb(niv(kappa), kappa), n56a
+    n57: inaccesible(kappa) -> equip(niv(kappa), kappa)       by intro b1b
+qed by intro b1a

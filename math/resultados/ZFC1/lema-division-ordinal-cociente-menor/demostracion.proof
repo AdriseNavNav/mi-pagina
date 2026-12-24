@@ -1,0 +1,49 @@
+# lema:division-ordinal-cociente-menor
+# Lema
+theorem lema_division_ordinal_cociente_menor: forall alpha, delta, epsilon, rho, theta:
+    (((ordinal(alpha) and delta < epsilon) and ordinal(epsilon)) and rho < alpha) and ordinal(theta)
+    -> suma_ord(prod_ord(alpha, delta), rho) < suma_ord(prod_ord(alpha, epsilon), theta)
+proof
+  box b1a: let alpha, delta, epsilon, rho, theta
+    box b1b: assume n1: (((ordinal(alpha) and delta < epsilon) and ordinal(epsilon)) and rho < alpha)
+        and ordinal(theta)
+      n2: ordinal(alpha)                                      by part n1
+      n3: delta < epsilon                                     by part n1
+      n4: ordinal(epsilon)                                    by part n1
+      n5: rho < alpha                                         by part n1
+      n6: ordinal(theta)                                      by part n1
+      n7a: ordinal(epsilon) and delta < epsilon               by both n4, n3
+      n7: ordinal(delta)                                      by apply lema_menor_ordinal(epsilon, delta), n7a
+      n8a: ordinal(alpha) and rho < alpha                     by both n2, n5
+      n8: ordinal(rho)                                        by apply lema_menor_ordinal(alpha, rho), n8a
+      n9: suc(delta) <= epsilon                               by apply aux_odn_suc(epsilon, delta), n4, n3
+      n10a: ordinal(alpha) and ordinal(epsilon)               by both n2, n4
+      n10b: (ordinal(alpha) and ordinal(epsilon)) and suc(delta) <= epsilon  by both n10a, n9
+      n10: prod_ord(alpha, suc(delta)) <= prod_ord(alpha, epsilon)
+          by apply prop_producto_ordinal_debil_derecha(alpha, epsilon, suc(delta)), n10b
+      n11: prod_ord(alpha, suc(delta)) = suma_ord(prod_ord(alpha, delta), alpha)
+          by apply prop_producto_ordinal_sucesor(delta, alpha), n7
+      n12a: ordinal(alpha) and ordinal(delta)                 by both n2, n7
+      n12: ordinal(prod_ord(alpha, delta))                    by apply prop_producto_ordinal_cerrado(alpha, delta), n12a
+      n13a: ordinal(prod_ord(alpha, delta)) and ordinal(rho)  by both n12, n8
+      n13b: (ordinal(prod_ord(alpha, delta)) and ordinal(rho)) and ordinal(alpha)  by both n13a, n2
+      n13: suma_ord(prod_ord(alpha, delta), rho) < suma_ord(prod_ord(alpha, delta), alpha) <-> rho < alpha
+          by apply prop_suma_ordinal_estricta_derecha(prod_ord(alpha, delta), rho, alpha), n13b
+      n14: suma_ord(prod_ord(alpha, delta), rho) < suma_ord(prod_ord(alpha, delta), alpha)  by apply n13, n5
+      n15: ordinal(prod_ord(alpha, epsilon))                  by apply prop_producto_ordinal_cerrado(alpha, epsilon), n10a
+      n16a: ordinal(prod_ord(alpha, epsilon)) and ordinal(theta)  by both n15, n6
+      n16: prod_ord(alpha, epsilon) <= suma_ord(prod_ord(alpha, epsilon), theta)
+          by apply prop_suma_ordinal_mayor_izquierdo(prod_ord(alpha, epsilon), theta), n16a
+      n17: ordinal(suma_ord(prod_ord(alpha, epsilon), theta))
+          by apply prop_suma_ordinal_cerrada(prod_ord(alpha, epsilon), theta), n16a
+      n18a: suma_ord(prod_ord(alpha, delta), rho) < prod_ord(alpha, suc(delta))  by rewrite n11, n14
+      n18b: suma_ord(prod_ord(alpha, delta), rho) < prod_ord(alpha, epsilon)
+          by apply aux_odn_tr_dm(prod_ord(alpha, epsilon), suma_ord(prod_ord(alpha, delta), rho),
+              prod_ord(alpha, suc(delta))), n15, n18a, n10
+      n18: suma_ord(prod_ord(alpha, delta), rho) < suma_ord(prod_ord(alpha, epsilon), theta)
+          by apply aux_odn_tr_dm(suma_ord(prod_ord(alpha, epsilon), theta),
+              suma_ord(prod_ord(alpha, delta), rho), prod_ord(alpha, epsilon)), n17, n18b, n16
+    n19: (((ordinal(alpha) and delta < epsilon) and ordinal(epsilon)) and rho < alpha) and ordinal(theta)
+        -> suma_ord(prod_ord(alpha, delta), rho) < suma_ord(prod_ord(alpha, epsilon), theta)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,79 @@
+# lema:subconjunto-transitivo-ordinal
+# Lema
+theorem lema_subconjunto_transitivo_ordinal: forall alpha, B: (ordinal(alpha) and B subset alpha)
+    and trans(B) -> ordinal(B)
+proof
+  box b1a: let alpha, B
+    box b1b: assume n1: (ordinal(alpha) and B subset alpha) and trans(B)
+      n2: ordinal(alpha)                                      by part n1
+      n3: B subset alpha                                      by part n1
+      n4: (((trans(alpha) and (forall x: x in alpha -> not x in x))
+          and (forall x: x in alpha -> trans(x)))
+          and (forall x, y: x in alpha and y in alpha -> (x in y or x = y) or y in x))
+          and (forall X: X subset alpha and X != empty -> exists m: m in X
+          and (forall x: x in X -> not x in m))
+          by apply teo_caracterizacion_ordinal(alpha), n2
+      n5: forall x: x in alpha -> not x in x                  by part n4
+      n6: forall x: x in alpha -> trans(x)                    by part n4
+      n7: forall x, y: x in alpha and y in alpha -> (x in y or x = y) or y in x  by part n4
+      n8: forall X: X subset alpha and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+          by part n4
+      n9: forall z: z in B -> z in alpha                      by apply def subset(B, alpha), n3
+      box b10a: let x
+        n10: x in B -> x in alpha                             by n9(x)
+        n11: x in alpha -> not x in x                         by n5(x)
+        box b12a: assume n12a: x in B
+          n12b: x in alpha                                    by apply n10, n12a
+          n12c: not x in x                                    by apply n11, n12b
+        n12: x in B -> not x in x                             by intro b12a
+      n13: forall x: x in B -> not x in x                     by intro b10a
+      box b14a: let x
+        n14: x in B -> x in alpha                             by n9(x)
+        n15: x in alpha -> trans(x)                           by n6(x)
+        box b16a: assume n16a: x in B
+          n16b: x in alpha                                    by apply n14, n16a
+          n16c: trans(x)                                      by apply n15, n16b
+        n16: x in B -> trans(x)                               by intro b16a
+      n17: forall x: x in B -> trans(x)                       by intro b14a
+      box b18a: let x, y
+        n18: x in B -> x in alpha                             by n9(x)
+        n19: y in B -> y in alpha                             by n9(y)
+        n20: x in alpha and y in alpha -> (x in y or x = y) or y in x  by n7(x, y)
+        box b21a: assume n21a: x in B and y in B
+          n21b: x in B                                        by part n21a
+          n21c: x in alpha                                    by apply n18, n21b
+          n21d: y in B                                        by part n21a
+          n21e: y in alpha                                    by apply n19, n21d
+          n21f: x in alpha and y in alpha                     by both n21c, n21e
+          n21g: (x in y or x = y) or y in x                   by apply n20, n21f
+        n21: x in B and y in B -> (x in y or x = y) or y in x  by intro b21a
+      n22: forall x, y: x in B and y in B -> (x in y or x = y) or y in x  by intro b18a
+      box b23a: let X
+        n23: X subset B and B subset alpha -> X subset alpha  by prop_inclusion_transitiva(X, B, alpha)
+        n24: X subset alpha and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+            by n8(X)
+        box b25a: assume n25a: X subset B and X != empty
+          n25b: X subset B                                    by part n25a
+          n25c: X subset B and B subset alpha                 by both n25b, n3
+          n25d: X subset alpha                                by apply n23, n25c
+          n25e: X != empty                                    by part n25a
+          n25f: X subset alpha and X != empty                 by both n25d, n25e
+          n25g: exists m: m in X and (forall x: x in X -> not x in m)  by apply n24, n25f
+        n25: X subset B and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+            by intro b25a
+      n26: forall X: X subset B and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+          by intro b23a
+      n27a: trans(B)                                          by part n1
+      n27b: trans(B) and (forall x: x in B -> not x in x)     by both n27a, n13
+      n27c: (trans(B) and (forall x: x in B -> not x in x)) and (forall x: x in B -> trans(x))
+          by both n27b, n17
+      n27d: ((trans(B) and (forall x: x in B -> not x in x)) and (forall x: x in B -> trans(x)))
+          and (forall x, y: x in B and y in B -> (x in y or x = y) or y in x)
+          by both n27c, n22
+      n27: (((trans(B) and (forall x: x in B -> not x in x)) and (forall x: x in B -> trans(x)))
+          and (forall x, y: x in B and y in B -> (x in y or x = y) or y in x))
+          and (forall X: X subset B and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+          by both n27d, n26
+      n28: ordinal(B)                                         by apply teo_caracterizacion_ordinal(B), n27
+    n29: (ordinal(alpha) and B subset alpha) and trans(B) -> ordinal(B)  by intro b1b
+qed by intro b1a

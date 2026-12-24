@@ -1,0 +1,65 @@
+# cor:raices-finito
+# Corolario
+theorem cor_raices_finito: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p:
+    ((cuerpo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and p != cero_P -> finito(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p
+    box b1b: assume n1:
+        ((cuerpo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and p != cero_P
+      n2a: cuerpo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2b: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_cuerpo_anillo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2c: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n2b
+      n2d: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n2e: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n2c, n2d
+      n2f: p in P                                             by part n1
+      n2g: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P
+          by both n2e, n2f
+      n2h: p != cero_P                                        by part n1
+      n2i: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+          and p != cero_P
+          by both n2g, n2h
+      n2: exists n: n in omega and grado(cero_A, p, n)
+          by apply prop_polinomio_grado_existe(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+              uno_A, p), n2i
+      n3a: cuerpo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n3: forall n: n in omega -> forall p: p in P and grado(cero_A, p, n)
+          -> dominado(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A), n)
+          by apply teo_numero_raices(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P), n3a
+      box b4a: let n; assume n4: n in omega and grado(cero_A, p, n)
+        n5: n in omega -> forall p: p in P and grado(cero_A, p, n)
+            -> dominado(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A), n)
+            by n3(n)
+        n6a: n in omega                                       by part n4
+        n6: forall p: p in P and grado(cero_A, p, n)
+            -> dominado(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A), n)
+            by apply n5, n6a
+        n7: p in P and grado(cero_A, p, n)
+            -> dominado(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A), n)
+            by n6(p)
+        n8a: grado(cero_A, p, n)                              by part n4
+        n8b: p in P and grado(cero_A, p, n)                   by both n2f, n8a
+        n8: dominado(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A), n)
+            by apply n7, n8b
+        n9: finito(n)                                         by apply prop_natural_finito(n), n6a
+        n10a: finito(n) and dominado(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A), n)
+            by both n9, n8
+        n10: finito(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A))
+            by apply prop_dominado_finito(n,
+                sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A)), n10a
+      n11: finito(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A))  by obtain n2, b4a
+    n12: ((cuerpo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and p != cero_P -> finito(sep{x => val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = cero_A}(A))
+        by intro b1b
+qed by intro b1a

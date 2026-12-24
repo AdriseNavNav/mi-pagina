@@ -1,0 +1,69 @@
+# prop:base-maximal
+# Proposición
+theorem prop_base_maximal: forall B, V, mas_V, por_V, cero_V, K, X:
+    (base(B, V, mas_V, por_V, cero_V, K) and lin_indep(X, V, mas_V, por_V, cero_V, K)) and B subset X
+    -> X = B
+proof
+  box b1a: let B, V, mas_V, por_V, cero_V, K, X
+    box b1b: assume n1: (base(B, V, mas_V, por_V, cero_V, K) and lin_indep(X, V, mas_V, por_V, cero_V, K))
+        and B subset X
+      n2: base(B, V, mas_V, por_V, cero_V, K)                 by part n1
+      n3: lin_indep(X, V, mas_V, por_V, cero_V, K)            by part n1
+      n4: B subset X                                          by part n1
+      n5: lin_indep(B, V, mas_V, por_V, cero_V, K) and generado(V, mas_V, por_V, cero_V, K, B) = V
+          by apply def base(B, V, mas_V, por_V, cero_V, K), n2
+      n6: generado(V, mas_V, por_V, cero_V, K, B) = V         by part n5
+      n7: X subset V
+          and (forall x: x in X -> not x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x))))
+          by apply def lin_indep(X, V, mas_V, por_V, cero_V, K), n3
+      n8: X subset V                                          by part n7
+      n9: forall x: x in X -> not x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))  by part n7
+      n10: forall z: z in X -> z in V                         by apply def subset(X, V), n8
+      n11: forall z: z in B -> z in X                         by apply def subset(B, X), n4
+      box b12a: let x
+        box b12b: assume n12: x in X
+          box b13a: assume n13: not x in B
+            box b14a: let z
+              box b14b: assume n14: z in B
+                n15: z in B -> z in X                         by n11(z)
+                box b16a: assume n16: z = x
+                  n17: x in B                                 by rewrite n16, n14
+                  n18: false                                  by apply n13, n17
+                n19: z != x                                   by intro b16a
+                n20: z in pair(x, x) <-> z = x                by prop_unitario_elementos(x, z)
+                n21a: z in X                                  by apply n15, n14
+                box b21a: assume n21b: z in pair(x, x)
+                  n21c: z = x                                 by apply n20, n21b
+                  n21d: false                                 by apply n19, n21c
+                n21e: not z in pair(x, x)                     by intro b21a
+                n21: z in X and not z in pair(x, x)           by both n21a, n21e
+                n22: z in dif(X, pair(x, x))                  by apply prop_diferencia_elementos(X, pair(x, x), z), n21
+              n23: z in B -> z in dif(X, pair(x, x))          by intro b14b
+            n24: forall z: z in B -> z in dif(X, pair(x, x))  by intro b14a
+            n25: B subset dif(X, pair(x, x))                  by apply def subset(B, dif(X, pair(x, x))), n24
+            n26: generado(V, mas_V, por_V, cero_V, K, B) subset generado(V, mas_V, por_V, cero_V, K,
+                dif(X, pair(x, x)))
+                by apply prop_generado_monotono(B, dif(X, pair(x, x)), V, mas_V, por_V, cero_V, K), n25
+            n27: forall z: z in generado(V, mas_V, por_V, cero_V, K, B)
+                -> z in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))
+                by apply def subset(generado(V, mas_V, por_V, cero_V, K, B),
+                    generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))), n26
+            n28: x in generado(V, mas_V, por_V, cero_V, K, B)
+                -> x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))
+                by n27(x)
+            n29: x in X -> x in V                             by n10(x)
+            n30: x in V                                       by apply n29, n12
+            n31: x in generado(V, mas_V, por_V, cero_V, K, B)  by rewrite n6, n30
+            n32: x in X -> not x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))  by n9(x)
+            n33a: x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))  by apply n28, n31
+            n33: false                                        by apply n32, n12, n33a
+          n34: x in B                                         by contradiction b13a
+        n35: x in X -> x in B                                 by intro b12b
+      n36: forall x: x in X -> x in B                         by intro b12a
+      n37: X subset B                                         by apply def subset(X, B), n36
+      n38a: X subset B and B subset X                         by both n37, n4
+      n38: X = B                                              by apply teo_doble_inclusion(X, B), n38a
+    n39: (base(B, V, mas_V, por_V, cero_V, K) and lin_indep(X, V, mas_V, por_V, cero_V, K)) and B subset X
+        -> X = B
+        by intro b1b
+qed by intro b1a

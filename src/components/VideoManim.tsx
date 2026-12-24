@@ -41,8 +41,8 @@ export default function VideoManim({ src, poster, titulo, bucle = false }: Props
           Tu navegador no puede reproducir este video.
         </video>
       ) : (
-        <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-acento/40 bg-white/[0.03] p-6 text-center">
-          <span className="font-slab text-lg text-acento">Animación pendiente</span>
+        <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-aviso/40 bg-white/[0.03] p-6 text-center">
+          <span className="font-titulo text-2xl text-aviso">Animación pendiente</span>
           <span className="text-sm text-texto-suave">
             Coloca el archivo en <code>public{src}</code> para mostrarlo aquí.
           </span>

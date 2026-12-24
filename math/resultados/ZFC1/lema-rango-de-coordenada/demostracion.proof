@@ -1,0 +1,34 @@
+# lema:rango-de-coordenada
+# Lema
+theorem lema_rango_de_coordenada: forall y, p, x: tuple(y, p) in x -> rango(y) in rango(x)
+proof
+  box b1a: let y, p, x
+    box b1b: assume n1: tuple(y, p) in x
+      n2: bien_fundado(x)                                     by teo_todo_bien_fundado(x)
+      n3a: bien_fundado(x) and tuple(y, p) in x               by both n2, n1
+      n3: rango(tuple(y, p)) in rango(x)                      by apply prop_rango_de_elemento(x, tuple(y, p)), n3a
+      n4: bien_fundado(tuple(y, p))                           by teo_todo_bien_fundado(tuple(y, p))
+      n5: tuple(y, p) = pair(pair(y, y), pair(y, p))          by def tuple(y, p)
+      n6: pair(y, y) in pair(pair(y, y), pair(y, p)) and pair(y, p) in pair(pair(y, y), pair(y, p))
+          by prop_par_pertenece(pair(y, y), pair(y, p))
+      n7: pair(y, y) in pair(pair(y, y), pair(y, p))          by part n6
+      n8: pair(y, y) in tuple(y, p)                           by rewrite n5, n7
+      n9a: bien_fundado(tuple(y, p)) and pair(y, y) in tuple(y, p)  by both n4, n8
+      n9: rango(pair(y, y)) in rango(tuple(y, p))
+          by apply prop_rango_de_elemento(tuple(y, p), pair(y, y)), n9a
+      n10: bien_fundado(pair(y, y))                           by teo_todo_bien_fundado(pair(y, y))
+      n11: y in pair(y, y)                                    by prop_unitario_pertenece(y)
+      n12a: bien_fundado(pair(y, y)) and y in pair(y, y)      by both n10, n11
+      n12: rango(y) in rango(pair(y, y))                      by apply prop_rango_de_elemento(pair(y, y), y), n12a
+      n13a: rango(y) < rango(pair(y, y))                      by apply def <(rango(y), rango(pair(y, y))), n12
+      n13b: rango(pair(y, y)) < rango(tuple(y, p))
+          by apply def <(rango(pair(y, y)), rango(tuple(y, p))), n9
+      n13c: rango(tuple(y, p)) < rango(x)                     by apply def <(rango(tuple(y, p)), rango(x)), n3
+      n13d: rango(y) < rango(tuple(y, p))
+          by apply aux_odn_tr(rango(tuple(y, p)), rango(y), rango(pair(y, y))),
+              prop_rango_ordinal(tuple(y, p)), n13a, n13b
+      n13e: rango(y) < rango(x)
+          by apply aux_odn_tr(rango(x), rango(y), rango(tuple(y, p))), prop_rango_ordinal(x), n13d, n13c
+      n13: rango(y) in rango(x)                               by apply def <(rango(y), rango(x)), n13e
+    n14: tuple(y, p) in x -> rango(y) in rango(x)             by intro b1b
+qed by intro b1a

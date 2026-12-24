@@ -1,0 +1,35 @@
+# lema:inversa-en-conjunto
+# Lema
+theorem lema_inversa_en_conjunto: forall a, b, R, X:
+    tuple(a, b) in sep{x => tuple(seg(x), pri(x)) in R}(prod(X, X)) <-> (a in X and b in X)
+    and tuple(b, a) in R
+proof
+  box b1a: let a, b, R, X
+    n1: tuple(a, b) in sep{p => tuple(seg(p), pri(p)) in R}(prod(X, X)) <-> tuple(a, b) in prod(X, X)
+        and tuple(seg(tuple(a, b)), pri(tuple(a, b))) in R
+        by prop_separacion_elementos{x => tuple(seg(x), pri(x)) in R}(prod(X, X), tuple(a, b))
+    n2: pri(tuple(a, b)) = a                                  by prop_primera_coordenada(a, b)
+    n3: seg(tuple(a, b)) = b                                  by prop_segunda_coordenada(a, b)
+    n4a: tuple(a, b) in sep{p => tuple(seg(p), pri(p)) in R}(prod(X, X)) <-> tuple(a, b) in prod(X, X)
+        and tuple(b, pri(tuple(a, b))) in R
+        by rewrite n3, n1
+    n4: tuple(a, b) in sep{p => tuple(seg(p), pri(p)) in R}(prod(X, X)) <-> tuple(a, b) in prod(X, X)
+        and tuple(b, a) in R
+        by rewrite n2, n4a
+    n5: tuple(a, b) in prod(X, X) <-> a in X and b in X       by prop_par_en_producto(X, X, a, b)
+    box b6a: assume n6a: tuple(a, b) in sep{p => tuple(seg(p), pri(p)) in R}(prod(X, X))
+      n6b: tuple(a, b) in prod(X, X) and tuple(b, a) in R     by apply n4, n6a
+      n6c: tuple(a, b) in prod(X, X)                          by part n6b
+      n6d: a in X and b in X                                  by apply n5, n6c
+      n6e: tuple(b, a) in R                                   by part n6b
+      n6f: (a in X and b in X) and tuple(b, a) in R           by both n6d, n6e
+    box b6b: assume n6g: (a in X and b in X) and tuple(b, a) in R
+      n6h: a in X and b in X                                  by part n6g
+      n6i: tuple(a, b) in prod(X, X)                          by apply n5, n6h
+      n6j: tuple(b, a) in R                                   by part n6g
+      n6k: tuple(a, b) in prod(X, X) and tuple(b, a) in R     by both n6i, n6j
+      n6l: tuple(a, b) in sep{p => tuple(seg(p), pri(p)) in R}(prod(X, X))  by apply n4, n6k
+    n6: tuple(a, b) in sep{p => tuple(seg(p), pri(p)) in R}(prod(X, X)) <-> (a in X and b in X)
+        and tuple(b, a) in R
+        by iff b6a, b6b
+qed by intro b1a

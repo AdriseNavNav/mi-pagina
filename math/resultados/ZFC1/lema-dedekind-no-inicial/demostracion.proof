@@ -1,0 +1,45 @@
+# lema:dedekind-no-inicial
+# Lema
+theorem lema_dedekind_no_inicial: forall N, e, s, f, k:
+    (peano(N, e, s)
+    and ((app(f, omega, N) and val(f, 0) = e)
+    and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega -> val(f, suc(k)) != e
+proof
+  box b1a: let N, e, s, f, k
+    box b1b: assume n1:
+        (peano(N, e, s)
+        and ((app(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega
+      n2: peano(N, e, s)                                      by part n1
+      n3: (app(f, omega, N) and val(f, 0) = e)
+          and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+          by part n1
+      n4: k in omega                                          by part n1
+      n5: (((e in N and app(s, N, N)) and iny(s)) and not e in im(s))
+          and (forall X: (X subset N and e in X) and (forall x: x in X -> val(s, x) in X) -> X = N)
+          by apply def peano(N, e, s), n2
+      n6: app(s, N, N)                                        by part n5
+      n7: not e in im(s)                                      by part n5
+      n8: app(f, omega, N)                                    by part n1
+      n9: forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))  by part n1
+      n10: (fun(s) and dom(s) = N) and im(s) subset N         by apply def app(s, N, N), n6
+      n11: fun(s)                                             by part n10
+      n12: dom(s) = N                                         by part n10
+      n13a: app(f, omega, N) and k in omega                   by both n8, n4
+      n13: val(f, k) in N                                     by apply prop_aplicacion_valor(f, omega, N, k), n13a
+      n14: val(f, k) in dom(s)                                by rewrite n12, n13
+      n15a: fun(s) and val(f, k) in dom(s)                    by both n11, n14
+      n15: val(s, val(f, k)) in im(s)                         by apply prop_valor_en_imagen(s, val(f, k)), n15a
+      n16: k in omega -> val(f, suc(k)) = val(s, val(f, k))   by n9(k)
+      n17: val(f, suc(k)) = val(s, val(f, k))                 by apply n16, n4
+      n18: val(f, suc(k)) in im(s)                            by rewrite n17, n15
+      box b19a: assume n19: val(f, suc(k)) = e
+        n20: e in im(s)                                       by rewrite n19, n18
+        n21: false                                            by apply n7, n20
+      n22: val(f, suc(k)) != e                                by intro b19a
+    n23: (peano(N, e, s)
+        and ((app(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega
+        -> val(f, suc(k)) != e
+        by intro b1b
+qed by intro b1a

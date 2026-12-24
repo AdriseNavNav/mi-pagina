@@ -1,0 +1,31 @@
+# prop:permutada-separacion
+# Proposición
+theorem prop_permutada_separacion[P(_, _), T(_, _)]: forall c:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall a: exists b: forall x:
+    x in desc{x' => T(b, x')}(c) <-> x in desc{x' => T(a, x')}(c) and P(x, a)
+proof
+  box b1a: let c
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      box b2a: let a
+        n2: desc{x => T(desc{x' => T(sep{x'' => P(x'', a)}(desc{x'' => T(a, x'')}(c)), x')}(c),
+            x)}(c) = sep{x => P(x, a)}(desc{x => T(a, x)}(c))
+            by n1(sep{x => P(x, a)}(desc{x => T(a, x)}(c)))
+        box b3a: let x
+          n3: x in sep{x => P(x, a)}(desc{x => T(a, x)}(c)) <-> x in desc{x => T(a, x)}(c) and P(x, a)
+              by prop_separacion_elementos{x => P(x, a)}(desc{x => T(a, x)}(c), x)
+          n4: x in desc{x => T(desc{x' => T(sep{x'' => P(x'', a)}(desc{x'' => T(a, x'')}(c)), x')}(c),
+              x)}(c) <-> x in desc{x => T(a, x)}(c) and P(x, a)
+              by rewrite n2, n3
+        n5: forall x:
+            x in desc{x' => T(desc{x'' => T(sep{x''' => P(x''', a)}(desc{x''' => T(a, x''')}(c)),
+            x'')}(c), x')}(c) <-> x in desc{x' => T(a, x')}(c) and P(x, a)
+            by intro b3a
+        n6: exists b: forall x: x in desc{x' => T(b, x')}(c) <-> x in desc{x' => T(a, x')}(c) and P(x, a)
+            by witness desc{x => T(sep{x' => P(x', a)}(desc{x' => T(a, x')}(c)), x)}(c) for n5
+      n7: forall a: exists b: forall x: x in desc{x' => T(b, x')}(c) <-> x in desc{x' => T(a, x')}(c)
+          and P(x, a)
+          by intro b2a
+    n8: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall a: exists b: forall x:
+        x in desc{x' => T(b, x')}(c) <-> x in desc{x' => T(a, x')}(c) and P(x, a)
+        by intro b1b
+qed by intro b1a

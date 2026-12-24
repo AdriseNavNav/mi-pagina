@@ -1,0 +1,30 @@
+# lema:cadena-de-familia
+# Lema
+theorem lema_cadena_de_familia: forall C, F: cadena(C, rel_inc(F)) -> cadena_inc(C)
+proof
+  box b1a: let C, F
+    box b1b: assume n1: cadena(C, rel_inc(F))
+      n2: forall x, y: x in C and y in C -> tuple(x, y) in rel_inc(F) or tuple(y, x) in rel_inc(F)
+          by apply def cadena(C, rel_inc(F)), n1
+      box b3a: let x, y
+        box b3b: assume n3: x in C and y in C
+          n4: x in C and y in C -> tuple(x, y) in rel_inc(F) or tuple(y, x) in rel_inc(F)  by n2(x, y)
+          n5: tuple(x, y) in rel_inc(F) <-> (x in F and y in F) and x subset y
+              by prop_relacion_inclusion_par(x, y, F)
+          n6: tuple(y, x) in rel_inc(F) <-> (y in F and x in F) and y subset x
+              by prop_relacion_inclusion_par(y, x, F)
+          n7a: tuple(x, y) in rel_inc(F) or tuple(y, x) in rel_inc(F)  by apply n4, n3
+          box b7a: assume n7b: tuple(x, y) in rel_inc(F)
+            n7c: (x in F and y in F) and x subset y           by apply n5, n7b
+            n7d: x subset y                                   by part n7c
+            n7e: x subset y or y subset x                     by either n7d
+          box b7b: assume n7f: tuple(y, x) in rel_inc(F)
+            n7g: (y in F and x in F) and y subset x           by apply n6, n7f
+            n7h: y subset x                                   by part n7g
+            n7i: x subset y or y subset x                     by either n7h
+          n7: x subset y or y subset x                        by cases n7a, b7a, b7b
+        n8: x in C and y in C -> x subset y or y subset x     by intro b3b
+      n9: forall x, y: x in C and y in C -> x subset y or y subset x  by intro b3a
+      n10: cadena_inc(C)                                      by apply def cadena_inc(C), n9
+    n11: cadena(C, rel_inc(F)) -> cadena_inc(C)               by intro b1b
+qed by intro b1a

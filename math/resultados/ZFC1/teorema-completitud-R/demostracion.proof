@@ -1,0 +1,53 @@
+# teo:completitud-R
+# Teorema (Completitud de $\RR$)
+theorem teo_completitud_R: forall X, c: (X subset RR and X != empty) and cota(c, X, RR, menor_RR)
+    -> supremo(union(X), X, RR, menor_RR)
+proof
+  box b1a: let X, c
+    box b1b: assume n1: (X subset RR and X != empty) and cota(c, X, RR, menor_RR)
+      n2: X subset RR                                         by part n1
+      n3: union(X) in RR                                      by apply lema_union_reales(X, c), n1
+      n4: forall x: x in X -> x in RR                         by apply def subset(X, RR), n2
+      box b5a: let x
+        box b5b: assume n5: x in X
+          n6: x in X -> x in RR                               by n4(x)
+          n7: x in RR                                         by apply n6, n5
+          n8: x subset union(X)                               by apply prop_union_cota(X, x), n5
+          n9a: x in RR and union(X) in RR                     by both n7, n3
+          n9: tuple(x, union(X)) in menor_RR or x = union(X)
+              by apply prop_orden_R_debil(x, union(X)), n9a, n8
+        n10: x in X -> tuple(x, union(X)) in menor_RR or x = union(X)  by intro b5b
+      n11: forall x: x in X -> tuple(x, union(X)) in menor_RR or x = union(X)  by intro b5a
+      n12: union(X) in RR and (forall x: x in X -> tuple(x, union(X)) in menor_RR or x = union(X))
+          by both n3, n11
+      n13: cota(union(X), X, RR, menor_RR)                    by apply def cota(union(X), X, RR, menor_RR), n12
+      box b14a: let d
+        box b14b: assume n14: cota(d, X, RR, menor_RR)
+          n15a: d in RR and (forall x: x in X -> tuple(x, d) in menor_RR or x = d)
+              by apply def cota(d, X, RR, menor_RR), n14
+          n15: d in RR                                        by part n15a
+          box b16a: let x
+            box b16b: assume n16: x in X
+              n17: x in X -> x in RR                          by n4(x)
+              n18: x in RR                                    by apply n17, n16
+              n19a: cota(d, X, RR, menor_RR) and x in X       by both n14, n16
+              n19: tuple(x, d) in menor_RR or x = d
+                  by apply lema_cota_superior_elemento(d, X, RR, menor_RR, x), n19a
+              n20a: x in RR and d in RR                       by both n18, n15
+              n20: x subset d                                 by apply prop_orden_R_debil(x, d), n20a, n19
+            n21: x in X -> x subset d                         by intro b16b
+          n22: forall x: x in X -> x subset d                 by intro b16a
+          n23: union(X) subset d                              by apply prop_union_minima_general(X, d), n22
+          n24a: union(X) in RR and d in RR                    by both n3, n15
+          n24: tuple(union(X), d) in menor_RR or union(X) = d
+              by apply prop_orden_R_debil(union(X), d), n24a, n23
+        n25: cota(d, X, RR, menor_RR) -> tuple(union(X), d) in menor_RR or union(X) = d  by intro b14b
+      n26: forall d: cota(d, X, RR, menor_RR) -> tuple(union(X), d) in menor_RR or union(X) = d
+          by intro b14a
+      n27: cota(union(X), X, RR, menor_RR)
+          and (forall d: cota(d, X, RR, menor_RR) -> tuple(union(X), d) in menor_RR or union(X) = d)
+          by both n13, n26
+      n28: supremo(union(X), X, RR, menor_RR)                 by apply def supremo(union(X), X, RR, menor_RR), n27
+    n29: (X subset RR and X != empty) and cota(c, X, RR, menor_RR) -> supremo(union(X), X, RR, menor_RR)
+        by intro b1b
+qed by intro b1a

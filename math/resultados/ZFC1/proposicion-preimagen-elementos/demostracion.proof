@@ -1,0 +1,34 @@
+# prop:preimagen-elementos
+# Proposición
+theorem prop_preimagen_elementos: forall f, x, U: fun(f)
+    -> (x in imagen(inversa(f), U) <-> x in dom(f) and val(f, x) in U)
+proof
+  box b1a: let f, x, U
+    box b1b: assume n1: fun(f)
+      n2: x in imagen(inversa(f), U) <-> exists y: y in U and tuple(y, x) in inversa(f)
+          by prop_imagen_conjunto_elementos(inversa(f), U, x)
+      box b3a: assume n3: x in imagen(inversa(f), U)
+        n4: exists y: y in U and tuple(y, x) in inversa(f)    by apply n2, n3
+        box b5a: let y; assume n5: y in U and tuple(y, x) in inversa(f)
+          n6: tuple(y, x) in inversa(f)                       by part n5
+          n7: tuple(x, y) in f                                by apply prop_inversa_par(f, x, y), n6
+          n8: x in dom(f) and y in im(f)                      by apply prop_componentes_dominio_imagen(f, x, y), n7
+          n9: x in dom(f)                                     by part n8
+          n10a: fun(f) and tuple(x, y) in f                   by both n1, n7
+          n10: val(f, x) = y                                  by apply prop_valor_caracterizacion(f, x, y), n10a
+          n11: y in U                                         by part n5
+          n12: val(f, x) in U                                 by rewrite n10, n11
+          n13: x in dom(f) and val(f, x) in U                 by both n9, n12
+        n14: x in dom(f) and val(f, x) in U                   by obtain n4, b5a
+      box b15a: assume n15: x in dom(f) and val(f, x) in U
+        n16: x in dom(f)                                      by part n15
+        n17: val(f, x) in U                                   by part n15
+        n18a: fun(f) and x in dom(f)                          by both n1, n16
+        n18: tuple(x, val(f, x)) in f                         by apply prop_valor_par(f, x), n18a
+        n19: tuple(val(f, x), x) in inversa(f)                by apply prop_inversa_par(f, x, val(f, x)), n18
+        n20: val(f, x) in U and tuple(val(f, x), x) in inversa(f)  by both n17, n19
+        n21: exists y: y in U and tuple(y, x) in inversa(f)   by witness val(f, x) for n20
+        n22: x in imagen(inversa(f), U)                       by apply n2, n21
+      n23: x in imagen(inversa(f), U) <-> x in dom(f) and val(f, x) in U  by iff b3a, b15a
+    n24: fun(f) -> (x in imagen(inversa(f), U) <-> x in dom(f) and val(f, x) in U)  by intro b1b
+qed by intro b1a

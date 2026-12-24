@@ -1,0 +1,61 @@
+# prop:real-racionales
+# Proposición
+theorem prop_real_racionales: forall x, q: x in RR and q in QQ
+    -> (q in x <-> tuple(rac_en(RR, mas_RR, por_RR, cero_RR, uno_RR, q), x) in menor_RR)
+proof
+  box b1a: let x, q
+    box b1b: assume n1: x in RR and q in QQ
+      n2a: q in QQ                                            by part n1
+      n2: corte(q) = rac_en(RR, mas_RR, por_RR, cero_RR, uno_RR, q)
+          by apply prop_corte_racional_real(q), n2a
+      n3: corte(q) in RR                                      by apply prop_corte_racional_en_R(q), n2a
+      n4a: x in RR                                            by part n1
+      n4b: corte(q) in RR and x in RR                         by both n3, n4a
+      n4: tuple(corte(q), x) in menor_RR <-> exists p: p in x and not p in corte(q)
+          by apply prop_orden_R_testigo(corte(q), x), n4b
+      box b5a: assume n5: q in x
+        n6: q in corte(q) <-> tuple(q, q) in menor_QQ         by prop_corte_racional_elementos(q, q)
+        n7a: grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and q in QQ  by both teo_Q_grupo_ordenado, n2a
+        n7: not tuple(q, q) in menor_QQ
+            by apply prop_grupoord_irreflexivo(QQ, mas_QQ, cero_QQ, menor_QQ, q), n7a
+        box b8a: assume n8a: q in corte(q)
+          n8b: tuple(q, q) in menor_QQ                        by apply n6, n8a
+          n8c: false                                          by apply n7, n8b
+        n8d: not q in corte(q)                                by intro b8a
+        n8: q in x and not q in corte(q)                      by both n5, n8d
+        n9: exists p: p in x and not p in corte(q)            by witness q for n8
+        n10: tuple(corte(q), x) in menor_RR                   by apply n4, n9
+      box b11a: assume n11: tuple(corte(q), x) in menor_RR
+        n12: exists p: p in x and not p in corte(q)           by apply n4, n11
+        box b13a: let p; assume n13: p in x and not p in corte(q)
+          n14: p in x                                         by part n13
+          n15: p in corte(q) <-> tuple(p, q) in menor_QQ      by prop_corte_racional_elementos(p, q)
+          box b16a: assume n16a: tuple(p, q) in menor_QQ
+            n16b: not p in corte(q)                           by part n13
+            n16c: p in corte(q)                               by apply n15, n16a
+            n16d: false                                       by apply n16b, n16c
+          n16: not tuple(p, q) in menor_QQ                    by intro b16a
+          n17a: (grupo(QQ, mas_QQ, cero_QQ) and ord_total(menor_QQ, QQ))
+              and (forall x, y, z: ((x in QQ and y in QQ) and z in QQ) and tuple(x, y) in menor_QQ
+              -> tuple(val(mas_QQ, tuple(x, z)), val(mas_QQ, tuple(y, z))) in menor_QQ)
+              by apply def grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ), teo_Q_grupo_ordenado
+          n17b: ord_total(menor_QQ, QQ)                       by part n17a
+          n17c: p in x and x in RR                            by both n14, n4a
+          n17d: p in QQ                                       by apply lema_real_contenido(p, x), n17c
+          n17: tuple(q, p) in menor_QQ or q = p
+              by apply aux_tot_nm(menor_QQ, QQ, p, q), n17b, n17d, n2a, n16
+          box b18a: assume n18: tuple(q, p) in menor_QQ
+            n19a: x in RR and p in x                          by both n4a, n14
+            n19b: (x in RR and p in x) and tuple(q, p) in menor_QQ  by both n19a, n18
+            n19: q in x                                       by apply lema_real_baja(x, p, q), n19b
+          box b20a: assume n20: q = p
+            n21: q in x                                       by rewrite n20, n14
+          n22: q in x                                         by cases n17, b18a, b20a
+        n23: q in x                                           by obtain n12, b13a
+      n24: q in x <-> tuple(corte(q), x) in menor_RR          by iff b5a, b11a
+      n25: q in x <-> tuple(rac_en(RR, mas_RR, por_RR, cero_RR, uno_RR, q), x) in menor_RR
+          by rewrite n2, n24
+    n26: x in RR and q in QQ
+        -> (q in x <-> tuple(rac_en(RR, mas_RR, por_RR, cero_RR, uno_RR, q), x) in menor_RR)
+        by intro b1b
+qed by intro b1a

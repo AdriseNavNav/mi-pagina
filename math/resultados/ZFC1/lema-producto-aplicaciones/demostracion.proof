@@ -1,0 +1,42 @@
+# lema:producto-aplicaciones
+# Lema
+theorem lema_producto_aplicaciones: forall f, A, C, g, B, D: app(f, A, C) and app(g, B, D) -> exists h:
+    app(h, prod(A, B), prod(C, D))
+    and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+proof
+  box b1a: let f, A, C, g, B, D
+    box b1b: assume n1: app(f, A, C) and app(g, B, D)
+      n2: app(f, A, C)                                        by part n1
+      n3: app(g, B, D)                                        by part n1
+      box b4a: let a, b
+        box b4b: assume n4: a in A and b in B
+          n5: exists! y: y = tuple(val(f, a), val(g, b))
+              by lema_existe_unico_termino(tuple(val(f, a), val(g, b)))
+        n6: a in A and b in B -> exists! y: y = tuple(val(f, a), val(g, b))  by intro b4b
+      n7: forall a, b: a in A and b in B -> exists! y: y = tuple(val(f, a), val(g, b))  by intro b4a
+      box b8a: let a, b, y
+        box b8b: assume n8: (a in A and b in B) and y = tuple(val(f, a), val(g, b))
+          n9: a in A                                          by part n8
+          n10: b in B                                         by part n8
+          n11: y = tuple(val(f, a), val(g, b))                by part n8
+          n12a: app(f, A, C) and a in A                       by both n2, n9
+          n12: val(f, a) in C                                 by apply prop_aplicacion_valor(f, A, C, a), n12a
+          n13a: app(g, B, D) and b in B                       by both n3, n10
+          n13: val(g, b) in D                                 by apply prop_aplicacion_valor(g, B, D, b), n13a
+          n14: val(f, a) in C and val(g, b) in D              by both n12, n13
+          n15: tuple(val(f, a), val(g, b)) in prod(C, D)
+              by apply prop_par_en_producto(C, D, val(f, a), val(g, b)), n14
+          n16: y in prod(C, D)                                by rewrite n11, n15
+        n17: (a in A and b in B) and y = tuple(val(f, a), val(g, b)) -> y in prod(C, D)  by intro b8b
+      n18: forall a, b, y: (a in A and b in B) and y = tuple(val(f, a), val(g, b)) -> y in prod(C, D)
+          by intro b8a
+      n19a: (forall a, b: a in A and b in B -> exists! y: y = tuple(val(f, a), val(g, b)))
+          and (forall a, b, y: (a in A and b in B) and y = tuple(val(f, a), val(g, b)) -> y in prod(C, D))
+          by both n7, n18
+      n19: exists h: app(h, prod(A, B), prod(C, D))
+          and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+          by apply lema_funcion_producto{x, y, z => z = tuple(val(f, x), val(g, y))}(A, B, prod(C, D)), n19a
+    n20: app(f, A, C) and app(g, B, D) -> exists h: app(h, prod(A, B), prod(C, D))
+        and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+        by intro b1b
+qed by intro b1a

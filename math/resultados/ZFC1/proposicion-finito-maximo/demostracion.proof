@@ -1,0 +1,192 @@
+# prop:finito-maximo
+# Proposición (Máximo de un conjunto finito)
+theorem prop_finito_maximo: forall R, A, X: (ord_total(R, A) and finito(X))
+    and (X subset A and X != empty) -> exists m: m in X and (forall x: x in X -> tuple(x, m) in R or x = m)
+proof
+  box b1a: let R, A, X
+    box b1b: assume n1: (ord_total(R, A) and finito(X)) and (X subset A and X != empty)
+      n2: ord_total(R, A)                                     by part n1
+      n3: finito(X)                                           by part n1
+      n4: X subset A and X != empty                           by part n1
+      box b5a: assume n5: empty subset A and empty != empty
+        n6: empty != empty                                    by part n5
+        n7: empty = empty                                     by refl
+        n8: false                                             by apply n6, n7
+        n9: exists m: m in empty and (forall x: x in empty -> tuple(x, m) in R or x = m)  by absurd n8
+      n10: empty subset A and empty != empty -> exists m: m in empty
+          and (forall x: x in empty -> tuple(x, m) in R or x = m)
+          by intro b5a
+      box b11a: let Y, c
+        box b11b: assume n11: (finito(Y) and not c in Y)
+            and (Y subset A and Y != empty -> exists m: m in Y
+            and (forall x: x in Y -> tuple(x, m) in R or x = m))
+          n12: Y subset A and Y != empty -> exists m: m in Y
+              and (forall x: x in Y -> tuple(x, m) in R or x = m)
+              by part n11
+          box b13a: assume n13: (Y cup pair(c, c)) subset A and (Y cup pair(c, c)) != empty
+            n14: (Y cup pair(c, c)) subset A                  by part n13
+            n15: forall z: z in (Y cup pair(c, c)) -> z in A  by apply def subset(Y cup pair(c, c), A), n14
+            n16: Y subset (Y cup pair(c, c))                  by prop_union_contiene(Y, pair(c, c))
+            n17a: Y subset (Y cup pair(c, c)) and (Y cup pair(c, c)) subset A  by both n16, n14
+            n17: Y subset A                                   by apply prop_inclusion_transitiva(Y, Y cup pair(c, c), A), n17a
+            n18: c in pair(c, c)                              by prop_unitario_pertenece(c)
+            n19: c in Y or c in pair(c, c)                    by either n18
+            n20: c in (Y cup pair(c, c))                      by apply prop_union_elementos(Y, pair(c, c), c), n19
+            n21: c in (Y cup pair(c, c)) -> c in A            by n15(c)
+            n22: c in A                                       by apply n21, n20
+            n23: Y = empty or Y != empty                      by ej_tercio_excluso{Y = empty}
+            box b24a: assume n24: Y = empty
+              box b25a: let z
+                box b25b: assume n25: z in (Y cup pair(c, c))
+                  n26: z in Y or z in pair(c, c)              by apply prop_union_elementos(Y, pair(c, c), z), n25
+                  n27: z in pair(c, c) <-> z = c              by prop_unitario_elementos(c, z)
+                  n28: not z in empty                         by prop_vacio_sin_elementos(z)
+                  n29: not z in Y                             by rewrite n24, n28
+                  box b30a: assume n30a: z in Y
+                    n30b: false                               by apply n29, n30a
+                    n30c: z in pair(c, c)                     by absurd n30b
+                  box b30b: assume n30d: z in pair(c, c)
+                  n30e: z in pair(c, c)                       by cases n26, b30a, b30b
+                  n30f: z = c                                 by apply n27, n30e
+                  n30: tuple(z, c) in R or z = c              by either n30f
+                n31: z in (Y cup pair(c, c)) -> tuple(z, c) in R or z = c  by intro b25b
+              n32: forall z: z in (Y cup pair(c, c)) -> tuple(z, c) in R or z = c  by intro b25a
+              n33: c in (Y cup pair(c, c))
+                  and (forall z: z in (Y cup pair(c, c)) -> tuple(z, c) in R or z = c)
+                  by both n20, n32
+              n34: exists m: m in (Y cup pair(c, c))
+                  and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+                  by witness c for n33
+            box b35a: assume n35: Y != empty
+              n36a: Y subset A and Y != empty                 by both n17, n35
+              n36: exists m: m in Y and (forall x: x in Y -> tuple(x, m) in R or x = m)  by apply n12, n36a
+              box b37a: let g; assume n37: g in Y and (forall x: x in Y -> tuple(x, g) in R or x = g)
+                n38: g in Y                                   by part n37
+                n39: forall x: x in Y -> tuple(x, g) in R or x = g  by part n37
+                n40: g in Y or g in pair(c, c)                by either n38
+                n41: g in (Y cup pair(c, c))                  by apply prop_union_elementos(Y, pair(c, c), g), n40
+                n42: g in (Y cup pair(c, c)) -> g in A        by n15(g)
+                n43: g in A                                   by apply n42, n41
+                n44a: ord_total(R, A) and g in A              by both n2, n43
+                n44b: (ord_total(R, A) and g in A) and c in A  by both n44a, n22
+                n44c: ((((tuple(g, c) in R or g = c) or tuple(c, g) in R)
+                    and not (tuple(g, c) in R and g = c)) and not (tuple(g, c) in R and tuple(c, g) in R))
+                    and not (g = c and tuple(c, g) in R)
+                    by apply prop_tricotomia(R, A, g, c), n44b
+                n44: (tuple(g, c) in R or g = c) or tuple(c, g) in R  by part n44c
+                box b45a: assume n45a: tuple(g, c) in R
+                  n45b: tuple(g, c) in R or (tuple(c, g) in R or g = c)  by either n45a
+                box b45b: assume n45c: g = c
+                  n45d: tuple(c, g) in R or g = c             by either n45c
+                  n45e: tuple(g, c) in R or (tuple(c, g) in R or g = c)  by either n45d
+                box b45c: assume n45f: tuple(c, g) in R
+                  n45g: tuple(c, g) in R or g = c             by either n45f
+                  n45h: tuple(g, c) in R or (tuple(c, g) in R or g = c)  by either n45g
+                n45: tuple(g, c) in R or (tuple(c, g) in R or g = c)  by cases n44, b45a, b45b, b45c
+                box b46a: assume n46: tuple(g, c) in R
+                  box b47a: let z
+                    box b47b: assume n47: z in (Y cup pair(c, c))
+                      n48: z in Y or z in pair(c, c)          by apply prop_union_elementos(Y, pair(c, c), z), n47
+                      n49: z in pair(c, c) <-> z = c          by prop_unitario_elementos(c, z)
+                      box b50a: assume n50a: z in Y
+                        n50b: z in Y or z = c                 by either n50a
+                      box b50b: assume n50c: z in pair(c, c)
+                        n50d: z = c                           by apply n49, n50c
+                        n50e: z in Y or z = c                 by either n50d
+                      n50: z in Y or z = c                    by cases n48, b50a, b50b
+                      box b51a: assume n51: z in Y
+                        n52: z in Y -> tuple(z, g) in R or z = g  by n39(z)
+                        n53: tuple(z, g) in R or z = g        by apply n52, n51
+                        n54a: ord_total(R, A) and (tuple(z, g) in R or z = g)  by both n2, n53
+                        n54b: (ord_total(R, A) and (tuple(z, g) in R or z = g)) and tuple(g, c) in R
+                            by both n54a, n46
+                        n54: tuple(z, c) in R                 by apply lema_orden_total_mixto(R, A, z, g, c), n54b
+                        n55: tuple(z, c) in R or z = c        by either n54
+                      box b56a: assume n56: z = c
+                        n57: tuple(z, c) in R or z = c        by either n56
+                      n58: tuple(z, c) in R or z = c          by cases n50, b51a, b56a
+                    n59: z in (Y cup pair(c, c)) -> tuple(z, c) in R or z = c  by intro b47b
+                  n60: forall z: z in (Y cup pair(c, c)) -> tuple(z, c) in R or z = c  by intro b47a
+                  n61: c in (Y cup pair(c, c))
+                      and (forall z: z in (Y cup pair(c, c)) -> tuple(z, c) in R or z = c)
+                      by both n20, n60
+                  n62: exists m: m in (Y cup pair(c, c))
+                      and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+                      by witness c for n61
+                box b63a: assume n63: tuple(c, g) in R or g = c
+                  box b64a: let z
+                    box b64b: assume n64: z in (Y cup pair(c, c))
+                      n65: z in Y or z in pair(c, c)          by apply prop_union_elementos(Y, pair(c, c), z), n64
+                      n66: z in pair(c, c) <-> z = c          by prop_unitario_elementos(c, z)
+                      box b67a: assume n67a: z in Y
+                        n67b: z in Y or z = c                 by either n67a
+                      box b67b: assume n67c: z in pair(c, c)
+                        n67d: z = c                           by apply n66, n67c
+                        n67e: z in Y or z = c                 by either n67d
+                      n67: z in Y or z = c                    by cases n65, b67a, b67b
+                      box b68a: assume n68: z in Y
+                        n69: z in Y -> tuple(z, g) in R or z = g  by n39(z)
+                        n70: tuple(z, g) in R or z = g        by apply n69, n68
+                      box b71a: assume n71: z = c
+                        n72: tuple(z, g) in R or g = z        by rewrite n71, n63
+                        n73: g = z -> z = g                   by ej_simetria_igualdad(g, z)
+                        box b74a: assume n74a: tuple(z, g) in R
+                          n74b: tuple(z, g) in R or z = g     by either n74a
+                        box b74b: assume n74c: g = z
+                          n74d: g = g                         by refl
+                          n74e: z = g                         by rewrite n74c, n74d
+                          n74f: tuple(z, g) in R or z = g     by either n74e
+                        n74: tuple(z, g) in R or z = g        by cases n72, b74a, b74b
+                      n75: tuple(z, g) in R or z = g          by cases n67, b68a, b71a
+                    n76: z in (Y cup pair(c, c)) -> tuple(z, g) in R or z = g  by intro b64b
+                  n77: forall z: z in (Y cup pair(c, c)) -> tuple(z, g) in R or z = g  by intro b64a
+                  n78: g in (Y cup pair(c, c))
+                      and (forall z: z in (Y cup pair(c, c)) -> tuple(z, g) in R or z = g)
+                      by both n41, n77
+                  n79: exists m: m in (Y cup pair(c, c))
+                      and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+                      by witness g for n78
+                n80: exists m: m in (Y cup pair(c, c))
+                    and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+                    by cases n45, b46a, b63a
+              n81: exists m: m in (Y cup pair(c, c))
+                  and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+                  by obtain n36, b37a
+            n82: exists m: m in (Y cup pair(c, c))
+                and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+                by cases n23, b24a, b35a
+          n83: (Y cup pair(c, c)) subset A and (Y cup pair(c, c)) != empty -> exists m:
+              m in (Y cup pair(c, c)) and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+              by intro b13a
+        n84: (finito(Y) and not c in Y)
+            and (Y subset A and Y != empty -> exists m: m in Y
+            and (forall x: x in Y -> tuple(x, m) in R or x = m)) -> (Y cup pair(c, c)) subset A
+            and (Y cup pair(c, c)) != empty -> exists m: m in (Y cup pair(c, c))
+            and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+            by intro b11b
+      n85: forall Y, c: (finito(Y) and not c in Y)
+          and (Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> tuple(x, m) in R or x = m)) -> (Y cup pair(c, c)) subset A
+          and (Y cup pair(c, c)) != empty -> exists m: m in (Y cup pair(c, c))
+          and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m)
+          by intro b11a
+      n86a: (empty subset A and empty != empty -> exists m: m in empty
+          and (forall x: x in empty -> tuple(x, m) in R or x = m))
+          and (forall Y, c: (finito(Y) and not c in Y)
+          and (Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> tuple(x, m) in R or x = m)) -> (Y cup pair(c, c)) subset A
+          and (Y cup pair(c, c)) != empty -> exists m: m in (Y cup pair(c, c))
+          and (forall x: x in (Y cup pair(c, c)) -> tuple(x, m) in R or x = m))
+          by both n10, n85
+      n86: forall X: finito(X) -> X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> tuple(x, m) in R or x = m)
+          by apply lem_induccion_finitos{x => x subset A and x != empty -> exists m: m in x
+              and (forall x': x' in x -> tuple(x', m) in R or x' = m)}, n86a
+      n87: finito(X) -> X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> tuple(x, m) in R or x = m)
+          by n86(X)
+      n88: exists m: m in X and (forall x: x in X -> tuple(x, m) in R or x = m)  by apply n87, n3, n4
+    n89: (ord_total(R, A) and finito(X)) and (X subset A and X != empty) -> exists m: m in X
+        and (forall x: x in X -> tuple(x, m) in R or x = m)
+        by intro b1b
+qed by intro b1a

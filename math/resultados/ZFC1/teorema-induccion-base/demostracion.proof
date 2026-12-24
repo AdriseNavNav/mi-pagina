@@ -1,0 +1,93 @@
+# teo:induccion-base
+# Teorema (Inducción en base $b$)
+theorem teo_induccion_base[P(_)]: forall b: ((b in omega and 1 < b) and P(0))
+    and (forall e, c, r:
+    (((e in omega and r in omega) and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+    and P(e)) and P(r) -> P(suma_ord(prod_ord(pot_ord(b, e), c), r))) -> forall n: n in omega -> P(n)
+proof
+  box b1a: let b
+    box b1b: assume n1: ((b in omega and 1 < b) and P(0))
+        and (forall e, c, r:
+        (((e in omega and r in omega) and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+        and P(e)) and P(r) -> P(suma_ord(prod_ord(pot_ord(b, e), c), r)))
+      n2: b in omega and 1 < b                                by part n1
+      n3: P(0)                                                by part n1
+      n4: forall e, c, r:
+          (((e in omega and r in omega) and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+          and P(e)) and P(r) -> P(suma_ord(prod_ord(pot_ord(b, e), c), r))
+          by part n1
+      box b5a: let m
+        box b5b: assume n5: m in omega and (forall k: k in m -> P(k))
+          n6: m in omega                                      by part n5
+          n7: forall k: k in m -> P(k)                        by part n5
+          n8: m = 0 or m != 0                                 by ej_tercio_excluso{m = 0}
+          box b9a: assume n9: m = 0
+            n10: P(m)                                         by rewrite n9, n3
+          box b11a: assume n11: m != 0
+            n12a: (b in omega and 1 < b) and m in omega       by both n2, n6
+            n12b: ((b in omega and 1 < b) and m in omega) and m != 0  by both n12a, n11
+            n12: exists e, c, r:
+                ((((((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))
+                and m = suma_ord(prod_ord(pot_ord(b, e), c), r)) and e in omega) and e in m) and r in m
+                by apply lema_natural_descomposicion(b, m), n12b
+            box b13a: let e; assume n13: exists c, r:
+                ((((((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))
+                and m = suma_ord(prod_ord(pot_ord(b, e), c), r)) and e in omega) and e in m) and r in m
+              box b14a: let c; assume n14: exists r:
+                  ((((((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))
+                  and m = suma_ord(prod_ord(pot_ord(b, e), c), r)) and e in omega) and e in m) and r in m
+                box b15a: let r; assume n15:
+                    ((((((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))
+                    and m = suma_ord(prod_ord(pot_ord(b, e), c), r)) and e in omega) and e in m) and r in m
+                  n16: ((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)  by part n15
+                  n17: m = suma_ord(prod_ord(pot_ord(b, e), c), r)  by part n15
+                  n18a: e in omega                            by part n15
+                  n18b: e in m                                by part n15
+                  n18c: e in omega and e in m                 by both n18a, n18b
+                  n18d: r in m                                by part n15
+                  n18: (e in omega and e in m) and r in m     by both n18c, n18d
+                  n19: e in m -> P(e)                         by n7(e)
+                  n20: r in m -> P(r)                         by n7(r)
+                  n21: r in m                                 by n18d
+                  n22: ordinal(omega)                         by prop_omega_ordinal
+                  n23a: r < m                                 by apply def <(r, m), n18d
+                  n23b: m < omega                             by apply def <(m, omega), n6
+                  n23c: r < omega                             by apply aux_odn_tr(omega, r, m), n22, n23a, n23b
+                  n23: r in omega                             by apply def <(r, omega), n23c
+                  n24: (((e in omega and r in omega)
+                      and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))) and P(e)) and P(r)
+                      -> P(suma_ord(prod_ord(pot_ord(b, e), c), r))
+                      by n4(e, c, r)
+                  n25a: e in omega and r in omega             by both n18a, n23
+                  n25b: (e in omega and r in omega)
+                      and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))
+                      by both n25a, n16
+                  n25c: P(e)                                  by apply n19, n18b
+                  n25d: ((e in omega and r in omega)
+                      and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))) and P(e)
+                      by both n25b, n25c
+                  n25e: P(r)                                  by apply n20, n18d
+                  n25f: (((e in omega and r in omega)
+                      and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))) and P(e)) and P(r)
+                      by both n25d, n25e
+                  n25: P(suma_ord(prod_ord(pot_ord(b, e), c), r))  by apply n24, n25f
+                  n26: P(m)                                   by rewrite n17, n25
+                n27: P(m)                                     by obtain n14, b15a
+              n28: P(m)                                       by obtain n13, b14a
+            n29: P(m)                                         by obtain n12, b13a
+          n30: P(m)                                           by cases n8, b9a, b11a
+        n31: m in omega and (forall k: k in m -> P(k)) -> P(m)  by intro b5b
+        box b32a: assume n32a: m in omega
+          box b32b: assume n32b: forall k: k in m -> P(k)
+            n32c: m in omega and (forall k: k in m -> P(k))   by both n32a, n32b
+            n32d: P(m)                                        by apply n31, n32c
+          n32e: (forall k: k in m -> P(k)) -> P(m)            by intro b32b
+        n32: m in omega -> (forall k: k in m -> P(k)) -> P(m)  by intro b32a
+      n33: forall m: m in omega -> (forall beta: beta in m -> P(beta)) -> P(m)  by intro b5a
+      n34: forall n: n in omega -> P(n)                       by apply teo_induccion_fuerte{x => P(x)}, n33
+    n35: ((b in omega and 1 < b) and P(0))
+        and (forall e, c, r:
+        (((e in omega and r in omega) and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+        and P(e)) and P(r) -> P(suma_ord(prod_ord(pot_ord(b, e), c), r))) -> forall n: n in omega -> P(n)
+        by intro b1b
+qed by intro b1a

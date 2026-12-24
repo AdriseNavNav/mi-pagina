@@ -1,0 +1,34 @@
+# prop:potencia-anillo-sucesor
+# Proposición
+theorem prop_potencia_anillo_sucesor: forall A, mas_A, por_A, cero_A, uno_A, x, n:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and n in omega
+    -> pot(A, por_A, uno_A, x, suc(n)) = val(por_A, tuple(pot(A, por_A, uno_A, x, n), x))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, n
+    box b1b: assume n1: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and n in omega
+      n2: x in A                                              by part n1
+      n3: app(prod(omega, pair(x, x)), omega, A)              by apply lema_constante_aplicacion(x, A, omega), n2
+      n4: n in omega                                          by part n1
+      n5a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n5b: anillo(A, mas_A, por_A, cero_A, uno_A) and app(prod(omega, pair(x, x)), omega, A)
+          by both n5a, n3
+      n5c: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(prod(omega, pair(x, x)), omega, A))
+          and n in omega
+          by both n5b, n4
+      n5: prod_fin(A, por_A, uno_A, prod(omega, pair(x, x)), suc(n)) = val(por_A,
+          tuple(prod_fin(A, por_A, uno_A, prod(omega, pair(x, x)), n), val(prod(omega, pair(x, x)), n)))
+          by apply prop_producto_finita_sucesor(A, mas_A, por_A, cero_A, uno_A, prod(omega, pair(x, x)),
+              n), n5c
+      n6: val(prod(omega, pair(x, x)), n) = x                 by apply lema_constante_valor(n, omega, x), n4
+      n7: prod_fin(A, por_A, uno_A, prod(omega, pair(x, x)), suc(n)) = val(por_A,
+          tuple(prod_fin(A, por_A, uno_A, prod(omega, pair(x, x)), n), x))
+          by rewrite n6, n5
+      n8a: pot(A, por_A, uno_A, x, suc(n)) = val(por_A,
+          tuple(prod_fin(A, por_A, uno_A, prod(omega, pair(x, x)), n), x))
+          by rewrite def pot(A, por_A, uno_A, x, suc(n)), n7
+      n8: pot(A, por_A, uno_A, x, suc(n)) = val(por_A, tuple(pot(A, por_A, uno_A, x, n), x))
+          by rewrite def pot(A, por_A, uno_A, x, n), n8a
+    n9: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and n in omega
+        -> pot(A, por_A, uno_A, x, suc(n)) = val(por_A, tuple(pot(A, por_A, uno_A, x, n), x))
+        by intro b1b
+qed by intro b1a

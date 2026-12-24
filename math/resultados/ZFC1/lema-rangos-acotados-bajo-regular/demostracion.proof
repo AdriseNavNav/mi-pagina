@@ -1,0 +1,115 @@
+# lema:rangos-acotados-bajo-regular
+# Lema
+theorem lema_rangos_acotados_bajo_regular: forall kappa, x: (regular(kappa) and dominado_est(x, kappa))
+    and (forall y: y in x -> rango(y) in kappa) -> exists gamma: gamma in kappa
+    and (forall y: y in x -> rango(y) <= gamma)
+proof
+  box b1a: let kappa, x
+    box b1b: assume n1: (regular(kappa) and dominado_est(x, kappa))
+        and (forall y: y in x -> rango(y) in kappa)
+      n2: regular(kappa)                                      by part n1
+      n3: dominado_est(x, kappa)                              by part n1
+      n4: forall y: y in x -> rango(y) in kappa               by part n1
+      n5: (cardinal(kappa) and omega <= kappa) and cofinalidad(kappa) = kappa
+          by apply def regular(kappa), n2
+      n6: cardinal(kappa)                                     by part n5
+      n7: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n6
+      n8: card(x) < card(kappa)                               by apply teo_cardinales_menor(x, kappa), n3
+      n9: card(kappa) = kappa                                 by apply cor_cardinal_de_cardinal(kappa), n6
+      n10: card(x) < kappa                                    by rewrite n9, n8
+      n11: cardinal(card(x))                                  by prop_cardinal_de_conjunto_es_cardinal(x)
+      n12: ordinal(card(x))                                   by apply prop_cardinal_es_ordinal(card(x)), n11
+      n13: equip(x, card(x))                                  by teo_equipotente_a_su_cardinal(x)
+      n14: dominado(x, card(x))                               by apply prop_equipotencia_dominacion(x, card(x)), n13
+      box b15a: let f; assume n15a: (fun(f) and dom(f) = x)
+          and (forall x': x' in x -> val(f, x') = desc{x => x = rango(x')}(kappa))
+        n15b: fun(f) and dom(f) = x                           by part n15a
+        n15c: forall x': x' in x -> val(f, x') = desc{x => x = rango(x')}(kappa)  by part n15a
+        box b15b: let y
+          n15d: y in x -> val(f, y) = rango(y)                by rewrite aux_desc_termino(kappa, rango(y)), n15c(y)
+        n15e: forall y: y in x -> val(f, y) = rango(y)        by intro b15b
+        n15f: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) = rango(y))  by both n15b, n15e
+        n15g: exists f: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) = rango(y))
+            by witness f for n15f
+      n15: exists f: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) = rango(y))
+          by obtain lema_funcion_de_termino{x, y => y = rango(x)}(kappa, x), b15a
+      box b16a: let f; assume n16: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) = rango(y))
+        n17: fun(f)                                           by part n16
+        n18: dom(f) = x                                       by part n16
+        n19: forall y: y in x -> val(f, y) = rango(y)         by part n16
+        n20a: fun(f) and dom(f) = x                           by part n16
+        n20: app(f, x, im(f))                                 by apply lema_funcion_sobre_imagen(f, x), n20a
+        n21a: ordinal(card(x)) and dominado(x, card(x))       by both n12, n14
+        n21b: (ordinal(card(x)) and dominado(x, card(x))) and app(f, x, im(f))  by both n21a, n20
+        n21: dominado(im(f), card(x))                         by apply lema_imagen_de_ordinal_dominada(card(x), x, f, im(f)), n21b
+        n22a: cardinal(kappa) and dominado(im(f), card(x))    by both n6, n21
+        n22b: (cardinal(kappa) and dominado(im(f), card(x))) and card(x) < kappa  by both n22a, n10
+        n22: dominado_est(im(f), kappa)                       by apply lema_dominado_por_menor(kappa, im(f), card(x)), n22b
+        box b23a: let z
+          box b23b: assume n23: z in im(f)
+            n24: exists y: y in dom(f) and z = val(f, y)
+                by apply prop_imagen_funcion_elementos(f, z), n17, n23
+            box b25a: let y; assume n25: y in dom(f) and z = val(f, y)
+              n26: y in dom(f)                                by part n25
+              n27: z = val(f, y)                              by part n25
+              n28: y in x                                     by rewrite n18, n26
+              n29: y in x -> val(f, y) = rango(y)             by n19(y)
+              n30: val(f, y) = rango(y)                       by apply n29, n28
+              n31: y in x -> rango(y) in kappa                by n4(y)
+              n32: rango(y) in kappa                          by apply n31, n28
+              n33a: val(f, y) in kappa                        by rewrite n30, n32
+              n33: z in kappa                                 by rewrite n27, n33a
+            n34: z in kappa                                   by obtain n24, b25a
+          n35: z in im(f) -> z in kappa                       by intro b23b
+        n36: forall z: z in im(f) -> z in kappa               by intro b23a
+        box b37a: let z
+          box b37b: assume n37: z in im(f)
+            n38: z in im(f) -> z in kappa                     by n36(z)
+            n39: z in kappa                                   by apply n38, n37
+            n40: z < kappa                                    by apply def <(z, kappa), n39
+            n41: dominado(z, z)                               by prop_dominacion_reflexiva(z)
+            n42a: cardinal(kappa) and dominado(z, z)          by both n6, n41
+            n42b: (cardinal(kappa) and dominado(z, z)) and z < kappa  by both n42a, n40
+            n42: dominado_est(z, kappa)                       by apply lema_dominado_por_menor(kappa, z, z), n42b
+          n43: z in im(f) -> dominado_est(z, kappa)           by intro b37b
+        n44: forall z: z in im(f) -> dominado_est(z, kappa)   by intro b37a
+        n45a: regular(kappa) and dominado_est(im(f), kappa)   by both n2, n22
+        n45b: (regular(kappa) and dominado_est(im(f), kappa))
+            and (forall z: z in im(f) -> dominado_est(z, kappa))
+            by both n45a, n44
+        n45: dominado_est(union(im(f)), kappa)                by apply prop_regular_union_pequena(kappa, im(f)), n45b
+        box b46a: let z
+          n46: z in im(f) -> z in kappa                       by n36(z)
+          n47: ordinal(kappa) and z in kappa -> ordinal(z)    by lem_elemento_ordinal(kappa, z)
+          box b48a: assume n48a: z in im(f)
+            n48b: z in kappa                                  by apply n46, n48a
+            n48c: ordinal(kappa) and z in kappa               by both n7, n48b
+            n48d: ordinal(z)                                  by apply n47, n48c
+          n48: z in im(f) -> ordinal(z)                       by intro b48a
+        n49: forall z: z in im(f) -> ordinal(z)               by intro b46a
+        n50: ordinal(union(im(f)))                            by apply teo_union_ordinales(im(f)), n49
+        n51a: cardinal(kappa) and ordinal(union(im(f)))       by both n6, n50
+        n51b: (cardinal(kappa) and ordinal(union(im(f)))) and dominado_est(union(im(f)), kappa)
+            by both n51a, n45
+        n51: union(im(f)) < kappa                             by apply lema_dominado_estricto_menor(kappa, union(im(f))), n51b
+        n52: union(im(f)) in kappa                            by apply def <(union(im(f)), kappa), n51
+        box b53a: let y
+          box b53b: assume n53: y in x
+            n54: y in dom(f)                                  by rewrite n18, n53
+            n55a: fun(f) and y in dom(f)                      by both n17, n54
+            n55: val(f, y) in im(f)                           by apply prop_valor_en_imagen(f, y), n55a
+            n56a: (forall z: z in im(f) -> ordinal(z)) and val(f, y) in im(f)  by both n49, n55
+            n56: val(f, y) <= union(im(f))                    by apply prop_union_ordinales_cota(im(f), val(f, y)), n56a
+            n57: y in x -> val(f, y) = rango(y)               by n19(y)
+            n58: val(f, y) = rango(y)                         by apply n57, n53
+            n59: rango(y) <= union(im(f))                     by rewrite n58, n56
+          n60: y in x -> rango(y) <= union(im(f))             by intro b53b
+        n61: forall y: y in x -> rango(y) <= union(im(f))     by intro b53a
+        n62: union(im(f)) in kappa and (forall y: y in x -> rango(y) <= union(im(f)))  by both n52, n61
+        n63: exists gamma: gamma in kappa and (forall y: y in x -> rango(y) <= gamma)
+            by witness union(im(f)) for n62
+      n64: exists gamma: gamma in kappa and (forall y: y in x -> rango(y) <= gamma)  by obtain n15, b16a
+    n65: (regular(kappa) and dominado_est(x, kappa)) and (forall y: y in x -> rango(y) in kappa)
+        -> exists gamma: gamma in kappa and (forall y: y in x -> rango(y) <= gamma)
+        by intro b1b
+qed by intro b1a

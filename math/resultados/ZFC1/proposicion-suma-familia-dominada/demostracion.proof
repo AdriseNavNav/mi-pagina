@@ -1,0 +1,108 @@
+# prop:suma-familia-dominada
+# Proposición
+theorem prop_suma_familia_dominada: forall K, L: ((fun(K) and fun(L)) and dom(K) = dom(L))
+    and (forall i: i in dom(K) -> dominado(val(K, i), val(L, i))) -> dominado(suma_fam(K), suma_fam(L))
+proof
+  box b1a: let K, L
+    box b1b: assume n1: ((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> dominado(val(K, i), val(L, i)))
+      n2: (fun(K) and fun(L)) and dom(K) = dom(L)             by part n1
+      n3: exists G: forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))
+          by apply lema_familia_de_inyecciones(K, L), n1
+      box b4a: let G; assume n4: forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i))
+          and iny(val(G, i))
+        box b5a: let p
+          box b5b: assume n5: p in suma_fam(K)
+            n6a: ((fun(K) and fun(L)) and dom(K) = dom(L))
+                and (forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+                by both n2, n4
+            n6: (((fun(K) and fun(L)) and dom(K) = dom(L))
+                and (forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))))
+                and p in suma_fam(K)
+                by both n6a, n5
+            n7: tuple(val(val(G, seg(p)), pri(p)), seg(p)) in suma_fam(L)
+                by apply lema_suma_familia_traslado(K, L, G, p), n6
+          n8: p in suma_fam(K) -> tuple(val(val(G, seg(p)), pri(p)), seg(p)) in suma_fam(L)  by intro b5b
+        n9: forall p: p in suma_fam(K) -> tuple(val(val(G, seg(p)), pri(p)), seg(p)) in suma_fam(L)
+            by intro b5a
+        box b10a: let p, q
+          box b10b: assume n10: (p in suma_fam(K) and q in suma_fam(K))
+              and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+            n11a: p in suma_fam(K)                            by part n10
+            n11b: (forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+                and p in suma_fam(K)
+                by both n4, n11a
+            n11c: q in suma_fam(K)                            by part n10
+            n11d: ((forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+                and p in suma_fam(K)) and q in suma_fam(K)
+                by both n11b, n11c
+            n11e: tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+                by part n10
+            n11: (((forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+                and p in suma_fam(K)) and q in suma_fam(K))
+                and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+                by both n11d, n11e
+            n12: p = q                                        by apply lema_suma_familia_traslado_inyectivo(K, G, L, p, q), n11
+          n13: (p in suma_fam(K) and q in suma_fam(K))
+              and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+              -> p = q
+              by intro b10b
+        n14: forall p, q: (p in suma_fam(K) and q in suma_fam(K))
+            and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+            -> p = q
+            by intro b10a
+        box b15a: assume n15a:
+            (forall p: p in suma_fam(K) -> tuple(val(val(G, seg(p)), pri(p)), seg(p)) in suma_fam(L))
+            and (forall p, q: (p in suma_fam(K) and q in suma_fam(K))
+            and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+            -> p = q)
+          box b15b: let x
+            n15b: x in suma_fam(K)
+                -> desc{x' => x' = tuple(val(val(G, seg(x)), pri(x)), seg(x))}(G) in suma_fam(L)
+                by rewrite aux_desc_termino(G, tuple(val(val(G, seg(x)), pri(x)), seg(x))), n9(x)
+          n15c: forall x: x in suma_fam(K)
+              -> desc{x' => x' = tuple(val(val(G, seg(x)), pri(x)), seg(x))}(G) in suma_fam(L)
+              by intro b15b
+          box b15c: let x
+            box b15d: let z
+              n15d: (x in suma_fam(K) and z in suma_fam(K))
+                  and desc{x' => x' = tuple(val(val(G, seg(x)), pri(x)),
+                  seg(x))}(G) = tuple(val(val(G, seg(z)), pri(z)), seg(z)) -> x = z
+                  by rewrite aux_desc_termino(G, tuple(val(val(G, seg(x)), pri(x)), seg(x))), n14(x, z)
+              n15e: (x in suma_fam(K) and z in suma_fam(K))
+                  and desc{x' => x' = tuple(val(val(G, seg(x)), pri(x)),
+                  seg(x))}(G) = desc{x => x = tuple(val(val(G, seg(z)), pri(z)), seg(z))}(G) -> x = z
+                  by rewrite aux_desc_termino(G, tuple(val(val(G, seg(z)), pri(z)), seg(z))), n15d
+            n15f: forall z: (x in suma_fam(K) and z in suma_fam(K))
+                and desc{x' => x' = tuple(val(val(G, seg(x)), pri(x)),
+                seg(x))}(G) = desc{x => x = tuple(val(val(G, seg(z)), pri(z)), seg(z))}(G) -> x = z
+                by intro b15d
+          n15g: forall x, z: (x in suma_fam(K) and z in suma_fam(K))
+              and desc{x' => x' = tuple(val(val(G, seg(x)), pri(x)),
+              seg(x))}(G) = desc{x' => x' = tuple(val(val(G, seg(z)), pri(z)), seg(z))}(G) -> x = z
+              by intro b15c
+          n15h: (forall x: x in suma_fam(K)
+              -> desc{x' => x' = tuple(val(val(G, seg(x)), pri(x)), seg(x))}(G) in suma_fam(L))
+              and (forall x, z: (x in suma_fam(K) and z in suma_fam(K))
+              and desc{x' => x' = tuple(val(val(G, seg(x)), pri(x)),
+              seg(x))}(G) = desc{x' => x' = tuple(val(val(G, seg(z)), pri(z)), seg(z))}(G) -> x = z)
+              by both n15c, n15g
+          n15i: dominado(suma_fam(K), suma_fam(L))
+              by apply lema_inyeccion_explicita{x, y => y = tuple(val(val(G, seg(x)), pri(x)), seg(x))}(G,
+                  suma_fam(K), suma_fam(L)), n15h
+        n15j: (forall p: p in suma_fam(K) -> tuple(val(val(G, seg(p)), pri(p)), seg(p)) in suma_fam(L))
+            and (forall p, q: (p in suma_fam(K) and q in suma_fam(K))
+            and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+            -> p = q) -> dominado(suma_fam(K), suma_fam(L))
+            by intro b15a
+        n15k: (forall p: p in suma_fam(K) -> tuple(val(val(G, seg(p)), pri(p)), seg(p)) in suma_fam(L))
+            and (forall p, q: (p in suma_fam(K) and q in suma_fam(K))
+            and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+            -> p = q)
+            by both n9, n14
+        n15: dominado(suma_fam(K), suma_fam(L))               by apply n15j, n15k
+      n16: dominado(suma_fam(K), suma_fam(L))                 by obtain n3, b4a
+    n17: ((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> dominado(val(K, i), val(L, i))) -> dominado(suma_fam(K), suma_fam(L))
+        by intro b1b
+qed by intro b1a

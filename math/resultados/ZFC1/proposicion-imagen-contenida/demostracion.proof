@@ -1,0 +1,36 @@
+# prop:imagen-contenida
+# Proposición
+theorem prop_imagen_contenida: forall f, C: fun(f)
+    -> (im(f) subset C <-> forall a: a in dom(f) -> val(f, a) in C)
+proof
+  box b1a: let f, C
+    box b1b: assume n1: fun(f)
+      box b2a: assume n2: im(f) subset C
+        n3: forall b: b in im(f) -> b in C                    by apply def subset(im(f), C), n2
+        box b4a: let a
+          box b4b: assume n4: a in dom(f)
+            n5a: fun(f) and a in dom(f)                       by both n1, n4
+            n5: val(f, a) in im(f)                            by apply prop_valor_en_imagen(f, a), n5a
+            n6: val(f, a) in im(f) -> val(f, a) in C          by n3(val(f, a))
+            n7: val(f, a) in C                                by apply n6, n5
+          n8: a in dom(f) -> val(f, a) in C                   by intro b4b
+        n9: forall a: a in dom(f) -> val(f, a) in C           by intro b4a
+      box b10a: assume n10: forall a: a in dom(f) -> val(f, a) in C
+        box b11a: let b
+          box b11b: assume n11: b in im(f)
+            n12: b in im(f) <-> exists a: a in dom(f) and b = val(f, a)
+                by apply prop_imagen_funcion_elementos(f, b), n1
+            n13: exists a: a in dom(f) and b = val(f, a)      by apply n12, n11
+            box b14a: let a; assume n14: a in dom(f) and b = val(f, a)
+              n15: a in dom(f)                                by part n14
+              n16: b = val(f, a)                              by part n14
+              n17: a in dom(f) -> val(f, a) in C              by n10(a)
+              n18: val(f, a) in C                             by apply n17, n15
+              n19: b in C                                     by rewrite n16, n18
+            n20: b in C                                       by obtain n13, b14a
+          n21: b in im(f) -> b in C                           by intro b11b
+        n22: forall b: b in im(f) -> b in C                   by intro b11a
+        n23: im(f) subset C                                   by apply def subset(im(f), C), n22
+      n24: im(f) subset C <-> forall a: a in dom(f) -> val(f, a) in C  by iff b2a, b10a
+    n25: fun(f) -> (im(f) subset C <-> forall a: a in dom(f) -> val(f, a) in C)  by intro b1b
+qed by intro b1a

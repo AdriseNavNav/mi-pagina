@@ -1,0 +1,60 @@
+# teo:bien-fundado-por-elementos
+# Teorema
+theorem teo_bien_fundado_por_elementos: forall x: bien_fundado(x) <-> forall y: y in x -> bien_fundado(y)
+proof
+  box b1a: let x
+    box b1b: assume n1: bien_fundado(x)
+      box b2a: let y
+        box b2b: assume n2: y in x
+          n3a: bien_fundado(x) and y in x                     by both n1, n2
+          n3: bien_fundado(y)                                 by apply prop_elemento_bien_fundado(x, y), n3a
+        n4: y in x -> bien_fundado(y)                         by intro b2b
+      n5: forall y: y in x -> bien_fundado(y)                 by intro b2a
+    box b6a: assume n6: forall y: y in x -> bien_fundado(y)
+      box b7a: let y
+        box b7b: assume n7: y in x
+          n8: ordinal(rango(y))                               by prop_rango_ordinal(y)
+        n9: y in x -> ordinal(rango(y))                       by intro b7b
+      n10: forall y: y in x -> ordinal(rango(y))              by intro b7a
+      box b11a: assume n11a: forall y: y in x -> ordinal(rango(y))
+        box b11b: let x'
+          n11b: x' in x -> ordinal(desc{x => x = rango(x')}(x))
+              by rewrite aux_desc_termino(x, rango(x')), n11a(x')
+        n11c: forall x': x' in x -> ordinal(desc{x => x = rango(x')}(x))  by intro b11b
+        n11d: exists beta: ordinal(beta) and (forall x': x' in x -> desc{x => x = rango(x')}(x) in beta)
+            by apply lema_cota_de_terminos_ordinales{x, y => y = rango(x)}(x, x), n11c
+        box b11c: let beta; assume n11e: ordinal(beta)
+            and (forall x': x' in x -> desc{x => x = rango(x')}(x) in beta)
+          n11f: ordinal(beta)                                 by part n11e
+          n11g: forall x': x' in x -> desc{x => x = rango(x')}(x) in beta  by part n11e
+          box b11d: let y
+            n11h: y in x -> rango(y) in beta                  by rewrite aux_desc_termino(x, rango(y)), n11g(y)
+          n11i: forall y: y in x -> rango(y) in beta          by intro b11d
+          n11j: ordinal(beta) and (forall y: y in x -> rango(y) in beta)  by both n11f, n11i
+          n11k: exists beta: ordinal(beta) and (forall y: y in x -> rango(y) in beta)
+              by witness beta for n11j
+        n11l: exists beta: ordinal(beta) and (forall y: y in x -> rango(y) in beta)  by obtain n11d, b11c
+      n11m: (forall y: y in x -> ordinal(rango(y))) -> exists beta: ordinal(beta)
+          and (forall y: y in x -> rango(y) in beta)
+          by intro b11a
+      n11: exists beta: ordinal(beta) and (forall y: y in x -> rango(y) in beta)  by apply n11m, n10
+      box b12a: let beta; assume n12: ordinal(beta) and (forall y: y in x -> rango(y) in beta)
+        n13: ordinal(beta)                                    by part n12
+        n14: forall y: y in x -> rango(y) in beta             by part n12
+        box b15a: let y
+          n15: y in x -> bien_fundado(y)                      by n6(y)
+          n16: y in x -> rango(y) in beta                     by n14(y)
+          box b17a: assume n17a: y in x
+            n17b: bien_fundado(y)                             by apply n15, n17a
+            n17c: rango(y) in beta                            by apply n16, n17a
+            n17d: bien_fundado(y) and rango(y) in beta        by both n17b, n17c
+          n17: y in x -> bien_fundado(y) and rango(y) in beta  by intro b17a
+        n18: forall y: y in x -> bien_fundado(y) and rango(y) in beta  by intro b15a
+        n19a: ordinal(beta) and (forall y: y in x -> bien_fundado(y) and rango(y) in beta)  by both n13, n18
+        n19: x subset niv(beta)                               by apply lema_elementos_de_rango_menor(beta, x), n19a
+        n20: ordinal(beta) and x subset niv(beta)             by both n13, n19
+        n21: exists alpha: ordinal(alpha) and x subset niv(alpha)  by witness beta for n20
+        n22: bien_fundado(x)                                  by apply prop_bien_fundado_contenido(x), n21
+      n23: bien_fundado(x)                                    by obtain n11, b12a
+    n24: bien_fundado(x) <-> forall y: y in x -> bien_fundado(y)  by iff b1b, b6a
+qed by intro b1a

@@ -1,0 +1,60 @@
+# teo:producto-conserva-orden
+# Teorema
+theorem teo_producto_conserva_orden: forall m, n, k: ((m in omega and n in omega) and k in omega)
+    and k != 0 -> (m < n <-> m * k < n * k)
+proof
+  box b1a: let m, n, k
+    box b1b: assume n1: ((m in omega and n in omega) and k in omega) and k != 0
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: k in omega                                          by part n1
+      n5: k != 0                                              by part n1
+      n6a: k in omega and k != 0                              by both n4, n5
+      n6: exists j: j in omega and k = suc(j)                 by apply cor_predecesor_existe(k), n6a
+      box b7a: assume n7: m < n
+        box b8a: let j; assume n8: j in omega and k = suc(j)
+          n9: j in omega                                      by part n8
+          n10: k = suc(j)                                     by part n8
+          n11a: m in omega and n in omega                     by part n1
+          n11b: (m in omega and n in omega) and j in omega    by both n11a, n9
+          n11c: ((m in omega and n in omega) and j in omega) and m < n  by both n11b, n7
+          n11: m * suc(j) < n * suc(j)                        by apply lema_producto_conserva_menor(m, n, j), n11c
+          n12: m * k < n * k                                  by rewrite n10, n11
+        n13: m * k < n * k                                    by obtain n6, b8a
+      box b14a: assume n14: m * k < n * k
+        n15a: m in omega and n in omega                       by part n1
+        n15: (m < n or m = n) or n < m                        by apply teo_tricotomia(m, n), n15a
+        n16a: n in omega and k in omega                       by both n3, n4
+        n16: n * k in omega                                   by apply prop_producto_en_omega(n, k), n16a
+        n17a: m in omega and k in omega                       by both n2, n4
+        n17: m * k in omega                                   by apply prop_producto_en_omega(m, k), n17a
+        box b18a: assume n18: m = n
+          n19: n * k < n * k                                  by rewrite n18, n14
+          n20: not n * k < n * k                              by apply teo_orden_irreflexivo(n * k), n16
+          n21: false                                          by apply n20, n19
+        n22: m != n                                           by intro b18a
+        box b23a: assume n23: n < m
+          box b24a: let j; assume n24: j in omega and k = suc(j)
+            n25: j in omega                                   by part n24
+            n26: k = suc(j)                                   by part n24
+            n27a: n in omega and m in omega                   by both n3, n2
+            n27b: (n in omega and m in omega) and j in omega  by both n27a, n25
+            n27c: ((n in omega and m in omega) and j in omega) and n < m  by both n27b, n23
+            n27: n * suc(j) < m * suc(j)                      by apply lema_producto_conserva_menor(n, m, j), n27c
+            n28: n * k < m * k                                by rewrite n26, n27
+          n29: n * k < m * k                                  by obtain n6, b24a
+          n30a: m * k in omega and n * k < m * k              by both n17, n29
+          n30: not m * k < n * k                              by apply prop_orden_asimetrico(m * k, n * k), n30a
+          n31: false                                          by apply n30, n14
+        n32: not n < m                                        by intro b23a
+        box b33a: assume n33a: m < n
+        box b33b: assume n33b: m = n
+          n33c: false                                         by apply n22, n33b
+          n33d: m < n                                         by absurd n33c
+        box b33c: assume n33e: n < m
+          n33f: false                                         by apply n32, n33e
+          n33g: m < n                                         by absurd n33f
+        n33: m < n                                            by cases n15, b33a, b33b, b33c
+      n34: m < n <-> m * k < n * k                            by iff b7a, b14a
+    n35: ((m in omega and n in omega) and k in omega) and k != 0 -> (m < n <-> m * k < n * k)  by intro b1b
+qed by intro b1a

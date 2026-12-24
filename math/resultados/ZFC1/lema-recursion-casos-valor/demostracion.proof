@@ -1,0 +1,103 @@
+# lema:recursion-casos-valor
+# Lema
+theorem lema_recursion_casos_valor[T(_, _, _)]: forall c, delta, g, a, beta:
+    (ordinal(delta)
+    and ((((fun(g) and dom(g) = delta) and (0 in delta -> val(g, 0) = a))
+    and (forall gamma: suc(gamma) in delta
+    -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+    and (forall zeta: zeta in delta and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta))))))
+    and beta in delta -> exists f:
+    ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+    and (forall gamma: suc(gamma) in suc(beta)
+    -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+    and (forall zeta: zeta in suc(beta) and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))))
+    and val(g, beta) = val(f, beta)
+proof
+  box b1a: let c, delta, g, a, beta
+    box b1b: assume n1:
+        (ordinal(delta)
+        and ((((fun(g) and dom(g) = delta) and (0 in delta -> val(g, 0) = a))
+        and (forall gamma: suc(gamma) in delta
+        -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+        and (forall zeta: zeta in delta and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta))))))
+        and beta in delta
+      n2: ordinal(delta)                                      by part n1
+      n3: (((fun(g) and dom(g) = delta) and (0 in delta -> val(g, 0) = a))
+          and (forall gamma: suc(gamma) in delta
+          -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in delta and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta))))
+          by part n1
+      n4: beta in delta                                       by part n1
+      n5a: ordinal(delta) and beta in delta                   by both n2, n4
+      n5b: ordinal(beta)                                      by apply lem_elemento_ordinal(delta, beta), n5a
+      n5: ordinal(suc(beta))                                  by apply prop_sucesor_ordinal(beta), n5b
+      n6a: beta < delta                                       by apply def <(beta, delta), n4
+      n6b: suc(beta) <= delta                                 by apply aux_odn_suc(delta, beta), n2, n6a
+      n6: suc(beta) subset delta                              by apply aux_odn_dsub(delta, suc(beta)), n2, n6b
+      n7a: ordinal(delta)
+          and ((((fun(g) and dom(g) = delta) and (0 in delta -> val(g, 0) = a))
+          and (forall gamma: suc(gamma) in delta
+          -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in delta and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta)))))
+          by part n1
+      n7b: (ordinal(delta)
+          and ((((fun(g) and dom(g) = delta) and (0 in delta -> val(g, 0) = a))
+          and (forall gamma: suc(gamma) in delta
+          -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in delta and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta))))))
+          and ordinal(suc(beta))
+          by both n7a, n5
+      n7c: ((ordinal(delta)
+          and ((((fun(g) and dom(g) = delta) and (0 in delta -> val(g, 0) = a))
+          and (forall gamma: suc(gamma) in delta
+          -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in delta and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta))))))
+          and ordinal(suc(beta))) and suc(beta) subset delta
+          by both n7b, n6
+      n7: (((fun(restr(g, suc(beta))) and dom(restr(g, suc(beta))) = suc(beta))
+          and (0 in suc(beta) -> val(restr(g, suc(beta)), 0) = a))
+          and (forall gamma: suc(gamma) in suc(beta)
+          -> val(restr(g, suc(beta)),
+          suc(gamma)) = desc{x => T(gamma, val(restr(g, suc(beta)), gamma), x)}(c)))
+          and (forall zeta: zeta in suc(beta) and limite(zeta)
+          -> val(restr(g, suc(beta)), zeta) = union(im(restr(restr(g, suc(beta)), zeta))))
+          by apply lema_recursion_casos_restriccion{x, y, z => T(x, y, z)}(c, delta, g, a, suc(beta)), n7c
+      n8: fun(g)                                              by part n1
+      n9: dom(g) = delta                                      by part n1
+      n10: beta in dom(g)                                     by rewrite n9, n4
+      n11: beta in suc(beta)                                  by prop_pertenece_sucesor(beta)
+      n12a: fun(g) and beta in dom(g)                         by both n8, n10
+      n12: (fun(g) and beta in dom(g)) and beta in suc(beta)  by both n12a, n11
+      n13: val(restr(g, suc(beta)), beta) = val(g, beta)
+          by apply prop_restriccion_valor(g, beta, suc(beta)), n12
+      n14a: val(g, beta) = val(g, beta)                       by refl
+      n14: val(g, beta) = val(restr(g, suc(beta)), beta)      by rewrite n13, n14a
+      n15: ((((fun(restr(g, suc(beta))) and dom(restr(g, suc(beta))) = suc(beta))
+          and (0 in suc(beta) -> val(restr(g, suc(beta)), 0) = a))
+          and (forall gamma: suc(gamma) in suc(beta)
+          -> val(restr(g, suc(beta)),
+          suc(gamma)) = desc{x => T(gamma, val(restr(g, suc(beta)), gamma), x)}(c)))
+          and (forall zeta: zeta in suc(beta) and limite(zeta)
+          -> val(restr(g, suc(beta)), zeta) = union(im(restr(restr(g, suc(beta)), zeta)))))
+          and val(g, beta) = val(restr(g, suc(beta)), beta)
+          by both n7, n14
+      n16: exists f:
+          ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+          and (forall gamma: suc(gamma) in suc(beta)
+          -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(beta) and limite(zeta)
+          -> val(f, zeta) = union(im(restr(f, zeta))))) and val(g, beta) = val(f, beta)
+          by witness restr(g, suc(beta)) for n15
+    n17: (ordinal(delta)
+        and ((((fun(g) and dom(g) = delta) and (0 in delta -> val(g, 0) = a))
+        and (forall gamma: suc(gamma) in delta
+        -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+        and (forall zeta: zeta in delta and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta))))))
+        and beta in delta -> exists f:
+        ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+        and (forall gamma: suc(gamma) in suc(beta)
+        -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+        and (forall zeta: zeta in suc(beta) and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))))
+        and val(g, beta) = val(f, beta)
+        by intro b1b
+qed by intro b1a

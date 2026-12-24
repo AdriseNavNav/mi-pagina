@@ -1,0 +1,95 @@
+# lema:nivel-anterior
+# Lema
+theorem lema_nivel_anterior: forall x, alpha: ordinal(alpha) -> x in niv(alpha) -> exists gamma:
+    gamma in alpha and x subset niv(gamma)
+proof
+  box b1a: let x
+    box b1b: assume n1: x in niv(0)
+      n2: niv(0) = empty                                      by prop_jerarquia_cero
+      n3: x in empty                                          by rewrite n2, n1
+      n4: not x in empty                                      by prop_vacio_sin_elementos(x)
+      n5: false                                               by apply n4, n3
+      n6: exists gamma: gamma in 0 and x subset niv(gamma)    by absurd n5
+    n7: x in niv(0) -> exists gamma: gamma in 0 and x subset niv(gamma)  by intro b1b
+    box b8a: let alpha
+      box b8b: assume n8: ordinal(alpha)
+          and (x in niv(alpha) -> exists gamma: gamma in alpha and x subset niv(gamma))
+        n9: ordinal(alpha)                                    by part n8
+        box b10a: assume n10: x in niv(suc(alpha))
+          n11: x subset niv(alpha)                            by apply prop_nivel_sucesor_elementos(alpha, x), n9, n10
+          n12: alpha in suc(alpha)                            by apply def <(alpha, suc(alpha)), prop_menor_que_sucesor(alpha)
+          n13: alpha in suc(alpha) and x subset niv(alpha)    by both n12, n11
+          n14: exists gamma: gamma in suc(alpha) and x subset niv(gamma)  by witness alpha for n13
+        n15: x in niv(suc(alpha)) -> exists gamma: gamma in suc(alpha) and x subset niv(gamma)
+            by intro b10a
+      n16: ordinal(alpha) and (x in niv(alpha) -> exists gamma: gamma in alpha and x subset niv(gamma))
+          -> x in niv(suc(alpha)) -> exists gamma: gamma in suc(alpha) and x subset niv(gamma)
+          by intro b8b
+    n17: forall alpha: ordinal(alpha)
+        and (x in niv(alpha) -> exists gamma: gamma in alpha and x subset niv(gamma))
+        -> x in niv(suc(alpha)) -> exists gamma: gamma in suc(alpha) and x subset niv(gamma)
+        by intro b8a
+    box b18a: let alpha
+      box b18b: assume n18: limite(alpha)
+          and (forall beta: beta in alpha -> x in niv(beta) -> exists gamma: gamma in beta
+          and x subset niv(gamma))
+        n19: limite(alpha)                                    by part n18
+        n20: forall beta: beta in alpha -> x in niv(beta) -> exists gamma: gamma in beta
+            and x subset niv(gamma)
+            by part n18
+        n21: ordinal(alpha)                                   by apply prop_limite_ordinal(alpha), n19
+        box b22a: assume n22: x in niv(alpha)
+          n23: forall x: x in niv(alpha) <-> exists beta: beta in alpha and x in niv(beta)
+              by apply prop_jerarquia_limite(alpha), n19
+          n24: x in niv(alpha) <-> exists beta: beta in alpha and x in niv(beta)  by n23(x)
+          n25: exists beta: beta in alpha and x in niv(beta)  by apply n24, n22
+          box b26a: let beta; assume n26: beta in alpha and x in niv(beta)
+            n27: beta in alpha -> x in niv(beta) -> exists gamma: gamma in beta and x subset niv(gamma)
+                by n20(beta)
+            n28a: beta in alpha                               by part n26
+            n28b: x in niv(beta)                              by part n26
+            n28: exists gamma: gamma in beta and x subset niv(gamma)  by apply n27, n28a, n28b
+            n29: beta in alpha                                by n28a
+            n30a: ordinal(alpha) and beta in alpha            by both n21, n28a
+            n30: ordinal(beta)                                by apply lem_elemento_ordinal(alpha, beta), n30a
+            box b31a: let gamma; assume n31: gamma in beta and x subset niv(gamma)
+              n32: gamma in beta                              by part n31
+              n33a: ordinal(beta) and gamma in beta           by both n30, n32
+              n33: ordinal(gamma)                             by apply lem_elemento_ordinal(beta, gamma), n33a
+              n34a: gamma < beta                              by apply def <(gamma, beta), n32
+              n34b: beta < alpha                              by apply def <(beta, alpha), n28a
+              n34c: gamma < alpha                             by apply aux_odn_tr(alpha, gamma, beta), n21, n34a, n34b
+              n34: gamma in alpha                             by apply def <(gamma, alpha), n34c
+              n35: x subset niv(gamma)                        by part n31
+              n36: gamma in alpha and x subset niv(gamma)     by both n34, n35
+              n37: exists gamma: gamma in alpha and x subset niv(gamma)  by witness gamma for n36
+            n38: exists gamma: gamma in alpha and x subset niv(gamma)  by obtain n28, b31a
+          n39: exists gamma: gamma in alpha and x subset niv(gamma)  by obtain n25, b26a
+        n40: x in niv(alpha) -> exists gamma: gamma in alpha and x subset niv(gamma)  by intro b22a
+      n41: limite(alpha)
+          and (forall beta: beta in alpha -> x in niv(beta) -> exists gamma: gamma in beta
+          and x subset niv(gamma)) -> x in niv(alpha) -> exists gamma: gamma in alpha
+          and x subset niv(gamma)
+          by intro b18b
+    n42: forall alpha: limite(alpha)
+        and (forall beta: beta in alpha -> x in niv(beta) -> exists gamma: gamma in beta
+        and x subset niv(gamma)) -> x in niv(alpha) -> exists gamma: gamma in alpha and x subset niv(gamma)
+        by intro b18a
+    n43a: (x in niv(0) -> exists gamma: gamma in 0 and x subset niv(gamma))
+        and (forall alpha: ordinal(alpha)
+        and (x in niv(alpha) -> exists gamma: gamma in alpha and x subset niv(gamma))
+        -> x in niv(suc(alpha)) -> exists gamma: gamma in suc(alpha) and x subset niv(gamma))
+        by both n7, n17
+    n43: ((x in niv(0) -> exists gamma: gamma in 0 and x subset niv(gamma))
+        and (forall alpha: ordinal(alpha)
+        and (x in niv(alpha) -> exists gamma: gamma in alpha and x subset niv(gamma))
+        -> x in niv(suc(alpha)) -> exists gamma: gamma in suc(alpha) and x subset niv(gamma)))
+        and (forall alpha: limite(alpha)
+        and (forall beta: beta in alpha -> x in niv(beta) -> exists gamma: gamma in beta
+        and x subset niv(gamma)) -> x in niv(alpha) -> exists gamma: gamma in alpha and x subset niv(gamma))
+        by both n43a, n42
+    n44: forall alpha: ordinal(alpha) -> x in niv(alpha) -> exists gamma: gamma in alpha
+        and x subset niv(gamma)
+        by apply cor_induccion_transfinita_casos{x' => x in niv(x') -> exists gamma: gamma in x'
+            and x subset niv(gamma)}, n43
+qed by intro b1a

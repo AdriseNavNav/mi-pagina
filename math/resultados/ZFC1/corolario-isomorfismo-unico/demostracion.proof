@@ -1,0 +1,98 @@
+# cor:isomorfismo-unico
+# Corolario
+theorem cor_isomorfismo_unico: forall A, R, h, B, Q, k:
+    (((forall X: X subset A and X != empty -> exists m: m in X
+    and (forall x: x in X -> not tuple(x, m) in R)) and conexa(R, A)) and isomorfismo(h, A, R, B, Q))
+    and isomorfismo(k, A, R, B, Q) -> h = k
+proof
+  box b1a: let A, R, h, B, Q, k
+    box b1b: assume n1:
+        ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and conexa(R, A))
+        and (isomorfismo(h, A, R, B, Q) and isomorfismo(k, A, R, B, Q))
+      n2: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by part n1
+      n3: conexa(R, A)                                        by part n1
+      n4: isomorfismo(h, A, R, B, Q)                          by part n1
+      n5: isomorfismo(k, A, R, B, Q)                          by part n1
+      n6: isomorfismo(inversa(k), B, Q, A, R)                 by apply prop_iso_inversa(k, A, R, B, Q), n5
+      n7a: isomorfismo(h, A, R, B, Q) and isomorfismo(inversa(k), B, Q, A, R)  by both n4, n6
+      n7: isomorfismo(comp(inversa(k), h), A, R, A, R)
+          by apply prop_iso_composicion(h, A, R, B, Q, inversa(k), A, R), n7a
+      n8a: (forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)) and conexa(R, A)
+          by part n1
+      n8b: ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)) and conexa(R, A))
+          and isomorfismo(comp(inversa(k), h), A, R, A, R)
+          by both n8a, n7
+      n8: comp(inversa(k), h) = id(A)                         by apply cor_automorfismo_identidad(A, R, comp(inversa(k), h)), n8b
+      n9: app(h, A, B)                                        by apply lema_iso_aplicacion(h, A, R, B, Q), n4
+      n10: app(k, A, B)                                       by apply lema_iso_aplicacion(k, A, R, B, Q), n5
+      n11: (fun(h) and dom(h) = A) and im(h) subset B         by apply def app(h, A, B), n9
+      n12: (fun(k) and dom(k) = A) and im(k) subset B         by apply def app(k, A, B), n10
+      n13: fun(h)                                             by part n11
+      n14: dom(h) = A                                         by part n11
+      n15: fun(k)                                             by part n12
+      n16: dom(k) = A                                         by part n12
+      n17: iny(k) and im(k) = B                               by apply lema_iso_inyectiva(k, A, R, B, Q), n5
+      n18: iny(k)                                             by part n17
+      n19: im(k) = B                                          by part n17
+      n20: fun(inversa(k))                                    by apply cor_inversa_funcion(k), n18
+      n21: dom(inversa(k)) = im(k)                            by prop_dominio_inversa(k)
+      n22: dom(inversa(k)) = B                                by rewrite n21, n19
+      box b23a: let a
+        box b23b: assume n23: a in dom(h)
+          n24: a in A                                         by rewrite n14, n23
+          n25a: app(h, A, B) and a in A                       by both n9, n24
+          n25: val(h, a) in B                                 by apply prop_aplicacion_valor(h, A, B, a), n25a
+          n26: val(h, a) in dom(inversa(k))                   by rewrite n22, n25
+          n27a: fun(h) and fun(inversa(k))                    by both n13, n20
+          n27b: (fun(h) and fun(inversa(k))) and a in dom(h)  by both n27a, n23
+          n27c: ((fun(h) and fun(inversa(k))) and a in dom(h)) and val(h, a) in dom(inversa(k))
+              by both n27b, n26
+          n27: val(comp(inversa(k), h), a) = val(inversa(k), val(h, a))
+              by apply prop_composicion_valor(h, inversa(k), a), n27c
+          n28: val(id(A), a) = val(inversa(k), val(h, a))     by rewrite n8, n27
+          n29: val(id(A), a) = a                              by apply prop_identidad_valor(a, A), n24
+          n30: a = val(inversa(k), val(h, a))                 by rewrite n29, n28
+          n31: val(h, a) in im(k)                             by rewrite n19, n25
+          n32a: iny(k) and val(h, a) in im(k)                 by both n18, n31
+          n32: val(k, val(inversa(k), val(h, a))) = val(h, a)
+              by apply prop_inversa_valor_der(k, val(h, a)), n32a
+          n33: val(k, a) = val(h, a)                          by rewrite n30, n32
+          n34: val(h, a) = val(h, a)                          by refl
+          n35: val(h, a) = val(k, a)                          by rewrite n33, n34
+        n36: a in dom(h) -> val(h, a) = val(k, a)             by intro b23b
+      n37: forall a: a in dom(h) -> val(h, a) = val(k, a)     by intro b23a
+      n38: dom(h) = dom(k)                                    by rewrite n16, n14
+      n39a: fun(h) and fun(k)                                 by both n13, n15
+      n39b: (fun(h) and fun(k)) and dom(h) = dom(k)           by both n39a, n38
+      n39c: ((fun(h) and fun(k)) and dom(h) = dom(k)) and (forall a: a in dom(h) -> val(h, a) = val(k, a))
+          by both n39b, n37
+      n39: h = k                                              by apply teo_ext_funciones(h, k), n39c
+    n40: ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and conexa(R, A))
+        and (isomorfismo(h, A, R, B, Q) and isomorfismo(k, A, R, B, Q)) -> h = k
+        by intro b1b
+    box b40a: assume n40a:
+        (((forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and conexa(R, A)) and isomorfismo(h, A, R, B, Q))
+        and isomorfismo(k, A, R, B, Q)
+      n40b: (forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)) and conexa(R, A)
+          by part n40a
+      n40c: isomorfismo(h, A, R, B, Q)                        by part n40a
+      n40d: isomorfismo(k, A, R, B, Q)                        by part n40a
+      n40e: isomorfismo(h, A, R, B, Q) and isomorfismo(k, A, R, B, Q)  by both n40c, n40d
+      n40f: ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)) and conexa(R, A))
+          and (isomorfismo(h, A, R, B, Q) and isomorfismo(k, A, R, B, Q))
+          by both n40b, n40e
+      n40g: h = k                                             by apply n40, n40f
+    n40h: (((forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and conexa(R, A)) and isomorfismo(h, A, R, B, Q))
+        and isomorfismo(k, A, R, B, Q) -> h = k
+        by intro b40a
+qed by intro b1a

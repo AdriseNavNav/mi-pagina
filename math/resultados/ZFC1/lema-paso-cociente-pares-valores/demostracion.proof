@@ -1,0 +1,58 @@
+# lema:paso-cociente-pares-valores
+# Lema
+theorem lema_paso_cociente_pares_valores[P(_, _, _, _, _)]: forall M, N, Q, x, y:
+    ((forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+    and P(a, b, c, d, z)) and x in prod(M, N)) and y in prod(M, N) -> exists z: z in Q
+    and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+proof
+  box b1a: let M, N, Q, x, y
+    box b1b: assume n1:
+        ((forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+        and P(a, b, c, d, z)) and x in prod(M, N)) and y in prod(M, N)
+      n2: forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+          and P(a, b, c, d, z)
+          by part n1
+      n3: x in prod(M, N)                                     by part n1
+      n4: y in prod(M, N)                                     by part n1
+      n5: exists a, b: (a in M and b in N) and x = tuple(a, b)
+          by apply prop_producto_elementos(M, N, x), n3
+      n6: exists c, d: (c in M and d in N) and y = tuple(c, d)
+          by apply prop_producto_elementos(M, N, y), n4
+      box b7a: let a, b; assume n7: (a in M and b in N) and x = tuple(a, b)
+        box b8a: let c, d; assume n8: (c in M and d in N) and y = tuple(c, d)
+          n9: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q and P(a, b, c, d, z)
+              by n2(a, b, c, d)
+          n10a: a in M and b in N                             by part n7
+          n10b: c in M                                        by part n8
+          n10c: (a in M and b in N) and c in M                by both n10a, n10b
+          n10d: d in N                                        by part n8
+          n10e: ((a in M and b in N) and c in M) and d in N   by both n10c, n10d
+          n10: exists z: z in Q and P(a, b, c, d, z)          by apply n9, n10e
+          box b11a: let z; assume n11: z in Q and P(a, b, c, d, z)
+            n12a: x = tuple(a, b)                             by part n7
+            n12b: y = tuple(c, d)                             by part n8
+            n12c: x = tuple(a, b) and y = tuple(c, d)         by both n12a, n12b
+            n12d: P(a, b, c, d, z)                            by part n11
+            n12: (x = tuple(a, b) and y = tuple(c, d)) and P(a, b, c, d, z)  by both n12c, n12d
+            n13: exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)
+                by witness a, b, c, d for n12
+            n14a: z in Q                                      by part n11
+            n14: z in Q and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+                by both n14a, n13
+            n15: exists z: z in Q
+                and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+                by witness z for n14
+          n16: exists z: z in Q
+              and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+              by obtain n10, b11a
+        n17: exists z: z in Q
+            and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+            by obtain n6, b8a
+      n18: exists z: z in Q
+          and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+          by obtain n5, b7a
+    n19: ((forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+        and P(a, b, c, d, z)) and x in prod(M, N)) and y in prod(M, N) -> exists z: z in Q
+        and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+        by intro b1b
+qed by intro b1a

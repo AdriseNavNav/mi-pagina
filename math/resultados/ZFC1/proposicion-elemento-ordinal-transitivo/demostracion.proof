@@ -1,0 +1,52 @@
+# prop:elemento-ordinal-transitivo
+# Proposición
+theorem prop_elemento_ordinal_transitivo: forall alpha, beta: ordinal(alpha) and beta in alpha
+    -> trans(beta)
+proof
+  box b1a: let alpha, beta
+    box b1b: assume n1: ordinal(alpha) and beta in alpha
+      n2: ordinal(alpha)                                      by part n1
+      n3: beta in alpha                                       by part n1
+      n4: trans(alpha)                                        by apply prop_ordinal_transitivo(alpha), n2
+      n5: forall y, z: z in y and y in alpha -> z in alpha    by apply def trans(alpha), n4
+      n6: ord_estricto(pert(alpha), alpha)                    by apply lema_ordinal_orden_estricto(alpha), n2
+      n7: (pert(alpha) subset prod(alpha, alpha) and irreflexiva(pert(alpha), alpha))
+          and transitiva(pert(alpha))
+          by apply def ord_estricto(pert(alpha), alpha), n6
+      n8: transitiva(pert(alpha))                             by part n7
+      n9: forall a, b, c: tuple(a, b) in pert(alpha) and tuple(b, c) in pert(alpha)
+          -> tuple(a, c) in pert(alpha)
+          by apply def transitiva(pert(alpha)), n8
+      box b10a: let y, z
+        box b10b: assume n10: z in y and y in beta
+          n11: y in beta and beta in alpha -> y in alpha      by n5(beta, y)
+          n12a: y in beta                                     by part n10
+          n12b: y in beta and beta in alpha                   by both n12a, n3
+          n12: y in alpha                                     by apply n11, n12b
+          n13: z in y and y in alpha -> z in alpha            by n5(y, z)
+          n14a: z in y                                        by part n10
+          n14b: z in y and y in alpha                         by both n14a, n12
+          n14: z in alpha                                     by apply n13, n14b
+          n15: tuple(z, y) in pert(alpha) <-> (z in alpha and y in alpha) and z in y
+              by prop_pertenencia_par(z, y, alpha)
+          n16: tuple(y, beta) in pert(alpha) <-> (y in alpha and beta in alpha) and y in beta
+              by prop_pertenencia_par(y, beta, alpha)
+          n17: tuple(z, y) in pert(alpha) and tuple(y, beta) in pert(alpha) -> tuple(z, beta) in pert(alpha)
+              by n9(z, y, beta)
+          n18: tuple(z, beta) in pert(alpha) <-> (z in alpha and beta in alpha) and z in beta
+              by prop_pertenencia_par(z, beta, alpha)
+          n19a: z in alpha and y in alpha                     by both n14, n12
+          n19b: (z in alpha and y in alpha) and z in y        by both n19a, n14a
+          n19c: tuple(z, y) in pert(alpha)                    by apply n15, n19b
+          n19d: y in alpha and beta in alpha                  by both n12, n3
+          n19e: (y in alpha and beta in alpha) and y in beta  by both n19d, n12a
+          n19f: tuple(y, beta) in pert(alpha)                 by apply n16, n19e
+          n19g: tuple(z, y) in pert(alpha) and tuple(y, beta) in pert(alpha)  by both n19c, n19f
+          n19h: tuple(z, beta) in pert(alpha)                 by apply n17, n19g
+          n19i: (z in alpha and beta in alpha) and z in beta  by apply n18, n19h
+          n19: z in beta                                      by part n19i
+        n20: z in y and y in beta -> z in beta                by intro b10b
+      n21: forall y, z: z in y and y in beta -> z in beta     by intro b10a
+      n22: trans(beta)                                        by apply def trans(beta), n21
+    n23: ordinal(alpha) and beta in alpha -> trans(beta)      by intro b1b
+qed by intro b1a

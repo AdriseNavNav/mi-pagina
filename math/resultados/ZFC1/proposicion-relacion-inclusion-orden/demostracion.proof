@@ -1,0 +1,72 @@
+# prop:relacion-inclusion-orden
+# Proposición
+theorem prop_relacion_inclusion_orden: forall F: ord_parcial(rel_inc(F), F)
+proof
+  box b1a: let F
+    n1: rel_inc(F) = sep{p => exists x, y: p = tuple(x, y) and x subset y}(prod(F, F))  by def rel_inc(F)
+    n2: sep{p => exists x, y: p = tuple(x, y) and x subset y}(prod(F, F)) subset prod(F, F)
+        by lema_separacion_contenida{x, y => exists u, v: x = tuple(u, v) and u subset v}(prod(F, F))
+    n3: rel_inc(F) subset prod(F, F)                          by rewrite n1, n2
+    box b4a: let a
+      box b4b: assume n4: a in F
+        n5: a subset a                                        by prop_inclusion_reflexiva(a)
+        n6: tuple(a, a) in rel_inc(F) <-> (a in F and a in F) and a subset a
+            by prop_relacion_inclusion_par(a, a, F)
+        n7a: a in F and a in F                                by both n4, n4
+        n7b: (a in F and a in F) and a subset a               by both n7a, n5
+        n7: tuple(a, a) in rel_inc(F)                         by apply n6, n7b
+      n8: a in F -> tuple(a, a) in rel_inc(F)                 by intro b4b
+    n9: forall a: a in F -> tuple(a, a) in rel_inc(F)         by intro b4a
+    n10: reflexiva(rel_inc(F), F)                             by apply def reflexiva(rel_inc(F), F), n9
+    box b11a: let a, b
+      box b11b: assume n11: tuple(a, b) in rel_inc(F) and tuple(b, a) in rel_inc(F)
+        n12: tuple(a, b) in rel_inc(F) <-> (a in F and b in F) and a subset b
+            by prop_relacion_inclusion_par(a, b, F)
+        n13: tuple(b, a) in rel_inc(F) <-> (b in F and a in F) and b subset a
+            by prop_relacion_inclusion_par(b, a, F)
+        n14a: tuple(a, b) in rel_inc(F)                       by part n11
+        n14b: tuple(b, a) in rel_inc(F)                       by part n11
+        n14c: (a in F and b in F) and a subset b              by apply n12, n14a
+        n14: a subset b                                       by part n14c
+        n15a: (b in F and a in F) and b subset a              by apply n13, n14b
+        n15: b subset a                                       by part n15a
+        n16a: a subset b and b subset a                       by both n14, n15
+        n16: a = b                                            by apply teo_doble_inclusion(a, b), n16a
+      n17: tuple(a, b) in rel_inc(F) and tuple(b, a) in rel_inc(F) -> a = b  by intro b11b
+    n18: forall a, b: tuple(a, b) in rel_inc(F) and tuple(b, a) in rel_inc(F) -> a = b  by intro b11a
+    n19: antisimetrica(rel_inc(F))                            by apply def antisimetrica(rel_inc(F)), n18
+    box b20a: let a, b, c
+      box b20b: assume n20: tuple(a, b) in rel_inc(F) and tuple(b, c) in rel_inc(F)
+        n21: tuple(a, b) in rel_inc(F) <-> (a in F and b in F) and a subset b
+            by prop_relacion_inclusion_par(a, b, F)
+        n22: tuple(b, c) in rel_inc(F) <-> (b in F and c in F) and b subset c
+            by prop_relacion_inclusion_par(b, c, F)
+        n23a: tuple(a, b) in rel_inc(F)                       by part n20
+        n23b: tuple(b, c) in rel_inc(F)                       by part n20
+        n23c: (a in F and b in F) and a subset b              by apply n21, n23a
+        n23: a subset b                                       by part n23c
+        n24a: (b in F and c in F) and b subset c              by apply n22, n23b
+        n24: b subset c                                       by part n24a
+        n25a: a subset b and b subset c                       by both n23, n24
+        n25: a subset c                                       by apply prop_inclusion_transitiva(a, b, c), n25a
+        n26: tuple(a, c) in rel_inc(F) <-> (a in F and c in F) and a subset c
+            by prop_relacion_inclusion_par(a, c, F)
+        n27a: a in F                                          by part n23c
+        n27b: c in F                                          by part n24a
+        n27c: a in F and c in F                               by both n27a, n27b
+        n27d: (a in F and c in F) and a subset c              by both n27c, n25
+        n27: tuple(a, c) in rel_inc(F)                        by apply n26, n27d
+      n28: tuple(a, b) in rel_inc(F) and tuple(b, c) in rel_inc(F) -> tuple(a, c) in rel_inc(F)
+          by intro b20b
+    n29: forall a, b, c: tuple(a, b) in rel_inc(F) and tuple(b, c) in rel_inc(F)
+        -> tuple(a, c) in rel_inc(F)
+        by intro b20a
+    n30: transitiva(rel_inc(F))                               by apply def transitiva(rel_inc(F)), n29
+    n31a: rel_inc(F) subset prod(F, F) and reflexiva(rel_inc(F), F)  by both n3, n10
+    n31b: (rel_inc(F) subset prod(F, F) and reflexiva(rel_inc(F), F)) and antisimetrica(rel_inc(F))
+        by both n31a, n19
+    n31: ((rel_inc(F) subset prod(F, F) and reflexiva(rel_inc(F), F)) and antisimetrica(rel_inc(F)))
+        and transitiva(rel_inc(F))
+        by both n31b, n30
+    n32: ord_parcial(rel_inc(F), F)                           by apply def ord_parcial(rel_inc(F), F), n31
+qed by intro b1a

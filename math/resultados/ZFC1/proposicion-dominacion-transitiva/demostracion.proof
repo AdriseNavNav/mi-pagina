@@ -1,0 +1,27 @@
+# prop:dominacion-transitiva
+# Proposición
+theorem prop_dominacion_transitiva: forall A, B, C: dominado(A, B) and dominado(B, C) -> dominado(A, C)
+proof
+  box b1a: let A, B, C
+    box b1b: assume n1: dominado(A, B) and dominado(B, C)
+      n2: dominado(A, B)                                      by part n1
+      n3: dominado(B, C)                                      by part n1
+      n4: exists f: app(f, A, B) and iny(f)                   by apply def dominado(A, B), n2
+      n5: exists g: app(g, B, C) and iny(g)                   by apply def dominado(B, C), n3
+      box b6a: let f; assume n6: app(f, A, B) and iny(f)
+        n7: app(f, A, B)                                      by part n6
+        n8: iny(f)                                            by part n6
+        box b9a: let g; assume n9: app(g, B, C) and iny(g)
+          n10: app(g, B, C)                                   by part n9
+          n11: iny(g)                                         by part n9
+          n12a: app(f, A, B) and app(g, B, C)                 by both n7, n10
+          n12: app(comp(g, f), A, C)                          by apply prop_composicion_aplicacion(f, A, B, g, C), n12a
+          n13a: iny(f) and iny(g)                             by both n8, n11
+          n13: iny(comp(g, f))                                by apply prop_composicion_inyectiva(f, g), n13a
+          n14: app(comp(g, f), A, C) and iny(comp(g, f))      by both n12, n13
+          n15: exists u: app(u, A, C) and iny(u)              by witness comp(g, f) for n14
+        n16: exists u: app(u, A, C) and iny(u)                by obtain n5, b9a
+      n17: exists u: app(u, A, C) and iny(u)                  by obtain n4, b6a
+      n18: dominado(A, C)                                     by apply def dominado(A, C), n17
+    n19: dominado(A, B) and dominado(B, C) -> dominado(A, C)  by intro b1b
+qed by intro b1a

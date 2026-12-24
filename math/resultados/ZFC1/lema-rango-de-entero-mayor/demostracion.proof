@@ -1,0 +1,65 @@
+# lema:rango-de-entero-mayor
+# Lema
+theorem lema_rango_de_entero_mayor: forall z, k: z in ZZ and k in omega -> k in rango(z)
+proof
+  box b1a: let z, k
+    box b1b: assume n1: z in ZZ and k in omega
+      n2: z in ZZ                                             by part n1
+      n3: k in omega                                          by part n1
+      n4: bien_fundado(ZZ)                                    by prop_enteros_bien_fundados
+      n5a: bien_fundado(ZZ) and z in ZZ                       by both n4, n2
+      n5: bien_fundado(z)                                     by apply prop_elemento_bien_fundado(ZZ, z), n5a
+      n6: exists a, b: (a in omega and b in omega) and z = clz(a, b)  by apply prop_Z_representantes(z), n2
+      box b7a: let a; assume n7: exists b: (a in omega and b in omega) and z = clz(a, b)
+        box b8a: let b; assume n8: (a in omega and b in omega) and z = clz(a, b)
+          n9: a in omega                                      by part n8
+          n10: b in omega                                     by part n8
+          n11: z = clz(a, b)                                  by part n8
+          n12a: a in omega and b in omega                     by part n8
+          n12b: (a in omega and b in omega) and k in omega    by both n12a, n3
+          n12: tuple(a + k, b + k) in clz(a, b)               by apply lema_entero_pares_trasladados(a, b, k), n12b
+          n13: tuple(a + k, b + k) in z                       by rewrite n11, n12
+          n14a: bien_fundado(z) and tuple(a + k, b + k) in z  by both n5, n13
+          n14: rango(tuple(a + k, b + k)) in rango(z)
+              by apply prop_rango_de_elemento(z, tuple(a + k, b + k)), n14a
+          n15a: a in omega and k in omega                     by both n9, n3
+          n15: a + k in omega                                 by apply prop_suma_en_omega(a, k), n15a
+          n16a: b in omega and k in omega                     by both n10, n3
+          n16: b + k in omega                                 by apply prop_suma_en_omega(b, k), n16a
+          n17a: a + k in omega and b + k in omega             by both n15, n16
+          n17: rango(tuple(a + k, b + k)) = suc(suc((a + k) cup (b + k)))
+              by apply lema_rango_de_par_de_naturales(a + k, b + k), n17a
+          n18: suc(suc((a + k) cup (b + k))) in rango(z)      by rewrite n17, n14
+          n19a: k in omega and a in omega                     by both n3, n9
+          n19: k <= k + a                                     by apply lema_suma_mayor_igual(k, a), n19a
+          n20: k + a = a + k                                  by apply aux_om_co(k, a), n3, n9
+          n21: k <= a + k                                     by rewrite n20, n19
+          n22: ordinal(a + k)                                 by apply prop_natural_ordinal(a + k), n15
+          n23: ordinal(b + k)                                 by apply prop_natural_ordinal(b + k), n16
+          n24a: ordinal(a + k) and ordinal(b + k)             by both n22, n23
+          n24: ordinal((a + k) cup (b + k))                   by apply prop_union_dos_ordinales(a + k, b + k), n24a
+          n25: a + k <= ((a + k) cup (b + k)) and b + k <= ((a + k) cup (b + k))
+              by apply prop_union_dos_ordinales_cotas(a + k, b + k), n24a
+          n26: a + k <= ((a + k) cup (b + k))                 by part n25
+          n27: ordinal(rango(z))                              by prop_rango_ordinal(z)
+          n28: ordinal(k)                                     by apply prop_natural_ordinal(k), n3
+          n29a: suc(suc((a + k) cup (b + k))) < rango(z)
+              by apply def <(suc(suc((a + k) cup (b + k))), rango(z)), n18
+          n29b: k <= ((a + k) cup (b + k))
+              by apply aux_odn_tr_d((a + k) cup (b + k), k, a + k), n24, n21, n26
+          n29c: ordinal(suc((a + k) cup (b + k)))             by apply prop_sucesor_ordinal((a + k) cup (b + k)), n24
+          n29d: k < suc((a + k) cup (b + k))
+              by apply aux_odn_tr_md(suc((a + k) cup (b + k)), k, (a + k) cup (b + k)), n29c, n29b,
+                  prop_menor_que_sucesor((a + k) cup (b + k))
+          n29e: ordinal(suc(suc((a + k) cup (b + k))))
+              by apply prop_sucesor_ordinal(suc((a + k) cup (b + k))), n29c
+          n29f: k < suc(suc((a + k) cup (b + k)))
+              by apply aux_odn_tr(suc(suc((a + k) cup (b + k))), k, suc((a + k) cup (b + k))), n29e, n29d,
+                  prop_menor_que_sucesor(suc((a + k) cup (b + k)))
+          n29g: k < rango(z)
+              by apply aux_odn_tr(rango(z), k, suc(suc((a + k) cup (b + k)))), n27, n29f, n29a
+          n29: k in rango(z)                                  by apply def <(k, rango(z)), n29g
+        n30: k in rango(z)                                    by obtain n7, b8a
+      n31: k in rango(z)                                      by obtain n6, b7a
+    n32: z in ZZ and k in omega -> k in rango(z)              by intro b1b
+qed by intro b1a

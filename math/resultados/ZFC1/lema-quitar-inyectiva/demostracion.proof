@@ -1,0 +1,120 @@
+# lema:quitar-inyectiva
+# Lema
+theorem lema_quitar_inyectiva: forall f, A, n, b, g: ((app(f, A, suc(n)) and iny(f)) and b in A)
+    and (app(g, dif(A, pair(b, b)), n)
+    and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b) or val(f, x) != n
+    and val(g, x) = val(f, x))) -> iny(g)
+proof
+  box b1a: let f, A, n, b, g
+    box b1b: assume n1: ((app(f, A, suc(n)) and iny(f)) and b in A)
+        and (app(g, dif(A, pair(b, b)), n)
+        and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+        or val(f, x) != n and val(g, x) = val(f, x)))
+      n2: (app(f, A, suc(n)) and iny(f)) and b in A           by part n1
+      n3: app(f, A, suc(n))                                   by part n1
+      n4: iny(f)                                              by part n1
+      n5: app(g, dif(A, pair(b, b)), n)                       by part n1
+      n6: forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b) or val(f, x) != n
+          and val(g, x) = val(f, x)
+          by part n1
+      n7: (fun(f) and dom(f) = A) and im(f) subset suc(n)     by apply def app(f, A, suc(n)), n3
+      n8: (fun(g) and dom(g) = dif(A, pair(b, b))) and im(g) subset n
+          by apply def app(g, dif(A, pair(b, b)), n), n5
+      n9: fun(f)                                              by part n7
+      n10: dom(f) = A                                         by part n7
+      n11: fun(g)                                             by part n8
+      n12: dom(g) = dif(A, pair(b, b))                        by part n8
+      n13: iny(f) <-> forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c
+          by apply prop_inyectiva_valores(f), n9
+      n14: forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c  by apply n13, n4
+      box b15a: let a, c
+        box b15b: assume n15: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c)
+          n16: a in dom(g)                                    by part n15
+          n17: c in dom(g)                                    by part n15
+          n18: val(g, a) = val(g, c)                          by part n15
+          n19: a in dif(A, pair(b, b))                        by rewrite n12, n16
+          n20: c in dif(A, pair(b, b))                        by rewrite n12, n17
+          n21a: ((app(f, A, suc(n)) and iny(f)) and b in A)
+              and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+              or val(f, x) != n and val(g, x) = val(f, x))
+              by both n2, n6
+          n21b: (((app(f, A, suc(n)) and iny(f)) and b in A)
+              and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+              or val(f, x) != n and val(g, x) = val(f, x))) and a in dif(A, pair(b, b))
+              by both n21a, n19
+          n21: val(f, a) = n <-> val(g, a) = val(f, b)        by apply lema_quitar_clave(f, A, n, b, g, a), n21b
+          n22a: (((app(f, A, suc(n)) and iny(f)) and b in A)
+              and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+              or val(f, x) != n and val(g, x) = val(f, x))) and c in dif(A, pair(b, b))
+              by both n21a, n20
+          n22: val(f, c) = n <-> val(g, c) = val(f, b)        by apply lema_quitar_clave(f, A, n, b, g, c), n22a
+          n23: a in dif(A, pair(b, b)) -> val(f, a) = n and val(g, a) = val(f, b) or val(f, a) != n
+              and val(g, a) = val(f, a)
+              by n6(a)
+          n24: val(f, a) = n and val(g, a) = val(f, b) or val(f, a) != n and val(g, a) = val(f, a)
+              by apply n23, n19
+          n25: c in dif(A, pair(b, b)) -> val(f, c) = n and val(g, c) = val(f, b) or val(f, c) != n
+              and val(g, c) = val(f, c)
+              by n6(c)
+          n26: val(f, c) = n and val(g, c) = val(f, b) or val(f, c) != n and val(g, c) = val(f, c)
+              by apply n25, n20
+          box b27a: assume n27a: val(g, a) = val(f, b)
+          box b27b: assume n27b: val(g, a) = val(f, b)
+          n27: val(g, a) = val(f, b) <-> val(g, a) = val(f, b)  by iff b27a, b27b
+          n28: val(g, a) = val(f, b) <-> val(g, c) = val(f, b)  by rewrite n18, n27
+          box b29a: assume n29a: val(f, a) = n
+            n29b: val(g, a) = val(f, b)                       by apply n21, n29a
+            n29c: val(g, c) = val(f, b)                       by apply n28, n29b
+            n29d: val(f, c) = n                               by apply n22, n29c
+          box b29b: assume n29e: val(f, c) = n
+            n29f: val(g, c) = val(f, b)                       by apply n22, n29e
+            n29g: val(g, a) = val(f, b)                       by apply n28, n29f
+            n29h: val(f, a) = n                               by apply n21, n29g
+          n29: val(f, a) = n <-> val(f, c) = n                by iff b29a, b29b
+          n30: val(f, a) = n or val(f, a) != n                by ej_tercio_excluso{val(f, a) = n}
+          box b31a: assume n31: val(f, a) = n
+            n32: val(f, c) = n                                by apply n29, n31
+            n33: val(f, a) = val(f, c)                        by rewrite n32, n31
+          box b34a: assume n34: val(f, a) != n
+            box b35a: assume n35a: val(f, c) = n
+              n35b: val(f, a) = n                             by apply n29, n35a
+              n35c: false                                     by apply n34, n35b
+            n35: val(f, c) != n                               by intro b35a
+            box b36a: assume n36a: val(f, a) = n and val(g, a) = val(f, b)
+              n36b: val(f, a) = n                             by part n36a
+              n36c: false                                     by apply n34, n36b
+              n36d: val(g, a) = val(f, a)                     by absurd n36c
+            box b36b: assume n36e: val(f, a) != n and val(g, a) = val(f, a)
+              n36f: val(g, a) = val(f, a)                     by part n36e
+            n36: val(g, a) = val(f, a)                        by cases n24, b36a, b36b
+            box b37a: assume n37a: val(f, c) = n and val(g, c) = val(f, b)
+              n37b: val(f, c) = n                             by part n37a
+              n37c: false                                     by apply n35, n37b
+              n37d: val(g, c) = val(f, c)                     by absurd n37c
+            box b37b: assume n37e: val(f, c) != n and val(g, c) = val(f, c)
+              n37f: val(g, c) = val(f, c)                     by part n37e
+            n37: val(g, c) = val(f, c)                        by cases n26, b37a, b37b
+            n38: val(f, a) = val(g, c)                        by rewrite n36, n18
+            n39: val(f, a) = val(f, c)                        by rewrite n38, n37
+          n40: val(f, a) = val(f, c)                          by cases n30, b31a, b34a
+          n41: a in A and not a in pair(b, b)                 by apply prop_diferencia_elementos(A, pair(b, b), a), n19
+          n42: c in A and not c in pair(b, b)                 by apply prop_diferencia_elementos(A, pair(b, b), c), n20
+          n43: a in A                                         by part n41
+          n44: c in A                                         by part n42
+          n45: a in dom(f)                                    by rewrite n10, n43
+          n46: c in dom(f)                                    by rewrite n10, n44
+          n47: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c  by n14(a, c)
+          n48a: a in dom(f) and c in dom(f)                   by both n45, n46
+          n48b: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c)  by both n48a, n40
+          n48: a = c                                          by apply n47, n48b
+        n49: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c  by intro b15b
+      n50: forall a, c: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c  by intro b15a
+      n51: iny(g) <-> forall a, c: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c
+          by apply prop_inyectiva_valores(g), n11
+      n52: iny(g)                                             by apply n51, n50
+    n53: ((app(f, A, suc(n)) and iny(f)) and b in A)
+        and (app(g, dif(A, pair(b, b)), n)
+        and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+        or val(f, x) != n and val(g, x) = val(f, x))) -> iny(g)
+        by intro b1b
+qed by intro b1a

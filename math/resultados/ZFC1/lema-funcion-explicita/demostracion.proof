@@ -1,0 +1,31 @@
+# lema:funcion-explicita
+# Lema (Función dada por un término)
+theorem lema_funcion_explicita[T(_, _)]: forall c, A, B:
+    (forall x: x in A -> desc{x' => T(x, x')}(c) in B) -> exists! f: app(f, A, B)
+    and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+proof
+  box b1a: let c, A, B
+    box b1b: assume n1: forall x: x in A -> desc{x' => T(x, x')}(c) in B
+      box b2a: let x
+        box b2b: assume n2: x in A
+          n3: exists! y: y = desc{x' => T(x, x')}(c)          by lema_existe_unico_termino(desc{x' => T(x, x')}(c))
+        n4: x in A -> exists! y: y = desc{x' => T(x, x')}(c)  by intro b2b
+      n5: forall x: x in A -> exists! y: y = desc{x' => T(x, x')}(c)  by intro b2a
+      box b6a: let x, y
+        box b6b: assume n6: x in A and y = desc{x' => T(x, x')}(c)
+          n7: x in A                                          by part n6
+          n8: y = desc{x' => T(x, x')}(c)                     by part n6
+          n9: x in A -> desc{x' => T(x, x')}(c) in B          by n1(x)
+          n10: desc{x' => T(x, x')}(c) in B                   by apply n9, n7
+          n11: y in B                                         by rewrite n8, n10
+        n12: x in A and y = desc{x' => T(x, x')}(c) -> y in B  by intro b6b
+      n13: forall x, y: x in A and y = desc{x' => T(x, x')}(c) -> y in B  by intro b6a
+      n14a: (forall x: x in A -> exists! y: y = desc{x' => T(x, x')}(c))
+          and (forall x, y: x in A and y = desc{x' => T(x, x')}(c) -> y in B)
+          by both n5, n13
+      n14: exists! f: app(f, A, B) and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+          by apply lem_funcion_termino{x, y => y = desc{x' => T(x, x')}(c)}(A, B), n14a
+    n15: (forall x: x in A -> desc{x' => T(x, x')}(c) in B) -> exists! f: app(f, A, B)
+        and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+        by intro b1b
+qed by intro b1a

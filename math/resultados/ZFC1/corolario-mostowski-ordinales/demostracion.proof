@@ -1,0 +1,40 @@
+# cor:mostowski-ordinales
+# Corolario
+theorem cor_mostowski_ordinales: forall R, A, F: buen_orden(R, A) and colapso(F, A, R) -> im(F) = tipo(A, R)
+proof
+  box b1a: let R, A, F
+    box b1b: assume n1: buen_orden(R, A) and colapso(F, A, R)
+      n2: buen_orden(R, A)                                    by part n1
+      n3: colapso(F, A, R)                                    by part n1
+      n4: forall X: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in R)
+          by apply prop_buen_orden_bien_fundado(R, A), n2
+      n5: bien_fundada(R, A)                                  by apply def bien_fundada(R, A), n4
+      n6: ord_total(R, A)
+          and (forall X: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in R))
+          by apply def buen_orden(R, A), n2
+      n7: ord_total(R, A)                                     by part n6
+      n8: extensional(R, A)                                   by apply prop_orden_total_extensional(R, A), n7
+      n9a: bien_fundada(R, A) and extensional(R, A)           by both n5, n8
+      n9b: (bien_fundada(R, A) and extensional(R, A)) and colapso(F, A, R)  by both n9a, n3
+      n9: isomorfismo(F, A, R, im(F), pert(im(F)))            by apply teo_mostowski_isomorfismo(R, A, F), n9b
+      n10: exists g: isomorfismo(g, A, R, im(F), pert(im(F)))  by witness F for n9
+      n11: isomorfos(A, R, im(F), pert(im(F)))                by apply def isomorfos(A, R, im(F), pert(im(F))), n10
+      n12: trans(im(F))                                       by apply prop_imagen_del_colapso_transitiva(F, A, R), n3
+      n13: ordinal(tipo(A, R)) and isomorfos(A, R, tipo(A, R), pert(tipo(A, R)))
+          by apply lema_tipo_propiedad(R, A), n2
+      n14: ordinal(tipo(A, R))                                by part n13
+      n15: trans(tipo(A, R))                                  by apply prop_ordinal_transitivo(tipo(A, R)), n14
+      n16a: bien_fundada(R, A) and trans(im(F))               by both n5, n12
+      n16b: (bien_fundada(R, A) and trans(im(F))) and isomorfos(A, R, im(F), pert(im(F)))  by both n16a, n11
+      n16c: ((bien_fundada(R, A) and trans(im(F))) and isomorfos(A, R, im(F), pert(im(F))))
+          and trans(tipo(A, R))
+          by both n16b, n15
+      n16d: isomorfos(A, R, tipo(A, R), pert(tipo(A, R)))     by part n13
+      n16: (((bien_fundada(R, A) and trans(im(F))) and isomorfos(A, R, im(F), pert(im(F))))
+          and trans(tipo(A, R))) and isomorfos(A, R, tipo(A, R), pert(tipo(A, R)))
+          by both n16c, n16d
+      n17: im(F) = tipo(A, R)                                 by apply lema_mostowski_unicidad(R, A, im(F), tipo(A, R)), n16
+    n18: buen_orden(R, A) and colapso(F, A, R) -> im(F) = tipo(A, R)  by intro b1b
+qed by intro b1a

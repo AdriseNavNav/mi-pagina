@@ -1,0 +1,76 @@
+# lema:records-enumerados-cofinales
+# Lema
+theorem lema_records_enumerados_cofinales: forall lambda, beta, f, g, alpha:
+    ((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+    and biy(g, alpha, sep{x => forall eta: eta in x -> val(f, eta) < val(f, x)}(beta))
+    -> cofinal(comp(f, g), alpha, lambda)
+proof
+  box b1a: let lambda, beta, f, g, alpha
+    box b1b: assume n1: ((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+        and biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))
+      n2: (ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda)  by part n1
+      n3: biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))  by part n1
+      n4: cofinal(f, beta, lambda)                            by part n1
+      n5: app(f, beta, lambda)                                by apply lema_cofinal_aplicacion(f, beta, lambda), n4
+      n6: iny(g) and sobre(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))
+          by apply def biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)), n3
+      n7: sobre(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))  by part n6
+      n8: app(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))
+          and im(g) = sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)
+          by apply def sobre(g, alpha,
+              sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)), n7
+      n9: app(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))  by part n8
+      n10: sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta) subset beta
+          by lema_separacion_contenida{x, y => forall eta: eta in x -> val(f, eta) < val(f, x)}(beta)
+      n11a: app(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))
+          and sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta) subset beta
+          by both n9, n10
+      n11: app(g, alpha, beta)
+          by apply lema_aplicacion_codominio(g, alpha,
+              sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta), beta), n11a
+      n12a: app(g, alpha, beta) and app(f, beta, lambda)      by both n11, n5
+      n12: app(comp(f, g), alpha, lambda)
+          by apply prop_composicion_aplicacion(g, alpha, beta, f, lambda), n12a
+      box b13a: let gamma
+        box b13b: assume n13: gamma in lambda
+          n14: ((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda)) and gamma in lambda
+              by both n2, n13
+          n15: exists xi: xi in sep{xi' => forall eta: eta in xi' -> val(f, eta) < val(f, xi')}(beta)
+              and gamma <= val(f, xi)
+              by apply lema_records_cofinales(lambda, beta, f, gamma), n14
+          box b16a: let xi; assume n16:
+              xi in sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)
+              and gamma <= val(f, xi)
+            n17: xi in sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)  by part n16
+            n18: gamma <= val(f, xi)                          by part n16
+            n19a: sobre(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))
+                and xi in sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)
+                by both n7, n17
+            n19: exists zeta: zeta in alpha and xi = val(g, zeta)
+                by apply lema_sobreyectiva_preimagen(g, alpha,
+                    sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta), xi), n19a
+            box b20a: let zeta; assume n20: zeta in alpha and xi = val(g, zeta)
+              n21: zeta in alpha                              by part n20
+              n22: xi = val(g, zeta)                          by part n20
+              n23a: (app(g, alpha, beta) and app(f, beta, lambda)) and zeta in alpha  by both n12a, n21
+              n23: val(comp(f, g), zeta) = val(f, val(g, zeta))
+                  by apply lema_composicion_valor_aplicacion(g, alpha, beta, f, lambda, zeta), n23a
+              n24a: gamma <= val(f, val(g, zeta))             by rewrite n22, n18
+              n24: gamma <= val(comp(f, g), zeta)             by rewrite n23, n24a
+              n25: zeta in alpha and gamma <= val(comp(f, g), zeta)  by both n21, n24
+              n26: exists zeta: zeta in alpha and gamma <= val(comp(f, g), zeta)  by witness zeta for n25
+            n27: exists zeta: zeta in alpha and gamma <= val(comp(f, g), zeta)  by obtain n19, b20a
+          n28: exists zeta: zeta in alpha and gamma <= val(comp(f, g), zeta)  by obtain n15, b16a
+        n29: gamma in lambda -> exists zeta: zeta in alpha and gamma <= val(comp(f, g), zeta)  by intro b13b
+      n30: forall gamma: gamma in lambda -> exists zeta: zeta in alpha and gamma <= val(comp(f, g), zeta)
+          by intro b13a
+      n31: app(comp(f, g), alpha, lambda)
+          and (forall gamma: gamma in lambda -> exists zeta: zeta in alpha
+          and gamma <= val(comp(f, g), zeta))
+          by both n12, n30
+      n32: cofinal(comp(f, g), alpha, lambda)                 by apply def cofinal(comp(f, g), alpha, lambda), n31
+    n33: ((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+        and biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))
+        -> cofinal(comp(f, g), alpha, lambda)
+        by intro b1b
+qed by intro b1a

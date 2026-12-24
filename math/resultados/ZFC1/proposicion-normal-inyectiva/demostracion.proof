@@ -1,0 +1,80 @@
+# prop:normal-inyectiva
+# Proposición
+theorem prop_normal_inyectiva[U(_, _)]: forall c, alpha, beta:
+    (((((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+    and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+    and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+    xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(alpha)) and ordinal(beta))
+    and desc{x => U(alpha, x)}(c) = desc{x => U(beta, x)}(c) -> alpha = beta
+proof
+  box b1a: let c, alpha, beta
+    box b1b: assume n1:
+        (((((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+        and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+        and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+        xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(alpha)) and ordinal(beta))
+        and desc{x => U(alpha, x)}(c) = desc{x => U(beta, x)}(c)
+      n2: ((((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+          and (forall xi: ordinal(xi)
+          -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+          and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(alpha)) and ordinal(beta)
+          by part n1
+      n3: ordinal(alpha)                                      by part n1
+      n4: ordinal(beta)                                       by part n1
+      n5: desc{x => U(alpha, x)}(c) = desc{x => U(beta, x)}(c)  by part n1
+      n6: forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c))  by part n1
+      n7a: ((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+          and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+          and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c))
+          by part n1
+      n7b: (((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+          and (forall xi: ordinal(xi)
+          -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+          and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(beta)
+          by both n7a, n4
+      n7: ((((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+          and (forall xi: ordinal(xi)
+          -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+          and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(beta)) and ordinal(alpha)
+          by both n7b, n3
+      n8: ordinal(alpha) -> ordinal(desc{x => U(alpha, x)}(c))  by n6(alpha)
+      n9: ordinal(desc{x => U(alpha, x)}(c))                  by apply n8, n3
+      n10: ordinal(desc{x => U(beta, x)}(c))                  by rewrite n5, n9
+      n11: desc{x => U(alpha, x)}(c) < desc{x => U(beta, x)}(c) <-> alpha < beta
+          by apply prop_normal_refleja{x, y => U(x, y)}(c, alpha, beta), n2
+      n12: desc{x => U(beta, x)}(c) < desc{x => U(alpha, x)}(c) <-> beta < alpha
+          by apply prop_normal_refleja{x, y => U(x, y)}(c, beta, alpha), n7
+      n13a: desc{x => U(beta, x)}(c) = desc{x => U(beta, x)}(c)  by refl
+      n13b: desc{x => U(beta, x)}(c) = desc{x => U(alpha, x)}(c)  by rewrite n5, n13a
+      n13c: desc{x => U(beta, x)}(c) <= desc{x => U(alpha, x)}(c)
+          by apply aux_ord_ig(desc{x => U(beta, x)}(c), desc{x => U(alpha, x)}(c)), n13b
+      n13: not desc{x => U(alpha, x)}(c) < desc{x => U(beta, x)}(c)
+          by apply aux_odn_d_nm(desc{x => U(alpha, x)}(c), desc{x => U(beta, x)}(c)), n9, n13c
+      n14a: desc{x => U(alpha, x)}(c) <= desc{x => U(beta, x)}(c)
+          by apply aux_ord_ig(desc{x => U(alpha, x)}(c), desc{x => U(beta, x)}(c)), n5
+      n14: not desc{x => U(beta, x)}(c) < desc{x => U(alpha, x)}(c)
+          by apply aux_odn_d_nm(desc{x => U(beta, x)}(c), desc{x => U(alpha, x)}(c)), n10, n14a
+      box b15a: assume n15a: alpha < beta
+        n15b: desc{x => U(alpha, x)}(c) < desc{x => U(beta, x)}(c)  by apply n11, n15a
+        n15c: false                                           by apply n13, n15b
+      n15d: not alpha < beta                                  by intro b15a
+      box b15b: assume n15e: beta < alpha
+        n15f: desc{x => U(beta, x)}(c) < desc{x => U(alpha, x)}(c)  by apply n12, n15e
+        n15g: false                                           by apply n14, n15f
+        n15h: false                                           by n15g
+      n15i: not beta < alpha                                  by intro b15b
+      n15: not alpha < beta and not beta < alpha              by both n15d, n15i
+      n16a: alpha <= beta                                     by apply aux_odn_nm(beta, alpha), n4, n3, n15i
+      n16b: beta <= alpha                                     by apply aux_odn_nm(alpha, beta), n3, n4, n15d
+      n16: alpha = beta                                       by apply aux_odn_anti(beta, alpha), n4, n16a, n16b
+    n17: (((((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+        and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+        and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+        xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(alpha)) and ordinal(beta))
+        and desc{x => U(alpha, x)}(c) = desc{x => U(beta, x)}(c) -> alpha = beta
+        by intro b1b
+qed by intro b1a

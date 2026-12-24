@@ -1,0 +1,82 @@
+# lema:codigo-coinciden
+# Lema
+theorem lema_codigo_coinciden: forall r, A, x, z:
+    (((app(r, A, omega) and iny(r)) and (x in finseq(A) and z in finseq(A))) and dom(x) = dom(z))
+    and (forall i: i in omega -> i < dom(x)
+    -> val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)),
+    i) = val(comp(r, z) cup prod(dif(omega, dom(z)), pair(0, 0)), i)) -> x = z
+proof
+  box b1a: let r, A, x, z
+    box b1b: assume n1:
+        (((app(r, A, omega) and iny(r)) and (x in finseq(A) and z in finseq(A))) and dom(x) = dom(z))
+        and (forall i: i in omega -> i < dom(x)
+        -> val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)),
+        i) = val(comp(r, z) cup prod(dif(omega, dom(z)), pair(0, 0)), i))
+      n2: app(r, A, omega)                                    by part n1
+      n3: app(r, A, omega) and iny(r)                         by part n1
+      n4: x in finseq(A)                                      by part n1
+      n5: z in finseq(A)                                      by part n1
+      n6: dom(x) = dom(z)                                     by part n1
+      n7: forall i: i in omega -> i < dom(x)
+          -> val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)),
+          i) = val(comp(r, z) cup prod(dif(omega, dom(z)), pair(0, 0)), i)
+          by part n1
+      n8: dom(x) in omega and app(x, dom(x), A)               by apply lema_sucesion_dominio(x, A), n4
+      n9: dom(z) in omega and app(z, dom(z), A)               by apply lema_sucesion_dominio(z, A), n5
+      n10: dom(x) in omega                                    by part n8
+      n11: app(x, dom(x), A)                                  by part n8
+      n12: app(z, dom(z), A)                                  by part n9
+      n13: (fun(x) and dom(x) = dom(x)) and im(x) subset A    by apply def app(x, dom(x), A), n11
+      n14: (fun(z) and dom(z) = dom(z)) and im(z) subset A    by apply def app(z, dom(z), A), n12
+      n15: fun(x)                                             by part n13
+      n16: fun(z)                                             by part n14
+      n17: dom(x) subset omega                                by apply lema_natural_contenido_omega(dom(x)), n10
+      n18: forall i: i in dom(x) -> i in omega                by apply def subset(dom(x), omega), n17
+      box b19a: let i
+        box b19b: assume n19: i in dom(x)
+          n20: i in dom(z)                                    by rewrite n6, n19
+          n21: i in dom(x) -> i in omega                      by n18(i)
+          n22: i in omega                                     by apply n21, n19
+          n23: i < dom(x)                                     by apply def <(i, dom(x)), n19
+          n24: i in omega -> i < dom(x)
+              -> val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)),
+              i) = val(comp(r, z) cup prod(dif(omega, dom(z)), pair(0, 0)), i)
+              by n7(i)
+          n25: val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)),
+              i) = val(comp(r, z) cup prod(dif(omega, dom(z)), pair(0, 0)), i)
+              by apply n24, n22, n23
+          n26a: app(r, A, omega) and x in finseq(A)           by both n2, n4
+          n26b: (app(r, A, omega) and x in finseq(A)) and i in dom(x)  by both n26a, n19
+          n26: val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), i) = val(r, val(x, i))
+              by apply lema_prolongacion_valor(r, A, x, i), n26b
+          n27a: app(r, A, omega) and z in finseq(A)           by both n2, n5
+          n27b: (app(r, A, omega) and z in finseq(A)) and i in dom(z)  by both n27a, n20
+          n27: val(comp(r, z) cup prod(dif(omega, dom(z)), pair(0, 0)), i) = val(r, val(z, i))
+              by apply lema_prolongacion_valor(r, A, z, i), n27b
+          n28: val(r, val(x, i)) = val(comp(r, z) cup prod(dif(omega, dom(z)), pair(0, 0)), i)
+              by rewrite n26, n25
+          n29: val(r, val(x, i)) = val(r, val(z, i))          by rewrite n28, n27
+          n30a: app(x, dom(x), A) and i in dom(x)             by both n11, n19
+          n30: val(x, i) in A                                 by apply prop_aplicacion_valor(x, dom(x), A, i), n30a
+          n31a: app(z, dom(z), A) and i in dom(z)             by both n12, n20
+          n31: val(z, i) in A                                 by apply prop_aplicacion_valor(z, dom(z), A, i), n31a
+          n32a: (app(r, A, omega) and iny(r)) and val(x, i) in A  by both n3, n30
+          n32b: ((app(r, A, omega) and iny(r)) and val(x, i) in A) and val(z, i) in A  by both n32a, n31
+          n32c: (((app(r, A, omega) and iny(r)) and val(x, i) in A) and val(z, i) in A)
+              and val(r, val(x, i)) = val(r, val(z, i))
+              by both n32b, n29
+          n32: val(x, i) = val(z, i)
+              by apply lema_inyectiva_cancela(r, A, omega, val(x, i), val(z, i)), n32c
+        n33: i in dom(x) -> val(x, i) = val(z, i)             by intro b19b
+      n34: forall i: i in dom(x) -> val(x, i) = val(z, i)     by intro b19a
+      n35a: fun(x) and fun(z)                                 by both n15, n16
+      n35b: (fun(x) and fun(z)) and dom(x) = dom(z)           by both n35a, n6
+      n35c: ((fun(x) and fun(z)) and dom(x) = dom(z)) and (forall i: i in dom(x) -> val(x, i) = val(z, i))
+          by both n35b, n34
+      n35: x = z                                              by apply teo_ext_funciones(x, z), n35c
+    n36: (((app(r, A, omega) and iny(r)) and (x in finseq(A) and z in finseq(A))) and dom(x) = dom(z))
+        and (forall i: i in omega -> i < dom(x)
+        -> val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)),
+        i) = val(comp(r, z) cup prod(dif(omega, dom(z)), pair(0, 0)), i)) -> x = z
+        by intro b1b
+qed by intro b1a

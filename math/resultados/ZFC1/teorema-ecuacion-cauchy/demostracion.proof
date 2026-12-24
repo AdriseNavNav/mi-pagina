@@ -1,0 +1,255 @@
+# teo:ecuacion-cauchy
+# Teorema (Ecuación de Cauchy)
+theorem teo_ecuacion_cauchy: forall f, c:
+    (app(f, RR, RR)
+    and (forall x, y: x in RR and y in RR
+    -> val(f, val(mas_RR, tuple(x, y))) = val(mas_RR, tuple(val(f, x), val(f, y)))))
+    and continua(f, RR, c) -> forall x: x in RR -> val(f, x) = val(por_RR, tuple(val(f, uno_RR), x))
+proof
+  box b1a: let f, c
+    box b1b: assume n1:
+        (app(f, RR, RR)
+        and (forall x, y: x in RR and y in RR
+        -> val(f, val(mas_RR, tuple(x, y))) = val(mas_RR, tuple(val(f, x), val(f, y)))))
+        and continua(f, RR, c)
+      n2: app(f, RR, RR)
+          and (forall x, y: x in RR and y in RR
+          -> val(f, val(mas_RR, tuple(x, y))) = val(mas_RR, tuple(val(f, x), val(f, y))))
+          by part n1
+      n3: app(f, RR, RR)                                      by part n1
+      n4: continua(f, RR, c)                                  by part n1
+      box b5a: let x
+        box b5b: assume n5: x in RR
+          n6a: app(f, RR, RR) and uno_RR in RR                by both n3, prop_uno_en_R
+          n6: val(f, uno_RR) in RR                            by apply prop_aplicacion_valor(f, RR, RR, uno_RR), n6a
+          n7a: grupo_ord(RR, mas_RR, cero_RR, menor_RR) and val(f, uno_RR) in RR
+              by both teo_R_grupo_ordenado, n6
+          n7: tuple(cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR))) in menor_RR
+              or cero_RR = abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR))
+              by apply prop_absoluto_mayor_cero(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), n7a
+          n8a: app(f, RR, RR) and x in RR                     by both n3, n5
+          n8b: val(f, x) in RR                                by apply prop_aplicacion_valor(f, RR, RR, x), n8a
+          n8c: grupo(RR, mas_RR, cero_RR) and val(f, x) in RR  by both teo_grupo_R, n8b
+          n8d: grupo(RR, mas_RR, cero_RR)                     by part n8c
+          n8e: val(f, uno_RR) in RR and x in RR               by both n6, n5
+          n8f: val(por_RR, tuple(val(f, uno_RR), x)) in RR
+              by apply lema_producto_en_R(val(f, uno_RR), x), n8e
+          n8g: grupo(RR, mas_RR, cero_RR) and val(por_RR, tuple(val(f, uno_RR), x)) in RR  by both n8d, n8f
+          n8h: opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))) in RR
+              by apply prop_opuesto_en_grupo(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))),
+                  n8g
+          n8i: (grupo(RR, mas_RR, cero_RR) and val(f, x) in RR)
+              and opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))) in RR
+              by both n8c, n8h
+          n8: val(mas_RR,
+              tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))) in RR
+              by apply prop_grupo_suma(RR, mas_RR, cero_RR, val(f, x),
+                  opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x)))), n8i
+          n9a: grupo_ord(RR, mas_RR, cero_RR, menor_RR)       by part n7a
+          n9b: tuple(cero_RR, uno_RR) in menor_RR
+              by apply prop_cero_menor_uno(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR),
+                  teo_R_anillo_ordenado
+          n9c: tuple(val(mas_RR, tuple(cero_RR, cero_RR)),
+              val(mas_RR, tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), uno_RR))) in menor_RR
+              by apply aux_go_dm(RR, mas_RR, cero_RR, menor_RR, cero_RR,
+                  abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), cero_RR, uno_RR), n9a,
+                  prop_cero_en_R, n7, n9b
+          n9d: val(mas_RR, tuple(cero_RR, cero_RR)) = cero_RR
+              by apply aux_gr_nd(RR, mas_RR, cero_RR, cero_RR), n8d, prop_cero_en_R
+          n9e: tuple(cero_RR,
+              val(mas_RR, tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), uno_RR))) in menor_RR
+              by rewrite n9d, n9c
+          n9f: abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)) in RR
+              by apply prop_absoluto_en_grupo(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), n7a
+          n9g: uno_RR in RR                                   by part n6a
+          n9h: val(mas_RR,
+              tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), uno_RR)) = val(mas_RR,
+              tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR))))
+              by apply aux_gr_co(RR, mas_RR, cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)),
+                  uno_RR), n8d, n9f, n9g
+          n9: tuple(cero_RR,
+              val(mas_RR, tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR))))) in menor_RR
+              by rewrite n9h, n9e
+          box b10a: assume n10:
+              val(mas_RR,
+              tuple(val(f, x),
+              opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))) != cero_RR
+            n11a: grupo_ord(RR, mas_RR, cero_RR, menor_RR)
+                and val(mas_RR,
+                tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))) in RR
+                by both n9a, n8
+            n11b: (grupo_ord(RR, mas_RR, cero_RR, menor_RR)
+                and val(mas_RR,
+                tuple(val(f, x),
+                opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))) in RR)
+                and val(mas_RR,
+                tuple(val(f, x),
+                opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))) != cero_RR
+                by both n11a, n10
+            n11: tuple(cero_RR,
+                abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR,
+                tuple(val(f, x),
+                opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))))) in menor_RR
+                by apply prop_absoluto_positivo(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR,
+                    tuple(val(f, x),
+                    opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x)))))), n11b
+            n12a: cuerpo_ord(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR)
+                and tuple(cero_RR,
+                val(mas_RR, tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR))))) in menor_RR
+                by both teo_R_cuerpo_ordenado, n9
+            n12b: (cuerpo_ord(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR)
+                and tuple(cero_RR,
+                val(mas_RR,
+                tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR))))) in menor_RR)
+                and tuple(cero_RR,
+                abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR,
+                tuple(val(f, x),
+                opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))))) in menor_RR
+                by both n12a, n11
+            n12: exists e: tuple(cero_RR, e) in menor_RR
+                and val(por_RR,
+                tuple(val(mas_RR, tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)))),
+                e)) = abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR,
+                tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))))
+                by apply lema_cociente_positivo_existe(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR,
+                    val(mas_RR, tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)))),
+                    abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR,
+                    tuple(val(f, x),
+                    opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))))), n12b
+            box b13a: let e; assume n13: tuple(cero_RR, e) in menor_RR
+                and val(por_RR,
+                tuple(val(mas_RR, tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)))),
+                e)) = abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR,
+                tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))))
+              n14: tuple(cero_RR, e) in menor_RR              by part n13
+              n15: val(por_RR,
+                  tuple(val(mas_RR, tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)))),
+                  e)) = abs(RR, mas_RR, cero_RR, menor_RR,
+                  val(mas_RR,
+                  tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))))
+                  by part n13
+              n16a: ((app(f, RR, RR)
+                  and (forall x', y: x' in RR and y in RR
+                  -> val(f, val(mas_RR, tuple(x', y))) = val(mas_RR, tuple(val(f, x'), val(f, y)))))
+                  and continua(f, RR, c)) and x in RR
+                  by both n1, n5
+              n16b: (((app(f, RR, RR)
+                  and (forall x', y: x' in RR and y in RR
+                  -> val(f, val(mas_RR, tuple(x', y))) = val(mas_RR, tuple(val(f, x'), val(f, y)))))
+                  and continua(f, RR, c)) and x in RR) and tuple(cero_RR, e) in menor_RR
+                  by both n16a, n14
+              n16: tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                  val(mas_RR,
+                  tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x)))))),
+                  val(mas_RR,
+                  tuple(e, val(por_RR,
+                  tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), e))))) in menor_RR
+                  by apply lema_aditiva_aproximacion(f, c, x, e), n16b
+              n17a: grupo_ord(RR, mas_RR, cero_RR, menor_RR) and tuple(cero_RR, e) in menor_RR
+                  by both n9a, n14
+              n17b: cero_RR in RR and e in RR
+                  by apply prop_grupoord_elementos(RR, mas_RR, cero_RR, menor_RR, cero_RR, e), n17a
+              n17c: e in RR                                   by part n17b
+              n17d: val(por_RR,
+                  tuple(val(mas_RR, tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)))),
+                  e)) = val(mas_RR,
+                  tuple(val(por_RR, tuple(uno_RR, e)),
+                  val(por_RR, tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), e))))
+                  by apply aux_an_dd(RR, mas_RR, por_RR, cero_RR, uno_RR, uno_RR,
+                      abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), e), teo_R_anillo, n9g, n9f, n17c
+              n17e: val(por_RR, tuple(uno_RR, e)) = e
+                  by apply aux_an_ui(RR, mas_RR, por_RR, cero_RR, uno_RR, e), teo_R_anillo, n17c
+              n17f: val(por_RR,
+                  tuple(val(mas_RR, tuple(uno_RR, abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)))),
+                  e)) = val(mas_RR,
+                  tuple(e, val(por_RR, tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), e))))
+                  by rewrite n17e, n17d
+              n17g: abs(RR, mas_RR, cero_RR, menor_RR,
+                  val(mas_RR,
+                  tuple(val(f, x),
+                  opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x)))))) = val(mas_RR,
+                  tuple(e, val(por_RR, tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), e))))
+                  by rewrite n15, n17f
+              n17h: tuple(val(mas_RR,
+                  tuple(e, val(por_RR, tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), e)))),
+                  val(mas_RR,
+                  tuple(e, val(por_RR,
+                  tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), e))))) in menor_RR
+                  by rewrite n17g, n16
+              n17i: (grupo(RR, mas_RR, cero_RR) and ord_total(menor_RR, RR))
+                  and (forall x, y, z: ((x in RR and y in RR) and z in RR) and tuple(x, y) in menor_RR
+                  -> tuple(val(mas_RR, tuple(x, z)), val(mas_RR, tuple(y, z))) in menor_RR)
+                  by apply def grupo_ord(RR, mas_RR, cero_RR, menor_RR), n9a
+              n17j: ord_total(menor_RR, RR)                   by part n17i
+              n17: false
+                  by apply aux_tot_irr(menor_RR, RR,
+                      val(mas_RR,
+                      tuple(e, val(por_RR,
+                      tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(f, uno_RR)), e))))), n17j, n17h
+            n18: false                                        by obtain n12, b13a
+          n19: val(mas_RR,
+              tuple(val(f, x),
+              opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))) = cero_RR
+              by contradiction b10a
+          n20a: val(mas_RR, tuple(val(f, x), cero_RR)) = val(f, x)
+              by apply aux_gr_nd(RR, mas_RR, cero_RR, val(f, x)), n8d, n8b
+          n20b: val(mas_RR, tuple(cero_RR, val(f, x))) = val(f, x)
+              by apply aux_gr_ni(RR, mas_RR, cero_RR, val(f, x)), n8d, n8b
+          n20c: val(mas_RR,
+              tuple(val(por_RR, tuple(val(f, uno_RR), x)),
+              opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))) = cero_RR
+              by apply aux_gr_od(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))), n8d, n8f
+          n20d: val(mas_RR,
+              tuple(val(mas_RR,
+              tuple(val(por_RR, tuple(val(f, uno_RR), x)),
+              opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))),
+              val(f, x))) = val(mas_RR,
+              tuple(val(por_RR, tuple(val(f, uno_RR), x)),
+              val(mas_RR,
+              tuple(opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))), val(f, x)))))
+              by apply aux_gr_as(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x)),
+                  opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))), val(f, x)), n8d,
+                  n8f, n8h, n8b
+          n20e: val(mas_RR,
+              tuple(val(f, x),
+              opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))) = val(mas_RR,
+              tuple(opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))), val(f, x)))
+              by apply aux_gr_co(RR, mas_RR, cero_RR, val(f, x),
+                  opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x)))), n8d, n8b, n8h
+          n20f: val(mas_RR, tuple(val(f, x), cero_RR)) = val(mas_RR, tuple(cero_RR, val(f, x)))
+              by rewrite n20b, n20a
+          n20g: val(mas_RR, tuple(val(f, x), cero_RR)) = val(mas_RR,
+              tuple(val(mas_RR,
+              tuple(val(por_RR, tuple(val(f, uno_RR), x)),
+              opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))))), val(f, x)))
+              by rewrite n20c, n20f
+          n20h: val(mas_RR, tuple(val(f, x), cero_RR)) = val(mas_RR,
+              tuple(val(por_RR, tuple(val(f, uno_RR), x)),
+              val(mas_RR,
+              tuple(opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x))), val(f, x)))))
+              by rewrite n20d, n20g
+          n20i: val(mas_RR, tuple(val(f, x), cero_RR)) = val(mas_RR,
+              tuple(val(por_RR, tuple(val(f, uno_RR), x)),
+              val(mas_RR,
+              tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(por_RR, tuple(val(f, uno_RR), x)))))))
+              by rewrite n20e, n20h
+          n20j: val(mas_RR, tuple(val(f, x), cero_RR)) = val(mas_RR,
+              tuple(val(por_RR, tuple(val(f, uno_RR), x)), cero_RR))
+              by rewrite n19, n20i
+          n20: val(f, x) = val(por_RR, tuple(val(f, uno_RR), x))
+              by apply aux_gr_ca(RR, mas_RR, cero_RR, val(f, x), val(por_RR, tuple(val(f, uno_RR), x)),
+                  cero_RR), n8d, n8b, n8f, prop_cero_en_R, n20j
+        n21: x in RR -> val(f, x) = val(por_RR, tuple(val(f, uno_RR), x))  by intro b5b
+      n22: forall x: x in RR -> val(f, x) = val(por_RR, tuple(val(f, uno_RR), x))  by intro b5a
+    n23: (app(f, RR, RR)
+        and (forall x, y: x in RR and y in RR
+        -> val(f, val(mas_RR, tuple(x, y))) = val(mas_RR, tuple(val(f, x), val(f, y)))))
+        and continua(f, RR, c) -> forall x: x in RR -> val(f, x) = val(por_RR, tuple(val(f, uno_RR), x))
+        by intro b1b
+qed by intro b1a

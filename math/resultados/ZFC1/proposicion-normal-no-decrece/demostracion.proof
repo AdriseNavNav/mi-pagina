@@ -1,0 +1,71 @@
+# prop:normal-no-decrece
+# Proposición
+theorem prop_normal_no_decrece[U(_, _)]: forall c, beta:
+    (((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+    and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+    and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+    xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(beta)
+    -> beta <= desc{x => U(beta, x)}(c)
+proof
+  box b1a: let c, beta
+    box b1b: assume n1:
+        (((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+        and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+        and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+        xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(beta)
+      n2: ((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+          and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+          and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c))
+          by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c))  by part n1
+      n5: forall beta: ordinal(beta) -> forall xi: xi in beta
+          -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+          by apply teo_normal_creciente{x, y => U(x, y)}(c), n2
+      n6: ordinal(suc(beta))                                  by apply prop_sucesor_ordinal(beta), n3
+      box b7a: let xi
+        n7: ordinal(suc(beta)) and xi in suc(beta) -> ordinal(xi)  by lem_elemento_ordinal(suc(beta), xi)
+        n8: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c))    by n4(xi)
+        box b9a: assume n9a: xi in suc(beta)
+          n9b: ordinal(suc(beta)) and xi in suc(beta)         by both n6, n9a
+          n9c: ordinal(xi)                                    by apply n7, n9b
+          n9d: ordinal(desc{x => U(xi, x)}(c))                by apply n8, n9c
+        n9: xi in suc(beta) -> ordinal(desc{x => U(xi, x)}(c))  by intro b9a
+      n10: forall xi: xi in suc(beta) -> ordinal(desc{x => U(xi, x)}(c))  by intro b7a
+      box b11a: let xi, eta
+        n11: ordinal(eta) -> forall xi: xi in eta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)
+            by n5(eta)
+        n12: ordinal(suc(beta)) and eta in suc(beta) -> ordinal(eta)
+            by lem_elemento_ordinal(suc(beta), eta)
+        box b13a: assume n13: xi in eta and eta in suc(beta)
+          n14a: eta in suc(beta)                              by part n13
+          n14b: ordinal(suc(beta)) and eta in suc(beta)       by both n6, n14a
+          n14c: ordinal(eta)                                  by apply n12, n14b
+          n14: forall xi: xi in eta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)  by apply n11, n14c
+          n15: xi in eta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)  by n14(xi)
+          n16a: xi in eta                                     by part n13
+          n16: desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)  by apply n15, n16a
+        n17: xi in eta and eta in suc(beta) -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)
+            by intro b13a
+      n18: forall xi, eta: xi in eta and eta in suc(beta)
+          -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)
+          by intro b11a
+      n19a: ordinal(suc(beta)) and (forall xi: xi in suc(beta) -> ordinal(desc{x => U(xi, x)}(c)))
+          by both n6, n10
+      n19: (ordinal(suc(beta)) and (forall xi: xi in suc(beta) -> ordinal(desc{x => U(xi, x)}(c))))
+          and (forall xi, eta: xi in eta and eta in suc(beta)
+          -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c))
+          by both n19a, n18
+      n20: forall xi: xi in suc(beta) -> xi <= desc{x => U(xi, x)}(c)
+          by apply lema_creciente_no_decrece{x, y => U(x, y)}(c, suc(beta)), n19
+      n21: beta in suc(beta) -> beta <= desc{x => U(beta, x)}(c)  by n20(beta)
+      n22: beta in suc(beta)                                  by prop_pertenece_sucesor(beta)
+      n23: beta <= desc{x => U(beta, x)}(c)                   by apply n21, n22
+    n24: (((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+        and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+        and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+        xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(beta)
+        -> beta <= desc{x => U(beta, x)}(c)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,125 @@
+# lema:omega-domina-anillo
+# Lema
+theorem lema_omega_domina_anillo: forall A, mas_A, por_A, cero_A, uno_A, menor_A:
+    anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> dominado(omega, A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A
+    box b1b: assume n1: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+      box b2a: let x
+        box b2b: assume n2: x in omega
+          n3a: anillo(A, mas_A, por_A, cero_A, uno_A)
+              by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n1
+          n3b: anillo(A, mas_A, por_A, cero_A, uno_A) and x in omega  by both n3a, n2
+          n3: nat_en(A, mas_A, cero_A, uno_A, x) in A
+              by apply prop_natural_en_anillo(A, mas_A, por_A, cero_A, uno_A, x), n3b
+        n4: x in omega -> nat_en(A, mas_A, cero_A, uno_A, x) in A  by intro b2b
+      n5: forall x: x in omega -> nat_en(A, mas_A, cero_A, uno_A, x) in A  by intro b2a
+      box b6a: assume n6a: forall x: x in omega -> nat_en(A, mas_A, cero_A, uno_A, x) in A
+        box b6b: let x
+          n6b: x in omega -> desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A) in A
+              by rewrite aux_desc_termino(A, nat_en(A, mas_A, cero_A, uno_A, x)), n6a(x)
+        n6c: forall x: x in omega -> desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A) in A
+            by intro b6b
+        n6d: exists! f: app(f, omega, A)
+            and (forall x: x in omega -> val(f, x) = desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A))
+            by apply lema_funcion_explicita{x, y => y = nat_en(A, mas_A, cero_A, uno_A, x)}(A, omega, A),
+                n6c
+        box b6c: let f; assume n6e:
+            (app(f, omega, A)
+            and (forall x: x in omega
+            -> val(f, x) = desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A)))
+            and (forall y: app(y, omega, A)
+            and (forall x: x in omega
+            -> val(y, x) = desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A)) -> y = f)
+          n6f: app(f, omega, A)                               by part n6e
+          n6g: forall x: x in omega -> val(f, x) = desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A)
+              by part n6e
+          box b6d: let x
+            n6h: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x)
+                by rewrite aux_desc_termino(A, nat_en(A, mas_A, cero_A, uno_A, x)), n6g(x)
+          n6i: forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x)  by intro b6d
+          n6j: app(f, omega, A) and (forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x))
+              by both n6f, n6i
+          n6k: forall y: app(y, omega, A)
+              and (forall x: x in omega
+              -> val(y, x) = desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A)) -> y = f
+              by part n6e
+          box b6e: let g
+            box b6f: assume n6l: app(g, omega, A)
+                and (forall x: x in omega -> val(g, x) = nat_en(A, mas_A, cero_A, uno_A, x))
+              n6m: app(g, omega, A)                           by part n6l
+              n6n: forall x: x in omega -> val(g, x) = nat_en(A, mas_A, cero_A, uno_A, x)  by part n6l
+              box b6g: let x
+                n6o: x in omega -> val(g, x) = desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A)
+                    by rewrite aux_desc_termino(A, nat_en(A, mas_A, cero_A, uno_A, x)), n6n(x)
+              n6p: forall x: x in omega
+                  -> val(g, x) = desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A)
+                  by intro b6g
+              n6q: app(g, omega, A)
+                  and (forall x: x in omega
+                  -> val(g, x) = desc{x' => x' = nat_en(A, mas_A, cero_A, uno_A, x)}(A))
+                  by both n6m, n6p
+              n6r: g = f                                      by apply n6k(g), n6q
+            n6s: app(g, omega, A)
+                and (forall x: x in omega -> val(g, x) = nat_en(A, mas_A, cero_A, uno_A, x)) -> g = f
+                by intro b6f
+          n6t: forall g: app(g, omega, A)
+              and (forall x: x in omega -> val(g, x) = nat_en(A, mas_A, cero_A, uno_A, x)) -> g = f
+              by intro b6e
+          n6u: (app(f, omega, A)
+              and (forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x)))
+              and (forall g: app(g, omega, A)
+              and (forall x: x in omega -> val(g, x) = nat_en(A, mas_A, cero_A, uno_A, x)) -> g = f)
+              by both n6j, n6t
+          n6v: exists! f: app(f, omega, A)
+              and (forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x))
+              by witness f for n6u
+        n6w: exists! f: app(f, omega, A)
+            and (forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x))
+            by obtain n6d, b6c
+      n6x: (forall x: x in omega -> nat_en(A, mas_A, cero_A, uno_A, x) in A) -> exists! f:
+          app(f, omega, A) and (forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x))
+          by intro b6a
+      n6: exists! f: app(f, omega, A)
+          and (forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x))
+          by apply n6x, n5
+      box b7a: let f; assume n7:
+          (app(f, omega, A) and (forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x)))
+          and (forall g: app(g, omega, A)
+          and (forall x: x in omega -> val(g, x) = nat_en(A, mas_A, cero_A, uno_A, x)) -> g = f)
+        n8: app(f, omega, A)                                  by part n7
+        n9: forall x: x in omega -> val(f, x) = nat_en(A, mas_A, cero_A, uno_A, x)  by part n7
+        n10: (fun(f) and dom(f) = omega) and im(f) subset A   by apply def app(f, omega, A), n8
+        n11: fun(f)                                           by part n10
+        n12: dom(f) = omega                                   by part n10
+        box b13a: let a, c
+          box b13b: assume n13: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c)
+            n14: a in dom(f)                                  by part n13
+            n15: c in dom(f)                                  by part n13
+            n16: a in omega                                   by rewrite n12, n14
+            n17: c in omega                                   by rewrite n12, n15
+            n18: a in omega -> val(f, a) = nat_en(A, mas_A, cero_A, uno_A, a)  by n9(a)
+            n19: c in omega -> val(f, c) = nat_en(A, mas_A, cero_A, uno_A, c)  by n9(c)
+            n20: val(f, a) = nat_en(A, mas_A, cero_A, uno_A, a)  by apply n18, n16
+            n21: val(f, c) = nat_en(A, mas_A, cero_A, uno_A, c)  by apply n19, n17
+            n22: val(f, a) = val(f, c)                        by part n13
+            n23a: val(f, a) = nat_en(A, mas_A, cero_A, uno_A, c)  by rewrite n22, n21
+            n23: nat_en(A, mas_A, cero_A, uno_A, a) = nat_en(A, mas_A, cero_A, uno_A, c)
+                by rewrite n20, n23a
+            n24a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and a in omega  by both n1, n16
+            n24b: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and a in omega) and c in omega
+                by both n24a, n17
+            n24c: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and a in omega) and c in omega)
+                and nat_en(A, mas_A, cero_A, uno_A, a) = nat_en(A, mas_A, cero_A, uno_A, c)
+                by both n24b, n23
+            n24: a = c
+                by apply prop_natural_anillo_inyectivo(A, mas_A, por_A, cero_A, uno_A, menor_A, a, c), n24c
+          n25: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c  by intro b13b
+        n26: forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c  by intro b13a
+        n27: iny(f)                                           by apply prop_inyectiva_valores(f), n11, n26
+        n28: app(f, omega, A) and iny(f)                      by both n8, n27
+        n29: exists f: app(f, omega, A) and iny(f)            by witness f for n28
+      n30: exists f: app(f, omega, A) and iny(f)              by obtain n6, b7a
+      n31: dominado(omega, A)                                 by apply def dominado(omega, A), n30
+    n32: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> dominado(omega, A)  by intro b1b
+qed by intro b1a

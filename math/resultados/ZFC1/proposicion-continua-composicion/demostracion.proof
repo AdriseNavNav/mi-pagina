@@ -1,0 +1,28 @@
+# prop:continua-composicion
+# Proposición (Composición de funciones continuas)
+theorem prop_continua_composicion: forall f, A, a, B, g: (continua(f, A, a) and app(f, A, B))
+    and continua(g, B, val(f, a)) -> continua(comp(g, f), A, a)
+proof
+  box b1a: let f, A, a, B, g
+    box b1b: assume n1: (continua(f, A, a) and app(f, A, B)) and continua(g, B, val(f, a))
+      n2: app(f, A, B)                                        by part n1
+      n3: continua(g, B, val(f, a))                           by part n1
+      n4: app(g, B, RR)                                       by apply lema_continua_aplicacion(g, B, val(f, a)), n3
+      n5a: app(f, A, B) and app(g, B, RR)                     by both n2, n4
+      n5: app(comp(g, f), A, RR)                              by apply prop_composicion_aplicacion(f, A, B, g, RR), n5a
+      box b6a: let x
+        box b6b: assume n6: x in A
+          n7a: (app(f, A, B) and app(g, B, RR)) and x in A    by both n5a, n6
+          n7: val(comp(g, f), x) = val(g, val(f, x))
+              by apply lema_composicion_aplicacion_valor(f, A, B, g, RR, x), n7a
+        n8: x in A -> val(comp(g, f), x) = val(g, val(f, x))  by intro b6b
+      n9: forall x: x in A -> val(comp(g, f), x) = val(g, val(f, x))  by intro b6a
+      n10a: ((continua(f, A, a) and app(f, A, B)) and continua(g, B, val(f, a))) and app(comp(g, f), A, RR)
+          by both n1, n5
+      n10b: (((continua(f, A, a) and app(f, A, B)) and continua(g, B, val(f, a)))
+          and app(comp(g, f), A, RR)) and (forall x: x in A -> val(comp(g, f), x) = val(g, val(f, x)))
+          by both n10a, n9
+      n10: continua(comp(g, f), A, a)                         by apply lema_continua_compuesta(f, A, a, B, g, comp(g, f)), n10b
+    n11: (continua(f, A, a) and app(f, A, B)) and continua(g, B, val(f, a)) -> continua(comp(g, f), A, a)
+        by intro b1b
+qed by intro b1a

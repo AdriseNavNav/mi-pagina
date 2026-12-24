@@ -1,0 +1,65 @@
+# prop:recursion-casos-ordinal
+# Proposición
+theorem prop_recursion_casos_ordinal[U(_, _)]: forall c:
+    (ordinal(desc{x => U(0, x)}(c))
+    and (forall beta: ordinal(beta) and ordinal(desc{x => U(beta, x)}(c))
+    -> ordinal(desc{x => U(suc(beta), x)}(c))))
+    and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+    beta in gamma and y in desc{x => U(beta, x)}(c)) -> forall beta: ordinal(beta)
+    -> ordinal(desc{x => U(beta, x)}(c))
+proof
+  box b1a: let c
+    box b1b: assume n1:
+        (ordinal(desc{x => U(0, x)}(c))
+        and (forall beta: ordinal(beta) and ordinal(desc{x => U(beta, x)}(c))
+        -> ordinal(desc{x => U(suc(beta), x)}(c))))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))
+      n2: forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => U(beta, x)}(c)
+          by part n1
+      box b3a: let gamma
+        box b3b: assume n3: limite(gamma)
+            and (forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c)))
+          n4: forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c))  by part n3
+          n5: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta: beta in gamma
+              and y in desc{x => U(beta, x)}(c)
+              by n2(gamma)
+          n6a: limite(gamma)                                  by part n3
+          n6: forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta: beta in gamma
+              and y in desc{x => U(beta, x)}(c)
+              by apply n5, n6a
+          n7: (forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta: beta in gamma
+              and y in desc{x => U(beta, x)}(c))
+              and (forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c)))
+              by both n6, n4
+          n8: ordinal(desc{x => U(gamma, x)}(c))
+              by apply lema_limite_de_ordinales{x, y => U(x, y)}(c, desc{x => U(gamma, x)}(c), gamma), n7
+        n9: limite(gamma) and (forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c)))
+            -> ordinal(desc{x => U(gamma, x)}(c))
+            by intro b3b
+      n10: forall gamma: limite(gamma)
+          and (forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c)))
+          -> ordinal(desc{x => U(gamma, x)}(c))
+          by intro b3a
+      n11a: ordinal(desc{x => U(0, x)}(c))
+          and (forall beta: ordinal(beta) and ordinal(desc{x => U(beta, x)}(c))
+          -> ordinal(desc{x => U(suc(beta), x)}(c)))
+          by part n1
+      n11: (ordinal(desc{x => U(0, x)}(c))
+          and (forall beta: ordinal(beta) and ordinal(desc{x => U(beta, x)}(c))
+          -> ordinal(desc{x => U(suc(beta), x)}(c))))
+          and (forall gamma: limite(gamma)
+          and (forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c)))
+          -> ordinal(desc{x => U(gamma, x)}(c)))
+          by both n11a, n10
+      n12: forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))
+          by apply cor_induccion_transfinita_casos{x => ordinal(desc{x' => U(x, x')}(c))}, n11
+    n13: (ordinal(desc{x => U(0, x)}(c))
+        and (forall beta: ordinal(beta) and ordinal(desc{x => U(beta, x)}(c))
+        -> ordinal(desc{x => U(suc(beta), x)}(c))))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c)) -> forall beta: ordinal(beta)
+        -> ordinal(desc{x => U(beta, x)}(c))
+        by intro b1b
+qed by intro b1a

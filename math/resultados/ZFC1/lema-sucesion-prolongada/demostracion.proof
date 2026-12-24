@@ -1,0 +1,89 @@
+# lema:sucesion-prolongada
+# Lema
+theorem lema_sucesion_prolongada: forall s, A, p, k: app(s, omega, A) and p in A -> exists t:
+    app(t, omega, A)
+    and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p))
+proof
+  box b1a: let s, A, p, k
+    box b1b: assume n1: app(s, omega, A) and p in A
+      n2: app(s, omega, A)                                    by part n1
+      n3: p in A                                              by part n1
+      box b4a: let i
+        box b4b: assume n4: i in omega
+          n5: exists! y: i < k and y = val(s, i) or not i < k and y = p
+              by lema_existe_unico_casos{i < k}(val(s, i), p)
+        n6: i in omega -> exists! y: i < k and y = val(s, i) or not i < k and y = p  by intro b4b
+      n7: forall i: i in omega -> exists! y: i < k and y = val(s, i) or not i < k and y = p  by intro b4a
+      box b8a: let i, y
+        box b8b: assume n8: i in omega and (i < k and y = val(s, i) or not i < k and y = p)
+          n9: i in omega                                      by part n8
+          n10a: app(s, omega, A) and i in omega               by both n2, n9
+          n10: val(s, i) in A                                 by apply prop_aplicacion_valor(s, omega, A, i), n10a
+          n11: i < k and y = val(s, i) or not i < k and y = p  by part n8
+          box b12a: assume n12: i < k and y = val(s, i)
+            n13: y = val(s, i)                                by part n12
+            n14: y in A                                       by rewrite n13, n10
+          box b15a: assume n15: not i < k and y = p
+            n16: y = p                                        by part n15
+            n17: y in A                                       by rewrite n16, n3
+          n18: y in A                                         by cases n11, b12a, b15a
+        n19: i in omega and (i < k and y = val(s, i) or not i < k and y = p) -> y in A  by intro b8b
+      n20: forall i, y: i in omega and (i < k and y = val(s, i) or not i < k and y = p) -> y in A
+          by intro b8a
+      n21a: (forall i: i in omega -> exists! y: i < k and y = val(s, i) or not i < k and y = p)
+          and (forall i, y: i in omega and (i < k and y = val(s, i) or not i < k and y = p) -> y in A)
+          by both n7, n20
+      n21: exists! t: app(t, omega, A)
+          and (forall a: a in omega -> a < k and val(t, a) = val(s, a) or not a < k and val(t, a) = p)
+          by apply lem_funcion_termino{x, y => x < k and y = val(s, x) or not x < k and y = p}(omega, A),
+              n21a
+      box b22a: let t; assume n22:
+          (app(t, omega, A)
+          and (forall a: a in omega -> a < k and val(t, a) = val(s, a) or not a < k and val(t, a) = p))
+          and (forall u: app(u, omega, A)
+          and (forall a: a in omega -> a < k and val(u, a) = val(s, a) or not a < k and val(u, a) = p)
+          -> u = t)
+        n23: app(t, omega, A)                                 by part n22
+        n24: forall a: a in omega -> a < k and val(t, a) = val(s, a) or not a < k and val(t, a) = p
+            by part n22
+        box b25a: let i
+          n25: i in omega -> i < k and val(t, i) = val(s, i) or not i < k and val(t, i) = p  by n24(i)
+          box b26a: assume n26a: i in omega
+            box b26b: assume n26b: i < k
+              n26c: i < k and val(t, i) = val(s, i) or not i < k and val(t, i) = p  by apply n25, n26a
+              box b26c: assume n26d: i < k and val(t, i) = val(s, i)
+                n26e: val(t, i) = val(s, i)                   by part n26d
+              box b26d: assume n26f: not i < k and val(t, i) = p
+                n26g: not i < k                               by part n26f
+                n26h: false                                   by apply n26g, n26b
+                n26i: val(t, i) = val(s, i)                   by absurd n26h
+              n26j: val(t, i) = val(s, i)                     by cases n26c, b26c, b26d
+            n26k: i < k -> val(t, i) = val(s, i)              by intro b26b
+            box b26e: assume n26l: not i < k
+              n26m: i < k and val(t, i) = val(s, i) or not i < k and val(t, i) = p  by apply n25, n26a
+              box b26f: assume n26n: i < k and val(t, i) = val(s, i)
+                n26o: i < k                                   by part n26n
+                n26p: false                                   by apply n26l, n26o
+                n26q: val(t, i) = p                           by absurd n26p
+              box b26g: assume n26r: not i < k and val(t, i) = p
+                n26s: val(t, i) = p                           by part n26r
+              n26t: val(t, i) = p                             by cases n26m, b26f, b26g
+            n26u: not i < k -> val(t, i) = p                  by intro b26e
+            n26v: (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)  by both n26k, n26u
+          n26: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)
+              by intro b26a
+        n27: forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)
+            by intro b25a
+        n28: app(t, omega, A)
+            and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p))
+            by both n23, n27
+        n29: exists t: app(t, omega, A)
+            and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p))
+            by witness t for n28
+      n30: exists t: app(t, omega, A)
+          and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p))
+          by obtain n21, b22a
+    n31: app(s, omega, A) and p in A -> exists t: app(t, omega, A)
+        and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p))
+        by intro b1b
+qed by intro b1a

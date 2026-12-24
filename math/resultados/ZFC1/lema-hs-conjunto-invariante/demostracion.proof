@@ -1,0 +1,129 @@
+# lema:hs-conjunto-invariante
+# Lema
+theorem lema_hs_conjunto_invariante: forall F, P, R, b:
+    (sis_sim(F, P, R) and (forall h, y: h in union(F) and y in b -> accion(h, y) in b))
+    and (forall y: y in b -> her_sim(F, y)) -> her_sim(F, prod(b, pair(empty, empty)))
+    and (forall h: h in union(F) -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+proof
+  box b1a: let F, P, R, b
+    box b1b: assume n1:
+        (sis_sim(F, P, R) and (forall h, y: h in union(F) and y in b -> accion(h, y) in b))
+        and (forall y: y in b -> her_sim(F, y))
+      n2: sis_sim(F, P, R)                                    by part n1
+      n3: forall h, y: h in union(F) and y in b -> accion(h, y) in b  by part n1
+      n4: forall y: y in b -> her_sim(F, y)                   by part n1
+      n5: ord_cond(P, R)                                      by apply lema_sistema_orden(F, P, R), n2
+      box b6a: let h
+        box b6b: assume n6: h in union(F)
+          n7: sis_sim(F, P, R) and h in union(F)              by both n2, n6
+          n8: isomorfismo(h, P, R, P, R) and inversa(h) in union(F)
+              by apply lema_sistema_automorfismo(F, P, R, h), n7
+          n9: isomorfismo(h, P, R, P, R)                      by part n8
+          n10: inversa(h) in union(F)                         by part n8
+          n11: ord_cond(P, R) and isomorfismo(h, P, R, P, R)  by both n5, n9
+          box b12a: let z
+            n12: z in accion(h, prod(b, pair(empty, empty))) <-> exists y: y in b
+                and z = tuple(accion(h, y), empty)
+                by apply lema_accion_en_nombres_con_vacio(P, R, h, z, b), n11
+            box b13a: assume n13: z in accion(h, prod(b, pair(empty, empty)))
+              n14: exists y: y in b and z = tuple(accion(h, y), empty)  by apply n12, n13
+              box b15a: let y; assume n15: y in b and z = tuple(accion(h, y), empty)
+                n16: z = tuple(accion(h, y), empty)           by part n15
+                n17: h in union(F) and y in b -> accion(h, y) in b  by n3(h, y)
+                n18a: y in b                                  by part n15
+                n18b: h in union(F) and y in b                by both n6, n18a
+                n18: accion(h, y) in b                        by apply n17, n18b
+                n19: empty in pair(empty, empty)              by prop_unitario_pertenece(empty)
+                n20: accion(h, y) in b and empty in pair(empty, empty)  by both n18, n19
+                n21: tuple(accion(h, y), empty) in prod(b, pair(empty, empty))
+                    by apply prop_par_en_producto(b, pair(empty, empty), accion(h, y), empty), n20
+                n22: z in prod(b, pair(empty, empty))         by rewrite n16, n21
+              n23: z in prod(b, pair(empty, empty))           by obtain n14, b15a
+            box b24a: assume n24: z in prod(b, pair(empty, empty))
+              n25: exists y, p: (y in b and p in pair(empty, empty)) and z = tuple(y, p)
+                  by apply prop_producto_elementos(b, pair(empty, empty), z), n24
+              box b26a: let y, p; assume n26: (y in b and p in pair(empty, empty)) and z = tuple(y, p)
+                n27: y in b                                   by part n26
+                n28: p in pair(empty, empty)                  by part n26
+                n29: z = tuple(y, p)                          by part n26
+                n30: p = empty                                by apply prop_unitario_elementos(empty, p), n28
+                n31: inversa(h) in union(F) and y in b -> accion(inversa(h), y) in b  by n3(inversa(h), y)
+                n32a: inversa(h) in union(F) and y in b       by both n10, n27
+                n32: accion(inversa(h), y) in b               by apply n31, n32a
+                n33: y in b -> her_sim(F, y)                  by n4(y)
+                n34: her_sim(F, y)                            by apply n33, n27
+                n35: nom_sim(F, y)                            by apply prop_hs_simetrico(F, y), n34
+                n36: sis_sim(F, P, R) and nom_sim(F, y)       by both n2, n35
+                n37: accion(id(P), y) = y                     by apply lema_simetrico_fijo_por_la_identidad(F, P, R, y), n36
+                n38: isomorfismo(h, P, R, P, R) and accion(id(P), y) = y  by both n9, n37
+                n39: accion(h, accion(inversa(h), y)) = y and accion(inversa(h), accion(h, y)) = y
+                    by apply lema_accion_e_inversa(h, P, R, y), n38
+                n40: accion(h, accion(inversa(h), y)) = y     by part n39
+                n41a: z = tuple(accion(h, accion(inversa(h), y)), p)  by rewrite n40, n29
+                n41: z = tuple(accion(h, accion(inversa(h), y)), empty)  by rewrite n30, n41a
+                n42: accion(inversa(h), y) in b and z = tuple(accion(h, accion(inversa(h), y)), empty)
+                    by both n32, n41
+                n43: exists y: y in b and z = tuple(accion(h, y), empty)
+                    by witness accion(inversa(h), y) for n42
+                n44: z in accion(h, prod(b, pair(empty, empty)))  by apply n12, n43
+              n45: z in accion(h, prod(b, pair(empty, empty)))  by obtain n25, b26a
+            n46: z in accion(h, prod(b, pair(empty, empty))) <-> z in prod(b, pair(empty, empty))
+                by iff b13a, b24a
+          n47: forall z: z in accion(h, prod(b, pair(empty, empty))) <-> z in prod(b, pair(empty, empty))
+              by intro b12a
+          n48: accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))
+              by apply cor_igualdad_extensional(accion(h, prod(b, pair(empty, empty))),
+                  prod(b, pair(empty, empty))), n47
+        n49: h in union(F) -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))
+            by intro b6b
+      n50: forall h: h in union(F) -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))
+          by intro b6a
+      n51: id(P) in union(F) and (exists E: E in F)           by apply lema_sistema_identidad(F, P, R), n2
+      n52: exists E: E in F                                   by part n51
+      box b53a: let E; assume n53: E in F
+        box b54a: let h
+          box b54b: assume n54: h in E
+            n55a: sis_sim(F, P, R) and E in F                 by both n2, n53
+            n55: (sis_sim(F, P, R) and E in F) and h in E     by both n55a, n54
+            n56: h in union(F) and isomorfismo(h, P, R, P, R)
+                by apply lema_elemento_del_sistema(F, P, R, E, h), n55
+            n57: h in union(F) -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))
+                by n50(h)
+            n58a: h in union(F)                               by part n56
+            n58: accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))  by apply n57, n58a
+          n59: h in E -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))  by intro b54b
+        n60: forall h: h in E -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))
+            by intro b54a
+        n61: E in F and (forall h: h in E
+            -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+            by both n53, n60
+        n62: exists E: E in F
+            and (forall h: h in E -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+            by witness E for n61
+        n63: nom_sim(F, prod(b, pair(empty, empty)))
+            by apply def nom_sim(F, prod(b, pair(empty, empty))), n62
+      n64: nom_sim(F, prod(b, pair(empty, empty)))            by obtain n52, b53a
+      box b65a: let y, p
+        box b65b: assume n65: tuple(y, p) in prod(b, pair(empty, empty))
+          n66: y in b and p in pair(empty, empty)
+              by apply prop_par_en_producto(b, pair(empty, empty), y, p), n65
+          n67: y in b -> her_sim(F, y)                        by n4(y)
+          n68a: y in b                                        by part n66
+          n68: her_sim(F, y)                                  by apply n67, n68a
+        n69: tuple(y, p) in prod(b, pair(empty, empty)) -> her_sim(F, y)  by intro b65b
+      n70: forall y, p: tuple(y, p) in prod(b, pair(empty, empty)) -> her_sim(F, y)  by intro b65a
+      n71: nom_sim(F, prod(b, pair(empty, empty)))
+          and (forall y, p: tuple(y, p) in prod(b, pair(empty, empty)) -> her_sim(F, y))
+          by both n64, n70
+      n72: her_sim(F, prod(b, pair(empty, empty)))
+          by apply prop_hs_introduccion(F, prod(b, pair(empty, empty))), n71
+      n73: her_sim(F, prod(b, pair(empty, empty)))
+          and (forall h: h in union(F)
+          -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+          by both n72, n50
+    n74: (sis_sim(F, P, R) and (forall h, y: h in union(F) and y in b -> accion(h, y) in b))
+        and (forall y: y in b -> her_sim(F, y)) -> her_sim(F, prod(b, pair(empty, empty)))
+        and (forall h: h in union(F)
+        -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+        by intro b1b
+qed by intro b1a

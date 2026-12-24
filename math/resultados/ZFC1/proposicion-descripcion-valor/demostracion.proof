@@ -1,0 +1,36 @@
+# prop:descripcion-valor
+# Proposición
+theorem prop_descripcion_valor[P(_, _), F(_, _)]: forall c, e:
+    (forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> (exists! y': P(xbar, y')) and P(xbar, y)
+    or not (exists! y': P(xbar, y')) and y = e) -> forall xbar: (exists! y: P(xbar, y))
+    -> P(xbar, desc{x => F(xbar, x)}(c))
+proof
+  box b1a: let c, e
+    box b1b: assume n1a: forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> (exists! y': P(xbar, y'))
+        and P(xbar, y) or not (exists! y': P(xbar, y')) and y = e
+      n1: forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> (exists! y': P(xbar, y')) and P(xbar, y)
+          or not (exists! y': P(xbar, y')) and y = e
+          by n1a
+      n2: forall xbar: (exists! y: P(xbar, y)) and P(xbar, desc{x => F(xbar, x)}(c))
+          or not (exists! y: P(xbar, y)) and desc{x => F(xbar, x)}(c) = e
+          by apply prop_def_funcion_valor{x, y => (exists! y': P(x, y')) and P(x, y)
+              or not (exists! y': P(x, y')) and y = e; x, y => F(x, y)}(c), n1a
+      box b3a: let xbar
+        n3: (exists! y: P(xbar, y)) and P(xbar, desc{x => F(xbar, x)}(c)) or not (exists! y: P(xbar, y))
+            and desc{x => F(xbar, x)}(c) = e
+            by n2(xbar)
+        box b4a: assume n4: exists! y: P(xbar, y)
+          box b5a: assume n5: (exists! y: P(xbar, y)) and P(xbar, desc{x => F(xbar, x)}(c))
+            n6: P(xbar, desc{x => F(xbar, x)}(c))             by part n5
+          box b7a: assume n7: not (exists! y: P(xbar, y)) and desc{x => F(xbar, x)}(c) = e
+            n8: not (exists! y: P(xbar, y))                   by part n7
+            n9: false                                         by apply n8, n4
+            n10: P(xbar, desc{x => F(xbar, x)}(c))            by absurd n9
+          n11: P(xbar, desc{x => F(xbar, x)}(c))              by cases n3, b5a, b7a
+        n12: (exists! y: P(xbar, y)) -> P(xbar, desc{x => F(xbar, x)}(c))  by intro b4a
+      n13: forall xbar: (exists! y: P(xbar, y)) -> P(xbar, desc{x => F(xbar, x)}(c))  by intro b3a
+    n1b: (forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> (exists! y': P(xbar, y')) and P(xbar, y)
+        or not (exists! y': P(xbar, y')) and y = e) -> forall xbar: (exists! y: P(xbar, y))
+        -> P(xbar, desc{x => F(xbar, x)}(c))
+        by intro b1b
+qed by intro b1a

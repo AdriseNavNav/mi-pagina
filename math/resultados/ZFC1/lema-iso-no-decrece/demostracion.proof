@@ -1,0 +1,53 @@
+# lema:iso-no-decrece
+# Lema
+theorem lema_iso_no_decrece: forall A, R, C, h:
+    ((forall X: X subset A and X != empty -> exists m: m in X
+    and (forall x: x in X -> not tuple(x, m) in R)) and C subset A) and isomorfismo(h, A, R, C, R)
+    -> forall a: a in A -> not tuple(val(h, a), a) in R
+proof
+  box b1a: let A, R, C, h
+    box b1b: assume n1:
+        ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and C subset A) and isomorfismo(h, A, R, C, R)
+      n2: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by part n1
+      n3: C subset A                                          by part n1
+      n4: isomorfismo(h, A, R, C, R)                          by part n1
+      n5: app(h, A, C)                                        by apply lema_iso_aplicacion(h, A, R, C, R), n4
+      n6: (fun(h) and dom(h) = A) and im(h) subset C          by apply def app(h, A, C), n5
+      n7: fun(h)                                              by part n6
+      n8: dom(h) = A                                          by part n6
+      n9: im(h) subset C                                      by part n6
+      n10a: im(h) subset C and C subset A                     by both n9, n3
+      n10: im(h) subset A                                     by apply prop_inclusion_transitiva(im(h), C, A), n10a
+      n11a: fun(h) and dom(h) = A                             by part n6
+      n11b: (fun(h) and dom(h) = A) and im(h) subset A        by both n11a, n10
+      n11: app(h, A, A)                                       by apply def app(h, A, A), n11b
+      box b12a: let x, y
+        box b12b: assume n12: (x in A and y in A) and tuple(x, y) in R
+          n13: x in A                                         by part n12
+          n14: y in A                                         by part n12
+          n15: tuple(x, y) in R                               by part n12
+          n16a: isomorfismo(h, A, R, C, R) and x in A         by both n4, n13
+          n16b: (isomorfismo(h, A, R, C, R) and x in A) and y in A  by both n16a, n14
+          n16: tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in R
+              by apply lema_iso_orden(h, A, R, C, R, x, y), n16b
+          n17: tuple(val(h, x), val(h, y)) in R               by apply n16, n15
+        n18: (x in A and y in A) and tuple(x, y) in R -> tuple(val(h, x), val(h, y)) in R  by intro b12b
+      n19: forall x, y: (x in A and y in A) and tuple(x, y) in R -> tuple(val(h, x), val(h, y)) in R
+          by intro b12a
+      n20a: (forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)) and app(h, A, A)
+          by both n2, n11
+      n20b: ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)) and app(h, A, A))
+          and (forall x, y: (x in A and y in A) and tuple(x, y) in R -> tuple(val(h, x), val(h, y)) in R)
+          by both n20a, n19
+      n20: forall u: u in A -> not tuple(val(h, u), u) in R
+          by apply lem_creciente_buen_orden(A, R, h), n20b
+    n21: ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and C subset A) and isomorfismo(h, A, R, C, R)
+        -> forall u: u in A -> not tuple(val(h, u), u) in R
+        by intro b1b
+qed by intro b1a

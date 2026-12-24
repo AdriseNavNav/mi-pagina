@@ -1,0 +1,99 @@
+# lema:acotacion-agrega-uno
+# Lema
+theorem lema_acotacion_agrega_uno: forall lambda, n, f, gamma:
+    ((limite(lambda) and n in omega) and app(f, suc(n), lambda))
+    and (gamma in lambda and (forall i: i in n -> val(restr(f, n), i) in gamma)) -> exists delta:
+    delta in lambda and (forall i: i in suc(n) -> val(f, i) in delta)
+proof
+  box b1a: let lambda, n, f, gamma
+    box b1b: assume n1: ((limite(lambda) and n in omega) and app(f, suc(n), lambda))
+        and (gamma in lambda and (forall i: i in n -> val(restr(f, n), i) in gamma))
+      n2: limite(lambda)                                      by part n1
+      n3: n in omega                                          by part n1
+      n4: app(f, suc(n), lambda)                              by part n1
+      n5: gamma in lambda                                     by part n1
+      n6: forall i: i in n -> val(restr(f, n), i) in gamma    by part n1
+      n7: ordinal(lambda)                                     by apply prop_limite_ordinal(lambda), n2
+      n8: (fun(f) and dom(f) = suc(n)) and im(f) subset lambda  by apply def app(f, suc(n), lambda), n4
+      n9: fun(f)                                              by part n8
+      n10: dom(f) = suc(n)                                    by part n8
+      n11: n in suc(n)                                        by apply def <(n, suc(n)), prop_menor_que_sucesor(n)
+      n12a: app(f, suc(n), lambda) and n in suc(n)            by both n4, n11
+      n12: val(f, n) in lambda                                by apply prop_aplicacion_valor(f, suc(n), lambda, n), n12a
+      n13a: ordinal(lambda) and gamma in lambda               by both n7, n5
+      n13: ordinal(gamma)                                     by apply lem_elemento_ordinal(lambda, gamma), n13a
+      n14a: ordinal(lambda) and val(f, n) in lambda           by both n7, n12
+      n14: ordinal(val(f, n))                                 by apply lem_elemento_ordinal(lambda, val(f, n)), n14a
+      n15: gamma < lambda                                     by apply def <(gamma, lambda), n5
+      n16: val(f, n) < lambda                                 by apply def <(val(f, n), lambda), n12
+      n17a: ordinal(lambda) and gamma < lambda                by both n7, n15
+      n17b: (ordinal(lambda) and gamma < lambda) and val(f, n) < lambda  by both n17a, n16
+      n17: (gamma cup val(f, n)) < lambda
+          by apply cor_union_dos_ordinales_menor(lambda, gamma, val(f, n)), n17b
+      n18a: limite(lambda) and (gamma cup val(f, n)) < lambda  by both n2, n17
+      n18: suc(gamma cup val(f, n)) < lambda
+          by apply prop_limite_sucesores(lambda, gamma cup val(f, n)), n18a
+      n19a: ordinal(gamma) and ordinal(val(f, n))             by both n13, n14
+      n19: ordinal(gamma cup val(f, n))                       by apply prop_union_dos_ordinales(gamma, val(f, n)), n19a
+      n20: suc(gamma cup val(f, n)) in lambda                 by apply def <(suc(gamma cup val(f, n)), lambda), n18
+      n21: gamma <= (gamma cup val(f, n)) and val(f, n) <= (gamma cup val(f, n))
+          by apply prop_union_dos_ordinales_cotas(gamma, val(f, n)), n19a
+      n22: gamma <= (gamma cup val(f, n))                     by part n21
+      n23: val(f, n) <= (gamma cup val(f, n))                 by part n21
+      box b24a: let i
+        box b24b: assume n24: i in suc(n)
+          box b25a: assume n25a: not (i in n or i = n)
+            box b25b: assume n25b: i in n
+              n25c: i in n or i = n                           by either n25b
+              n25d: false                                     by apply n25a, n25c
+            n25e: not i in n                                  by intro b25b
+            box b25c: assume n25f: i = n
+              n25g: i in n or i = n                           by either n25f
+              n25h: false                                     by apply n25a, n25g
+            n25i: i != n                                      by intro b25c
+            n25j: i < suc(n)                                  by apply def <(i, suc(n)), n24
+            n25k: i <= n                                      by apply aux_ord_msuc(i, n), n25j
+            n25l: i < n                                       by apply aux_ord_dn(i, n), n25k, n25i
+            n25m: i in n                                      by apply def <(i, n), n25l
+            n25n: false                                       by apply n25e, n25m
+          n25: i in n or i = n                                by contradiction b25a
+          box b26a: assume n26: i in n
+            n27: i in n -> val(restr(f, n), i) in gamma       by n6(i)
+            n28: val(restr(f, n), i) in gamma                 by apply n27, n26
+            n29: i in dom(f)                                  by rewrite n10, n24
+            n30a: fun(f) and i in dom(f)                      by both n9, n29
+            n30b: (fun(f) and i in dom(f)) and i in n         by both n30a, n26
+            n30: val(restr(f, n), i) = val(f, i)              by apply prop_restriccion_valor(f, i, n), n30b
+            n31: val(f, i) in gamma                           by rewrite n30, n28
+            n32a: ordinal(gamma) and val(f, i) in gamma       by both n13, n31
+            n32: ordinal(val(f, i))                           by apply lem_elemento_ordinal(gamma, val(f, i)), n32a
+            n33a: val(f, i) < gamma                           by apply def <(val(f, i), gamma), n31
+            n33b: val(f, i) < (gamma cup val(f, n))
+                by apply aux_odn_tr_dm(gamma cup val(f, n), val(f, i), gamma), n19, n33a, n22
+            n33c: ordinal(suc(gamma cup val(f, n)))           by apply prop_sucesor_ordinal(gamma cup val(f, n)), n19
+            n33d: val(f, i) < suc(gamma cup val(f, n))
+                by apply aux_odn_tr(suc(gamma cup val(f, n)), val(f, i), gamma cup val(f, n)), n33c, n33b,
+                    prop_menor_que_sucesor(gamma cup val(f, n))
+            n33: val(f, i) in suc(gamma cup val(f, n))
+                by apply def <(val(f, i), suc(gamma cup val(f, n))), n33d
+          box b34a: assume n34: i = n
+            n35a: ordinal(suc(gamma cup val(f, n)))           by apply prop_sucesor_ordinal(gamma cup val(f, n)), n19
+            n35b: val(f, n) < suc(gamma cup val(f, n))
+                by apply aux_odn_tr_md(suc(gamma cup val(f, n)), val(f, n), gamma cup val(f, n)), n35a,
+                    n23, prop_menor_que_sucesor(gamma cup val(f, n))
+            n35: val(f, n) in suc(gamma cup val(f, n))
+                by apply def <(val(f, n), suc(gamma cup val(f, n))), n35b
+            n36: val(f, i) in suc(gamma cup val(f, n))        by rewrite n34, n35
+          n37: val(f, i) in suc(gamma cup val(f, n))          by cases n25, b26a, b34a
+        n38: i in suc(n) -> val(f, i) in suc(gamma cup val(f, n))  by intro b24b
+      n39: forall i: i in suc(n) -> val(f, i) in suc(gamma cup val(f, n))  by intro b24a
+      n40: suc(gamma cup val(f, n)) in lambda
+          and (forall i: i in suc(n) -> val(f, i) in suc(gamma cup val(f, n)))
+          by both n20, n39
+      n41: exists gamma: gamma in lambda and (forall i: i in suc(n) -> val(f, i) in gamma)
+          by witness suc(gamma cup val(f, n)) for n40
+    n42: ((limite(lambda) and n in omega) and app(f, suc(n), lambda))
+        and (gamma in lambda and (forall i: i in n -> val(restr(f, n), i) in gamma)) -> exists delta:
+        delta in lambda and (forall i: i in suc(n) -> val(f, i) in delta)
+        by intro b1b
+qed by intro b1a

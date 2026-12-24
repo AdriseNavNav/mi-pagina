@@ -1,0 +1,90 @@
+# prop:satisface-equivalencia
+# Proposición
+theorem prop_satisface_equivalencia: forall a, b, s, M, E: (a in niv(omega) and b in niv(omega))
+    and s in finseq(M)
+    -> (satisface(M, E, cod_eq(a, b), s) <-> (satisface(M, E, a, s) <-> satisface(M, E, b, s)))
+proof
+  box b1a: let a, b, s, M, E
+    box b1b: assume n1: (a in niv(omega) and b in niv(omega)) and s in finseq(M)
+      n2: a in niv(omega)                                     by part n1
+      n3: b in niv(omega)                                     by part n1
+      n4: s in finseq(M)                                      by part n1
+      n5a: a in niv(omega) and b in niv(omega)                by part n1
+      n5: cod_imp(a, b) in niv(omega)                         by apply prop_codigo_implicacion_hereditario(a, b), n5a
+      n6a: b in niv(omega) and a in niv(omega)                by both n3, n2
+      n6: cod_imp(b, a) in niv(omega)                         by apply prop_codigo_implicacion_hereditario(b, a), n6a
+      n7: cod_imp(a, b) in niv(omega) and cod_imp(b, a) in niv(omega)  by both n5, n6
+      n8: pair(cod_imp(a, b), cod_imp(b, a)) in niv(omega)
+          by apply cor_par_hereditario(cod_imp(a, b), cod_imp(b, a)), n7
+      n9: cod_inc(pair(cod_imp(a, b), cod_imp(b, a))) in niv(omega)
+          by apply prop_codigo_incompatibilidad_hereditario(pair(cod_imp(a, b), cod_imp(b, a))), n8
+      n10a: cod_inc(pair(cod_imp(a, b), cod_imp(b, a))) in niv(omega) and s in finseq(M)  by both n9, n4
+      n10: satisface(M, E, cod_neg(cod_inc(pair(cod_imp(a, b), cod_imp(b, a)))), s)
+          <-> not satisface(M, E, cod_inc(pair(cod_imp(a, b), cod_imp(b, a))), s)
+          by apply prop_satisface_negacion(cod_inc(pair(cod_imp(a, b), cod_imp(b, a))), s, M, E), n10a
+      n11a: (cod_imp(a, b) in niv(omega) and cod_imp(b, a) in niv(omega)) and s in finseq(M)  by both n7, n4
+      n11: satisface(M, E, cod_inc(pair(cod_imp(a, b), cod_imp(b, a))), s)
+          <-> not (satisface(M, E, cod_imp(a, b), s) and satisface(M, E, cod_imp(b, a), s))
+          by apply lema_satisface_incompatibilidad_par(cod_imp(a, b), cod_imp(b, a), s, M, E), n11a
+      n12: satisface(M, E, cod_imp(a, b), s) <-> satisface(M, E, a, s) -> satisface(M, E, b, s)
+          by apply prop_satisface_implicacion(a, b, s, M, E), n1
+      n13a: (b in niv(omega) and a in niv(omega)) and s in finseq(M)  by both n6a, n4
+      n13: satisface(M, E, cod_imp(b, a), s) <-> satisface(M, E, b, s) -> satisface(M, E, a, s)
+          by apply prop_satisface_implicacion(b, a, s, M, E), n13a
+      box b14a: assume n14a: satisface(M, E, cod_neg(cod_inc(pair(cod_imp(a, b), cod_imp(b, a)))), s)
+        box b14b: assume n14b: satisface(M, E, a, s)
+          box b14c: assume n14c: not satisface(M, E, cod_imp(a, b), s)
+            box b14d: assume n14d: satisface(M, E, cod_imp(a, b), s) and satisface(M, E, cod_imp(b, a), s)
+              n14e: satisface(M, E, cod_imp(a, b), s)         by part n14d
+              n14f: false                                     by apply n14c, n14e
+              n14g: false                                     by n14f
+            n14h: not (satisface(M, E, cod_imp(a, b), s) and satisface(M, E, cod_imp(b, a), s))
+                by intro b14d
+            n14i: satisface(M, E, cod_inc(pair(cod_imp(a, b), cod_imp(b, a))), s)  by apply n11, n14h
+            n14j: false                                       by apply n10, n14a, n14i
+          n14k: satisface(M, E, cod_imp(a, b), s)             by contradiction b14c
+          n14l: satisface(M, E, b, s)                         by apply n12, n14k, n14b
+        box b14e: assume n14m: satisface(M, E, b, s)
+          box b14f: assume n14n: not satisface(M, E, cod_imp(b, a), s)
+            box b14g: assume n14o: satisface(M, E, cod_imp(a, b), s) and satisface(M, E, cod_imp(b, a), s)
+              n14p: satisface(M, E, cod_imp(b, a), s)         by part n14o
+              n14q: false                                     by apply n14n, n14p
+              n14r: false                                     by n14q
+            n14s: not (satisface(M, E, cod_imp(a, b), s) and satisface(M, E, cod_imp(b, a), s))
+                by intro b14g
+            n14t: satisface(M, E, cod_inc(pair(cod_imp(a, b), cod_imp(b, a))), s)  by apply n11, n14s
+            n14u: false                                       by apply n10, n14a, n14t
+          n14v: satisface(M, E, cod_imp(b, a), s)             by contradiction b14f
+          n14w: satisface(M, E, a, s)                         by apply n13, n14v, n14m
+        n14x: satisface(M, E, a, s) <-> satisface(M, E, b, s)  by iff b14b, b14e
+      box b14h: assume n14y: satisface(M, E, a, s) <-> satisface(M, E, b, s)
+        box b14i: assume n14z: satisface(M, E, cod_inc(pair(cod_imp(a, b), cod_imp(b, a))), s)
+          box b14j: assume n14aa: satisface(M, E, a, s)
+            n14ab: satisface(M, E, b, s)                      by apply n14y, n14aa
+          n14ac: satisface(M, E, a, s) -> satisface(M, E, b, s)  by intro b14j
+          n14ad: satisface(M, E, cod_imp(a, b), s)            by apply n12, n14ac
+          box b14k: assume n14ae: satisface(M, E, b, s)
+            n14af: satisface(M, E, a, s)                      by apply n14y, n14ae
+          n14ag: satisface(M, E, b, s) -> satisface(M, E, a, s)  by intro b14k
+          n14ah: satisface(M, E, cod_imp(b, a), s)            by apply n13, n14ag
+          n14ai: satisface(M, E, cod_imp(a, b), s) and satisface(M, E, cod_imp(b, a), s)
+              by both n14ad, n14ah
+          n14aj: false                                        by apply n11, n14z, n14ai
+        n14ak: not satisface(M, E, cod_inc(pair(cod_imp(a, b), cod_imp(b, a))), s)  by intro b14i
+        n14al: satisface(M, E, cod_neg(cod_inc(pair(cod_imp(a, b), cod_imp(b, a)))), s)  by apply n10, n14ak
+      n14: satisface(M, E, cod_neg(cod_inc(pair(cod_imp(a, b), cod_imp(b, a)))), s)
+          <-> (satisface(M, E, a, s) <-> satisface(M, E, b, s))
+          by iff b14a, b14h
+      n15: cod_conj(pair(cod_imp(a, b),
+          cod_imp(b, a))) = cod_neg(cod_inc(pair(cod_imp(a, b), cod_imp(b, a))))
+          by def cod_conj(pair(cod_imp(a, b), cod_imp(b, a)))
+      n16: cod_eq(a, b) = cod_conj(pair(cod_imp(a, b), cod_imp(b, a)))  by def cod_eq(a, b)
+      n17a: satisface(M, E, cod_conj(pair(cod_imp(a, b), cod_imp(b, a))), s)
+          <-> (satisface(M, E, a, s) <-> satisface(M, E, b, s))
+          by rewrite n15, n14
+      n17: satisface(M, E, cod_eq(a, b), s) <-> (satisface(M, E, a, s) <-> satisface(M, E, b, s))
+          by rewrite n16, n17a
+    n18: (a in niv(omega) and b in niv(omega)) and s in finseq(M)
+        -> (satisface(M, E, cod_eq(a, b), s) <-> (satisface(M, E, a, s) <-> satisface(M, E, b, s)))
+        by intro b1b
+qed by intro b1a

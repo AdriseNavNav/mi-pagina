@@ -1,0 +1,72 @@
+# lema:colapso-inyectivo
+# Lema
+theorem lema_colapso_inyectivo: forall R, A, F: (bien_fundada(R, A) and extensional(R, A))
+    and colapso(F, A, R) -> iny(F)
+proof
+  box b1a: let R, A, F
+    box b1b: assume n1: (bien_fundada(R, A) and extensional(R, A)) and colapso(F, A, R)
+      n2: bien_fundada(R, A)                                  by part n1
+      n3: extensional(R, A)                                   by part n1
+      n4: colapso(F, A, R)                                    by part n1
+      n5: fun(F) and dom(F) = A                               by apply lema_colapso_funcion(F, A, R), n4
+      n6: forall a, b: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b
+          by apply def extensional(R, A), n3
+      box b7a: let x
+        box b7b: assume n7: x in A
+            and (forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w)
+            -> z = w)
+          n8: x in A                                          by part n7
+          n9: forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w) -> z = w
+              by part n7
+          box b10a: let y
+            box b10b: assume n10: y in A and val(F, x) = val(F, y)
+              n11: y in A                                     by part n10
+              n12a: colapso(F, A, R) and x in A               by both n4, n8
+              n12b: (colapso(F, A, R) and x in A) and y in A  by both n12a, n11
+              n12c: val(F, x) = val(F, y)                     by part n10
+              n12d: ((colapso(F, A, R) and x in A) and y in A) and val(F, x) = val(F, y)  by both n12b, n12c
+              n12: (((colapso(F, A, R) and x in A) and y in A) and val(F, x) = val(F, y))
+                  and (forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w)
+                  -> z = w)
+                  by both n12d, n9
+              n13: pred(A, x, R) = pred(A, y, R)              by apply lema_colapso_inyectivo_paso(F, A, R, x, y), n12
+              n14: (x in A and y in A) and pred(A, x, R) = pred(A, y, R) -> x = y  by n6(x, y)
+              n15a: x in A and y in A                         by both n8, n11
+              n15b: (x in A and y in A) and pred(A, x, R) = pred(A, y, R)  by both n15a, n13
+              n15: x = y                                      by apply n14, n15b
+            n16: y in A and val(F, x) = val(F, y) -> x = y    by intro b10b
+          n17: forall w: w in A and val(F, x) = val(F, w) -> x = w  by intro b10a
+        n18: x in A and (forall z: z in A and tuple(z, x) in R -> forall w: w in A
+            and val(F, z) = val(F, w) -> z = w) -> forall w: w in A and val(F, x) = val(F, w) -> x = w
+            by intro b7b
+      n19: forall x: x in A
+          and (forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w)
+          -> z = w) -> forall w: w in A and val(F, x) = val(F, w) -> x = w
+          by intro b7a
+      n20a: bien_fundada(R, A)
+          and (forall x: x in A
+          and (forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w)
+          -> z = w) -> forall w: w in A and val(F, x) = val(F, w) -> x = w)
+          by both n2, n19
+      n20: forall x: x in A -> forall w: w in A and val(F, x) = val(F, w) -> x = w
+          by apply teo_induccion_bien_fundada{x => forall w: w in A and val(F, x) = val(F, w) -> x = w}(R,
+              A), n20a
+      n21: fun(F)                                             by part n5
+      n22: dom(F) = A                                         by part n5
+      box b23a: let a, c
+        box b23b: assume n23: (a in dom(F) and c in dom(F)) and val(F, a) = val(F, c)
+          n24: a in dom(F)                                    by part n23
+          n25: c in dom(F)                                    by part n23
+          n26: a in A                                         by rewrite n22, n24
+          n27: c in A                                         by rewrite n22, n25
+          n28: a in A -> forall w: w in A and val(F, a) = val(F, w) -> a = w  by n20(a)
+          n29: forall w: w in A and val(F, a) = val(F, w) -> a = w  by apply n28, n26
+          n30: c in A and val(F, a) = val(F, c) -> a = c      by n29(c)
+          n31a: val(F, a) = val(F, c)                         by part n23
+          n31b: c in A and val(F, a) = val(F, c)              by both n27, n31a
+          n31: a = c                                          by apply n30, n31b
+        n32: (a in dom(F) and c in dom(F)) and val(F, a) = val(F, c) -> a = c  by intro b23b
+      n33: forall a, c: (a in dom(F) and c in dom(F)) and val(F, a) = val(F, c) -> a = c  by intro b23a
+      n34: iny(F)                                             by apply prop_inyectiva_valores(F), n21, n33
+    n35: (bien_fundada(R, A) and extensional(R, A)) and colapso(F, A, R) -> iny(F)  by intro b1b
+qed by intro b1a

@@ -1,0 +1,55 @@
+# prop:polinomio-grado-cero
+# Proposición
+theorem prop_polinomio_grado_cero: forall A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+    p: ((grupo(A, mas_A, cero_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and grado_men(cero_A, p, 0) -> p = cero_P
+proof
+  box b1a: let A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A, p
+    box b1b: assume n1:
+        ((grupo(A, mas_A, cero_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and grado_men(cero_A, p, 0)
+      n2: grado_men(cero_A, p, 0)                             by part n1
+      box b3a: let k
+        box b3b: assume n3: k in omega
+          n4: 0 <= k                                          by apply aux_nat_cero(k), n3
+          n5a: grado_men(cero_A, p, 0) and k in omega         by both n2, n3
+          n5b: (grado_men(cero_A, p, 0) and k in omega) and 0 <= k  by both n5a, n4
+          n5: val(p, k) = cero_A                              by apply prop_grado_menor_valor(cero_A, p, 0, k), n5b
+          n6a: grupo(A, mas_A, cero_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+              by part n1
+          n6b: (grupo(A, mas_A, cero_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and k in omega
+              by both n6a, n3
+          n6: val(cero_P, k) = cero_A
+              by apply prop_polinomio_cero_valor(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+                  uno_A, k), n6b
+          n7: val(p, k) = val(cero_P, k)                      by rewrite n6, n5
+        n8: k in omega -> val(p, k) = val(cero_P, k)          by intro b3b
+      n9: forall k: k in omega -> val(p, k) = val(cero_P, k)  by intro b3a
+      n10a: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n10: cero_P in P
+          by apply lema_polinomio_cero_en(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A),
+              n10a
+      n11a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n11b: p in P                                            by part n1
+      n11c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n11a, n11b
+      n11d: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+          and cero_P in P
+          by both n11c, n10
+      n11e: ((polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+          and cero_P in P) and (forall k: k in omega -> val(p, k) = val(cero_P, k))
+          by both n11d, n9
+      n11: p = cero_P
+          by apply prop_polinomios_iguales(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p, cero_P), n11e
+    n12: ((grupo(A, mas_A, cero_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and grado_men(cero_A, p, 0) -> p = cero_P
+        by intro b1b
+qed by intro b1a

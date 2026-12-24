@@ -1,0 +1,75 @@
+# prop:independiente-maximal
+# Proposición
+theorem prop_independiente_maximal: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B:
+    (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+    and lin_indep(B, V, mas_V, por_V, cero_V, K))
+    and (forall X: lin_indep(X, V, mas_V, por_V, cero_V, K) and B subset X -> X = B)
+    -> base(B, V, mas_V, por_V, cero_V, K)
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B
+    box b1b: assume n1:
+        (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and lin_indep(B, V, mas_V, por_V, cero_V, K))
+        and (forall X: lin_indep(X, V, mas_V, por_V, cero_V, K) and B subset X -> X = B)
+      n2: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)  by part n1
+      n3: lin_indep(B, V, mas_V, por_V, cero_V, K)            by part n1
+      n4: forall X: lin_indep(X, V, mas_V, por_V, cero_V, K) and B subset X -> X = B  by part n1
+      n5: B subset V
+          and (forall x: x in B -> not x in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(x, x))))
+          by apply def lin_indep(B, V, mas_V, por_V, cero_V, K), n3
+      n6: B subset V                                          by part n5
+      n7: B subset generado(V, mas_V, por_V, cero_V, K, B)
+          by apply prop_generado_contiene(B, V, mas_V, por_V, cero_V, K), n6
+      n8: forall z: z in B -> z in generado(V, mas_V, por_V, cero_V, K, B)
+          by apply def subset(B, generado(V, mas_V, por_V, cero_V, K, B)), n7
+      box b9a: let v
+        box b9b: assume n9: v in V
+          box b10a: assume n10: not v in generado(V, mas_V, por_V, cero_V, K, B)
+            n11a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)
+                by part n1
+            n11b: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)) and v in V
+                by both n11a, n9
+            n11c: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)) and v in V)
+                and not v in generado(V, mas_V, por_V, cero_V, K, B)
+                by both n11b, n10
+            n11: lin_indep(B cup pair(v, v), V, mas_V, por_V, cero_V, K)
+                by apply lem_ampliar_independiente(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K,
+                    uno_K, B, v), n11c
+            n12: B subset (B cup pair(v, v))                  by prop_union_contiene(B, pair(v, v))
+            n13: lin_indep(B cup pair(v, v), V, mas_V, por_V, cero_V, K) and B subset (B cup pair(v, v))
+                -> (B cup pair(v, v)) = B
+                by n4(B cup pair(v, v))
+            n14a: lin_indep(B cup pair(v, v), V, mas_V, por_V, cero_V, K) and B subset (B cup pair(v, v))
+                by both n11, n12
+            n14: (B cup pair(v, v)) = B                       by apply n13, n14a
+            n15: v in pair(v, v)                              by prop_unitario_pertenece(v)
+            n16: v in B or v in pair(v, v)                    by either n15
+            n17: v in (B cup pair(v, v))                      by apply prop_union_elementos(B, pair(v, v), v), n16
+            n18: v in B                                       by rewrite n14, n17
+            n19: v in B -> v in generado(V, mas_V, por_V, cero_V, K, B)  by n8(v)
+            n20a: v in generado(V, mas_V, por_V, cero_V, K, B)  by apply n19, n18
+            n20: false                                        by apply n10, n20a
+          n21: v in generado(V, mas_V, por_V, cero_V, K, B)   by contradiction b10a
+        n22: v in V -> v in generado(V, mas_V, por_V, cero_V, K, B)  by intro b9b
+      n23: forall v: v in V -> v in generado(V, mas_V, por_V, cero_V, K, B)  by intro b9a
+      n24: V subset generado(V, mas_V, por_V, cero_V, K, B)
+          by apply def subset(V, generado(V, mas_V, por_V, cero_V, K, B)), n23
+      n25: generado(V, mas_V, por_V, cero_V, K, B) subset V
+          by prop_generado_contenido(V, mas_V, por_V, cero_V, K, B)
+      n26a: generado(V, mas_V, por_V, cero_V, K, B) subset V
+          and V subset generado(V, mas_V, por_V, cero_V, K, B)
+          by both n25, n24
+      n26: generado(V, mas_V, por_V, cero_V, K, B) = V
+          by apply teo_doble_inclusion(generado(V, mas_V, por_V, cero_V, K, B), V), n26a
+      n27: lin_indep(B, V, mas_V, por_V, cero_V, K) and generado(V, mas_V, por_V, cero_V, K, B) = V
+          by both n3, n26
+      n28: base(B, V, mas_V, por_V, cero_V, K)                by apply def base(B, V, mas_V, por_V, cero_V, K), n27
+    n29: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and lin_indep(B, V, mas_V, por_V, cero_V, K))
+        and (forall X: lin_indep(X, V, mas_V, por_V, cero_V, K) and B subset X -> X = B)
+        -> base(B, V, mas_V, por_V, cero_V, K)
+        by intro b1b
+qed by intro b1a

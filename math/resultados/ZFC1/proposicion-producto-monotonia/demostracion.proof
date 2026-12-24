@@ -1,0 +1,30 @@
+# prop:producto-monotonia
+# Proposición
+theorem prop_producto_monotonia: forall A, B, C, D: A subset C and B subset D
+    -> prod(A, B) subset prod(C, D)
+proof
+  box b1a: let A, B, C, D
+    box b1b: assume n1: A subset C and B subset D
+      n2: A subset C                                          by part n1
+      n3: B subset D                                          by part n1
+      n4: forall z: z in A -> z in C                          by apply def subset(A, C), n2
+      n5: forall z: z in B -> z in D                          by apply def subset(B, D), n3
+      box b6a: let a, b
+        box b6b: assume n6: tuple(a, b) in prod(A, B)
+          n7: a in A and b in B                               by apply prop_par_en_producto(A, B, a, b), n6
+          n8: a in A -> a in C                                by n4(a)
+          n9: b in B -> b in D                                by n5(b)
+          n10a: a in A                                        by part n7
+          n10: a in C                                         by apply n8, n10a
+          n11a: b in B                                        by part n7
+          n11: b in D                                         by apply n9, n11a
+          n12a: a in C and b in D                             by both n10, n11
+          n12: tuple(a, b) in prod(C, D)                      by apply prop_par_en_producto(C, D, a, b), n12a
+        n13: tuple(a, b) in prod(A, B) -> tuple(a, b) in prod(C, D)  by intro b6b
+      n14: forall a, b: tuple(a, b) in prod(A, B) -> tuple(a, b) in prod(C, D)  by intro b6a
+      n15: rel(prod(A, B))                                    by prop_producto_relacion(A, B)
+      n16a: rel(prod(A, B)) and (forall a, b: tuple(a, b) in prod(A, B) -> tuple(a, b) in prod(C, D))
+          by both n15, n14
+      n16: prod(A, B) subset prod(C, D)                       by apply lema_relacion_inclusion(prod(A, B), prod(C, D)), n16a
+    n17: A subset C and B subset D -> prod(A, B) subset prod(C, D)  by intro b1b
+qed by intro b1a

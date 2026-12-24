@@ -1,0 +1,154 @@
+# lema:suma-sucesiones-grafo
+# Lema
+theorem lema_suma_sucesiones_grafo: forall A, mas_A, cero_A, p, q:
+    (grupo(A, mas_A, cero_A) and app(p, omega, A)) and app(q, omega, A)
+    -> app(sep{x => exists i, y: x = tuple(i, y)
+    and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A)), omega, A)
+    and (forall n: n in omega
+    -> val(sep{x => exists i, y: x = tuple(i, y)
+    and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A)), n) = val(mas_A,
+    tuple(val(p, n), val(q, n))))
+proof
+  box b1a: let A, mas_A, cero_A, p, q
+    box b1b: assume n1: (grupo(A, mas_A, cero_A) and app(p, omega, A)) and app(q, omega, A)
+      box b2a: let i
+        box b2b: assume n2: i in omega
+          n3a: grupo(A, mas_A, cero_A)                        by part n1
+          n3b: app(p, omega, A)                               by part n1
+          n3c: app(p, omega, A) and i in omega                by both n3b, n2
+          n3d: val(p, i) in A                                 by apply prop_aplicacion_valor(p, omega, A, i), n3c
+          n3e: app(q, omega, A)                               by part n1
+          n3f: app(q, omega, A) and i in omega                by both n3e, n2
+          n3g: val(q, i) in A                                 by apply prop_aplicacion_valor(q, omega, A, i), n3f
+          n3: val(mas_A, tuple(val(p, i), val(q, i))) in A
+              by apply aux_gr_cl(A, mas_A, cero_A, val(p, i), val(q, i)), n3a, n3d, n3g
+        n4: i in omega -> val(mas_A, tuple(val(p, i), val(q, i))) in A  by intro b2b
+      n5: forall i: i in omega -> val(mas_A, tuple(val(p, i), val(q, i))) in A  by intro b2a
+      box b6a: assume n6a: forall i: i in omega -> val(mas_A, tuple(val(p, i), val(q, i))) in A
+        box b6b: let x
+          n6b: x in omega -> desc{x' => x' = val(mas_A, tuple(val(p, x), val(q, x)))}(A) in A
+              by rewrite aux_desc_termino(A, val(mas_A, tuple(val(p, x), val(q, x)))), n6a(x)
+        n6c: forall x: x in omega -> desc{x' => x' = val(mas_A, tuple(val(p, x), val(q, x)))}(A) in A
+            by intro b6b
+        n6d: app(sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)}(prod(omega, A)),
+            omega, A)
+            and (forall x: x in omega
+            -> val(sep{x' => exists x'', y: x' = tuple(x'', y)
+            and y = desc{x''' => x''' = val(mas_A, tuple(val(p, x''), val(q, x'')))}(A)}(prod(omega, A)),
+            x) = desc{x' => x' = val(mas_A, tuple(val(p, x), val(q, x)))}(A))
+            by apply lema_grafo_termino{x, y => y = val(mas_A, tuple(val(p, x), val(q, x)))}(A, omega, A),
+                n6c
+        n6e: app(sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)}(prod(omega, A)),
+            omega, A)
+            by part n6d
+        box b6c: let x
+          box b6d: assume n6f: x in prod(omega, A)
+            box b6e: assume n6g: exists x', y: x = tuple(x', y)
+                and y = desc{x => x = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)
+              box b6f: let i; assume n6h: exists y: x = tuple(i, y)
+                  and y = desc{x => x = val(mas_A, tuple(val(p, i), val(q, i)))}(A)
+                n6i: exists y: x = tuple(i, y) and y = val(mas_A, tuple(val(p, i), val(q, i)))
+                    by rewrite aux_desc_termino(A, val(mas_A, tuple(val(p, i), val(q, i)))), n6h
+                n6j: exists i, y: x = tuple(i, y) and y = val(mas_A, tuple(val(p, i), val(q, i)))
+                    by witness i for n6i
+              n6k: exists i, y: x = tuple(i, y) and y = val(mas_A, tuple(val(p, i), val(q, i)))
+                  by obtain n6g, b6f
+            box b6g: assume n6l: exists i, y: x = tuple(i, y)
+                and y = val(mas_A, tuple(val(p, i), val(q, i)))
+              box b6h: let x'; assume n6m: exists y: x = tuple(x', y)
+                  and y = val(mas_A, tuple(val(p, x'), val(q, x')))
+                n6n: exists y: x = tuple(x', y)
+                    and y = desc{x => x = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)
+                    by rewrite aux_desc_termino(A, val(mas_A, tuple(val(p, x'), val(q, x')))), n6m
+                n6o: exists x', y: x = tuple(x', y)
+                    and y = desc{x => x = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)
+                    by witness x' for n6n
+              n6p: exists x', y: x = tuple(x', y)
+                  and y = desc{x => x = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)
+                  by obtain n6l, b6h
+            n6q: (exists x', y: x = tuple(x', y)
+                and y = desc{x => x = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)) <-> exists i, y:
+                x = tuple(i, y) and y = val(mas_A, tuple(val(p, i), val(q, i)))
+                by iff b6e, b6g
+          n6r: x in prod(omega, A)
+              -> ((exists x', y: x = tuple(x', y)
+              and y = desc{x => x = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)) <-> exists i, y:
+              x = tuple(i, y) and y = val(mas_A, tuple(val(p, i), val(q, i))))
+              by intro b6d
+        n6s: forall x: x in prod(omega, A)
+            -> ((exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)) <-> exists i, y:
+            x = tuple(i, y) and y = val(mas_A, tuple(val(p, i), val(q, i))))
+            by intro b6c
+        n6t: sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)}(prod(omega,
+            A)) = sep{v => exists i, y: v = tuple(i, y)
+            and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A))
+            by apply aux_sep_igual{x => exists x', y: x = tuple(x', y)
+                and y = desc{x => x = val(mas_A, tuple(val(p, x'), val(q, x')))}(A); x => exists i, y:
+                x = tuple(i, y) and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A)), n6s
+        n6u: app(sep{v => exists i, y: v = tuple(i, y)
+            and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A)), omega, A)
+            by rewrite n6t, n6e
+        n6v: forall x: x in omega
+            -> val(sep{x' => exists x'', y: x' = tuple(x'', y)
+            and y = desc{x''' => x''' = val(mas_A, tuple(val(p, x''), val(q, x'')))}(A)}(prod(omega, A)),
+            x) = desc{x' => x' = val(mas_A, tuple(val(p, x), val(q, x)))}(A)
+            by part n6d
+        box b6i: let i
+          box b6j: assume n6w: i in omega
+            n6x: val(sep{x => exists x', y: x = tuple(x', y)
+                and y = desc{x'' => x'' = val(mas_A, tuple(val(p, x'), val(q, x')))}(A)}(prod(omega, A)),
+                i) = desc{x => x = val(mas_A, tuple(val(p, i), val(q, i)))}(A)
+                by apply n6v(i), n6w
+            n6y: val(sep{v => exists i', y: v = tuple(i', y)
+                and y = val(mas_A, tuple(val(p, i'), val(q, i')))}(prod(omega, A)),
+                i) = desc{x => x = val(mas_A, tuple(val(p, i), val(q, i)))}(A)
+                by rewrite n6t, n6x
+            n6z: val(sep{v => exists i', y: v = tuple(i', y)
+                and y = val(mas_A, tuple(val(p, i'), val(q, i')))}(prod(omega, A)), i) = val(mas_A,
+                tuple(val(p, i), val(q, i)))
+                by rewrite aux_desc_termino(A, val(mas_A, tuple(val(p, i), val(q, i)))), n6y
+          n6aa: i in omega
+              -> val(sep{v => exists i', y: v = tuple(i', y)
+              and y = val(mas_A, tuple(val(p, i'), val(q, i')))}(prod(omega, A)), i) = val(mas_A,
+              tuple(val(p, i), val(q, i)))
+              by intro b6j
+        n6ab: forall i: i in omega
+            -> val(sep{v => exists i', y: v = tuple(i', y)
+            and y = val(mas_A, tuple(val(p, i'), val(q, i')))}(prod(omega, A)), i) = val(mas_A,
+            tuple(val(p, i), val(q, i)))
+            by intro b6i
+        n6ac: app(sep{v => exists i, y: v = tuple(i, y)
+            and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A)), omega, A)
+            and (forall i: i in omega
+            -> val(sep{v => exists i', y: v = tuple(i', y)
+            and y = val(mas_A, tuple(val(p, i'), val(q, i')))}(prod(omega, A)), i) = val(mas_A,
+            tuple(val(p, i), val(q, i))))
+            by both n6u, n6ab
+      n6ad: (forall i: i in omega -> val(mas_A, tuple(val(p, i), val(q, i))) in A)
+          -> app(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A)), omega, A)
+          and (forall i: i in omega
+          -> val(sep{v => exists i', y: v = tuple(i', y)
+          and y = val(mas_A, tuple(val(p, i'), val(q, i')))}(prod(omega, A)), i) = val(mas_A,
+          tuple(val(p, i), val(q, i))))
+          by intro b6a
+      n6: app(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A)), omega, A)
+          and (forall i: i in omega
+          -> val(sep{v => exists i', y: v = tuple(i', y)
+          and y = val(mas_A, tuple(val(p, i'), val(q, i')))}(prod(omega, A)), i) = val(mas_A,
+          tuple(val(p, i), val(q, i))))
+          by apply n6ad, n5
+    n7: (grupo(A, mas_A, cero_A) and app(p, omega, A)) and app(q, omega, A)
+        -> app(sep{v => exists i, y: v = tuple(i, y)
+        and y = val(mas_A, tuple(val(p, i), val(q, i)))}(prod(omega, A)), omega, A)
+        and (forall i: i in omega
+        -> val(sep{v => exists i', y: v = tuple(i', y)
+        and y = val(mas_A, tuple(val(p, i'), val(q, i')))}(prod(omega, A)), i) = val(mas_A,
+        tuple(val(p, i), val(q, i))))
+        by intro b1b
+qed by intro b1a

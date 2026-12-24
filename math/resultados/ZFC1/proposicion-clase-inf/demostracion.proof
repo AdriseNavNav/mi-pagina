@@ -1,0 +1,138 @@
+# prop:clase-inf
+# Proposición
+theorem prop_clase_inf[M(_)]: (forall x: M(x) -> forall y: y in x -> M(y))
+    -> ((exists x: M(x)
+    and ((exists e: M(e) and (e in x and (forall z: M(z) -> not z in e)))
+    and (forall y: M(y) -> y in x -> exists s: M(s)
+    and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))))) <-> exists x: M(x) and ind(x))
+proof
+  box b1a: assume n1: forall x: M(x) -> forall y: y in x -> M(y)
+    n2: forall x: M(x) -> ((forall z: M(z) -> not z in x) <-> x = empty)
+        by apply lema_clase_vacio{x => M(x)}, n1
+    n3: forall s: M(s) -> forall y: M(y)
+        -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))
+        by apply lema_clase_sucesor{x => M(x)}, n1
+    box b4a: assume n4: exists x: M(x)
+        and ((exists e: M(e) and (e in x and (forall z: M(z) -> not z in e)))
+        and (forall y: M(y) -> y in x -> exists s: M(s)
+        and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))))
+      box b5a: let x; assume n5: M(x)
+          and ((exists e: M(e) and (e in x and (forall z: M(z) -> not z in e)))
+          and (forall y: M(y) -> y in x -> exists s: M(s)
+          and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))))
+        n6: M(x)                                              by part n5
+        n7: exists e: M(e) and (e in x and (forall z: M(z) -> not z in e))  by part n5
+        n8: forall y: M(y) -> y in x -> exists s: M(s)
+            and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))
+            by part n5
+        box b9a: let e; assume n9: M(e) and (e in x and (forall z: M(z) -> not z in e))
+          n10: M(e) -> ((forall z: M(z) -> not z in e) <-> e = empty)  by n2(e)
+          n11a: M(e)                                          by part n9
+          n11b: forall z: M(z) -> not z in e                  by part n9
+          n11: e = empty                                      by apply n10, n11a, n11b
+          n12: e in x                                         by part n9
+          n13: empty in x                                     by rewrite n11, n12
+        n14: empty in x                                       by obtain n7, b9a
+        n15: M(x) -> forall y: y in x -> M(y)                 by n1(x)
+        n16: forall y: y in x -> M(y)                         by apply n15, n6
+        box b17a: let y
+          box b17b: assume n17: y in x
+            n18: y in x -> M(y)                               by n16(y)
+            n19: M(y)                                         by apply n18, n17
+            n20: M(y) -> y in x -> exists s: M(s)
+                and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))
+                by n8(y)
+            n21: exists s: M(s) and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))
+                by apply n20, n19, n17
+            box b22a: let s; assume n22: M(s)
+                and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))
+              n23: M(s) -> forall y: M(y)
+                  -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))
+                  by n3(s)
+              n24a: M(s)                                      by part n22
+              n24: forall y: M(y) -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))
+                  by apply n23, n24a
+              n25: M(y) -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))  by n24(y)
+              n26a: forall z: M(z) -> (z in s <-> z in y or z = y)  by part n22
+              n26: s = suc(y)                                 by apply n25, n19, n26a
+              n27: s in x                                     by part n22
+              n28: suc(y) in x                                by rewrite n26, n27
+            n29: suc(y) in x                                  by obtain n21, b22a
+          n30: y in x -> suc(y) in x                          by intro b17b
+        n31: forall y: y in x -> suc(y) in x                  by intro b17a
+        n32: empty in x and (forall y: y in x -> suc(y) in x)  by both n14, n31
+        n33: ind(x)                                           by apply def ind(x), n32
+        n34: M(x) and ind(x)                                  by both n6, n33
+        n35: exists x: M(x) and ind(x)                        by witness x for n34
+      n36: exists x: M(x) and ind(x)                          by obtain n4, b5a
+    box b37a: assume n37: exists x: M(x) and ind(x)
+      box b38a: let x; assume n38: M(x) and ind(x)
+        n39: M(x)                                             by part n38
+        n40: ind(x)                                           by part n38
+        n41: empty in x and (forall y: y in x -> suc(y) in x)  by apply def ind(x), n40
+        n42: empty in x                                       by part n41
+        n43: forall y: y in x -> suc(y) in x                  by part n41
+        n44: M(x) -> forall y: y in x -> M(y)                 by n1(x)
+        n45: forall y: y in x -> M(y)                         by apply n44, n39
+        n46: empty in x -> M(empty)                           by n45(empty)
+        n47: M(empty)                                         by apply n46, n42
+        n48: M(empty) -> ((forall z: M(z) -> not z in empty) <-> empty = empty)  by n2(empty)
+        n49: empty = empty                                    by refl
+        n50a: forall z: M(z) -> not z in empty                by apply n48, n47, n49
+        n50b: empty in x and (forall z: M(z) -> not z in empty)  by both n42, n50a
+        n50: M(empty) and (empty in x and (forall z: M(z) -> not z in empty))  by both n47, n50b
+        n51: exists e: M(e) and (e in x and (forall z: M(z) -> not z in e))  by witness empty for n50
+        box b52a: let y
+          box b52b: assume n52: M(y)
+            box b53a: assume n53: y in x
+              n54: y in x -> suc(y) in x                      by n43(y)
+              n55: suc(y) in x                                by apply n54, n53
+              n56: suc(y) in x -> M(suc(y))                   by n45(suc(y))
+              n57: M(suc(y))                                  by apply n56, n55
+              n58: M(suc(y)) -> forall v: M(v)
+                  -> ((forall z: M(z) -> (z in suc(y) <-> z in v or z = v)) <-> suc(y) = suc(v))
+                  by n3(suc(y))
+              n59: forall v: M(v)
+                  -> ((forall z: M(z) -> (z in suc(y) <-> z in v or z = v)) <-> suc(y) = suc(v))
+                  by apply n58, n57
+              n60: M(y) -> ((forall z: M(z) -> (z in suc(y) <-> z in y or z = y)) <-> suc(y) = suc(y))
+                  by n59(y)
+              n61: suc(y) = suc(y)                            by refl
+              n62a: forall z: M(z) -> (z in suc(y) <-> z in y or z = y)  by apply n60, n52, n61
+              n62b: suc(y) in x and (forall z: M(z) -> (z in suc(y) <-> z in y or z = y))  by both n55, n62a
+              n62: M(suc(y)) and (suc(y) in x and (forall z: M(z) -> (z in suc(y) <-> z in y or z = y)))
+                  by both n57, n62b
+              n63: exists s: M(s) and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))
+                  by witness suc(y) for n62
+            n64: y in x -> exists s: M(s) and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))
+                by intro b53a
+          n65: M(y) -> y in x -> exists s: M(s)
+              and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))
+              by intro b52b
+        n66: forall y: M(y) -> y in x -> exists s: M(s)
+            and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))
+            by intro b52a
+        n67a: (exists e: M(e) and (e in x and (forall z: M(z) -> not z in e)))
+            and (forall y: M(y) -> y in x -> exists s: M(s)
+            and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y))))
+            by both n51, n66
+        n67: M(x) and ((exists e: M(e) and (e in x and (forall z: M(z) -> not z in e)))
+            and (forall y: M(y) -> y in x -> exists s: M(s)
+            and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))))
+            by both n39, n67a
+        n68: exists x: M(x)
+            and ((exists e: M(e) and (e in x and (forall z: M(z) -> not z in e)))
+            and (forall y: M(y) -> y in x -> exists s: M(s)
+            and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))))
+            by witness x for n67
+      n69: exists x: M(x)
+          and ((exists e: M(e) and (e in x and (forall z: M(z) -> not z in e)))
+          and (forall y: M(y) -> y in x -> exists s: M(s)
+          and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))))
+          by obtain n37, b38a
+    n70: (exists x: M(x)
+        and ((exists e: M(e) and (e in x and (forall z: M(z) -> not z in e)))
+        and (forall y: M(y) -> y in x -> exists s: M(s)
+        and (s in x and (forall z: M(z) -> (z in s <-> z in y or z = y)))))) <-> exists x: M(x) and ind(x)
+        by iff b4a, b37a
+qed by intro b1a

@@ -1,0 +1,43 @@
+# prop:producto-ordinal-natural
+# Proposición
+theorem prop_producto_ordinal_natural: forall m, n: m in omega and n in omega -> prod_ord(m, n) = m * n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m in omega and n in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: prod_ord(m, 0) = 0                                  by prop_producto_ordinal_cero(m)
+      n5: m * 0 = 0                                           by apply teo_producto_cero(m), n2
+      n6: prod_ord(m, 0) = m * 0                              by rewrite n5, n4
+      box b7a: let k
+        box b7b: assume n7: k in omega and prod_ord(m, k) = m * k
+          n8: k in omega                                      by part n7
+          n9: prod_ord(m, k) = m * k                          by part n7
+          n10: ordinal(k)                                     by apply prop_natural_ordinal(k), n8
+          n11: prod_ord(m, suc(k)) = suma_ord(prod_ord(m, k), m)
+              by apply prop_producto_ordinal_sucesor(k, m), n10
+          n12a: m in omega and k in omega                     by both n2, n8
+          n12: m * suc(k) = m * k + m                         by apply teo_producto_sucesor(m, k), n12a
+          n13: m * k in omega                                 by apply prop_producto_en_omega(m, k), n12a
+          n14a: m * k in omega and m in omega                 by both n13, n2
+          n14: suma_ord(m * k, m) = m * k + m                 by apply prop_suma_ordinal_natural(m * k, m), n14a
+          n15a: suma_ord(prod_ord(m, k), m) = m * k + m       by rewrite n9, n14
+          n15b: prod_ord(m, suc(k)) = m * k + m               by rewrite n11, n15a
+          n15: prod_ord(m, suc(k)) = m * suc(k)               by rewrite n12, n15b
+        n16: k in omega and prod_ord(m, k) = m * k -> prod_ord(m, suc(k)) = m * suc(k)  by intro b7b
+        box b17a: assume n17a: k in omega
+          box b17b: assume n17b: prod_ord(m, k) = m * k
+            n17c: k in omega and prod_ord(m, k) = m * k       by both n17a, n17b
+            n17d: prod_ord(m, suc(k)) = m * suc(k)            by apply n16, n17c
+          n17e: prod_ord(m, k) = m * k -> prod_ord(m, suc(k)) = m * suc(k)  by intro b17b
+        n17: k in omega -> prod_ord(m, k) = m * k -> prod_ord(m, suc(k)) = m * suc(k)  by intro b17a
+      n18: forall k: k in omega -> prod_ord(m, k) = m * k -> prod_ord(m, suc(k)) = m * suc(k)  by intro b7a
+      n19a: prod_ord(m, 0) = m * 0
+          and (forall k: k in omega -> prod_ord(m, k) = m * k -> prod_ord(m, suc(k)) = m * suc(k))
+          by both n6, n18
+      n19: forall k: k in omega -> prod_ord(m, k) = m * k
+          by apply cor_induccion_esquema{x => prod_ord(m, x) = m * x}, n19a
+      n20: n in omega -> prod_ord(m, n) = m * n               by n19(n)
+      n21: prod_ord(m, n) = m * n                             by apply n20, n3
+    n22: m in omega and n in omega -> prod_ord(m, n) = m * n  by intro b1b
+qed by intro b1a

@@ -1,0 +1,94 @@
+# lema:biyeccion-explicita
+# Lema
+theorem lema_biyeccion_explicita[T(_, _), U(_, _)]: forall c, A, B:
+    (forall x: x in A -> desc{x' => T(x, x')}(c) in B
+    and desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+    and (forall y: y in B -> desc{x => U(y, x)}(c) in A
+    and desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y) -> equip(A, B)
+proof
+  box b1a: let c, A, B
+    box b1b: assume n1:
+        (forall x: x in A -> desc{x' => T(x, x')}(c) in B
+        and desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+        and (forall y: y in B -> desc{x => U(y, x)}(c) in A
+        and desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y)
+      n2: forall x: x in A -> desc{x' => T(x, x')}(c) in B
+          and desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x
+          by part n1
+      n3: forall y: y in B -> desc{x => U(y, x)}(c) in A and desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y
+          by part n1
+      box b4a: let x
+        n4: x in A -> desc{x' => T(x, x')}(c) in B and desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x
+            by n2(x)
+        box b5a: assume n5a: x in A
+          n5b: desc{x' => T(x, x')}(c) in B and desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x
+              by apply n4, n5a
+          n5c: desc{x' => T(x, x')}(c) in B                   by part n5b
+        n5: x in A -> desc{x' => T(x, x')}(c) in B            by intro b5a
+      n6: forall x: x in A -> desc{x' => T(x, x')}(c) in B    by intro b4a
+      box b7a: let x, z
+        box b7b: assume n7: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x => T(z, x)}(c)
+          n8: x in A -> desc{x' => T(x, x')}(c) in B and desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x
+              by n2(x)
+          n9: z in A -> desc{x => T(z, x)}(c) in B and desc{x => U(desc{x' => T(z, x')}(c), x)}(c) = z
+              by n2(z)
+          n10: desc{x' => T(x, x')}(c) = desc{x => T(z, x)}(c)  by part n7
+          n11a: x in A                                        by part n7
+          n11b: desc{x' => T(x, x')}(c) in B and desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x
+              by apply n8, n11a
+          n11: desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x  by part n11b
+          n12a: z in A                                        by part n7
+          n12b: desc{x => T(z, x)}(c) in B and desc{x => U(desc{x' => T(z, x')}(c), x)}(c) = z
+              by apply n9, n12a
+          n12: desc{x => U(desc{x' => T(z, x')}(c), x)}(c) = z  by part n12b
+          n13a: desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = z  by rewrite n10, n12
+          n13: x = z                                          by rewrite n11, n13a
+        n14: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x => T(z, x)}(c) -> x = z  by intro b7b
+      n15: forall x, z: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x' => T(z, x')}(c) -> x = z
+          by intro b7a
+      n16a: (forall x: x in A -> desc{x' => T(x, x')}(c) in B)
+          and (forall x, z: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x' => T(z, x')}(c)
+          -> x = z)
+          by both n6, n15
+      n16: dominado(A, B)                                     by apply lema_inyeccion_explicita{x, y => T(x, y)}(c, A, B), n16a
+      box b17a: let y
+        n17: y in B -> desc{x => U(y, x)}(c) in A and desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y
+            by n3(y)
+        box b18a: assume n18a: y in B
+          n18b: desc{x => U(y, x)}(c) in A and desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y
+              by apply n17, n18a
+          n18c: desc{x => U(y, x)}(c) in A                    by part n18b
+        n18: y in B -> desc{x => U(y, x)}(c) in A             by intro b18a
+      n19: forall y: y in B -> desc{x => U(y, x)}(c) in A     by intro b17a
+      box b20a: let y, z
+        box b20b: assume n20: (y in B and z in B) and desc{x => U(y, x)}(c) = desc{x => U(z, x)}(c)
+          n21: y in B -> desc{x => U(y, x)}(c) in A and desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y
+              by n3(y)
+          n22: z in B -> desc{x => U(z, x)}(c) in A and desc{x => T(desc{x' => U(z, x')}(c), x)}(c) = z
+              by n3(z)
+          n23: desc{x => U(y, x)}(c) = desc{x => U(z, x)}(c)  by part n20
+          n24a: y in B                                        by part n20
+          n24b: desc{x => U(y, x)}(c) in A and desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y
+              by apply n21, n24a
+          n24: desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y  by part n24b
+          n25a: z in B                                        by part n20
+          n25b: desc{x => U(z, x)}(c) in A and desc{x => T(desc{x' => U(z, x')}(c), x)}(c) = z
+              by apply n22, n25a
+          n25: desc{x => T(desc{x' => U(z, x')}(c), x)}(c) = z  by part n25b
+          n26a: desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = z  by rewrite n23, n25
+          n26: y = z                                          by rewrite n24, n26a
+        n27: (y in B and z in B) and desc{x => U(y, x)}(c) = desc{x => U(z, x)}(c) -> y = z  by intro b20b
+      n28: forall y, z: (y in B and z in B) and desc{x => U(y, x)}(c) = desc{x => U(z, x)}(c) -> y = z
+          by intro b20a
+      n29a: (forall y: y in B -> desc{x => U(y, x)}(c) in A)
+          and (forall y, z: (y in B and z in B) and desc{x => U(y, x)}(c) = desc{x => U(z, x)}(c) -> y = z)
+          by both n19, n28
+      n29: dominado(B, A)                                     by apply lema_inyeccion_explicita{x, y => U(x, y)}(c, B, A), n29a
+      n30a: dominado(A, B) and dominado(B, A)                 by both n16, n29
+      n30: equip(A, B)                                        by apply teo_csb(A, B), n30a
+    n31: (forall x: x in A -> desc{x' => T(x, x')}(c) in B
+        and desc{x' => U(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+        and (forall y: y in B -> desc{x => U(y, x)}(c) in A
+        and desc{x => T(desc{x' => U(y, x')}(c), x)}(c) = y) -> equip(A, B)
+        by intro b1b
+qed by intro b1a

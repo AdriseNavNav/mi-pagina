@@ -1,0 +1,119 @@
+# prop:accion-compuesta
+# Proposición
+theorem prop_accion_compuesta: forall h, P, g: app(h, P, P) and app(g, P, P) -> forall x:
+    accion(g, accion(h, x)) = accion(comp(g, h), x)
+proof
+  box b1a: let h, P, g
+    box b1b: assume n1: app(h, P, P) and app(g, P, P)
+      n2: app(h, P, P)                                        by part n1
+      n3: app(g, P, P)                                        by part n1
+      n4: app(comp(g, h), P, P)                               by apply prop_composicion_aplicacion(h, P, P, g, P), n1
+      n5: (fun(h) and dom(h) = P) and im(h) subset P          by apply def app(h, P, P), n2
+      n6: (fun(g) and dom(g) = P) and im(g) subset P          by apply def app(g, P, P), n3
+      n7: (fun(comp(g, h)) and dom(comp(g, h)) = P) and im(comp(g, h)) subset P
+          by apply def app(comp(g, h), P, P), n4
+      n8: fun(h)                                              by part n5
+      n9: dom(h) = P                                          by part n5
+      n10: fun(g)                                             by part n6
+      n11: dom(g) = P                                         by part n6
+      n12: fun(comp(g, h))                                    by part n7
+      n13: dom(comp(g, h)) = P                                by part n7
+      box b14a: let p
+        box b14b: assume n14: p in P
+          n15a: app(h, P, P) and p in P                       by both n2, n14
+          n15: val(h, p) in P                                 by apply prop_aplicacion_valor(h, P, P, p), n15a
+          n16: p in dom(h)                                    by rewrite n9, n14
+          n17: val(h, p) in dom(g)                            by rewrite n11, n15
+          n18a: fun(h) and fun(g)                             by both n8, n10
+          n18b: (fun(h) and fun(g)) and p in dom(h)           by both n18a, n16
+          n18: ((fun(h) and fun(g)) and p in dom(h)) and val(h, p) in dom(g)  by both n18b, n17
+          n19: val(comp(g, h), p) = val(g, val(h, p))         by apply prop_composicion_valor(h, g, p), n18
+        n20: p in P -> val(comp(g, h), p) = val(g, val(h, p))  by intro b14b
+      n21: forall p: p in P -> val(comp(g, h), p) = val(g, val(h, p))  by intro b14a
+      box b22a: let x
+        box b22b: assume n22: forall y, p: tuple(y, p) in x
+            -> accion(g, accion(h, y)) = accion(comp(g, h), y)
+          box b23a: let z
+            box b23b: assume n23: z in accion(g, accion(h, x))
+              n24: exists u, r: (tuple(u, r) in accion(h, x) and r in dom(g))
+                  and z = tuple(accion(g, u), val(g, r))
+                  by apply prop_accion_elementos(g, z, accion(h, x)), n10, n23
+              box b25a: let u, r; assume n25: (tuple(u, r) in accion(h, x) and r in dom(g))
+                  and z = tuple(accion(g, u), val(g, r))
+                n26: tuple(u, r) in accion(h, x)              by part n25
+                n27: z = tuple(accion(g, u), val(g, r))       by part n25
+                n28: fun(h) and tuple(u, r) in accion(h, x)   by both n8, n26
+                n29: exists y, p: ((tuple(y, p) in x and p in dom(h)) and u = accion(h, y))
+                    and r = val(h, p)
+                    by apply lema_pares_de_la_accion(h, u, r, x), n28
+                box b30a: let y, p; assume n30: ((tuple(y, p) in x and p in dom(h)) and u = accion(h, y))
+                    and r = val(h, p)
+                  n31: tuple(y, p) in x                       by part n30
+                  n32: p in dom(h)                            by part n30
+                  n33: u = accion(h, y)                       by part n30
+                  n34: r = val(h, p)                          by part n30
+                  n35: p in P                                 by rewrite n9, n32
+                  n36: p in P -> val(comp(g, h), p) = val(g, val(h, p))  by n21(p)
+                  n37: val(comp(g, h), p) = val(g, val(h, p))  by apply n36, n35
+                  n38: tuple(y, p) in x -> accion(g, accion(h, y)) = accion(comp(g, h), y)  by n22(y, p)
+                  n39: accion(g, accion(h, y)) = accion(comp(g, h), y)  by apply n38, n31
+                  n40a: z = tuple(accion(g, accion(h, y)), val(g, r))  by rewrite n33, n27
+                  n40b: z = tuple(accion(comp(g, h), y), val(g, r))  by rewrite n39, n40a
+                  n40c: z = tuple(accion(comp(g, h), y), val(g, val(h, p)))  by rewrite n34, n40b
+                  n40: z = tuple(accion(comp(g, h), y), val(comp(g, h), p))  by rewrite n37, n40c
+                  n41: p in dom(comp(g, h))                   by rewrite n13, n35
+                  n42a: fun(comp(g, h)) and tuple(y, p) in x  by both n12, n31
+                  n42: (fun(comp(g, h)) and tuple(y, p) in x) and p in dom(comp(g, h))  by both n42a, n41
+                  n43: tuple(accion(comp(g, h), y), val(comp(g, h), p)) in accion(comp(g, h), x)
+                      by apply lema_par_en_accion(comp(g, h), y, p, x), n42
+                  n44: z in accion(comp(g, h), x)             by rewrite n40, n43
+                n45: z in accion(comp(g, h), x)               by obtain n29, b30a
+              n46: z in accion(comp(g, h), x)                 by obtain n24, b25a
+            box b47a: assume n47: z in accion(comp(g, h), x)
+              n48: exists y, p: (tuple(y, p) in x and p in dom(comp(g, h)))
+                  and z = tuple(accion(comp(g, h), y), val(comp(g, h), p))
+                  by apply prop_accion_elementos(comp(g, h), z, x), n12, n47
+              box b49a: let y, p; assume n49: (tuple(y, p) in x and p in dom(comp(g, h)))
+                  and z = tuple(accion(comp(g, h), y), val(comp(g, h), p))
+                n50: tuple(y, p) in x                         by part n49
+                n51: p in dom(comp(g, h))                     by part n49
+                n52: z = tuple(accion(comp(g, h), y), val(comp(g, h), p))  by part n49
+                n53: p in P                                   by rewrite n13, n51
+                n54: p in P -> val(comp(g, h), p) = val(g, val(h, p))  by n21(p)
+                n55: val(comp(g, h), p) = val(g, val(h, p))   by apply n54, n53
+                n56: tuple(y, p) in x -> accion(g, accion(h, y)) = accion(comp(g, h), y)  by n22(y, p)
+                n57: accion(g, accion(h, y)) = accion(comp(g, h), y)  by apply n56, n50
+                n58: p in dom(h)                              by rewrite n9, n53
+                n59a: fun(h) and tuple(y, p) in x             by both n8, n50
+                n59: (fun(h) and tuple(y, p) in x) and p in dom(h)  by both n59a, n58
+                n60: tuple(accion(h, y), val(h, p)) in accion(h, x)
+                    by apply lema_par_en_accion(h, y, p, x), n59
+                n61a: app(h, P, P) and p in P                 by both n2, n53
+                n61: val(h, p) in P                           by apply prop_aplicacion_valor(h, P, P, p), n61a
+                n62: val(h, p) in dom(g)                      by rewrite n11, n61
+                n63a: fun(g) and tuple(accion(h, y), val(h, p)) in accion(h, x)  by both n10, n60
+                n63: (fun(g) and tuple(accion(h, y), val(h, p)) in accion(h, x)) and val(h, p) in dom(g)
+                    by both n63a, n62
+                n64: tuple(accion(g, accion(h, y)), val(g, val(h, p))) in accion(g, accion(h, x))
+                    by apply lema_par_en_accion(g, accion(h, y), val(h, p), accion(h, x)), n63
+                n65a: tuple(accion(comp(g, h), y), val(g, val(h, p))) in accion(g, accion(h, x))
+                    by rewrite n57, n64
+                n65b: tuple(accion(comp(g, h), y), val(comp(g, h), p)) in accion(g, accion(h, x))
+                    by rewrite n55, n65a
+                n65: z in accion(g, accion(h, x))             by rewrite n52, n65b
+              n66: z in accion(g, accion(h, x))               by obtain n48, b49a
+            n67: z in accion(g, accion(h, x)) <-> z in accion(comp(g, h), x)  by iff b23b, b47a
+          n68: forall z: z in accion(g, accion(h, x)) <-> z in accion(comp(g, h), x)  by intro b23a
+          n69: accion(g, accion(h, x)) = accion(comp(g, h), x)
+              by apply cor_igualdad_extensional(accion(g, accion(h, x)), accion(comp(g, h), x)), n68
+        n70: (forall y, p: tuple(y, p) in x -> accion(g, accion(h, y)) = accion(comp(g, h), y))
+            -> accion(g, accion(h, x)) = accion(comp(g, h), x)
+            by intro b22b
+      n71: forall x: (forall y, p: tuple(y, p) in x -> accion(g, accion(h, y)) = accion(comp(g, h), y))
+          -> accion(g, accion(h, x)) = accion(comp(g, h), x)
+          by intro b22a
+      n72: forall x: accion(g, accion(h, x)) = accion(comp(g, h), x)
+          by apply teo_induccion_por_nombres{x => accion(g, accion(h, x)) = accion(comp(g, h), x)}, n71
+    n73: app(h, P, P) and app(g, P, P) -> forall x: accion(g, accion(h, x)) = accion(comp(g, h), x)
+        by intro b1b
+qed by intro b1a

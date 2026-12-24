@@ -1,0 +1,46 @@
+# cor:induccion-desde
+# Corolario (Inducción a partir de $k$)
+theorem cor_induccion_desde[P(_)]: forall k: P(k)
+    and (forall n: n in omega -> k <= n and P(n) -> P(suc(n))) -> forall n: n in omega -> k <= n -> P(n)
+proof
+  box b1a: let k
+    box b1b: assume n1: P(k) and (forall n: n in omega -> k <= n and P(n) -> P(suc(n)))
+      n2: P(k)                                                by part n1
+      n3: forall n: n in omega -> k <= n and P(n) -> P(suc(n))  by part n1
+      box b4a: assume n4: k <= 0
+        n5: k < 0 or k = 0                                    by apply def <=(k, 0), n4
+        box b6a: assume n6: k < 0
+          n7: k in 0                                          by apply def <(k, 0), n6
+          n8: not k in 0                                      by prop_cero_sin_elementos(k)
+          n9: false                                           by apply n8, n7
+          n10: P(0)                                           by absurd n9
+        box b11a: assume n11: k = 0
+          n12: P(0)                                           by rewrite n11, n2
+        n13: P(0)                                             by cases n5, b6a, b11a
+      n14: k <= 0 -> P(0)                                     by intro b4a
+      box b15a: let m
+        box b15b: assume n15: m in omega
+          n16: m in omega -> k <= m and P(m) -> P(suc(m))     by n3(m)
+          n17: k <= m and P(m) -> P(suc(m))                   by apply n16, n15
+          box b18a: assume n18: k <= m -> P(m)
+            box b19a: assume n19: k <= suc(m)
+              n20: k < suc(m) or k = suc(m)                   by apply def <=(k, suc(m)), n19
+              box b21a: assume n21: k < suc(m)
+                n22: k <= m                                   by apply prop_menor_sucesor(k, m), n21
+                n23: P(m)                                     by apply n18, n22
+                n24: k <= m and P(m)                          by both n22, n23
+                n25: P(suc(m))                                by apply n17, n24
+              box b26a: assume n26: k = suc(m)
+                n27: P(suc(m))                                by rewrite n26, n2
+              n28: P(suc(m))                                  by cases n20, b21a, b26a
+            n29: k <= suc(m) -> P(suc(m))                     by intro b19a
+          n30: (k <= m -> P(m)) -> k <= suc(m) -> P(suc(m))   by intro b18a
+        n31: m in omega -> (k <= m -> P(m)) -> k <= suc(m) -> P(suc(m))  by intro b15b
+      n32: forall m: m in omega -> (k <= m -> P(m)) -> k <= suc(m) -> P(suc(m))  by intro b15a
+      n33a: (k <= 0 -> P(0)) and (forall m: m in omega -> (k <= m -> P(m)) -> k <= suc(m) -> P(suc(m)))
+          by both n14, n32
+      n33: forall n: n in omega -> k <= n -> P(n)             by apply cor_induccion_esquema{x => k <= x -> P(x)}, n33a
+    n34: P(k) and (forall n: n in omega -> k <= n and P(n) -> P(suc(n))) -> forall n: n in omega -> k <= n
+        -> P(n)
+        by intro b1b
+qed by intro b1a

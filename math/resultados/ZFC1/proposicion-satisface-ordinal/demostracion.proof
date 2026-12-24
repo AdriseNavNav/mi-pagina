@@ -1,0 +1,68 @@
+# prop:satisface-ordinal
+# Proposición
+theorem prop_satisface_ordinal: forall A, s, x: (trans(A) and s in finseq(A)) and x in A
+    -> (satisface(A, pert(A), cod_ord, anadir(s, x)) <-> ordinal(x))
+proof
+  box b1a: let A, s, x
+    box b1b: assume n1: (trans(A) and s in finseq(A)) and x in A
+      n2: trans(A)                                            by part n1
+      n3: s in finseq(A)                                      by part n1
+      n4: x in A                                              by part n1
+      n5a: s in finseq(A) and x in A                          by both n3, n4
+      n5: anadir(s, x) in finseq(A)                           by apply prop_anadir_sucesion(s, A, x), n5a
+      n6: cod_trans in niv(omega)                             by prop_codigo_transitivo_hereditario
+      n7: cod_imp(cod_per(0, 1), cod_trans) in niv(omega)
+          and cod_un(cod_imp(cod_per(0, 1), cod_trans)) in niv(omega)
+          by lema_codigo_ordinal_partes
+      n8: cod_un(cod_imp(cod_per(0, 1), cod_trans)) in niv(omega)  by part n7
+      n9a: cod_trans in niv(omega) and cod_un(cod_imp(cod_per(0, 1), cod_trans)) in niv(omega)
+          by both n6, n8
+      n9b: (cod_trans in niv(omega) and cod_un(cod_imp(cod_per(0, 1), cod_trans)) in niv(omega))
+          and anadir(s, x) in finseq(A)
+          by both n9a, n5
+      n9: satisface(A, pert(A), cod_conj(pair(cod_trans, cod_un(cod_imp(cod_per(0, 1), cod_trans)))),
+          anadir(s, x)) <-> satisface(A, pert(A), cod_trans, anadir(s, x))
+          and satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x))
+          by apply lema_satisface_conjuncion_par(cod_trans, cod_un(cod_imp(cod_per(0, 1), cod_trans)),
+              anadir(s, x), A, pert(A)), n9b
+      n10: satisface(A, pert(A), cod_trans, anadir(s, x)) <-> trans(x)
+          by apply prop_satisface_transitivo(A, s, x), n1
+      n11: satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x)) <-> forall y:
+          y in x -> trans(y)
+          by apply lema_satisface_elementos_transitivos(A, s, x), n1
+      n12: forall x: ordinal(x) <-> trans(x) and (forall x': x' in x -> trans(x'))  by prop_acotada_ordinal
+      n13: ordinal(x) <-> trans(x) and (forall y: y in x -> trans(y))  by n12(x)
+      box b14a: assume n14a:
+          satisface(A, pert(A), cod_conj(pair(cod_trans, cod_un(cod_imp(cod_per(0, 1), cod_trans)))),
+          anadir(s, x))
+        n14b: satisface(A, pert(A), cod_trans, anadir(s, x))
+            and satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x))
+            by apply n9, n14a
+        n14c: satisface(A, pert(A), cod_trans, anadir(s, x))  by part n14b
+        n14d: trans(x)                                        by apply n10, n14c
+        n14e: satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x))  by part n14b
+        n14f: forall y: y in x -> trans(y)                    by apply n11, n14e
+        n14g: trans(x) and (forall y: y in x -> trans(y))     by both n14d, n14f
+        n14h: ordinal(x)                                      by apply n13, n14g
+      box b14b: assume n14i: ordinal(x)
+        n14j: trans(x) and (forall y: y in x -> trans(y))     by apply n13, n14i
+        n14k: trans(x)                                        by part n14j
+        n14l: satisface(A, pert(A), cod_trans, anadir(s, x))  by apply n10, n14k
+        n14m: forall y: y in x -> trans(y)                    by part n14j
+        n14n: satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x))
+            by apply n11, n14m
+        n14o: satisface(A, pert(A), cod_trans, anadir(s, x))
+            and satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x))
+            by both n14l, n14n
+        n14p: satisface(A, pert(A), cod_conj(pair(cod_trans, cod_un(cod_imp(cod_per(0, 1), cod_trans)))),
+            anadir(s, x))
+            by apply n9, n14o
+      n14: satisface(A, pert(A), cod_conj(pair(cod_trans, cod_un(cod_imp(cod_per(0, 1), cod_trans)))),
+          anadir(s, x)) <-> ordinal(x)
+          by iff b14a, b14b
+      n15: cod_ord = cod_conj(pair(cod_trans, cod_un(cod_imp(cod_per(0, 1), cod_trans))))  by def cod_ord
+      n16: satisface(A, pert(A), cod_ord, anadir(s, x)) <-> ordinal(x)  by rewrite n15, n14
+    n17: (trans(A) and s in finseq(A)) and x in A
+        -> (satisface(A, pert(A), cod_ord, anadir(s, x)) <-> ordinal(x))
+        by intro b1b
+qed by intro b1a

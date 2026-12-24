@@ -1,0 +1,90 @@
+# lema:sucesion-truncada
+# Lema
+theorem lema_sucesion_truncada: forall q, A, p, n: ((q in A and app(p, omega, A)) and n in omega)
+    and (forall k: k in omega and n <= k -> val(p, k) = q) -> exists s: s in finseq(A)
+    and p = (s cup prod(dif(omega, dom(s)), pair(q, q)))
+proof
+  box b1a: let q, A, p, n
+    box b1b: assume n1: ((q in A and app(p, omega, A)) and n in omega)
+        and (forall k: k in omega and n <= k -> val(p, k) = q)
+      n2: q in A                                              by part n1
+      n3: app(p, omega, A)                                    by part n1
+      n4: n in omega                                          by part n1
+      n5: forall k: k in omega and n <= k -> val(p, k) = q    by part n1
+      n6: n subset omega                                      by apply lema_natural_contenido_omega(n), n4
+      n7a: app(p, omega, A) and n subset omega                by both n3, n6
+      n7: app(restr(p, n), n, A)                              by apply prop_restriccion_aplicacion(p, omega, A, n), n7a
+      n8: n in omega and app(restr(p, n), n, A)               by both n4, n7
+      n9: exists m: m in omega and app(restr(p, n), m, A)     by witness n for n8
+      n10: restr(p, n) in finseq(A)                           by apply prop_sucesiones_finitas_elementos(restr(p, n), A), n9
+      n11: (fun(restr(p, n)) and dom(restr(p, n)) = n) and im(restr(p, n)) subset A
+          by apply def app(restr(p, n), n, A), n7
+      n12: dom(restr(p, n)) = n                               by part n11
+      n13: (fun(p) and dom(p) = omega) and im(p) subset A     by apply def app(p, omega, A), n3
+      n14: fun(p)                                             by part n13
+      n15: dom(p) = omega                                     by part n13
+      n16a: q in A and restr(p, n) in finseq(A)               by both n2, n10
+      n16: app(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), omega, A)
+          by apply lema_sucesion_completada_aplicacion(q, A, restr(p, n)), n16a
+      box b17a: let k
+        box b17b: assume n17: k in omega
+          box b18a: assume n18: k in n
+            n19: k in dom(restr(p, n))                        by rewrite n12, n18
+            n20a: (q in A and restr(p, n) in finseq(A)) and k in dom(restr(p, n))  by both n16a, n19
+            n20: val(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), k) = val(restr(p, n),
+                k)
+                by apply lema_sucesion_completada_valor(q, A, restr(p, n), k), n20a
+            n21: k in dom(p)                                  by rewrite n15, n17
+            n22a: fun(p) and k in dom(p)                      by both n14, n21
+            n22b: (fun(p) and k in dom(p)) and k in n         by both n22a, n18
+            n22: val(restr(p, n), k) = val(p, k)              by apply prop_restriccion_valor(p, k, n), n22b
+            n23a: val(p, k) = val(p, k)                       by refl
+            n23b: val(p, k) = val(restr(p, n), k)             by rewrite n22, n23a
+            n23: val(p, k) = val(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), k)
+                by rewrite n20, n23b
+          box b24a: assume n24: not k in n
+            n25: not k in dom(restr(p, n))                    by rewrite n12, n24
+            n26a: (q in A and restr(p, n) in finseq(A)) and k in omega  by both n16a, n17
+            n26b: ((q in A and restr(p, n) in finseq(A)) and k in omega) and not k in dom(restr(p, n))
+                by both n26a, n25
+            n26: val(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), k) = q
+                by apply lema_sucesion_completada_fuera(q, A, restr(p, n), k), n26b
+            box b27a: assume n27a: k < n
+              n27b: k in n                                    by apply def <(k, n), n27a
+              n27c: false                                     by apply n24, n27b
+            n27d: not k < n                                   by intro b27a
+            n27: n <= k                                       by apply aux_nat_nm(k, n), n17, n4, n27d
+            n28: k in omega and n <= k -> val(p, k) = q       by n5(k)
+            n29a: k in omega and n <= k                       by both n17, n27
+            n29: val(p, k) = q                                by apply n28, n29a
+            n30: val(p, k) = val(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), k)
+                by rewrite n26, n29
+          n31: k in n or not k in n                           by ej_tercio_excluso{k in n}
+          n32: val(p, k) = val(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), k)
+              by cases n31, b18a, b24a
+        n33: k in omega
+            -> val(p, k) = val(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), k)
+            by intro b17b
+      n34: forall k: k in omega
+          -> val(p, k) = val(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), k)
+          by intro b17a
+      n35a: app(p, omega, A)
+          and app(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), omega, A)
+          by both n3, n16
+      n35b: (app(p, omega, A)
+          and app(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), omega, A))
+          and (forall k: k in omega
+          -> val(p, k) = val(restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), k))
+          by both n35a, n34
+      n35: p = (restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)))
+          by apply lema_aplicacion_extensional(p, omega, A,
+              restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)), A), n35b
+      n36: restr(p, n) in finseq(A) and p = (restr(p, n) cup prod(dif(omega, dom(restr(p, n))), pair(q, q)))
+          by both n10, n35
+      n37: exists s: s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q)))
+          by witness restr(p, n) for n36
+    n38: ((q in A and app(p, omega, A)) and n in omega)
+        and (forall k: k in omega and n <= k -> val(p, k) = q) -> exists s: s in finseq(A)
+        and p = (s cup prod(dif(omega, dom(s)), pair(q, q)))
+        by intro b1b
+qed by intro b1a

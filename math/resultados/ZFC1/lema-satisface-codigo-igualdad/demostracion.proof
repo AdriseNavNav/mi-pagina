@@ -1,0 +1,51 @@
+# lema:satisface-codigo-igualdad
+# Lema
+theorem lema_satisface_codigo_igualdad: forall s, A, x, i, E: (s in finseq(A) and x in A) and i in dom(s)
+    -> (satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x)) <-> x != valv(s, i))
+proof
+  box b1a: let s, A, x, i, E
+    box b1b: assume n1: (s in finseq(A) and x in A) and i in dom(s)
+      n2: s in finseq(A)                                      by part n1
+      n3: x in A                                              by part n1
+      n4: i in dom(s)                                         by part n1
+      n5: dom(s) in omega and app(s, dom(s), A)               by apply lema_sucesion_dominio(s, A), n2
+      n6: dom(s) in omega                                     by part n5
+      n7: trans(omega)                                        by teo_omega_transitivo
+      n8a: trans(omega) and dom(s) in omega                   by both n7, n6
+      n8b: (trans(omega) and dom(s) in omega) and i in dom(s)  by both n8a, n4
+      n8: i in omega                                          by apply lema_transitivo_elemento(omega, dom(s), i), n8b
+      n9: suc(i) in omega                                     by apply prop_sucesor_en_omega(i), n8
+      n10: 0 in omega                                         by prop_cero_en_omega
+      n11a: 0 in omega and suc(i) in omega                    by both n10, n9
+      n11: cod_ig(0, suc(i)) in niv(omega)                    by apply prop_codigo_igualdad_hereditario(0, suc(i)), n11a
+      n12a: s in finseq(A) and x in A                         by part n1
+      n12: anadir(s, x) in finseq(A)                          by apply prop_anadir_sucesion(s, A, x), n12a
+      n13a: cod_ig(0, suc(i)) in niv(omega) and anadir(s, x) in finseq(A)  by both n11, n12
+      n13: satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x))
+          <-> not satisface(A, E, cod_ig(0, suc(i)), anadir(s, x))
+          by apply prop_satisface_negacion(cod_ig(0, suc(i)), anadir(s, x), A, E), n13a
+      n14a: (0 in omega and suc(i) in omega) and anadir(s, x) in finseq(A)  by both n11a, n12
+      n14: satisface(A, E, cod_ig(0, suc(i)), anadir(s, x))
+          <-> valv(anadir(s, x), 0) = valv(anadir(s, x), suc(i))
+          by apply prop_satisface_igualdad(0, suc(i), anadir(s, x), A, E), n14a
+      n15: valv(anadir(s, x), 0) = x                          by apply prop_valor_variable_cero(s, A, x), n12a
+      n16: valv(anadir(s, x), suc(i)) = valv(s, i)            by apply prop_valor_variable_sucesor(s, A, x, i), n1
+      n17a: satisface(A, E, cod_ig(0, suc(i)), anadir(s, x)) <-> x = valv(anadir(s, x), suc(i))
+          by rewrite n15, n14
+      n17: satisface(A, E, cod_ig(0, suc(i)), anadir(s, x)) <-> x = valv(s, i)  by rewrite n16, n17a
+      box b18a: assume n18a: satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x))
+        box b18b: assume n18b: x = valv(s, i)
+          n18c: satisface(A, E, cod_ig(0, suc(i)), anadir(s, x))  by apply n17, n18b
+          n18d: false                                         by apply n13, n18a, n18c
+        n18e: x != valv(s, i)                                 by intro b18b
+      box b18c: assume n18f: x != valv(s, i)
+        box b18d: assume n18g: satisface(A, E, cod_ig(0, suc(i)), anadir(s, x))
+          n18h: x = valv(s, i)                                by apply n17, n18g
+          n18i: false                                         by apply n18f, n18h
+        n18j: not satisface(A, E, cod_ig(0, suc(i)), anadir(s, x))  by intro b18d
+        n18k: satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x))  by apply n13, n18j
+      n18: satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x)) <-> x != valv(s, i)  by iff b18a, b18c
+    n19: (s in finseq(A) and x in A) and i in dom(s)
+        -> (satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x)) <-> x != valv(s, i))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,64 @@
+# lema:constante-aplicacion
+# Lema
+theorem lema_constante_aplicacion: forall c, B, X: c in B -> app(prod(X, pair(c, c)), X, B)
+proof
+  box b1a: let c, B, X
+    box b1b: assume n1: c in B
+      n2: rel(prod(X, pair(c, c)))                            by prop_producto_relacion(X, pair(c, c))
+      box b3a: let u, v, w
+        box b3b: assume n3: tuple(u, v) in prod(X, pair(c, c)) and tuple(u, w) in prod(X, pair(c, c))
+          n4: tuple(u, v) in prod(X, pair(c, c))              by part n3
+          n5: tuple(u, w) in prod(X, pair(c, c))              by part n3
+          n6: u in X and v in pair(c, c)                      by apply prop_par_en_producto(X, pair(c, c), u, v), n4
+          n7: u in X and w in pair(c, c)                      by apply prop_par_en_producto(X, pair(c, c), u, w), n5
+          n8: v in pair(c, c)                                 by part n6
+          n9: w in pair(c, c)                                 by part n7
+          n10: v = c                                          by apply prop_unitario_elementos(c, v), n8
+          n11: w = c                                          by apply prop_unitario_elementos(c, w), n9
+          n12: v = w                                          by rewrite n11, n10
+        n13: tuple(u, v) in prod(X, pair(c, c)) and tuple(u, w) in prod(X, pair(c, c)) -> v = w
+            by intro b3b
+      n14: forall u, v, w: tuple(u, v) in prod(X, pair(c, c)) and tuple(u, w) in prod(X, pair(c, c))
+          -> v = w
+          by intro b3a
+      n15a: rel(prod(X, pair(c, c)))
+          and (forall u, v, w: tuple(u, v) in prod(X, pair(c, c)) and tuple(u, w) in prod(X, pair(c, c))
+          -> v = w)
+          by both n2, n14
+      n15: fun(prod(X, pair(c, c)))                           by apply def fun(prod(X, pair(c, c))), n15a
+      n16: c in pair(c, c)                                    by prop_unitario_pertenece(c)
+      box b17a: let x
+        box b17b: assume n17: x in dom(prod(X, pair(c, c)))
+          n18: exists y: tuple(x, y) in prod(X, pair(c, c))
+              by apply prop_dominio_elementos(prod(X, pair(c, c)), x), n17
+          box b19a: let y; assume n19: tuple(x, y) in prod(X, pair(c, c))
+            n20: x in X and y in pair(c, c)                   by apply prop_par_en_producto(X, pair(c, c), x, y), n19
+            n21: x in X                                       by part n20
+          n22: x in X                                         by obtain n18, b19a
+        box b23a: assume n23: x in X
+          n24: x in X and c in pair(c, c)                     by both n23, n16
+          n25: tuple(x, c) in prod(X, pair(c, c))             by apply prop_par_en_producto(X, pair(c, c), x, c), n24
+          n26: exists y: tuple(x, y) in prod(X, pair(c, c))   by witness c for n25
+          n27: x in dom(prod(X, pair(c, c)))                  by apply prop_dominio_elementos(prod(X, pair(c, c)), x), n26
+        n28: x in dom(prod(X, pair(c, c))) <-> x in X         by iff b17b, b23a
+      n29: forall x: x in dom(prod(X, pair(c, c))) <-> x in X  by intro b17a
+      n30: dom(prod(X, pair(c, c))) = X                       by apply cor_igualdad_extensional(dom(prod(X, pair(c, c))), X), n29
+      box b31a: let y
+        box b31b: assume n31: y in im(prod(X, pair(c, c)))
+          n32: exists x: tuple(x, y) in prod(X, pair(c, c))
+              by apply prop_imagen_elementos(prod(X, pair(c, c)), y), n31
+          box b33a: let x; assume n33: tuple(x, y) in prod(X, pair(c, c))
+            n34: x in X and y in pair(c, c)                   by apply prop_par_en_producto(X, pair(c, c), x, y), n33
+            n35: y in pair(c, c)                              by part n34
+            n36: y = c                                        by apply prop_unitario_elementos(c, y), n35
+            n37: y in B                                       by rewrite n36, n1
+          n38: y in B                                         by obtain n32, b33a
+        n39: y in im(prod(X, pair(c, c))) -> y in B           by intro b31b
+      n40: forall y: y in im(prod(X, pair(c, c))) -> y in B   by intro b31a
+      n41: im(prod(X, pair(c, c))) subset B                   by apply def subset(im(prod(X, pair(c, c))), B), n40
+      n42a: fun(prod(X, pair(c, c))) and dom(prod(X, pair(c, c))) = X  by both n15, n30
+      n42b: (fun(prod(X, pair(c, c))) and dom(prod(X, pair(c, c))) = X) and im(prod(X, pair(c, c))) subset B
+          by both n42a, n41
+      n42: app(prod(X, pair(c, c)), X, B)                     by apply def app(prod(X, pair(c, c)), X, B), n42b
+    n43: c in B -> app(prod(X, pair(c, c)), X, B)             by intro b1b
+qed by intro b1a

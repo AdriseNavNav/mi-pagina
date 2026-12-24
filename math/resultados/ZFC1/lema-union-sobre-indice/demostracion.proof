@@ -1,0 +1,49 @@
+# lema:union-sobre-indice
+# Lema
+theorem lema_union_sobre_indice: forall g, t, h, G, b, z:
+    (((forall n: n in omega -> sobre(val(g, n), omega, val(t, n)))
+    and (app(h, prod(omega, omega), union(G))
+    and (forall a, b': a in omega and b' in omega -> val(h, tuple(a, b')) = val(val(g, b'), a))))
+    and b in omega) and z in val(t, b) -> z in im(h)
+proof
+  box b1a: let g, t, h, G, b, z
+    box b1b: assume n1:
+        (((forall n: n in omega -> sobre(val(g, n), omega, val(t, n)))
+        and (app(h, prod(omega, omega), union(G))
+        and (forall a, b': a in omega and b' in omega -> val(h, tuple(a, b')) = val(val(g, b'), a))))
+        and b in omega) and z in val(t, b)
+      n2: forall n: n in omega -> sobre(val(g, n), omega, val(t, n))  by part n1
+      n3: app(h, prod(omega, omega), union(G))                by part n1
+      n4: forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a)  by part n1
+      n5: b in omega                                          by part n1
+      n6: z in val(t, b)                                      by part n1
+      n7: b in omega -> sobre(val(g, b), omega, val(t, b))    by n2(b)
+      n8: sobre(val(g, b), omega, val(t, b))                  by apply n7, n5
+      n9: sobre(val(g, b), omega, val(t, b)) and z in val(t, b)  by both n8, n6
+      n10: exists a: a in omega and z = val(val(g, b), a)
+          by apply lema_sobreyectiva_preimagen(val(g, b), omega, val(t, b), z), n9
+      n11: (fun(h) and dom(h) = prod(omega, omega)) and im(h) subset union(G)
+          by apply def app(h, prod(omega, omega), union(G)), n3
+      n12: fun(h)                                             by part n11
+      n13: dom(h) = prod(omega, omega)                        by part n11
+      n14: z in im(h) <-> exists u: u in dom(h) and z = val(h, u)
+          by apply prop_imagen_funcion_elementos(h, z), n12
+      box b15a: let a; assume n15: a in omega and z = val(val(g, b), a)
+        n16: a in omega                                       by part n15
+        n17: z = val(val(g, b), a)                            by part n15
+        n18: a in omega and b in omega                        by both n16, n5
+        n19: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a)  by n4(a, b)
+        n20: val(h, tuple(a, b)) = val(val(g, b), a)          by apply n19, n18
+        n21: z = val(h, tuple(a, b))                          by rewrite n20, n17
+        n22: tuple(a, b) in prod(omega, omega)                by apply prop_par_en_producto(omega, omega, a, b), n18
+        n23: tuple(a, b) in dom(h)                            by rewrite n13, n22
+        n24: tuple(a, b) in dom(h) and z = val(h, tuple(a, b))  by both n23, n21
+        n25: exists u: u in dom(h) and z = val(h, u)          by witness tuple(a, b) for n24
+      n26: exists u: u in dom(h) and z = val(h, u)            by obtain n10, b15a
+      n27: z in im(h)                                         by apply n14, n26
+    n28: (((forall n: n in omega -> sobre(val(g, n), omega, val(t, n)))
+        and (app(h, prod(omega, omega), union(G))
+        and (forall a, b': a in omega and b' in omega -> val(h, tuple(a, b')) = val(val(g, b'), a))))
+        and b in omega) and z in val(t, b) -> z in im(h)
+        by intro b1b
+qed by intro b1a

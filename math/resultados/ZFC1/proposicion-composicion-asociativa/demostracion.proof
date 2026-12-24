@@ -1,0 +1,25 @@
+# prop:composicion-asociativa
+# Proposición (Asociatividad de la composición)
+theorem prop_composicion_asociativa: forall T, Q, R: comp(T, comp(Q, R)) = comp(comp(T, Q), R)
+proof
+  box b1a: let T, Q, R
+    n1: rel(comp(T, comp(Q, R)))                              by prop_composicion_relacion(T, comp(Q, R))
+    n2: rel(comp(comp(T, Q), R))                              by prop_composicion_relacion(comp(T, Q), R)
+    box b3a: let a, d
+      n3: tuple(a, d) in comp(T, comp(Q, R)) -> tuple(a, d) in comp(comp(T, Q), R)
+          by lema_composicion_asociativa_ida(T, Q, R, a, d)
+      n4: tuple(a, d) in comp(comp(T, Q), R) -> tuple(a, d) in comp(T, comp(Q, R))
+          by lema_composicion_asociativa_vuelta(T, Q, R, a, d)
+      box b5a: assume n5a: tuple(a, d) in comp(T, comp(Q, R))
+        n5b: tuple(a, d) in comp(comp(T, Q), R)               by apply n3, n5a
+      box b5b: assume n5c: tuple(a, d) in comp(comp(T, Q), R)
+        n5d: tuple(a, d) in comp(T, comp(Q, R))               by apply n4, n5c
+      n5: tuple(a, d) in comp(T, comp(Q, R)) <-> tuple(a, d) in comp(comp(T, Q), R)  by iff b5a, b5b
+    n6: forall a, d: tuple(a, d) in comp(T, comp(Q, R)) <-> tuple(a, d) in comp(comp(T, Q), R)  by intro b3a
+    n7a: rel(comp(T, comp(Q, R))) and rel(comp(comp(T, Q), R))  by both n1, n2
+    n7b: (rel(comp(T, comp(Q, R))) and rel(comp(comp(T, Q), R)))
+        and (forall a, d: tuple(a, d) in comp(T, comp(Q, R)) <-> tuple(a, d) in comp(comp(T, Q), R))
+        by both n7a, n6
+    n7: comp(T, comp(Q, R)) = comp(comp(T, Q), R)
+        by apply teo_relacion_extensional(comp(T, comp(Q, R)), comp(comp(T, Q), R)), n7b
+qed by intro b1a

@@ -1,0 +1,683 @@
+# teo:automorfismo-igualdad
+# Teorema (Simetría de las igualdades)
+theorem teo_automorfismo_igualdad: forall P, R, h, p, x, y:
+    (ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and p in P
+    -> (p in fuer_ig(R, x, y) <-> val(h, p) in fuer_ig(R, accion(h, x), accion(h, y)))
+proof
+  box b1a: let P, R, h, p, x, y
+    box b1b: assume n1: (ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and p in P
+      n2: ord_cond(P, R)                                      by part n1
+      n3: isomorfismo(h, P, R, P, R)                          by part n1
+      n4: p in P                                              by part n1
+      n5: dom(R) = P                                          by apply lema_dominio_de_condiciones(P, R), n2
+      n6: (app(h, P, P) and fun(h)) and dom(h) = P            by apply lema_automorfismo_aplicacion(h, P, R), n3
+      n7: app(h, P, P)                                        by part n6
+      box b8a: let u, v
+        box b8b: let m
+          box b8c: assume n8: m in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+            n9: m in P and val(h, m) in fuer_ig(R, accion(h, u), accion(h, v))
+                by apply prop_separacion_elementos{x => val(h, x) in fuer_ig(R, accion(h, u),
+                    accion(h, v))}(P, m), n8
+            n10: m in P                                       by part n9
+            n11: val(h, m) in fuer_ig(R, accion(h, u), accion(h, v))  by part n9
+            n12: (val(h, m) in dom(R)
+                and (forall c, r, q: (tuple(c, r) in accion(h, u) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, v)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d)))
+                and (forall c, r, q: (tuple(c, r) in accion(h, v) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, u)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d))
+                by apply teo_fuerza_igualdad(val(h, m), R, accion(h, u), accion(h, v)), n11
+            n13a: ord_cond(P, R) and isomorfismo(h, P, R, P, R)  by part n1
+            n13b: forall c, r, q: (tuple(c, r) in accion(h, u) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, v)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d)
+                by part n12
+            n13: (ord_cond(P, R) and isomorfismo(h, P, R, P, R))
+                and (forall c, r, q: (tuple(c, r) in accion(h, u) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, v)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d))
+                by both n13a, n13b
+            n14: forall c, r, q: (tuple(c, r) in u and tuple(q, m) in R) and tuple(q, r) in R -> exists s,
+                d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                by apply lema_cubrimiento_del_automorfismo(P, R, h, u, m, v), n13
+            n15a: forall c, r, q: (tuple(c, r) in accion(h, v) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, u)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d)
+                by part n12
+            n15: (ord_cond(P, R) and isomorfismo(h, P, R, P, R))
+                and (forall c, r, q: (tuple(c, r) in accion(h, v) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, u)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d))
+                by both n13a, n15a
+            n16: forall c, r, q: (tuple(c, r) in v and tuple(q, m) in R) and tuple(q, r) in R -> exists s,
+                d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                by apply lema_cubrimiento_del_automorfismo(P, R, h, v, m, u), n15
+            n17: m in dom(R)                                  by rewrite n5, n10
+            n18a: m in dom(R)
+                and (forall c, r, q: (tuple(c, r) in u and tuple(q, m) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+                by both n17, n14
+            n18: (m in dom(R)
+                and (forall c, r, q: (tuple(c, r) in u and tuple(q, m) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+                and (forall c, r, q: (tuple(c, r) in v and tuple(q, m) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+                by both n18a, n16
+          box b19a: assume n19:
+              (m in dom(R)
+              and (forall c, r, q: (tuple(c, r) in u and tuple(q, m) in R) and tuple(q, r) in R
+              -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+              and (forall c, r, q: (tuple(c, r) in v and tuple(q, m) in R) and tuple(q, r) in R
+              -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+            n20: m in dom(R)                                  by part n19
+            n21: m in P                                       by rewrite n5, n20
+            n22a: ord_cond(P, R) and isomorfismo(h, P, R, P, R)  by part n1
+            n22b: (ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and m in P  by both n22a, n21
+            n22c: forall c, r, q: (tuple(c, r) in u and tuple(q, m) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                by part n19
+            n22: ((ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and m in P)
+                and (forall c, r, q: (tuple(c, r) in u and tuple(q, m) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+                by both n22b, n22c
+            n23: forall c, r, q: (tuple(c, r) in accion(h, u) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, v)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d)
+                by apply lema_cubrimiento_del_automorfismo_inverso(P, R, h, m, u, v), n22
+            n24a: forall c, r, q: (tuple(c, r) in v and tuple(q, m) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                by part n19
+            n24: ((ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and m in P)
+                and (forall c, r, q: (tuple(c, r) in v and tuple(q, m) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+                by both n22b, n24a
+            n25: forall c, r, q: (tuple(c, r) in accion(h, v) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, u)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d)
+                by apply lema_cubrimiento_del_automorfismo_inverso(P, R, h, m, v, u), n24
+            n26a: app(h, P, P) and m in P                     by both n7, n21
+            n26: val(h, m) in P                               by apply prop_aplicacion_valor(h, P, P, m), n26a
+            n27: val(h, m) in dom(R)                          by rewrite n5, n26
+            n28a: val(h, m) in dom(R)
+                and (forall c, r, q: (tuple(c, r) in accion(h, u) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, v)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d))
+                by both n27, n23
+            n28: (val(h, m) in dom(R)
+                and (forall c, r, q: (tuple(c, r) in accion(h, u) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, v)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d)))
+                and (forall c, r, q: (tuple(c, r) in accion(h, v) and tuple(q, val(h, m)) in R)
+                and tuple(q, r) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in accion(h, u)) and tuple(s, t) in R)
+                and s in fuer_ig(R, c, d))
+                by both n28a, n25
+            n29: val(h, m) in fuer_ig(R, accion(h, u), accion(h, v))
+                by apply teo_fuerza_igualdad(val(h, m), R, accion(h, u), accion(h, v)), n28
+            n30: m in P and val(h, m) in fuer_ig(R, accion(h, u), accion(h, v))  by both n21, n29
+            n31: m in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+                by apply prop_separacion_elementos{x => val(h, x) in fuer_ig(R, accion(h, u),
+                    accion(h, v))}(P, m), n30
+          n32: m in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+              <-> (m in dom(R)
+              and (forall c, r, q: (tuple(c, r) in u and tuple(q, m) in R) and tuple(q, r) in R
+              -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+              and (forall c, r, q: (tuple(c, r) in v and tuple(q, m) in R) and tuple(q, r) in R
+              -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+              by iff b8c, b19a
+        n33: forall p: p in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+            <-> (p in dom(R)
+            and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+            d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+            and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+            and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+            d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+            and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+            by intro b8b
+        box b34a: assume n34a: u in clt(pair(x, y)) and v in clt(pair(x, y))
+          n34b: forall p: p in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+              <-> (p in dom(R)
+              and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+              -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+              and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+              -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+              by n33
+        n34: u in clt(pair(x, y)) and v in clt(pair(x, y)) -> forall p:
+            p in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+            <-> (p in dom(R)
+            and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+            d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+            and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+            and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+            d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+            and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+            by intro b34a
+      n35: forall u, v: u in clt(pair(x, y)) and v in clt(pair(x, y)) -> forall p:
+          p in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+          <-> (p in dom(R)
+          and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+          and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+          by intro b8a
+      n36: trans(clt(pair(x, y)))                             by prop_clausura_transitiva_transitiva(pair(x, y))
+      n37: cerr_nom(clt(pair(x, y)))                          by apply prop_transitivo_cerrado_por_nombres(clt(pair(x, y))), n36
+      n38: cerr_nom(clt(pair(x, y)))
+          and (forall u, v: u in clt(pair(x, y)) and v in clt(pair(x, y)) -> forall p:
+          p in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+          <-> (p in dom(R)
+          and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+          and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+          by both n37, n35
+      box b39a: assume n39a: cerr_nom(clt(pair(x, y)))
+          and (forall u, v: u in clt(pair(x, y)) and v in clt(pair(x, y)) -> forall p:
+          p in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+          <-> (p in dom(R)
+          and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+          and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+        box b39b: let x'
+          box b39c: let y'
+            box b39d: assume n39b: x' in clt(pair(x, y)) and y' in clt(pair(x, y))
+              n39c: forall p: p in sep{x => val(h, x) in fuer_ig(R, accion(h, x'), accion(h, y'))}(P)
+                  <-> (p in dom(R)
+                  and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p) in R) and tuple(q, r) in R
+                  -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                  and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+                  and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p) in R) and tuple(q, r) in R
+                  -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                  and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+                  by apply n35(x', y'), n39b
+              box b39e: let p'
+                box b39f: assume n39d:
+                    p' in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'),
+                    accion(h, y'))}(P)}(P)
+                  n39e: p' in sep{x => val(h, x) in fuer_ig(R, accion(h, x'), accion(h, y'))}(P)
+                      by rewrite aux_desc_termino(P,
+                          sep{x => val(h, x) in fuer_ig(R, accion(h, x'), accion(h, y'))}(P)), n39d
+                  n39f: (p' in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+                      and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+                      by apply n39c(p'), n39e
+                  n39g: p' in dom(R)                          by part n39f
+                  n39h: forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                      by part n39f
+                  box b39g: let c
+                    box b39h: let r
+                      box b39i: let q
+                        box b39j: assume n39i: (tuple(c, r) in x' and tuple(q, p') in R)
+                            and tuple(q, r) in R
+                          n39j: exists s, d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                              by apply n39h(c, r, q), n39i
+                          box b39k: let s; assume n39k: exists d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                            box b39l: let d; assume n39l: exists t:
+                                ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                              n39m: exists t:
+                                  ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                  and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                  accion(h, d))}(P)}(P)
+                                  by rewrite aux_desc_termino(P,
+                                      sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)),
+                                      n39l
+                              n39n: exists d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                  and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                  accion(h, d))}(P)}(P)
+                                  by witness d for n39m
+                            n39o: exists d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                accion(h, d))}(P)}(P)
+                                by obtain n39k, b39l
+                            n39p: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                accion(h, d))}(P)}(P)
+                                by witness s for n39o
+                          n39q: exists s, d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                              and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                              accion(h, d))}(P)}(P)
+                              by obtain n39j, b39k
+                        n39r: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R -> exists s,
+                            d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                            and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                            accion(h, d))}(P)}(P)
+                            by intro b39j
+                      n39s: forall q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                          -> exists s, d, t:
+                          ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                          and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                          accion(h, d))}(P)}(P)
+                          by intro b39i
+                    n39t: forall r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                        and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                        accion(h, d))}(P)}(P)
+                        by intro b39h
+                  n39u: forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                      accion(h, d))}(P)}(P)
+                      by intro b39g
+                  n39v: p' in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                      accion(h, d))}(P)}(P))
+                      by both n39g, n39u
+                  n39w: forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                      by part n39f
+                  box b39m: let c
+                    box b39n: let r
+                      box b39o: let q
+                        box b39p: assume n39x: (tuple(c, r) in y' and tuple(q, p') in R)
+                            and tuple(q, r) in R
+                          n39y: exists s, d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                              by apply n39w(c, r, q), n39x
+                          box b39q: let s; assume n39z: exists d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                            box b39r: let d; assume n39aa: exists t:
+                                ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                              n39ab: exists t:
+                                  ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                  and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                  accion(h, d))}(P)}(P)
+                                  by rewrite aux_desc_termino(P,
+                                      sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)),
+                                      n39aa
+                              n39ac: exists d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                  and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                  accion(h, d))}(P)}(P)
+                                  by witness d for n39ab
+                            n39ad: exists d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                accion(h, d))}(P)}(P)
+                                by obtain n39z, b39r
+                            n39ae: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                accion(h, d))}(P)}(P)
+                                by witness s for n39ad
+                          n39af: exists s, d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                              and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                              accion(h, d))}(P)}(P)
+                              by obtain n39y, b39q
+                        n39ag: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R -> exists s,
+                            d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                            and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                            accion(h, d))}(P)}(P)
+                            by intro b39p
+                      n39ah: forall q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                          -> exists s, d, t:
+                          ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                          and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                          accion(h, d))}(P)}(P)
+                          by intro b39o
+                    n39ai: forall r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                        and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                        accion(h, d))}(P)}(P)
+                        by intro b39n
+                  n39aj: forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                      and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                      accion(h, d))}(P)}(P)
+                      by intro b39m
+                  n39ak: (p' in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                      accion(h, d))}(P)}(P)))
+                      and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                      and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                      accion(h, d))}(P)}(P))
+                      by both n39v, n39aj
+                box b39s: assume n39al:
+                    (p' in dom(R)
+                    and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                    and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                    accion(h, d))}(P)}(P)))
+                    and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                    and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                    accion(h, d))}(P)}(P))
+                  n39am: p' in dom(R)                         by part n39al
+                  n39an: forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                      accion(h, d))}(P)}(P)
+                      by part n39al
+                  box b39t: let c
+                    box b39u: let r
+                      box b39v: let q
+                        box b39w: assume n39ao: (tuple(c, r) in x' and tuple(q, p') in R)
+                            and tuple(q, r) in R
+                          n39ap: exists s, d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                              and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                              accion(h, d))}(P)}(P)
+                              by apply n39an(c, r, q), n39ao
+                          box b39x: let s; assume n39aq: exists d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                              and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                              accion(h, d))}(P)}(P)
+                            box b39y: let d; assume n39ar: exists t:
+                                ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                accion(h, d))}(P)}(P)
+                              n39as: exists t:
+                                  ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                  and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                                  by rewrite aux_desc_termino(P,
+                                      sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)),
+                                      n39ar
+                              n39at: exists d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                  and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                                  by witness d for n39as
+                            n39au: exists d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                                by obtain n39aq, b39y
+                            n39av: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                                by witness s for n39au
+                          n39aw: exists s, d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                              by obtain n39ap, b39x
+                        n39ax: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R -> exists s,
+                            d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                            and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                            by intro b39w
+                      n39ay: forall q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                          -> exists s, d, t:
+                          ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                          by intro b39v
+                    n39az: forall r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                        and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                        by intro b39u
+                  n39ba: forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                      by intro b39t
+                  n39bb: p' in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+                      by both n39am, n39ba
+                  n39bc: forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                      and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                      accion(h, d))}(P)}(P)
+                      by part n39al
+                  box b39z: let c
+                    box b39aa: let r
+                      box b39ab: let q
+                        box b39ac: assume n39bd: (tuple(c, r) in y' and tuple(q, p') in R)
+                            and tuple(q, r) in R
+                          n39be: exists s, d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                              and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                              accion(h, d))}(P)}(P)
+                              by apply n39bc(c, r, q), n39bd
+                          box b39ad: let s; assume n39bf: exists d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                              and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                              accion(h, d))}(P)}(P)
+                            box b39ae: let d; assume n39bg: exists t:
+                                ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                                accion(h, d))}(P)}(P)
+                              n39bh: exists t:
+                                  ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                  and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                                  by rewrite aux_desc_termino(P,
+                                      sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)),
+                                      n39bg
+                              n39bi: exists d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                  and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                                  by witness d for n39bh
+                            n39bj: exists d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                                by obtain n39bf, b39ae
+                            n39bk: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                                by witness s for n39bj
+                          n39bl: exists s, d, t:
+                              ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                              by obtain n39be, b39ad
+                        n39bm: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R -> exists s,
+                            d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                            and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                            by intro b39ac
+                      n39bn: forall q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                          -> exists s, d, t:
+                          ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                          by intro b39ab
+                    n39bo: forall r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                        and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                        by intro b39aa
+                  n39bp: forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                      by intro b39z
+                  n39bq: (p' in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+                      and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                      and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))
+                      by both n39bb, n39bp
+                  n39br: p' in sep{x => val(h, x) in fuer_ig(R, accion(h, x'), accion(h, y'))}(P)
+                      by apply n39c(p'), n39bq
+                  n39bs: p' in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'),
+                      accion(h, y'))}(P)}(P)
+                      by rewrite aux_desc_termino(P,
+                          sep{x => val(h, x) in fuer_ig(R, accion(h, x'), accion(h, y'))}(P)), n39br
+                n39bt: p' in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'),
+                    accion(h, y'))}(P)}(P)
+                    <-> (p' in dom(R)
+                    and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p') in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                    and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                    accion(h, d))}(P)}(P)))
+                    and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p') in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                    and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                    accion(h, d))}(P)}(P))
+                    by iff b39f, b39s
+              n39bu: forall p:
+                  p in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'),
+                  accion(h, y'))}(P)}(P)
+                  <-> (p in dom(R)
+                  and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p) in R) and tuple(q, r) in R
+                  -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                  and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                  accion(h, d))}(P)}(P)))
+                  and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p) in R) and tuple(q, r) in R
+                  -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                  and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                  accion(h, d))}(P)}(P))
+                  by intro b39e
+            n39bv: x' in clt(pair(x, y)) and y' in clt(pair(x, y)) -> forall p:
+                p in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'),
+                accion(h, y'))}(P)}(P)
+                <-> (p in dom(R)
+                and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+                and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                accion(h, d))}(P)}(P)))
+                and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p) in R) and tuple(q, r) in R
+                -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+                and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+                accion(h, d))}(P)}(P))
+                by intro b39d
+          n39bw: forall y': x' in clt(pair(x, y)) and y' in clt(pair(x, y)) -> forall p:
+              p in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'),
+              accion(h, y'))}(P)}(P)
+              <-> (p in dom(R)
+              and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p) in R) and tuple(q, r) in R
+              -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+              and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c),
+              accion(h, d))}(P)}(P)))
+              and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p) in R) and tuple(q, r) in R
+              -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+              and s in desc{x => x = sep{x' => val(h, x') in fuer_ig(R, accion(h, c), accion(h, d))}(P)}(P))
+              by intro b39c
+        n39bx: forall x', y': x' in clt(pair(x, y)) and y' in clt(pair(x, y)) -> forall p:
+            p in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'), accion(h, y'))}(P)}(P)
+            <-> (p in dom(R)
+            and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p) in R) and tuple(q, r) in R
+            -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+            and s in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, c),
+            accion(h, d))}(P)}(P)))
+            and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p) in R) and tuple(q, r) in R
+            -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+            and s in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, c), accion(h, d))}(P)}(P))
+            by intro b39b
+        n39by: cerr_nom(clt(pair(x, y)))
+            and (forall x', y': x' in clt(pair(x, y)) and y' in clt(pair(x, y)) -> forall p:
+            p in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'), accion(h, y'))}(P)}(P)
+            <-> (p in dom(R)
+            and (forall c, r, q: (tuple(c, r) in x' and tuple(q, p) in R) and tuple(q, r) in R
+            -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y') and tuple(s, t) in R)
+            and s in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, c),
+            accion(h, d))}(P)}(P)))
+            and (forall c, r, q: (tuple(c, r) in y' and tuple(q, p) in R) and tuple(q, r) in R
+            -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in x') and tuple(s, t) in R)
+            and s in desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, c),
+            accion(h, d))}(P)}(P)))
+            by both n37, n39bx
+        n39bz: forall x', y': x' in clt(pair(x, y)) and y' in clt(pair(x, y))
+            -> desc{x => x = sep{x'' => val(h, x'') in fuer_ig(R, accion(h, x'),
+            accion(h, y'))}(P)}(P) = fuer_ig(R, x', y')
+            by apply teo_fuerza_igualdad_unica{x, y,
+                z => z = sep{p => val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))}(P)}(P,
+                clt(pair(x, y)), R), n39by
+        box b39af: let u
+          box b39ag: let v
+            n39ca: u in clt(pair(x, y)) and v in clt(pair(x, y))
+                -> sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P) = fuer_ig(R, u, v)
+                by rewrite aux_desc_termino(P,
+                    sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)), n39bz(u, v)
+          n39cb: forall v: u in clt(pair(x, y)) and v in clt(pair(x, y))
+              -> sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P) = fuer_ig(R, u, v)
+              by intro b39ag
+        n39cc: forall u, v: u in clt(pair(x, y)) and v in clt(pair(x, y))
+            -> sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P) = fuer_ig(R, u, v)
+            by intro b39af
+      n39cd: cerr_nom(clt(pair(x, y)))
+          and (forall u, v: u in clt(pair(x, y)) and v in clt(pair(x, y)) -> forall p:
+          p in sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P)
+          <-> (p in dom(R)
+          and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)))
+          and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P))) -> forall u, v:
+          u in clt(pair(x, y)) and v in clt(pair(x, y))
+          -> sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P) = fuer_ig(R, u, v)
+          by intro b39a
+      n39: forall u, v: u in clt(pair(x, y)) and v in clt(pair(x, y))
+          -> sep{x => val(h, x) in fuer_ig(R, accion(h, u), accion(h, v))}(P) = fuer_ig(R, u, v)
+          by apply n39cd, n38
+      n40: pair(x, y) subset clt(pair(x, y))                  by prop_clausura_transitiva_contiene(pair(x, y))
+      n41: x in pair(x, y) and y in pair(x, y)                by prop_par_pertenece(x, y)
+      n42: x in pair(x, y)                                    by part n41
+      n43: y in pair(x, y)                                    by part n41
+      n44a: pair(x, y) subset clt(pair(x, y)) and x in pair(x, y)  by both n40, n42
+      n44: x in clt(pair(x, y))                               by apply lema_elemento_de_contenido(pair(x, y), clt(pair(x, y)), x), n44a
+      n45a: pair(x, y) subset clt(pair(x, y)) and y in pair(x, y)  by both n40, n43
+      n45: y in clt(pair(x, y))                               by apply lema_elemento_de_contenido(pair(x, y), clt(pair(x, y)), y), n45a
+      n46: x in clt(pair(x, y)) and y in clt(pair(x, y))
+          -> sep{p => val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))}(P) = fuer_ig(R, x, y)
+          by n39(x, y)
+      n47a: x in clt(pair(x, y)) and y in clt(pair(x, y))     by both n44, n45
+      n47: sep{p => val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))}(P) = fuer_ig(R, x, y)
+          by apply n46, n47a
+      n48: p in sep{p => val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))}(P) <-> p in P
+          and val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))
+          by prop_separacion_elementos{x' => val(h, x') in fuer_ig(R, accion(h, x), accion(h, y))}(P, p)
+      n49: p in fuer_ig(R, x, y) <-> p in P and val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))
+          by rewrite n47, n48
+      box b50a: assume n50a: p in fuer_ig(R, x, y)
+        n50b: p in P and val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))  by apply n49, n50a
+        n50c: val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))  by part n50b
+      box b50b: assume n50d: val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))
+        n50e: p in P and val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))  by both n4, n50d
+        n50f: p in fuer_ig(R, x, y)                           by apply n49, n50e
+      n50: p in fuer_ig(R, x, y) <-> val(h, p) in fuer_ig(R, accion(h, x), accion(h, y))  by iff b50a, b50b
+    n51: (ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and p in P
+        -> (p in fuer_ig(R, x, y) <-> val(h, p) in fuer_ig(R, accion(h, x), accion(h, y)))
+        by intro b1b
+qed by intro b1a

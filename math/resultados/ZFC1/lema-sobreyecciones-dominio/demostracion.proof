@@ -1,0 +1,77 @@
+# lema:sobreyecciones-dominio
+# Lema
+theorem lema_sobreyecciones_dominio: forall t, G: sobre(t, omega, G)
+    and (not empty in G and (forall x: x in G -> dominado(x, omega)))
+    -> omega subset dom(sep{x => exists i, j: x = tuple(i, j)
+    and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))))
+proof
+  box b1a: let t, G
+    box b1b: assume n1: sobre(t, omega, G) and (not empty in G and (forall x: x in G -> dominado(x, omega)))
+      n2: sobre(t, omega, G)                                  by part n1
+      n3: not empty in G                                      by part n1
+      n4: forall x: x in G -> dominado(x, omega)              by part n1
+      n5: app(t, omega, G) and im(t) = G                      by apply def sobre(t, omega, G), n2
+      n6: app(t, omega, G)                                    by part n5
+      n7: omega subset omega                                  by prop_inclusion_reflexiva(omega)
+      box b8a: let n
+        box b8b: assume n8: n in omega
+          n9a: app(t, omega, G) and n in omega                by both n6, n8
+          n9: val(t, n) in G                                  by apply prop_aplicacion_valor(t, omega, G, n), n9a
+          n10: val(t, n) in G -> dominado(val(t, n), omega)   by n4(val(t, n))
+          n11: dominado(val(t, n), omega)                     by apply n10, n9
+          box b12a: assume n12: val(t, n) = empty
+            n13: empty in G                                   by rewrite n12, n9
+            n14: false                                        by apply n3, n13
+          n15: val(t, n) != empty                             by intro b12a
+          n16a: dominado(val(t, n), omega) and val(t, n) != empty  by both n11, n15
+          n16: exists s: sobre(s, omega, val(t, n))
+              by apply prop_dominacion_sobreyeccion(val(t, n), omega), n16a
+          n17: val(t, n) subset union(G)                      by apply prop_union_cota(G, val(t, n)), n9
+          n18a: omega subset omega and val(t, n) subset union(G)  by both n7, n17
+          n18: prod(omega, val(t, n)) subset prod(omega, union(G))
+              by apply prop_producto_monotonia(omega, val(t, n), omega, union(G)), n18a
+          box b19a: let s; assume n19: sobre(s, omega, val(t, n))
+            n20: app(s, omega, val(t, n)) and im(s) = val(t, n)
+                by apply def sobre(s, omega, val(t, n)), n19
+            n21: app(s, omega, val(t, n))                     by part n20
+            n22: s subset prod(omega, val(t, n))
+                by apply prop_aplicacion_producto(s, omega, val(t, n)), n21
+            n23a: s subset prod(omega, val(t, n)) and prod(omega, val(t, n)) subset prod(omega, union(G))
+                by both n22, n18
+            n23: s subset prod(omega, union(G))
+                by apply prop_inclusion_transitiva(s, prod(omega, val(t, n)), prod(omega, union(G))), n23a
+            n24a: n in omega and s subset prod(omega, union(G))  by both n8, n23
+            n24b: (n in omega and s subset prod(omega, union(G))) and sobre(s, omega, val(t, n))
+                by both n24a, n19
+            n24: tuple(n, s) in sep{p => exists i, j: p = tuple(i, j)
+                and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G)))))
+                by apply lema_sobreyecciones_par_vuelta(n, s, G, t), n24b
+            n25: exists b:
+                tuple(n, b) in sep{p => exists i, j: p = tuple(i, j)
+                and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G)))))
+                by witness s for n24
+            n26: n in dom(sep{p => exists i, j: p = tuple(i, j)
+                and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))))
+                by apply prop_dominio_elementos(sep{p => exists i, j: p = tuple(i, j)
+                    and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))), n), n25
+          n27: n in dom(sep{p => exists i, j: p = tuple(i, j)
+              and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))))
+              by obtain n16, b19a
+        n28: n in omega
+            -> n in dom(sep{p => exists i, j: p = tuple(i, j)
+            and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))))
+            by intro b8b
+      n29: forall n: n in omega
+          -> n in dom(sep{p => exists i, j: p = tuple(i, j)
+          and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))))
+          by intro b8a
+      n30: omega subset dom(sep{p => exists i, j: p = tuple(i, j)
+          and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))))
+          by apply def subset(omega,
+              dom(sep{p => exists i, j: p = tuple(i, j)
+              and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))))), n29
+    n31: sobre(t, omega, G) and (not empty in G and (forall x: x in G -> dominado(x, omega)))
+        -> omega subset dom(sep{p => exists i, j: p = tuple(i, j)
+        and sobre(j, omega, val(t, i))}(prod(omega, power(prod(omega, union(G))))))
+        by intro b1b
+qed by intro b1a

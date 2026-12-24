@@ -1,0 +1,44 @@
+# prop:segmento-seccion
+# Proposición
+theorem prop_segmento_seccion: forall R, A, a: ord_estricto(R, A) -> pred(A, a, R) subset A
+    and (forall x, y: tuple(x, y) in R and y in pred(A, a, R) -> x in pred(A, a, R))
+proof
+  box b1a: let R, A, a
+    box b1b: assume n1: ord_estricto(R, A)
+      n2: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)  by apply def ord_estricto(R, A), n1
+      n3: R subset prod(A, A)                                 by part n2
+      n4: transitiva(R)                                       by part n2
+      n5: forall z: z in R -> z in prod(A, A)                 by apply def subset(R, prod(A, A)), n3
+      n6: forall u, v, w: tuple(u, v) in R and tuple(v, w) in R -> tuple(u, w) in R
+          by apply def transitiva(R), n4
+      box b7a: let z
+        box b7b: assume n7: z in pred(A, a, R)
+          n8: z in A and tuple(z, a) in R                     by apply prop_segmento_inicial_elementos(A, a, R, z), n7
+          n9: z in A                                          by part n8
+        n10: z in pred(A, a, R) -> z in A                     by intro b7b
+      n11: forall z: z in pred(A, a, R) -> z in A             by intro b7a
+      n12: pred(A, a, R) subset A                             by apply def subset(pred(A, a, R), A), n11
+      box b13a: let x, y
+        box b13b: assume n13: tuple(x, y) in R and y in pred(A, a, R)
+          n14: tuple(x, y) in R                               by part n13
+          n15: y in pred(A, a, R)                             by part n13
+          n16: y in A and tuple(y, a) in R                    by apply prop_segmento_inicial_elementos(A, a, R, y), n15
+          n17: tuple(y, a) in R                               by part n16
+          n18: tuple(x, y) in R and tuple(y, a) in R -> tuple(x, a) in R  by n6(x, y, a)
+          n19a: tuple(x, y) in R and tuple(y, a) in R         by both n14, n17
+          n19: tuple(x, a) in R                               by apply n18, n19a
+          n20: tuple(x, y) in R -> tuple(x, y) in prod(A, A)  by n5(tuple(x, y))
+          n21: tuple(x, y) in prod(A, A)                      by apply n20, n14
+          n22: x in A and y in A                              by apply prop_par_en_producto(A, A, x, y), n21
+          n23: x in A                                         by part n22
+          n24: x in A and tuple(x, a) in R                    by both n23, n19
+          n25: x in pred(A, a, R)                             by apply prop_segmento_inicial_elementos(A, a, R, x), n24
+        n26: tuple(x, y) in R and y in pred(A, a, R) -> x in pred(A, a, R)  by intro b13b
+      n27: forall x, y: tuple(x, y) in R and y in pred(A, a, R) -> x in pred(A, a, R)  by intro b13a
+      n28: pred(A, a, R) subset A
+          and (forall x, y: tuple(x, y) in R and y in pred(A, a, R) -> x in pred(A, a, R))
+          by both n12, n27
+    n29: ord_estricto(R, A) -> pred(A, a, R) subset A
+        and (forall x, y: tuple(x, y) in R and y in pred(A, a, R) -> x in pred(A, a, R))
+        by intro b1b
+qed by intro b1a

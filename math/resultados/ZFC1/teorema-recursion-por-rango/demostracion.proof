@@ -1,0 +1,95 @@
+# teo:recursion-por-rango
+# Teorema (Recursión sobre el rango)
+theorem teo_recursion_por_rango[T(_, _, _)]: forall c, x: exists! v: exists H:
+    ((fun(H) and dom(H) = niv(suc(rango(x))))
+    and (forall y: y in niv(suc(rango(x)))
+    -> val(H, y) = desc{x' => T(y, restr(H, niv(rango(y))), x')}(c))) and v = val(H, x)
+proof
+  box b1a: let c, x
+    n1: ordinal(rango(x))                                     by prop_rango_ordinal(x)
+    n2: ordinal(suc(rango(x)))                                by apply prop_sucesor_ordinal(rango(x)), n1
+    n3: exists! H: (fun(H) and dom(H) = niv(suc(rango(x))))
+        and (forall y: y in niv(suc(rango(x)))
+        -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))
+        by apply lema_recursion_en_un_nivel{x, y, z => T(x, y, z)}(c, suc(rango(x))), n2
+    box b4a: let F; assume n4:
+        ((fun(F) and dom(F) = niv(suc(rango(x))))
+        and (forall y: y in niv(suc(rango(x)))
+        -> val(F, y) = desc{x => T(y, restr(F, niv(rango(y))), x)}(c)))
+        and (forall J: (fun(J) and dom(J) = niv(suc(rango(x))))
+        and (forall y: y in niv(suc(rango(x)))
+        -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c)) -> J = F)
+      n5: (fun(F) and dom(F) = niv(suc(rango(x))))
+          and (forall y: y in niv(suc(rango(x)))
+          -> val(F, y) = desc{x => T(y, restr(F, niv(rango(y))), x)}(c))
+          by part n4
+      n6: forall J: (fun(J) and dom(J) = niv(suc(rango(x))))
+          and (forall y: y in niv(suc(rango(x)))
+          -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c)) -> J = F
+          by part n4
+      n7: val(F, x) = val(F, x)                               by refl
+      n8: ((fun(F) and dom(F) = niv(suc(rango(x))))
+          and (forall y: y in niv(suc(rango(x)))
+          -> val(F, y) = desc{x => T(y, restr(F, niv(rango(y))), x)}(c))) and val(F, x) = val(F, x)
+          by both n5, n7
+      n9: exists H:
+          ((fun(H) and dom(H) = niv(suc(rango(x))))
+          and (forall y: y in niv(suc(rango(x)))
+          -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and val(F, x) = val(H, x)
+          by witness F for n8
+      box b10a: let v
+        box b10b: assume n10: exists H:
+            ((fun(H) and dom(H) = niv(suc(rango(x))))
+            and (forall y: y in niv(suc(rango(x)))
+            -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, x)
+          box b11a: let J; assume n11:
+              ((fun(J) and dom(J) = niv(suc(rango(x))))
+              and (forall y: y in niv(suc(rango(x)))
+              -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c))) and v = val(J, x)
+            n12: (fun(J) and dom(J) = niv(suc(rango(x))))
+                and (forall y: y in niv(suc(rango(x)))
+                -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c))
+                by part n11
+            n13: v = val(J, x)                                by part n11
+            n14: (fun(J) and dom(J) = niv(suc(rango(x))))
+                and (forall y: y in niv(suc(rango(x)))
+                -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c)) -> J = F
+                by n6(J)
+            n15: J = F                                        by apply n14, n12
+            n16: v = val(F, x)                                by rewrite n15, n13
+          n17: v = val(F, x)                                  by obtain n10, b11a
+        n18: (exists H:
+            ((fun(H) and dom(H) = niv(suc(rango(x))))
+            and (forall y: y in niv(suc(rango(x)))
+            -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, x))
+            -> v = val(F, x)
+            by intro b10b
+      n19: forall v:
+          (exists H:
+          ((fun(H) and dom(H) = niv(suc(rango(x))))
+          and (forall y: y in niv(suc(rango(x)))
+          -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, x))
+          -> v = val(F, x)
+          by intro b10a
+      n20: (exists H:
+          ((fun(H) and dom(H) = niv(suc(rango(x))))
+          and (forall y: y in niv(suc(rango(x)))
+          -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and val(F, x) = val(H, x))
+          and (forall v:
+          (exists H:
+          ((fun(H) and dom(H) = niv(suc(rango(x))))
+          and (forall y: y in niv(suc(rango(x)))
+          -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, x))
+          -> v = val(F, x))
+          by both n9, n19
+      n21: exists! v: exists H:
+          ((fun(H) and dom(H) = niv(suc(rango(x))))
+          and (forall y: y in niv(suc(rango(x)))
+          -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, x)
+          by witness val(F, x) for n20
+    n22: exists! v: exists H:
+        ((fun(H) and dom(H) = niv(suc(rango(x))))
+        and (forall y: y in niv(suc(rango(x)))
+        -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, x)
+        by obtain n3, b4a
+qed by intro b1a

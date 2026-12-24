@@ -1,0 +1,54 @@
+# prop:tarski-ordenable
+# Proposición
+theorem prop_tarski_ordenable: forall A: (forall x: not finito(x) -> equip(prod(x, x), x))
+    and not finito(A) -> dominado(A, hartogs(A))
+proof
+  box b1a: let A
+    box b1b: assume n1: (forall x: not finito(x) -> equip(prod(x, x), x)) and not finito(A)
+      n2: forall x: not finito(x) -> equip(prod(x, x), x)     by part n1
+      n3: not finito(A)                                       by part n1
+      n4: ordinal(hartogs(A))                                 by prop_hartogs_ordinal(A)
+      n5: not dominado(hartogs(A), A)                         by teo_hartogs(A)
+      n6: A subset (A cup hartogs(A))                         by prop_union_contiene(A, hartogs(A))
+      n7: dominado(A, A cup hartogs(A))                       by apply prop_inclusion_dominacion(A, A cup hartogs(A)), n6
+      n8: dominado(A cup hartogs(A), uniondis(A, hartogs(A)))
+          by prop_union_dominada_por_disjunta(A, hartogs(A))
+      n9a: dominado(A, A cup hartogs(A)) and dominado(A cup hartogs(A), uniondis(A, hartogs(A)))
+          by both n7, n8
+      n9: dominado(A, uniondis(A, hartogs(A)))
+          by apply prop_dominacion_transitiva(A, A cup hartogs(A), uniondis(A, hartogs(A))), n9a
+      box b10a: assume n10: finito(uniondis(A, hartogs(A)))
+        n11a: finito(uniondis(A, hartogs(A))) and dominado(A, uniondis(A, hartogs(A)))  by both n10, n9
+        n11: finito(A)                                        by apply prop_dominado_finito(uniondis(A, hartogs(A)), A), n11a
+        n12: false                                            by apply n3, n11
+      n13: not finito(uniondis(A, hartogs(A)))                by intro b10a
+      n14: not finito(uniondis(A, hartogs(A)))
+          -> equip(prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))), uniondis(A, hartogs(A)))
+          by n2(uniondis(A, hartogs(A)))
+      n15: equip(prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))), uniondis(A, hartogs(A)))
+          by apply n14, n13
+      n16: dominado(prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))), uniondis(A, hartogs(A)))
+          by apply prop_equipotencia_dominacion(prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))),
+              uniondis(A, hartogs(A))), n15
+      n17: exists f:
+          app(f, prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))), uniondis(A, hartogs(A))) and iny(f)
+          by apply def dominado(prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))),
+              uniondis(A, hartogs(A))), n16
+      box b18a: let f; assume n18:
+          app(f, prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))), uniondis(A, hartogs(A))) and iny(f)
+        n19a: ordinal(hartogs(A)) and not dominado(hartogs(A), A)  by both n4, n5
+        n19b: app(f, prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))), uniondis(A, hartogs(A)))
+            by part n18
+        n19c: (ordinal(hartogs(A)) and not dominado(hartogs(A), A))
+            and app(f, prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))), uniondis(A, hartogs(A)))
+            by both n19a, n19b
+        n19d: iny(f)                                          by part n18
+        n19: ((ordinal(hartogs(A)) and not dominado(hartogs(A), A))
+            and app(f, prod(uniondis(A, hartogs(A)), uniondis(A, hartogs(A))), uniondis(A, hartogs(A))))
+            and iny(f)
+            by both n19c, n19d
+        n20: dominado(A, hartogs(A))                          by apply lema_tarski_dominado(hartogs(A), A, f), n19
+      n21: dominado(A, hartogs(A))                            by obtain n17, b18a
+    n22: (forall x: not finito(x) -> equip(prod(x, x), x)) and not finito(A) -> dominado(A, hartogs(A))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,157 @@
+# prop:funciones-a-producto
+# Proposición
+theorem prop_funciones_a_producto: forall A, B, C:
+    equip(funcs(A, prod(B, C)), prod(funcs(A, B), funcs(A, C)))
+proof
+  box b1a: let A, B, C
+    box b1b: let F
+      n1: F in funcs(A, prod(B, C)) -> exists p: p in prod(funcs(A, B), funcs(A, C))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+          by lema_separar_coordenadas(F, A, B, C)
+    n2: forall F: F in funcs(A, prod(B, C)) -> exists p: p in prod(funcs(A, B), funcs(A, C))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+        by intro b1b
+    box b3a: let F, p, q
+      box b3b: assume n3:
+          (((F in funcs(A, prod(B, C)) and p in prod(funcs(A, B), funcs(A, C)))
+          and q in prod(funcs(A, B), funcs(A, C)))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(q), a), val(seg(q), a)))
+        n4: forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))  by part n3
+        n5: forall a: a in A -> val(F, a) = tuple(val(pri(q), a), val(seg(q), a))  by part n3
+        box b6a: let a
+          box b6b: assume n6: a in A
+            n7: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))  by n4(a)
+            n8: val(F, a) = tuple(val(pri(p), a), val(seg(p), a))  by apply n7, n6
+            n9: a in A -> val(F, a) = tuple(val(pri(q), a), val(seg(q), a))  by n5(a)
+            n10: val(F, a) = tuple(val(pri(q), a), val(seg(q), a))  by apply n9, n6
+            n11: tuple(val(pri(p), a), val(seg(p), a)) = tuple(val(pri(q), a), val(seg(q), a))
+                by rewrite n8, n10
+            n12: val(pri(p), a) = val(pri(q), a) and val(seg(p), a) = val(seg(q), a)
+                by apply teo_par_ordenado(val(pri(p), a), val(seg(p), a), val(pri(q), a), val(seg(q), a)),
+                    n11
+          n13: a in A -> val(pri(p), a) = val(pri(q), a) and val(seg(p), a) = val(seg(q), a)  by intro b6b
+        n14: forall a: a in A -> val(pri(p), a) = val(pri(q), a) and val(seg(p), a) = val(seg(q), a)
+            by intro b6a
+        box b15a: let a
+          n15: a in A -> val(pri(p), a) = val(pri(q), a) and val(seg(p), a) = val(seg(q), a)  by n14(a)
+          box b16a: assume n16a: a in A
+            n16b: val(pri(p), a) = val(pri(q), a) and val(seg(p), a) = val(seg(q), a)  by apply n15, n16a
+            n16c: val(pri(p), a) = val(pri(q), a)             by part n16b
+          n16: a in A -> val(pri(p), a) = val(pri(q), a)      by intro b16a
+        n17: forall a: a in A -> val(pri(p), a) = val(pri(q), a)  by intro b15a
+        box b18a: let a
+          n18: a in A -> val(pri(p), a) = val(pri(q), a) and val(seg(p), a) = val(seg(q), a)  by n14(a)
+          box b19a: assume n19a: a in A
+            n19b: val(pri(p), a) = val(pri(q), a) and val(seg(p), a) = val(seg(q), a)  by apply n18, n19a
+            n19c: val(seg(p), a) = val(seg(q), a)             by part n19b
+          n19: a in A -> val(seg(p), a) = val(seg(q), a)      by intro b19a
+        n20: forall a: a in A -> val(seg(p), a) = val(seg(q), a)  by intro b18a
+        n21a: p in prod(funcs(A, B), funcs(A, C))             by part n3
+        n21b: q in prod(funcs(A, B), funcs(A, C))             by part n3
+        n21c: p in prod(funcs(A, B), funcs(A, C)) and q in prod(funcs(A, B), funcs(A, C))
+            by both n21a, n21b
+        n21d: (p in prod(funcs(A, B), funcs(A, C)) and q in prod(funcs(A, B), funcs(A, C)))
+            and (forall a: a in A -> val(pri(p), a) = val(pri(q), a))
+            by both n21c, n17
+        n21: ((p in prod(funcs(A, B), funcs(A, C)) and q in prod(funcs(A, B), funcs(A, C)))
+            and (forall a: a in A -> val(pri(p), a) = val(pri(q), a)))
+            and (forall a: a in A -> val(seg(p), a) = val(seg(q), a))
+            by both n21d, n20
+        n22: p = q                                            by apply lema_pares_de_funciones_iguales(p, A, B, A, C, q), n21
+      n23: (((F in funcs(A, prod(B, C)) and p in prod(funcs(A, B), funcs(A, C)))
+          and q in prod(funcs(A, B), funcs(A, C)))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(q), a), val(seg(q), a))) -> p = q
+          by intro b3b
+    n24: forall F, p, q:
+        (((F in funcs(A, prod(B, C)) and p in prod(funcs(A, B), funcs(A, C)))
+        and q in prod(funcs(A, B), funcs(A, C)))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(q), a), val(seg(q), a))) -> p = q
+        by intro b3a
+    box b25a: let F, G, p
+      box b25b: assume n25:
+          (((F in funcs(A, prod(B, C)) and G in funcs(A, prod(B, C)))
+          and p in prod(funcs(A, B), funcs(A, C)))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+          and (forall a: a in A -> val(G, a) = tuple(val(pri(p), a), val(seg(p), a)))
+        n26: F in funcs(A, prod(B, C))                        by part n25
+        n27: G in funcs(A, prod(B, C))                        by part n25
+        n28: app(F, A, prod(B, C))                            by apply prop_conjunto_funciones_elementos(F, A, prod(B, C)), n26
+        n29: app(G, A, prod(B, C))                            by apply prop_conjunto_funciones_elementos(G, A, prod(B, C)), n27
+        n30: forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))  by part n25
+        n31: forall a: a in A -> val(G, a) = tuple(val(pri(p), a), val(seg(p), a))  by part n25
+        box b32a: let a
+          box b32b: assume n32: a in A
+            n33: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))  by n30(a)
+            n34: val(F, a) = tuple(val(pri(p), a), val(seg(p), a))  by apply n33, n32
+            n35: a in A -> val(G, a) = tuple(val(pri(p), a), val(seg(p), a))  by n31(a)
+            n36: val(G, a) = tuple(val(pri(p), a), val(seg(p), a))  by apply n35, n32
+            n37: val(F, a) = val(G, a)                        by rewrite n36, n34
+          n38: a in A -> val(F, a) = val(G, a)                by intro b32b
+        n39: forall a: a in A -> val(F, a) = val(G, a)        by intro b32a
+        n40a: app(F, A, prod(B, C)) and app(G, A, prod(B, C))  by both n28, n29
+        n40b: (app(F, A, prod(B, C)) and app(G, A, prod(B, C)))
+            and (forall a: a in A -> val(F, a) = val(G, a))
+            by both n40a, n39
+        n40: F = G                                            by apply lema_aplicacion_extensional(F, A, prod(B, C), G, prod(B, C)), n40b
+      n41: (((F in funcs(A, prod(B, C)) and G in funcs(A, prod(B, C)))
+          and p in prod(funcs(A, B), funcs(A, C)))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+          and (forall a: a in A -> val(G, a) = tuple(val(pri(p), a), val(seg(p), a))) -> F = G
+          by intro b25b
+    n42: forall F, G, p:
+        (((F in funcs(A, prod(B, C)) and G in funcs(A, prod(B, C)))
+        and p in prod(funcs(A, B), funcs(A, C)))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall a: a in A -> val(G, a) = tuple(val(pri(p), a), val(seg(p), a))) -> F = G
+        by intro b25a
+    box b43a: let p
+      n43: p in prod(funcs(A, B), funcs(A, C)) -> exists F: F in funcs(A, prod(B, C))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+          by lema_reunir_coordenadas(p, A, B, C)
+    n44: forall p: p in prod(funcs(A, B), funcs(A, C)) -> exists F: F in funcs(A, prod(B, C))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+        by intro b43a
+    n45a: (forall F: F in funcs(A, prod(B, C)) -> exists p: p in prod(funcs(A, B), funcs(A, C))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall F, p, q:
+        (((F in funcs(A, prod(B, C)) and p in prod(funcs(A, B), funcs(A, C)))
+        and q in prod(funcs(A, B), funcs(A, C)))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(q), a), val(seg(q), a))) -> p = q)
+        by both n2, n24
+    n45b: ((forall F: F in funcs(A, prod(B, C)) -> exists p: p in prod(funcs(A, B), funcs(A, C))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall F, p, q:
+        (((F in funcs(A, prod(B, C)) and p in prod(funcs(A, B), funcs(A, C)))
+        and q in prod(funcs(A, B), funcs(A, C)))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(q), a), val(seg(q), a))) -> p = q))
+        and (forall F, G, p:
+        (((F in funcs(A, prod(B, C)) and G in funcs(A, prod(B, C)))
+        and p in prod(funcs(A, B), funcs(A, C)))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall a: a in A -> val(G, a) = tuple(val(pri(p), a), val(seg(p), a))) -> F = G)
+        by both n45a, n42
+    n45c: (((forall F: F in funcs(A, prod(B, C)) -> exists p: p in prod(funcs(A, B), funcs(A, C))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall F, p, q:
+        (((F in funcs(A, prod(B, C)) and p in prod(funcs(A, B), funcs(A, C)))
+        and q in prod(funcs(A, B), funcs(A, C)))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(q), a), val(seg(q), a))) -> p = q))
+        and (forall F, G, p:
+        (((F in funcs(A, prod(B, C)) and G in funcs(A, prod(B, C)))
+        and p in prod(funcs(A, B), funcs(A, C)))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        and (forall a: a in A -> val(G, a) = tuple(val(pri(p), a), val(seg(p), a))) -> F = G))
+        and (forall p: p in prod(funcs(A, B), funcs(A, C)) -> exists F: F in funcs(A, prod(B, C))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a))))
+        by both n45b, n44
+    n45: equip(funcs(A, prod(B, C)), prod(funcs(A, B), funcs(A, C)))
+        by apply lema_correspondencia_equipotencia{x, y => forall a: a in A
+            -> val(x, a) = tuple(val(pri(y), a), val(seg(y), a))}(funcs(A, prod(B, C)),
+            prod(funcs(A, B), funcs(A, C))), n45c
+qed by intro b1a

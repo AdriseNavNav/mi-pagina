@@ -1,0 +1,122 @@
+# prop:permutada-par-ordenado
+# Proposición
+theorem prop_permutada_par_ordenado[T(_, _)]: forall c, p, y, z:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+    -> ((forall w: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+    or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z))
+    <-> p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c), desc{x' => T(pair(y, z), x')}(c)), x)}(c))
+proof
+  box b1a: let c, p, y, z
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      n2: (forall w: w in desc{x => T(p, x)}(c) <-> w = desc{x => T(pair(y, y), x)}(c)
+          or w = desc{x => T(pair(y, z), x)}(c))
+          <-> p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c), desc{x' => T(pair(y, z), x')}(c)),
+          x)}(c)
+          by apply lema_permutada_dos_elementos{x, y => T(x, y)}(c, p, desc{x => T(pair(y, y), x)}(c),
+              desc{x => T(pair(y, z), x)}(c)), n1
+      box b3a: assume n3: forall w: w in desc{x => T(p, x)}(c)
+          <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+          or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+        box b4a: let w
+          n4: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+              or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+              by n3(w)
+          n5: (forall u: u in desc{x => T(w, x)}(c) <-> u = y) <-> w = desc{x => T(pair(y, y), x)}(c)
+              by apply lema_permutada_unitario{x, y => T(x, y)}(c, w, y), n1
+          n6: (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+              <-> w = desc{x => T(pair(y, z), x)}(c)
+              by apply lema_permutada_dos_elementos{x, y => T(x, y)}(c, w, y, z), n1
+          box b7a: assume n7a: w in desc{x => T(p, x)}(c)
+            n7b: (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+                or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+                by apply n4, n7a
+            box b7b: assume n7c: forall u: u in desc{x => T(w, x)}(c) <-> u = y
+              n7d: w = desc{x => T(pair(y, y), x)}(c)         by apply n5, n7c
+              n7e: w = desc{x => T(pair(y, y), x)}(c) or w = desc{x => T(pair(y, z), x)}(c)  by either n7d
+            box b7c: assume n7f: forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z
+              n7g: w = desc{x => T(pair(y, z), x)}(c)         by apply n6, n7f
+              n7h: w = desc{x => T(pair(y, y), x)}(c) or w = desc{x => T(pair(y, z), x)}(c)  by either n7g
+            n7i: w = desc{x => T(pair(y, y), x)}(c) or w = desc{x => T(pair(y, z), x)}(c)
+                by cases n7b, b7b, b7c
+          box b7d: assume n7j: w = desc{x => T(pair(y, y), x)}(c) or w = desc{x => T(pair(y, z), x)}(c)
+            box b7e: assume n7k: w = desc{x => T(pair(y, y), x)}(c)
+              n7l: forall u: u in desc{x => T(w, x)}(c) <-> u = y  by apply n5, n7k
+              n7m: (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+                  or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+                  by either n7l
+            box b7f: assume n7n: w = desc{x => T(pair(y, z), x)}(c)
+              n7o: forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z  by apply n6, n7n
+              n7p: (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+                  or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+                  by either n7o
+            n7q: (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+                or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+                by cases n7j, b7e, b7f
+            n7r: w in desc{x => T(p, x)}(c)                   by apply n4, n7q
+          n7: w in desc{x => T(p, x)}(c) <-> w = desc{x => T(pair(y, y), x)}(c)
+              or w = desc{x => T(pair(y, z), x)}(c)
+              by iff b7a, b7d
+        n8: forall w: w in desc{x => T(p, x)}(c) <-> w = desc{x => T(pair(y, y), x)}(c)
+            or w = desc{x => T(pair(y, z), x)}(c)
+            by intro b4a
+        n9: p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c), desc{x' => T(pair(y, z), x')}(c)), x)}(c)
+            by apply n2, n8
+      box b10a: assume n10:
+          p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c), desc{x' => T(pair(y, z), x')}(c)), x)}(c)
+        n11: forall w: w in desc{x => T(p, x)}(c) <-> w = desc{x => T(pair(y, y), x)}(c)
+            or w = desc{x => T(pair(y, z), x)}(c)
+            by apply n2, n10
+        box b12a: let w
+          n12: w in desc{x => T(p, x)}(c) <-> w = desc{x => T(pair(y, y), x)}(c)
+              or w = desc{x => T(pair(y, z), x)}(c)
+              by n11(w)
+          n13: (forall u: u in desc{x => T(w, x)}(c) <-> u = y) <-> w = desc{x => T(pair(y, y), x)}(c)
+              by apply lema_permutada_unitario{x, y => T(x, y)}(c, w, y), n1
+          n14: (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+              <-> w = desc{x => T(pair(y, z), x)}(c)
+              by apply lema_permutada_dos_elementos{x, y => T(x, y)}(c, w, y, z), n1
+          box b15a: assume n15a: w in desc{x => T(p, x)}(c)
+            n15b: w = desc{x => T(pair(y, y), x)}(c) or w = desc{x => T(pair(y, z), x)}(c)
+                by apply n12, n15a
+            box b15b: assume n15c: w = desc{x => T(pair(y, y), x)}(c)
+              n15d: forall u: u in desc{x => T(w, x)}(c) <-> u = y  by apply n13, n15c
+              n15e: (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+                  or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+                  by either n15d
+            box b15c: assume n15f: w = desc{x => T(pair(y, z), x)}(c)
+              n15g: forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z  by apply n14, n15f
+              n15h: (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+                  or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+                  by either n15g
+            n15i: (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+                or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+                by cases n15b, b15b, b15c
+          box b15d: assume n15j: (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+              or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+            box b15e: assume n15k: forall u: u in desc{x => T(w, x)}(c) <-> u = y
+              n15l: w = desc{x => T(pair(y, y), x)}(c)        by apply n13, n15k
+              n15m: w = desc{x => T(pair(y, y), x)}(c) or w = desc{x => T(pair(y, z), x)}(c)  by either n15l
+            box b15f: assume n15n: forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z
+              n15o: w = desc{x => T(pair(y, z), x)}(c)        by apply n14, n15n
+              n15p: w = desc{x => T(pair(y, y), x)}(c) or w = desc{x => T(pair(y, z), x)}(c)  by either n15o
+            n15q: w = desc{x => T(pair(y, y), x)}(c) or w = desc{x => T(pair(y, z), x)}(c)
+                by cases n15j, b15e, b15f
+            n15r: w in desc{x => T(p, x)}(c)                  by apply n12, n15q
+          n15: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+              or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+              by iff b15a, b15d
+        n16: forall w: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+            or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+            by intro b12a
+      n17: (forall w: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+          or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z))
+          <-> p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c), desc{x' => T(pair(y, z), x')}(c)),
+          x)}(c)
+          by iff b3a, b10a
+    n18: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+        -> ((forall w: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = y)
+        or (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z))
+        <-> p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c), desc{x' => T(pair(y, z), x')}(c)),
+        x)}(c))
+        by intro b1b
+qed by intro b1a

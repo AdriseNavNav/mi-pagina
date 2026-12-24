@@ -1,0 +1,47 @@
+# prop:composicion-identidad-der
+# Proposición
+theorem prop_composicion_identidad_der: forall R, A: comp(R, id(A)) = restr(R, A)
+proof
+  box b1a: let R, A
+    n1: rel(comp(R, id(A)))                                   by prop_composicion_relacion(R, id(A))
+    n2: rel(restr(R, A))                                      by prop_restriccion_relacion(R, A)
+    box b3a: let a, c
+      n3: tuple(a, c) in comp(R, id(A)) <-> exists b: tuple(a, b) in id(A) and tuple(b, c) in R
+          by prop_composicion_par(R, id(A), a, c)
+      n4: tuple(a, c) in restr(R, A) <-> tuple(a, c) in R and a in A  by prop_restriccion_par(R, A, a, c)
+      box b5a: assume n5: exists b: tuple(a, b) in id(A) and tuple(b, c) in R
+        box b6a: let b; assume n6: tuple(a, b) in id(A) and tuple(b, c) in R
+          n7: tuple(a, b) in id(A)                            by part n6
+          n8: tuple(b, c) in R                                by part n6
+          n9: a in A and a = b                                by apply prop_identidad_par(A, a, b), n7
+          n10: a in A                                         by part n9
+          n11: a = b                                          by part n9
+          n12: tuple(a, c) in R                               by rewrite n11, n8
+          n13: tuple(a, c) in R and a in A                    by both n12, n10
+        n14: tuple(a, c) in R and a in A                      by obtain n5, b6a
+      box b15a: assume n15: tuple(a, c) in R and a in A
+        n16: tuple(a, c) in R                                 by part n15
+        n17: a in A                                           by part n15
+        n18: a = a                                            by refl
+        n19a: a in A and a = a                                by both n17, n18
+        n19: tuple(a, a) in id(A)                             by apply prop_identidad_par(A, a, a), n19a
+        n20: tuple(a, a) in id(A) and tuple(a, c) in R        by both n19, n16
+        n21: exists b: tuple(a, b) in id(A) and tuple(b, c) in R  by witness a for n20
+      n22: (exists b: tuple(a, b) in id(A) and tuple(b, c) in R) <-> tuple(a, c) in R and a in A
+          by iff b5a, b15a
+      box b23a: assume n23a: tuple(a, c) in comp(R, id(A))
+        n23b: exists b: tuple(a, b) in id(A) and tuple(b, c) in R  by apply n3, n23a
+        n23c: tuple(a, c) in R and a in A                     by apply n22, n23b
+        n23d: tuple(a, c) in restr(R, A)                      by apply n4, n23c
+      box b23b: assume n23e: tuple(a, c) in restr(R, A)
+        n23f: tuple(a, c) in R and a in A                     by apply n4, n23e
+        n23g: exists b: tuple(a, b) in id(A) and tuple(b, c) in R  by apply n22, n23f
+        n23h: tuple(a, c) in comp(R, id(A))                   by apply n3, n23g
+      n23: tuple(a, c) in comp(R, id(A)) <-> tuple(a, c) in restr(R, A)  by iff b23a, b23b
+    n24: forall a, c: tuple(a, c) in comp(R, id(A)) <-> tuple(a, c) in restr(R, A)  by intro b3a
+    n25a: rel(comp(R, id(A))) and rel(restr(R, A))            by both n1, n2
+    n25b: (rel(comp(R, id(A))) and rel(restr(R, A)))
+        and (forall a, c: tuple(a, c) in comp(R, id(A)) <-> tuple(a, c) in restr(R, A))
+        by both n25a, n24
+    n25: comp(R, id(A)) = restr(R, A)                         by apply teo_relacion_extensional(comp(R, id(A)), restr(R, A)), n25b
+qed by intro b1a

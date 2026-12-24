@@ -1,0 +1,204 @@
+# teo:minimo-continua
+# Teorema (Weierstrass: mínimo)
+theorem teo_minimo_continua: forall a, b, f, A:
+    ((a in RR and b in RR) and (tuple(a, b) in menor_RR or a = b))
+    and (forall c: c in intervalo(a, b) -> continua(f, A, c)) -> exists d: d in intervalo(a, b)
+    and (forall x: x in intervalo(a, b) -> tuple(val(f, d), val(f, x)) in menor_RR or val(f, d) = val(f, x))
+proof
+  box b1a: let a, b, f, A
+    box b1b: assume n1: ((a in RR and b in RR) and (tuple(a, b) in menor_RR or a = b))
+        and (forall c: c in intervalo(a, b) -> continua(f, A, c))
+      n2: a in RR                                             by part n1
+      n3: b in RR                                             by part n1
+      n4: tuple(a, b) in menor_RR or a = b                    by part n1
+      n5: forall c: c in intervalo(a, b) -> continua(f, A, c)  by part n1
+      n6a: a = a                                              by refl
+      n6: tuple(a, a) in menor_RR or a = a                    by either n6a
+      n7a: a in RR and (tuple(a, a) in menor_RR or a = a)     by both n2, n6
+      n7b: (a in RR and (tuple(a, a) in menor_RR or a = a)) and (tuple(a, b) in menor_RR or a = b)
+          by both n7a, n4
+      n7: a in intervalo(a, b)                                by apply prop_intervalo_elementos(a, a, b), n7b
+      n8a: (forall c: c in intervalo(a, b) -> continua(f, A, c)) and a in intervalo(a, b)  by both n5, n7
+      n8: (a in RR and a in A) and continua(f, A, a)          by apply lema_intervalo_continua(a, b, f, A, a), n8a
+      n9: continua(f, A, a)                                   by part n8
+      n10: app(f, A, RR)                                      by apply lema_continua_aplicacion(f, A, a), n9
+      box b11a: let x
+        box b11b: assume n11: x in A
+          n12a: app(f, A, RR) and x in A                      by both n10, n11
+          n12b: val(f, x) in RR                               by apply prop_aplicacion_valor(f, A, RR, x), n12a
+          n12: opuesto(RR, mas_RR, cero_RR, val(f, x)) in RR
+              by apply aux_gr_op(RR, mas_RR, cero_RR, val(f, x)), teo_grupo_R, n12b
+        n13: x in A -> opuesto(RR, mas_RR, cero_RR, val(f, x)) in RR  by intro b11b
+      n14: forall x: x in A -> opuesto(RR, mas_RR, cero_RR, val(f, x)) in RR  by intro b11a
+      box b15a: assume n15a: forall x: x in A -> opuesto(RR, mas_RR, cero_RR, val(f, x)) in RR
+        box b15b: let x
+          n15b: x in A -> desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a) in RR
+              by rewrite aux_desc_termino(a, opuesto(RR, mas_RR, cero_RR, val(f, x))), n15a(x)
+        n15c: forall x: x in A -> desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a) in RR
+            by intro b15b
+        n15d: exists! f': app(f', A, RR)
+            and (forall x: x in A
+            -> val(f', x) = desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a))
+            by apply lema_funcion_explicita{x, y => y = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a, A,
+                RR), n15c
+        box b15c: let g; assume n15e:
+            (app(g, A, RR)
+            and (forall x: x in A
+            -> val(g, x) = desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a)))
+            and (forall y: app(y, A, RR)
+            and (forall x: x in A
+            -> val(y, x) = desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a)) -> y = g)
+          n15f: app(g, A, RR)                                 by part n15e
+          n15g: forall x: x in A -> val(g, x) = desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a)
+              by part n15e
+          box b15d: let x
+            n15h: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))
+                by rewrite aux_desc_termino(a, opuesto(RR, mas_RR, cero_RR, val(f, x))), n15g(x)
+          n15i: forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))  by intro b15d
+          n15j: app(g, A, RR) and (forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x)))
+              by both n15f, n15i
+          n15k: forall y: app(y, A, RR)
+              and (forall x: x in A
+              -> val(y, x) = desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a)) -> y = g
+              by part n15e
+          box b15e: let w
+            box b15f: assume n15l: app(w, A, RR)
+                and (forall x: x in A -> val(w, x) = opuesto(RR, mas_RR, cero_RR, val(f, x)))
+              n15m: app(w, A, RR)                             by part n15l
+              n15n: forall x: x in A -> val(w, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))  by part n15l
+              box b15g: let x
+                n15o: x in A -> val(w, x) = desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a)
+                    by rewrite aux_desc_termino(a, opuesto(RR, mas_RR, cero_RR, val(f, x))), n15n(x)
+              n15p: forall x: x in A
+                  -> val(w, x) = desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a)
+                  by intro b15g
+              n15q: app(w, A, RR)
+                  and (forall x: x in A
+                  -> val(w, x) = desc{x' => x' = opuesto(RR, mas_RR, cero_RR, val(f, x))}(a))
+                  by both n15m, n15p
+              n15r: w = g                                     by apply n15k(w), n15q
+            n15s: app(w, A, RR)
+                and (forall x: x in A -> val(w, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))) -> w = g
+                by intro b15f
+          n15t: forall w: app(w, A, RR)
+              and (forall x: x in A -> val(w, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))) -> w = g
+              by intro b15e
+          n15u: (app(g, A, RR)
+              and (forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))))
+              and (forall w: app(w, A, RR)
+              and (forall x: x in A -> val(w, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))) -> w = g)
+              by both n15j, n15t
+          n15v: exists! g: app(g, A, RR)
+              and (forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x)))
+              by witness g for n15u
+        n15w: exists! g: app(g, A, RR)
+            and (forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x)))
+            by obtain n15d, b15c
+      n15x: (forall x: x in A -> opuesto(RR, mas_RR, cero_RR, val(f, x)) in RR) -> exists! g:
+          app(g, A, RR) and (forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x)))
+          by intro b15a
+      n15: exists! g: app(g, A, RR)
+          and (forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x)))
+          by apply n15x, n14
+      box b16a: let g; assume n16:
+          (app(g, A, RR) and (forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))))
+          and (forall w: app(w, A, RR)
+          and (forall x: x in A -> val(w, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))) -> w = g)
+        n17: app(g, A, RR)                                    by part n16
+        n18: forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))  by part n16
+        box b19a: let c
+          box b19b: assume n19: c in intervalo(a, b)
+            n20a: (forall c': c' in intervalo(a, b) -> continua(f, A, c')) and c in intervalo(a, b)
+                by both n5, n19
+            n20: (c in RR and c in A) and continua(f, A, c)
+                by apply lema_intervalo_continua(a, b, f, A, c), n20a
+            n21: continua(f, A, c)                            by part n20
+            n22a: continua(f, A, c) and app(g, A, RR)         by both n21, n17
+            n22b: (continua(f, A, c) and app(g, A, RR))
+                and (forall x: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x)))
+                by both n22a, n18
+            n22: continua(g, A, c)                            by apply prop_continua_opuesta(f, A, c, g), n22b
+          n23: c in intervalo(a, b) -> continua(g, A, c)      by intro b19b
+        n24: forall c: c in intervalo(a, b) -> continua(g, A, c)  by intro b19a
+        n25a: (a in RR and b in RR) and (tuple(a, b) in menor_RR or a = b)  by part n1
+        n25b: ((a in RR and b in RR) and (tuple(a, b) in menor_RR or a = b))
+            and (forall c: c in intervalo(a, b) -> continua(g, A, c))
+            by both n25a, n24
+        n25: exists d: d in intervalo(a, b)
+            and (forall x: x in intervalo(a, b) -> tuple(val(g, x), val(g, d)) in menor_RR
+            or val(g, x) = val(g, d))
+            by apply teo_maximo_continua(a, b, g, A), n25b
+        box b26a: let d; assume n26: d in intervalo(a, b)
+            and (forall x: x in intervalo(a, b) -> tuple(val(g, x), val(g, d)) in menor_RR
+            or val(g, x) = val(g, d))
+          n27: d in intervalo(a, b)                           by part n26
+          n28: forall x: x in intervalo(a, b) -> tuple(val(g, x), val(g, d)) in menor_RR
+              or val(g, x) = val(g, d)
+              by part n26
+          n29a: (forall c: c in intervalo(a, b) -> continua(f, A, c)) and d in intervalo(a, b)
+              by both n5, n27
+          n29: (d in RR and d in A) and continua(f, A, d)
+              by apply lema_intervalo_continua(a, b, f, A, d), n29a
+          n30: d in A                                         by part n29
+          n31: d in A -> val(g, d) = opuesto(RR, mas_RR, cero_RR, val(f, d))  by n18(d)
+          n32: val(g, d) = opuesto(RR, mas_RR, cero_RR, val(f, d))  by apply n31, n30
+          box b33a: let x
+            box b33b: assume n33: x in intervalo(a, b)
+              n34a: (forall c: c in intervalo(a, b) -> continua(f, A, c)) and x in intervalo(a, b)
+                  by both n5, n33
+              n34: (x in RR and x in A) and continua(f, A, x)
+                  by apply lema_intervalo_continua(a, b, f, A, x), n34a
+              n35: x in A                                     by part n34
+              n36: x in A -> val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))  by n18(x)
+              n37: val(g, x) = opuesto(RR, mas_RR, cero_RR, val(f, x))  by apply n36, n35
+              n38: x in intervalo(a, b) -> tuple(val(g, x), val(g, d)) in menor_RR or val(g, x) = val(g, d)
+                  by n28(x)
+              n39: tuple(val(g, x), val(g, d)) in menor_RR or val(g, x) = val(g, d)  by apply n38, n33
+              n40a: app(f, A, RR) and d in A                  by both n10, n30
+              n40b: val(f, d) in RR                           by apply prop_aplicacion_valor(f, A, RR, d), n40a
+              n40c: val(mas_RR, tuple(val(f, d), opuesto(RR, mas_RR, cero_RR, val(f, d)))) = cero_RR
+                  by apply aux_gr_od(RR, mas_RR, cero_RR, val(f, d)), teo_grupo_R, n40b
+              n40d: app(f, A, RR) and x in A                  by both n10, n35
+              n40e: val(f, x) in RR                           by apply prop_aplicacion_valor(f, A, RR, x), n40d
+              n40f: val(mas_RR, tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(f, x)))) = cero_RR
+                  by apply aux_gr_od(RR, mas_RR, cero_RR, val(f, x)), teo_grupo_R, n40e
+              n40g: val(mas_RR, tuple(val(f, d), opuesto(RR, mas_RR, cero_RR, val(f, d)))) = val(mas_RR,
+                  tuple(val(f, x), opuesto(RR, mas_RR, cero_RR, val(f, x))))
+                  by rewrite n40f, n40c
+              n40h: val(mas_RR, tuple(val(f, d), opuesto(RR, mas_RR, cero_RR, val(f, d)))) = val(mas_RR,
+                  tuple(val(f, x), val(g, x)))
+                  by rewrite n37, n40g
+              n40i: val(mas_RR, tuple(val(f, d), val(g, d))) = val(mas_RR, tuple(val(f, x), val(g, x)))
+                  by rewrite n32, n40h
+              n40j: app(g, A, RR) and x in A                  by both n17, n35
+              n40k: val(g, x) in RR                           by apply prop_aplicacion_valor(g, A, RR, x), n40j
+              n40: tuple(val(f, d), val(f, x)) in menor_RR or val(f, d) = val(f, x)
+                  by apply aux_go_fd(RR, mas_RR, cero_RR, menor_RR, val(f, d), val(f, x), val(g, x),
+                      val(g, d)), teo_R_grupo_ordenado, n40b, n40e, n40k, n39, n40i
+            n41: x in intervalo(a, b) -> tuple(val(f, d), val(f, x)) in menor_RR or val(f, d) = val(f, x)
+                by intro b33b
+          n42: forall x: x in intervalo(a, b) -> tuple(val(f, d), val(f, x)) in menor_RR
+              or val(f, d) = val(f, x)
+              by intro b33a
+          n43: d in intervalo(a, b)
+              and (forall x: x in intervalo(a, b) -> tuple(val(f, d), val(f, x)) in menor_RR
+              or val(f, d) = val(f, x))
+              by both n27, n42
+          n44: exists d: d in intervalo(a, b)
+              and (forall x: x in intervalo(a, b) -> tuple(val(f, d), val(f, x)) in menor_RR
+              or val(f, d) = val(f, x))
+              by witness d for n43
+        n45: exists d: d in intervalo(a, b)
+            and (forall x: x in intervalo(a, b) -> tuple(val(f, d), val(f, x)) in menor_RR
+            or val(f, d) = val(f, x))
+            by obtain n25, b26a
+      n46: exists d: d in intervalo(a, b)
+          and (forall x: x in intervalo(a, b) -> tuple(val(f, d), val(f, x)) in menor_RR
+          or val(f, d) = val(f, x))
+          by obtain n15, b16a
+    n47: ((a in RR and b in RR) and (tuple(a, b) in menor_RR or a = b))
+        and (forall c: c in intervalo(a, b) -> continua(f, A, c)) -> exists d: d in intervalo(a, b)
+        and (forall x: x in intervalo(a, b) -> tuple(val(f, d), val(f, x)) in menor_RR
+        or val(f, d) = val(f, x))
+        by intro b1b
+qed by intro b1a

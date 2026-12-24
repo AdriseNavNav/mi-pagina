@@ -1,0 +1,71 @@
+# teo:union-del-filtro-es-funcion
+# Teorema
+theorem teo_union_del_filtro_es_funcion: forall G, I: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I)))
+    -> fun(union(G)) and union(G) subset prod(I, 2)
+proof
+  box b1a: let G, I
+    box b1b: assume n1: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I)))
+      box b2a: let z
+        box b2b: assume n2: z in union(G)
+          n3: exists p: p in G and z in p                     by apply prop_union_general_elementos(G, z), n2
+          box b4a: let p; assume n4: p in G and z in p
+            n5: p in G                                        by part n4
+            n6: z in p                                        by part n4
+            n7: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I))) and p in G  by both n1, n5
+            n8: p in fun_fin(I)                               by apply lema_filtro_contenido(G, fun_fin(I), ord_inv(fun_fin(I)), p), n7
+            n9: (p subset prod(I, 2) and finito(p)) and fun(p)
+                by apply prop_funciones_finitas_elementos(p, I), n8
+            n10: p subset prod(I, 2)                          by part n9
+            n11a: p subset prod(I, 2) and z in p              by both n10, n6
+            n11: z in prod(I, 2)                              by apply lema_elemento_de_contenido(p, prod(I, 2), z), n11a
+          n12: z in prod(I, 2)                                by obtain n3, b4a
+        n13: z in union(G) -> z in prod(I, 2)                 by intro b2b
+      n14: forall z: z in union(G) -> z in prod(I, 2)         by intro b2a
+      n15: union(G) subset prod(I, 2)                         by apply def subset(union(G), prod(I, 2)), n14
+      n16: rel(prod(I, 2))                                    by prop_producto_relacion(I, 2)
+      n17a: rel(prod(I, 2)) and union(G) subset prod(I, 2)    by both n16, n15
+      n17: rel(union(G))                                      by apply prop_subconjunto_relacion(prod(I, 2), union(G)), n17a
+      box b18a: let a, b, c
+        box b18b: assume n18: tuple(a, b) in union(G) and tuple(a, c) in union(G)
+          n19: tuple(a, b) in union(G)                        by part n18
+          n20: tuple(a, c) in union(G)                        by part n18
+          n21: exists p: p in G and tuple(a, b) in p
+              by apply prop_union_general_elementos(G, tuple(a, b)), n19
+          n22: exists q: q in G and tuple(a, c) in q
+              by apply prop_union_general_elementos(G, tuple(a, c)), n20
+          box b23a: let p; assume n23: p in G and tuple(a, b) in p
+            box b24a: let q; assume n24: q in G and tuple(a, c) in q
+              n25a: p in G                                    by part n23
+              n25b: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I))) and p in G  by both n1, n25a
+              n25c: q in G                                    by part n24
+              n25: (filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I))) and p in G) and q in G
+                  by both n25b, n25c
+              n26: exists r: ((r in G and p subset r) and q subset r) and fun(r)
+                  by apply lema_cota_de_dos_condiciones_del_filtro(G, I, p, q), n25
+              box b27a: let r; assume n27: ((r in G and p subset r) and q subset r) and fun(r)
+                n28: p subset r                               by part n27
+                n29: q subset r                               by part n27
+                n30: fun(r)                                   by part n27
+                n31: tuple(a, b) in p                         by part n23
+                n32: tuple(a, c) in q                         by part n24
+                n33a: p subset r and tuple(a, b) in p         by both n28, n31
+                n33: tuple(a, b) in r                         by apply lema_elemento_de_contenido(p, r, tuple(a, b)), n33a
+                n34a: q subset r and tuple(a, c) in q         by both n29, n32
+                n34: tuple(a, c) in r                         by apply lema_elemento_de_contenido(q, r, tuple(a, c)), n34a
+                n35a: fun(r) and tuple(a, b) in r             by both n30, n33
+                n35: val(r, a) = b                            by apply prop_valor_caracterizacion(r, a, b), n35a
+                n36a: fun(r) and tuple(a, c) in r             by both n30, n34
+                n36: val(r, a) = c                            by apply prop_valor_caracterizacion(r, a, c), n36a
+                n37: b = c                                    by rewrite n35, n36
+              n38: b = c                                      by obtain n26, b27a
+            n39: b = c                                        by obtain n22, b24a
+          n40: b = c                                          by obtain n21, b23a
+        n41: tuple(a, b) in union(G) and tuple(a, c) in union(G) -> b = c  by intro b18b
+      n42: forall a, b, c: tuple(a, b) in union(G) and tuple(a, c) in union(G) -> b = c  by intro b18a
+      n43: rel(union(G)) and (forall a, b, c: tuple(a, b) in union(G) and tuple(a, c) in union(G) -> b = c)
+          by both n17, n42
+      n44: fun(union(G))                                      by apply def fun(union(G)), n43
+      n45: fun(union(G)) and union(G) subset prod(I, 2)       by both n44, n15
+    n46: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I))) -> fun(union(G)) and union(G) subset prod(I, 2)
+        by intro b1b
+qed by intro b1a

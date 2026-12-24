@@ -1,0 +1,138 @@
+# teo:normal-creciente
+# Teorema (Las operaciones normales son crecientes)
+theorem teo_normal_creciente[U(_, _)]: forall c:
+    ((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+    and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+    and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+    beta in gamma and y in desc{x => U(beta, x)}(c)) -> forall beta: ordinal(beta) -> forall xi:
+    xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+proof
+  box b1a: let c
+    box b1b: assume n1:
+        ((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+        and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))
+      n2: forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))  by part n1
+      n3: forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)  by part n1
+      n4: forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => U(beta, x)}(c)
+          by part n1
+      box b5a: let xi
+        n5: not xi in 0                                       by prop_cero_sin_elementos(xi)
+        box b6a: assume n6a: xi in 0
+          n6b: false                                          by apply n5, n6a
+          n6c: desc{x => U(xi, x)}(c) < desc{x => U(0, x)}(c)  by absurd n6b
+        n6: xi in 0 -> desc{x => U(xi, x)}(c) < desc{x => U(0, x)}(c)  by intro b6a
+      n7: forall xi: xi in 0 -> desc{x => U(xi, x)}(c) < desc{x => U(0, x)}(c)  by intro b5a
+      box b8a: let beta
+        box b8b: assume n8: ordinal(beta)
+            and (forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c))
+          n9: ordinal(beta)                                   by part n8
+          n10: forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)  by part n8
+          n11: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))  by n2(beta)
+          n12: ordinal(desc{x => U(beta, x)}(c))              by apply n11, n9
+          n13: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)  by n3(beta)
+          n14: desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)  by apply n13, n9
+          n15: ordinal(suc(beta)) -> ordinal(desc{x => U(suc(beta), x)}(c))  by n2(suc(beta))
+          n16: ordinal(suc(beta))                             by apply prop_sucesor_ordinal(beta), n9
+          n17: ordinal(desc{x => U(suc(beta), x)}(c))         by apply n15, n16
+          box b18a: let xi
+            box b18b: assume n18: xi in suc(beta)
+              n19: xi in beta or xi = beta                    by apply prop_sucesor_elementos(beta, xi), n18
+              n20: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)  by n10(xi)
+              box b21a: assume n21: xi in beta
+                n22: desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)  by apply n20, n21
+                n23a: ordinal(desc{x => U(beta, x)}(c))
+                    and desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+                    by both n12, n22
+                n23: ordinal(desc{x => U(xi, x)}(c))
+                    by apply lema_menor_ordinal(desc{x => U(beta, x)}(c), desc{x => U(xi, x)}(c)), n23a
+                n24: desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c)
+                    by apply aux_odn_tr(desc{x => U(suc(beta), x)}(c), desc{x => U(xi, x)}(c),
+                        desc{x => U(beta, x)}(c)), n17, n22, n14
+              box b25a: assume n25: xi = beta
+                n26: desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c)  by rewrite n25, n14
+              n27: desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c)  by cases n19, b21a, b25a
+            n28: xi in suc(beta) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c)  by intro b18b
+          n29: forall xi: xi in suc(beta) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c)
+              by intro b18a
+        n30: ordinal(beta)
+            and (forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)) -> forall xi:
+            xi in suc(beta) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c)
+            by intro b8b
+      n31: forall beta: ordinal(beta)
+          and (forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)) -> forall xi:
+          xi in suc(beta) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c)
+          by intro b8a
+      box b32a: let beta
+        box b32b: assume n32: limite(beta)
+            and (forall gamma: gamma in beta -> forall xi: xi in gamma
+            -> desc{x => U(xi, x)}(c) < desc{x => U(gamma, x)}(c))
+          n33: limite(beta)                                   by part n32
+          n34: limite(beta) -> forall y: y in desc{x => U(beta, x)}(c) <-> exists gamma: gamma in beta
+              and y in desc{x => U(gamma, x)}(c)
+              by n4(beta)
+          n35: forall y: y in desc{x => U(beta, x)}(c) <-> exists gamma: gamma in beta
+              and y in desc{x => U(gamma, x)}(c)
+              by apply n34, n33
+          box b36a: let xi
+            box b36b: assume n36: xi in beta
+              n37a: ordinal(beta)                             by apply prop_limite_ordinal(beta), n33
+              n37b: ordinal(beta) and xi in beta              by both n37a, n36
+              n37: ordinal(xi)                                by apply lem_elemento_ordinal(beta, xi), n37b
+              n38: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)  by n3(xi)
+              n39: desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)  by apply n38, n37
+              n40: desc{x => U(xi, x)}(c) in desc{x => U(suc(xi), x)}(c)
+                  by apply def <(desc{x => U(xi, x)}(c), desc{x => U(suc(xi), x)}(c)), n39
+              n41: xi < beta                                  by apply def <(xi, beta), n36
+              n42a: limite(beta) and xi < beta                by both n33, n41
+              n42: suc(xi) < beta                             by apply prop_limite_sucesores(beta, xi), n42a
+              n43: suc(xi) in beta                            by apply def <(suc(xi), beta), n42
+              n44: suc(xi) in beta and desc{x => U(xi, x)}(c) in desc{x => U(suc(xi), x)}(c)
+                  by both n43, n40
+              n45: exists gamma: gamma in beta and desc{x => U(xi, x)}(c) in desc{x => U(gamma, x)}(c)
+                  by witness suc(xi) for n44
+              n46: desc{x => U(xi, x)}(c) in desc{x => U(beta, x)}(c) <-> exists gamma: gamma in beta
+                  and desc{x => U(xi, x)}(c) in desc{x => U(gamma, x)}(c)
+                  by n35(desc{x => U(xi, x)}(c))
+              n47: desc{x => U(xi, x)}(c) in desc{x => U(beta, x)}(c)  by apply n46, n45
+              n48: desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+                  by apply def <(desc{x => U(xi, x)}(c), desc{x => U(beta, x)}(c)), n47
+            n49: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)  by intro b36b
+          n50: forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)  by intro b36a
+        n51: limite(beta)
+            and (forall gamma: gamma in beta -> forall xi: xi in gamma
+            -> desc{x => U(xi, x)}(c) < desc{x => U(gamma, x)}(c)) -> forall xi: xi in beta
+            -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+            by intro b32b
+      n52: forall beta: limite(beta)
+          and (forall gamma: gamma in beta -> forall xi: xi in gamma
+          -> desc{x => U(xi, x)}(c) < desc{x => U(gamma, x)}(c)) -> forall xi: xi in beta
+          -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+          by intro b32a
+      n53a: (forall xi: xi in 0 -> desc{x => U(xi, x)}(c) < desc{x => U(0, x)}(c))
+          and (forall beta: ordinal(beta)
+          and (forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)) -> forall xi:
+          xi in suc(beta) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c))
+          by both n7, n31
+      n53: ((forall xi: xi in 0 -> desc{x => U(xi, x)}(c) < desc{x => U(0, x)}(c))
+          and (forall beta: ordinal(beta)
+          and (forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)) -> forall xi:
+          xi in suc(beta) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+          and (forall beta: limite(beta)
+          and (forall gamma: gamma in beta -> forall xi: xi in gamma
+          -> desc{x => U(xi, x)}(c) < desc{x => U(gamma, x)}(c)) -> forall xi: xi in beta
+          -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c))
+          by both n53a, n52
+      n54: forall beta: ordinal(beta) -> forall xi: xi in beta
+          -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+          by apply cor_induccion_transfinita_casos{x => forall xi: xi in x
+              -> desc{x => U(xi, x)}(c) < desc{x' => U(x, x')}(c)}, n53
+    n55: ((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+        and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c)) -> forall beta: ordinal(beta) -> forall xi:
+        xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+        by intro b1b
+qed by intro b1a

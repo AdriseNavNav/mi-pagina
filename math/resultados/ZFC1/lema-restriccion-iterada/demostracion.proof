@@ -1,0 +1,42 @@
+# lema:restriccion-iterada
+# Lema
+theorem lema_restriccion_iterada: forall B, A, f: B subset A -> restr(restr(f, A), B) = restr(f, B)
+proof
+  box b1a: let B, A, f
+    box b1b: assume n1: B subset A
+      n2: forall z: z in B -> z in A                          by apply def subset(B, A), n1
+      n3: rel(restr(restr(f, A), B))                          by prop_restriccion_relacion(restr(f, A), B)
+      n4: rel(restr(f, B))                                    by prop_restriccion_relacion(f, B)
+      box b5a: let a, b
+        n5: a in B -> a in A                                  by n2(a)
+        n6: tuple(a, b) in restr(restr(f, A), B) <-> tuple(a, b) in restr(f, A) and a in B
+            by prop_restriccion_par(restr(f, A), B, a, b)
+        n7: tuple(a, b) in restr(f, A) <-> tuple(a, b) in f and a in A  by prop_restriccion_par(f, A, a, b)
+        n8: tuple(a, b) in restr(f, B) <-> tuple(a, b) in f and a in B  by prop_restriccion_par(f, B, a, b)
+        box b9a: assume n9a: tuple(a, b) in restr(restr(f, A), B)
+          n9b: tuple(a, b) in restr(f, A) and a in B          by apply n6, n9a
+          n9c: tuple(a, b) in restr(f, A)                     by part n9b
+          n9d: tuple(a, b) in f and a in A                    by apply n7, n9c
+          n9e: tuple(a, b) in f                               by part n9d
+          n9f: a in B                                         by part n9b
+          n9g: tuple(a, b) in f and a in B                    by both n9e, n9f
+          n9h: tuple(a, b) in restr(f, B)                     by apply n8, n9g
+        box b9b: assume n9i: tuple(a, b) in restr(f, B)
+          n9j: tuple(a, b) in f and a in B                    by apply n8, n9i
+          n9k: tuple(a, b) in f                               by part n9j
+          n9l: a in B                                         by part n9j
+          n9m: a in A                                         by apply n5, n9l
+          n9n: tuple(a, b) in f and a in A                    by both n9k, n9m
+          n9o: tuple(a, b) in restr(f, A)                     by apply n7, n9n
+          n9p: tuple(a, b) in restr(f, A) and a in B          by both n9o, n9l
+          n9q: tuple(a, b) in restr(restr(f, A), B)           by apply n6, n9p
+        n9: tuple(a, b) in restr(restr(f, A), B) <-> tuple(a, b) in restr(f, B)  by iff b9a, b9b
+      n10: forall a, b: tuple(a, b) in restr(restr(f, A), B) <-> tuple(a, b) in restr(f, B)  by intro b5a
+      n11a: rel(restr(restr(f, A), B)) and rel(restr(f, B))   by both n3, n4
+      n11: (rel(restr(restr(f, A), B)) and rel(restr(f, B)))
+          and (forall a, b: tuple(a, b) in restr(restr(f, A), B) <-> tuple(a, b) in restr(f, B))
+          by both n11a, n10
+      n12: restr(restr(f, A), B) = restr(f, B)
+          by apply teo_relacion_extensional(restr(restr(f, A), B), restr(f, B)), n11
+    n13: B subset A -> restr(restr(f, A), B) = restr(f, B)    by intro b1b
+qed by intro b1a

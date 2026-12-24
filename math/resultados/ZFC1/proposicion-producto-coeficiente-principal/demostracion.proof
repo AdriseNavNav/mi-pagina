@@ -1,0 +1,174 @@
+# prop:producto-coeficiente-principal
+# Proposición
+theorem prop_producto_coeficiente_principal: forall A, mas_A, por_A, cero_A, uno_A, p, q, m, k:
+    (((((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+    and m in omega) and k in omega) and grado_men(cero_A, p, suc(m))) and grado_men(cero_A, q, suc(k))
+    -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), m + k) = val(por_A, tuple(val(p, m), val(q, k)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, p, q, m, k
+    box b1b: assume n1:
+        (((((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+        and m in omega) and k in omega) and grado_men(cero_A, p, suc(m))) and grado_men(cero_A, q, suc(k))
+      n2: m in omega                                          by part n1
+      n3: k in omega                                          by part n1
+      n4: grado_men(cero_A, p, suc(m))                        by part n1
+      n5: grado_men(cero_A, q, suc(k))                        by part n1
+      box b6a: let i
+        box b6b: assume n6: i in omega and (i <= m + k and i != m)
+          n7: i in omega                                      by part n6
+          n8: i <= m + k                                      by part n6
+          n9: i != m                                          by part n6
+          n10a: m in omega and i in omega                     by both n2, n7
+          n10: (m < i or m = i) or i < m                      by apply teo_tricotomia(m, i), n10a
+          box b11a: assume n11a: m = i
+            n11b: i = i                                       by refl
+            n11c: i = m                                       by rewrite n11a, n11b
+            n11d: false                                       by apply n9, n11c
+          n11: m != i                                         by intro b11a
+          box b12a: assume n12a: m < i
+            n12b: m < i or i < m                              by either n12a
+          box b12b: assume n12c: m = i
+            n12d: false                                       by apply n11, n12c
+            n12e: m < i or i < m                              by absurd n12d
+          box b12c: assume n12f: i < m
+            n12g: m < i or i < m                              by either n12f
+          n12: m < i or i < m                                 by cases n10, b12a, b12b, b12c
+          box b13a: assume n13: m < i
+            n14: suc(m) <= i                                  by apply aux_nat_suc(i, m), n7, n13
+            n15a: grado_men(cero_A, p, suc(m)) and i in omega  by both n4, n7
+            n15b: (grado_men(cero_A, p, suc(m)) and i in omega) and suc(m) <= i  by both n15a, n14
+            n15: val(p, i) = cero_A                           by apply prop_grado_menor_valor(cero_A, p, suc(m), i), n15b
+            n16a: anillo(A, mas_A, por_A, cero_A, uno_A)      by part n1
+            n16b: app(q, omega, A)                            by part n1
+            n16c: app(q, omega, A) and m + k - i in omega     by both n16b, lema_diferencia_en_omega(m + k, i)
+            n16d: val(q, m + k - i) in A                      by apply prop_aplicacion_valor(q, omega, A, m + k - i), n16c
+            n16e: val(por_A, tuple(cero_A, val(q, m + k - i))) = cero_A
+                by apply aux_an_ci(A, mas_A, por_A, cero_A, uno_A, val(q, m + k - i)), n16a, n16d
+            n16: val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A  by rewrite n15, n16e
+          box b17a: assume n17: i < m
+            n18a: m in omega and k in omega                   by both n2, n3
+            n18: m + k in omega                               by apply prop_suma_en_omega(m, k), n18a
+            n19a: i in omega and m + k in omega               by both n7, n18
+            n19b: (i in omega and m + k in omega) and i <= m + k  by both n19a, n8
+            n19: m + k - i in omega and i + (m + k - i) = m + k
+                by apply prop_diferencia_valor(i, m + k), n19b
+            n20: m + k - i in omega                           by part n19
+            n21: i + (m + k - i) = m + k                      by part n19
+            n22a: suc(i) <= m                                 by apply aux_nat_suc(m, i), n2, n17
+            n22b: suc(i) = i + 1                              by apply aux_om_su(i), n7
+            n22c: i + 1 <= m                                  by rewrite n22b, n22a
+            n22d: suc(k) = k + 1                              by apply aux_om_su(k), n3
+            n22e: k + 1 + m + (i + (m + k - i)) = k + 1 + m + (i + (m + k - i))  by refl
+            n22f: k + 1 = 1 + k                               by apply aux_om_co(k, 1), n3, prop_uno_en_omega
+            n22g: i + (m + k - i) = m + k - i + i             by apply aux_om_co(i, m + k - i), n7, n20
+            n22h: 1 + k in omega                              by apply aux_om_cl(1, k), prop_uno_en_omega, n3
+            n22i: 1 + k + m in omega                          by apply aux_om_cl(1 + k, m), n22h, n2
+            n22j: 1 + k + m + (m + k - i) + i = 1 + k + m + (m + k - i + i)
+                by apply aux_om_as(1 + k + m, m + k - i, i), n22i, n20, n7
+            n22k: 1 + k + m + (m + k - i) = 1 + k + (m + k - i) + m
+                by apply aux_om_rc(1 + k, m, m + k - i), n22h, n2, n20
+            n22l: 1 + k + (m + k - i) = 1 + (m + k - i) + k
+                by apply aux_om_rc(1, k, m + k - i), prop_uno_en_omega, n3, n20
+            n22m: 1 + (m + k - i) = m + k - i + 1             by apply aux_om_co(1, m + k - i), prop_uno_en_omega, n20
+            n22n: m + k - i + 1 in omega                      by apply aux_om_cl(m + k - i, 1), n20, prop_uno_en_omega
+            n22o: m + k - i + 1 + k in omega                  by apply aux_om_cl(m + k - i + 1, k), n22n, n3
+            n22p: m + k - i + 1 + k + m + i = m + k - i + 1 + k + i + m
+                by apply aux_om_rc(m + k - i + 1 + k, m, i), n22o, n2, n7
+            n22q: m + k - i + 1 + k + i = m + k - i + 1 + i + k
+                by apply aux_om_rc(m + k - i + 1, k, i), n22n, n3, n7
+            n22r: m + k - i + 1 + i = m + k - i + i + 1
+                by apply aux_om_rc(m + k - i, 1, i), n20, prop_uno_en_omega, n7
+            n22s: m + k - i + i in omega                      by apply aux_om_cl(m + k - i, i), n20, n7
+            n22t: m + k - i + i + 1 in omega                  by apply aux_om_cl(m + k - i + i, 1), n22s, prop_uno_en_omega
+            n22u: m + k - i + i + 1 + k + m = m + k - i + i + 1 + (k + m)
+                by apply aux_om_as(m + k - i + i + 1, k, m), n22t, n3, n2
+            n22v: m + k = k + m                               by apply aux_om_co(m, k), n2, n3
+            n22w: m + k - i + i + 1 = m + k - i + (i + 1)
+                by apply aux_om_as(m + k - i, i, 1), n20, n7, prop_uno_en_omega
+            n22x: k + 1 + m + (i + (m + k - i)) = 1 + k + m + (i + (m + k - i))  by rewrite n22f, n22e
+            n22y: k + 1 + m + (i + (m + k - i)) = 1 + k + m + (m + k - i + i)  by rewrite n22g, n22x
+            n22z: k + 1 + m + (i + (m + k - i)) = 1 + k + m + (m + k - i) + i  by rewrite n22j, n22y
+            n22aa: k + 1 + m + (i + (m + k - i)) = 1 + k + (m + k - i) + m + i  by rewrite n22k, n22z
+            n22ab: k + 1 + m + (i + (m + k - i)) = 1 + (m + k - i) + k + m + i  by rewrite n22l, n22aa
+            n22ac: k + 1 + m + (i + (m + k - i)) = m + k - i + 1 + k + m + i  by rewrite n22m, n22ab
+            n22ad: k + 1 + m + (i + (m + k - i)) = m + k - i + 1 + k + i + m  by rewrite n22p, n22ac
+            n22ae: k + 1 + m + (i + (m + k - i)) = m + k - i + 1 + i + k + m  by rewrite n22q, n22ad
+            n22af: k + 1 + m + (i + (m + k - i)) = m + k - i + i + 1 + k + m  by rewrite n22r, n22ae
+            n22ag: k + 1 + m + (i + (m + k - i)) = m + k - i + i + 1 + (k + m)  by rewrite n22u, n22af
+            n22ah: k + 1 + m + (i + (m + k - i)) = m + k - i + i + 1 + (m + k)  by rewrite n22v, n22ag
+            n22ai: k + 1 + m + (i + (m + k - i)) = m + k - i + (i + 1) + (m + k)  by rewrite n22w, n22ah
+            n22aj: suc(k) + m + (i + (m + k - i)) = m + k - i + (i + 1) + (m + k)  by rewrite n22d, n22ai
+            n22ak: suc(k) + m + (i + (m + k - i)) = m + k - i + (i + 1) + (i + (m + k - i))
+                by rewrite n21, n22aj
+            n22al: suc(k) in omega                            by apply prop_sucesor_en_omega(k), n3
+            n22am: suc(k) + m in omega                        by apply aux_om_cl(suc(k), m), n22al, n2
+            n22an: i + 1 in omega                             by apply aux_om_cl(i, 1), n7, prop_uno_en_omega
+            n22ao: m + k - i + (i + 1) in omega               by apply aux_om_cl(m + k - i, i + 1), n20, n22an
+            n22ap: i + (m + k - i) in omega                   by apply aux_om_cl(i, m + k - i), n7, n20
+            n22aq: suc(k) + m = m + k - i + (i + 1)
+                by apply aux_om_ca(suc(k) + m, m + k - i + (i + 1), i + (m + k - i)), n22am, n22ao, n22ap,
+                    n22ak
+            n22: suc(k) <= m + k - i
+                by apply aux_os_fd(suc(k), m + k - i, i + 1, m), n22al, n20, n22an, n2, n22c, n22aq
+            n23a: grado_men(cero_A, q, suc(k)) and m + k - i in omega  by both n5, n20
+            n23b: (grado_men(cero_A, q, suc(k)) and m + k - i in omega) and suc(k) <= m + k - i
+                by both n23a, n22
+            n23: val(q, m + k - i) = cero_A
+                by apply prop_grado_menor_valor(cero_A, q, suc(k), m + k - i), n23b
+            n24a: anillo(A, mas_A, por_A, cero_A, uno_A)      by part n1
+            n24b: app(p, omega, A)                            by part n1
+            n24c: app(p, omega, A) and i in omega             by both n24b, n7
+            n24d: val(p, i) in A                              by apply prop_aplicacion_valor(p, omega, A, i), n24c
+            n24e: val(por_A, tuple(val(p, i), cero_A)) = cero_A
+                by apply aux_an_cd(A, mas_A, por_A, cero_A, uno_A, val(p, i)), n24a, n24d
+            n24: val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A  by rewrite n23, n24e
+          n25: val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A  by cases n12, b13a, b17a
+        n26: i in omega and (i <= m + k and i != m)
+            -> val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A
+            by intro b6b
+        box b27a: assume n27a: i in omega
+          box b27b: assume n27b: i <= m + k and i != m
+            n27c: i in omega and (i <= m + k and i != m)      by both n27a, n27b
+            n27d: val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A  by apply n26, n27c
+          n27e: i <= m + k and i != m -> val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A
+              by intro b27b
+        n27: i in omega -> i <= m + k and i != m -> val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A
+            by intro b27a
+      n28: forall i: i in omega -> i <= m + k and i != m
+          -> val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A
+          by intro b6a
+      n29a: 0 <= k                                            by apply aux_nat_cero(k), n3
+      n29b: m + k in omega                                    by apply aux_om_cl(m, k), n2, n3
+      n29c: m + k + 0 = m + k                                 by apply aux_om_nd(m + k), n29b
+      n29d: m + k + 0 = m + k + 0                             by refl
+      n29e: m + k = m + k + 0                                 by rewrite n29c, n29d
+      n29: m <= m + k                                         by apply aux_os_fd(m, m + k, 0, k), n2, n29b, prop_cero_en_omega, n3, n29a, n29e
+      n30: m + k in omega                                     by n29b
+      n31a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+          and m in omega
+          by part n1
+      n31b: (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+          and m in omega) and m + k in omega
+          by both n31a, n29b
+      n31c: ((((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+          and m in omega) and m + k in omega) and m <= m + k
+          by both n31b, n29
+      n31d: (((((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+          and m in omega) and m + k in omega) and m <= m + k)
+          and (forall i: i in omega -> i <= m + k and i != m
+          -> val(por_A, tuple(val(p, i), val(q, m + k - i))) = cero_A)
+          by both n31c, n28
+      n31: val(prod_suc(A, mas_A, por_A, cero_A, p, q), m + k) = val(por_A,
+          tuple(val(p, m), val(q, m + k - m)))
+          by apply lema_producto_sucesiones_un_termino(A, mas_A, por_A, cero_A, uno_A, p, q, m, m + k), n31d
+      n32: m + k = m + k                                      by refl
+      n33a: m in omega and k in omega                         by both n2, n3
+      n33b: (m in omega and k in omega) and m + k = m + k     by both n33a, n32
+      n33: m + k - m = k                                      by apply lema_diferencia_unica(m, k, m + k), n33b
+      n34: val(prod_suc(A, mas_A, por_A, cero_A, p, q), m + k) = val(por_A, tuple(val(p, m), val(q, k)))
+          by rewrite n33, n31
+    n35: (((((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+        and m in omega) and k in omega) and grado_men(cero_A, p, suc(m))) and grado_men(cero_A, q, suc(k))
+        -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), m + k) = val(por_A, tuple(val(p, m), val(q, k)))
+        by intro b1b
+qed by intro b1a

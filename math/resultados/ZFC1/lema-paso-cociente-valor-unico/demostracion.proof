@@ -1,0 +1,118 @@
+# lema:paso-cociente-valor-unico
+# Lema (Un valor para cada par de clases)
+theorem lema_paso_cociente_valor_unico[P(_, _, _)]: forall R, A, Q, a, b:
+    (((equivalencia(R, A) and (forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)))
+    and (forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z)) and P(u, v, w)
+    -> z = w)) and a in cociente(A, R)) and b in cociente(A, R) -> exists! z: exists u, v:
+    ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q) and P(u, v, z)
+proof
+  box b1a: let R, A, Q, a, b
+    box b1b: assume n1:
+        (((equivalencia(R, A) and (forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)))
+        and (forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z))
+        and P(u, v, w) -> z = w)) and a in cociente(A, R)) and b in cociente(A, R)
+      n2: equivalencia(R, A)                                  by part n1
+      n3: forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)  by part n1
+      n4: forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z)) and P(u, v, w)
+          -> z = w
+          by part n1
+      n5: ((R subset prod(A, A) and reflexiva(R, A)) and simetrica(R)) and transitiva(R)
+          by apply def equivalencia(R, A), n2
+      n6: R subset prod(A, A)                                 by part n5
+      n7: a in cociente(A, R) <-> exists x: x in A and a = clase(x, R)
+          by apply prop_cociente_elementos(A, R, a), n6
+      n8a: a in cociente(A, R)                                by part n1
+      n8: exists x: x in A and a = clase(x, R)                by apply n7, n8a
+      n9: b in cociente(A, R) <-> exists y: y in A and b = clase(y, R)
+          by apply prop_cociente_elementos(A, R, b), n6
+      n10a: b in cociente(A, R)                               by part n1
+      n10: exists y: y in A and b = clase(y, R)               by apply n9, n10a
+      box b11a: let x; assume n11: x in A and a = clase(x, R)
+        box b12a: let y; assume n12: y in A and b = clase(y, R)
+          n13: x in A and y in A -> exists z: z in Q and P(x, y, z)  by n3(x, y)
+          n14a: x in A                                        by part n11
+          n14b: y in A                                        by part n12
+          n14c: x in A and y in A                             by both n14a, n14b
+          n14: exists z: z in Q and P(x, y, z)                by apply n13, n14c
+          box b15a: let z; assume n15: z in Q and P(x, y, z)
+            n16a: a = clase(x, R)                             by part n11
+            n16b: (x in A and y in A) and a = clase(x, R)     by both n14c, n16a
+            n16c: b = clase(y, R)                             by part n12
+            n16d: ((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)  by both n16b, n16c
+            n16e: z in Q                                      by part n15
+            n16f: (((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q
+                by both n16d, n16e
+            n16g: P(x, y, z)                                  by part n15
+            n16: ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q) and P(x, y, z)
+                by both n16f, n16g
+            n17: exists x, y: ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q)
+                and P(x, y, z)
+                by witness x, y for n16
+            box b18a: let w
+              box b18b: assume n18: exists x, y:
+                  ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and w in Q)
+                  and P(x, y, w)
+                box b19a: let u, v; assume n19:
+                    ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and w in Q)
+                    and P(u, v, w)
+                  n20: a = clase(u, R)                        by part n19
+                  n21: b = clase(v, R)                        by part n19
+                  n22: a = clase(x, R)                        by n16a
+                  n23: b = clase(y, R)                        by n16c
+                  n24: clase(x, R) = clase(u, R)              by rewrite n16a, n20
+                  n25: clase(y, R) = clase(v, R)              by rewrite n16c, n21
+                  n26: u in A and v in A                      by part n19
+                  n27a: u in A                                by part n19
+                  n27b: equivalencia(R, A) and u in A         by both n2, n27a
+                  n27: clase(x, R) = clase(u, R) <-> tuple(x, u) in R
+                      by apply prop_clase_igual_sii(R, A, x, u), n27b
+                  n28a: v in A                                by part n19
+                  n28b: equivalencia(R, A) and v in A         by both n2, n28a
+                  n28: clase(y, R) = clase(v, R) <-> tuple(y, v) in R
+                      by apply prop_clase_igual_sii(R, A, y, v), n28b
+                  n29a: tuple(x, u) in R                      by apply n27, n24
+                  n29b: tuple(y, v) in R                      by apply n28, n25
+                  n29c: tuple(x, u) in R and tuple(y, v) in R  by both n29a, n29b
+                  n29d: (tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z)  by both n29c, n16g
+                  n29e: P(u, v, w)                            by part n19
+                  n29: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z)) and P(u, v, w)
+                      by both n29d, n29e
+                  n30: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z)) and P(u, v, w) -> z = w
+                      by n4(x, y, u, v, z, w)
+                  n31: z = w                                  by apply n30, n29
+                  n32a: w = w                                 by refl
+                  n32: w = z                                  by rewrite n31, n32a
+                n33: w = z                                    by obtain n18, b19a
+              n34: (exists x, y:
+                  ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and w in Q)
+                  and P(x, y, w)) -> w = z
+                  by intro b18b
+            n35: forall w:
+                (exists x, y: ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and w in Q)
+                and P(x, y, w)) -> w = z
+                by intro b18a
+            n36: (exists x, y:
+                ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q)
+                and P(x, y, z))
+                and (forall w:
+                (exists x, y: ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and w in Q)
+                and P(x, y, w)) -> w = z)
+                by both n17, n35
+            n37: exists! z: exists x, y:
+                ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q) and P(x, y, z)
+                by witness z for n36
+          n38: exists! z: exists x, y:
+              ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q) and P(x, y, z)
+              by obtain n14, b15a
+        n39: exists! z: exists x, y:
+            ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q) and P(x, y, z)
+            by obtain n10, b12a
+      n40: exists! z: exists x, y:
+          ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q) and P(x, y, z)
+          by obtain n8, b11a
+    n41: (((equivalencia(R, A) and (forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)))
+        and (forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z))
+        and P(u, v, w) -> z = w)) and a in cociente(A, R)) and b in cociente(A, R) -> exists! z: exists x,
+        y: ((((x in A and y in A) and a = clase(x, R)) and b = clase(y, R)) and z in Q) and P(x, y, z)
+        by intro b1b
+qed by intro b1a

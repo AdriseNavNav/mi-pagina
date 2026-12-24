@@ -1,0 +1,160 @@
+# teo:recursion
+# Teorema (Teorema de recursión)
+theorem teo_recursion: forall a, A, g: a in A and app(g, A, A) -> exists! f:
+    (app(f, omega, A) and val(f, 0) = a) and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+proof
+  box b1a: let a, A, g
+    box b1b: assume n1: a in A and app(g, A, A)
+      n2: a in A                                              by part n1
+      n3: app(g, A, A)                                        by part n1
+      n4: exists G: app(G, prod(omega, A), A)
+          and (forall n: n in omega -> forall x: x in A -> val(G, tuple(n, x)) = val(g, x))
+          by apply lema_recursion_auxiliar(g, A), n3
+      box b5a: let G; assume n5: app(G, prod(omega, A), A)
+          and (forall n: n in omega -> forall x: x in A -> val(G, tuple(n, x)) = val(g, x))
+        n6: app(G, prod(omega, A), A)                         by part n5
+        n7: forall n: n in omega -> forall x: x in A -> val(G, tuple(n, x)) = val(g, x)  by part n5
+        n8a: a in A and app(G, prod(omega, A), A)             by both n2, n6
+        n8: exists! f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+            by apply teo_recursion_general(a, A, G), n8a
+        box b9a: let f
+          box b9b: assume n9: app(f, omega, A)
+            box b10a: let n
+              box b10b: assume n10: n in omega
+                n11a: app(f, omega, A) and n in omega         by both n9, n10
+                n11: val(f, n) in A                           by apply prop_aplicacion_valor(f, omega, A, n), n11a
+                n12: n in omega -> forall x: x in A -> val(G, tuple(n, x)) = val(g, x)  by n7(n)
+                n13: forall x: x in A -> val(G, tuple(n, x)) = val(g, x)  by apply n12, n10
+                n14: val(f, n) in A -> val(G, tuple(n, val(f, n))) = val(g, val(f, n))  by n13(val(f, n))
+                n15: val(G, tuple(n, val(f, n))) = val(g, val(f, n))  by apply n14, n11
+              n16: n in omega -> val(G, tuple(n, val(f, n))) = val(g, val(f, n))  by intro b10b
+            n17: forall n: n in omega -> val(G, tuple(n, val(f, n))) = val(g, val(f, n))  by intro b10a
+            box b18a: assume n18: forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))
+              box b19a: let n
+                box b19b: assume n19: n in omega
+                  n20: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))  by n18(n)
+                  n21: val(f, suc(n)) = val(G, tuple(n, val(f, n)))  by apply n20, n19
+                  n22: n in omega -> val(G, tuple(n, val(f, n))) = val(g, val(f, n))  by n17(n)
+                  n23: val(G, tuple(n, val(f, n))) = val(g, val(f, n))  by apply n22, n19
+                  n24: val(f, suc(n)) = val(g, val(f, n))     by rewrite n21, n23
+                n25: n in omega -> val(f, suc(n)) = val(g, val(f, n))  by intro b19b
+              n26: forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))  by intro b19a
+            box b27a: assume n27: forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))
+              box b28a: let n
+                box b28b: assume n28: n in omega
+                  n29: n in omega -> val(f, suc(n)) = val(g, val(f, n))  by n27(n)
+                  n30: val(f, suc(n)) = val(g, val(f, n))     by apply n29, n28
+                  n31: n in omega -> val(G, tuple(n, val(f, n))) = val(g, val(f, n))  by n17(n)
+                  n32: val(G, tuple(n, val(f, n))) = val(g, val(f, n))  by apply n31, n28
+                  n33: val(f, suc(n)) = val(G, tuple(n, val(f, n)))  by rewrite n32, n30
+                n34: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))  by intro b28b
+              n35: forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))  by intro b28a
+            n36: (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))) <-> forall n:
+                n in omega -> val(f, suc(n)) = val(g, val(f, n))
+                by iff b18a, b27a
+            box b37a: assume n37a: (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+              n37b: app(f, omega, A) and val(f, 0) = a        by part n37a
+              n37c: forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))  by part n37a
+              n37d: forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))  by apply n36, n37c
+              n37e: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+                  by both n37b, n37d
+            box b37b: assume n37f: (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+              n37g: app(f, omega, A) and val(f, 0) = a        by part n37f
+              n37h: forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))  by part n37f
+              n37i: forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))  by apply n36, n37h
+              n37j: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+                  by both n37g, n37i
+            n37: (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+                <-> (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+                by iff b37a, b37b
+          n38: app(f, omega, A)
+              -> ((app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+              <-> (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))))
+              by intro b9b
+        n39: forall f: app(f, omega, A)
+            -> ((app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+            <-> (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))))
+            by intro b9a
+        box b40a: let F; assume n40:
+            ((app(F, omega, A) and val(F, 0) = a)
+            and (forall n: n in omega -> val(F, suc(n)) = val(G, tuple(n, val(F, n)))))
+            and (forall f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))) -> f = F)
+          n41: (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(G, tuple(n, val(F, n))))
+              by part n40
+          n42: forall f: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))) -> f = F
+              by part n40
+          n43: app(F, omega, A)                               by part n40
+          n44: app(F, omega, A)
+              -> ((app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(G, tuple(n, val(F, n))))
+              <-> (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(g, val(F, n))))
+              by n39(F)
+          n45: (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(G, tuple(n, val(F, n))))
+              <-> (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(g, val(F, n)))
+              by apply n44, n43
+          n46: (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(g, val(F, n)))
+              by apply n45, n41
+          box b47a: let f
+            box b47b: assume n47: (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+              n48: app(f, omega, A)                           by part n47
+              n49: app(f, omega, A)
+                  -> ((app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+                  <-> (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))))
+                  by n39(f)
+              n50: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+                  <-> (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+                  by apply n49, n48
+              n51: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+                  by apply n50, n47
+              n52: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))) -> f = F
+                  by n42(f)
+              n53: f = F                                      by apply n52, n51
+            n54: (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))) -> f = F
+                by intro b47b
+          n55: forall f: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))) -> f = F
+              by intro b47a
+          n56: ((app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(g, val(F, n))))
+              and (forall f: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))) -> f = F)
+              by both n46, n55
+          n57: exists! f: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+              by witness F for n56
+        n58: exists! f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+            by obtain n8, b40a
+      n59: exists! f: (app(f, omega, A) and val(f, 0) = a)
+          and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+          by obtain n4, b5a
+    n60: a in A and app(g, A, A) -> exists! f: (app(f, omega, A) and val(f, 0) = a)
+        and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+        by intro b1b
+qed by intro b1a

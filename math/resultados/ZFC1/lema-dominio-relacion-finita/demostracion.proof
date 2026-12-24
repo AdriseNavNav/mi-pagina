@@ -1,0 +1,75 @@
+# lema:dominio-relacion-finita
+# Lema
+theorem lema_dominio_relacion_finita: forall p, A, B: finito(p) and p subset prod(A, B) -> finito(dom(p))
+proof
+  box b1a: let p, A, B
+    box b1b: assume n1: finito(p) and p subset prod(A, B)
+      n2: finito(p)                                           by part n1
+      n3: p subset prod(A, B)                                 by part n1
+      box b4a: let a, b
+        box b4b: assume n4a: a in A and b in B
+          n4b: a in A                                         by part n4a
+        n4: a in A and b in B -> a in A                       by intro b4b
+      n5: forall a, b: a in A and b in B -> a in A            by intro b4a
+      box b6a: assume n6a: forall a, b: a in A and b in B -> a in A
+        box b6b: let a
+          n6b: forall b: a in A and b in B -> desc{x => x = a}(p) in A
+              by rewrite aux_desc_termino(p, a), n6a(a)
+        n6c: forall a, b: a in A and b in B -> desc{x => x = a}(p) in A  by intro b6b
+        n6d: exists f: app(f, prod(A, B), A)
+            and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => x = a}(p))
+            by apply lema_funcion_explicita_pares{x, y, z => z = x}(p, A, B, A), n6c
+        box b6c: let f; assume n6e: app(f, prod(A, B), A)
+            and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => x = a}(p))
+          n6f: app(f, prod(A, B), A)                          by part n6e
+          n6g: forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => x = a}(p)  by part n6e
+          box b6d: let a
+            n6h: forall b: a in A and b in B -> val(f, tuple(a, b)) = a
+                by rewrite aux_desc_termino(p, a), n6g(a)
+          n6i: forall a, b: a in A and b in B -> val(f, tuple(a, b)) = a  by intro b6d
+          n6j: app(f, prod(A, B), A) and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = a)
+              by both n6f, n6i
+          n6k: exists f: app(f, prod(A, B), A)
+              and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = a)
+              by witness f for n6j
+        n6l: exists f: app(f, prod(A, B), A) and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = a)
+            by obtain n6d, b6c
+      n6m: (forall a, b: a in A and b in B -> a in A) -> exists f: app(f, prod(A, B), A)
+          and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = a)
+          by intro b6a
+      n6: exists f: app(f, prod(A, B), A) and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = a)
+          by apply n6m, n5
+      box b7a: let f; assume n7: app(f, prod(A, B), A)
+          and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = a)
+        n8: app(f, prod(A, B), A)                             by part n7
+        n9: forall a, b: a in A and b in B -> val(f, tuple(a, b)) = a  by part n7
+        n10: (fun(f) and dom(f) = prod(A, B)) and im(f) subset A  by apply def app(f, prod(A, B), A), n8
+        n11: fun(f)                                           by part n10
+        n12: dom(f) = prod(A, B)                              by part n10
+        n13: forall q: q in p -> q in prod(A, B)              by apply def subset(p, prod(A, B)), n3
+        box b14a: let x
+          box b14b: assume n14: x in dom(p)
+            n15: exists y: tuple(x, y) in p                   by apply prop_dominio_elementos(p, x), n14
+            box b16a: let y; assume n16: tuple(x, y) in p
+              n17: tuple(x, y) in p -> tuple(x, y) in prod(A, B)  by n13(tuple(x, y))
+              n18: tuple(x, y) in prod(A, B)                  by apply n17, n16
+              n19: x in A and y in B                          by apply prop_par_en_producto(A, B, x, y), n18
+              n20: x in A and y in B -> val(f, tuple(x, y)) = x  by n9(x, y)
+              n21: val(f, tuple(x, y)) = x                    by apply n20, n19
+              n22: tuple(x, y) in dom(f)                      by rewrite n12, n18
+              n23a: fun(f) and tuple(x, y) in dom(f)          by both n11, n22
+              n23b: (fun(f) and tuple(x, y) in dom(f)) and tuple(x, y) in p  by both n23a, n16
+              n23: val(f, tuple(x, y)) in imagen(f, p)
+                  by apply prop_valor_en_imagen_conjunto(f, tuple(x, y), p), n23b
+              n24: x in imagen(f, p)                          by rewrite n21, n23
+            n25: x in imagen(f, p)                            by obtain n15, b16a
+          n26: x in dom(p) -> x in imagen(f, p)               by intro b14b
+        n27: forall x: x in dom(p) -> x in imagen(f, p)       by intro b14a
+        n28: dom(p) subset imagen(f, p)                       by apply def subset(dom(p), imagen(f, p)), n27
+        n29a: fun(f) and finito(p)                            by both n11, n2
+        n29: finito(imagen(f, p))                             by apply prop_imagen_finito(f, p), n29a
+        n30a: finito(imagen(f, p)) and dom(p) subset imagen(f, p)  by both n29, n28
+        n30: finito(dom(p))                                   by apply cor_subconjunto_finito(imagen(f, p), dom(p)), n30a
+      n31: finito(dom(p))                                     by obtain n6, b7a
+    n32: finito(p) and p subset prod(A, B) -> finito(dom(p))  by intro b1b
+qed by intro b1a

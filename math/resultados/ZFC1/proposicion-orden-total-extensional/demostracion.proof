@@ -1,0 +1,42 @@
+# prop:orden-total-extensional
+# Proposición
+theorem prop_orden_total_extensional: forall R, A: ord_total(R, A) -> extensional(R, A)
+proof
+  box b1a: let R, A
+    box b1b: assume n1: ord_total(R, A)
+      n2: ord_estricto(R, A) and conexa(R, A)                 by apply def ord_total(R, A), n1
+      n3: ord_estricto(R, A)                                  by part n2
+      n4: conexa(R, A)                                        by part n2
+      n5: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)  by apply def ord_estricto(R, A), n3
+      n6: irreflexiva(R, A)                                   by part n5
+      n7: forall a, b: a in A and b in A -> (tuple(a, b) in R or a = b) or tuple(b, a) in R
+          by apply def conexa(R, A), n4
+      box b8a: let a, b
+        box b8b: assume n8: (a in A and b in A) and pred(A, a, R) = pred(A, b, R)
+          n9: a in A                                          by part n8
+          n10: b in A                                         by part n8
+          n11: pred(A, a, R) = pred(A, b, R)                  by part n8
+          n12a: pred(A, b, R) = pred(A, b, R)                 by refl
+          n12: pred(A, b, R) = pred(A, a, R)                  by rewrite n11, n12a
+          n13a: irreflexiva(R, A) and a in A                  by both n6, n9
+          n13b: (irreflexiva(R, A) and a in A) and pred(A, a, R) = pred(A, b, R)  by both n13a, n11
+          n13: not tuple(a, b) in R                           by apply lema_segmento_igual_no_relacionados(R, A, a, b), n13b
+          n14a: irreflexiva(R, A) and b in A                  by both n6, n10
+          n14b: (irreflexiva(R, A) and b in A) and pred(A, b, R) = pred(A, a, R)  by both n14a, n12
+          n14: not tuple(b, a) in R                           by apply lema_segmento_igual_no_relacionados(R, A, b, a), n14b
+          n15: a in A and b in A -> (tuple(a, b) in R or a = b) or tuple(b, a) in R  by n7(a, b)
+          n16a: a in A and b in A                             by part n8
+          n16b: (tuple(a, b) in R or a = b) or tuple(b, a) in R  by apply n15, n16a
+          box b16a: assume n16c: tuple(a, b) in R
+            n16d: false                                       by apply n13, n16c
+            n16e: a = b                                       by absurd n16d
+          box b16b: assume n16f: a = b
+          box b16c: assume n16g: tuple(b, a) in R
+            n16h: false                                       by apply n14, n16g
+            n16i: a = b                                       by absurd n16h
+          n16: a = b                                          by cases n16b, b16a, b16b, b16c
+        n17: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b  by intro b8b
+      n18: forall a, b: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b  by intro b8a
+      n19: extensional(R, A)                                  by apply def extensional(R, A), n18
+    n20: ord_total(R, A) -> extensional(R, A)                 by intro b1b
+qed by intro b1a

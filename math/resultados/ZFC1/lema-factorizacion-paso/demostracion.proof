@@ -1,0 +1,125 @@
+# lema:factorizacion-paso
+# Lema
+theorem lema_factorizacion_paso: forall p, q:
+    (((primo(p) and q in ZZ) and tuple(cero_ZZ, q) in menor_ZZ)
+    and (exists k, s: suc_primos(s, k) and q = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)))
+    and (forall u: primo(u) and divide(u, q) -> tuple(u, p) in menor_ZZ or u = p) -> exists k, s:
+    suc_primos(s, k) and val(por_ZZ, tuple(q, p)) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)
+proof
+  box b1a: let p, q
+    box b1b: assume n1:
+        (((primo(p) and q in ZZ) and tuple(cero_ZZ, q) in menor_ZZ)
+        and (exists k, s: suc_primos(s, k) and q = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)))
+        and (forall u: primo(u) and divide(u, q) -> tuple(u, p) in menor_ZZ or u = p)
+      n2: primo(p)                                            by part n1
+      n3: forall u: primo(u) and divide(u, q) -> tuple(u, p) in menor_ZZ or u = p  by part n1
+      n4: exists k, s: suc_primos(s, k) and q = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)  by part n1
+      box b5a: let k, s; assume n5: suc_primos(s, k) and q = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)
+        n6: suc_primos(s, k)                                  by part n5
+        n7: q = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)            by part n5
+        n8: app(s, omega, ZZ) and k in omega                  by apply lema_sucp_datos(s, k), n6
+        n9: p in ZZ                                           by apply lema_primo_entero(p), n2
+        n10: app(s, omega, ZZ)                                by part n8
+        n11a: app(s, omega, ZZ) and p in ZZ                   by both n10, n9
+        n11: exists t: app(t, omega, ZZ)
+            and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p))
+            by apply lema_sucesion_prolongada(s, ZZ, p, k), n11a
+        box b12a: let i
+          box b12b: assume n12: i in omega and i < k
+            n13: i < k                                        by part n12
+            n14a: i in omega                                  by part n12
+            n14b: suc_primos(s, k) and i in omega             by both n6, n14a
+            n14c: (suc_primos(s, k) and i in omega) and i < k  by both n14b, n13
+            n14: primo(val(s, i))                             by apply lema_sucp_primo(s, k, i), n14c
+            n15a: app(s, omega, ZZ) and i in omega            by both n10, n14a
+            n15: forall n: n in omega -> i < n -> divide(val(s, i), prod_fin(ZZ, por_ZZ, uno_ZZ, s, n))
+                by apply lema_factor_divide_producto(s, i), n15a
+            n16: k in omega -> i < k -> divide(val(s, i), prod_fin(ZZ, por_ZZ, uno_ZZ, s, k))  by n15(k)
+            n17a: k in omega                                  by part n8
+            n17: divide(val(s, i), prod_fin(ZZ, por_ZZ, uno_ZZ, s, k))  by apply n16, n17a, n13
+            n18: divide(val(s, i), q)                         by rewrite n7, n17
+            n19: primo(val(s, i)) and divide(val(s, i), q) -> tuple(val(s, i), p) in menor_ZZ
+                or val(s, i) = p
+                by n3(val(s, i))
+            n20a: primo(val(s, i)) and divide(val(s, i), q)   by both n14, n18
+            n20: tuple(val(s, i), p) in menor_ZZ or val(s, i) = p  by apply n19, n20a
+          n21: i in omega and i < k -> tuple(val(s, i), p) in menor_ZZ or val(s, i) = p  by intro b12b
+        n22: forall i: i in omega and i < k -> tuple(val(s, i), p) in menor_ZZ or val(s, i) = p
+            by intro b12a
+        box b23a: let t; assume n23: app(t, omega, ZZ)
+            and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p))
+          n24: forall i: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)
+              by part n23
+          n25a: suc_primos(s, k) and primo(p)                 by both n6, n2
+          n25b: app(t, omega, ZZ)                             by part n23
+          n25c: (suc_primos(s, k) and primo(p)) and app(t, omega, ZZ)  by both n25a, n25b
+          n25d: ((suc_primos(s, k) and primo(p)) and app(t, omega, ZZ))
+              and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i))
+              and (not i < k -> val(t, i) = p))
+              by both n25c, n24
+          n25e: (((suc_primos(s, k) and primo(p)) and app(t, omega, ZZ))
+              and (forall i: i in omega -> (i < k -> val(t, i) = val(s, i))
+              and (not i < k -> val(t, i) = p)))
+              and (forall i: i in omega and i < k -> tuple(val(s, i), p) in menor_ZZ or val(s, i) = p)
+              by both n25d, n22
+          n25: suc_primos(t, suc(k))                          by apply lema_sucp_prolongacion(s, k, p, t), n25e
+          n26a: anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(t, omega, ZZ)
+              by both teo_Z_anillo, n25b
+          n26b: k in omega                                    by part n8
+          n26c: (anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(t, omega, ZZ)) and k in omega
+              by both n26a, n26b
+          n26: prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(k)) = val(por_ZZ,
+              tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, t, k), val(t, k)))
+              by apply prop_producto_finita_sucesor(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, t, k), n26c
+          n27: k in omega -> (k < k -> val(t, k) = val(s, k)) and (not k < k -> val(t, k) = p)  by n24(k)
+          box b28a: assume n28a: k < k
+            n28b: false                                       by apply teo_orden_irreflexivo(k), n26b, n28a
+          n28: not k < k                                      by intro b28a
+          n29a: (k < k -> val(t, k) = val(s, k)) and (not k < k -> val(t, k) = p)  by apply n27, n26b
+          n29b: not k < k -> val(t, k) = p                    by part n29a
+          n29: val(t, k) = p                                  by apply n29b, n28
+          box b30a: let i
+            box b30b: assume n30: i in omega
+              box b31a: assume n31: i < k
+                n32: i in omega -> (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)
+                    by n24(i)
+                n33a: (i < k -> val(t, i) = val(s, i)) and (not i < k -> val(t, i) = p)  by apply n32, n30
+                n33b: i < k -> val(t, i) = val(s, i)          by part n33a
+                n33: val(t, i) = val(s, i)                    by apply n33b, n31
+              n34: i < k -> val(t, i) = val(s, i)             by intro b31a
+            n35: i in omega -> i < k -> val(t, i) = val(s, i)  by intro b30b
+          n36: forall i: i in omega -> i < k -> val(t, i) = val(s, i)  by intro b30a
+          n37a: (anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(t, omega, ZZ)) and app(s, omega, ZZ)
+              by both n26a, n10
+          n37b: ((anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(t, omega, ZZ))
+              and app(s, omega, ZZ)) and k in omega
+              by both n37a, n26b
+          n37c: (((anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(t, omega, ZZ))
+              and app(s, omega, ZZ)) and k in omega)
+              and (forall i: i in omega -> i < k -> val(t, i) = val(s, i))
+              by both n37b, n36
+          n37: prod_fin(ZZ, por_ZZ, uno_ZZ, t, k) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)
+              by apply prop_producto_finita_coincide(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, t, s, k), n37c
+          n38a: val(por_ZZ, tuple(q, p)) = val(por_ZZ, tuple(q, p))  by refl
+          n38b: val(por_ZZ, tuple(q, p)) = val(por_ZZ, tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, s, k), p))
+              by rewrite n7, n38a
+          n38c: val(por_ZZ, tuple(q, p)) = val(por_ZZ, tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, t, k), p))
+              by rewrite n37, n38b
+          n38d: val(por_ZZ, tuple(q, p)) = val(por_ZZ, tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, t, k), val(t, k)))
+              by rewrite n29, n38c
+          n38: val(por_ZZ, tuple(q, p)) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(k))  by rewrite n26, n38d
+          n39: suc_primos(t, suc(k)) and val(por_ZZ, tuple(q, p)) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(k))
+              by both n25, n38
+          n40: exists k, s: suc_primos(s, k)
+              and val(por_ZZ, tuple(q, p)) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)
+              by witness suc(k), t for n39
+        n41: exists k, s: suc_primos(s, k) and val(por_ZZ, tuple(q, p)) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)
+            by obtain n11, b23a
+      n42: exists k, s: suc_primos(s, k) and val(por_ZZ, tuple(q, p)) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)
+          by obtain n4, b5a
+    n43: (((primo(p) and q in ZZ) and tuple(cero_ZZ, q) in menor_ZZ)
+        and (exists k, s: suc_primos(s, k) and q = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)))
+        and (forall u: primo(u) and divide(u, q) -> tuple(u, p) in menor_ZZ or u = p) -> exists k, s:
+        suc_primos(s, k) and val(por_ZZ, tuple(q, p)) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, k)
+        by intro b1b
+qed by intro b1a

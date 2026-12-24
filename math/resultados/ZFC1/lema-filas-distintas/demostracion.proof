@@ -1,0 +1,56 @@
+# lema:filas-distintas
+# Lema
+theorem lema_filas_distintas: forall G, n, k:
+    filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+    and (exists p, m: ((p in G and m in omega) and tuple(tuple(n, m), 0) in p)
+    and tuple(tuple(k, m), 1) in p) -> valn(G, nom_fila(n)) != valn(G, nom_fila(k))
+proof
+  box b1a: let G, n, k
+    box b1b: assume n1: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+        and (exists p, m: ((p in G and m in omega) and tuple(tuple(n, m), 0) in p)
+        and tuple(tuple(k, m), 1) in p)
+      n2: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))  by part n1
+      n3: exists p, m: ((p in G and m in omega) and tuple(tuple(n, m), 0) in p)
+          and tuple(tuple(k, m), 1) in p
+          by part n1
+      box b4a: let p, m; assume n4: ((p in G and m in omega) and tuple(tuple(n, m), 0) in p)
+          and tuple(tuple(k, m), 1) in p
+        n5a: p in G                                           by part n4
+        n5b: tuple(tuple(k, m), 1) in p                       by part n4
+        n5: p in G and tuple(tuple(k, m), 1) in p             by both n5a, n5b
+        n6: exists p: p in G and tuple(tuple(k, m), 1) in p   by witness p for n5
+        n7: m in valn(G, nom_fila(k))                         by apply prop_valor_de_fila(G, m, k), n2, n6
+        box b8a: assume n8: valn(G, nom_fila(n)) = valn(G, nom_fila(k))
+          n9: m in valn(G, nom_fila(n))                       by rewrite n8, n7
+          n10: exists p: p in G and tuple(tuple(n, m), 1) in p  by apply prop_valor_de_fila(G, m, n), n2, n9
+          box b11a: let q; assume n11: q in G and tuple(tuple(n, m), 1) in q
+            n12a: q in G                                      by part n11
+            n12b: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+                and q in G
+                by both n2, n12a
+            n12c: tuple(tuple(n, m), 1) in q                  by part n11
+            n12: (filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+                and q in G) and tuple(tuple(n, m), 1) in q
+                by both n12b, n12c
+            n13a: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+                and p in G
+                by both n2, n5a
+            n13b: tuple(tuple(n, m), 0) in p                  by part n4
+            n13: (filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+                and p in G) and tuple(tuple(n, m), 0) in p
+                by both n13a, n13b
+            n14: val(union(G), tuple(n, m)) = 1
+                by apply lema_valor_de_la_union_del_filtro(G, prod(omega, omega), q, tuple(n, m), 1), n12
+            n15: val(union(G), tuple(n, m)) = 0
+                by apply lema_valor_de_la_union_del_filtro(G, prod(omega, omega), p, tuple(n, m), 0), n13
+            n16: 1 = 0                                        by rewrite n14, n15
+            n17: 1 != 0                                       by lema_uno_distinto_cero
+            n18: false                                        by apply n17, n16
+          n19: false                                          by obtain n10, b11a
+        n20: valn(G, nom_fila(n)) != valn(G, nom_fila(k))     by intro b8a
+      n21: valn(G, nom_fila(n)) != valn(G, nom_fila(k))       by obtain n3, b4a
+    n22: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+        and (exists p, m: ((p in G and m in omega) and tuple(tuple(n, m), 0) in p)
+        and tuple(tuple(k, m), 1) in p) -> valn(G, nom_fila(n)) != valn(G, nom_fila(k))
+        by intro b1b
+qed by intro b1a

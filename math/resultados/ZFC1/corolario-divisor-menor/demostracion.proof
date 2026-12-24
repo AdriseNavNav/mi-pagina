@@ -1,0 +1,34 @@
+# cor:divisor-menor
+# Corolario
+theorem cor_divisor_menor: forall a, b: divide(a, b) and tuple(cero_ZZ, b) in menor_ZZ
+    -> tuple(a, b) in menor_ZZ or a = b
+proof
+  box b1a: let a, b
+    box b1b: assume n1: divide(a, b) and tuple(cero_ZZ, b) in menor_ZZ
+      n2: divide(a, b)                                        by part n1
+      n3: tuple(cero_ZZ, b) in menor_ZZ                       by part n1
+      n4a: (grupo(ZZ, mas_ZZ, cero_ZZ) and ord_total(menor_ZZ, ZZ))
+          and (forall x, y, z: ((x in ZZ and y in ZZ) and z in ZZ) and tuple(x, y) in menor_ZZ
+          -> tuple(val(mas_ZZ, tuple(x, z)), val(mas_ZZ, tuple(y, z))) in menor_ZZ)
+          by apply def grupo_ord(ZZ, mas_ZZ, cero_ZZ, menor_ZZ), teo_Z_grupo_ordenado
+      n4b: ord_total(menor_ZZ, ZZ)                            by part n4a
+      n4: b != cero_ZZ                                        by apply aux_tot_en(menor_ZZ, ZZ, cero_ZZ, b), n4b, n3
+      n5a: divide(a, b) and b != cero_ZZ                      by both n2, n4
+      n5: tuple(abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, a), abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, b)) in menor_ZZ
+          or abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, a) = abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, b)
+          by apply prop_divide_cota(a, b), n5a
+      n6: tuple(cero_ZZ, b) in menor_ZZ or cero_ZZ = b        by either n3
+      n7: abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, b) = b
+          by apply prop_absoluto_no_negativo(cero_ZZ, b, menor_ZZ, ZZ, mas_ZZ), n6
+      n8a: a in ZZ                                            by apply lema_divisor_entero(a, b), n2
+      n8b: grupo_ord(ZZ, mas_ZZ, cero_ZZ, menor_ZZ) and a in ZZ  by both teo_Z_grupo_ordenado, n8a
+      n8: tuple(a, abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, a)) in menor_ZZ
+          or a = abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, a)
+          by apply prop_absoluto_mayor(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, a), n8b
+      n9a: tuple(a, abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, b)) in menor_ZZ
+          or a = abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, b)
+          by apply aux_tot_tr_d(menor_ZZ, ZZ, a, abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, a),
+              abs(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, b)), n4b, n8, n5
+      n9: tuple(a, b) in menor_ZZ or a = b                    by rewrite n7, n9a
+    n10: divide(a, b) and tuple(cero_ZZ, b) in menor_ZZ -> tuple(a, b) in menor_ZZ or a = b  by intro b1b
+qed by intro b1a

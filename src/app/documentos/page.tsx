@@ -17,7 +17,7 @@ function existe(ruta: string) {
 export default function Documentos() {
   return (
     <>
-      <Hero titulo="Documentos y CV">
+      <Hero titulo="Documentos y CV" simbolo="∫">
         <p>Currículum, apuntes y otros documentos escritos en LaTeX.</p>
       </Hero>
       <div className="mx-auto max-w-3xl px-5 py-12">
@@ -27,7 +27,7 @@ export default function Documentos() {
             return (
               <li key={d.archivo} className="flex items-center justify-between gap-4 py-5">
                 <div>
-                  <h2 className="font-slab text-lg text-white">{d.titulo}</h2>
+                  <h2 className="font-titulo text-2xl text-white">{d.titulo}</h2>
                   <p className="text-sm text-texto-suave">{d.descripcion}</p>
                 </div>
                 {disponible ? (

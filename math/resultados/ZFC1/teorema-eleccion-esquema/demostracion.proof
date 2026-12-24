@@ -1,0 +1,53 @@
+# teo:eleccion-esquema
+# Teorema (Elección simultánea)
+theorem teo_eleccion_esquema[P(_, _)]: forall F, Z: (forall x: x in F -> exists y: y in Z and P(x, y))
+    -> exists f: app(f, F, Z) and (forall x: x in F -> P(x, val(f, x)))
+proof
+  box b1a: let F, Z
+    box b1b: assume n1: forall x: x in F -> exists y: y in Z and P(x, y)
+      box b2a: let p
+        n2: p in sep{q => exists x, y: q = tuple(x, y) and P(x, y)}(prod(F, Z)) <-> p in prod(F, Z)
+            and (exists x, y: p = tuple(x, y) and P(x, y))
+            by prop_separacion_elementos{x => exists x', y: x = tuple(x', y) and P(x', y)}(prod(F, Z), p)
+      n3: forall p: p in sep{q => exists x, y: q = tuple(x, y) and P(x, y)}(prod(F, Z))
+          <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y))
+          by intro b2a
+      n4: exists R: forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y))
+          by witness sep{q => exists x, y: q = tuple(x, y) and P(x, y)}(prod(F, Z)) for n3
+      box b5a: let R; assume n5: forall p: p in R <-> p in prod(F, Z)
+          and (exists x, y: p = tuple(x, y) and P(x, y))
+        n6a: (forall x: x in F -> exists y: y in Z and P(x, y))
+            and (forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y)))
+            by both n1, n5
+        n6: rel(R) and dom(R) = F                             by apply lema_relacion_de_esquema{x, y => P(x, y)}(F, Z, R), n6a
+        n7: rel(R)                                            by part n6
+        n8: dom(R) = F                                        by part n6
+        n9: forall Q: rel(Q) -> exists g: (fun(g) and g subset Q) and dom(g) = dom(Q)
+            by lema_uniformizacion
+        n10: rel(R) -> exists g: (fun(g) and g subset R) and dom(g) = dom(R)  by n9(R)
+        n11: exists g: (fun(g) and g subset R) and dom(g) = dom(R)  by apply n10, n7
+        box b12a: let g; assume n12: (fun(g) and g subset R) and dom(g) = dom(R)
+          n13a: fun(g)                                        by part n12
+          n13b: g subset R                                    by part n12
+          n13c: dom(g) = dom(R)                               by part n12
+          n13d: fun(g) and g subset R                         by part n12
+          n13e: dom(g) = F                                    by rewrite n13c, n8
+          n13: (fun(g) and g subset R) and dom(g) = F         by both n13d, n13e
+          n14a: (forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y)))
+              and fun(g)
+              by both n5, n13a
+          n14b: ((forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y)))
+              and fun(g)) and g subset R
+              by both n14a, n13b
+          n14: (((forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y)))
+              and fun(g)) and g subset R) and dom(g) = F
+              by both n14b, n13e
+          n15: app(g, F, Z) and (forall x: x in F -> P(x, val(g, x)))
+              by apply lema_seleccion_de_esquema{x, y => P(x, y)}(R, F, Z, g), n14
+          n16: exists g: app(g, F, Z) and (forall x: x in F -> P(x, val(g, x)))  by witness g for n15
+        n17: exists g: app(g, F, Z) and (forall x: x in F -> P(x, val(g, x)))  by obtain n11, b12a
+      n18: exists g: app(g, F, Z) and (forall x: x in F -> P(x, val(g, x)))  by obtain n4, b5a
+    n19: (forall x: x in F -> exists y: y in Z and P(x, y)) -> exists g: app(g, F, Z)
+        and (forall x: x in F -> P(x, val(g, x)))
+        by intro b1b
+qed by intro b1a

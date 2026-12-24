@@ -1,0 +1,146 @@
+# lema:separar-coordenadas
+# Lema
+theorem lema_separar_coordenadas: forall F, A, B, C: F in funcs(A, prod(B, C)) -> exists p:
+    p in prod(funcs(A, B), funcs(A, C))
+    and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+proof
+  box b1a: let F, A, B, C
+    box b1b: assume n1: F in funcs(A, prod(B, C))
+      n2: app(F, A, prod(B, C))                               by apply prop_conjunto_funciones_elementos(F, A, prod(B, C)), n1
+      box b3a: let a
+        box b3b: assume n3: a in A
+          n4a: app(F, A, prod(B, C)) and a in A               by both n2, n3
+          n4: val(F, a) in prod(B, C)                         by apply prop_aplicacion_valor(F, A, prod(B, C), a), n4a
+          n5: (pri(val(F, a)) in B and seg(val(F, a)) in C)
+              and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+              by apply prop_coordenadas(val(F, a), B, C), n4
+        n6: a in A -> (pri(val(F, a)) in B and seg(val(F, a)) in C)
+            and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+            by intro b3b
+      n7: forall a: a in A -> (pri(val(F, a)) in B and seg(val(F, a)) in C)
+          and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+          by intro b3a
+      box b8a: let a
+        n8: a in A -> (pri(val(F, a)) in B and seg(val(F, a)) in C)
+            and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+            by n7(a)
+        box b9a: assume n9a: a in A
+          n9b: (pri(val(F, a)) in B and seg(val(F, a)) in C)
+              and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+              by apply n8, n9a
+          n9c: pri(val(F, a)) in B                            by part n9b
+        n9: a in A -> pri(val(F, a)) in B                     by intro b9a
+      n10: forall a: a in A -> pri(val(F, a)) in B            by intro b8a
+      box b11a: let a
+        n11: a in A -> (pri(val(F, a)) in B and seg(val(F, a)) in C)
+            and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+            by n7(a)
+        box b12a: assume n12a: a in A
+          n12b: (pri(val(F, a)) in B and seg(val(F, a)) in C)
+              and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+              by apply n11, n12a
+          n12c: seg(val(F, a)) in C                           by part n12b
+        n12: a in A -> seg(val(F, a)) in C                    by intro b12a
+      n13: forall a: a in A -> seg(val(F, a)) in C            by intro b11a
+      box b14a: assume n14a: forall a: a in A -> pri(val(F, a)) in B
+        box b14b: let x
+          n14b: x in A -> desc{x' => x' = pri(val(F, x))}(F) in B
+              by rewrite aux_desc_termino(F, pri(val(F, x))), n14a(x)
+        n14c: forall x: x in A -> desc{x' => x' = pri(val(F, x))}(F) in B  by intro b14b
+        n14d: exists f: app(f, A, B)
+            and (forall x: x in A -> val(f, x) = desc{x' => x' = pri(val(F, x))}(F))
+            by apply lema_aplicacion_de_termino{x, y => y = pri(val(F, x))}(F, A, B), n14c
+        box b14c: let g; assume n14e: app(g, A, B)
+            and (forall x: x in A -> val(g, x) = desc{x' => x' = pri(val(F, x))}(F))
+          n14f: app(g, A, B)                                  by part n14e
+          n14g: forall x: x in A -> val(g, x) = desc{x' => x' = pri(val(F, x))}(F)  by part n14e
+          box b14d: let x
+            n14h: x in A -> val(g, x) = pri(val(F, x))
+                by rewrite aux_desc_termino(F, pri(val(F, x))), n14g(x)
+          n14i: forall x: x in A -> val(g, x) = pri(val(F, x))  by intro b14d
+          n14j: app(g, A, B) and (forall x: x in A -> val(g, x) = pri(val(F, x)))  by both n14f, n14i
+          n14k: exists g: app(g, A, B) and (forall x: x in A -> val(g, x) = pri(val(F, x)))
+              by witness g for n14j
+        n14l: exists g: app(g, A, B) and (forall x: x in A -> val(g, x) = pri(val(F, x)))
+            by obtain n14d, b14c
+      n14m: (forall a: a in A -> pri(val(F, a)) in B) -> exists g: app(g, A, B)
+          and (forall x: x in A -> val(g, x) = pri(val(F, x)))
+          by intro b14a
+      n14: exists g: app(g, A, B) and (forall x: x in A -> val(g, x) = pri(val(F, x)))  by apply n14m, n10
+      box b15a: assume n15a: forall a: a in A -> seg(val(F, a)) in C
+        box b15b: let x
+          n15b: x in A -> desc{x' => x' = seg(val(F, x))}(F) in C
+              by rewrite aux_desc_termino(F, seg(val(F, x))), n15a(x)
+        n15c: forall x: x in A -> desc{x' => x' = seg(val(F, x))}(F) in C  by intro b15b
+        n15d: exists f: app(f, A, C)
+            and (forall x: x in A -> val(f, x) = desc{x' => x' = seg(val(F, x))}(F))
+            by apply lema_aplicacion_de_termino{x, y => y = seg(val(F, x))}(F, A, C), n15c
+        box b15c: let g; assume n15e: app(g, A, C)
+            and (forall x: x in A -> val(g, x) = desc{x' => x' = seg(val(F, x))}(F))
+          n15f: app(g, A, C)                                  by part n15e
+          n15g: forall x: x in A -> val(g, x) = desc{x' => x' = seg(val(F, x))}(F)  by part n15e
+          box b15d: let x
+            n15h: x in A -> val(g, x) = seg(val(F, x))
+                by rewrite aux_desc_termino(F, seg(val(F, x))), n15g(x)
+          n15i: forall x: x in A -> val(g, x) = seg(val(F, x))  by intro b15d
+          n15j: app(g, A, C) and (forall x: x in A -> val(g, x) = seg(val(F, x)))  by both n15f, n15i
+          n15k: exists g: app(g, A, C) and (forall x: x in A -> val(g, x) = seg(val(F, x)))
+              by witness g for n15j
+        n15l: exists g: app(g, A, C) and (forall x: x in A -> val(g, x) = seg(val(F, x)))
+            by obtain n15d, b15c
+      n15m: (forall a: a in A -> seg(val(F, a)) in C) -> exists g: app(g, A, C)
+          and (forall x: x in A -> val(g, x) = seg(val(F, x)))
+          by intro b15a
+      n15: exists g: app(g, A, C) and (forall x: x in A -> val(g, x) = seg(val(F, x)))  by apply n15m, n13
+      box b16a: let g; assume n16: app(g, A, B) and (forall x: x in A -> val(g, x) = pri(val(F, x)))
+        n17: app(g, A, B)                                     by part n16
+        n18: forall x: x in A -> val(g, x) = pri(val(F, x))   by part n16
+        box b19a: let r; assume n19: app(r, A, C) and (forall x: x in A -> val(r, x) = seg(val(F, x)))
+          n20: app(r, A, C)                                   by part n19
+          n21: forall x: x in A -> val(r, x) = seg(val(F, x))  by part n19
+          n22: g in funcs(A, B)                               by apply prop_conjunto_funciones_elementos(g, A, B), n17
+          n23: r in funcs(A, C)                               by apply prop_conjunto_funciones_elementos(r, A, C), n20
+          n24: g in funcs(A, B) and r in funcs(A, C)          by both n22, n23
+          n25: tuple(g, r) in prod(funcs(A, B), funcs(A, C))
+              by apply prop_par_en_producto(funcs(A, B), funcs(A, C), g, r), n24
+          n26: pri(tuple(g, r)) = g                           by prop_primera_coordenada(g, r)
+          n27: seg(tuple(g, r)) = r                           by prop_segunda_coordenada(g, r)
+          box b28a: let a
+            box b28b: assume n28: a in A
+              n29: a in A -> val(g, a) = pri(val(F, a))       by n18(a)
+              n30: val(g, a) = pri(val(F, a))                 by apply n29, n28
+              n31: a in A -> val(r, a) = seg(val(F, a))       by n21(a)
+              n32: val(r, a) = seg(val(F, a))                 by apply n31, n28
+              n33: a in A -> (pri(val(F, a)) in B and seg(val(F, a)) in C)
+                  and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+                  by n7(a)
+              n34a: (pri(val(F, a)) in B and seg(val(F, a)) in C)
+                  and val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))
+                  by apply n33, n28
+              n34: val(F, a) = tuple(pri(val(F, a)), seg(val(F, a)))  by part n34a
+              n35a: val(F, a) = tuple(val(g, a), seg(val(F, a)))  by rewrite n30, n34
+              n35b: val(F, a) = tuple(val(pri(tuple(g, r)), a), seg(val(F, a)))  by rewrite n26, n35a
+              n35c: val(F, a) = tuple(val(pri(tuple(g, r)), a), val(r, a))  by rewrite n32, n35b
+              n35: val(F, a) = tuple(val(pri(tuple(g, r)), a), val(seg(tuple(g, r)), a))
+                  by rewrite n27, n35c
+            n36: a in A -> val(F, a) = tuple(val(pri(tuple(g, r)), a), val(seg(tuple(g, r)), a))
+                by intro b28b
+          n37: forall a: a in A -> val(F, a) = tuple(val(pri(tuple(g, r)), a), val(seg(tuple(g, r)), a))
+              by intro b28a
+          n38: tuple(g, r) in prod(funcs(A, B), funcs(A, C))
+              and (forall a: a in A
+              -> val(F, a) = tuple(val(pri(tuple(g, r)), a), val(seg(tuple(g, r)), a)))
+              by both n25, n37
+          n39: exists p: p in prod(funcs(A, B), funcs(A, C))
+              and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+              by witness tuple(g, r) for n38
+        n40: exists p: p in prod(funcs(A, B), funcs(A, C))
+            and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+            by obtain n15, b19a
+      n41: exists p: p in prod(funcs(A, B), funcs(A, C))
+          and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+          by obtain n14, b16a
+    n42: F in funcs(A, prod(B, C)) -> exists p: p in prod(funcs(A, B), funcs(A, C))
+        and (forall a: a in A -> val(F, a) = tuple(val(pri(p), a), val(seg(p), a)))
+        by intro b1b
+qed by intro b1a

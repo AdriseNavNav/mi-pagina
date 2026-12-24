@@ -1,0 +1,61 @@
+# teo:producto-ordinal-distributiva
+# Teorema (Propiedad distributiva por la izquierda)
+theorem teo_producto_ordinal_distributiva: forall alpha, beta, gamma: (ordinal(alpha) and ordinal(beta))
+    and ordinal(gamma)
+    -> prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta), prod_ord(alpha, gamma))
+proof
+  box b1a: let alpha, beta, gamma
+    box b1b: assume n1: (ordinal(alpha) and ordinal(beta)) and ordinal(gamma)
+      n2: ordinal(alpha)                                      by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: ordinal(gamma)                                      by part n1
+      box b5a: assume n5a: not (alpha = 0 or 0 < alpha)
+        box b5b: assume n5b: alpha = 0
+          n5c: alpha = 0 or 0 < alpha                         by either n5b
+          n5d: false                                          by apply n5a, n5c
+        n5e: alpha != 0                                       by intro b5b
+        box b5c: assume n5f: 0 < alpha
+          n5g: alpha = 0 or 0 < alpha                         by either n5f
+          n5h: false                                          by apply n5a, n5g
+        n5i: not 0 < alpha                                    by intro b5c
+        n5j: 0 < alpha                                        by apply aux_odn_pos(alpha), n2, n5e
+        n5k: false                                            by apply n5i, n5j
+      n5: alpha = 0 or 0 < alpha                              by contradiction b5a
+      box b6a: assume n6: alpha = 0
+        n7a: ordinal(beta) and ordinal(gamma)                 by both n3, n4
+        n7: ordinal(suma_ord(beta, gamma))                    by apply prop_suma_ordinal_cerrada(beta, gamma), n7a
+        n8: prod_ord(0, suma_ord(beta, gamma)) = 0
+            by apply prop_producto_ordinal_cero_izquierda(suma_ord(beta, gamma)), n7
+        n9: prod_ord(0, beta) = 0                             by apply prop_producto_ordinal_cero_izquierda(beta), n3
+        n10: prod_ord(0, gamma) = 0                           by apply prop_producto_ordinal_cero_izquierda(gamma), n4
+        n11: suma_ord(0, 0) = 0                               by prop_suma_ordinal_cero(0)
+        n12a: prod_ord(alpha, suma_ord(beta, gamma)) = 0      by rewrite n6, n8
+        n12b: prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(0, 0)  by rewrite n11, n12a
+        n12c: prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(0, beta), 0)  by rewrite n9, n12b
+        n12d: prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta), 0)
+            by rewrite n6, n12c
+        n12e: prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta), prod_ord(0, gamma))
+            by rewrite n10, n12d
+        n12: prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta),
+            prod_ord(alpha, gamma))
+            by rewrite n6, n12e
+      box b13a: assume n13: 0 < alpha
+        n14a: ordinal(alpha) and 0 < alpha                    by both n2, n13
+        n14b: (ordinal(alpha) and 0 < alpha) and ordinal(beta)  by both n14a, n3
+        n14: forall gamma: ordinal(gamma)
+            -> prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta),
+            prod_ord(alpha, gamma))
+            by apply lema_producto_ordinal_distributiva_positivo(alpha, beta), n14b
+        n15: ordinal(gamma)
+            -> prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta),
+            prod_ord(alpha, gamma))
+            by n14(gamma)
+        n16: prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta),
+            prod_ord(alpha, gamma))
+            by apply n15, n4
+      n17: prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta), prod_ord(alpha, gamma))
+          by cases n5, b6a, b13a
+    n18: (ordinal(alpha) and ordinal(beta)) and ordinal(gamma)
+        -> prod_ord(alpha, suma_ord(beta, gamma)) = suma_ord(prod_ord(alpha, beta), prod_ord(alpha, gamma))
+        by intro b1b
+qed by intro b1a

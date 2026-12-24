@@ -1,0 +1,84 @@
+# lema:union-enumerada
+# Lema
+theorem lema_union_enumerada: forall s, F, G: sobre(s, omega, F)
+    and (forall n: n in omega -> fun(val(G, n))
+    and (forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n)))
+    -> dominado(union(F), omega)
+proof
+  box b1a: let s, F, G
+    box b1b: assume n1: sobre(s, omega, F)
+        and (forall n: n in omega -> fun(val(G, n))
+        and (forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n)))
+      n2: sobre(s, omega, F)                                  by part n1
+      n3: forall n: n in omega -> fun(val(G, n))
+          and (forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n))
+          by part n1
+      n4: app(s, omega, F) and im(s) = F                      by apply def sobre(s, omega, F), n2
+      n5: app(s, omega, F)                                    by part n4
+      n6: (fun(s) and dom(s) = omega) and im(s) subset F      by apply def app(s, omega, F), n5
+      n7: fun(s)                                              by part n6
+      n8: dom(s) = omega                                      by part n6
+      n9: im(s) = F                                           by part n4
+      box b10a: let n
+        box b10b: assume n10: n in omega
+          n11: n in omega -> fun(val(G, n))
+              and (forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n))
+              by n3(n)
+          n12a: fun(val(G, n))
+              and (forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n))
+              by apply n11, n10
+          n12: fun(val(G, n))                                 by part n12a
+        n13: n in omega -> fun(val(G, n))                     by intro b10b
+      n14: forall n: n in omega -> fun(val(G, n))             by intro b10a
+      box b15a: let b
+        box b15b: assume n15: b in union(F)
+          n16: exists x: x in F and b in x                    by apply prop_union_general_elementos(F, b), n15
+          box b17a: let x; assume n17: x in F and b in x
+            n18: x in F                                       by part n17
+            n19: x in im(s)                                   by rewrite n9, n18
+            n20: exists n: n in dom(s) and x = val(s, n)
+                by apply prop_imagen_funcion_elementos(s, x), n7, n19
+            box b21a: let n; assume n21: n in dom(s) and x = val(s, n)
+              n22: n in dom(s)                                by part n21
+              n23: x = val(s, n)                              by part n21
+              n24: n in omega                                 by rewrite n8, n22
+              n25: b in x                                     by part n17
+              n26: b in val(s, n)                             by rewrite n23, n25
+              n27: n in omega -> fun(val(G, n))
+                  and (forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n))
+                  by n3(n)
+              n28a: fun(val(G, n))
+                  and (forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n))
+                  by apply n27, n24
+              n28: forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n)
+                  by part n28a
+              n29: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n)  by n28(b)
+              n30: exists i: i in omega and tuple(i, b) in val(G, n)  by apply n29, n26
+              box b31a: let i; assume n31: i in omega and tuple(i, b) in val(G, n)
+                n32a: i in omega                              by part n31
+                n32b: n in omega and i in omega               by both n24, n32a
+                n32c: tuple(i, b) in val(G, n)                by part n31
+                n32: (n in omega and i in omega) and tuple(i, b) in val(G, n)  by both n32b, n32c
+                n33: exists i: (n in omega and i in omega) and tuple(i, b) in val(G, n)
+                    by witness i for n32
+                n34: exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)
+                    by witness n for n33
+              n35: exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)
+                  by obtain n30, b31a
+            n36: exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)  by obtain n20, b21a
+          n37: exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)  by obtain n16, b17a
+        n38: b in union(F) -> exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)
+            by intro b15b
+      n39: forall b: b in union(F) -> exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)
+          by intro b15a
+      n40a: (forall n: n in omega -> fun(val(G, n)))
+          and (forall b: b in union(F) -> exists n, i: (n in omega and i in omega)
+          and tuple(i, b) in val(G, n))
+          by both n14, n39
+      n40: dominado(union(F), omega)                          by apply lema_familia_enumerada(G, union(F)), n40a
+    n41: sobre(s, omega, F)
+        and (forall n: n in omega -> fun(val(G, n))
+        and (forall b: b in val(s, n) -> exists i: i in omega and tuple(i, b) in val(G, n)))
+        -> dominado(union(F), omega)
+        by intro b1b
+qed by intro b1a

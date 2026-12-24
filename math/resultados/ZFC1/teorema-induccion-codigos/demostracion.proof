@@ -1,0 +1,33 @@
+# teo:induccion-codigos
+# Teorema (Inducción sobre los códigos)
+theorem teo_induccion_codigos[P(_, _)]:
+    (((forall n, i, j: (n in omega and i in n) and j in n -> P(cod_per(i, j), n))
+    and (forall n, i, j: (n in omega and i in n) and j in n -> P(cod_ig(i, j), n)))
+    and (forall n, X: (n in omega and X in niv(omega)) and (forall a: a in X -> P(a, n))
+    -> P(cod_inc(X), n)))
+    and (forall n, a: (n in omega and a in niv(omega)) and P(a, suc(n)) -> P(cod_ex(a), n)) -> forall n,
+    c: c in cod_form(n) -> P(c, n)
+proof
+  box b1a: assume n1:
+      (((forall n, i, j: (n in omega and i in n) and j in n -> P(cod_per(i, j), n))
+      and (forall n, i, j: (n in omega and i in n) and j in n -> P(cod_ig(i, j), n)))
+      and (forall n, X: (n in omega and X in niv(omega)) and (forall a: a in X -> P(a, n))
+      -> P(cod_inc(X), n)))
+      and (forall n, a: (n in omega and a in niv(omega)) and P(a, suc(n)) -> P(cod_ex(a), n))
+    n2: cerr_form(sep{x => P(pri(x), seg(x))}(prod(niv(omega), omega)))
+        by apply lema_cerrada_por_formula{x, y => P(x, y)}, n1
+    box b3a: let n, c
+      box b3b: assume n3: c in cod_form(n)
+        n4: c in niv(omega) and (forall R: cerr_form(R) -> tuple(c, n) in R)
+            by apply lema_codigos_de_formulas_elementos(c, n), n3
+        n5: forall R: cerr_form(R) -> tuple(c, n) in R        by part n4
+        n6: cerr_form(sep{x => P(pri(x), seg(x))}(prod(niv(omega), omega)))
+            -> tuple(c, n) in sep{x => P(pri(x), seg(x))}(prod(niv(omega), omega))
+            by n5(sep{x => P(pri(x), seg(x))}(prod(niv(omega), omega)))
+        n7: tuple(c, n) in sep{x => P(pri(x), seg(x))}(prod(niv(omega), omega))  by apply n6, n2
+        n8: (c in niv(omega) and n in omega) and P(c, n)
+            by apply lema_pares_que_cumplen{x, y => P(x, y)}(c, n, niv(omega)), n7
+        n9: P(c, n)                                           by part n8
+      n10: c in cod_form(n) -> P(c, n)                        by intro b3b
+    n11: forall n, c: c in cod_form(n) -> P(c, n)             by intro b3a
+qed by intro b1a

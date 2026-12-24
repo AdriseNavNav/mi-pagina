@@ -1,0 +1,75 @@
+# teo:recursion-general
+# Teorema (Recursión, forma general)
+theorem teo_recursion_general: forall a, A, g: a in A and app(g, prod(omega, A), A) -> exists! f:
+    (app(f, omega, A) and val(f, 0) = a)
+    and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n))))
+proof
+  box b1a: let a, A, g
+    box b1b: assume n1: a in A and app(g, prod(omega, A), A)
+      n2: a in A                                              by part n1
+      n3: app(g, prod(omega, A), A)                           by part n1
+      n4: exists F:
+          (F subset prod(omega, A)
+          and (tuple(0, a) in F
+          and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+          and (forall R: R subset prod(omega, A)
+          and (tuple(0, a) in R
+          and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+          by apply lema_recursion_menor_cerrado(a, A, g), n1
+      box b5a: let F; assume n5:
+          (F subset prod(omega, A)
+          and (tuple(0, a) in F
+          and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+          and (forall R: R subset prod(omega, A)
+          and (tuple(0, a) in R
+          and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+        n6: app(F, omega, A)                                  by apply lema_recursion_aplicacion(F, A, a, g), n5
+        n7: val(F, 0) = a                                     by apply lema_recursion_valor_cero(F, A, a, g), n5
+        box b8a: let n
+          box b8b: assume n8: n in omega
+            n9a: ((F subset prod(omega, A)
+                and (tuple(0, a) in F
+                and (forall n', x: tuple(n', x) in F -> tuple(suc(n'), val(g, tuple(n', x))) in F)))
+                and (forall R: R subset prod(omega, A)
+                and (tuple(0, a) in R
+                and (forall n', x: tuple(n', x) in R -> tuple(suc(n'), val(g, tuple(n', x))) in R))
+                -> F subset R)) and n in omega
+                by both n5, n8
+            n9: val(F, suc(n)) = val(g, tuple(n, val(F, n)))
+                by apply lema_recursion_valor_sucesor(F, A, a, g, n), n9a
+          n10: n in omega -> val(F, suc(n)) = val(g, tuple(n, val(F, n)))  by intro b8b
+        n11: forall n: n in omega -> val(F, suc(n)) = val(g, tuple(n, val(F, n)))  by intro b8a
+        n12a: app(F, omega, A) and val(F, 0) = a              by both n6, n7
+        n12: (app(F, omega, A) and val(F, 0) = a)
+            and (forall n: n in omega -> val(F, suc(n)) = val(g, tuple(n, val(F, n))))
+            by both n12a, n11
+        box b13a: let f
+          box b13b: assume n13: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n))))
+            n14a: ((app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n)))))
+                and ((app(F, omega, A) and val(F, 0) = a)
+                and (forall n: n in omega -> val(F, suc(n)) = val(g, tuple(n, val(F, n)))))
+                by both n13, n12
+            n14: f = F                                        by apply lema_recursion_unicidad(f, A, a, g, F), n14a
+          n15: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n)))) -> f = F
+              by intro b13b
+        n16: forall f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n)))) -> f = F
+            by intro b13a
+        n17: ((app(F, omega, A) and val(F, 0) = a)
+            and (forall n: n in omega -> val(F, suc(n)) = val(g, tuple(n, val(F, n)))))
+            and (forall f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n)))) -> f = F)
+            by both n12, n16
+        n18: exists! f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n))))
+            by witness F for n17
+      n19: exists! f: (app(f, omega, A) and val(f, 0) = a)
+          and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n))))
+          by obtain n4, b5a
+    n20: a in A and app(g, prod(omega, A), A) -> exists! f: (app(f, omega, A) and val(f, 0) = a)
+        and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n))))
+        by intro b1b
+qed by intro b1a

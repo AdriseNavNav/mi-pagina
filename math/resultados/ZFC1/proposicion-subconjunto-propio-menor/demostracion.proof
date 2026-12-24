@@ -1,0 +1,35 @@
+# prop:subconjunto-propio-menor
+# Proposición
+theorem prop_subconjunto_propio_menor: forall A, X: (finito(A) and X subset A) and X != A
+    -> card_fin(X) < card_fin(A)
+proof
+  box b1a: let A, X
+    box b1b: assume n1: (finito(A) and X subset A) and X != A
+      n2: finito(A)                                           by part n1
+      n3: X subset A                                          by part n1
+      n4: X != A                                              by part n1
+      n5a: X subset A and X != A                              by both n3, n4
+      n5: exists b: b in A and not b in X                     by apply lema_subconjunto_propio_elemento(X, A), n5a
+      box b6a: let b; assume n6: b in A and not b in X
+        n7: b in A                                            by part n6
+        n8: not b in X                                        by part n6
+        n9a: X subset A and not b in X                        by both n3, n8
+        n9: X subset dif(A, pair(b, b))                       by apply lema_subconjunto_quitar(X, A, b), n9a
+        n10: dif(A, pair(b, b)) subset A                      by lema_diferencia_contenida(A, pair(b, b))
+        n11a: finito(A) and dif(A, pair(b, b)) subset A       by both n2, n10
+        n11: finito(dif(A, pair(b, b)))                       by apply cor_subconjunto_finito(A, dif(A, pair(b, b))), n11a
+        n12a: finito(dif(A, pair(b, b))) and X subset dif(A, pair(b, b))  by both n11, n9
+        n12: card_fin(X) <= card_fin(dif(A, pair(b, b)))
+            by apply prop_cardinal_subconjunto(dif(A, pair(b, b)), X), n12a
+        n13: not b in dif(A, pair(b, b))                      by lema_no_en_quitado(b, A)
+        n14a: finito(dif(A, pair(b, b))) and not b in dif(A, pair(b, b))  by both n11, n13
+        n14: card_fin(dif(A, pair(b, b)) cup pair(b, b)) = suc(card_fin(dif(A, pair(b, b))))
+            by apply lema_cardinal_anadir(dif(A, pair(b, b)), b), n14a
+        n15: (dif(A, pair(b, b)) cup pair(b, b)) = A          by apply lema_quitar_poner(b, A), n7
+        n16: card_fin(A) = suc(card_fin(dif(A, pair(b, b))))  by rewrite n15, n14
+        n17: card_fin(X) < suc(card_fin(dif(A, pair(b, b))))
+            by apply prop_menor_sucesor(card_fin(X), card_fin(dif(A, pair(b, b)))), n12
+        n18: card_fin(X) < card_fin(A)                        by rewrite n16, n17
+      n19: card_fin(X) < card_fin(A)                          by obtain n5, b6a
+    n20: (finito(A) and X subset A) and X != A -> card_fin(X) < card_fin(A)  by intro b1b
+qed by intro b1a

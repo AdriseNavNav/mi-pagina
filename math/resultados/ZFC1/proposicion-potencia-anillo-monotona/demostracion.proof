@@ -1,0 +1,314 @@
+# prop:potencia-anillo-monotona
+# Proposición
+theorem prop_potencia_anillo_monotona: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y:
+    (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+    and (tuple(cero_A, x) in menor_A or cero_A = x)) and (tuple(x, y) in menor_A or x = y) -> forall n:
+    n in omega -> tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+    or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y
+    box b1b: assume n1:
+        (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and (tuple(cero_A, x) in menor_A or cero_A = x)) and (tuple(x, y) in menor_A or x = y)
+      n2: tuple(cero_A, x) in menor_A or cero_A = x           by part n1
+      n3: tuple(x, y) in menor_A or x = y                     by part n1
+      n4a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n4b: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n4c: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+          and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+          by apply def grupo_ord(A, mas_A, cero_A, menor_A), n4b
+      n4d: ord_total(menor_A, A)                              by part n4c
+      n4: tuple(cero_A, y) in menor_A or cero_A = y
+          by apply aux_tot_tr_d(menor_A, A, cero_A, x, y), n4d, n2, n3
+      n5a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n5b: x in A                                             by part n1
+      n5c: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n5a, n5b
+      n5: pot(A, por_A, uno_A, x, 0) = uno_A
+          by apply prop_potencia_anillo_cero(A, mas_A, por_A, cero_A, uno_A, x), n5c
+      n6a: y in A                                             by part n1
+      n6b: anillo(A, mas_A, por_A, cero_A, uno_A) and y in A  by both n5a, n6a
+      n6: pot(A, por_A, uno_A, y, 0) = uno_A
+          by apply prop_potencia_anillo_cero(A, mas_A, por_A, cero_A, uno_A, y), n6b
+      n7a: pot(A, por_A, uno_A, x, 0) = pot(A, por_A, uno_A, y, 0)  by rewrite n6, n5
+      n7: tuple(pot(A, por_A, uno_A, x, 0), pot(A, por_A, uno_A, y, 0)) in menor_A
+          or pot(A, por_A, uno_A, x, 0) = pot(A, por_A, uno_A, y, 0)
+          by either n7a
+      box b8a: let n
+        box b8b: assume n8: n in omega
+            and (tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+            or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n))
+          n9: n in omega                                      by part n8
+          n10: tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+              or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+              by part n8
+          n11a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A  by both n4a, n6a
+          n11b: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A)
+              and (tuple(cero_A, y) in menor_A or cero_A = y)
+              by both n11a, n4
+          n11c: forall n: n in omega -> tuple(cero_A, pot(A, por_A, uno_A, y, n)) in menor_A
+              or cero_A = pot(A, por_A, uno_A, y, n)
+              by apply prop_potencia_anillo_no_negativa(A, mas_A, por_A, cero_A, uno_A, menor_A, y), n11b
+          n11: tuple(cero_A, pot(A, por_A, uno_A, y, n)) in menor_A or cero_A = pot(A, por_A, uno_A, y, n)
+              by apply n11c(n), n9
+          n12a: grupo(A, mas_A, cero_A)                       by part n4c
+          n12b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and n in omega  by both n5c, n9
+          n12c: pot(A, por_A, uno_A, x, n) in A
+              by apply prop_potencia_en_anillo(A, mas_A, por_A, cero_A, uno_A, x, n), n12b
+          n12d: (anillo(A, mas_A, por_A, cero_A, uno_A) and y in A) and n in omega  by both n6b, n9
+          n12e: pot(A, por_A, uno_A, y, n) in A
+              by apply prop_potencia_en_anillo(A, mas_A, por_A, cero_A, uno_A, y, n), n12d
+          n12: tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), x))) in menor_A
+              or val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)) = val(por_A,
+              tuple(pot(A, por_A, uno_A, y, n), x))
+              by apply aux_ao_rd(A, mas_A, por_A, cero_A, uno_A, menor_A, pot(A, por_A, uno_A, x, n),
+                  pot(A, por_A, uno_A, y, n), x), n4a, n12c, n12e, n5b, n10, n2
+          n13a: tuple(val(por_A, tuple(x, pot(A, por_A, uno_A, y, n))),
+              val(por_A, tuple(y, pot(A, por_A, uno_A, y, n)))) in menor_A
+              or val(por_A, tuple(x, pot(A, por_A, uno_A, y, n))) = val(por_A,
+              tuple(y, pot(A, por_A, uno_A, y, n)))
+              by apply aux_ao_rd(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y,
+                  pot(A, por_A, uno_A, y, n)), n4a, n5b, n6a, n12e, n3, n11
+          n13b: val(por_A, tuple(x, pot(A, por_A, uno_A, y, n))) = val(por_A,
+              tuple(pot(A, por_A, uno_A, y, n), x))
+              by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, x, pot(A, por_A, uno_A, y, n)), n5a, n5b,
+                  n12e
+          n13c: tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(y, pot(A, por_A, uno_A, y, n)))) in menor_A
+              or val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)) = val(por_A,
+              tuple(y, pot(A, por_A, uno_A, y, n)))
+              by rewrite n13b, n13a
+          n13d: val(por_A, tuple(y, pot(A, por_A, uno_A, y, n))) = val(por_A,
+              tuple(pot(A, por_A, uno_A, y, n), y))
+              by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, y, pot(A, por_A, uno_A, y, n)), n5a, n6a,
+                  n12e
+          n13: tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))) in menor_A
+              or val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)) = val(por_A,
+              tuple(pot(A, por_A, uno_A, y, n), y))
+              by rewrite n13d, n13c
+          n14a: val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)) in A
+              by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, pot(A, por_A, uno_A, x, n), x), n5a,
+                  n12c, n5b
+          n14b: val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)) in A
+              by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, pot(A, por_A, uno_A, y, n), x), n5a,
+                  n12e, n5b
+          n14c: tuple(val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)))),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))))) in menor_A
+              or val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)))) = val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))))
+              by apply aux_go_dd(A, mas_A, cero_A, menor_A,
+                  val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+                  val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+                  val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+                  val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))), n4b, n14a, n14b, n12, n13
+          n14d: pot(A, por_A, uno_A, x, suc(n)) = val(por_A, tuple(pot(A, por_A, uno_A, x, n), x))
+              by apply prop_potencia_anillo_sucesor(A, mas_A, por_A, cero_A, uno_A, x, n), n12b
+          n14e: pot(A, por_A, uno_A, y, suc(n)) = val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))
+              by apply prop_potencia_anillo_sucesor(A, mas_A, por_A, cero_A, uno_A, y, n), n12d
+          box b14a: let x1, x2, x3, x4, x5, s; assume n14f:
+              ((((x1 in A and x2 in A) and x3 in A) and x4 in A) and x5 in A)
+              and s = val(mas_A,
+              tuple(val(por_A, tuple(x3, x4)), val(mas_A, tuple(x5, val(por_A, tuple(x1, x2))))))
+            n14g: s = val(mas_A,
+                tuple(val(por_A, tuple(x3, x4)), val(mas_A, tuple(x5, val(por_A, tuple(x1, x2))))))
+                by part n14f
+            n14h: x5 in A                                     by part n14f
+            n14i: x1 in A                                     by part n14f
+            n14j: x2 in A                                     by part n14f
+            n14k: val(por_A, tuple(x1, x2)) in A
+                by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x1, x2), n5a, n14i, n14j
+            n14l: val(mas_A, tuple(x5, val(por_A, tuple(x1, x2)))) = val(mas_A,
+                tuple(val(por_A, tuple(x1, x2)), x5))
+                by apply aux_gr_co(A, mas_A, cero_A, x5, val(por_A, tuple(x1, x2))), n12a, n14h, n14k
+            n14m: x3 in A                                     by part n14f
+            n14n: x4 in A                                     by part n14f
+            n14o: val(por_A, tuple(x3, x4)) in A
+                by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x3, x4), n5a, n14m, n14n
+            n14p: val(mas_A,
+                tuple(val(mas_A, tuple(val(por_A, tuple(x3, x4)), val(por_A, tuple(x1, x2)))),
+                x5)) = val(mas_A,
+                tuple(val(por_A, tuple(x3, x4)), val(mas_A, tuple(val(por_A, tuple(x1, x2)), x5))))
+                by apply aux_gr_as(A, mas_A, cero_A, val(por_A, tuple(x3, x4)), val(por_A, tuple(x1, x2)),
+                    x5), n12a, n14o, n14k, n14h
+            n14q: val(mas_A, tuple(val(por_A, tuple(x3, x4)), val(por_A, tuple(x1, x2)))) = val(mas_A,
+                tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(x3, x4))))
+                by apply aux_gr_co(A, mas_A, cero_A, val(por_A, tuple(x3, x4)),
+                    val(por_A, tuple(x1, x2))), n12a, n14o, n14k
+            n14r: val(mas_A,
+                tuple(val(mas_A, tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(x3, x4)))),
+                x5)) = val(mas_A,
+                tuple(val(por_A, tuple(x1, x2)), val(mas_A, tuple(val(por_A, tuple(x3, x4)), x5))))
+                by apply aux_gr_as(A, mas_A, cero_A, val(por_A, tuple(x1, x2)), val(por_A, tuple(x3, x4)),
+                    x5), n12a, n14k, n14o, n14h
+            n14s: s = val(mas_A,
+                tuple(val(por_A, tuple(x3, x4)), val(mas_A, tuple(val(por_A, tuple(x1, x2)), x5))))
+                by rewrite n14l, n14g
+            n14t: s = val(mas_A,
+                tuple(val(mas_A, tuple(val(por_A, tuple(x3, x4)), val(por_A, tuple(x1, x2)))), x5))
+                by rewrite n14p, n14s
+            n14u: s = val(mas_A,
+                tuple(val(mas_A, tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(x3, x4)))), x5))
+                by rewrite n14q, n14t
+            n14v: s = val(mas_A,
+                tuple(val(por_A, tuple(x1, x2)), val(mas_A, tuple(val(por_A, tuple(x3, x4)), x5))))
+                by rewrite n14r, n14u
+          n14w: forall x1, x2, x3, x4, x5, s:
+              ((((x1 in A and x2 in A) and x3 in A) and x4 in A) and x5 in A)
+              and s = val(mas_A,
+              tuple(val(por_A, tuple(x3, x4)), val(mas_A, tuple(x5, val(por_A, tuple(x1, x2))))))
+              -> s = val(mas_A,
+              tuple(val(por_A, tuple(x1, x2)), val(mas_A, tuple(val(por_A, tuple(x3, x4)), x5))))
+              by intro b14a
+          n14x: pot(A, por_A, uno_A, y, n) in A and y in A    by both n12e, n6a
+          n14y: (pot(A, por_A, uno_A, y, n) in A and y in A) and pot(A, por_A, uno_A, x, n) in A
+              by both n14x, n12c
+          n14z: ((pot(A, por_A, uno_A, y, n) in A and y in A) and pot(A, por_A, uno_A, x, n) in A)
+              and x in A
+              by both n14y, n5b
+          n14aa: (((pot(A, por_A, uno_A, y, n) in A and y in A) and pot(A, por_A, uno_A, x, n) in A)
+              and x in A) and val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)) in A
+              by both n14z, n14b
+          n14ab: val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y)))))) = val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))))))
+              by refl
+          n14ac: ((((pot(A, por_A, uno_A, y, n) in A and y in A) and pot(A, por_A, uno_A, x, n) in A)
+              and x in A) and val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)) in A)
+              and val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y)))))) = val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))))))
+              by both n14aa, n14ab
+          n14ad: val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y)))))) = val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), y)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), x))))))
+              by apply n14w(pot(A, por_A, uno_A, y, n), y, pot(A, por_A, uno_A, x, n), x,
+                  val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+                  val(mas_A,
+                  tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+                  val(mas_A,
+                  tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+                  val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))))))), n14ac
+          n14ae: val(mas_A,
+              tuple(pot(A, por_A, uno_A, x, suc(n)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y)))))) = val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), y)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), x))))))
+              by rewrite n14d, n14ad
+          n14af: val(mas_A,
+              tuple(pot(A, por_A, uno_A, x, suc(n)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), y)))))) = val(mas_A,
+              tuple(pot(A, por_A, uno_A, y, suc(n)),
+              val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), x))))))
+              by rewrite n14e, n14ae
+          n14ag: suc(n) in omega                              by apply prop_sucesor_en_omega(n), n9
+          n14ah: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and suc(n) in omega  by both n5c, n14ag
+          n14ai: pot(A, por_A, uno_A, x, suc(n)) in A
+              by apply prop_potencia_en_anillo(A, mas_A, por_A, cero_A, uno_A, x, suc(n)), n14ah
+          n14aj: (anillo(A, mas_A, por_A, cero_A, uno_A) and y in A) and suc(n) in omega  by both n6b, n14ag
+          n14ak: pot(A, por_A, uno_A, y, suc(n)) in A
+              by apply prop_potencia_en_anillo(A, mas_A, por_A, cero_A, uno_A, y, suc(n)), n14aj
+          n14al: val(mas_A,
+              tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+              val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)))) in A
+              by apply aux_gr_cl(A, mas_A, cero_A, val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+                  val(por_A, tuple(pot(A, por_A, uno_A, y, n), x))), n12a, n14a, n14b
+          n14: tuple(pot(A, por_A, uno_A, x, suc(n)), pot(A, por_A, uno_A, y, suc(n))) in menor_A
+              or pot(A, por_A, uno_A, x, suc(n)) = pot(A, por_A, uno_A, y, suc(n))
+              by apply aux_go_fd(A, mas_A, cero_A, menor_A, pot(A, por_A, uno_A, x, suc(n)),
+                  pot(A, por_A, uno_A, y, suc(n)),
+                  val(mas_A,
+                  tuple(val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)),
+                  val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)))),
+                  val(mas_A,
+                  tuple(val(por_A, tuple(pot(A, por_A, uno_A, y, n), x)),
+                  val(por_A, tuple(pot(A, por_A, uno_A, y, n), y))))), n4b, n14ai, n14ak, n14al, n14c, n14af
+        n15: n in omega
+            and (tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+            or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n))
+            -> tuple(pot(A, por_A, uno_A, x, suc(n)), pot(A, por_A, uno_A, y, suc(n))) in menor_A
+            or pot(A, por_A, uno_A, x, suc(n)) = pot(A, por_A, uno_A, y, suc(n))
+            by intro b8b
+        box b16a: assume n16a: n in omega
+          box b16b: assume n16b: tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+              or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+            n16c: n in omega
+                and (tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+                or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n))
+                by both n16a, n16b
+            n16d: tuple(pot(A, por_A, uno_A, x, suc(n)), pot(A, por_A, uno_A, y, suc(n))) in menor_A
+                or pot(A, por_A, uno_A, x, suc(n)) = pot(A, por_A, uno_A, y, suc(n))
+                by apply n15, n16c
+          n16e: tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+              or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+              -> tuple(pot(A, por_A, uno_A, x, suc(n)), pot(A, por_A, uno_A, y, suc(n))) in menor_A
+              or pot(A, por_A, uno_A, x, suc(n)) = pot(A, por_A, uno_A, y, suc(n))
+              by intro b16b
+        n16: n in omega -> tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+            or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+            -> tuple(pot(A, por_A, uno_A, x, suc(n)), pot(A, por_A, uno_A, y, suc(n))) in menor_A
+            or pot(A, por_A, uno_A, x, suc(n)) = pot(A, por_A, uno_A, y, suc(n))
+            by intro b16a
+      n17: forall n: n in omega
+          -> tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+          or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+          -> tuple(pot(A, por_A, uno_A, x, suc(n)), pot(A, por_A, uno_A, y, suc(n))) in menor_A
+          or pot(A, por_A, uno_A, x, suc(n)) = pot(A, por_A, uno_A, y, suc(n))
+          by intro b8a
+      n18a: (tuple(pot(A, por_A, uno_A, x, 0), pot(A, por_A, uno_A, y, 0)) in menor_A
+          or pot(A, por_A, uno_A, x, 0) = pot(A, por_A, uno_A, y, 0))
+          and (forall n: n in omega
+          -> tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+          or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+          -> tuple(pot(A, por_A, uno_A, x, suc(n)), pot(A, por_A, uno_A, y, suc(n))) in menor_A
+          or pot(A, por_A, uno_A, x, suc(n)) = pot(A, por_A, uno_A, y, suc(n)))
+          by both n7, n17
+      n18: forall n: n in omega
+          -> tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+          or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+          by apply cor_induccion_esquema{x' => tuple(pot(A, por_A, uno_A, x, x'),
+              pot(A, por_A, uno_A, y, x')) in menor_A
+              or pot(A, por_A, uno_A, x, x') = pot(A, por_A, uno_A, y, x')}, n18a
+    n19: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and (tuple(cero_A, x) in menor_A or cero_A = x)) and (tuple(x, y) in menor_A or x = y)
+        -> forall n: n in omega
+        -> tuple(pot(A, por_A, uno_A, x, n), pot(A, por_A, uno_A, y, n)) in menor_A
+        or pot(A, por_A, uno_A, x, n) = pot(A, por_A, uno_A, y, n)
+        by intro b1b
+qed by intro b1a

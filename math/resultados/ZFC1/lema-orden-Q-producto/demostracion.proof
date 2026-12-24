@@ -1,0 +1,56 @@
+# lema:orden-Q-producto
+# Lema
+theorem lema_orden_Q_producto: forall x, y: ((x in QQ and y in QQ) and tuple(cero_QQ, x) in menor_QQ)
+    and tuple(cero_QQ, y) in menor_QQ -> tuple(cero_QQ, val(por_QQ, tuple(x, y))) in menor_QQ
+proof
+  box b1a: let x, y
+    box b1b: assume n1: ((x in QQ and y in QQ) and tuple(cero_QQ, x) in menor_QQ)
+        and tuple(cero_QQ, y) in menor_QQ
+      n2a: x in QQ                                            by part n1
+      n2: exists a, b: (a in ZZ and b in ZZ_pos) and x = clq(a, b)  by apply prop_Q_representantes(x), n2a
+      n3a: y in QQ                                            by part n1
+      n3: exists c, d: (c in ZZ and d in ZZ_pos) and y = clq(c, d)  by apply prop_Q_representantes(y), n3a
+      box b4a: let a, b; assume n4: (a in ZZ and b in ZZ_pos) and x = clq(a, b)
+        n5: x = clq(a, b)                                     by part n4
+        box b6a: let c, d; assume n6: (c in ZZ and d in ZZ_pos) and y = clq(c, d)
+          n7: y = clq(c, d)                                   by part n6
+          n8: tuple(cero_QQ, x) in menor_QQ                   by part n1
+          n9: tuple(cero_QQ, y) in menor_QQ                   by part n1
+          n10: tuple(cero_QQ, clq(a, b)) in menor_QQ          by rewrite n5, n8
+          n11: tuple(cero_QQ, clq(c, d)) in menor_QQ          by rewrite n7, n9
+          n12a: a in ZZ and b in ZZ_pos                       by part n4
+          n12: tuple(cero_ZZ, a) in menor_ZZ                  by apply prop_clq_positivo(a, b), n12a, n10
+          n13a: c in ZZ and d in ZZ_pos                       by part n6
+          n13: tuple(cero_ZZ, c) in menor_ZZ                  by apply prop_clq_positivo(c, d), n13a, n11
+          n14: tuple(cero_ZZ, val(por_ZZ, tuple(a, c))) in menor_ZZ
+              by apply aux_ao_pp(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, menor_ZZ, a, c),
+                  teo_Z_anillo_ordenado, n12, n13
+          n15a: grupo_ord(ZZ, mas_ZZ, cero_ZZ, menor_ZZ)
+              and tuple(cero_ZZ, val(por_ZZ, tuple(a, c))) in menor_ZZ
+              by both teo_Z_grupo_ordenado, n14
+          n15b: cero_ZZ in ZZ and val(por_ZZ, tuple(a, c)) in ZZ
+              by apply prop_grupoord_elementos(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, cero_ZZ,
+                  val(por_ZZ, tuple(a, c))), n15a
+          n15c: val(por_ZZ, tuple(a, c)) in ZZ                by part n15b
+          n15d: b in ZZ_pos                                   by part n4
+          n15e: d in ZZ_pos                                   by part n6
+          n15f: b in ZZ_pos and d in ZZ_pos                   by both n15d, n15e
+          n15g: val(por_ZZ, tuple(b, d)) in ZZ_pos            by apply lema_producto_positivos_Z(b, d), n15f
+          n15h: val(por_ZZ, tuple(a, c)) in ZZ and val(por_ZZ, tuple(b, d)) in ZZ_pos  by both n15c, n15g
+          n15: tuple(cero_QQ, clq(val(por_ZZ, tuple(a, c)), val(por_ZZ, tuple(b, d)))) in menor_QQ
+              by apply prop_clq_positivo(val(por_ZZ, tuple(a, c)), val(por_ZZ, tuple(b, d))), n15h, n14
+          n16a: c in ZZ                                       by part n6
+          n16b: (a in ZZ and b in ZZ_pos) and c in ZZ         by both n12a, n16a
+          n16c: ((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos  by both n16b, n15e
+          n16: val(por_QQ, tuple(clq(a, b), clq(c, d))) = clq(val(por_ZZ, tuple(a, c)),
+              val(por_ZZ, tuple(b, d)))
+              by apply prop_producto_Q(a, b, c, d), n16c
+          n17a: tuple(cero_QQ, val(por_QQ, tuple(clq(a, b), clq(c, d)))) in menor_QQ  by rewrite n16, n15
+          n17b: tuple(cero_QQ, val(por_QQ, tuple(x, clq(c, d)))) in menor_QQ  by rewrite n5, n17a
+          n17: tuple(cero_QQ, val(por_QQ, tuple(x, y))) in menor_QQ  by rewrite n7, n17b
+        n18: tuple(cero_QQ, val(por_QQ, tuple(x, y))) in menor_QQ  by obtain n3, b6a
+      n19: tuple(cero_QQ, val(por_QQ, tuple(x, y))) in menor_QQ  by obtain n2, b4a
+    n20: ((x in QQ and y in QQ) and tuple(cero_QQ, x) in menor_QQ) and tuple(cero_QQ, y) in menor_QQ
+        -> tuple(cero_QQ, val(por_QQ, tuple(x, y))) in menor_QQ
+        by intro b1b
+qed by intro b1a

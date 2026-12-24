@@ -1,0 +1,52 @@
+# prop:orden-R-cero
+# Proposición
+theorem prop_orden_R_cero: forall x: x in RR -> (tuple(cero_RR, x) in menor_RR <-> cero_QQ in x)
+proof
+  box b1a: let x
+    box b1b: assume n1: x in RR
+      n2a: cero_RR in RR and x in RR                          by both prop_cero_en_R, n1
+      n2: tuple(cero_RR, x) in menor_RR <-> exists q: q in x and not q in cero_RR
+          by apply prop_orden_R_testigo(cero_RR, x), n2a
+      box b3a: assume n3: tuple(cero_RR, x) in menor_RR
+        n4: exists q: q in x and not q in cero_RR             by apply n2, n3
+        box b5a: let q; assume n5: q in x and not q in cero_RR
+          n6: q in x                                          by part n5
+          n7: not q in cero_RR                                by part n5
+          n8: q in cero_RR <-> tuple(q, cero_QQ) in menor_QQ  by lema_cero_R_elementos(q)
+          box b9a: assume n9a: tuple(q, cero_QQ) in menor_QQ
+            n9b: q in cero_RR                                 by apply n8, n9a
+            n9c: false                                        by apply n7, n9b
+          n9: not tuple(q, cero_QQ) in menor_QQ               by intro b9a
+          n10a: (grupo(QQ, mas_QQ, cero_QQ) and ord_total(menor_QQ, QQ))
+              and (forall x, y, z: ((x in QQ and y in QQ) and z in QQ) and tuple(x, y) in menor_QQ
+              -> tuple(val(mas_QQ, tuple(x, z)), val(mas_QQ, tuple(y, z))) in menor_QQ)
+              by apply def grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ), teo_Q_grupo_ordenado
+          n10b: ord_total(menor_QQ, QQ)                       by part n10a
+          n10c: q in x and x in RR                            by both n6, n1
+          n10d: q in QQ                                       by apply lema_real_contenido(q, x), n10c
+          n10: tuple(cero_QQ, q) in menor_QQ or cero_QQ = q
+              by apply aux_tot_nm(menor_QQ, QQ, q, cero_QQ), n10b, n10d, prop_cero_en_Q, n9
+          box b11a: assume n11: tuple(cero_QQ, q) in menor_QQ
+            n12a: x in RR and q in x                          by both n1, n6
+            n12b: (x in RR and q in x) and tuple(cero_QQ, q) in menor_QQ  by both n12a, n11
+            n12: cero_QQ in x                                 by apply lema_real_baja(x, q, cero_QQ), n12b
+          box b13a: assume n13: cero_QQ = q
+            n14: cero_QQ in x                                 by rewrite n13, n6
+          n15: cero_QQ in x                                   by cases n10, b11a, b13a
+        n16: cero_QQ in x                                     by obtain n4, b5a
+      box b17a: assume n17: cero_QQ in x
+        n18: cero_QQ in cero_RR <-> tuple(cero_QQ, cero_QQ) in menor_QQ  by lema_cero_R_elementos(cero_QQ)
+        n19a: grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and cero_QQ in QQ
+            by both teo_Q_grupo_ordenado, prop_cero_en_Q
+        n19: not tuple(cero_QQ, cero_QQ) in menor_QQ
+            by apply prop_grupoord_irreflexivo(QQ, mas_QQ, cero_QQ, menor_QQ, cero_QQ), n19a
+        box b20a: assume n20a: cero_QQ in cero_RR
+          n20b: tuple(cero_QQ, cero_QQ) in menor_QQ           by apply n18, n20a
+          n20c: false                                         by apply n19, n20b
+        n20: not cero_QQ in cero_RR                           by intro b20a
+        n21: cero_QQ in x and not cero_QQ in cero_RR          by both n17, n20
+        n22: exists q: q in x and not q in cero_RR            by witness cero_QQ for n21
+        n23: tuple(cero_RR, x) in menor_RR                    by apply n2, n22
+      n24: tuple(cero_RR, x) in menor_RR <-> cero_QQ in x     by iff b3a, b17a
+    n25: x in RR -> (tuple(cero_RR, x) in menor_RR <-> cero_QQ in x)  by intro b1b
+qed by intro b1a

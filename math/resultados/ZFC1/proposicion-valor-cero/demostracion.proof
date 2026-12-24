@@ -1,0 +1,113 @@
+# prop:valor-cero
+# Proposición
+theorem prop_valor_cero: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, x:
+    (anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and x in A
+    -> val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x) = cero_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, x
+    box b1b: assume n1:
+        (anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and x in A
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n2b: grupo(P, mas_P, cero_P)
+          by apply lema_polinomios_grupo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n2a
+      n2c: ((((app(mas_P, prod(P, P), P) and cero_P in P)
+          and (forall x, y, z: (x in P and y in P) and z in P
+          -> val(mas_P, tuple(val(mas_P, tuple(x, y)), z)) = val(mas_P,
+          tuple(x, val(mas_P, tuple(y, z))))))
+          and (forall p, q: p in P and q in P -> val(mas_P, tuple(p, q)) = val(mas_P, tuple(q, p))))
+          and (forall x: x in P -> val(mas_P, tuple(x, cero_P)) = x))
+          and (forall x: x in P -> exists y: y in P and val(mas_P, tuple(x, y)) = cero_P)
+          by apply def grupo(P, mas_P, cero_P), n2b
+      n2: cero_P in P                                         by part n2c
+      n3a: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and x in A)
+          and cero_P in P
+          by both n1, n2
+      n3b: (((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and x in A)
+          and cero_P in P) and cero_P in P
+          by both n3a, n2
+      n3: val_pol(A, mas_A, por_A, cero_A, uno_A, val(mas_P, tuple(cero_P, cero_P)), x) = val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)))
+          by apply prop_valor_suma(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, x,
+              cero_P, cero_P), n3b
+      n4: val(mas_P, tuple(cero_P, cero_P)) = cero_P          by apply aux_gr_nd(P, mas_P, cero_P, cero_P), n2b, n2
+      n5: val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x) = val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)))
+          by rewrite n4, n3
+      n6a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n6b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n6a
+      n6c: (anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and cero_P in P
+          by both n2a, n2
+      n6d: x in A                                             by part n1
+      n6e: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and cero_P in P)
+          and x in A
+          by both n6c, n6d
+      n6f: val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x) in A
+          by apply lema_valor_en_anillo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P,
+              cero_P, x), n6e
+      n6g: val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x))) in A
+          by apply aux_gr_cl(A, mas_A, cero_A, val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+              val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)), n6b, n6f, n6f
+      n6h: val(mas_A,
+          tuple(cero_A,
+          val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x))))) = val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)))
+          by apply aux_gr_ni(A, mas_A, cero_A,
+              val(mas_A,
+              tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+              val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)))), n6b, n6g
+      n6i: val(mas_A,
+          tuple(cero_A,
+          val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x))))) = val(mas_A,
+          tuple(cero_A,
+          val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)))))
+          by refl
+      n6j: val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x))) = val(mas_A,
+          tuple(cero_A,
+          val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)))))
+          by rewrite n6h, n6i
+      n6k: val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x))) = val(mas_A,
+          tuple(cero_A, val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)))
+          by rewrite n5, n6j
+      n6l: ((((app(mas_A, prod(A, A), A) and cero_A in A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(mas_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(x, val(mas_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))))
+          and (forall x: x in A -> val(mas_A, tuple(x, cero_A)) = x))
+          and (forall x: x in A -> exists y: y in A and val(mas_A, tuple(x, y)) = cero_A)
+          by apply def grupo(A, mas_A, cero_A), n6b
+      n6m: cero_A in A                                        by part n6l
+      n6: val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x) = cero_A
+          by apply aux_gr_ca(A, mas_A, cero_A, val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x), cero_A,
+              val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x)), n6b, n6f, n6m, n6f, n6k
+    n7: (anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and x in A
+        -> val_pol(A, mas_A, por_A, cero_A, uno_A, cero_P, x) = cero_A
+        by intro b1b
+qed by intro b1a

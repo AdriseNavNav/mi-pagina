@@ -1,0 +1,62 @@
+# prop:union-dominada-por-suma-ordinal
+# Proposición
+theorem prop_union_dominada_por_suma_ordinal: forall K: fun(K) and ordinal(dom(K))
+    -> dominado(union(im(K)), suma_fam(K))
+proof
+  box b1a: let K
+    box b1b: assume n1: fun(K) and ordinal(dom(K))
+      n2: fun(K)                                              by part n1
+      n3: ordinal(dom(K))                                     by part n1
+      box b4a: let x
+        box b4b: assume n4: x in union(im(K))
+          n5: exists i: i in dom(K) and x in val(K, i)        by apply prop_union_familia_elementos(K, x), n2, n4
+          box b6a: let i; assume n6: i in dom(K) and x in val(K, i)
+            n7: i in dom(K)                                   by part n6
+            n8a: ordinal(dom(K)) and i in dom(K)              by both n3, n7
+            n8: ordinal(i)                                    by apply lem_elemento_ordinal(dom(K), i), n8a
+            n9: ordinal(i) and (i in dom(K) and x in val(K, i))  by both n8, n6
+            n10: exists i: ordinal(i) and (i in dom(K) and x in val(K, i))  by witness i for n9
+          n11: exists i: ordinal(i) and (i in dom(K) and x in val(K, i))  by obtain n5, b6a
+          n12: exists! alpha: (ordinal(alpha) and (alpha in dom(K) and x in val(K, alpha)))
+              and (forall beta: beta in alpha -> not (beta in dom(K) and x in val(K, beta)))
+              by apply cor_minimo_ordinal_unico{x' => x' in dom(K) and x in val(K, x')}, n11
+        n13: x in union(im(K)) -> exists! alpha:
+            (ordinal(alpha) and (alpha in dom(K) and x in val(K, alpha)))
+            and (forall beta: beta in alpha -> not (beta in dom(K) and x in val(K, beta)))
+            by intro b4b
+      n14: forall x: x in union(im(K)) -> exists! alpha:
+          (ordinal(alpha) and (alpha in dom(K) and x in val(K, alpha)))
+          and (forall beta: beta in alpha -> not (beta in dom(K) and x in val(K, beta)))
+          by intro b4a
+      n15: exists g: (fun(g) and dom(g) = union(im(K)))
+          and (forall x: x in union(im(K))
+          -> (ordinal(val(g, x)) and (val(g, x) in dom(K) and x in val(K, val(g, x))))
+          and (forall beta: beta in val(g, x) -> not (beta in dom(K) and x in val(K, beta))))
+          by apply teo_reemplazo_funcion{x, y => (ordinal(y) and (y in dom(K) and x in val(K, y)))
+              and (forall beta: beta in y -> not (beta in dom(K) and x in val(K, beta)))}(union(im(K))), n14
+      box b16a: let g; assume n16: (fun(g) and dom(g) = union(im(K)))
+          and (forall x: x in union(im(K))
+          -> (ordinal(val(g, x)) and (val(g, x) in dom(K) and x in val(K, val(g, x))))
+          and (forall beta: beta in val(g, x) -> not (beta in dom(K) and x in val(K, beta))))
+        n17: forall x: x in union(im(K))
+            -> (ordinal(val(g, x)) and (val(g, x) in dom(K) and x in val(K, val(g, x))))
+            and (forall beta: beta in val(g, x) -> not (beta in dom(K) and x in val(K, beta)))
+            by part n16
+        box b18a: let x
+          n18: x in union(im(K))
+              -> (ordinal(val(g, x)) and (val(g, x) in dom(K) and x in val(K, val(g, x))))
+              and (forall beta: beta in val(g, x) -> not (beta in dom(K) and x in val(K, beta)))
+              by n17(x)
+          box b19a: assume n19a: x in union(im(K))
+            n19b: (ordinal(val(g, x)) and (val(g, x) in dom(K) and x in val(K, val(g, x))))
+                and (forall beta: beta in val(g, x) -> not (beta in dom(K) and x in val(K, beta)))
+                by apply n18, n19a
+            n19c: val(g, x) in dom(K) and x in val(K, val(g, x))  by part n19b
+          n19: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x))  by intro b19a
+        n20: forall x: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x))  by intro b18a
+        n21a: fun(K) and (forall x: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x)))
+            by both n2, n20
+        n21: dominado(union(im(K)), suma_fam(K))              by apply lema_seleccion_de_indices(K, g), n21a
+      n22: dominado(union(im(K)), suma_fam(K))                by obtain n15, b16a
+    n23: fun(K) and ordinal(dom(K)) -> dominado(union(im(K)), suma_fam(K))  by intro b1b
+qed by intro b1a

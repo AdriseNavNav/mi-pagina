@@ -1,0 +1,45 @@
+# teo:producto-asociativo
+# Teorema (Asociatividad del producto)
+theorem teo_producto_asociativo: forall k, m, n: (k in omega and m in omega) and n in omega
+    -> k * m * n = k * (m * n)
+proof
+  box b1a: let k, m, n
+    box b1b: assume n1: (k in omega and m in omega) and n in omega
+      n2: k in omega                                          by part n1
+      n3: m in omega                                          by part n1
+      n4: n in omega                                          by part n1
+      n5a: k in omega and m in omega                          by part n1
+      n5: k * m in omega                                      by apply prop_producto_en_omega(k, m), n5a
+      n6: k * m * 0 = 0                                       by apply teo_producto_cero(k * m), n5
+      n7: m * 0 = 0                                           by apply teo_producto_cero(m), n3
+      n8: k * 0 = 0                                           by apply teo_producto_cero(k), n2
+      n9: k * m * 0 = k * 0                                   by rewrite n8, n6
+      n10: k * m * 0 = k * (m * 0)                            by rewrite n7, n9
+      box b11a: let j
+        box b11b: assume n11: j in omega
+          box b12a: assume n12: k * m * j = k * (m * j)
+            n13a: k * m in omega and j in omega               by both n5, n11
+            n13: k * m * suc(j) = k * m * j + k * m           by apply teo_producto_sucesor(k * m, j), n13a
+            n14: k * m * suc(j) = k * (m * j) + k * m         by rewrite n12, n13
+            n15a: m in omega and j in omega                   by both n3, n11
+            n15: m * j in omega                               by apply prop_producto_en_omega(m, j), n15a
+            n16a: k in omega and m * j in omega               by both n2, n15
+            n16b: (k in omega and m * j in omega) and m in omega  by both n16a, n3
+            n16: k * (m * j + m) = k * (m * j) + k * m
+                by apply teo_producto_distributivo(k, m * j, m), n16b
+            n17: k * m * suc(j) = k * (m * j + m)             by rewrite n16, n14
+            n18: m * suc(j) = m * j + m                       by apply teo_producto_sucesor(m, j), n15a
+            n19: k * m * suc(j) = k * (m * suc(j))            by rewrite n18, n17
+          n20: k * m * j = k * (m * j) -> k * m * suc(j) = k * (m * suc(j))  by intro b12a
+        n21: j in omega -> k * m * j = k * (m * j) -> k * m * suc(j) = k * (m * suc(j))  by intro b11b
+      n22: forall j: j in omega -> k * m * j = k * (m * j) -> k * m * suc(j) = k * (m * suc(j))
+          by intro b11a
+      n23a: k * m * 0 = k * (m * 0)
+          and (forall j: j in omega -> k * m * j = k * (m * j) -> k * m * suc(j) = k * (m * suc(j)))
+          by both n10, n22
+      n23: forall j: j in omega -> k * m * j = k * (m * j)
+          by apply cor_induccion_esquema{x => k * m * x = k * (m * x)}, n23a
+      n24: n in omega -> k * m * n = k * (m * n)              by n23(n)
+      n25: k * m * n = k * (m * n)                            by apply n24, n4
+    n26: (k in omega and m in omega) and n in omega -> k * m * n = k * (m * n)  by intro b1b
+qed by intro b1a

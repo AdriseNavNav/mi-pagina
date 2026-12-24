@@ -1,0 +1,51 @@
+# prop:satisface-conjuncion
+# Proposición
+theorem prop_satisface_conjuncion: forall X, s, M, E: X in niv(omega) and s in finseq(M)
+    -> (satisface(M, E, cod_conj(X), s) <-> forall a: a in X -> satisface(M, E, a, s))
+proof
+  box b1a: let X, s, M, E
+    box b1b: assume n1: X in niv(omega) and s in finseq(M)
+      n2: X in niv(omega)                                     by part n1
+      n3: s in finseq(M)                                      by part n1
+      n4: cod_inc(X) in niv(omega)                            by apply prop_codigo_incompatibilidad_hereditario(X), n2
+      n5a: cod_inc(X) in niv(omega) and s in finseq(M)        by both n4, n3
+      n5: satisface(M, E, cod_neg(cod_inc(X)), s) <-> not satisface(M, E, cod_inc(X), s)
+          by apply prop_satisface_negacion(cod_inc(X), s, M, E), n5a
+      n6: cod_conj(X) = cod_neg(cod_inc(X))                   by def cod_conj(X)
+      n7: satisface(M, E, cod_conj(X), s) <-> not satisface(M, E, cod_inc(X), s)  by rewrite n6, n5
+      n8: satisface(M, E, cod_inc(X), s) <-> exists a: a in X and not satisface(M, E, a, s)
+          by apply prop_satisface_incompatibilidad(X, s, M, E), n1
+      box b9a: assume n9: satisface(M, E, cod_conj(X), s)
+        box b10a: assume n10a: exists a: a in X and not satisface(M, E, a, s)
+          n10b: satisface(M, E, cod_inc(X), s)                by apply n8, n10a
+          n10c: false                                         by apply n7, n9, n10b
+        n10: not (exists a: a in X and not satisface(M, E, a, s))  by intro b10a
+        box b11a: let a
+          box b11b: assume n11: a in X
+            box b12a: assume n12: not satisface(M, E, a, s)
+              n13: a in X and not satisface(M, E, a, s)       by both n11, n12
+              n14: exists a: a in X and not satisface(M, E, a, s)  by witness a for n13
+              n15: false                                      by apply n10, n14
+            n16: satisface(M, E, a, s)                        by contradiction b12a
+          n17: a in X -> satisface(M, E, a, s)                by intro b11b
+        n18: forall a: a in X -> satisface(M, E, a, s)        by intro b11a
+      box b19a: assume n19: forall a: a in X -> satisface(M, E, a, s)
+        box b20a: assume n20: exists a: a in X and not satisface(M, E, a, s)
+          box b21a: let a; assume n21: a in X and not satisface(M, E, a, s)
+            n22: a in X -> satisface(M, E, a, s)              by n19(a)
+            n23a: a in X                                      by part n21
+            n23b: not satisface(M, E, a, s)                   by part n21
+            n23c: satisface(M, E, a, s)                       by apply n22, n23a
+            n23: false                                        by apply n23b, n23c
+          n24: false                                          by obtain n20, b21a
+        n25: not (exists a: a in X and not satisface(M, E, a, s))  by intro b20a
+        box b26a: assume n26a: satisface(M, E, cod_inc(X), s)
+          n26b: exists a: a in X and not satisface(M, E, a, s)  by apply n8, n26a
+          n26c: false                                         by apply n25, n26b
+        n26d: not satisface(M, E, cod_inc(X), s)              by intro b26a
+        n26: satisface(M, E, cod_conj(X), s)                  by apply n7, n26d
+      n27: satisface(M, E, cod_conj(X), s) <-> forall a: a in X -> satisface(M, E, a, s)  by iff b9a, b19a
+    n28: X in niv(omega) and s in finseq(M)
+        -> (satisface(M, E, cod_conj(X), s) <-> forall a: a in X -> satisface(M, E, a, s))
+        by intro b1b
+qed by intro b1a

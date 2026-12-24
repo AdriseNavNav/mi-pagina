@@ -1,0 +1,43 @@
+# lema:union-cadena-dominio
+# Lema
+theorem lema_union_cadena_dominio: forall f, s, A: ((fun(f) and dom(f) = omega) and sobre(s, omega, A))
+    and (forall n: n in omega -> val(s, n) in dom(val(f, suc(n)))) -> A subset dom(union(im(f)))
+proof
+  box b1a: let f, s, A
+    box b1b: assume n1: ((fun(f) and dom(f) = omega) and sobre(s, omega, A))
+        and (forall n: n in omega -> val(s, n) in dom(val(f, suc(n))))
+      n2: fun(f)                                              by part n1
+      n3: dom(f) = omega                                      by part n1
+      n4: sobre(s, omega, A)                                  by part n1
+      n5: forall n: n in omega -> val(s, n) in dom(val(f, suc(n)))  by part n1
+      box b6a: let x
+        box b6b: assume n6: x in A
+          n7a: sobre(s, omega, A) and x in A                  by both n4, n6
+          n7: exists n: n in omega and x = val(s, n)
+              by apply lema_sobreyectiva_preimagen(s, omega, A, x), n7a
+          box b8a: let n; assume n8: n in omega and x = val(s, n)
+            n9: n in omega                                    by part n8
+            n10: x = val(s, n)                                by part n8
+            n11: n in omega -> val(s, n) in dom(val(f, suc(n)))  by n5(n)
+            n12: val(s, n) in dom(val(f, suc(n)))             by apply n11, n9
+            n13: x in dom(val(f, suc(n)))                     by rewrite n10, n12
+            n14: exists y: tuple(x, y) in val(f, suc(n))
+                by apply prop_dominio_elementos(val(f, suc(n)), x), n13
+            n15: suc(n) in omega                              by apply prop_sucesor_en_omega(n), n9
+            n16: suc(n) in dom(f)                             by rewrite n3, n15
+            box b17a: let y; assume n17: tuple(x, y) in val(f, suc(n))
+              n18: suc(n) in dom(f) and tuple(x, y) in val(f, suc(n))  by both n16, n17
+              n19: exists i: i in dom(f) and tuple(x, y) in val(f, i)  by witness suc(n) for n18
+              n20: tuple(x, y) in union(im(f))
+                  by apply prop_union_familia_elementos(f, tuple(x, y)), n2, n19
+              n21: exists y: tuple(x, y) in union(im(f))      by witness y for n20
+              n22: x in dom(union(im(f)))                     by apply prop_dominio_elementos(union(im(f)), x), n21
+            n23: x in dom(union(im(f)))                       by obtain n14, b17a
+          n24: x in dom(union(im(f)))                         by obtain n7, b8a
+        n25: x in A -> x in dom(union(im(f)))                 by intro b6b
+      n26: forall x: x in A -> x in dom(union(im(f)))         by intro b6a
+      n27: A subset dom(union(im(f)))                         by apply def subset(A, dom(union(im(f)))), n26
+    n28: ((fun(f) and dom(f) = omega) and sobre(s, omega, A))
+        and (forall n: n in omega -> val(s, n) in dom(val(f, suc(n)))) -> A subset dom(union(im(f)))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,90 @@
+# lema:recursion-pertenencia-coherente
+# Lema
+theorem lema_recursion_pertenencia_coherente[T(_, _)]: forall c, F, x, y, v:
+    (((fun(F) and dom(F) = clt(pair(x, x)))
+    and (forall y': y' in clt(pair(x, x)) -> val(F, y') = desc{x' => T(restr(F, y'), x')}(c))) and y in x)
+    and (exists H:
+    ((fun(H) and dom(H) = clt(pair(y, y)))
+    and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x' => T(restr(H, y'), x')}(c)))
+    and v = val(H, y)) -> val(F, y) = v
+proof
+  box b1a: let c, F, x, y, v
+    box b1b: assume n1:
+        (((fun(F) and dom(F) = clt(pair(x, x)))
+        and (forall y': y' in clt(pair(x, x)) -> val(F, y') = desc{x => T(restr(F, y'), x)}(c)))
+        and y in x)
+        and (exists H:
+        ((fun(H) and dom(H) = clt(pair(y, y)))
+        and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x => T(restr(H, y'), x)}(c)))
+        and v = val(H, y))
+      n2: (fun(F) and dom(F) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+          by part n1
+      n3: y in x                                              by part n1
+      n4: exists H:
+          ((fun(H) and dom(H) = clt(pair(y, y)))
+          and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x => T(restr(H, y'), x)}(c)))
+          and v = val(H, y)
+          by part n1
+      n5: clt(pair(y, y)) subset clt(pair(x, x))              by apply lema_clausura_unitario_de_elemento(y, x), n3
+      n6: trans(clt(pair(y, y)))                              by prop_clausura_transitiva_transitiva(pair(y, y))
+      n7a: trans(clt(pair(y, y))) and clt(pair(y, y)) subset clt(pair(x, x))  by both n6, n5
+      n7b: (trans(clt(pair(y, y))) and clt(pair(y, y)) subset clt(pair(x, x)))
+          and ((fun(F) and dom(F) = clt(pair(x, x)))
+          and (forall y': y' in clt(pair(x, x)) -> val(F, y') = desc{x => T(restr(F, y'), x)}(c)))
+          by both n7a, n2
+      n7: (fun(restr(F, clt(pair(y, y)))) and dom(restr(F, clt(pair(y, y)))) = clt(pair(y, y)))
+          and (forall y': y' in clt(pair(y, y))
+          -> val(restr(F, clt(pair(y, y))), y') = desc{x => T(restr(restr(F, clt(pair(y, y))), y'), x)}(c))
+          by apply lema_aproximacion_pertenencia_restriccion{x, y => T(x, y)}(c, clt(pair(y, y)),
+              clt(pair(x, x)), F), n7b
+      n8: y in clt(pair(y, y))                                by cor_elemento_de_clausura_de_unitario(y)
+      n9a: clt(pair(y, y)) subset clt(pair(x, x)) and y in clt(pair(y, y))  by both n5, n8
+      n9: y in clt(pair(x, x))
+          by apply lema_elemento_de_contenido(clt(pair(y, y)), clt(pair(x, x)), y), n9a
+      n10: fun(F)                                             by part n1
+      n11: dom(F) = clt(pair(x, x))                           by part n1
+      n12: y in dom(F)                                        by rewrite n11, n9
+      n13a: fun(F) and y in dom(F)                            by both n10, n12
+      n13b: (fun(F) and y in dom(F)) and y in clt(pair(y, y))  by both n13a, n8
+      n13: val(restr(F, clt(pair(y, y))), y) = val(F, y)
+          by apply prop_restriccion_valor(F, y, clt(pair(y, y))), n13b
+      box b14a: let H; assume n14:
+          ((fun(H) and dom(H) = clt(pair(y, y)))
+          and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x => T(restr(H, y'), x)}(c)))
+          and v = val(H, y)
+        n15: (fun(H) and dom(H) = clt(pair(y, y)))
+            and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x => T(restr(H, y'), x)}(c))
+            by part n14
+        n16: v = val(H, y)                                    by part n14
+        n17a: trans(clt(pair(y, y)))
+            and ((fun(restr(F, clt(pair(y, y)))) and dom(restr(F, clt(pair(y, y)))) = clt(pair(y, y)))
+            and (forall y': y' in clt(pair(y, y))
+            -> val(restr(F, clt(pair(y, y))),
+            y') = desc{x => T(restr(restr(F, clt(pair(y, y))), y'), x)}(c)))
+            by both n6, n7
+        n17b: (trans(clt(pair(y, y)))
+            and ((fun(restr(F, clt(pair(y, y)))) and dom(restr(F, clt(pair(y, y)))) = clt(pair(y, y)))
+            and (forall y': y' in clt(pair(y, y))
+            -> val(restr(F, clt(pair(y, y))),
+            y') = desc{x => T(restr(restr(F, clt(pair(y, y))), y'), x)}(c))))
+            and ((fun(H) and dom(H) = clt(pair(y, y)))
+            and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x => T(restr(H, y'), x)}(c)))
+            by both n17a, n15
+        n17: restr(F, clt(pair(y, y))) = H
+            by apply lema_aproximacion_pertenencia_unica{x, y => T(x, y)}(c, clt(pair(y, y)),
+                restr(F, clt(pair(y, y))), H), n17b
+        n18: val(H, y) = val(F, y)                            by rewrite n17, n13
+        n19a: val(F, y) = val(F, y)                           by refl
+        n19b: val(F, y) = val(H, y)                           by rewrite n18, n19a
+        n19: val(F, y) = v                                    by rewrite n16, n19b
+      n20: val(F, y) = v                                      by obtain n4, b14a
+    n21: (((fun(F) and dom(F) = clt(pair(x, x)))
+        and (forall y': y' in clt(pair(x, x)) -> val(F, y') = desc{x => T(restr(F, y'), x)}(c)))
+        and y in x)
+        and (exists H:
+        ((fun(H) and dom(H) = clt(pair(y, y)))
+        and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x => T(restr(H, y'), x)}(c)))
+        and v = val(H, y)) -> val(F, y) = v
+        by intro b1b
+qed by intro b1a

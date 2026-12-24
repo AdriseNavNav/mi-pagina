@@ -1,0 +1,48 @@
+# prop:def-funcion-valor
+# Proposición
+# (auxiliar)
+define desc{P(_)}(c) := the y such that (exists! z: P(z)) and P(y) or not (exists! z: P(z)) and y = c
+    by prop_descripcion
+
+# (auxiliar)
+theorem aux_desc_termino: forall c, t: desc{x => x = t}(c) = t
+proof
+  box b1: let c, t
+    n1: t = t                                                 by refl
+    box b2: let y
+      box b3: assume n2: y = t
+        n3: y = t                                             by n2
+      n4: y = t -> y = t                                      by intro b3
+    n5: forall y: y = t -> y = t                              by intro b2
+    n6: t = t and (forall y: y = t -> y = t)                  by both n1, n5
+    n7: exists! z: z = t                                      by witness t for n6
+    n8: (exists! z: z = t) and desc{x => x = t}(c) = t
+        or not (exists! z: z = t) and desc{x => x = t}(c) = c
+        by property desc{x => x = t}(c)
+    box b4: assume n9: (exists! z: z = t) and desc{x => x = t}(c) = t
+      n10: desc{x => x = t}(c) = t                            by part n9
+    box b5: assume n11: not (exists! z: z = t) and desc{x => x = t}(c) = c
+      n12: not (exists! z: z = t)                             by part n11
+      n13: false                                              by apply n12, n7
+      n14: desc{x => x = t}(c) = t                            by absurd n13
+    n15: desc{x => x = t}(c) = t                              by cases n8, b4, b5
+qed by intro b1
+
+theorem prop_def_funcion_valor[P(_, _), F(_, _)]: forall c:
+    (forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> P(xbar, y)) -> forall xbar:
+    P(xbar, desc{x => F(xbar, x)}(c))
+proof
+  box b1a: let c
+    box b1b: assume n1a: forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> P(xbar, y)
+      n1: forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> P(xbar, y)  by n1a
+      box b2a: let xbar
+        n2: forall y: y = desc{x => F(xbar, x)}(c) <-> P(xbar, y)  by n1a(xbar)
+        n3: desc{x => F(xbar, x)}(c) = desc{x => F(xbar, x)}(c) <-> P(xbar, desc{x => F(xbar, x)}(c))
+            by n2(desc{x => F(xbar, x)}(c))
+        n4: desc{x => F(xbar, x)}(c) = desc{x => F(xbar, x)}(c)  by refl
+        n5: P(xbar, desc{x => F(xbar, x)}(c))                 by apply n3, n4
+      n6: forall xbar: P(xbar, desc{x => F(xbar, x)}(c))      by intro b2a
+    n1b: (forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> P(xbar, y)) -> forall xbar:
+        P(xbar, desc{x => F(xbar, x)}(c))
+        by intro b1b
+qed by intro b1a

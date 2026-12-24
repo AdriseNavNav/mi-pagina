@@ -1,0 +1,34 @@
+# prop:sobreyeccion-ordinal-dominado
+# Proposición
+theorem prop_sobreyeccion_ordinal_dominado: forall kappa, A, f, B: (ordinal(kappa) and dominado(A, kappa))
+    and sobre(f, A, B) -> dominado(B, kappa)
+proof
+  box b1a: let kappa, A, f, B
+    box b1b: assume n1: (ordinal(kappa) and dominado(A, kappa)) and sobre(f, A, B)
+      n2: ordinal(kappa)                                      by part n1
+      n3: dominado(A, kappa)                                  by part n1
+      n4: sobre(f, A, B)                                      by part n1
+      box b5a: let y
+        box b5b: assume n5: y in B
+          n6a: sobre(f, A, B) and y in B                      by both n4, n5
+          n6: exists x: x in A and y = val(f, x)              by apply lema_sobreyectiva_preimagen(f, A, B, y), n6a
+        n7: y in B -> exists x: x in A and y = val(f, x)      by intro b5b
+      n8: forall y: y in B -> exists a: a in A and y = val(f, a)  by intro b5a
+      box b9a: let x, y, z
+        box b9b: assume n9: (x in A and y = val(f, x)) and z = val(f, x)
+          n10: y = val(f, x)                                  by part n9
+          n11: z = val(f, x)                                  by part n9
+          n12: y = z                                          by rewrite n11, n10
+        n13: (x in A and y = val(f, x)) and z = val(f, x) -> y = z  by intro b9b
+      n14: forall x, y, z: (x in A and y = val(f, x)) and z = val(f, x) -> y = z  by intro b9a
+      n15a: ordinal(kappa) and dominado(A, kappa)             by part n1
+      n15b: (ordinal(kappa) and dominado(A, kappa))
+          and (forall y: y in B -> exists a: a in A and y = val(f, a))
+          by both n15a, n8
+      n15c: ((ordinal(kappa) and dominado(A, kappa))
+          and (forall y: y in B -> exists a: a in A and y = val(f, a)))
+          and (forall x, y, z: (x in A and y = val(f, x)) and z = val(f, x) -> y = z)
+          by both n15b, n14
+      n15: dominado(B, kappa)                                 by apply teo_imagen_dominada{x, y => y = val(f, x)}(kappa, A, B), n15c
+    n16: (ordinal(kappa) and dominado(A, kappa)) and sobre(f, A, B) -> dominado(B, kappa)  by intro b1b
+qed by intro b1a

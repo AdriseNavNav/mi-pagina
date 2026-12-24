@@ -1,0 +1,78 @@
+# lema:monomio-por-nulo
+# Lema
+theorem lema_monomio_por_nulo: forall A, mas_A, por_A, cero_A, uno_A, a, k, q, n:
+    ((((anillo(A, mas_A, por_A, cero_A, uno_A) and a in A) and k in omega) and app(q, omega, A))
+    and n in omega) and n < k
+    -> val(prod_suc(A, mas_A, por_A, cero_A, monomio(A, cero_A, a, k), q), n) = cero_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, a, k, q, n
+    box b1b: assume n1:
+        ((((anillo(A, mas_A, por_A, cero_A, uno_A) and a in A) and k in omega) and app(q, omega, A))
+        and n in omega) and n < k
+      n2: n < k                                               by part n1
+      n3: a in A                                              by part n1
+      box b4a: let i
+        box b4b: assume n4: i in omega and i <= n
+          n5: i in omega                                      by part n4
+          n6: i <= n                                          by part n4
+          n7a: k in omega                                     by part n1
+          n7b: i < k                                          by apply aux_nat_tr_md(k, i, n), n7a, n6, n2
+          n7: i != k                                          by apply aux_nat_ne(k, i), n7a, n7b
+          n8a: anillo(A, mas_A, por_A, cero_A, uno_A)         by part n1
+          n8b: grupo(A, mas_A, cero_A)                        by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n8a
+          n8c: grupo(A, mas_A, cero_A) and a in A             by both n8b, n3
+          n8d: (grupo(A, mas_A, cero_A) and a in A) and i in omega  by both n8c, n5
+          n8e: ((grupo(A, mas_A, cero_A) and a in A) and i in omega) and i != k  by both n8d, n7
+          n8: val(monomio(A, cero_A, a, k), i) = cero_A
+              by apply prop_monomio_otro(A, mas_A, cero_A, a, i, k), n8e
+          n9a: app(q, omega, A)                               by part n1
+          n9b: app(q, omega, A) and n - i in omega            by both n9a, lema_diferencia_en_omega(n, i)
+          n9c: val(q, n - i) in A                             by apply prop_aplicacion_valor(q, omega, A, n - i), n9b
+          n9d: val(por_A, tuple(cero_A, val(q, n - i))) = cero_A
+              by apply aux_an_ci(A, mas_A, por_A, cero_A, uno_A, val(q, n - i)), n8a, n9c
+          n9: val(por_A, tuple(val(monomio(A, cero_A, a, k), i), val(q, n - i))) = cero_A
+              by rewrite n8, n9d
+        n10: i in omega and i <= n
+            -> val(por_A, tuple(val(monomio(A, cero_A, a, k), i), val(q, n - i))) = cero_A
+            by intro b4b
+        box b11a: assume n11a: i in omega
+          box b11b: assume n11b: i <= n
+            n11c: i in omega and i <= n                       by both n11a, n11b
+            n11d: val(por_A, tuple(val(monomio(A, cero_A, a, k), i), val(q, n - i))) = cero_A
+                by apply n10, n11c
+          n11e: i <= n -> val(por_A, tuple(val(monomio(A, cero_A, a, k), i), val(q, n - i))) = cero_A
+              by intro b11b
+        n11: i in omega -> i <= n
+            -> val(por_A, tuple(val(monomio(A, cero_A, a, k), i), val(q, n - i))) = cero_A
+            by intro b11a
+      n12: forall i: i in omega -> i <= n
+          -> val(por_A, tuple(val(monomio(A, cero_A, a, k), i), val(q, n - i))) = cero_A
+          by intro b4a
+      n13a: anillo(A, mas_A, por_A, cero_A, uno_A)            by part n1
+      n13b: grupo(A, mas_A, cero_A)                           by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n13a
+      n13c: grupo(A, mas_A, cero_A) and a in A                by both n13b, n3
+      n13d: app(monomio(A, cero_A, a, k), omega, A)
+          by apply lema_monomio_aplicacion(A, mas_A, cero_A, a, k), n13c
+      n13e: anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, k), omega, A)
+          by both n13a, n13d
+      n13f: app(q, omega, A)                                  by part n1
+      n13g: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, k), omega, A))
+          and app(q, omega, A)
+          by both n13e, n13f
+      n13h: n in omega                                        by part n1
+      n13i: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, k), omega, A))
+          and app(q, omega, A)) and n in omega
+          by both n13g, n13h
+      n13j: (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, k), omega, A))
+          and app(q, omega, A)) and n in omega)
+          and (forall i: i in omega -> i <= n
+          -> val(por_A, tuple(val(monomio(A, cero_A, a, k), i), val(q, n - i))) = cero_A)
+          by both n13i, n12
+      n13: val(prod_suc(A, mas_A, por_A, cero_A, monomio(A, cero_A, a, k), q), n) = cero_A
+          by apply lema_producto_sucesiones_nulo(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, k),
+              q, n), n13j
+    n14: ((((anillo(A, mas_A, por_A, cero_A, uno_A) and a in A) and k in omega) and app(q, omega, A))
+        and n in omega) and n < k
+        -> val(prod_suc(A, mas_A, por_A, cero_A, monomio(A, cero_A, a, k), q), n) = cero_A
+        by intro b1b
+qed by intro b1a

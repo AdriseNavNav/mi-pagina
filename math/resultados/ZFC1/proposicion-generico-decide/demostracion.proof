@@ -1,0 +1,40 @@
+# prop:generico-decide
+# Proposición
+theorem prop_generico_decide: forall P, R, G, M, B: (ord_cond(P, R) and generico(G, P, R, M))
+    and sep{x => x in B or (forall q: tuple(q, x) in R -> not q in B)}(P) in M -> exists p: p in G
+    and (p in B or (forall q: tuple(q, p) in R -> not q in B))
+proof
+  box b1a: let P, R, G, M, B
+    box b1b: assume n1: (ord_cond(P, R) and generico(G, P, R, M))
+        and sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M
+      n2: ord_cond(P, R)                                      by part n1
+      n3: generico(G, P, R, M)                                by part n1
+      n4: sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M  by part n1
+      n5: conj_denso(sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P), P, R)
+          by apply lema_denso_decide(P, R, B), n2
+      n6a: generico(G, P, R, M) and sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M
+          by both n3, n4
+      n6b: (generico(G, P, R, M)
+          and sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M)
+          and conj_denso(sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P), P, R)
+          by both n6a, n5
+      n6: exists p: p in sep{p' => p' in B or (forall q: tuple(q, p') in R -> not q in B)}(P) and p in G
+          by apply lema_generico_corta(G, P, R, M,
+              sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)), n6b
+      box b7a: let p; assume n7: p in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+          and p in G
+        n8: p in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)  by part n7
+        n9: p in P and (p in B or (forall q: tuple(q, p) in R -> not q in B))
+            by apply prop_separacion_elementos{x => x in B
+                or (forall q: tuple(q, x) in R -> not q in B)}(P, p), n8
+        n10a: p in G                                          by part n7
+        n10b: p in B or (forall q: tuple(q, p) in R -> not q in B)  by part n9
+        n10: p in G and (p in B or (forall q: tuple(q, p) in R -> not q in B))  by both n10a, n10b
+        n11: exists p: p in G and (p in B or (forall q: tuple(q, p) in R -> not q in B))
+            by witness p for n10
+      n12: exists p: p in G and (p in B or (forall q: tuple(q, p) in R -> not q in B))  by obtain n6, b7a
+    n13: (ord_cond(P, R) and generico(G, P, R, M))
+        and sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M -> exists p: p in G
+        and (p in B or (forall q: tuple(q, p) in R -> not q in B))
+        by intro b1b
+qed by intro b1a

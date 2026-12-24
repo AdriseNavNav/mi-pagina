@@ -1,0 +1,45 @@
+# prop:clausura-de-unitario
+# Proposición
+theorem prop_clausura_de_unitario: forall x: clt(pair(x, x)) = (clt(x) cup pair(x, x))
+proof
+  box b1a: let x
+    box b1b: let z
+      n1: z in clt(pair(x, x)) <-> z in pair(x, x) or (exists y: y in pair(x, x) and z in clt(y))
+          by teo_clausura_transitiva_ecuacion(z, pair(x, x))
+      n2: z in (clt(x) cup pair(x, x)) <-> z in clt(x) or z in pair(x, x)
+          by prop_union_elementos(clt(x), pair(x, x), z)
+      box b3a: assume n3: exists y: y in pair(x, x) and z in clt(y)
+        box b4a: let y; assume n4: y in pair(x, x) and z in clt(y)
+          n5: y in pair(x, x)                                 by part n4
+          n6: z in clt(y)                                     by part n4
+          n7: y = x                                           by apply prop_unitario_elementos(x, y), n5
+          n8: z in clt(x)                                     by rewrite n7, n6
+        n9: z in clt(x)                                       by obtain n3, b4a
+      box b10a: assume n10: z in clt(x)
+        n11: x in pair(x, x)                                  by prop_unitario_pertenece(x)
+        n12: x in pair(x, x) and z in clt(x)                  by both n11, n10
+        n13: exists y: y in pair(x, x) and z in clt(y)        by witness x for n12
+      n14: (exists y: y in pair(x, x) and z in clt(y)) <-> z in clt(x)  by iff b3a, b10a
+      box b15a: assume n15a: z in clt(pair(x, x))
+        n15b: z in pair(x, x) or (exists y: y in pair(x, x) and z in clt(y))  by apply n1, n15a
+        box b15b: assume n15c: z in pair(x, x)
+          n15d: z in clt(x) or z in pair(x, x)                by either n15c
+        box b15c: assume n15e: exists y: y in pair(x, x) and z in clt(y)
+          n15f: z in clt(x)                                   by apply n14, n15e
+          n15g: z in clt(x) or z in pair(x, x)                by either n15f
+        n15h: z in clt(x) or z in pair(x, x)                  by cases n15b, b15b, b15c
+        n15i: z in (clt(x) cup pair(x, x))                    by apply n2, n15h
+      box b15d: assume n15j: z in (clt(x) cup pair(x, x))
+        n15k: z in clt(x) or z in pair(x, x)                  by apply n2, n15j
+        box b15e: assume n15l: z in clt(x)
+          n15m: exists y: y in pair(x, x) and z in clt(y)     by apply n14, n15l
+          n15n: z in pair(x, x) or (exists y: y in pair(x, x) and z in clt(y))  by either n15m
+        box b15f: assume n15o: z in pair(x, x)
+          n15p: z in pair(x, x) or (exists y: y in pair(x, x) and z in clt(y))  by either n15o
+        n15q: z in pair(x, x) or (exists y: y in pair(x, x) and z in clt(y))  by cases n15k, b15e, b15f
+        n15r: z in clt(pair(x, x))                            by apply n1, n15q
+      n15: z in clt(pair(x, x)) <-> z in (clt(x) cup pair(x, x))  by iff b15a, b15d
+    n16: forall z: z in clt(pair(x, x)) <-> z in (clt(x) cup pair(x, x))  by intro b1b
+    n17: clt(pair(x, x)) = (clt(x) cup pair(x, x))
+        by apply cor_igualdad_extensional(clt(pair(x, x)), clt(x) cup pair(x, x)), n16
+qed by intro b1a

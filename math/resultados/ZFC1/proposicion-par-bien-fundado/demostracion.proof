@@ -1,0 +1,30 @@
+# prop:par-bien-fundado
+# Proposición
+theorem prop_par_bien_fundado: forall x, y: bien_fundado(pair(x, y)) <-> bien_fundado(x) and bien_fundado(y)
+proof
+  box b1a: let x, y
+    n1: x in pair(x, y) and y in pair(x, y)                   by prop_par_pertenece(x, y)
+    n2: x in pair(x, y)                                       by part n1
+    n3: y in pair(x, y)                                       by part n1
+    box b4a: assume n4: bien_fundado(pair(x, y))
+      n5a: bien_fundado(pair(x, y)) and x in pair(x, y)       by both n4, n2
+      n5: bien_fundado(x)                                     by apply prop_elemento_bien_fundado(pair(x, y), x), n5a
+      n6a: bien_fundado(pair(x, y)) and y in pair(x, y)       by both n4, n3
+      n6: bien_fundado(y)                                     by apply prop_elemento_bien_fundado(pair(x, y), y), n6a
+      n7: bien_fundado(x) and bien_fundado(y)                 by both n5, n6
+    box b8a: assume n8: bien_fundado(x) and bien_fundado(y)
+      n9: bien_fundado(x)                                     by part n8
+      n10: bien_fundado(y)                                    by part n8
+      box b11a: let z
+        box b11b: assume n11: z in pair(x, y)
+          n12: z = x or z = y                                 by apply prop_par_elementos(x, y, z), n11
+          box b13a: assume n13: z = x
+            n14: bien_fundado(z)                              by rewrite n13, n9
+          box b15a: assume n15: z = y
+            n16: bien_fundado(z)                              by rewrite n15, n10
+          n17: bien_fundado(z)                                by cases n12, b13a, b15a
+        n18: z in pair(x, y) -> bien_fundado(z)               by intro b11b
+      n19: forall z: z in pair(x, y) -> bien_fundado(z)       by intro b11a
+      n20: bien_fundado(pair(x, y))                           by apply teo_bien_fundado_por_elementos(pair(x, y)), n19
+    n21: bien_fundado(pair(x, y)) <-> bien_fundado(x) and bien_fundado(y)  by iff b4a, b8a
+qed by intro b1a

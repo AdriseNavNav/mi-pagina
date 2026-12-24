@@ -1,0 +1,31 @@
+# prop:orden-estricto-asimetrico
+# Proposición
+theorem prop_orden_estricto_asimetrico: forall R, A, a, b: ord_estricto(R, A) and tuple(a, b) in R
+    -> not tuple(b, a) in R
+proof
+  box b1a: let R, A, a, b
+    box b1b: assume n1: ord_estricto(R, A) and tuple(a, b) in R
+      n2: ord_estricto(R, A)                                  by part n1
+      n3: tuple(a, b) in R                                    by part n1
+      n4: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)  by apply def ord_estricto(R, A), n2
+      n5: R subset prod(A, A)                                 by part n4
+      n6: irreflexiva(R, A)                                   by part n4
+      n7: transitiva(R)                                       by part n4
+      n8: forall z: z in R -> z in prod(A, A)                 by apply def subset(R, prod(A, A)), n5
+      n9: tuple(a, b) in R -> tuple(a, b) in prod(A, A)       by n8(tuple(a, b))
+      n10: tuple(a, b) in prod(A, A)                          by apply n9, n3
+      n11: a in A and b in A                                  by apply prop_par_en_producto(A, A, a, b), n10
+      n12: a in A                                             by part n11
+      n13: forall u: u in A -> not tuple(u, u) in R           by apply def irreflexiva(R, A), n6
+      n14: a in A -> not tuple(a, a) in R                     by n13(a)
+      n15: not tuple(a, a) in R                               by apply n14, n12
+      n16: forall u, v, w: tuple(u, v) in R and tuple(v, w) in R -> tuple(u, w) in R
+          by apply def transitiva(R), n7
+      n17: tuple(a, b) in R and tuple(b, a) in R -> tuple(a, a) in R  by n16(a, b, a)
+      box b18a: assume n18: tuple(b, a) in R
+        n19: tuple(a, b) in R and tuple(b, a) in R            by both n3, n18
+        n20: tuple(a, a) in R                                 by apply n17, n19
+        n21: false                                            by apply n15, n20
+      n22: not tuple(b, a) in R                               by intro b18a
+    n23: ord_estricto(R, A) and tuple(a, b) in R -> not tuple(b, a) in R  by intro b1b
+qed by intro b1a

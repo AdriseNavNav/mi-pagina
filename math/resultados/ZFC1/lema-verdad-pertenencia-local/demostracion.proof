@@ -1,0 +1,226 @@
+# lema:verdad-pertenencia-local
+# Lema
+theorem lema_verdad_pertenencia_local: forall P, R, G, M, y, x:
+    ((ord_cond(P, R) and generico(G, P, R, M))
+    and sep{x' => x' in sep{x'' => exists d, t: (tuple(d, t) in y and tuple(x'', t) in R)
+    and x'' in fuer_ig(R, x, d)}(P)
+    or (forall q: tuple(q, x') in R
+    -> not q in sep{x'' => exists d, t: (tuple(d, t) in y and tuple(x'', t) in R)
+    and x'' in fuer_ig(R, x, d)}(P))}(P) in M)
+    and (forall d, t: tuple(d, t) in y
+    -> (valn(G, x) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, x, d)))
+    -> (valn(G, x) in valn(G, y) <-> exists p: p in G and p in fuer_per(R, x, y))
+proof
+  box b1a: let P, R, G, M, y, x
+    box b1b: assume n1:
+        ((ord_cond(P, R) and generico(G, P, R, M))
+        and sep{x' => x' in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+        and s in fuer_ig(R, x, d)}(P)
+        or (forall q: tuple(q, x') in R
+        -> not q in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+        and s in fuer_ig(R, x, d)}(P))}(P) in M)
+        and (forall d, t: tuple(d, t) in y
+        -> (valn(G, x) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, x, d)))
+      n2: ord_cond(P, R)                                      by part n1
+      n3: generico(G, P, R, M)                                by part n1
+      n4: sep{x' => x' in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+          and s in fuer_ig(R, x, d)}(P)
+          or (forall q: tuple(q, x') in R
+          -> not q in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+          and s in fuer_ig(R, x, d)}(P))}(P) in M
+          by part n1
+      n5: forall d, t: tuple(d, t) in y
+          -> (valn(G, x) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, x, d))
+          by part n1
+      n6: filtro_cond(G, P, R)                                by apply lema_generico_filtro(G, P, R, M), n3
+      box b7a: assume n7: valn(G, x) in valn(G, y)
+        n8: exists d, t: (t in G and tuple(d, t) in y) and valn(G, x) = valn(G, d)
+            by apply prop_valor_nombre_elementos(valn(G, x), G, y), n7
+        box b9a: let d, t; assume n9: (t in G and tuple(d, t) in y) and valn(G, x) = valn(G, d)
+          n10: t in G                                         by part n9
+          n11: tuple(d, t) in y                               by part n9
+          n12: valn(G, x) = valn(G, d)                        by part n9
+          n13: tuple(d, t) in y -> (valn(G, x) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, x, d))
+              by n5(d, t)
+          n14: valn(G, x) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, x, d)  by apply n13, n11
+          n15: exists p: p in G and p in fuer_ig(R, x, d)     by apply n14, n12
+          box b16a: let p; assume n16: p in G and p in fuer_ig(R, x, d)
+            n17: p in G                                       by part n16
+            n18: p in fuer_ig(R, x, d)                        by part n16
+            n19a: filtro_cond(G, P, R) and p in G             by both n6, n17
+            n19b: (filtro_cond(G, P, R) and p in G) and t in G  by both n19a, n10
+            n19: exists r: (r in G and tuple(r, p) in R) and tuple(r, t) in R
+                by apply lema_filtro_cota_comun(G, P, R, p, t), n19b
+            box b20a: let r; assume n20: (r in G and tuple(r, p) in R) and tuple(r, t) in R
+              n21: r in G                                     by part n20
+              n22: tuple(r, p) in R                           by part n20
+              n23: tuple(r, t) in R                           by part n20
+              box b24a: let q
+                box b24b: assume n24: tuple(q, r) in R
+                  n25a: ord_cond(P, R) and tuple(q, r) in R   by both n2, n24
+                  n25b: (ord_cond(P, R) and tuple(q, r) in R) and tuple(r, p) in R  by both n25a, n22
+                  n25: tuple(q, p) in R                       by apply prop_condicion_transitiva(P, R, q, r, p), n25b
+                  n26a: (ord_cond(P, R) and tuple(q, r) in R) and tuple(r, t) in R  by both n25a, n23
+                  n26: tuple(q, t) in R                       by apply prop_condicion_transitiva(P, R, q, r, t), n26a
+                  n27a: ord_cond(P, R) and p in fuer_ig(R, x, d)  by both n2, n18
+                  n27b: (ord_cond(P, R) and p in fuer_ig(R, x, d)) and tuple(q, p) in R  by both n27a, n25
+                  n27: q in fuer_ig(R, x, d)                  by apply prop_fuerza_igualdad_monotona(P, R, p, x, d, q), n27b
+                  n28: q in P and r in P                      by apply lema_condiciones_relacionadas(P, R, q, r), n25a
+                  n29: q in P                                 by part n28
+                  n30a: ord_cond(P, R) and q in P             by both n2, n29
+                  n30: tuple(q, q) in R                       by apply prop_condicion_reflexiva(P, R, q), n30a
+                  n31a: tuple(q, q) in R and tuple(d, t) in y  by both n30, n11
+                  n31b: (tuple(q, q) in R and tuple(d, t) in y) and tuple(q, t) in R  by both n31a, n26
+                  n31: ((tuple(q, q) in R and tuple(d, t) in y) and tuple(q, t) in R)
+                      and q in fuer_ig(R, x, d)
+                      by both n31b, n27
+                  n32: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                      and s in fuer_ig(R, x, d)
+                      by witness q, d, t for n31
+                n33: tuple(q, r) in R -> exists s, d, t:
+                    ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+                    by intro b24b
+              n34: forall q: tuple(q, r) in R -> exists s, d, t:
+                  ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+                  by intro b24a
+              n35a: filtro_cond(G, P, R) and r in G           by both n6, n21
+              n35: r in P                                     by apply lema_filtro_contenido(G, P, R, r), n35a
+              n36: r in P and (forall q: tuple(q, r) in R -> exists s, d, t:
+                  ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d))
+                  by both n35, n34
+              n37: r in fuer_per(R, x, y)                     by apply prop_fuerza_pertenencia(P, R, r, x, y), n2, n36
+              n38: r in G and r in fuer_per(R, x, y)          by both n21, n37
+              n39: exists p: p in G and p in fuer_per(R, x, y)  by witness r for n38
+            n40: exists p: p in G and p in fuer_per(R, x, y)  by obtain n19, b20a
+          n41: exists p: p in G and p in fuer_per(R, x, y)    by obtain n15, b16a
+        n42: exists p: p in G and p in fuer_per(R, x, y)      by obtain n8, b9a
+      box b43a: assume n43: exists p: p in G and p in fuer_per(R, x, y)
+        box b44a: let p; assume n44: p in G and p in fuer_per(R, x, y)
+          n45: p in G                                         by part n44
+          n46: p in fuer_per(R, x, y)                         by part n44
+          n47: p in P and (forall q: tuple(q, p) in R -> exists s, d, t:
+              ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d))
+              by apply prop_fuerza_pertenencia(P, R, p, x, y), n2, n46
+          n48: forall q: tuple(q, p) in R -> exists s, d, t:
+              ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+              by part n47
+          box b49a: let q
+            box b49b: assume n49: tuple(q, p) in R
+              n50: tuple(q, p) in R -> exists s, d, t:
+                  ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+                  by n48(q)
+              n51: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                  and s in fuer_ig(R, x, d)
+                  by apply n50, n49
+              box b52a: let s, d, t; assume n52:
+                  ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+                n53: s in fuer_ig(R, x, d)                    by part n52
+                n54a: ord_cond(P, R) and s in fuer_ig(R, x, d)  by both n2, n53
+                n54: s in P                                   by apply lema_fuerza_igualdad_condicion(P, R, s, x, d), n54a
+                n55a: tuple(d, t) in y                        by part n52
+                n55b: tuple(s, t) in R                        by part n52
+                n55c: tuple(d, t) in y and tuple(s, t) in R   by both n55a, n55b
+                n55: (tuple(d, t) in y and tuple(s, t) in R) and s in fuer_ig(R, x, d)  by both n55c, n53
+                n56: exists d, t: (tuple(d, t) in y and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+                    by witness d, t for n55
+                n57: s in P and (exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+                    and s in fuer_ig(R, x, d))
+                    by both n54, n56
+                n58: s in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+                    and s in fuer_ig(R, x, d)}(P)
+                    by apply prop_separacion_elementos{x' => exists d, t:
+                        (tuple(d, t) in y and tuple(x', t) in R) and x' in fuer_ig(R, x, d)}(P, s), n57
+                n59a: tuple(s, q) in R                        by part n52
+                n59: tuple(s, q) in R
+                    and s in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+                    and s in fuer_ig(R, x, d)}(P)
+                    by both n59a, n58
+                n60: exists s: tuple(s, q) in R
+                    and s in sep{s' => exists d, t: (tuple(d, t) in y and tuple(s', t) in R)
+                    and s' in fuer_ig(R, x, d)}(P)
+                    by witness s for n59
+              n61: exists s: tuple(s, q) in R
+                  and s in sep{s' => exists d, t: (tuple(d, t) in y and tuple(s', t) in R)
+                  and s' in fuer_ig(R, x, d)}(P)
+                  by obtain n51, b52a
+            n62: tuple(q, p) in R -> exists s: tuple(s, q) in R
+                and s in sep{s' => exists d, t: (tuple(d, t) in y and tuple(s', t) in R)
+                and s' in fuer_ig(R, x, d)}(P)
+                by intro b49b
+          n63: forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R
+              and s in sep{s' => exists d, t: (tuple(d, t) in y and tuple(s', t) in R)
+              and s' in fuer_ig(R, x, d)}(P)
+              by intro b49a
+          n64a: (ord_cond(P, R) and generico(G, P, R, M))
+              and sep{x' => x' in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)}(P)
+              or (forall q: tuple(q, x') in R
+              -> not q in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)}(P))}(P) in M
+              by part n1
+          n64b: ((ord_cond(P, R) and generico(G, P, R, M))
+              and sep{x' => x' in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)}(P)
+              or (forall q: tuple(q, x') in R
+              -> not q in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)}(P))}(P) in M) and p in G
+              by both n64a, n45
+          n64c: (((ord_cond(P, R) and generico(G, P, R, M))
+              and sep{x' => x' in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)}(P)
+              or (forall q: tuple(q, x') in R
+              -> not q in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)}(P))}(P) in M) and p in G)
+              and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R
+              and s in sep{s' => exists d, t: (tuple(d, t) in y and tuple(s', t) in R)
+              and s' in fuer_ig(R, x, d)}(P))
+              by both n64b, n63
+          n64: exists s: s in G
+              and s in sep{s' => exists d, t: (tuple(d, t) in y and tuple(s', t) in R)
+              and s' in fuer_ig(R, x, d)}(P)
+              by apply prop_generico_denso_bajo(P, R, G, M,
+                  sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+                  and s in fuer_ig(R, x, d)}(P), p), n64c
+          box b65a: let s; assume n65: s in G
+              and s in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)}(P)
+            n66: s in G                                       by part n65
+            n67: s in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+                and s in fuer_ig(R, x, d)}(P)
+                by part n65
+            n68: s in P and (exists d, t: (tuple(d, t) in y and tuple(s, t) in R) and s in fuer_ig(R, x, d))
+                by apply prop_separacion_elementos{x' => exists d, t:
+                    (tuple(d, t) in y and tuple(x', t) in R) and x' in fuer_ig(R, x, d)}(P, s), n67
+            n69: exists d, t: (tuple(d, t) in y and tuple(s, t) in R) and s in fuer_ig(R, x, d)  by part n68
+            box b70a: let d, t; assume n70: (tuple(d, t) in y and tuple(s, t) in R)
+                and s in fuer_ig(R, x, d)
+              n71: tuple(d, t) in y                           by part n70
+              n72: tuple(s, t) in R                           by part n70
+              n73a: filtro_cond(G, P, R) and s in G           by both n6, n66
+              n73b: (filtro_cond(G, P, R) and s in G) and tuple(s, t) in R  by both n73a, n72
+              n73: t in G                                     by apply lema_filtro_hacia_arriba(G, P, R, s, t), n73b
+              n74a: s in fuer_ig(R, x, d)                     by part n70
+              n74: s in G and s in fuer_ig(R, x, d)           by both n66, n74a
+              n75: exists p: p in G and p in fuer_ig(R, x, d)  by witness s for n74
+              n76: tuple(d, t) in y
+                  -> (valn(G, x) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, x, d))
+                  by n5(d, t)
+              n77: valn(G, x) = valn(G, d)                    by apply n76, n71, n75
+              n78a: t in G and tuple(d, t) in y               by both n73, n71
+              n78: valn(G, d) in valn(G, y)                   by apply lema_valor_de_coordenada(t, G, d, y), n78a
+              n79: valn(G, x) in valn(G, y)                   by rewrite n77, n78
+            n80: valn(G, x) in valn(G, y)                     by obtain n69, b70a
+          n81: valn(G, x) in valn(G, y)                       by obtain n64, b65a
+        n82: valn(G, x) in valn(G, y)                         by obtain n43, b44a
+      n83: valn(G, x) in valn(G, y) <-> exists p: p in G and p in fuer_per(R, x, y)  by iff b7a, b43a
+    n84: ((ord_cond(P, R) and generico(G, P, R, M))
+        and sep{x' => x' in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+        and s in fuer_ig(R, x, d)}(P)
+        or (forall q: tuple(q, x') in R
+        -> not q in sep{s => exists d, t: (tuple(d, t) in y and tuple(s, t) in R)
+        and s in fuer_ig(R, x, d)}(P))}(P) in M)
+        and (forall d, t: tuple(d, t) in y
+        -> (valn(G, x) = valn(G, d) <-> exists p: p in G and p in fuer_ig(R, x, d)))
+        -> (valn(G, x) in valn(G, y) <-> exists p: p in G and p in fuer_per(R, x, y))
+        by intro b1b
+qed by intro b1a

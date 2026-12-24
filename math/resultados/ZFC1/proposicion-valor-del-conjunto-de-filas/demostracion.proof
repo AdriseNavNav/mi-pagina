@@ -1,0 +1,46 @@
+# prop:valor-del-conjunto-de-filas
+# Proposición
+theorem prop_valor_del_conjunto_de_filas: forall G, z: empty in G
+    -> (z in valn(G, nom_filas) <-> exists n: n in omega and z = valn(G, nom_fila(n)))
+proof
+  box b1a: let G, z
+    box b1b: assume n1: empty in G
+      box b2a: assume n2: z in valn(G, nom_filas)
+        n3: exists u, p: (p in G and tuple(u, p) in nom_filas) and z = valn(G, u)
+            by apply prop_valor_nombre_elementos(z, G, nom_filas), n2
+        box b4a: let u, p; assume n4: (p in G and tuple(u, p) in nom_filas) and z = valn(G, u)
+          n5: tuple(u, p) in nom_filas                        by part n4
+          n6: z = valn(G, u)                                  by part n4
+          n7: exists n: n in omega and tuple(u, p) = tuple(nom_fila(n), empty)
+              by apply lema_nombre_del_conjunto_de_filas(tuple(u, p)), n5
+          box b8a: let n; assume n8: n in omega and tuple(u, p) = tuple(nom_fila(n), empty)
+            n9: tuple(u, p) = tuple(nom_fila(n), empty)       by part n8
+            n10: u = nom_fila(n) and p = empty                by apply teo_par_ordenado(u, p, nom_fila(n), empty), n9
+            n11: u = nom_fila(n)                              by part n10
+            n12: z = valn(G, nom_fila(n))                     by rewrite n11, n6
+            n13a: n in omega                                  by part n8
+            n13: n in omega and z = valn(G, nom_fila(n))      by both n13a, n12
+            n14: exists n: n in omega and z = valn(G, nom_fila(n))  by witness n for n13
+          n15: exists n: n in omega and z = valn(G, nom_fila(n))  by obtain n7, b8a
+        n16: exists n: n in omega and z = valn(G, nom_fila(n))  by obtain n3, b4a
+      box b17a: assume n17: exists n: n in omega and z = valn(G, nom_fila(n))
+        box b18a: let n; assume n18: n in omega and z = valn(G, nom_fila(n))
+          n19: n in omega                                     by part n18
+          n20: tuple(nom_fila(n), empty) = tuple(nom_fila(n), empty)  by refl
+          n21: n in omega and tuple(nom_fila(n), empty) = tuple(nom_fila(n), empty)  by both n19, n20
+          n22: exists k: k in omega and tuple(nom_fila(n), empty) = tuple(nom_fila(k), empty)
+              by witness n for n21
+          n23: tuple(nom_fila(n), empty) in nom_filas
+              by apply lema_nombre_del_conjunto_de_filas(tuple(nom_fila(n), empty)), n22
+          n24a: empty in G and tuple(nom_fila(n), empty) in nom_filas  by both n1, n23
+          n24b: z = valn(G, nom_fila(n))                      by part n18
+          n24: (empty in G and tuple(nom_fila(n), empty) in nom_filas) and z = valn(G, nom_fila(n))
+              by both n24a, n24b
+          n25: exists u, p: (p in G and tuple(u, p) in nom_filas) and z = valn(G, u)
+              by witness nom_fila(n), empty for n24
+          n26: z in valn(G, nom_filas)                        by apply prop_valor_nombre_elementos(z, G, nom_filas), n25
+        n27: z in valn(G, nom_filas)                          by obtain n17, b18a
+      n28: z in valn(G, nom_filas) <-> exists n: n in omega and z = valn(G, nom_fila(n))  by iff b2a, b17a
+    n29: empty in G -> (z in valn(G, nom_filas) <-> exists n: n in omega and z = valn(G, nom_fila(n)))
+        by intro b1b
+qed by intro b1a

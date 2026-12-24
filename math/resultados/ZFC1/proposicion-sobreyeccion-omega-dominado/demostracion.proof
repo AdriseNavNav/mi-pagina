@@ -1,0 +1,106 @@
+# prop:sobreyeccion-omega-dominado
+# Proposición
+theorem prop_sobreyeccion_omega_dominado: forall s, A: sobre(s, omega, A) -> dominado(A, omega)
+proof
+  box b1a: let s, A
+    box b1b: assume n1: sobre(s, omega, A)
+      n2: app(s, omega, A) and im(s) = A                      by apply def sobre(s, omega, A), n1
+      n3: app(s, omega, A)                                    by part n2
+      n4: im(s) = A                                           by part n2
+      n5: (fun(s) and dom(s) = omega) and im(s) subset A      by apply def app(s, omega, A), n3
+      n6: fun(s)                                              by part n5
+      n7: dom(s) = omega                                      by part n5
+      box b8a: let x
+        box b8b: assume n8: x in A
+          n9: x in im(s)                                      by rewrite n4, n8
+          n10: x in im(s) <-> exists n: n in dom(s) and x = val(s, n)
+              by apply prop_imagen_funcion_elementos(s, x), n6
+          n11: exists n: n in dom(s) and x = val(s, n)        by apply n10, n9
+          box b12a: let n; assume n12: n in dom(s) and x = val(s, n)
+            n13: n in dom(s)                                  by part n12
+            n14: x = val(s, n)                                by part n12
+            n15: n in omega                                   by rewrite n7, n13
+            n16: val(s, n) = val(s, n)                        by refl
+            n17: val(s, n) = x                                by rewrite n14, n16
+            n18: n in omega and val(s, n) = x                 by both n15, n17
+            n19: exists n: n in omega and val(s, n) = x       by witness n for n18
+          n20: exists n: n in omega and val(s, n) = x         by obtain n11, b12a
+          n21: exists! y: (y in omega and val(s, y) = x)
+              and (forall k: k in omega -> val(s, k) = x -> y <= k)
+              by apply lema_minimo_esquema{x' => val(s, x') = x}, n20
+        n22: x in A -> exists! y: (y in omega and val(s, y) = x)
+            and (forall k: k in omega -> val(s, k) = x -> y <= k)
+            by intro b8b
+      n23: forall x: x in A -> exists! y: (y in omega and val(s, y) = x)
+          and (forall k: k in omega -> val(s, k) = x -> y <= k)
+          by intro b8a
+      box b24a: let x, y
+        box b24b: assume n24: x in A
+            and ((y in omega and val(s, y) = x) and (forall k: k in omega -> val(s, k) = x -> y <= k))
+          n25: y in omega                                     by part n24
+        n26: x in A and ((y in omega and val(s, y) = x)
+            and (forall k: k in omega -> val(s, k) = x -> y <= k)) -> y in omega
+            by intro b24b
+      n27: forall x, y: x in A
+          and ((y in omega and val(s, y) = x) and (forall k: k in omega -> val(s, k) = x -> y <= k))
+          -> y in omega
+          by intro b24a
+      n28a: (forall x: x in A -> exists! y: (y in omega and val(s, y) = x)
+          and (forall k: k in omega -> val(s, k) = x -> y <= k))
+          and (forall x, y: x in A
+          and ((y in omega and val(s, y) = x) and (forall k: k in omega -> val(s, k) = x -> y <= k))
+          -> y in omega)
+          by both n23, n27
+      n28: exists! i: app(i, A, omega)
+          and (forall a: a in A -> (val(i, a) in omega and val(s, val(i, a)) = a)
+          and (forall k: k in omega -> val(s, k) = a -> val(i, a) <= k))
+          by apply lem_funcion_termino{x, y => (y in omega and val(s, y) = x)
+              and (forall k: k in omega -> val(s, k) = x -> y <= k)}(A, omega), n28a
+      box b29a: let i; assume n29:
+          (app(i, A, omega)
+          and (forall a: a in A -> (val(i, a) in omega and val(s, val(i, a)) = a)
+          and (forall k: k in omega -> val(s, k) = a -> val(i, a) <= k)))
+          and (forall w: app(w, A, omega)
+          and (forall a: a in A -> (val(w, a) in omega and val(s, val(w, a)) = a)
+          and (forall k: k in omega -> val(s, k) = a -> val(w, a) <= k)) -> w = i)
+        n30: app(i, A, omega)                                 by part n29
+        n31: forall a: a in A -> (val(i, a) in omega and val(s, val(i, a)) = a)
+            and (forall k: k in omega -> val(s, k) = a -> val(i, a) <= k)
+            by part n29
+        n32: (fun(i) and dom(i) = A) and im(i) subset omega   by apply def app(i, A, omega), n30
+        n33: fun(i)                                           by part n32
+        n34: dom(i) = A                                       by part n32
+        box b35a: let u, v
+          box b35b: assume n35: (u in dom(i) and v in dom(i)) and val(i, u) = val(i, v)
+            n36: u in dom(i)                                  by part n35
+            n37: v in dom(i)                                  by part n35
+            n38: val(i, u) = val(i, v)                        by part n35
+            n39: u in A                                       by rewrite n34, n36
+            n40: v in A                                       by rewrite n34, n37
+            n41: u in A -> (val(i, u) in omega and val(s, val(i, u)) = u)
+                and (forall k: k in omega -> val(s, k) = u -> val(i, u) <= k)
+                by n31(u)
+            n42: v in A -> (val(i, v) in omega and val(s, val(i, v)) = v)
+                and (forall k: k in omega -> val(s, k) = v -> val(i, v) <= k)
+                by n31(v)
+            n43: (val(i, u) in omega and val(s, val(i, u)) = u)
+                and (forall k: k in omega -> val(s, k) = u -> val(i, u) <= k)
+                by apply n41, n39
+            n44: (val(i, v) in omega and val(s, val(i, v)) = v)
+                and (forall k: k in omega -> val(s, k) = v -> val(i, v) <= k)
+                by apply n42, n40
+            n45: val(s, val(i, u)) = u                        by part n43
+            n46: val(s, val(i, v)) = v                        by part n44
+            n47: val(s, val(i, v)) = u                        by rewrite n38, n45
+            n48: u = v                                        by rewrite n47, n46
+          n49: (u in dom(i) and v in dom(i)) and val(i, u) = val(i, v) -> u = v  by intro b35b
+        n50: forall u, v: (u in dom(i) and v in dom(i)) and val(i, u) = val(i, v) -> u = v  by intro b35a
+        n51: iny(i) <-> forall u, v: (u in dom(i) and v in dom(i)) and val(i, u) = val(i, v) -> u = v
+            by apply prop_inyectiva_valores(i), n33
+        n52: iny(i)                                           by apply n51, n50
+        n53: app(i, A, omega) and iny(i)                      by both n30, n52
+        n54: exists f: app(f, A, omega) and iny(f)            by witness i for n53
+        n55: dominado(A, omega)                               by apply def dominado(A, omega), n54
+      n56: dominado(A, omega)                                 by obtain n28, b29a
+    n57: sobre(s, omega, A) -> dominado(A, omega)             by intro b1b
+qed by intro b1a

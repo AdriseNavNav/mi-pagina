@@ -1,0 +1,92 @@
+# lema:corte-esquema
+# Lema (Criterio para las cortaduras)
+theorem lema_corte_esquema[P(_)]:
+    (((exists r: r in QQ and P(r)) and (exists r: r in QQ and not P(r)))
+    and (forall p, q: P(q) and tuple(p, q) in menor_QQ -> P(p)))
+    and (forall p: p in QQ and P(p) -> exists q: P(q) and tuple(p, q) in menor_QQ)
+    -> sep{r => P(r)}(QQ) in RR
+proof
+  box b1a: assume n1:
+      (((exists r: r in QQ and P(r)) and (exists r: r in QQ and not P(r)))
+      and (forall p, q: P(q) and tuple(p, q) in menor_QQ -> P(p)))
+      and (forall p: p in QQ and P(p) -> exists q: P(q) and tuple(p, q) in menor_QQ)
+    n2: exists r: r in QQ and P(r)                            by part n1
+    n3: exists r: r in QQ and not P(r)                        by part n1
+    n4: forall p, q: P(q) and tuple(p, q) in menor_QQ -> P(p)  by part n1
+    n5: forall p: p in QQ and P(p) -> exists q: P(q) and tuple(p, q) in menor_QQ  by part n1
+    n6: sep{r => P(r)}(QQ) subset QQ                          by lema_separacion_contenida{x, y => P(x)}(QQ)
+    box b7a: let r; assume n7: r in QQ and P(r)
+      n8: r in sep{r => P(r)}(QQ)                             by apply prop_separacion_elementos{x => P(x)}(QQ, r), n7
+      n9: exists q: q in sep{r => P(r)}(QQ)                   by witness r for n8
+    n10: exists q: q in sep{r => P(r)}(QQ)                    by obtain n2, b7a
+    box b11a: let r; assume n11: r in QQ and not P(r)
+      n12: r in sep{r => P(r)}(QQ) <-> r in QQ and P(r)       by prop_separacion_elementos{x => P(x)}(QQ, r)
+      n13a: r in QQ                                           by part n11
+      box b13a: assume n13b: r in sep{r => P(r)}(QQ)
+        n13c: not P(r)                                        by part n11
+        n13d: r in QQ and P(r)                                by apply n12, n13b
+        n13e: P(r)                                            by part n13d
+        n13f: false                                           by apply n13c, n13e
+      n13g: not r in sep{r => P(r)}(QQ)                       by intro b13a
+      n13: r in QQ and not r in sep{r => P(r)}(QQ)            by both n13a, n13g
+      n14: exists q: q in QQ and not q in sep{r => P(r)}(QQ)  by witness r for n13
+    n15: exists q: q in QQ and not q in sep{r => P(r)}(QQ)    by obtain n3, b11a
+    box b16a: let p, q
+      box b16b: assume n16: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ
+        n17: q in sep{r => P(r)}(QQ) <-> q in QQ and P(q)     by prop_separacion_elementos{x => P(x)}(QQ, q)
+        n18: P(q) and tuple(p, q) in menor_QQ -> P(p)         by n4(p, q)
+        n19a: q in sep{r => P(r)}(QQ)                         by part n16
+        n19b: tuple(p, q) in menor_QQ                         by part n16
+        n19c: q in QQ and P(q)                                by apply n17, n19a
+        n19d: P(q)                                            by part n19c
+        n19e: P(q) and tuple(p, q) in menor_QQ                by both n19d, n19b
+        n19: P(p)                                             by apply n18, n19e
+        n20: tuple(p, q) in menor_QQ                          by n19b
+        n21a: grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and tuple(p, q) in menor_QQ
+            by both teo_Q_grupo_ordenado, n19b
+        n21b: p in QQ and q in QQ
+            by apply prop_grupoord_elementos(QQ, mas_QQ, cero_QQ, menor_QQ, p, q), n21a
+        n21: p in QQ                                          by part n21b
+        n22: p in QQ and P(p)                                 by both n21, n19
+        n23: p in sep{r => P(r)}(QQ)                          by apply prop_separacion_elementos{x => P(x)}(QQ, p), n22
+      n24: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ -> p in sep{r => P(r)}(QQ)  by intro b16b
+    n25: forall p, q: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ -> p in sep{r => P(r)}(QQ)
+        by intro b16a
+    box b26a: let p
+      box b26b: assume n26: p in sep{r => P(r)}(QQ)
+        n27: p in QQ and P(p)                                 by apply prop_separacion_elementos{x => P(x)}(QQ, p), n26
+        n28: p in QQ and P(p) -> exists q: P(q) and tuple(p, q) in menor_QQ  by n5(p)
+        n29: exists q: P(q) and tuple(p, q) in menor_QQ       by apply n28, n27
+        box b30a: let q; assume n30: P(q) and tuple(p, q) in menor_QQ
+          n31: P(q)                                           by part n30
+          n32: tuple(p, q) in menor_QQ                        by part n30
+          n33a: grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and tuple(p, q) in menor_QQ
+              by both teo_Q_grupo_ordenado, n32
+          n33b: p in QQ and q in QQ
+              by apply prop_grupoord_elementos(QQ, mas_QQ, cero_QQ, menor_QQ, p, q), n33a
+          n33: q in QQ                                        by part n33b
+          n34: q in QQ and P(q)                               by both n33, n31
+          n35: q in sep{r => P(r)}(QQ)                        by apply prop_separacion_elementos{x => P(x)}(QQ, q), n34
+          n36: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ  by both n35, n32
+          n37: exists q: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ  by witness q for n36
+        n38: exists q: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ  by obtain n29, b30a
+      n39: p in sep{r => P(r)}(QQ) -> exists q: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ
+          by intro b26b
+    n40: forall p: p in sep{r => P(r)}(QQ) -> exists q: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ
+        by intro b26a
+    n41a: sep{r => P(r)}(QQ) subset QQ and (exists q: q in sep{r => P(r)}(QQ))  by both n6, n10
+    n41b: (sep{r => P(r)}(QQ) subset QQ and (exists q: q in sep{r => P(r)}(QQ)))
+        and (exists q: q in QQ and not q in sep{r => P(r)}(QQ))
+        by both n41a, n15
+    n41c: ((sep{r => P(r)}(QQ) subset QQ and (exists q: q in sep{r => P(r)}(QQ)))
+        and (exists q: q in QQ and not q in sep{r => P(r)}(QQ)))
+        and (forall p, q: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ -> p in sep{r => P(r)}(QQ))
+        by both n41b, n25
+    n41d: (((sep{r => P(r)}(QQ) subset QQ and (exists q: q in sep{r => P(r)}(QQ)))
+        and (exists q: q in QQ and not q in sep{r => P(r)}(QQ)))
+        and (forall p, q: q in sep{r => P(r)}(QQ) and tuple(p, q) in menor_QQ -> p in sep{r => P(r)}(QQ)))
+        and (forall p: p in sep{r => P(r)}(QQ) -> exists q: q in sep{r => P(r)}(QQ)
+        and tuple(p, q) in menor_QQ)
+        by both n41c, n40
+    n41: sep{r => P(r)}(QQ) in RR                             by apply lema_real_partes(sep{r => P(r)}(QQ)), n41d
+qed by intro b1a

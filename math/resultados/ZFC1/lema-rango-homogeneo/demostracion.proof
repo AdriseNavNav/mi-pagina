@@ -1,0 +1,39 @@
+# lema:rango-homogeneo
+# Lema
+theorem lema_rango_homogeneo: forall x, delta: ((bien_fundado(x) and x != empty) and ordinal(delta))
+    and (forall x': x' in x -> rango(x') = delta) -> rango(x) = suc(delta)
+proof
+  box b1a: let x, delta
+    box b1b: assume n1: ((bien_fundado(x) and x != empty) and ordinal(delta))
+        and (forall y: y in x -> rango(y) = delta)
+      n2: bien_fundado(x)                                     by part n1
+      n3: x != empty                                          by part n1
+      n4: ordinal(delta)                                      by part n1
+      n5: forall y: y in x -> rango(y) = delta                by part n1
+      n6: exists y: y in x                                    by apply prop_no_vacio(x), n3
+      box b7a: let y; assume n7: y in x
+        n8: y in x -> rango(y) = delta                        by n5(y)
+        n9: rango(y) = delta                                  by apply n8, n7
+        n10a: bien_fundado(x) and y in x                      by both n2, n7
+        n10: rango(y) in rango(x)                             by apply prop_rango_de_elemento(x, y), n10a
+        n11: delta in rango(x)                                by rewrite n9, n10
+      n12: delta in rango(x)                                  by obtain n6, b7a
+      n13: delta in suc(delta)                                by prop_pertenece_sucesor(delta)
+      box b14a: let y
+        box b14b: assume n14: y in x
+          n15: y in x -> rango(y) = delta                     by n5(y)
+          n16: rango(y) = delta                               by apply n15, n14
+          n17: rango(y) in suc(delta)                         by rewrite n16, n13
+        n18: y in x -> rango(y) in suc(delta)                 by intro b14b
+      n19: forall y: y in x -> rango(y) in suc(delta)         by intro b14a
+      n20: ordinal(suc(delta))                                by apply prop_sucesor_ordinal(delta), n4
+      n21a: bien_fundado(x) and ordinal(suc(delta))           by both n2, n20
+      n21: rango(x) <= suc(delta)                             by apply teo_rango_menor_igual(x, suc(delta)), n21a, n19
+      n22: ordinal(rango(x))                                  by prop_rango_ordinal(x)
+      n23a: delta < rango(x)                                  by apply def <(delta, rango(x)), n12
+      n23b: suc(delta) <= rango(x)                            by apply aux_odn_suc(rango(x), delta), n22, n23a
+      n23: rango(x) = suc(delta)                              by apply aux_odn_anti(suc(delta), rango(x)), n20, n21, n23b
+    n24: ((bien_fundado(x) and x != empty) and ordinal(delta)) and (forall y: y in x -> rango(y) = delta)
+        -> rango(x) = suc(delta)
+        by intro b1b
+qed by intro b1a

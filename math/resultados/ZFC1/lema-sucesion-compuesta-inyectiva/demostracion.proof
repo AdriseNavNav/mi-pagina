@@ -1,0 +1,45 @@
+# lema:sucesion-compuesta-inyectiva
+# Lema
+theorem lema_sucesion_compuesta_inyectiva: forall r, A, B, u, v:
+    (((app(r, A, B) and iny(r)) and u in finseq(A)) and v in finseq(A)) and comp(r, u) = comp(r, v) -> u = v
+proof
+  box b1a: let r, A, B, u, v
+    box b1b: assume n1: (((app(r, A, B) and iny(r)) and u in finseq(A)) and v in finseq(A))
+        and comp(r, u) = comp(r, v)
+      n2: app(r, A, B)                                        by part n1
+      n3: iny(r)                                              by part n1
+      n4: u in finseq(A)                                      by part n1
+      n5: v in finseq(A)                                      by part n1
+      n6: comp(r, u) = comp(r, v)                             by part n1
+      n7a: app(r, A, B) and u in finseq(A)                    by both n2, n4
+      n7: comp(r, u) in finseq(B) and app(comp(r, u), dom(u), B)
+          by apply lema_sucesion_compuesta(r, A, B, u), n7a
+      n8a: app(r, A, B) and v in finseq(A)                    by both n2, n5
+      n8: comp(r, v) in finseq(B) and app(comp(r, v), dom(v), B)
+          by apply lema_sucesion_compuesta(r, A, B, v), n8a
+      n9: app(comp(r, u), dom(u), B)                          by part n7
+      n10: app(comp(r, v), dom(v), B)                         by part n8
+      n11: (fun(comp(r, u)) and dom(comp(r, u)) = dom(u)) and im(comp(r, u)) subset B
+          by apply def app(comp(r, u), dom(u), B), n9
+      n12: (fun(comp(r, v)) and dom(comp(r, v)) = dom(v)) and im(comp(r, v)) subset B
+          by apply def app(comp(r, v), dom(v), B), n10
+      n13: dom(comp(r, u)) = dom(u)                           by part n11
+      n14: dom(comp(r, v)) = dom(v)                           by part n12
+      n15a: dom(comp(r, v)) = dom(u)                          by rewrite n6, n13
+      n15: dom(v) = dom(u)                                    by rewrite n14, n15a
+      n16: dom(u) in omega and app(u, dom(u), A)              by apply lema_sucesion_dominio(u, A), n4
+      n17: dom(v) in omega and app(v, dom(v), A)              by apply lema_sucesion_dominio(v, A), n5
+      n18: app(u, dom(u), A)                                  by part n16
+      n19: app(v, dom(v), A)                                  by part n17
+      n20: app(v, dom(u), A)                                  by rewrite n15, n19
+      n21a: app(r, A, B) and iny(r)                           by part n1
+      n21b: (app(r, A, B) and iny(r)) and app(u, dom(u), A)   by both n21a, n18
+      n21c: ((app(r, A, B) and iny(r)) and app(u, dom(u), A)) and app(v, dom(u), A)  by both n21b, n20
+      n21d: (((app(r, A, B) and iny(r)) and app(u, dom(u), A)) and app(v, dom(u), A))
+          and comp(r, u) = comp(r, v)
+          by both n21c, n6
+      n21: u = v                                              by apply lema_composicion_cancela(r, A, B, u, dom(u), v), n21d
+    n22: (((app(r, A, B) and iny(r)) and u in finseq(A)) and v in finseq(A)) and comp(r, u) = comp(r, v)
+        -> u = v
+        by intro b1b
+qed by intro b1a

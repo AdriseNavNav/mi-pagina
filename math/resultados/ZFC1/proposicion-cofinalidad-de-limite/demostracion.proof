@@ -1,0 +1,56 @@
+# prop:cofinalidad-de-limite
+# Proposición
+theorem prop_cofinalidad_de_limite: forall lambda: limite(lambda) -> omega <= cofinalidad(lambda)
+proof
+  box b1a: let lambda
+    box b1b: assume n1: limite(lambda)
+      n2: ordinal(lambda)                                     by apply prop_limite_ordinal(lambda), n1
+      n3: ordinal(cofinalidad(lambda))                        by apply prop_cofinalidad_ordinal(lambda), n2
+      n4: ordinal(omega)                                      by prop_omega_ordinal
+      box b5a: assume n5: not omega <= cofinalidad(lambda)
+        n6a: cofinalidad(lambda) < omega                      by apply aux_odn_nd(omega, cofinalidad(lambda)), n4, n3, n5
+        n6: cofinalidad(lambda) in omega                      by apply def <(cofinalidad(lambda), omega), n6a
+        n7: forall n: n in omega -> forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+            and (forall xi: xi in n -> val(f, xi) in gamma)
+            by apply lema_finitos_acotados(lambda), n1
+        n8: cofinalidad(lambda) in omega -> forall f: app(f, cofinalidad(lambda), lambda) -> exists gamma:
+            gamma in lambda and (forall i: i in cofinalidad(lambda) -> val(f, i) in gamma)
+            by n7(cofinalidad(lambda))
+        n9: forall f: app(f, cofinalidad(lambda), lambda) -> exists gamma: gamma in lambda
+            and (forall i: i in cofinalidad(lambda) -> val(f, i) in gamma)
+            by apply n8, n6
+        n10: exists f: cofinal(f, cofinalidad(lambda), lambda)
+            by apply prop_cofinalidad_alcanzada(lambda), n2
+        box b11a: let f; assume n11: cofinal(f, cofinalidad(lambda), lambda)
+          n12: app(f, cofinalidad(lambda), lambda)
+              by apply lema_cofinal_aplicacion(f, cofinalidad(lambda), lambda), n11
+          n13: app(f, cofinalidad(lambda), lambda) -> exists gamma: gamma in lambda
+              and (forall i: i in cofinalidad(lambda) -> val(f, i) in gamma)
+              by n9(f)
+          n14: exists gamma: gamma in lambda and (forall i: i in cofinalidad(lambda) -> val(f, i) in gamma)
+              by apply n13, n12
+          box b15a: let gamma; assume n15: gamma in lambda
+              and (forall i: i in cofinalidad(lambda) -> val(f, i) in gamma)
+            n16: gamma in lambda                              by part n15
+            n17: forall i: i in cofinalidad(lambda) -> val(f, i) in gamma  by part n15
+            n18a: cofinal(f, cofinalidad(lambda), lambda) and gamma in lambda  by both n11, n16
+            n18: exists xi: xi in cofinalidad(lambda) and gamma <= val(f, xi)
+                by apply lema_cofinal_alcanza(f, cofinalidad(lambda), lambda, gamma), n18a
+            box b19a: let xi; assume n19: xi in cofinalidad(lambda) and gamma <= val(f, xi)
+              n20: xi in cofinalidad(lambda)                  by part n19
+              n21: gamma <= val(f, xi)                        by part n19
+              n22: xi in cofinalidad(lambda) -> val(f, xi) in gamma  by n17(xi)
+              n23: val(f, xi) in gamma                        by apply n22, n20
+              n24a: ordinal(lambda) and gamma in lambda       by both n2, n16
+              n24: ordinal(gamma)                             by apply lem_elemento_ordinal(lambda, gamma), n24a
+              n25a: ordinal(gamma) and val(f, xi) in gamma    by both n24, n23
+              n25: ordinal(val(f, xi))                        by apply lem_elemento_ordinal(gamma, val(f, xi)), n25a
+              n26a: val(f, xi) < gamma                        by apply def <(val(f, xi), gamma), n23
+              n26b: gamma < gamma                             by apply aux_odn_tr_md(gamma, gamma, val(f, xi)), n24, n21, n26a
+              n26: false                                      by apply aux_odn_irr(gamma), n24, n26b
+            n27: false                                        by obtain n18, b19a
+          n28: false                                          by obtain n14, b15a
+        n29: false                                            by obtain n10, b11a
+      n30: omega <= cofinalidad(lambda)                       by contradiction b5a
+    n31: limite(lambda) -> omega <= cofinalidad(lambda)       by intro b1b
+qed by intro b1a

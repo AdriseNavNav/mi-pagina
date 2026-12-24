@@ -1,0 +1,79 @@
+# prop:rango-de-union
+# Proposición
+theorem prop_rango_de_union: forall x: bien_fundado(x) -> rango(union(x)) = union(rango(x))
+proof
+  box b1a: let x
+    box b1b: assume n1: bien_fundado(x)
+      n2: bien_fundado(union(x))                              by apply prop_union_bien_fundada(x), n1
+      n3: ordinal(rango(x))                                   by prop_rango_ordinal(x)
+      n4: ordinal(union(rango(x)))                            by apply lema_union_de_ordinal(rango(x)), n3
+      box b5a: let z
+        box b5b: assume n5: z in union(x)
+          n6: exists y: y in x and z in y                     by apply prop_union_general_elementos(x, z), n5
+          box b7a: let y; assume n7: y in x and z in y
+            n8: y in x                                        by part n7
+            n9: z in y                                        by part n7
+            n10a: bien_fundado(x) and y in x                  by both n1, n8
+            n10: rango(y) in rango(x)                         by apply prop_rango_de_elemento(x, y), n10a
+            n11: bien_fundado(y)                              by apply prop_elemento_bien_fundado(x, y), n10a
+            n12a: bien_fundado(y) and z in y                  by both n11, n9
+            n12: rango(z) in rango(y)                         by apply prop_rango_de_elemento(y, z), n12a
+            n13: rango(y) in rango(x) and rango(z) in rango(y)  by both n10, n12
+            n14: exists gamma: gamma in rango(x) and rango(z) in gamma  by witness rango(y) for n13
+            n15: rango(z) in union(rango(x))                  by apply prop_union_general_elementos(rango(x), rango(z)), n14
+          n16: rango(z) in union(rango(x))                    by obtain n6, b7a
+        n17: z in union(x) -> rango(z) in union(rango(x))     by intro b5b
+      n18: forall z: z in union(x) -> rango(z) in union(rango(x))  by intro b5a
+      n19a: bien_fundado(union(x)) and ordinal(union(rango(x)))  by both n2, n4
+      n19: rango(union(x)) <= union(rango(x))
+          by apply teo_rango_menor_igual(union(x), union(rango(x))), n19a, n18
+      n20: ordinal(rango(union(x)))                           by prop_rango_ordinal(union(x))
+      n21a: ordinal(rango(union(x))) and ordinal(union(rango(x)))  by both n20, n4
+      n21: rango(union(x)) subset union(rango(x))
+          by apply prop_ordinal_menor_igual_inclusion(rango(union(x)), union(rango(x))), n21a, n19
+      box b22a: let alpha
+        box b22b: assume n22: alpha in union(rango(x))
+          n23: suc(alpha) in rango(x)                         by apply lema_elementos_de_union_ordinal(rango(x), alpha), n3, n22
+          n24a: ordinal(rango(x)) and suc(alpha) in rango(x)  by both n3, n23
+          n24: ordinal(suc(alpha))                            by apply lem_elemento_ordinal(rango(x), suc(alpha)), n24a
+          n25a: bien_fundado(x) and ordinal(suc(alpha))       by both n1, n24
+          n25: exists y: y in x and suc(alpha) <= rango(y)
+              by apply teo_rango_elementos(x, suc(alpha)), n25a, n23
+          box b26a: let y; assume n26: y in x and suc(alpha) <= rango(y)
+            n27: y in x                                       by part n26
+            n28: suc(alpha) <= rango(y)                       by part n26
+            n29a: ordinal(union(rango(x))) and alpha in union(rango(x))  by both n4, n22
+            n29: ordinal(alpha)                               by apply lem_elemento_ordinal(union(rango(x)), alpha), n29a
+            n30: ordinal(rango(y))                            by prop_rango_ordinal(y)
+            n31a: alpha < rango(y)
+                by apply aux_odn_tr_dm(rango(y), alpha, suc(alpha)), n30, prop_menor_que_sucesor(alpha), n28
+            n31: alpha in rango(y)                            by apply def <(alpha, rango(y)), n31a
+            n32a: bien_fundado(x) and y in x                  by both n1, n27
+            n32: bien_fundado(y)                              by apply prop_elemento_bien_fundado(x, y), n32a
+            n33a: bien_fundado(y) and ordinal(alpha)          by both n32, n29
+            n33: exists z: z in y and alpha <= rango(z)       by apply teo_rango_elementos(y, alpha), n33a, n31
+            box b34a: let z; assume n34: z in y and alpha <= rango(z)
+              n35: z in y                                     by part n34
+              n36: alpha <= rango(z)                          by part n34
+              n37: y in x and z in y                          by both n27, n35
+              n38: exists y: y in x and z in y                by witness y for n37
+              n39: z in union(x)                              by apply prop_union_general_elementos(x, z), n38
+              n40a: bien_fundado(union(x)) and z in union(x)  by both n2, n39
+              n40: rango(z) in rango(union(x))                by apply prop_rango_de_elemento(union(x), z), n40a
+              n41: ordinal(rango(z))                          by prop_rango_ordinal(z)
+              n42a: rango(z) < rango(union(x))                by apply def <(rango(z), rango(union(x))), n40
+              n42b: alpha < rango(union(x))
+                  by apply aux_odn_tr_md(rango(union(x)), alpha, rango(z)), n20, n36, n42a
+              n42: alpha in rango(union(x))                   by apply def <(alpha, rango(union(x))), n42b
+            n43: alpha in rango(union(x))                     by obtain n33, b34a
+          n44: alpha in rango(union(x))                       by obtain n25, b26a
+        n45: alpha in union(rango(x)) -> alpha in rango(union(x))  by intro b22b
+      n46: forall alpha: alpha in union(rango(x)) -> alpha in rango(union(x))  by intro b22a
+      n47: union(rango(x)) subset rango(union(x))
+          by apply def subset(union(rango(x)), rango(union(x))), n46
+      n48a: rango(union(x)) subset union(rango(x)) and union(rango(x)) subset rango(union(x))
+          by both n21, n47
+      n48: rango(union(x)) = union(rango(x))
+          by apply teo_doble_inclusion(rango(union(x)), union(rango(x))), n48a
+    n49: bien_fundado(x) -> rango(union(x)) = union(rango(x))  by intro b1b
+qed by intro b1a

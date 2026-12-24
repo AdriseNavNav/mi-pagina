@@ -1,0 +1,39 @@
+# prop:primera-coordenada
+# Proposición
+theorem prop_primera_coordenada: forall a, b: pri(tuple(a, b)) = a
+proof
+  box b1a: let a, b
+    n1: pri(tuple(a, b)) = pri(tuple(a, b))                   by refl
+    n2: pri(tuple(a, b)) = pri(tuple(a, b)) <-> (exists! z: exists c: tuple(a, b) = tuple(z, c))
+        and (exists c: tuple(a, b) = tuple(pri(tuple(a, b)), c))
+        or not (exists! z: exists c: tuple(a, b) = tuple(z, c)) and pri(tuple(a, b)) = empty
+        by def pri(tuple(a, b), pri(tuple(a, b)))
+    n3: (exists! z: exists c: tuple(a, b) = tuple(z, c))
+        and (exists c: tuple(a, b) = tuple(pri(tuple(a, b)), c))
+        or not (exists! z: exists c: tuple(a, b) = tuple(z, c)) and pri(tuple(a, b)) = empty
+        by apply n2, n1
+    n4: tuple(a, b) = tuple(a, b)                             by refl
+    n5: exists c: tuple(a, b) = tuple(a, c)                   by witness b for n4
+    box b6a: let z
+      box b6b: assume n6: exists c: tuple(a, b) = tuple(z, c)
+        box b7a: let c; assume n7: tuple(a, b) = tuple(z, c)
+          n8: a = z                                           by apply lema_par_ordenado_primera(a, b, z, c), n7
+          n9a: z = z                                          by refl
+          n9: z = a                                           by rewrite n8, n9a
+        n10: z = a                                            by obtain n6, b7a
+      n11: (exists c: tuple(a, b) = tuple(z, c)) -> z = a     by intro b6b
+    n12: forall z: (exists c: tuple(a, b) = tuple(z, c)) -> z = a  by intro b6a
+    n13a: ((exists! z: exists c: tuple(a, b) = tuple(z, c))
+        and (exists c: tuple(a, b) = tuple(pri(tuple(a, b)), c))
+        or not (exists! z: exists c: tuple(a, b) = tuple(z, c)) and pri(tuple(a, b)) = empty)
+        and (exists c: tuple(a, b) = tuple(a, c))
+        by both n3, n5
+    n13b: (((exists! z: exists c: tuple(a, b) = tuple(z, c))
+        and (exists c: tuple(a, b) = tuple(pri(tuple(a, b)), c))
+        or not (exists! z: exists c: tuple(a, b) = tuple(z, c)) and pri(tuple(a, b)) = empty)
+        and (exists c: tuple(a, b) = tuple(a, c)))
+        and (forall z: (exists c: tuple(a, b) = tuple(z, c)) -> z = a)
+        by both n13a, n12
+    n13: pri(tuple(a, b)) = a
+        by apply lema_descripcion_valor{x => exists c: tuple(a, b) = tuple(x, c)}(pri(tuple(a, b)), a), n13b
+qed by intro b1a

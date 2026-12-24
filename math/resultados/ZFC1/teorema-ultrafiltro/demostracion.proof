@@ -1,0 +1,38 @@
+# teo:ultrafiltro
+# Teorema (Teorema del ultrafiltro)
+theorem teo_ultrafiltro: forall F, E: filtro(F, E) -> exists U: F subset U and ultrafiltro(U, E)
+proof
+  box b1a: let F, E
+    box b1b: assume n1: filtro(F, E)
+      box b2a: let G
+        box b2b: assume n2: filtro(G, E)
+          n3: (((G subset power(E) and E in G) and not empty in G)
+              and (forall X, Y: X in G and Y in G -> cap(X, Y) in G))
+              and (forall X, Y: (X in G and X subset Y) and Y subset E -> Y in G)
+              by apply def filtro(G, E), n2
+          n4: G subset power(E)                               by part n3
+        n5: filtro(G, E) -> G subset power(E)                 by intro b2b
+      n6: forall G: filtro(G, E) -> G subset power(E)         by intro b2a
+      box b7a: let C
+        n7: (C != empty and cadena_inc(C)) and (forall G: G in C -> filtro(G, E)) -> filtro(union(C), E)
+            by prop_union_cadena_filtros(C, E)
+      n8: forall C: (C != empty and cadena_inc(C)) and (forall G: G in C -> filtro(G, E))
+          -> filtro(union(C), E)
+          by intro b7a
+      n9a: filtro(F, E) and (forall G: filtro(G, E) -> G subset power(E))  by both n1, n6
+      n9b: (filtro(F, E) and (forall G: filtro(G, E) -> G subset power(E)))
+          and (forall C: (C != empty and cadena_inc(C)) and (forall G: G in C -> filtro(G, E))
+          -> filtro(union(C), E))
+          by both n9a, n8
+      n9: exists U: F subset U and (filtro(U, E) and (forall F': filtro(F', E) and U subset F' -> F' = U))
+          by apply cor_zorn_propiedad{x => filtro(x, E)}(F, power(E)), n9b
+      box b10a: let U; assume n10: F subset U
+          and (filtro(U, E) and (forall G: filtro(G, E) and U subset G -> G = U))
+        n11: F subset U                                       by part n10
+        n12: filtro(U, E) and (forall G: filtro(G, E) and U subset G -> G = U)  by part n10
+        n13: ultrafiltro(U, E)                                by apply prop_filtro_maximal_ultrafiltro(U, E), n12
+        n14: F subset U and ultrafiltro(U, E)                 by both n11, n13
+        n15: exists U: F subset U and ultrafiltro(U, E)       by witness U for n14
+      n16: exists U: F subset U and ultrafiltro(U, E)         by obtain n9, b10a
+    n17: filtro(F, E) -> exists U: F subset U and ultrafiltro(U, E)  by intro b1b
+qed by intro b1a

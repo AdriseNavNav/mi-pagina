@@ -1,0 +1,69 @@
+# lema:paso-cociente-representantes
+# Lema (El resultado con otros representantes)
+theorem lema_paso_cociente_representantes[P(_, _, _)]: forall R, A, Q, x, y, z:
+    ((((equivalencia(R, A)
+    and (forall x', y': x' in A and y' in A -> exists z': z' in Q and P(x', y', z')))
+    and (forall x', y', u, v, z', w: ((tuple(x', u) in R and tuple(y', v) in R) and P(x', y', z'))
+    and P(u, v, w) -> z' = w)) and x in A) and y in A)
+    and (exists u, v:
+    ((((u in A and v in A) and clase(x, R) = clase(u, R)) and clase(y, R) = clase(v, R)) and z in Q)
+    and P(u, v, z)) -> P(x, y, z)
+proof
+  box b1a: let R, A, Q, x, y, z
+    box b1b: assume n1:
+        ((((equivalencia(R, A)
+        and (forall x', y': x' in A and y' in A -> exists z': z' in Q and P(x', y', z')))
+        and (forall x', y', u, v, z', w: ((tuple(x', u) in R and tuple(y', v) in R) and P(x', y', z'))
+        and P(u, v, w) -> z' = w)) and x in A) and y in A)
+        and (exists u, v:
+        ((((u in A and v in A) and clase(x, R) = clase(u, R)) and clase(y, R) = clase(v, R)) and z in Q)
+        and P(u, v, z))
+      n2: equivalencia(R, A)                                  by part n1
+      n3: forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)  by part n1
+      n4: forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z)) and P(u, v, w)
+          -> z = w
+          by part n1
+      n5: exists u, v:
+          ((((u in A and v in A) and clase(x, R) = clase(u, R)) and clase(y, R) = clase(v, R)) and z in Q)
+          and P(u, v, z)
+          by part n1
+      n6: x in A and y in A -> exists z: z in Q and P(x, y, z)  by n3(x, y)
+      n7a: x in A                                             by part n1
+      n7b: y in A                                             by part n1
+      n7c: x in A and y in A                                  by both n7a, n7b
+      n7: exists z: z in Q and P(x, y, z)                     by apply n6, n7c
+      box b8a: let u, v; assume n8:
+          ((((u in A and v in A) and clase(x, R) = clase(u, R)) and clase(y, R) = clase(v, R)) and z in Q)
+          and P(u, v, z)
+        n9: u in A and v in A                                 by part n8
+        n10a: u in A                                          by part n8
+        n10b: equivalencia(R, A) and u in A                   by both n2, n10a
+        n10: clase(x, R) = clase(u, R) <-> tuple(x, u) in R   by apply prop_clase_igual_sii(R, A, x, u), n10b
+        n11a: v in A                                          by part n8
+        n11b: equivalencia(R, A) and v in A                   by both n2, n11a
+        n11: clase(y, R) = clase(v, R) <-> tuple(y, v) in R   by apply prop_clase_igual_sii(R, A, y, v), n11b
+        box b12a: let t; assume n12: t in Q and P(x, y, t)
+          n13: P(x, y, t)                                     by part n12
+          n14a: clase(x, R) = clase(u, R)                     by part n8
+          n14b: tuple(x, u) in R                              by apply n10, n14a
+          n14c: clase(y, R) = clase(v, R)                     by part n8
+          n14d: tuple(y, v) in R                              by apply n11, n14c
+          n14e: tuple(x, u) in R and tuple(y, v) in R         by both n14b, n14d
+          n14f: (tuple(x, u) in R and tuple(y, v) in R) and P(x, y, t)  by both n14e, n13
+          n14g: P(u, v, z)                                    by part n8
+          n14: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, t)) and P(u, v, z)  by both n14f, n14g
+          n15: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, t)) and P(u, v, z) -> t = z
+              by n4(x, y, u, v, t, z)
+          n16: t = z                                          by apply n15, n14
+          n17: P(x, y, z)                                     by rewrite n16, n13
+        n18: P(x, y, z)                                       by obtain n7, b12a
+      n19: P(x, y, z)                                         by obtain n5, b8a
+    n20: ((((equivalencia(R, A)
+        and (forall x', y': x' in A and y' in A -> exists z': z' in Q and P(x', y', z')))
+        and (forall x', y', u, v, z', w: ((tuple(x', u) in R and tuple(y', v) in R) and P(x', y', z'))
+        and P(u, v, w) -> z' = w)) and x in A) and y in A)
+        and (exists u, v:
+        ((((u in A and v in A) and clase(x, R) = clase(u, R)) and clase(y, R) = clase(v, R)) and z in Q)
+        and P(u, v, z)) -> P(x, y, z)
+        by intro b1b
+qed by intro b1a

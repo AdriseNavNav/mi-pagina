@@ -1,0 +1,33 @@
+# lema:pares-que-cumplen
+# Lema
+theorem lema_pares_que_cumplen[P(_, _)]: forall c, n, A:
+    tuple(c, n) in sep{x => P(pri(x), seg(x))}(prod(A, omega)) <-> (c in A and n in omega) and P(c, n)
+proof
+  box b1a: let c, n, A
+    n1: tuple(c, n) in sep{p => P(pri(p), seg(p))}(prod(A, omega)) <-> tuple(c, n) in prod(A, omega)
+        and P(pri(tuple(c, n)), seg(tuple(c, n)))
+        by prop_separacion_elementos{x => P(pri(x), seg(x))}(prod(A, omega), tuple(c, n))
+    n2: pri(tuple(c, n)) = c                                  by prop_primera_coordenada(c, n)
+    n3: seg(tuple(c, n)) = n                                  by prop_segunda_coordenada(c, n)
+    n4a: tuple(c, n) in sep{p => P(pri(p), seg(p))}(prod(A, omega)) <-> tuple(c, n) in prod(A, omega)
+        and P(c, seg(tuple(c, n)))
+        by rewrite n2, n1
+    n4: tuple(c, n) in sep{p => P(pri(p), seg(p))}(prod(A, omega)) <-> tuple(c, n) in prod(A, omega)
+        and P(c, n)
+        by rewrite n3, n4a
+    n5: tuple(c, n) in prod(A, omega) <-> c in A and n in omega  by prop_par_en_producto(A, omega, c, n)
+    box b6a: assume n6a: tuple(c, n) in sep{p => P(pri(p), seg(p))}(prod(A, omega))
+      n6b: tuple(c, n) in prod(A, omega) and P(c, n)          by apply n4, n6a
+      n6c: tuple(c, n) in prod(A, omega)                      by part n6b
+      n6d: c in A and n in omega                              by apply n5, n6c
+      n6e: P(c, n)                                            by part n6b
+      n6f: (c in A and n in omega) and P(c, n)                by both n6d, n6e
+    box b6b: assume n6g: (c in A and n in omega) and P(c, n)
+      n6h: c in A and n in omega                              by part n6g
+      n6i: tuple(c, n) in prod(A, omega)                      by apply n5, n6h
+      n6j: P(c, n)                                            by part n6g
+      n6k: tuple(c, n) in prod(A, omega) and P(c, n)          by both n6i, n6j
+      n6l: tuple(c, n) in sep{p => P(pri(p), seg(p))}(prod(A, omega))  by apply n4, n6k
+    n6: tuple(c, n) in sep{p => P(pri(p), seg(p))}(prod(A, omega)) <-> (c in A and n in omega) and P(c, n)
+        by iff b6a, b6b
+qed by intro b1a

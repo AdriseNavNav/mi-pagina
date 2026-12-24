@@ -1,0 +1,45 @@
+# prop:cero-menor-uno
+# Proposición
+theorem prop_cero_menor_uno: forall A, mas_A, por_A, cero_A, uno_A, menor_A:
+    anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> tuple(cero_A, uno_A) in menor_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A
+    box b1b: assume n1: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n1
+      n2: uno_A != cero_A                                     by apply prop_anillo_no_trivial(A, mas_A, por_A, cero_A, uno_A), n2a
+      n3a: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n3b: uno_A in A                                         by part n3a
+      n3c: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and uno_A in A  by both n1, n3b
+      n3d: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and uno_A in A) and uno_A != cero_A
+          by both n3c, n2
+      n3: tuple(cero_A, val(por_A, tuple(uno_A, uno_A))) in menor_A
+          by apply prop_cuadrado_positivo(A, mas_A, por_A, cero_A, uno_A, menor_A, uno_A), n3d
+      n4a: anillo(A, mas_A, por_A, cero_A, uno_A) and uno_A in A  by both n2a, n3b
+      n4: val(por_A, tuple(uno_A, uno_A)) = uno_A
+          by apply prop_anillo_unidad(A, mas_A, por_A, cero_A, uno_A, uno_A), n4a
+      n5: tuple(cero_A, uno_A) in menor_A                     by rewrite n4, n3
+    n6: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> tuple(cero_A, uno_A) in menor_A  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ao_ot: forall A, mas_A, por_A, cero_A, uno_A, menor_A:
+    anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> ord_total(menor_A, A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A
+    box b1b: assume n1: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+      n2: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n1
+      n3: ord_total(menor_A, A)                               by apply prop_grupoord_orden(A, mas_A, cero_A, menor_A), n2
+    n4: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> ord_total(menor_A, A)  by intro b1b
+qed by intro b1a

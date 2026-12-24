@@ -1,0 +1,52 @@
+# prop:equivalencia-pares
+# Proposición (Equivalencias entre pares)
+theorem prop_equivalencia_pares: forall R, M, N:
+    ((R subset prod(prod(M, N), prod(M, N))
+    and (forall a, b: a in M and b in N -> tuple(tuple(a, b), tuple(a, b)) in R))
+    and (forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R -> tuple(tuple(c, d), tuple(a, b)) in R))
+    and (forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+    and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R)
+    -> equivalencia(R, prod(M, N))
+proof
+  box b1a: let R, M, N
+    box b1b: assume n1:
+        ((R subset prod(prod(M, N), prod(M, N))
+        and (forall a, b: a in M and b in N -> tuple(tuple(a, b), tuple(a, b)) in R))
+        and (forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R
+        -> tuple(tuple(c, d), tuple(a, b)) in R))
+        and (forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+        and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R)
+      n2: R subset prod(prod(M, N), prod(M, N))               by part n1
+      n3: forall a, b: a in M and b in N -> tuple(tuple(a, b), tuple(a, b)) in R  by part n1
+      n4: forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R -> tuple(tuple(c, d), tuple(a, b)) in R
+          by part n1
+      n5: forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+          and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R
+          by part n1
+      n6: reflexiva(R, prod(M, N))                            by apply lema_pares_reflexiva(M, N, R), n3
+      n7a: R subset prod(prod(M, N), prod(M, N))
+          and (forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R
+          -> tuple(tuple(c, d), tuple(a, b)) in R)
+          by both n2, n4
+      n7: simetrica(R)                                        by apply lema_pares_simetrica(R, M, N), n7a
+      n8a: R subset prod(prod(M, N), prod(M, N))
+          and (forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+          and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R)
+          by both n2, n5
+      n8: transitiva(R)                                       by apply lema_pares_transitiva(R, M, N), n8a
+      n9a: R subset prod(prod(M, N), prod(M, N)) and reflexiva(R, prod(M, N))  by both n2, n6
+      n9b: (R subset prod(prod(M, N), prod(M, N)) and reflexiva(R, prod(M, N))) and simetrica(R)
+          by both n9a, n7
+      n9: ((R subset prod(prod(M, N), prod(M, N)) and reflexiva(R, prod(M, N))) and simetrica(R))
+          and transitiva(R)
+          by both n9b, n8
+      n10: equivalencia(R, prod(M, N))                        by apply def equivalencia(R, prod(M, N)), n9
+    n11: ((R subset prod(prod(M, N), prod(M, N))
+        and (forall a, b: a in M and b in N -> tuple(tuple(a, b), tuple(a, b)) in R))
+        and (forall a, b, c, d: tuple(tuple(a, b), tuple(c, d)) in R
+        -> tuple(tuple(c, d), tuple(a, b)) in R))
+        and (forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+        and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R)
+        -> equivalencia(R, prod(M, N))
+        by intro b1b
+qed by intro b1a

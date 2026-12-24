@@ -1,0 +1,76 @@
+# lem:induccion-finitos
+# Lema (Inducción sobre conjuntos finitos)
+theorem lem_induccion_finitos[P(_)]: P(empty)
+    and (forall Y, a: (finito(Y) and not a in Y) and P(Y) -> P(Y cup pair(a, a))) -> forall X: finito(X)
+    -> P(X)
+proof
+  box b1a: assume n1: P(empty) and (forall Y, a: (finito(Y) and not a in Y) and P(Y) -> P(Y cup pair(a, a)))
+    n2: P(empty)                                              by part n1
+    n3: forall Y, a: (finito(Y) and not a in Y) and P(Y) -> P(Y cup pair(a, a))  by part n1
+    box b4a: let X
+      box b4b: assume n4: equip(X, 0)
+        n5: X = empty                                         by apply lema_equipotente_cero(X), n4
+        n6: P(X)                                              by rewrite n5, n2
+      n7: equip(X, 0) -> P(X)                                 by intro b4b
+    n8: forall X: equip(X, 0) -> P(X)                         by intro b4a
+    box b9a: let j
+      box b9b: assume n9: j in omega and (forall X: equip(X, j) -> P(X))
+        n10: j in omega                                       by part n9
+        n11: forall X: equip(X, j) -> P(X)                    by part n9
+        box b12a: let X
+          box b12b: assume n12: equip(X, suc(j))
+            n13: exists b: b in X                             by apply lema_equipotente_sucesor_elemento(X, j), n12
+            box b14a: let b; assume n14: b in X
+              n15a: equip(X, suc(j)) and j in omega           by both n12, n10
+              n15b: (equip(X, suc(j)) and j in omega) and b in X  by both n15a, n14
+              n15: equip(dif(X, pair(b, b)), j)               by apply prop_quitar_elemento_equipotencia(X, j, b), n15b
+              n16: equip(dif(X, pair(b, b)), j) -> P(dif(X, pair(b, b)))  by n11(dif(X, pair(b, b)))
+              n17: P(dif(X, pair(b, b)))                      by apply n16, n15
+              n18a: j in omega and equip(dif(X, pair(b, b)), j)  by both n10, n15
+              n18: finito(dif(X, pair(b, b)))                 by apply lema_finito_intro(j, dif(X, pair(b, b))), n18a
+              n19: not b in dif(X, pair(b, b))                by lema_no_en_quitado(b, X)
+              n20: (finito(dif(X, pair(b, b))) and not b in dif(X, pair(b, b))) and P(dif(X, pair(b, b)))
+                  -> P(dif(X, pair(b, b)) cup pair(b, b))
+                  by n3(dif(X, pair(b, b)), b)
+              n21a: finito(dif(X, pair(b, b))) and not b in dif(X, pair(b, b))  by both n18, n19
+              n21b: (finito(dif(X, pair(b, b))) and not b in dif(X, pair(b, b))) and P(dif(X, pair(b, b)))
+                  by both n21a, n17
+              n21: P(dif(X, pair(b, b)) cup pair(b, b))       by apply n20, n21b
+              n22: (dif(X, pair(b, b)) cup pair(b, b)) = X    by apply lema_quitar_poner(b, X), n14
+              n23: P(X)                                       by rewrite n22, n21
+            n24: P(X)                                         by obtain n13, b14a
+          n25: equip(X, suc(j)) -> P(X)                       by intro b12b
+        n26: forall X: equip(X, suc(j)) -> P(X)               by intro b12a
+      n27: j in omega and (forall X: equip(X, j) -> P(X)) -> forall X: equip(X, suc(j)) -> P(X)
+          by intro b9b
+      box b28a: assume n28a: j in omega
+        box b28b: assume n28b: forall X: equip(X, j) -> P(X)
+          n28c: j in omega and (forall X: equip(X, j) -> P(X))  by both n28a, n28b
+          n28d: forall X: equip(X, suc(j)) -> P(X)            by apply n27, n28c
+        n28e: (forall X: equip(X, j) -> P(X)) -> forall X: equip(X, suc(j)) -> P(X)  by intro b28b
+      n28: j in omega -> (forall X: equip(X, j) -> P(X)) -> forall X: equip(X, suc(j)) -> P(X)
+          by intro b28a
+    n29: forall j: j in omega -> (forall X: equip(X, j) -> P(X)) -> forall X: equip(X, suc(j)) -> P(X)
+        by intro b9a
+    n30a: (forall X: equip(X, 0) -> P(X))
+        and (forall j: j in omega -> (forall X: equip(X, j) -> P(X)) -> forall X: equip(X, suc(j)) -> P(X))
+        by both n8, n29
+    n30: forall n: n in omega -> forall X: equip(X, n) -> P(X)
+        by apply cor_induccion_esquema{x => forall X: equip(X, x) -> P(X)}, n30a
+    box b31a: let X
+      box b31b: assume n31: finito(X)
+        n32: exists n: n in omega and equip(X, n)             by apply def finito(X), n31
+        box b33a: let n; assume n33: n in omega and equip(X, n)
+          n34: n in omega                                     by part n33
+          n35: equip(X, n)                                    by part n33
+          n36: n in omega -> forall X: equip(X, n) -> P(X)    by n30(n)
+          n37: forall X: equip(X, n) -> P(X)                  by apply n36, n34
+          n38: equip(X, n) -> P(X)                            by n37(X)
+          n39: P(X)                                           by apply n38, n35
+        n40: P(X)                                             by obtain n32, b33a
+      n41: finito(X) -> P(X)                                  by intro b31b
+    n42: forall X: finito(X) -> P(X)                          by intro b31a
+  n43: P(empty) and (forall Y, a: (finito(Y) and not a in Y) and P(Y) -> P(Y cup pair(a, a))) -> forall X:
+      finito(X) -> P(X)
+      by intro b1a
+qed by n43

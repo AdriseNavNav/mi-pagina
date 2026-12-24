@@ -1,0 +1,129 @@
+# teo:existe-generico
+# Teorema (Existencia de filtros genéricos)
+theorem teo_existe_generico: forall P, R, M, p:
+    ((ord_cond(P, R) and dominado(P, omega)) and dominado(M, omega)) and p in P -> exists G:
+    generico(G, P, R, M) and p in G
+proof
+  box b1a: let P, R, M, p
+    box b1b: assume n1: ((ord_cond(P, R) and dominado(P, omega)) and dominado(M, omega)) and p in P
+      n2: ord_cond(P, R)                                      by part n1
+      n3: dominado(P, omega)                                  by part n1
+      n4: dominado(M, omega)                                  by part n1
+      n5: p in P                                              by part n1
+      n6a: ord_cond(P, R) and dominado(M, omega)              by both n2, n4
+      n6: exists E: (forall n: n in omega -> conj_denso(val(E, n), P, R))
+          and (forall D: D in M and conj_denso(D, P, R) -> exists n: n in omega and val(E, n) = D)
+          by apply lema_enumeracion_de_densos(P, R, M), n6a
+      box b7a: let E; assume n7: (forall n: n in omega -> conj_denso(val(E, n), P, R))
+          and (forall D: D in M and conj_denso(D, P, R) -> exists n: n in omega and val(E, n) = D)
+        n8: forall n: n in omega -> conj_denso(val(E, n), P, R)  by part n7
+        n9: forall D: D in M and conj_denso(D, P, R) -> exists n: n in omega and val(E, n) = D  by part n7
+        n10a: dominado(P, omega) and p in P                   by both n3, n5
+        n10b: (dominado(P, omega) and p in P) and (forall n: n in omega -> conj_denso(val(E, n), P, R))
+            by both n10a, n8
+        n10: exists f: ((fun(f) and dom(f) = omega) and val(f, 0) = p)
+            and (forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(E, n))
+            and tuple(val(f, suc(n)), val(f, n)) in R)
+            by apply lema_sucesion_de_condiciones(P, p, E, R), n10b
+        box b11a: let f; assume n11: ((fun(f) and dom(f) = omega) and val(f, 0) = p)
+            and (forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(E, n))
+            and tuple(val(f, suc(n)), val(f, n)) in R)
+          n12: val(f, 0) = p                                  by part n11
+          n13: forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(E, n))
+              and tuple(val(f, suc(n)), val(f, n)) in R
+              by part n11
+          box b14a: let n
+            n14: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(E, n))
+                and tuple(val(f, suc(n)), val(f, n)) in R
+                by n13(n)
+            box b15a: assume n15a: n in omega
+              n15b: (val(f, n) in P and val(f, suc(n)) in val(E, n))
+                  and tuple(val(f, suc(n)), val(f, n)) in R
+                  by apply n14, n15a
+              n15c: val(f, n) in P                            by part n15b
+              n15d: tuple(val(f, suc(n)), val(f, n)) in R     by part n15b
+              n15e: val(f, n) in P and tuple(val(f, suc(n)), val(f, n)) in R  by both n15c, n15d
+            n15: n in omega -> val(f, n) in P and tuple(val(f, suc(n)), val(f, n)) in R  by intro b15a
+          n16: forall n: n in omega -> val(f, n) in P and tuple(val(f, suc(n)), val(f, n)) in R
+              by intro b14a
+          n17a: ord_cond(P, R)
+              and (forall n: n in omega -> val(f, n) in P and tuple(val(f, suc(n)), val(f, n)) in R)
+              by both n2, n16
+          n17: filtro_cond(sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P), P, R)
+              by apply lema_filtro_de_sucesion(P, R, f), n17a
+          box b18a: let D
+            box b18b: assume n18: D in M and conj_denso(D, P, R)
+              n19: D in M and conj_denso(D, P, R) -> exists n: n in omega and val(E, n) = D  by n9(D)
+              n20: exists n: n in omega and val(E, n) = D     by apply n19, n18
+              box b21a: let i; assume n21: i in omega and val(E, i) = D
+                n22: i in omega                               by part n21
+                n23: val(E, i) = D                            by part n21
+                n24: i in omega -> (val(f, i) in P and val(f, suc(i)) in val(E, i))
+                    and tuple(val(f, suc(i)), val(f, i)) in R
+                    by n13(i)
+                n25a: (val(f, i) in P and val(f, suc(i)) in val(E, i))
+                    and tuple(val(f, suc(i)), val(f, i)) in R
+                    by apply n24, n22
+                n25: val(f, suc(i)) in val(E, i)              by part n25a
+                n26: val(f, suc(i)) in D                      by rewrite n23, n25
+                n27: suc(i) in omega                          by apply prop_sucesor_en_omega(i), n22
+                n28: suc(i) in omega -> val(f, suc(i)) in P
+                    and tuple(val(f, suc(suc(i))), val(f, suc(i))) in R
+                    by n16(suc(i))
+                n29a: val(f, suc(i)) in P and tuple(val(f, suc(suc(i))), val(f, suc(i))) in R
+                    by apply n28, n27
+                n29: val(f, suc(i)) in P                      by part n29a
+                n30a: ord_cond(P, R) and val(f, suc(i)) in P  by both n2, n29
+                n30: tuple(val(f, suc(i)), val(f, suc(i))) in R
+                    by apply prop_condicion_reflexiva(P, R, val(f, suc(i))), n30a
+                n31: suc(i) in omega and tuple(val(f, suc(i)), val(f, suc(i))) in R  by both n27, n30
+                n32: exists k: k in omega and tuple(val(f, k), val(f, suc(i))) in R
+                    by witness suc(i) for n31
+                n33: val(f, suc(i)) in P
+                    and (exists k: k in omega and tuple(val(f, k), val(f, suc(i))) in R)
+                    by both n29, n32
+                n34: val(f, suc(i)) in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P)
+                    by apply prop_separacion_elementos{x => exists n: n in omega
+                        and tuple(val(f, n), x) in R}(P, val(f, suc(i))), n33
+                n35: val(f, suc(i)) in D
+                    and val(f, suc(i)) in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P)
+                    by both n26, n34
+                n36: exists p: p in D
+                    and p in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P)
+                    by witness val(f, suc(i)) for n35
+              n37: exists p: p in D and p in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P)
+                  by obtain n20, b21a
+            n38: D in M and conj_denso(D, P, R) -> exists p: p in D
+                and p in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P)
+                by intro b18b
+          n39: forall D: D in M and conj_denso(D, P, R) -> exists p: p in D
+              and p in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P)
+              by intro b18a
+          n40: filtro_cond(sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P), P, R)
+              and (forall D: D in M and conj_denso(D, P, R) -> exists p: p in D
+              and p in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P))
+              by both n17, n39
+          n41: generico(sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P), P, R, M)
+              by apply def generico(sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P), P, R,
+                  M), n40
+          n42: 0 in omega                                     by prop_cero_en_omega
+          n43a: ord_cond(P, R) and p in P                     by both n2, n5
+          n43: tuple(p, p) in R                               by apply prop_condicion_reflexiva(P, R, p), n43a
+          n44: tuple(val(f, 0), p) in R                       by rewrite n12, n43
+          n45: 0 in omega and tuple(val(f, 0), p) in R        by both n42, n44
+          n46: exists n: n in omega and tuple(val(f, n), p) in R  by witness 0 for n45
+          n47: p in P and (exists n: n in omega and tuple(val(f, n), p) in R)  by both n5, n46
+          n48: p in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P)
+              by apply prop_separacion_elementos{x => exists n: n in omega
+                  and tuple(val(f, n), x) in R}(P, p), n47
+          n49: generico(sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P), P, R, M)
+              and p in sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P)
+              by both n41, n48
+          n50: exists G: generico(G, P, R, M) and p in G
+              by witness sep{q => exists n: n in omega and tuple(val(f, n), q) in R}(P) for n49
+        n51: exists G: generico(G, P, R, M) and p in G        by obtain n10, b11a
+      n52: exists G: generico(G, P, R, M) and p in G          by obtain n6, b7a
+    n53: ((ord_cond(P, R) and dominado(P, omega)) and dominado(M, omega)) and p in P -> exists G:
+        generico(G, P, R, M) and p in G
+        by intro b1b
+qed by intro b1a

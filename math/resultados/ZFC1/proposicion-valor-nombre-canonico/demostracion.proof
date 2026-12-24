@@ -1,0 +1,52 @@
+# prop:valor-nombre-canonico
+# Proposición (Valor de los nombres canónicos)
+theorem prop_valor_nombre_canonico: forall G, x: empty in G -> valn(G, nomc(x)) = x
+proof
+  box b1a: let G, x
+    box b1b: assume n1: empty in G
+      box b2a: let a
+        box b2b: assume n2: forall y: y in a -> valn(G, nomc(y)) = y
+          box b3a: let z
+            n3: z in valn(G, nomc(a)) <-> exists u, p: (p in G and tuple(u, p) in nomc(a))
+                and z = valn(G, u)
+                by prop_valor_nombre_elementos(z, G, nomc(a))
+            box b4a: assume n4: z in valn(G, nomc(a))
+              n5: exists u, p: (p in G and tuple(u, p) in nomc(a)) and z = valn(G, u)  by apply n3, n4
+              box b6a: let u, p; assume n6: (p in G and tuple(u, p) in nomc(a)) and z = valn(G, u)
+                n7: tuple(u, p) in nomc(a)                    by part n6
+                n8: z = valn(G, u)                            by part n6
+                n9: (exists y: y in a and u = nomc(y)) and p = empty
+                    by apply prop_par_en_nombre_canonico(u, p, a), n7
+                n10: exists y: y in a and u = nomc(y)         by part n9
+                box b11a: let y; assume n11: y in a and u = nomc(y)
+                  n12: y in a                                 by part n11
+                  n13: u = nomc(y)                            by part n11
+                  n14: y in a -> valn(G, nomc(y)) = y         by n2(y)
+                  n15: valn(G, nomc(y)) = y                   by apply n14, n12
+                  n16a: valn(G, u) = y                        by rewrite n13, n15
+                  n16: z = y                                  by rewrite n8, n16a
+                  n17: z in a                                 by rewrite n16, n12
+                n18: z in a                                   by obtain n10, b11a
+              n19: z in a                                     by obtain n5, b6a
+            box b20a: assume n20: z in a
+              n21: z in a -> valn(G, nomc(z)) = z             by n2(z)
+              n22: valn(G, nomc(z)) = z                       by apply n21, n20
+              n23: tuple(nomc(z), empty) = tuple(nomc(z), empty)  by refl
+              n24: z in a and tuple(nomc(z), empty) = tuple(nomc(z), empty)  by both n20, n23
+              n25: exists y: y in a and tuple(nomc(z), empty) = tuple(nomc(y), empty)  by witness z for n24
+              n26: tuple(nomc(z), empty) in nomc(a)
+                  by apply prop_nombre_canonico_elementos(tuple(nomc(z), empty), a), n25
+              n27a: empty in G and tuple(nomc(z), empty) in nomc(a)  by both n1, n26
+              n27: valn(G, nomc(z)) in valn(G, nomc(a))
+                  by apply lema_valor_de_coordenada(empty, G, nomc(z), nomc(a)), n27a
+              n28: z in valn(G, nomc(a))                      by rewrite n22, n27
+            n29: z in valn(G, nomc(a)) <-> z in a             by iff b4a, b20a
+          n30: forall z: z in valn(G, nomc(a)) <-> z in a     by intro b3a
+          n31: valn(G, nomc(a)) = a                           by apply cor_igualdad_extensional(valn(G, nomc(a)), a), n30
+        n32: (forall y: y in a -> valn(G, nomc(y)) = y) -> valn(G, nomc(a)) = a  by intro b2b
+      n33: forall a: (forall y: y in a -> valn(G, nomc(y)) = y) -> valn(G, nomc(a)) = a  by intro b2a
+      n34: forall a: valn(G, nomc(a)) = a
+          by apply teo_induccion_pertenencia{x => valn(G, nomc(x)) = x}, n33
+      n35: valn(G, nomc(x)) = x                               by n34(x)
+    n36: empty in G -> valn(G, nomc(x)) = x                   by intro b1b
+qed by intro b1a

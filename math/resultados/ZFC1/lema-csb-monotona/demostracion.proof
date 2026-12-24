@@ -1,0 +1,35 @@
+# lema:csb-monotona
+# Lema
+theorem lema_csb_monotona: forall A, H, g, B, f, X, Y:
+    ((forall X': X' in power(A) -> val(H, X') = dif(A, imagen(g, dif(B, imagen(f, X'))))) and X subset Y)
+    and Y subset A -> val(H, X) subset val(H, Y)
+proof
+  box b1a: let A, H, g, B, f, X, Y
+    box b1b: assume n1:
+        ((forall X': X' in power(A) -> val(H, X') = dif(A, imagen(g, dif(B, imagen(f, X')))))
+        and X subset Y) and Y subset A
+      n2: forall X: X in power(A) -> val(H, X) = dif(A, imagen(g, dif(B, imagen(f, X))))  by part n1
+      n3: X subset Y                                          by part n1
+      n4: Y subset A                                          by part n1
+      n5a: X subset Y and Y subset A                          by both n3, n4
+      n5: X subset A                                          by apply prop_inclusion_transitiva(X, Y, A), n5a
+      n6: X in power(A)                                       by apply prop_potencia_elementos(A, X), n5
+      n7: Y in power(A)                                       by apply prop_potencia_elementos(A, Y), n4
+      n8: X in power(A) -> val(H, X) = dif(A, imagen(g, dif(B, imagen(f, X))))  by n2(X)
+      n9: val(H, X) = dif(A, imagen(g, dif(B, imagen(f, X))))  by apply n8, n6
+      n10: Y in power(A) -> val(H, Y) = dif(A, imagen(g, dif(B, imagen(f, Y))))  by n2(Y)
+      n11: val(H, Y) = dif(A, imagen(g, dif(B, imagen(f, Y))))  by apply n10, n7
+      n12: imagen(f, X) subset imagen(f, Y)                   by apply lema_imagen_monotona(X, Y, f), n3
+      n13: dif(B, imagen(f, Y)) subset dif(B, imagen(f, X))
+          by apply lema_diferencia_antitona(imagen(f, X), imagen(f, Y), B), n12
+      n14: imagen(g, dif(B, imagen(f, Y))) subset imagen(g, dif(B, imagen(f, X)))
+          by apply lema_imagen_monotona(dif(B, imagen(f, Y)), dif(B, imagen(f, X)), g), n13
+      n15: dif(A, imagen(g, dif(B, imagen(f, X)))) subset dif(A, imagen(g, dif(B, imagen(f, Y))))
+          by apply lema_diferencia_antitona(imagen(g, dif(B, imagen(f, Y))),
+              imagen(g, dif(B, imagen(f, X))), A), n14
+      n16: val(H, X) subset dif(A, imagen(g, dif(B, imagen(f, Y))))  by rewrite n9, n15
+      n17: val(H, X) subset val(H, Y)                         by rewrite n11, n16
+    n18: ((forall X': X' in power(A) -> val(H, X') = dif(A, imagen(g, dif(B, imagen(f, X')))))
+        and X subset Y) and Y subset A -> val(H, X) subset val(H, Y)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,47 @@
+# lema:restriccion-biyectiva
+# Lema
+theorem lema_restriccion_biyectiva: forall f, X: iny(f) and X subset dom(f)
+    -> biy(restr(f, X), X, imagen(f, X))
+proof
+  box b1a: let f, X
+    box b1b: assume n1: iny(f) and X subset dom(f)
+      n2: iny(f)                                              by part n1
+      n3: X subset dom(f)                                     by part n1
+      n4: fun(f)                                              by apply prop_inyectiva_es_funcion(f), n2
+      n5: fun(restr(f, X))                                    by apply prop_restriccion_funcion(f, X), n4
+      n6: dom(restr(f, X)) = cap(dom(f), X)                   by prop_restriccion_dominio(f, X)
+      n7: cap(X, dom(f)) = X                                  by apply prop_inclusion_interseccion(X, dom(f)), n3
+      n8: cap(X, dom(f)) = cap(dom(f), X)                     by prop_interseccion_conmutativa(X, dom(f))
+      n9: cap(dom(f), X) = X                                  by rewrite n8, n7
+      n10: dom(restr(f, X)) = X                               by rewrite n6, n9
+      n11: restr(f, X) subset f                               by prop_restriccion_contenida(f, X)
+      n12a: iny(f) and restr(f, X) subset f                   by both n2, n11
+      n12: iny(restr(f, X))                                   by apply prop_subconjunto_inyectiva(f, restr(f, X)), n12a
+      box b13a: let y
+        n13: y in im(restr(f, X)) <-> exists u: u in X and tuple(u, y) in f
+            by lema_imagen_restriccion(y, f, X)
+        n14: y in imagen(f, X) <-> exists u: u in X and tuple(u, y) in f
+            by prop_imagen_conjunto_elementos(f, X, y)
+        box b15a: assume n15a: y in im(restr(f, X))
+          n15b: exists u: u in X and tuple(u, y) in f         by apply n13, n15a
+          n15c: y in imagen(f, X)                             by apply n14, n15b
+        box b15b: assume n15d: y in imagen(f, X)
+          n15e: exists u: u in X and tuple(u, y) in f         by apply n14, n15d
+          n15f: y in im(restr(f, X))                          by apply n13, n15e
+        n15: y in im(restr(f, X)) <-> y in imagen(f, X)       by iff b15a, b15b
+      n16: forall y: y in im(restr(f, X)) <-> y in imagen(f, X)  by intro b13a
+      n17: im(restr(f, X)) = imagen(f, X)
+          by apply cor_igualdad_extensional(im(restr(f, X)), imagen(f, X)), n16
+      n18: imagen(f, X) subset imagen(f, X)                   by prop_inclusion_reflexiva(imagen(f, X))
+      n19: im(restr(f, X)) subset imagen(f, X)                by rewrite n17, n18
+      n20a: fun(restr(f, X)) and dom(restr(f, X)) = X         by both n5, n10
+      n20b: (fun(restr(f, X)) and dom(restr(f, X)) = X) and im(restr(f, X)) subset imagen(f, X)
+          by both n20a, n19
+      n20: app(restr(f, X), X, imagen(f, X))                  by apply def app(restr(f, X), X, imagen(f, X)), n20b
+      n21a: app(restr(f, X), X, imagen(f, X)) and iny(restr(f, X))  by both n20, n12
+      n21b: (app(restr(f, X), X, imagen(f, X)) and iny(restr(f, X))) and im(restr(f, X)) = imagen(f, X)
+          by both n21a, n17
+      n21: biy(restr(f, X), X, imagen(f, X))
+          by apply lema_biyectiva_de_partes(restr(f, X), X, imagen(f, X)), n21b
+    n22: iny(f) and X subset dom(f) -> biy(restr(f, X), X, imagen(f, X))  by intro b1b
+qed by intro b1a

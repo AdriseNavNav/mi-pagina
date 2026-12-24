@@ -1,0 +1,62 @@
+# prop:inversa-composicion
+# Proposición
+theorem prop_inversa_composicion: forall Q, R: inversa(comp(Q, R)) = comp(inversa(R), inversa(Q))
+proof
+  box b1a: let Q, R
+    n1: rel(inversa(comp(Q, R)))                              by prop_inversa_relacion(comp(Q, R))
+    n2: rel(comp(inversa(R), inversa(Q)))                     by prop_composicion_relacion(inversa(R), inversa(Q))
+    box b3a: let c, a
+      n3: tuple(c, a) in inversa(comp(Q, R)) <-> tuple(a, c) in comp(Q, R)
+          by prop_inversa_par(comp(Q, R), a, c)
+      n4: tuple(a, c) in comp(Q, R) <-> exists b: tuple(a, b) in R and tuple(b, c) in Q
+          by prop_composicion_par(Q, R, a, c)
+      n5: tuple(c, a) in comp(inversa(R), inversa(Q)) <-> exists b: tuple(c, b) in inversa(Q)
+          and tuple(b, a) in inversa(R)
+          by prop_composicion_par(inversa(R), inversa(Q), c, a)
+      box b6a: assume n6: exists b: tuple(a, b) in R and tuple(b, c) in Q
+        box b7a: let b; assume n7: tuple(a, b) in R and tuple(b, c) in Q
+          n8: tuple(b, a) in inversa(R) <-> tuple(a, b) in R  by prop_inversa_par(R, a, b)
+          n9: tuple(c, b) in inversa(Q) <-> tuple(b, c) in Q  by prop_inversa_par(Q, b, c)
+          n10a: tuple(b, c) in Q                              by part n7
+          n10b: tuple(c, b) in inversa(Q)                     by apply n9, n10a
+          n10c: tuple(a, b) in R                              by part n7
+          n10d: tuple(b, a) in inversa(R)                     by apply n8, n10c
+          n10: tuple(c, b) in inversa(Q) and tuple(b, a) in inversa(R)  by both n10b, n10d
+          n11: exists b: tuple(c, b) in inversa(Q) and tuple(b, a) in inversa(R)  by witness b for n10
+        n12: exists b: tuple(c, b) in inversa(Q) and tuple(b, a) in inversa(R)  by obtain n6, b7a
+      box b13a: assume n13: exists b: tuple(c, b) in inversa(Q) and tuple(b, a) in inversa(R)
+        box b14a: let b; assume n14: tuple(c, b) in inversa(Q) and tuple(b, a) in inversa(R)
+          n15: tuple(b, a) in inversa(R) <-> tuple(a, b) in R  by prop_inversa_par(R, a, b)
+          n16: tuple(c, b) in inversa(Q) <-> tuple(b, c) in Q  by prop_inversa_par(Q, b, c)
+          n17a: tuple(b, a) in inversa(R)                     by part n14
+          n17b: tuple(a, b) in R                              by apply n15, n17a
+          n17c: tuple(c, b) in inversa(Q)                     by part n14
+          n17d: tuple(b, c) in Q                              by apply n16, n17c
+          n17: tuple(a, b) in R and tuple(b, c) in Q          by both n17b, n17d
+          n18: exists b: tuple(a, b) in R and tuple(b, c) in Q  by witness b for n17
+        n19: exists b: tuple(a, b) in R and tuple(b, c) in Q  by obtain n13, b14a
+      n20: (exists b: tuple(a, b) in R and tuple(b, c) in Q) <-> exists b: tuple(c, b) in inversa(Q)
+          and tuple(b, a) in inversa(R)
+          by iff b6a, b13a
+      box b21a: assume n21a: tuple(c, a) in inversa(comp(Q, R))
+        n21b: tuple(a, c) in comp(Q, R)                       by apply n3, n21a
+        n21c: exists b: tuple(a, b) in R and tuple(b, c) in Q  by apply n4, n21b
+        n21d: exists b: tuple(c, b) in inversa(Q) and tuple(b, a) in inversa(R)  by apply n20, n21c
+        n21e: tuple(c, a) in comp(inversa(R), inversa(Q))     by apply n5, n21d
+      box b21b: assume n21f: tuple(c, a) in comp(inversa(R), inversa(Q))
+        n21g: exists b: tuple(c, b) in inversa(Q) and tuple(b, a) in inversa(R)  by apply n5, n21f
+        n21h: exists b: tuple(a, b) in R and tuple(b, c) in Q  by apply n20, n21g
+        n21i: tuple(a, c) in comp(Q, R)                       by apply n4, n21h
+        n21j: tuple(c, a) in inversa(comp(Q, R))              by apply n3, n21i
+      n21: tuple(c, a) in inversa(comp(Q, R)) <-> tuple(c, a) in comp(inversa(R), inversa(Q))
+          by iff b21a, b21b
+    n22: forall c, a: tuple(c, a) in inversa(comp(Q, R)) <-> tuple(c, a) in comp(inversa(R), inversa(Q))
+        by intro b3a
+    n23a: rel(inversa(comp(Q, R))) and rel(comp(inversa(R), inversa(Q)))  by both n1, n2
+    n23b: (rel(inversa(comp(Q, R))) and rel(comp(inversa(R), inversa(Q))))
+        and (forall c, a: tuple(c, a) in inversa(comp(Q, R))
+        <-> tuple(c, a) in comp(inversa(R), inversa(Q)))
+        by both n23a, n22
+    n23: inversa(comp(Q, R)) = comp(inversa(R), inversa(Q))
+        by apply teo_relacion_extensional(inversa(comp(Q, R)), comp(inversa(R), inversa(Q))), n23b
+qed by intro b1a

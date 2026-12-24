@@ -1,0 +1,31 @@
+# prop:inclusion-interseccion
+# Proposición
+theorem prop_inclusion_interseccion: forall x, y: x subset y <-> cap(x, y) = x
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x subset y
+      n2: forall z: z in x -> z in y                          by apply def subset(x, y), n1
+      box b3a: let z
+        n3: z in x -> z in y                                  by n2(z)
+        n4: z in cap(x, y) <-> z in x and z in y              by prop_interseccion_elementos(x, y, z)
+        box b5a: assume n5a: z in cap(x, y)
+          n5b: z in x and z in y                              by apply n4, n5a
+          n5c: z in x                                         by part n5b
+        box b5b: assume n5d: z in x
+          n5e: z in y                                         by apply n3, n5d
+          n5f: z in x and z in y                              by both n5d, n5e
+          n5g: z in cap(x, y)                                 by apply n4, n5f
+        n5: z in cap(x, y) <-> z in x                         by iff b5a, b5b
+      n6: forall z: z in cap(x, y) <-> z in x                 by intro b3a
+      n7: cap(x, y) = x                                       by apply Ext(cap(x, y), x), n6
+    box b8a: assume n8: cap(x, y) = x
+      box b9a: let z
+        box b9b: assume n9: z in x
+          n10: z in cap(x, y)                                 by rewrite n8, n9
+          n11: z in x and z in y                              by apply prop_interseccion_elementos(x, y, z), n10
+          n12: z in y                                         by part n11
+        n13: z in x -> z in y                                 by intro b9b
+      n14: forall z: z in x -> z in y                         by intro b9a
+      n15: x subset y                                         by apply def subset(x, y), n14
+    n16: x subset y <-> cap(x, y) = x                         by iff b1b, b8a
+qed by intro b1a

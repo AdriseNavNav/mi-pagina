@@ -1,0 +1,64 @@
+# prop:codigo-distinto-ecuacion
+# Proposición
+theorem prop_codigo_distinto_ecuacion: forall Z, a:
+    (forall z: z in Z <-> exists y: y in a and z = cod_dist(y))
+    -> cod_dist(a) = cod_neg(cod_un(cod_eq(cod_per(0, 1), cod_inc(Z))))
+proof
+  box b1a: let Z, a
+    box b1b: assume n1: forall z: z in Z <-> exists y: y in a and z = cod_dist(y)
+      box b2a: let G; assume n2a: (fun(G) and dom(G) = a)
+          and (forall x: x in a -> val(G, x) = desc{x' => x' = cod_dist(x)}(Z))
+        n2b: fun(G) and dom(G) = a                            by part n2a
+        n2c: forall x: x in a -> val(G, x) = desc{x' => x' = cod_dist(x)}(Z)  by part n2a
+        box b2b: let y
+          n2d: y in a -> val(G, y) = cod_dist(y)              by rewrite aux_desc_termino(Z, cod_dist(y)), n2c(y)
+        n2e: forall y: y in a -> val(G, y) = cod_dist(y)      by intro b2b
+        n2f: (fun(G) and dom(G) = a) and (forall y: y in a -> val(G, y) = cod_dist(y))  by both n2b, n2e
+        n2g: exists G: (fun(G) and dom(G) = a) and (forall y: y in a -> val(G, y) = cod_dist(y))
+            by witness G for n2f
+      n2: exists G: (fun(G) and dom(G) = a) and (forall y: y in a -> val(G, y) = cod_dist(y))
+          by obtain lema_funcion_de_termino{x, y => y = cod_dist(x)}(Z, a), b2a
+      box b3a: let G; assume n3: (fun(G) and dom(G) = a) and (forall y: y in a -> val(G, y) = cod_dist(y))
+        n4: fun(G)                                            by part n3
+        n5: dom(G) = a                                        by part n3
+        n6: forall y: y in a -> val(G, y) = cod_dist(y)       by part n3
+        n7: cod_dist(a) = cod_neg(cod_un(cod_eq(cod_per(0, 1), cod_inc(im(G)))))
+            by apply lema_codigo_distinto_ecuacion(G, a), n3
+        box b8a: let z
+          n8: z in Z <-> exists y: y in a and z = cod_dist(y)  by n1(z)
+          box b9a: assume n9: z in im(G)
+            n10: exists y: y in dom(G) and z = val(G, y)
+                by apply prop_imagen_funcion_elementos(G, z), n4, n9
+            box b11a: let y; assume n11: y in dom(G) and z = val(G, y)
+              n12: y in dom(G)                                by part n11
+              n13: z = val(G, y)                              by part n11
+              n14: y in a                                     by rewrite n5, n12
+              n15: y in a -> val(G, y) = cod_dist(y)          by n6(y)
+              n16: val(G, y) = cod_dist(y)                    by apply n15, n14
+              n17: z = cod_dist(y)                            by rewrite n16, n13
+              n18: y in a and z = cod_dist(y)                 by both n14, n17
+              n19: exists y: y in a and z = cod_dist(y)       by witness y for n18
+            n20: exists y: y in a and z = cod_dist(y)         by obtain n10, b11a
+            n21: z in Z                                       by apply n8, n20
+          box b22a: assume n22: z in Z
+            n23: exists y: y in a and z = cod_dist(y)         by apply n8, n22
+            box b24a: let y; assume n24: y in a and z = cod_dist(y)
+              n25: y in a                                     by part n24
+              n26: z = cod_dist(y)                            by part n24
+              n27: y in a -> val(G, y) = cod_dist(y)          by n6(y)
+              n28: val(G, y) = cod_dist(y)                    by apply n27, n25
+              n29: z = val(G, y)                              by rewrite n28, n26
+              n30: y in dom(G)                                by rewrite n5, n25
+              n31: y in dom(G) and z = val(G, y)              by both n30, n29
+              n32: exists y: y in dom(G) and z = val(G, y)    by witness y for n31
+              n33: z in im(G)                                 by apply prop_imagen_funcion_elementos(G, z), n4, n32
+            n34: z in im(G)                                   by obtain n23, b24a
+          n35: z in im(G) <-> z in Z                          by iff b9a, b22a
+        n36: forall z: z in im(G) <-> z in Z                  by intro b8a
+        n37: im(G) = Z                                        by apply cor_igualdad_extensional(im(G), Z), n36
+        n38: cod_dist(a) = cod_neg(cod_un(cod_eq(cod_per(0, 1), cod_inc(Z))))  by rewrite n37, n7
+      n39: cod_dist(a) = cod_neg(cod_un(cod_eq(cod_per(0, 1), cod_inc(Z))))  by obtain n2, b3a
+    n40: (forall z: z in Z <-> exists y: y in a and z = cod_dist(y))
+        -> cod_dist(a) = cod_neg(cod_un(cod_eq(cod_per(0, 1), cod_inc(Z))))
+        by intro b1b
+qed by intro b1a

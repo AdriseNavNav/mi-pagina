@@ -1,0 +1,389 @@
+# prop:permutada-eleccion
+# Proposición
+theorem prop_permutada_eleccion[T(_, _)]: forall e:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x) -> forall x:
+    (forall y: y in desc{x' => T(x, x')}(e) -> exists z: z in desc{x' => T(y, x')}(e)) -> exists f:
+    ((forall p: p in desc{x' => T(f, x')}(e) -> exists a, b: forall w: w in desc{x' => T(p, x')}(e)
+    <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+    or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = b))
+    and (forall p, q, a, b, c:
+    ((p in desc{x' => T(f, x')}(e) and q in desc{x' => T(f, x')}(e))
+    and (forall w: w in desc{x' => T(p, x')}(e) <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+    or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = b)))
+    and (forall w: w in desc{x' => T(q, x')}(e) <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+    or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = c)) -> b = c))
+    and (forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+    (z in desc{x' => T(y, x')}(e) and p in desc{x' => T(f, x')}(e))
+    and (forall w: w in desc{x' => T(p, x')}(e) <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = y)
+    or (forall u: u in desc{x' => T(w, x')}(e) <-> u = y or u = z)))
+proof
+  box b1a: let e
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x
+      box b2a: let x
+        box b2b: assume n2: forall y: y in desc{x' => T(x, x')}(e) -> exists z: z in desc{x => T(y, x)}(e)
+          n3: exists g: (fun(g) and dom(g) = desc{x' => T(x, x')}(e))
+              and (forall y: y in desc{x' => T(x, x')}(e) -> val(g, y) in desc{x => T(y, x)}(e))
+              by apply lema_permutada_eleccion_valores{x, y => T(x, y)}(e, desc{x' => T(x, x')}(e)), n2
+          box b4a: let g; assume n4: (fun(g) and dom(g) = desc{x' => T(x, x')}(e))
+              and (forall y: y in desc{x' => T(x, x')}(e) -> val(g, y) in desc{x => T(y, x)}(e))
+            n5: forall y: y in desc{x' => T(x, x')}(e) -> val(g, y) in desc{x => T(y, x)}(e)  by part n4
+            n6: exists B: forall p: p in B <-> exists y: y in desc{x' => T(x, x')}(e)
+                and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+                by lema_imagen_de_un_termino{x,
+                    y => T(pair(desc{x' => T(pair(x, x), x')}(e),
+                    desc{x' => T(pair(x, val(g, x)), x')}(e)), y)}(e, desc{x' => T(x, x')}(e))
+            box b7a: let B; assume n7: forall p: p in B <-> exists y: y in desc{x' => T(x, x')}(e)
+                and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+              n8: desc{x => T(desc{x' => T(B, x')}(e), x)}(e) = B  by n1(B)
+              n9: forall p: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) <-> exists y:
+                  y in desc{x' => T(x, x')}(e)
+                  and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                  desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+                  by rewrite n8, n7
+              box b10a: let p
+                box b10b: assume n10: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                  n11: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) <-> exists y:
+                      y in desc{x' => T(x, x')}(e)
+                      and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+                      by n9(p)
+                  n12: exists y: y in desc{x' => T(x, x')}(e)
+                      and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+                      by apply n11, n10
+                  box b13a: let y; assume n13: y in desc{x' => T(x, x')}(e)
+                      and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+                    n14: p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                        desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+                        by part n13
+                    n15: forall w: w in desc{x => T(p, x)}(e)
+                        <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                        or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = val(g, y))
+                        by apply prop_permutada_par_ordenado{x, y => T(x, y)}(e, p, y, val(g, y)), n1, n14
+                    n16: exists b: forall w: w in desc{x => T(p, x)}(e)
+                        <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                        or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = b)
+                        by witness val(g, y) for n15
+                    n17: exists a, b: forall w: w in desc{x => T(p, x)}(e)
+                        <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                        or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)
+                        by witness y for n16
+                  n18: exists a, b: forall w: w in desc{x => T(p, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)
+                      by obtain n12, b13a
+                n19: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) -> exists a, b: forall w:
+                    w in desc{x => T(p, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                    or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)
+                    by intro b10b
+              n20: forall p: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) -> exists a, b: forall w:
+                  w in desc{x => T(p, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)
+                  by intro b10a
+              box b21a: let p, q, a, b, c
+                box b21b: assume n21:
+                    ((p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                    and q in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                    and (forall w: w in desc{x => T(p, x)}(e)
+                    <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                    or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+                    and (forall w: w in desc{x => T(q, x)}(e)
+                    <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                    or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c))
+                  n22a: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)  by part n21
+                  n22b: forall w: w in desc{x => T(p, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)
+                      by part n21
+                  n22: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                      and (forall w: w in desc{x => T(p, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b))
+                      by both n22a, n22b
+                  n23a: q in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)  by part n21
+                  n23b: forall w: w in desc{x => T(q, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)
+                      by part n21
+                  n23: q in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                      and (forall w: w in desc{x => T(q, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c))
+                      by both n23a, n23b
+                  n24a: (forall x': desc{x => T(desc{x'' => T(x', x'')}(e), x)}(e) = x')
+                      and (forall p: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) <-> exists y:
+                      y in desc{x' => T(x, x')}(e)
+                      and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e))
+                      by both n1, n9
+                  n24b: ((forall x': desc{x => T(desc{x'' => T(x', x'')}(e), x)}(e) = x')
+                      and (forall p': p' in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) <-> exists y:
+                      y in desc{x' => T(x, x')}(e)
+                      and p' = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)))
+                      and (p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                      and (forall w: w in desc{x => T(p, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+                      by both n24a, n22
+                  n24: b = val(g, a)
+                      by apply lema_permutada_eleccion_unica{x, y => T(x, y)}(e,
+                          desc{x => T(desc{x' => T(B, x')}(e), x)}(e), desc{x' => T(x, x')}(e), g, p, a,
+                          b), n24b
+                  n25a: ((forall x': desc{x => T(desc{x'' => T(x', x'')}(e), x)}(e) = x')
+                      and (forall p: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) <-> exists y:
+                      y in desc{x' => T(x, x')}(e)
+                      and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)))
+                      and (q in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                      and (forall w: w in desc{x => T(q, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)))
+                      by both n24a, n23
+                  n25: c = val(g, a)
+                      by apply lema_permutada_eleccion_unica{x, y => T(x, y)}(e,
+                          desc{x => T(desc{x' => T(B, x')}(e), x)}(e), desc{x' => T(x, x')}(e), g, q, a,
+                          c), n25a
+                  n26: b = c                                  by rewrite n25, n24
+                n27: ((p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                    and q in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                    and (forall w: w in desc{x => T(p, x)}(e)
+                    <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                    or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+                    and (forall w: w in desc{x => T(q, x)}(e)
+                    <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                    or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)) -> b = c
+                    by intro b21b
+              n28: forall p, q, a, b, c:
+                  ((p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                  and q in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                  and (forall w: w in desc{x => T(p, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+                  and (forall w: w in desc{x => T(q, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)) -> b = c
+                  by intro b21a
+              box b29a: let y
+                box b29b: assume n29: y in desc{x' => T(x, x')}(e)
+                  n30: y in desc{x' => T(x, x')}(e) -> val(g, y) in desc{x => T(y, x)}(e)  by n5(y)
+                  n31: val(g, y) in desc{x => T(y, x)}(e)     by apply n30, n29
+                  n32: desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)),
+                      x)}(e) = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+                      by refl
+                  n33: y in desc{x' => T(x, x')}(e)
+                      and desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)),
+                      x)}(e) = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e)
+                      by both n29, n32
+                  n34: exists z: z in desc{x' => T(x, x')}(e)
+                      and desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)),
+                      x)}(e) = desc{x => T(pair(desc{x' => T(pair(z, z), x')}(e),
+                      desc{x' => T(pair(z, val(g, z)), x')}(e)), x)}(e)
+                      by witness y for n33
+                  n35: desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)),
+                      x)}(e) in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) <-> exists z:
+                      z in desc{x' => T(x, x')}(e)
+                      and desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)),
+                      x)}(e) = desc{x => T(pair(desc{x' => T(pair(z, z), x')}(e),
+                      desc{x' => T(pair(z, val(g, z)), x')}(e)), x)}(e)
+                      by n9(desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                          desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e))
+                  n36: desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)),
+                      x)}(e) in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                      by apply n35, n34
+                  n37: forall w:
+                      w in desc{x => T(desc{x' => T(pair(desc{x'' => T(pair(y, y), x'')}(e),
+                      desc{x'' => T(pair(y, val(g, y)), x'')}(e)), x')}(e), x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = val(g, y))
+                      by apply prop_permutada_par_ordenado{x, y => T(x, y)}(e,
+                          desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                          desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e), y, val(g, y)), n1, n32
+                  n38a: val(g, y) in desc{x => T(y, x)}(e)
+                      and desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)),
+                      x)}(e) in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                      by both n31, n36
+                  n38: (val(g, y) in desc{x => T(y, x)}(e)
+                      and desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                      desc{x' => T(pair(y, val(g, y)), x')}(e)),
+                      x)}(e) in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                      and (forall w:
+                      w in desc{x => T(desc{x' => T(pair(desc{x'' => T(pair(y, y), x'')}(e),
+                      desc{x'' => T(pair(y, val(g, y)), x'')}(e)), x')}(e), x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = val(g, y)))
+                      by both n38a, n37
+                  n39: exists p:
+                      (val(g, y) in desc{x => T(y, x)}(e)
+                      and p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                      and (forall w: w in desc{x => T(p, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = val(g, y)))
+                      by witness desc{x => T(pair(desc{x' => T(pair(y, y), x')}(e),
+                          desc{x' => T(pair(y, val(g, y)), x')}(e)), x)}(e) for n38
+                  n40: exists z, p:
+                      (z in desc{x => T(y, x)}(e) and p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                      and (forall w: w in desc{x => T(p, x)}(e)
+                      <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                      or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = z))
+                      by witness val(g, y) for n39
+                n41: y in desc{x' => T(x, x')}(e) -> exists z, p:
+                    (z in desc{x => T(y, x)}(e) and p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                    and (forall w: w in desc{x => T(p, x)}(e)
+                    <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                    or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = z))
+                    by intro b29b
+              n42: forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+                  (z in desc{x => T(y, x)}(e) and p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                  and (forall w: w in desc{x => T(p, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = z))
+                  by intro b29a
+              n43a: (forall p: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) -> exists a, b: forall w:
+                  w in desc{x => T(p, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b))
+                  and (forall p, q, a, b, c:
+                  ((p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                  and q in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                  and (forall w: w in desc{x => T(p, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+                  and (forall w: w in desc{x => T(q, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)) -> b = c)
+                  by both n20, n28
+              n43: ((forall p: p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e) -> exists a, b: forall w:
+                  w in desc{x => T(p, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b))
+                  and (forall p, q, a, b, c:
+                  ((p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e)
+                  and q in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                  and (forall w: w in desc{x => T(p, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+                  and (forall w: w in desc{x => T(q, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)) -> b = c))
+                  and (forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+                  (z in desc{x => T(y, x)}(e) and p in desc{x => T(desc{x' => T(B, x')}(e), x)}(e))
+                  and (forall w: w in desc{x => T(p, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = z)))
+                  by both n43a, n42
+              n44: exists f:
+                  ((forall p: p in desc{x => T(f, x)}(e) -> exists a, b: forall w:
+                  w in desc{x => T(p, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b))
+                  and (forall p, q, a, b, c:
+                  ((p in desc{x => T(f, x)}(e) and q in desc{x => T(f, x)}(e))
+                  and (forall w: w in desc{x => T(p, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+                  and (forall w: w in desc{x => T(q, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)) -> b = c))
+                  and (forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+                  (z in desc{x => T(y, x)}(e) and p in desc{x => T(f, x)}(e))
+                  and (forall w: w in desc{x => T(p, x)}(e)
+                  <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                  or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = z)))
+                  by witness desc{x => T(B, x)}(e) for n43
+            n45: exists f:
+                ((forall p: p in desc{x => T(f, x)}(e) -> exists a, b: forall w:
+                w in desc{x => T(p, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b))
+                and (forall p, q, a, b, c:
+                ((p in desc{x => T(f, x)}(e) and q in desc{x => T(f, x)}(e))
+                and (forall w: w in desc{x => T(p, x)}(e)
+                <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+                and (forall w: w in desc{x => T(q, x)}(e)
+                <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+                or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)) -> b = c))
+                and (forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+                (z in desc{x => T(y, x)}(e) and p in desc{x => T(f, x)}(e))
+                and (forall w: w in desc{x => T(p, x)}(e)
+                <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+                or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = z)))
+                by obtain n6, b7a
+          n46: exists f:
+              ((forall p: p in desc{x => T(f, x)}(e) -> exists a, b: forall w: w in desc{x => T(p, x)}(e)
+              <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+              or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b))
+              and (forall p, q, a, b, c:
+              ((p in desc{x => T(f, x)}(e) and q in desc{x => T(f, x)}(e))
+              and (forall w: w in desc{x => T(p, x)}(e)
+              <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+              or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+              and (forall w: w in desc{x => T(q, x)}(e)
+              <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+              or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)) -> b = c))
+              and (forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+              (z in desc{x => T(y, x)}(e) and p in desc{x => T(f, x)}(e))
+              and (forall w: w in desc{x => T(p, x)}(e)
+              <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+              or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = z)))
+              by obtain n3, b4a
+        n47: (forall y: y in desc{x' => T(x, x')}(e) -> exists z: z in desc{x => T(y, x)}(e)) -> exists f:
+            ((forall p: p in desc{x => T(f, x)}(e) -> exists a, b: forall w: w in desc{x => T(p, x)}(e)
+            <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+            or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b))
+            and (forall p, q, a, b, c:
+            ((p in desc{x => T(f, x)}(e) and q in desc{x => T(f, x)}(e))
+            and (forall w: w in desc{x => T(p, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+            or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = b)))
+            and (forall w: w in desc{x => T(q, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = a)
+            or (forall u: u in desc{x => T(w, x)}(e) <-> u = a or u = c)) -> b = c))
+            and (forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+            (z in desc{x => T(y, x)}(e) and p in desc{x => T(f, x)}(e))
+            and (forall w: w in desc{x => T(p, x)}(e) <-> (forall u: u in desc{x => T(w, x)}(e) <-> u = y)
+            or (forall u: u in desc{x => T(w, x)}(e) <-> u = y or u = z)))
+            by intro b2b
+      n48: forall x: (forall y: y in desc{x' => T(x, x')}(e) -> exists z: z in desc{x' => T(y, x')}(e))
+          -> exists f:
+          ((forall p: p in desc{x' => T(f, x')}(e) -> exists a, b: forall w: w in desc{x' => T(p, x')}(e)
+          <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+          or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = b))
+          and (forall p, q, a, b, c:
+          ((p in desc{x' => T(f, x')}(e) and q in desc{x' => T(f, x')}(e))
+          and (forall w: w in desc{x' => T(p, x')}(e)
+          <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+          or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = b)))
+          and (forall w: w in desc{x' => T(q, x')}(e)
+          <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+          or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = c)) -> b = c))
+          and (forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+          (z in desc{x' => T(y, x')}(e) and p in desc{x' => T(f, x')}(e))
+          and (forall w: w in desc{x' => T(p, x')}(e)
+          <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = y)
+          or (forall u: u in desc{x' => T(w, x')}(e) <-> u = y or u = z)))
+          by intro b2a
+    n49: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x) -> forall x:
+        (forall y: y in desc{x' => T(x, x')}(e) -> exists z: z in desc{x' => T(y, x')}(e)) -> exists f:
+        ((forall p: p in desc{x' => T(f, x')}(e) -> exists a, b: forall w: w in desc{x' => T(p, x')}(e)
+        <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+        or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = b))
+        and (forall p, q, a, b, c:
+        ((p in desc{x' => T(f, x')}(e) and q in desc{x' => T(f, x')}(e))
+        and (forall w: w in desc{x' => T(p, x')}(e) <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+        or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = b)))
+        and (forall w: w in desc{x' => T(q, x')}(e) <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = a)
+        or (forall u: u in desc{x' => T(w, x')}(e) <-> u = a or u = c)) -> b = c))
+        and (forall y: y in desc{x' => T(x, x')}(e) -> exists z, p:
+        (z in desc{x' => T(y, x')}(e) and p in desc{x' => T(f, x')}(e))
+        and (forall w: w in desc{x' => T(p, x')}(e) <-> (forall u: u in desc{x' => T(w, x')}(e) <-> u = y)
+        or (forall u: u in desc{x' => T(w, x')}(e) <-> u = y or u = z)))
+        by intro b1b
+qed by intro b1a

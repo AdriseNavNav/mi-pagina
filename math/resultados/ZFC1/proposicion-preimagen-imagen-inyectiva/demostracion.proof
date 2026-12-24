@@ -1,0 +1,35 @@
+# prop:preimagen-imagen-inyectiva
+# Proposición
+theorem prop_preimagen_imagen_inyectiva: forall f, X: iny(f) -> imagen(inversa(f), imagen(f, X)) subset X
+proof
+  box b1a: let f, X
+    box b1b: assume n1: iny(f)
+      n2: fun(f) and (forall u, c, b: tuple(u, b) in f and tuple(c, b) in f -> u = c)
+          by apply def iny(f), n1
+      n3: fun(f)                                              by part n2
+      n4: forall u, c, b: tuple(u, b) in f and tuple(c, b) in f -> u = c  by part n2
+      box b5a: let x
+        box b5b: assume n5: x in imagen(inversa(f), imagen(f, X))
+          n6: x in imagen(inversa(f), imagen(f, X)) <-> x in dom(f) and val(f, x) in imagen(f, X)
+              by apply prop_preimagen_elementos(f, x, imagen(f, X)), n3
+          n7: x in dom(f) and val(f, x) in imagen(f, X)       by apply n6, n5
+          n8: x in dom(f)                                     by part n7
+          n9: val(f, x) in imagen(f, X)                       by part n7
+          n10: exists u: u in X and tuple(u, val(f, x)) in f
+              by apply prop_imagen_conjunto_elementos(f, X, val(f, x)), n9
+          n11a: fun(f) and x in dom(f)                        by both n3, n8
+          n11: tuple(x, val(f, x)) in f                       by apply prop_valor_par(f, x), n11a
+          box b12a: let u; assume n12: u in X and tuple(u, val(f, x)) in f
+            n13: tuple(u, val(f, x)) in f and tuple(x, val(f, x)) in f -> u = x  by n4(u, x, val(f, x))
+            n14a: tuple(u, val(f, x)) in f                    by part n12
+            n14b: tuple(u, val(f, x)) in f and tuple(x, val(f, x)) in f  by both n14a, n11
+            n14: u = x                                        by apply n13, n14b
+            n15: u in X                                       by part n12
+            n16: x in X                                       by rewrite n14, n15
+          n17: x in X                                         by obtain n10, b12a
+        n18: x in imagen(inversa(f), imagen(f, X)) -> x in X  by intro b5b
+      n19: forall x: x in imagen(inversa(f), imagen(f, X)) -> x in X  by intro b5a
+      n20: imagen(inversa(f), imagen(f, X)) subset X
+          by apply def subset(imagen(inversa(f), imagen(f, X)), X), n19
+    n21: iny(f) -> imagen(inversa(f), imagen(f, X)) subset X  by intro b1b
+qed by intro b1a

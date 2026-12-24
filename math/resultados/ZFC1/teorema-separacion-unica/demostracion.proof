@@ -1,0 +1,29 @@
+# teo:separacion-unica
+# Teorema (Unicidad)
+theorem teo_separacion_unica[P(_)]: forall a: exists! b: forall x: x in b <-> x in a and P(x)
+proof
+  box b1_13: let a
+    n1: exists b: forall x: x in b <-> x in a and P(x)        by Sep{x => P(x)}(a)
+    box b2_12: let b; assume n2: forall x: x in b <-> x in a and P(x)
+      box b3_9: let c
+        box b3_8: assume n3: forall x: x in c <-> x in a and P(x)
+          box b4_6: let z
+            n4: z in b <-> z in a and P(z)                    by n2(z)
+            n5: z in c <-> z in a and P(z)                    by n3(z)
+            box b6a: assume n6b: z in c
+              n6c: z in a and P(z)                            by apply n5, n6b
+              n6d: z in b                                     by apply n4, n6c
+            box b6e: assume n6f: z in b
+              n6g: z in a and P(z)                            by apply n4, n6f
+              n6h: z in c                                     by apply n5, n6g
+            n6: z in c <-> z in b                             by iff b6a, b6e
+          n7: forall z: z in c <-> z in b                     by intro b4_6
+          n8: c = b                                           by apply Ext(c, b), n7
+        n9: (forall x: x in c <-> x in a and P(x)) -> c = b   by intro b3_8
+      n10: forall c: (forall x: x in c <-> x in a and P(x)) -> c = b    by intro b3_9
+      n11: (forall x: x in b <-> x in a and P(x))
+          and (forall c: (forall x: x in c <-> x in a and P(x)) -> c = b)
+          by both n2, n10
+      n12: exists! b: forall x: x in b <-> x in a and P(x)    by witness b for n11
+    n13: exists! b: forall x: x in b <-> x in a and P(x)      by obtain n1, b2_12
+qed by intro b1_13

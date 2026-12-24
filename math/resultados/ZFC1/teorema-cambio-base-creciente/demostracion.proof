@@ -1,0 +1,60 @@
+# teo:cambio-base-creciente
+# Teorema (El cambio de base conserva el orden)
+theorem teo_cambio_base_creciente: forall b, a, n, m:
+    ((((b in omega and 1 < b) and ordinal(a)) and b <= a) and n in omega) and m < n
+    -> cam_base(b, a, m) < cam_base(b, a, n)
+proof
+  box b1a: let b, a, n, m
+    box b1b: assume n1: ((((b in omega and 1 < b) and ordinal(a)) and b <= a) and n in omega) and m < n
+      n2: ((b in omega and 1 < b) and ordinal(a)) and b <= a  by part n1
+      n3: n in omega                                          by part n1
+      n4: m < n                                               by part n1
+      box b5a: let l
+        box b5b: assume n5: l in omega
+            and (forall k: k in l -> forall i: i < k -> cam_base(b, a, i) < cam_base(b, a, k))
+          box b6a: let i
+            box b6b: assume n6: i < l
+              n7a: l in omega                                 by part n5
+              n7b: (((b in omega and 1 < b) and ordinal(a)) and b <= a) and l in omega  by both n2, n7a
+              n7c: forall k: k in l -> forall i: i < k -> cam_base(b, a, i) < cam_base(b, a, k)  by part n5
+              n7d: ((((b in omega and 1 < b) and ordinal(a)) and b <= a) and l in omega)
+                  and (forall k: k in l -> forall i: i < k -> cam_base(b, a, i) < cam_base(b, a, k))
+                  by both n7b, n7c
+              n7e: (((((b in omega and 1 < b) and ordinal(a)) and b <= a) and l in omega)
+                  and (forall k: k in l -> forall i': i' < k -> cam_base(b, a, i') < cam_base(b, a, k)))
+                  and i < l
+                  by both n7d, n6
+              n7: cam_base(b, a, i) < cam_base(b, a, l)
+                  by apply lema_cambio_base_creciente_paso(b, a, l, i), n7e
+            n8: i < l -> cam_base(b, a, i) < cam_base(b, a, l)  by intro b6b
+          n9: forall i: i < l -> cam_base(b, a, i) < cam_base(b, a, l)  by intro b6a
+        n10: l in omega and (forall k: k in l -> forall i: i < k -> cam_base(b, a, i) < cam_base(b, a, k))
+            -> forall i: i < l -> cam_base(b, a, i) < cam_base(b, a, l)
+            by intro b5b
+        box b11a: assume n11a: l in omega
+          box b11b: assume n11b: forall k: k in l -> forall i: i < k
+              -> cam_base(b, a, i) < cam_base(b, a, k)
+            n11c: l in omega
+                and (forall k: k in l -> forall i: i < k -> cam_base(b, a, i) < cam_base(b, a, k))
+                by both n11a, n11b
+            n11d: forall i: i < l -> cam_base(b, a, i) < cam_base(b, a, l)  by apply n10, n11c
+          n11e: (forall k: k in l -> forall i: i < k -> cam_base(b, a, i) < cam_base(b, a, k))
+              -> forall i: i < l -> cam_base(b, a, i) < cam_base(b, a, l)
+              by intro b11b
+        n11: l in omega -> (forall k: k in l -> forall i: i < k -> cam_base(b, a, i) < cam_base(b, a, k))
+            -> forall i: i < l -> cam_base(b, a, i) < cam_base(b, a, l)
+            by intro b11a
+      n12: forall l: l in omega
+          -> (forall k: k in l -> forall i: i < k -> cam_base(b, a, i) < cam_base(b, a, k)) -> forall i:
+          i < l -> cam_base(b, a, i) < cam_base(b, a, l)
+          by intro b5a
+      n13: forall l: l in omega -> forall i: i < l -> cam_base(b, a, i) < cam_base(b, a, l)
+          by apply teo_induccion_fuerte{x => forall i: i < x -> cam_base(b, a, i) < cam_base(b, a, x)}, n12
+      n14: n in omega -> forall i: i < n -> cam_base(b, a, i) < cam_base(b, a, n)  by n13(n)
+      n15: forall i: i < n -> cam_base(b, a, i) < cam_base(b, a, n)  by apply n14, n3
+      n16: m < n -> cam_base(b, a, m) < cam_base(b, a, n)     by n15(m)
+      n17: cam_base(b, a, m) < cam_base(b, a, n)              by apply n16, n4
+    n18: ((((b in omega and 1 < b) and ordinal(a)) and b <= a) and n in omega) and m < n
+        -> cam_base(b, a, m) < cam_base(b, a, n)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,36 @@
+# prop:restriccion-dominio
+# Proposición
+theorem prop_restriccion_dominio: forall f, X: dom(restr(f, X)) = cap(dom(f), X)
+proof
+  box b1a: let f, X
+    box b1b: let x
+      n1: x in dom(restr(f, X)) <-> exists y: tuple(x, y) in restr(f, X)
+          by prop_dominio_elementos(restr(f, X), x)
+      n2: x in dom(f) <-> exists y: tuple(x, y) in f          by prop_dominio_elementos(f, x)
+      n3: x in cap(dom(f), X) <-> x in dom(f) and x in X      by prop_interseccion_elementos(dom(f), X, x)
+      box b4a: assume n4: x in dom(restr(f, X))
+        n5: exists y: tuple(x, y) in restr(f, X)              by apply n1, n4
+        box b6a: let y; assume n6: tuple(x, y) in restr(f, X)
+          n7: tuple(x, y) in f and x in X                     by apply prop_restriccion_par(f, X, x, y), n6
+          n8: tuple(x, y) in f                                by part n7
+          n9: x in X                                          by part n7
+          n10: exists y: tuple(x, y) in f                     by witness y for n8
+          n11a: x in dom(f)                                   by apply n2, n10
+          n11b: x in dom(f) and x in X                        by both n11a, n9
+          n11: x in cap(dom(f), X)                            by apply n3, n11b
+        n12: x in cap(dom(f), X)                              by obtain n5, b6a
+      box b13a: assume n13: x in cap(dom(f), X)
+        n14a: x in dom(f) and x in X                          by apply n3, n13
+        n14: x in dom(f)                                      by part n14a
+        n15: x in X                                           by part n14a
+        n16: exists y: tuple(x, y) in f                       by apply n2, n14
+        box b17a: let y; assume n17: tuple(x, y) in f
+          n18: tuple(x, y) in f and x in X                    by both n17, n15
+          n19: tuple(x, y) in restr(f, X)                     by apply prop_restriccion_par(f, X, x, y), n18
+          n20: exists y: tuple(x, y) in restr(f, X)           by witness y for n19
+        n21: exists y: tuple(x, y) in restr(f, X)             by obtain n16, b17a
+        n22: x in dom(restr(f, X))                            by apply n1, n21
+      n23: x in dom(restr(f, X)) <-> x in cap(dom(f), X)      by iff b4a, b13a
+    n24: forall x: x in dom(restr(f, X)) <-> x in cap(dom(f), X)  by intro b1b
+    n25: dom(restr(f, X)) = cap(dom(f), X)                    by apply Ext(dom(restr(f, X)), cap(dom(f), X)), n24
+qed by intro b1a

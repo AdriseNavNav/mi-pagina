@@ -1,0 +1,31 @@
+# prop:real-ausente
+# Proposición
+theorem prop_real_ausente: forall x, p, q: ((x in RR and p in x) and q in QQ) and not q in x
+    -> tuple(p, q) in menor_QQ
+proof
+  box b1a: let x, p, q
+    box b1b: assume n1: ((x in RR and p in x) and q in QQ) and not q in x
+      n2: p in x                                              by part n1
+      n3: not q in x                                          by part n1
+      box b4a: assume n4: not tuple(p, q) in menor_QQ
+        n5a: (grupo(QQ, mas_QQ, cero_QQ) and ord_total(menor_QQ, QQ))
+            and (forall x, y, z: ((x in QQ and y in QQ) and z in QQ) and tuple(x, y) in menor_QQ
+            -> tuple(val(mas_QQ, tuple(x, z)), val(mas_QQ, tuple(y, z))) in menor_QQ)
+            by apply def grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ), teo_Q_grupo_ordenado
+        n5b: ord_total(menor_QQ, QQ)                          by part n5a
+        n5c: x in RR                                          by part n1
+        n5d: p in x and x in RR                               by both n2, n5c
+        n5e: p in QQ                                          by apply lema_real_contenido(p, x), n5d
+        n5f: q in QQ                                          by part n1
+        n5: tuple(q, p) in menor_QQ or q = p                  by apply aux_tot_nm(menor_QQ, QQ, p, q), n5b, n5e, n5f, n4
+        box b6a: assume n6: tuple(q, p) in menor_QQ
+          n7a: x in RR and p in x                             by part n1
+          n7b: (x in RR and p in x) and tuple(q, p) in menor_QQ  by both n7a, n6
+          n7: q in x                                          by apply lema_real_baja(x, p, q), n7b
+        box b8a: assume n8: q = p
+          n9: q in x                                          by rewrite n8, n2
+        n10: q in x                                           by cases n5, b6a, b8a
+        n11: false                                            by apply n3, n10
+      n12: tuple(p, q) in menor_QQ                            by contradiction b4a
+    n13: ((x in RR and p in x) and q in QQ) and not q in x -> tuple(p, q) in menor_QQ  by intro b1b
+qed by intro b1a

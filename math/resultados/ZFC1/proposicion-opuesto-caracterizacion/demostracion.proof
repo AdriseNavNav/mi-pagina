@@ -1,0 +1,40 @@
+# prop:opuesto-caracterizacion
+# Proposición (Caracterización del opuesto)
+theorem prop_opuesto_caracterizacion: forall A, mas_A, cero_A, x, y:
+    ((grupo(A, mas_A, cero_A) and x in A) and y in A) and val(mas_A, tuple(x, y)) = cero_A
+    -> y = opuesto(A, mas_A, cero_A, x)
+proof
+  box b1a: let A, mas_A, cero_A, x, y
+    box b1b: assume n1: ((grupo(A, mas_A, cero_A) and x in A) and y in A)
+        and val(mas_A, tuple(x, y)) = cero_A
+      n2: val(mas_A, tuple(x, y)) = cero_A                    by part n1
+      n3a: grupo(A, mas_A, cero_A) and x in A                 by part n1
+      n3: val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, x))) = cero_A
+          by apply prop_opuesto_suma(A, mas_A, cero_A, x), n3a
+      n4a: (grupo(A, mas_A, cero_A) and x in A) and y in A    by part n1
+      n4: val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))
+          by apply prop_grupo_conmutativa(A, mas_A, cero_A, x, y), n4a
+      n5a: opuesto(A, mas_A, cero_A, x) in A                  by apply prop_opuesto_en_grupo(A, mas_A, cero_A, x), n3a
+      n5b: (grupo(A, mas_A, cero_A) and x in A) and opuesto(A, mas_A, cero_A, x) in A  by both n3a, n5a
+      n5: val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, x))) = val(mas_A,
+          tuple(opuesto(A, mas_A, cero_A, x), x))
+          by apply prop_grupo_conmutativa(A, mas_A, cero_A, x, opuesto(A, mas_A, cero_A, x)), n5b
+      n6a: val(mas_A, tuple(y, x)) = cero_A                   by rewrite n4, n2
+      n6b: val(mas_A, tuple(y, x)) = val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, x)))  by rewrite n3, n6a
+      n6: val(mas_A, tuple(y, x)) = val(mas_A, tuple(opuesto(A, mas_A, cero_A, x), x))  by rewrite n5, n6b
+      n7a: grupo(A, mas_A, cero_A)                            by part n1
+      n7b: y in A                                             by part n1
+      n7c: grupo(A, mas_A, cero_A) and y in A                 by both n7a, n7b
+      n7d: (grupo(A, mas_A, cero_A) and y in A) and opuesto(A, mas_A, cero_A, x) in A  by both n7c, n5a
+      n7e: x in A                                             by part n1
+      n7f: ((grupo(A, mas_A, cero_A) and y in A) and opuesto(A, mas_A, cero_A, x) in A) and x in A
+          by both n7d, n7e
+      n7g: (((grupo(A, mas_A, cero_A) and y in A) and opuesto(A, mas_A, cero_A, x) in A) and x in A)
+          and val(mas_A, tuple(y, x)) = val(mas_A, tuple(opuesto(A, mas_A, cero_A, x), x))
+          by both n7f, n6
+      n7: y = opuesto(A, mas_A, cero_A, x)
+          by apply prop_grupo_cancelativa(A, mas_A, cero_A, y, opuesto(A, mas_A, cero_A, x), x), n7g
+    n8: ((grupo(A, mas_A, cero_A) and x in A) and y in A) and val(mas_A, tuple(x, y)) = cero_A
+        -> y = opuesto(A, mas_A, cero_A, x)
+        by intro b1b
+qed by intro b1a

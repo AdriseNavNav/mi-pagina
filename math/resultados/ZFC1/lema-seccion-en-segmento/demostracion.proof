@@ -1,0 +1,57 @@
+# lema:seccion-en-segmento
+# Lema
+theorem lema_seccion_en_segmento: forall R, A, I, m: conexa(R, A)
+    and ((I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)) and m in dif(A, I))
+    -> I subset pred(A, m, R)
+proof
+  box b1a: let R, A, I, m
+    box b1b: assume n1: conexa(R, A)
+        and ((I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)) and m in dif(A, I))
+      n2: conexa(R, A)                                        by part n1
+      n3: (I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)) and m in dif(A, I)
+          by part n1
+      n4: I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)  by part n1
+      n5: m in dif(A, I)                                      by part n1
+      n6: m in A and not m in I                               by apply prop_diferencia_elementos(A, I, m), n5
+      n7: m in A                                              by part n6
+      n8: not m in I                                          by part n6
+      n9: I subset A                                          by part n1
+      n10: forall x, y: tuple(x, y) in R and y in I -> x in I  by part n1
+      n11: forall u, v: u in A and v in A -> (tuple(u, v) in R or u = v) or tuple(v, u) in R
+          by apply def conexa(R, A), n2
+      n12: forall z: z in I -> z in A                         by apply def subset(I, A), n9
+      box b13a: let x
+        box b13b: assume n13: x in I
+          n14: x in I -> x in A                               by n12(x)
+          n15: x in A                                         by apply n14, n13
+          n16: x in A and m in A -> (tuple(x, m) in R or x = m) or tuple(m, x) in R  by n11(x, m)
+          n17a: x in A and m in A                             by both n15, n7
+          n17: (tuple(x, m) in R or x = m) or tuple(m, x) in R  by apply n16, n17a
+          box b18a: assume n18: x = m
+            n19: m in I                                       by rewrite n18, n13
+            n20: false                                        by apply n8, n19
+          n21: x != m                                         by intro b18a
+          box b22a: assume n22: tuple(m, x) in R
+            n23: tuple(m, x) in R and x in I -> m in I        by n10(m, x)
+            n24: tuple(m, x) in R and x in I                  by both n22, n13
+            n25: m in I                                       by apply n23, n24
+            n26: false                                        by apply n8, n25
+          n27: not tuple(m, x) in R                           by intro b22a
+          box b28a: assume n28a: tuple(x, m) in R
+          box b28b: assume n28b: x = m
+            n28c: false                                       by apply n21, n28b
+            n28d: tuple(x, m) in R                            by absurd n28c
+          box b28c: assume n28e: tuple(m, x) in R
+            n28f: false                                       by apply n27, n28e
+            n28g: tuple(x, m) in R                            by absurd n28f
+          n28: tuple(x, m) in R                               by cases n17, b28a, b28b, b28c
+          n29: x in A and tuple(x, m) in R                    by both n15, n28
+          n30: x in pred(A, m, R)                             by apply prop_segmento_inicial_elementos(A, m, R, x), n29
+        n31: x in I -> x in pred(A, m, R)                     by intro b13b
+      n32: forall x: x in I -> x in pred(A, m, R)             by intro b13a
+      n33: I subset pred(A, m, R)                             by apply def subset(I, pred(A, m, R)), n32
+    n34: conexa(R, A)
+        and ((I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)) and m in dif(A, I))
+        -> I subset pred(A, m, R)
+        by intro b1b
+qed by intro b1a

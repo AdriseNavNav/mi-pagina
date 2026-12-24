@@ -1,0 +1,135 @@
+# prop:producto-ordinal-cerrado
+# Proposición
+theorem prop_producto_ordinal_cerrado: forall alpha, beta: ordinal(alpha) and ordinal(beta)
+    -> ordinal(prod_ord(alpha, beta))
+proof
+  box b1a: let alpha, beta
+    box b1b: assume n1: ordinal(alpha) and ordinal(beta)
+      n2: ordinal(alpha)                                      by part n1
+      n3: prod_ord(alpha, 0) = 0                              by prop_producto_ordinal_cero(alpha)
+      n4: ordinal(0)                                          by prop_cero_ordinal
+      n5: ordinal(prod_ord(alpha, 0))                         by rewrite n3, n4
+      box b6a: let xi
+        box b6b: assume n6: ordinal(xi) and ordinal(prod_ord(alpha, xi))
+          n7: ordinal(xi)                                     by part n6
+          n8: ordinal(prod_ord(alpha, xi))                    by part n6
+          n9: prod_ord(alpha, suc(xi)) = suma_ord(prod_ord(alpha, xi), alpha)
+              by apply prop_producto_ordinal_sucesor(xi, alpha), n7
+          n10a: ordinal(prod_ord(alpha, xi)) and ordinal(alpha)  by both n8, n2
+          n10: ordinal(suma_ord(prod_ord(alpha, xi), alpha))
+              by apply prop_suma_ordinal_cerrada(prod_ord(alpha, xi), alpha), n10a
+          n11: ordinal(prod_ord(alpha, suc(xi)))              by rewrite n9, n10
+        n12: ordinal(xi) and ordinal(prod_ord(alpha, xi)) -> ordinal(prod_ord(alpha, suc(xi)))  by intro b6b
+      n13: forall xi: ordinal(xi) and ordinal(prod_ord(alpha, xi)) -> ordinal(prod_ord(alpha, suc(xi)))
+          by intro b6a
+      box b14a: let gamma
+        n14: limite(gamma) -> forall y: y in prod_ord(alpha, gamma) <-> exists beta: beta in gamma
+            and y in prod_ord(alpha, beta)
+            by prop_producto_ordinal_limite(gamma, alpha)
+      n15: forall gamma: limite(gamma) -> forall y: y in prod_ord(alpha, gamma) <-> exists beta:
+          beta in gamma and y in prod_ord(alpha, beta)
+          by intro b14a
+      n16a: ordinal(prod_ord(alpha, 0))
+          and (forall xi: ordinal(xi) and ordinal(prod_ord(alpha, xi)) -> ordinal(prod_ord(alpha, suc(xi))))
+          by both n5, n13
+      n16: (ordinal(prod_ord(alpha, 0))
+          and (forall xi: ordinal(xi) and ordinal(prod_ord(alpha, xi))
+          -> ordinal(prod_ord(alpha, suc(xi)))))
+          and (forall gamma: limite(gamma) -> forall y: y in prod_ord(alpha, gamma) <-> exists beta:
+          beta in gamma and y in prod_ord(alpha, beta))
+          by both n16a, n15
+      box b17a: assume n17a:
+          (ordinal(prod_ord(alpha, 0))
+          and (forall xi: ordinal(xi) and ordinal(prod_ord(alpha, xi))
+          -> ordinal(prod_ord(alpha, suc(xi)))))
+          and (forall gamma: limite(gamma) -> forall y: y in prod_ord(alpha, gamma) <-> exists beta:
+          beta in gamma and y in prod_ord(alpha, beta))
+        n17b: ordinal(desc{x => x = prod_ord(alpha, 0)}(alpha))
+            by rewrite aux_desc_termino(alpha, prod_ord(alpha, 0)), n5
+        box b17b: let beta'
+          n17c: ordinal(beta') and ordinal(desc{x => x = prod_ord(alpha, beta')}(alpha))
+              -> ordinal(prod_ord(alpha, suc(beta')))
+              by rewrite aux_desc_termino(alpha, prod_ord(alpha, beta')), n13(beta')
+          n17d: ordinal(beta') and ordinal(desc{x => x = prod_ord(alpha, beta')}(alpha))
+              -> ordinal(desc{x => x = prod_ord(alpha, suc(beta'))}(alpha))
+              by rewrite aux_desc_termino(alpha, prod_ord(alpha, suc(beta'))), n17c
+        n17e: forall beta: ordinal(beta) and ordinal(desc{x => x = prod_ord(alpha, beta)}(alpha))
+            -> ordinal(desc{x => x = prod_ord(alpha, suc(beta))}(alpha))
+            by intro b17b
+        n17f: ordinal(desc{x => x = prod_ord(alpha, 0)}(alpha))
+            and (forall beta: ordinal(beta) and ordinal(desc{x => x = prod_ord(alpha, beta)}(alpha))
+            -> ordinal(desc{x => x = prod_ord(alpha, suc(beta))}(alpha)))
+            by both n17b, n17e
+        box b17c: let gamma
+          box b17d: assume n17g: limite(gamma)
+            n17h: forall y: y in prod_ord(alpha, gamma) <-> exists beta: beta in gamma
+                and y in prod_ord(alpha, beta)
+                by apply n15(gamma), n17g
+            box b17e: let y
+              box b17f: assume n17i: y in desc{x => x = prod_ord(alpha, gamma)}(alpha)
+                n17j: y in prod_ord(alpha, gamma)
+                    by rewrite aux_desc_termino(alpha, prod_ord(alpha, gamma)), n17i
+                n17k: exists beta: beta in gamma and y in prod_ord(alpha, beta)  by apply n17h(y), n17j
+                box b17g: let beta'; assume n17l: beta' in gamma and y in prod_ord(alpha, beta')
+                  n17m: beta' in gamma                        by part n17l
+                  n17n: y in prod_ord(alpha, beta')           by part n17l
+                  n17o: y in desc{x => x = prod_ord(alpha, beta')}(alpha)
+                      by rewrite aux_desc_termino(alpha, prod_ord(alpha, beta')), n17n
+                  n17p: beta' in gamma and y in desc{x => x = prod_ord(alpha, beta')}(alpha)
+                      by both n17m, n17o
+                  n17q: exists beta: beta in gamma and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                      by witness beta' for n17p
+                n17r: exists beta: beta in gamma and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                    by obtain n17k, b17g
+              box b17h: assume n17s: exists beta: beta in gamma
+                  and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                box b17i: let beta'; assume n17t: beta' in gamma
+                    and y in desc{x => x = prod_ord(alpha, beta')}(alpha)
+                  n17u: beta' in gamma                        by part n17t
+                  n17v: y in desc{x => x = prod_ord(alpha, beta')}(alpha)  by part n17t
+                  n17w: y in prod_ord(alpha, beta')
+                      by rewrite aux_desc_termino(alpha, prod_ord(alpha, beta')), n17v
+                  n17x: beta' in gamma and y in prod_ord(alpha, beta')  by both n17u, n17w
+                  n17y: exists beta: beta in gamma and y in prod_ord(alpha, beta)  by witness beta' for n17x
+                n17z: exists beta: beta in gamma and y in prod_ord(alpha, beta)  by obtain n17s, b17i
+                n17aa: y in prod_ord(alpha, gamma)            by apply n17h(y), n17z
+                n17ab: y in desc{x => x = prod_ord(alpha, gamma)}(alpha)
+                    by rewrite aux_desc_termino(alpha, prod_ord(alpha, gamma)), n17aa
+              n17ac: y in desc{x => x = prod_ord(alpha, gamma)}(alpha) <-> exists beta: beta in gamma
+                  and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                  by iff b17f, b17h
+            n17ad: forall y: y in desc{x => x = prod_ord(alpha, gamma)}(alpha) <-> exists beta:
+                beta in gamma and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                by intro b17e
+          n17ae: limite(gamma) -> forall y: y in desc{x => x = prod_ord(alpha, gamma)}(alpha)
+              <-> exists beta: beta in gamma and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+              by intro b17d
+        n17af: forall gamma: limite(gamma) -> forall y: y in desc{x => x = prod_ord(alpha, gamma)}(alpha)
+            <-> exists beta: beta in gamma and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+            by intro b17c
+        n17ag: (ordinal(desc{x => x = prod_ord(alpha, 0)}(alpha))
+            and (forall beta: ordinal(beta) and ordinal(desc{x => x = prod_ord(alpha, beta)}(alpha))
+            -> ordinal(desc{x => x = prod_ord(alpha, suc(beta))}(alpha))))
+            and (forall gamma: limite(gamma) -> forall y:
+            y in desc{x => x = prod_ord(alpha, gamma)}(alpha) <-> exists beta: beta in gamma
+            and y in desc{x => x = prod_ord(alpha, beta)}(alpha))
+            by both n17f, n17af
+        n17ah: forall beta: ordinal(beta) -> ordinal(desc{x => x = prod_ord(alpha, beta)}(alpha))
+            by apply prop_recursion_casos_ordinal{x, y => y = prod_ord(alpha, x)}(alpha), n17ag
+        box b17j: let beta'
+          n17ai: ordinal(beta') -> ordinal(prod_ord(alpha, beta'))
+              by rewrite aux_desc_termino(alpha, prod_ord(alpha, beta')), n17ah(beta')
+        n17aj: forall beta: ordinal(beta) -> ordinal(prod_ord(alpha, beta))  by intro b17j
+      n17ak: (ordinal(prod_ord(alpha, 0))
+          and (forall xi: ordinal(xi) and ordinal(prod_ord(alpha, xi))
+          -> ordinal(prod_ord(alpha, suc(xi)))))
+          and (forall gamma: limite(gamma) -> forall y: y in prod_ord(alpha, gamma) <-> exists beta:
+          beta in gamma and y in prod_ord(alpha, beta)) -> forall beta: ordinal(beta)
+          -> ordinal(prod_ord(alpha, beta))
+          by intro b17a
+      n17: forall beta: ordinal(beta) -> ordinal(prod_ord(alpha, beta))  by apply n17ak, n16
+      n18: ordinal(beta) -> ordinal(prod_ord(alpha, beta))    by n17(beta)
+      n19a: ordinal(beta)                                     by part n1
+      n19: ordinal(prod_ord(alpha, beta))                     by apply n18, n19a
+    n20: ordinal(alpha) and ordinal(beta) -> ordinal(prod_ord(alpha, beta))  by intro b1b
+qed by intro b1a

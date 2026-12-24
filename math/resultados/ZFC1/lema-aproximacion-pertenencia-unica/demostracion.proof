@@ -1,0 +1,46 @@
+# lema:aproximacion-pertenencia-unica
+# Lema
+theorem lema_aproximacion_pertenencia_unica[T(_, _)]: forall c, D, F, G:
+    (trans(D)
+    and ((fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))))
+    and ((fun(G) and dom(G) = D) and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c)))
+    -> F = G
+proof
+  box b1a: let c, D, F, G
+    box b1b: assume n1:
+        (trans(D)
+        and ((fun(F) and dom(F) = D)
+        and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))))
+        and ((fun(G) and dom(G) = D) and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c)))
+      n2: trans(D)                                            by part n1
+      n3: (fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+          by part n1
+      n4: (fun(G) and dom(G) = D) and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c))
+          by part n1
+      n5: exists! F: (fun(F) and dom(F) = D)
+          and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+          by apply lema_aproximacion_pertenencia{x, y => T(x, y)}(c, D), n2
+      box b6a: let K; assume n6:
+          ((fun(K) and dom(K) = D) and (forall y: y in D -> val(K, y) = desc{x => T(restr(K, y), x)}(c)))
+          and (forall E: (fun(E) and dom(E) = D)
+          and (forall y: y in D -> val(E, y) = desc{x => T(restr(E, y), x)}(c)) -> E = K)
+        n7: forall E: (fun(E) and dom(E) = D)
+            and (forall y: y in D -> val(E, y) = desc{x => T(restr(E, y), x)}(c)) -> E = K
+            by part n6
+        n8: (fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+            -> F = K
+            by n7(F)
+        n9: F = K                                             by apply n8, n3
+        n10: (fun(G) and dom(G) = D) and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c))
+            -> G = K
+            by n7(G)
+        n11: G = K                                            by apply n10, n4
+        n12: F = G                                            by rewrite n11, n9
+      n13: F = G                                              by obtain n5, b6a
+    n14: (trans(D)
+        and ((fun(F) and dom(F) = D)
+        and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))))
+        and ((fun(G) and dom(G) = D)
+        and (forall y: y in D -> val(G, y) = desc{x => T(restr(G, y), x)}(c))) -> F = G
+        by intro b1b
+qed by intro b1a

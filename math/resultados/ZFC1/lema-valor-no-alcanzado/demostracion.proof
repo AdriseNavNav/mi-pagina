@@ -1,0 +1,62 @@
+# lema:valor-no-alcanzado
+# Lema
+theorem lema_valor_no_alcanzado[T(_, _)]: forall c, kappa, lambda: (ordinal(kappa) and cardinal(lambda))
+    and kappa < lambda -> exists y: y in lambda and (forall a: a in kappa -> y != desc{x => T(a, x)}(c))
+proof
+  box b1a: let c, kappa, lambda
+    box b1b: assume n1: (ordinal(kappa) and cardinal(lambda)) and kappa < lambda
+      n2: ordinal(kappa)                                      by part n1
+      n3: cardinal(lambda)                                    by part n1
+      n4: kappa < lambda                                      by part n1
+      box b5a: assume n5:
+          not (exists y: y in lambda and (forall a: a in kappa -> y != desc{x => T(a, x)}(c)))
+        box b6a: let y
+          box b6b: assume n6: y in lambda
+            box b7a: assume n7: not (exists x: x in kappa and y = desc{x' => T(x, x')}(c))
+              box b8a: let a
+                box b8b: assume n8: a in kappa
+                  box b9a: assume n9: y = desc{x => T(a, x)}(c)
+                    n10: a in kappa and y = desc{x => T(a, x)}(c)  by both n8, n9
+                    n11: exists x: x in kappa and y = desc{x' => T(x, x')}(c)  by witness a for n10
+                    n12: false                                by apply n7, n11
+                  n13: y != desc{x => T(a, x)}(c)             by intro b9a
+                n14: a in kappa -> y != desc{x => T(a, x)}(c)  by intro b8b
+              n15: forall a: a in kappa -> y != desc{x => T(a, x)}(c)  by intro b8a
+              n16: y in lambda and (forall a: a in kappa -> y != desc{x => T(a, x)}(c))  by both n6, n15
+              n17: exists y: y in lambda and (forall a: a in kappa -> y != desc{x => T(a, x)}(c))
+                  by witness y for n16
+              n18: false                                      by apply n5, n17
+            n19: exists x: x in kappa and y = desc{x' => T(x, x')}(c)  by contradiction b7a
+          n20: y in lambda -> exists x: x in kappa and y = desc{x' => T(x, x')}(c)  by intro b6b
+        n21: forall y: y in lambda -> exists x: x in kappa and y = desc{x' => T(x, x')}(c)  by intro b6a
+        box b22a: let x, y, z
+          box b22b: assume n22: (x in kappa and y = desc{x' => T(x, x')}(c)) and z = desc{x' => T(x, x')}(c)
+            n23: y = desc{x' => T(x, x')}(c)                  by part n22
+            n24: z = desc{x' => T(x, x')}(c)                  by part n22
+            n25: y = z                                        by rewrite n24, n23
+          n26: (x in kappa and y = desc{x' => T(x, x')}(c)) and z = desc{x' => T(x, x')}(c) -> y = z
+              by intro b22b
+        n27: forall x, y, z: (x in kappa and y = desc{x' => T(x, x')}(c)) and z = desc{x' => T(x, x')}(c)
+            -> y = z
+            by intro b22a
+        n28: dominado(kappa, kappa)                           by prop_dominacion_reflexiva(kappa)
+        n29a: ordinal(kappa) and dominado(kappa, kappa)       by both n2, n28
+        n29b: (ordinal(kappa) and dominado(kappa, kappa))
+            and (forall y: y in lambda -> exists x: x in kappa and y = desc{x' => T(x, x')}(c))
+            by both n29a, n21
+        n29c: ((ordinal(kappa) and dominado(kappa, kappa))
+            and (forall y: y in lambda -> exists x: x in kappa and y = desc{x' => T(x, x')}(c)))
+            and (forall x, y, z: (x in kappa and y = desc{x' => T(x, x')}(c))
+            and z = desc{x' => T(x, x')}(c) -> y = z)
+            by both n29b, n27
+        n29: dominado(lambda, kappa)
+            by apply teo_imagen_dominada{x, y => y = desc{x' => T(x, x')}(c)}(kappa, kappa, lambda), n29c
+        n30a: cardinal(lambda) and kappa < lambda             by both n3, n4
+        n30: not dominado(lambda, kappa)                      by apply prop_cardinal_menor_no_domina(lambda, kappa), n30a
+        n31: false                                            by apply n30, n29
+      n32: exists y: y in lambda and (forall a: a in kappa -> y != desc{x => T(a, x)}(c))
+          by contradiction b5a
+    n33: (ordinal(kappa) and cardinal(lambda)) and kappa < lambda -> exists y: y in lambda
+        and (forall a: a in kappa -> y != desc{x => T(a, x)}(c))
+        by intro b1b
+qed by intro b1a

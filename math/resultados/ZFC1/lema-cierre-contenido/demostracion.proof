@@ -1,0 +1,59 @@
+# lema:cierre-contenido
+# Lema
+theorem lema_cierre_contenido: forall H, A, X, k: (app(H, finseq(A), A) and X subset A)
+    and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+    and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))))
+    -> forall n: n in omega -> val(k, n) subset A
+proof
+  box b1a: let H, A, X, k
+    box b1b: assume n1: (app(H, finseq(A), A) and X subset A)
+        and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+        and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))))
+      n2: app(H, finseq(A), A)                                by part n1
+      n3: X subset A                                          by part n1
+      n4: ((fun(k) and dom(k) = omega) and val(k, 0) = X)
+          and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))
+          by part n1
+      n5: val(k, 0) = X                                       by part n1
+      n6: forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))  by part n1
+      n7: val(k, 0) subset A                                  by rewrite n5, n3
+      n8: (fun(H) and dom(H) = finseq(A)) and im(H) subset A  by apply def app(H, finseq(A), A), n2
+      n9: fun(H)                                              by part n8
+      n10: im(H) subset A                                     by part n8
+      box b11a: let n
+        box b11b: assume n11: n in omega
+          box b12a: assume n12: val(k, n) subset A
+            n13: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))  by n6(n)
+            n14: val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))  by apply n13, n11
+            box b15a: let y
+              box b15b: assume n15: y in imagen(H, finseq(val(k, n)))
+                n16: exists x: x in finseq(val(k, n)) and tuple(x, y) in H
+                    by apply prop_imagen_conjunto_elementos(H, finseq(val(k, n)), y), n15
+                box b17a: let x; assume n17: x in finseq(val(k, n)) and tuple(x, y) in H
+                  n18: tuple(x, y) in H                       by part n17
+                  n19: exists x: tuple(x, y) in H             by witness x for n18
+                  n20: y in im(H)                             by apply prop_imagen_elementos(H, y), n19
+                  n21a: im(H) subset A and y in im(H)         by both n10, n20
+                  n21: y in A                                 by apply lema_elemento_de_contenido(im(H), A, y), n21a
+                n22: y in A                                   by obtain n16, b17a
+              n23: y in imagen(H, finseq(val(k, n))) -> y in A  by intro b15b
+            n24: forall y: y in imagen(H, finseq(val(k, n))) -> y in A  by intro b15a
+            n25: imagen(H, finseq(val(k, n))) subset A
+                by apply def subset(imagen(H, finseq(val(k, n))), A), n24
+            n26a: val(k, n) subset A and imagen(H, finseq(val(k, n))) subset A  by both n12, n25
+            n26: (val(k, n) cup imagen(H, finseq(val(k, n)))) subset A
+                by apply prop_union_minima(val(k, n), imagen(H, finseq(val(k, n))), A), n26a
+            n27: val(k, suc(n)) subset A                      by rewrite n14, n26
+          n28: val(k, n) subset A -> val(k, suc(n)) subset A  by intro b12a
+        n29: n in omega -> val(k, n) subset A -> val(k, suc(n)) subset A  by intro b11b
+      n30: forall n: n in omega -> val(k, n) subset A -> val(k, suc(n)) subset A  by intro b11a
+      n31a: val(k, 0) subset A and (forall n: n in omega -> val(k, n) subset A -> val(k, suc(n)) subset A)
+          by both n7, n30
+      n31: forall n: n in omega -> val(k, n) subset A
+          by apply cor_induccion_esquema{x => val(k, x) subset A}, n31a
+    n32: (app(H, finseq(A), A) and X subset A)
+        and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+        and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))))
+        -> forall n: n in omega -> val(k, n) subset A
+        by intro b1b
+qed by intro b1a

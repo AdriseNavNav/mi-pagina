@@ -1,0 +1,51 @@
+# lema:producto-sobreyectiva
+# Lema
+theorem lema_producto_sobreyectiva: forall f, A, C, g, B, D, h: (sobre(f, A, C) and sobre(g, B, D))
+    and (app(h, prod(A, B), prod(C, D))
+    and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))))
+    -> im(h) = prod(C, D)
+proof
+  box b1a: let f, A, C, g, B, D, h
+    box b1b: assume n1: (sobre(f, A, C) and sobre(g, B, D))
+        and (app(h, prod(A, B), prod(C, D))
+        and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))))
+      n2: sobre(f, A, C) and sobre(g, B, D)                   by part n1
+      n3: app(h, prod(A, B), prod(C, D))
+          and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+          by part n1
+      n4: app(h, prod(A, B), prod(C, D))                      by part n1
+      n5: (fun(h) and dom(h) = prod(A, B)) and im(h) subset prod(C, D)
+          by apply def app(h, prod(A, B), prod(C, D)), n4
+      n6: im(h) subset prod(C, D)                             by part n5
+      box b7a: let p
+        box b7b: assume n7: p in prod(C, D)
+          n8: exists x, y: (x in C and y in D) and p = tuple(x, y)
+              by apply prop_producto_elementos(C, D, p), n7
+          box b9a: let x, y; assume n9: (x in C and y in D) and p = tuple(x, y)
+            n10: x in C                                       by part n9
+            n11: y in D                                       by part n9
+            n12: p = tuple(x, y)                              by part n9
+            n13a: ((sobre(f, A, C) and sobre(g, B, D))
+                and (app(h, prod(A, B), prod(C, D))
+                and (forall a, b: a in A and b in B
+                -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))))) and x in C
+                by both n1, n10
+            n13b: (((sobre(f, A, C) and sobre(g, B, D))
+                and (app(h, prod(A, B), prod(C, D))
+                and (forall a, b: a in A and b in B
+                -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))))) and x in C) and y in D
+                by both n13a, n11
+            n13: tuple(x, y) in im(h)                         by apply lema_producto_sobre_par(f, A, C, g, B, D, h, x, y), n13b
+            n14: p in im(h)                                   by rewrite n12, n13
+          n15: p in im(h)                                     by obtain n8, b9a
+        n16: p in prod(C, D) -> p in im(h)                    by intro b7b
+      n17: forall p: p in prod(C, D) -> p in im(h)            by intro b7a
+      n18: prod(C, D) subset im(h)                            by apply def subset(prod(C, D), im(h)), n17
+      n19a: im(h) subset prod(C, D) and prod(C, D) subset im(h)  by both n6, n18
+      n19: im(h) = prod(C, D)                                 by apply teo_doble_inclusion(im(h), prod(C, D)), n19a
+    n20: (sobre(f, A, C) and sobre(g, B, D))
+        and (app(h, prod(A, B), prod(C, D))
+        and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))))
+        -> im(h) = prod(C, D)
+        by intro b1b
+qed by intro b1a

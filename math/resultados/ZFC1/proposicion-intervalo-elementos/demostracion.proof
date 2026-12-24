@@ -1,0 +1,38 @@
+# prop:intervalo-elementos
+# Proposición
+theorem prop_intervalo_elementos: forall x, a, b: x in intervalo(a, b)
+    <-> (x in RR and (tuple(a, x) in menor_RR or a = x)) and (tuple(x, b) in menor_RR or x = b)
+proof
+  box b1a: let x, a, b
+    n1: intervalo(a, b) = sep{x => (tuple(a, x) in menor_RR or a = x)
+        and (tuple(x, b) in menor_RR or x = b)}(RR)
+        by def intervalo(a, b)
+    n2: x in sep{x => (tuple(a, x) in menor_RR or a = x) and (tuple(x, b) in menor_RR or x = b)}(RR)
+        <-> x in RR and ((tuple(a, x) in menor_RR or a = x) and (tuple(x, b) in menor_RR or x = b))
+        by prop_separacion_elementos{x => (tuple(a, x) in menor_RR or a = x)
+            and (tuple(x, b) in menor_RR or x = b)}(RR, x)
+    n3: x in intervalo(a, b) <-> x in RR
+        and ((tuple(a, x) in menor_RR or a = x) and (tuple(x, b) in menor_RR or x = b))
+        by rewrite n1, n2
+    box b4a: assume n4a: x in intervalo(a, b)
+      n4b: x in RR and ((tuple(a, x) in menor_RR or a = x) and (tuple(x, b) in menor_RR or x = b))
+          by apply n3, n4a
+      n4c: x in RR                                            by part n4b
+      n4d: tuple(a, x) in menor_RR or a = x                   by part n4b
+      n4e: x in RR and (tuple(a, x) in menor_RR or a = x)     by both n4c, n4d
+      n4f: tuple(x, b) in menor_RR or x = b                   by part n4b
+      n4g: (x in RR and (tuple(a, x) in menor_RR or a = x)) and (tuple(x, b) in menor_RR or x = b)
+          by both n4e, n4f
+    box b4b: assume n4h: (x in RR and (tuple(a, x) in menor_RR or a = x))
+        and (tuple(x, b) in menor_RR or x = b)
+      n4i: x in RR                                            by part n4h
+      n4j: tuple(a, x) in menor_RR or a = x                   by part n4h
+      n4k: tuple(x, b) in menor_RR or x = b                   by part n4h
+      n4l: (tuple(a, x) in menor_RR or a = x) and (tuple(x, b) in menor_RR or x = b)  by both n4j, n4k
+      n4m: x in RR and ((tuple(a, x) in menor_RR or a = x) and (tuple(x, b) in menor_RR or x = b))
+          by both n4i, n4l
+      n4n: x in intervalo(a, b)                               by apply n3, n4m
+    n4: x in intervalo(a, b) <-> (x in RR and (tuple(a, x) in menor_RR or a = x))
+        and (tuple(x, b) in menor_RR or x = b)
+        by iff b4a, b4b
+qed by intro b1a

@@ -1,0 +1,45 @@
+# lema:composicion-cancela
+# Lema
+theorem lema_composicion_cancela: forall r, A, B, u, D, v:
+    (((app(r, A, B) and iny(r)) and app(u, D, A)) and app(v, D, A)) and comp(r, u) = comp(r, v) -> u = v
+proof
+  box b1a: let r, A, B, u, D, v
+    box b1b: assume n1: (((app(r, A, B) and iny(r)) and app(u, D, A)) and app(v, D, A))
+        and comp(r, u) = comp(r, v)
+      n2: app(r, A, B)                                        by part n1
+      n3: app(r, A, B) and iny(r)                             by part n1
+      n4: app(u, D, A)                                        by part n1
+      n5: app(v, D, A)                                        by part n1
+      n6: comp(r, u) = comp(r, v)                             by part n1
+      box b7a: let a
+        box b7b: assume n7: a in D
+          n8a: app(u, D, A) and app(r, A, B)                  by both n4, n2
+          n8b: (app(u, D, A) and app(r, A, B)) and a in D     by both n8a, n7
+          n8: val(comp(r, u), a) = val(r, val(u, a))
+              by apply lema_composicion_valor_aplicacion(u, D, A, r, B, a), n8b
+          n9a: app(v, D, A) and app(r, A, B)                  by both n5, n2
+          n9b: (app(v, D, A) and app(r, A, B)) and a in D     by both n9a, n7
+          n9: val(comp(r, v), a) = val(r, val(v, a))
+              by apply lema_composicion_valor_aplicacion(v, D, A, r, B, a), n9b
+          n10a: val(comp(r, u), a) = val(r, val(v, a))        by rewrite n6, n9
+          n10: val(r, val(u, a)) = val(r, val(v, a))          by rewrite n8, n10a
+          n11a: app(u, D, A) and a in D                       by both n4, n7
+          n11: val(u, a) in A                                 by apply prop_aplicacion_valor(u, D, A, a), n11a
+          n12a: app(v, D, A) and a in D                       by both n5, n7
+          n12: val(v, a) in A                                 by apply prop_aplicacion_valor(v, D, A, a), n12a
+          n13a: (app(r, A, B) and iny(r)) and val(u, a) in A  by both n3, n11
+          n13b: ((app(r, A, B) and iny(r)) and val(u, a) in A) and val(v, a) in A  by both n13a, n12
+          n13c: (((app(r, A, B) and iny(r)) and val(u, a) in A) and val(v, a) in A)
+              and val(r, val(u, a)) = val(r, val(v, a))
+              by both n13b, n10
+          n13: val(u, a) = val(v, a)                          by apply lema_inyectiva_cancela(r, A, B, val(u, a), val(v, a)), n13c
+        n14: a in D -> val(u, a) = val(v, a)                  by intro b7b
+      n15: forall a: a in D -> val(u, a) = val(v, a)          by intro b7a
+      n16a: app(u, D, A) and app(v, D, A)                     by both n4, n5
+      n16b: (app(u, D, A) and app(v, D, A)) and (forall a: a in D -> val(u, a) = val(v, a))
+          by both n16a, n15
+      n16: u = v                                              by apply lema_aplicacion_extensional(u, D, A, v, A), n16b
+    n17: (((app(r, A, B) and iny(r)) and app(u, D, A)) and app(v, D, A)) and comp(r, u) = comp(r, v)
+        -> u = v
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,114 @@
+# lema:recursion-por-rango-coherente
+# Lema
+theorem lema_recursion_por_rango_coherente[T(_, _, _)]: forall c, alpha, F, z, v:
+    ((ordinal(alpha)
+    and ((fun(F) and dom(F) = niv(alpha))
+    and (forall y: y in niv(alpha) -> val(F, y) = desc{x => T(y, restr(F, niv(rango(y))), x)}(c))))
+    and z in niv(alpha))
+    and (exists H:
+    ((fun(H) and dom(H) = niv(suc(rango(z))))
+    and (forall y: y in niv(suc(rango(z))) -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c)))
+    and v = val(H, z)) -> val(F, z) = v
+proof
+  box b1a: let c, alpha, F, z, v
+    box b1b: assume n1:
+        ((ordinal(alpha)
+        and ((fun(F) and dom(F) = niv(alpha))
+        and (forall y: y in niv(alpha) -> val(F, y) = desc{x => T(y, restr(F, niv(rango(y))), x)}(c))))
+        and z in niv(alpha))
+        and (exists H:
+        ((fun(H) and dom(H) = niv(suc(rango(z))))
+        and (forall y: y in niv(suc(rango(z)))
+        -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, z))
+      n2: ordinal(alpha)                                      by part n1
+      n3: (fun(F) and dom(F) = niv(alpha))
+          and (forall y: y in niv(alpha) -> val(F, y) = desc{x => T(y, restr(F, niv(rango(y))), x)}(c))
+          by part n1
+      n4: z in niv(alpha)                                     by part n1
+      n5: exists H:
+          ((fun(H) and dom(H) = niv(suc(rango(z))))
+          and (forall y: y in niv(suc(rango(z)))
+          -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, z)
+          by part n1
+      n6: z in niv(alpha) <-> bien_fundado(z) and rango(z) in alpha
+          by apply teo_nivel_por_rango(alpha, z), n2
+      n7a: bien_fundado(z) and rango(z) in alpha              by apply n6, n4
+      n7: rango(z) in alpha                                   by part n7a
+      n8: ordinal(rango(z))                                   by prop_rango_ordinal(z)
+      n9: ordinal(suc(rango(z)))                              by apply prop_sucesor_ordinal(rango(z)), n8
+      n10a: rango(z) < alpha                                  by apply def <(rango(z), alpha), n7
+      n10: suc(rango(z)) <= alpha                             by apply aux_odn_suc(alpha, rango(z)), n2, n10a
+      n11a: ordinal(alpha) and ordinal(suc(rango(z)))         by both n2, n9
+      n11b: (ordinal(alpha) and ordinal(suc(rango(z)))) and suc(rango(z)) <= alpha  by both n11a, n10
+      n11c: ((ordinal(alpha) and ordinal(suc(rango(z)))) and suc(rango(z)) <= alpha)
+          and ((fun(F) and dom(F) = niv(alpha))
+          and (forall y: y in niv(alpha) -> val(F, y) = desc{x => T(y, restr(F, niv(rango(y))), x)}(c)))
+          by both n11b, n3
+      n11: (fun(restr(F, niv(suc(rango(z))))) and dom(restr(F, niv(suc(rango(z))))) = niv(suc(rango(z))))
+          and (forall y: y in niv(suc(rango(z)))
+          -> val(restr(F, niv(suc(rango(z)))),
+          y) = desc{x => T(y, restr(restr(F, niv(suc(rango(z)))), niv(rango(y))), x)}(c))
+          by apply lema_recursion_restringida_a_nivel{x, y, z => T(x, y, z)}(c, alpha, suc(rango(z)), F),
+              n11c
+      n12: exists! H: (fun(H) and dom(H) = niv(suc(rango(z))))
+          and (forall y: y in niv(suc(rango(z)))
+          -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))
+          by apply lema_recursion_en_un_nivel{x, y, z => T(x, y, z)}(c, suc(rango(z))), n9
+      n13: z in niv(suc(rango(z)))                            by lema_en_el_nivel_de_su_rango(z)
+      n14: fun(F)                                             by part n1
+      n15: dom(F) = niv(alpha)                                by part n1
+      n16: z in dom(F)                                        by rewrite n15, n4
+      n17a: fun(F) and z in dom(F)                            by both n14, n16
+      n17b: (fun(F) and z in dom(F)) and z in niv(suc(rango(z)))  by both n17a, n13
+      n17: val(restr(F, niv(suc(rango(z)))), z) = val(F, z)
+          by apply prop_restriccion_valor(F, z, niv(suc(rango(z)))), n17b
+      box b18a: let J; assume n18:
+          ((fun(J) and dom(J) = niv(suc(rango(z))))
+          and (forall y: y in niv(suc(rango(z)))
+          -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c))) and v = val(J, z)
+        n19: (fun(J) and dom(J) = niv(suc(rango(z))))
+            and (forall y: y in niv(suc(rango(z)))
+            -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c))
+            by part n18
+        n20: v = val(J, z)                                    by part n18
+        box b21a: let K; assume n21:
+            ((fun(K) and dom(K) = niv(suc(rango(z))))
+            and (forall y: y in niv(suc(rango(z)))
+            -> val(K, y) = desc{x => T(y, restr(K, niv(rango(y))), x)}(c)))
+            and (forall J: (fun(J) and dom(J) = niv(suc(rango(z))))
+            and (forall y: y in niv(suc(rango(z)))
+            -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c)) -> J = K)
+          n22: forall J: (fun(J) and dom(J) = niv(suc(rango(z))))
+              and (forall y: y in niv(suc(rango(z)))
+              -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c)) -> J = K
+              by part n21
+          n23: (fun(J) and dom(J) = niv(suc(rango(z))))
+              and (forall y: y in niv(suc(rango(z)))
+              -> val(J, y) = desc{x => T(y, restr(J, niv(rango(y))), x)}(c)) -> J = K
+              by n22(J)
+          n24: J = K                                          by apply n23, n19
+          n25: (fun(restr(F, niv(suc(rango(z)))))
+              and dom(restr(F, niv(suc(rango(z))))) = niv(suc(rango(z))))
+              and (forall y: y in niv(suc(rango(z)))
+              -> val(restr(F, niv(suc(rango(z)))),
+              y) = desc{x => T(y, restr(restr(F, niv(suc(rango(z)))), niv(rango(y))), x)}(c))
+              -> restr(F, niv(suc(rango(z)))) = K
+              by n22(restr(F, niv(suc(rango(z)))))
+          n26: restr(F, niv(suc(rango(z)))) = K               by apply n25, n11
+          n27a: val(F, z) = val(F, z)                         by refl
+          n27b: val(F, z) = val(restr(F, niv(suc(rango(z)))), z)  by rewrite n17, n27a
+          n27c: val(F, z) = val(K, z)                         by rewrite n26, n27b
+          n27d: val(F, z) = val(J, z)                         by rewrite n24, n27c
+          n27: val(F, z) = v                                  by rewrite n20, n27d
+        n28: val(F, z) = v                                    by obtain n12, b21a
+      n29: val(F, z) = v                                      by obtain n5, b18a
+    n30: ((ordinal(alpha)
+        and ((fun(F) and dom(F) = niv(alpha))
+        and (forall y: y in niv(alpha) -> val(F, y) = desc{x => T(y, restr(F, niv(rango(y))), x)}(c))))
+        and z in niv(alpha))
+        and (exists H:
+        ((fun(H) and dom(H) = niv(suc(rango(z))))
+        and (forall y: y in niv(suc(rango(z)))
+        -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))) and v = val(H, z)) -> val(F, z) = v
+        by intro b1b
+qed by intro b1a

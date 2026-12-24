@@ -1,0 +1,64 @@
+# lema:eleccion-parcial-maximal
+# Lema
+theorem lema_eleccion_parcial_maximal: forall x, y, f: ((not empty in x and y subset x) and elec(f, y))
+    and (forall g: (exists y': y' subset x and elec(g, y')) and f subset g -> g = f) -> y = x
+proof
+  box b1a: let x, y, f
+    box b1b: assume n1: ((not empty in x and y subset x) and elec(f, y))
+        and (forall g: (exists y': y' subset x and elec(g, y')) and f subset g -> g = f)
+      n2: not empty in x                                      by part n1
+      n3: y subset x                                          by part n1
+      n4: elec(f, y)                                          by part n1
+      n5: forall g: (exists y: y subset x and elec(g, y)) and f subset g -> g = f  by part n1
+      box b6a: assume n6: y != x
+        n7a: y subset x and y != x                            by both n3, n6
+        n7: exists b: b in x and not b in y                   by apply lema_subconjunto_propio_elemento(y, x), n7a
+        box b8a: let b; assume n8: b in x and not b in y
+          n9: b in x                                          by part n8
+          n10: not b in y                                     by part n8
+          box b11a: assume n11: b = empty
+            n12: empty in x                                   by rewrite n11, n9
+            n13: false                                        by apply n2, n12
+          n14: b != empty                                     by intro b11a
+          n15: exists c: c in b                               by apply prop_no_vacio(b), n14
+          box b16a: let c; assume n16: c in b
+            n17a: elec(f, y) and not b in y                   by both n4, n10
+            n17b: (elec(f, y) and not b in y) and c in b      by both n17a, n16
+            n17: elec(f cup prod(pair(b, b), pair(c, c)), y cup pair(b, b))
+                by apply lema_eleccion_extension(f, y, b, c), n17b
+            n18: pair(b, b) subset x                          by apply lema_unitario_contenido(b, x), n9
+            n19a: y subset x and pair(b, b) subset x          by both n3, n18
+            n19: (y cup pair(b, b)) subset x                  by apply prop_union_minima(y, pair(b, b), x), n19a
+            n20: (y cup pair(b, b)) subset x and elec(f cup prod(pair(b, b), pair(c, c)), y cup pair(b, b))
+                by both n19, n17
+            n21: exists y: y subset x and elec(f cup prod(pair(b, b), pair(c, c)), y)
+                by witness y cup pair(b, b) for n20
+            n22: f subset (f cup prod(pair(b, b), pair(c, c)))
+                by prop_union_contiene(f, prod(pair(b, b), pair(c, c)))
+            n23: (exists y: y subset x and elec(f cup prod(pair(b, b), pair(c, c)), y))
+                and f subset (f cup prod(pair(b, b), pair(c, c)))
+                -> (f cup prod(pair(b, b), pair(c, c))) = f
+                by n5(f cup prod(pair(b, b), pair(c, c)))
+            n24a: (exists y: y subset x and elec(f cup prod(pair(b, b), pair(c, c)), y))
+                and f subset (f cup prod(pair(b, b), pair(c, c)))
+                by both n21, n22
+            n24: (f cup prod(pair(b, b), pair(c, c))) = f     by apply n23, n24a
+            n25: elec(f, y cup pair(b, b))                    by rewrite n24, n17
+            n26: fun(f) and dom(f) = (y cup pair(b, b))
+                by apply lema_eleccion_funcion(f, y cup pair(b, b)), n25
+            n27: dom(f) = (y cup pair(b, b))                  by part n26
+            n28: fun(f) and dom(f) = y                        by apply lema_eleccion_funcion(f, y), n4
+            n29: dom(f) = y                                   by part n28
+            n30: b in pair(b, b)                              by prop_unitario_pertenece(b)
+            n31: b in y or b in pair(b, b)                    by either n30
+            n32: b in (y cup pair(b, b))                      by apply prop_union_elementos(y, pair(b, b), b), n31
+            n33: b in dom(f)                                  by rewrite n27, n32
+            n34: b in y                                       by rewrite n29, n33
+            n35: false                                        by apply n10, n34
+          n36: false                                          by obtain n15, b16a
+        n37: false                                            by obtain n7, b8a
+      n38: y = x                                              by contradiction b6a
+    n39: ((not empty in x and y subset x) and elec(f, y))
+        and (forall g: (exists y': y' subset x and elec(g, y')) and f subset g -> g = f) -> y = x
+        by intro b1b
+qed by intro b1a

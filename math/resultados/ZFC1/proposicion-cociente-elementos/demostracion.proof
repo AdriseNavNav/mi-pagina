@@ -1,0 +1,31 @@
+# prop:cociente-elementos
+# Proposición
+theorem prop_cociente_elementos: forall A, R, X: R subset prod(A, A)
+    -> (X in cociente(A, R) <-> exists a: a in A and X = clase(a, R))
+proof
+  box b1a: let A, R, X
+    box b1b: assume n1: R subset prod(A, A)
+      n2: cociente(A, R) = sep{Y => exists a: a in A and Y = clase(a, R)}(power(A))  by def cociente(A, R)
+      n3: X in sep{Y => exists a: a in A and Y = clase(a, R)}(power(A)) <-> X in power(A)
+          and (exists a: a in A and X = clase(a, R))
+          by prop_separacion_elementos{x => exists a: a in A and x = clase(a, R)}(power(A), X)
+      n4: X in cociente(A, R) <-> X in power(A) and (exists a: a in A and X = clase(a, R))
+          by rewrite n2, n3
+      box b5a: assume n5: exists a: a in A and X = clase(a, R)
+        box b6a: let a; assume n6: a in A and X = clase(a, R)
+          n7: X = clase(a, R)                                 by part n6
+          n8: clase(a, R) subset A                            by apply prop_clase_contenida(R, A, a), n1
+          n9: X subset A                                      by rewrite n7, n8
+          n10: X in power(A)                                  by apply prop_potencia_elementos(A, X), n9
+        n11: X in power(A)                                    by obtain n5, b6a
+      n12: (exists a: a in A and X = clase(a, R)) -> X in power(A)  by intro b5a
+      box b13a: assume n13a: X in cociente(A, R)
+        n13b: X in power(A) and (exists a: a in A and X = clase(a, R))  by apply n4, n13a
+        n13c: exists a: a in A and X = clase(a, R)            by part n13b
+      box b13b: assume n13d: exists a: a in A and X = clase(a, R)
+        n13e: X in power(A)                                   by apply n12, n13d
+        n13f: X in power(A) and (exists a: a in A and X = clase(a, R))  by both n13e, n13d
+        n13g: X in cociente(A, R)                             by apply n4, n13f
+      n13: X in cociente(A, R) <-> exists a: a in A and X = clase(a, R)  by iff b13a, b13b
+    n14: R subset prod(A, A) -> (X in cociente(A, R) <-> exists a: a in A and X = clase(a, R))  by intro b1b
+qed by intro b1a

@@ -1,0 +1,36 @@
+# lema:colapso-refleja
+# Lema
+theorem lema_colapso_refleja: forall F, A, R, a, b:
+    (((colapso(F, A, R) and iny(F)) and a in A) and b in A) and val(F, b) in val(F, a) -> tuple(b, a) in R
+proof
+  box b1a: let F, A, R, a, b
+    box b1b: assume n1: (((colapso(F, A, R) and iny(F)) and a in A) and b in A) and val(F, b) in val(F, a)
+      n2: colapso(F, A, R)                                    by part n1
+      n3: iny(F)                                              by part n1
+      n4: a in A                                              by part n1
+      n5: b in A                                              by part n1
+      n6: val(F, b) in val(F, a)                              by part n1
+      n7: fun(F) and dom(F) = A                               by apply lema_colapso_funcion(F, A, R), n2
+      n8: fun(F)                                              by part n7
+      n9: dom(F) = A                                          by part n7
+      n10: forall a, c: (a in dom(F) and c in dom(F)) and val(F, a) = val(F, c) -> a = c
+          by apply prop_inyectiva_valores(F), n8, n3
+      n11a: colapso(F, A, R) and a in A                       by both n2, n4
+      n11: exists c: (c in A and tuple(c, a) in R) and val(F, b) = val(F, c)
+          by apply prop_colapso_elementos(F, A, R, a, val(F, b)), n11a, n6
+      box b12a: let c; assume n12: (c in A and tuple(c, a) in R) and val(F, b) = val(F, c)
+        n13: c in A                                           by part n12
+        n14: tuple(c, a) in R                                 by part n12
+        n15: c in dom(F)                                      by rewrite n9, n13
+        n16: b in dom(F)                                      by rewrite n9, n5
+        n17: (b in dom(F) and c in dom(F)) and val(F, b) = val(F, c) -> b = c  by n10(b, c)
+        n18a: b in dom(F) and c in dom(F)                     by both n16, n15
+        n18b: val(F, b) = val(F, c)                           by part n12
+        n18c: (b in dom(F) and c in dom(F)) and val(F, b) = val(F, c)  by both n18a, n18b
+        n18: b = c                                            by apply n17, n18c
+        n19: tuple(b, a) in R                                 by rewrite n18, n14
+      n20: tuple(b, a) in R                                   by obtain n11, b12a
+    n21: (((colapso(F, A, R) and iny(F)) and a in A) and b in A) and val(F, b) in val(F, a)
+        -> tuple(b, a) in R
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,38 @@
+# teo:construible-bien-ordenable
+# Teorema
+theorem teo_construible_bien_ordenable: forall x: construible(x) -> exists R: buen_orden(R, x)
+proof
+  box b1a: let x
+    box b1b: assume n1: construible(x)
+      n2: exists alpha: ordinal(alpha) and x in nic(alpha)    by apply def construible(x), n1
+      box b3a: let alpha; assume n3: ordinal(alpha) and x in nic(alpha)
+        n4: ordinal(alpha)                                    by part n3
+        n5: ordinal(omega)                                    by prop_omega_ordinal
+        n6a: ordinal(alpha) and ordinal(omega)                by both n4, n5
+        n6: ordinal(alpha cup omega)                          by apply prop_union_dos_ordinales(alpha, omega), n6a
+        n7: alpha <= (alpha cup omega) and omega <= (alpha cup omega)
+            by apply prop_union_dos_ordinales_cotas(alpha, omega), n6a
+        n8: alpha <= (alpha cup omega)                        by part n7
+        n9: omega <= (alpha cup omega)                        by part n7
+        n10: x subset nic(alpha)                              by apply prop_elemento_contenido_en_nivel_construible(alpha, x), n3
+        n11a: ordinal(alpha) and ordinal(alpha cup omega)     by both n4, n6
+        n11b: (ordinal(alpha) and ordinal(alpha cup omega)) and alpha <= (alpha cup omega)  by both n11a, n8
+        n11: nic(alpha) subset nic(alpha cup omega)
+            by apply teo_niveles_construibles_crecientes(alpha, alpha cup omega), n11b
+        n12a: x subset nic(alpha) and nic(alpha) subset nic(alpha cup omega)  by both n10, n11
+        n12: x subset nic(alpha cup omega)
+            by apply prop_inclusion_transitiva(x, nic(alpha), nic(alpha cup omega)), n12a
+        n13: dominado(x, nic(alpha cup omega))
+            by apply prop_inclusion_dominacion(x, nic(alpha cup omega)), n12
+        n14a: ordinal(alpha cup omega) and omega <= (alpha cup omega)  by both n6, n9
+        n14: dominado(nic(alpha cup omega), alpha cup omega)
+            by apply teo_niveles_construibles_dominados(alpha cup omega), n14a
+        n15a: dominado(x, nic(alpha cup omega)) and dominado(nic(alpha cup omega), alpha cup omega)
+            by both n13, n14
+        n15: dominado(x, alpha cup omega)
+            by apply prop_dominacion_transitiva(x, nic(alpha cup omega), alpha cup omega), n15a
+        n16a: ordinal(alpha cup omega) and dominado(x, alpha cup omega)  by both n6, n15
+        n16: exists R: buen_orden(R, x)                       by apply lema_buen_orden_por_dominacion(alpha cup omega, x), n16a
+      n17: exists R: buen_orden(R, x)                         by obtain n2, b3a
+    n18: construible(x) -> exists R: buen_orden(R, x)         by intro b1b
+qed by intro b1a

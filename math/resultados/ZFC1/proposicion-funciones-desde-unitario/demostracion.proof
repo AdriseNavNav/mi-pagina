@@ -1,0 +1,28 @@
+# prop:funciones-desde-unitario
+# Proposición
+theorem prop_funciones_desde_unitario: forall b, A: equip(funcs(pair(b, b), A), A)
+proof
+  box b1a: let b, A
+    n1: not b in empty                                        by prop_vacio_sin_elementos(b)
+    n2: equip(funcs(empty cup pair(b, b), A), prod(funcs(empty, A), A))
+        by apply lema_funciones_anadir_equipotente(b, empty, A), n1
+    n3: funcs(empty, A) = pair(empty, empty)                  by prop_funciones_desde_vacio(A)
+    n4: (empty cup pair(b, b)) = (pair(b, b) cup empty)       by prop_union_conmutativa(empty, pair(b, b))
+    n5: (pair(b, b) cup empty) = pair(b, b)                   by prop_union_vacio(pair(b, b))
+    n6a: equip(funcs(pair(b, b) cup empty, A), prod(funcs(empty, A), A))  by rewrite n4, n2
+    n6b: equip(funcs(pair(b, b), A), prod(funcs(empty, A), A))  by rewrite n5, n6a
+    n6: equip(funcs(pair(b, b), A), prod(pair(empty, empty), A))  by rewrite n3, n6b
+    n7: equip(prod(pair(empty, empty), A), prod(A, pair(empty, empty)))
+        by prop_producto_conmuta(pair(empty, empty), A)
+    n8: equip(prod(A, pair(empty, empty)), A)                 by lema_producto_unitario_equipotente(A, empty)
+    n9a: equip(prod(pair(empty, empty), A), prod(A, pair(empty, empty)))
+        and equip(prod(A, pair(empty, empty)), A)
+        by both n7, n8
+    n9: equip(prod(pair(empty, empty), A), A)
+        by apply prop_equipotencia_transitiva(prod(pair(empty, empty), A), prod(A, pair(empty, empty)),
+            A), n9a
+    n10a: equip(funcs(pair(b, b), A), prod(pair(empty, empty), A)) and equip(prod(pair(empty, empty), A), A)
+        by both n6, n9
+    n10: equip(funcs(pair(b, b), A), A)
+        by apply prop_equipotencia_transitiva(funcs(pair(b, b), A), prod(pair(empty, empty), A), A), n10a
+qed by intro b1a

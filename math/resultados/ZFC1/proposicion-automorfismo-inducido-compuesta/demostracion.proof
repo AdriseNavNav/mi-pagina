@@ -1,0 +1,125 @@
+# prop:automorfismo-inducido-compuesta
+# Proposición
+theorem prop_automorfismo_inducido_compuesta: forall sigma, pi: biy(sigma, omega, omega)
+    and biy(pi, omega, omega) -> comp(aut_ind(pi), aut_ind(sigma)) = aut_ind(comp(pi, sigma))
+proof
+  box b1a: let sigma, pi
+    box b1b: assume n1: biy(sigma, omega, omega) and biy(pi, omega, omega)
+      n2: biy(sigma, omega, omega)                            by part n1
+      n3: biy(pi, omega, omega)                               by part n1
+      n4: biy(comp(pi, sigma), omega, omega)
+          by apply prop_composicion_biyectiva(sigma, omega, omega, pi, omega), n1
+      n5: app(aut_ind(sigma), fun_fin(prod(omega, omega)), fun_fin(prod(omega, omega)))
+          by apply lema_automorfismo_inducido_aplicacion(sigma), n2
+      n6: app(aut_ind(pi), fun_fin(prod(omega, omega)), fun_fin(prod(omega, omega)))
+          by apply lema_automorfismo_inducido_aplicacion(pi), n3
+      n7: app(aut_ind(comp(pi, sigma)), fun_fin(prod(omega, omega)), fun_fin(prod(omega, omega)))
+          by apply lema_automorfismo_inducido_aplicacion(comp(pi, sigma)), n4
+      n8: app(aut_ind(sigma), fun_fin(prod(omega, omega)), fun_fin(prod(omega, omega)))
+          and app(aut_ind(pi), fun_fin(prod(omega, omega)), fun_fin(prod(omega, omega)))
+          by both n5, n6
+      n9: app(comp(aut_ind(pi), aut_ind(sigma)), fun_fin(prod(omega, omega)), fun_fin(prod(omega, omega)))
+          by apply prop_composicion_aplicacion(aut_ind(sigma), fun_fin(prod(omega, omega)),
+              fun_fin(prod(omega, omega)), aut_ind(pi), fun_fin(prod(omega, omega))), n8
+      n10: (fun(comp(aut_ind(pi), aut_ind(sigma)))
+          and dom(comp(aut_ind(pi), aut_ind(sigma))) = fun_fin(prod(omega, omega)))
+          and im(comp(aut_ind(pi), aut_ind(sigma))) subset fun_fin(prod(omega, omega))
+          by apply def app(comp(aut_ind(pi), aut_ind(sigma)), fun_fin(prod(omega, omega)),
+              fun_fin(prod(omega, omega))), n9
+      n11: (fun(aut_ind(comp(pi, sigma))) and dom(aut_ind(comp(pi, sigma))) = fun_fin(prod(omega, omega)))
+          and im(aut_ind(comp(pi, sigma))) subset fun_fin(prod(omega, omega))
+          by apply def app(aut_ind(comp(pi, sigma)), fun_fin(prod(omega, omega)),
+              fun_fin(prod(omega, omega))), n7
+      n12: dom(comp(aut_ind(pi), aut_ind(sigma))) = fun_fin(prod(omega, omega))  by part n10
+      n13: dom(aut_ind(comp(pi, sigma))) = fun_fin(prod(omega, omega))  by part n11
+      n14: dom(comp(aut_ind(pi), aut_ind(sigma))) = dom(aut_ind(comp(pi, sigma)))  by rewrite n13, n12
+      n15: (fun(aut_ind(sigma)) and dom(aut_ind(sigma)) = fun_fin(prod(omega, omega)))
+          and (forall p: p in fun_fin(prod(omega, omega)) -> val(aut_ind(sigma), p) = trasladada(sigma, p))
+          by prop_automorfismo_inducido_valor(sigma)
+      n16: (fun(aut_ind(pi)) and dom(aut_ind(pi)) = fun_fin(prod(omega, omega)))
+          and (forall p: p in fun_fin(prod(omega, omega)) -> val(aut_ind(pi), p) = trasladada(pi, p))
+          by prop_automorfismo_inducido_valor(pi)
+      n17: (fun(aut_ind(comp(pi, sigma))) and dom(aut_ind(comp(pi, sigma))) = fun_fin(prod(omega, omega)))
+          and (forall p: p in fun_fin(prod(omega, omega))
+          -> val(aut_ind(comp(pi, sigma)), p) = trasladada(comp(pi, sigma), p))
+          by prop_automorfismo_inducido_valor(comp(pi, sigma))
+      n18: forall p: p in fun_fin(prod(omega, omega)) -> val(aut_ind(sigma), p) = trasladada(sigma, p)
+          by part n15
+      n19: forall p: p in fun_fin(prod(omega, omega)) -> val(aut_ind(pi), p) = trasladada(pi, p)
+          by part n16
+      n20: forall p: p in fun_fin(prod(omega, omega))
+          -> val(aut_ind(comp(pi, sigma)), p) = trasladada(comp(pi, sigma), p)
+          by part n17
+      n21: (app(sigma, omega, omega) and iny(sigma)) and im(sigma) = omega
+          by apply lema_biyectiva_partes(sigma, omega, omega), n2
+      n22: (app(pi, omega, omega) and iny(pi)) and im(pi) = omega
+          by apply lema_biyectiva_partes(pi, omega, omega), n3
+      box b23a: let p
+        box b23b: assume n23: p in dom(comp(aut_ind(pi), aut_ind(sigma)))
+          n24: p in fun_fin(prod(omega, omega))               by rewrite n12, n23
+          n25: p in fun_fin(prod(omega, omega)) -> val(aut_ind(sigma), p) = trasladada(sigma, p)  by n18(p)
+          n26: val(aut_ind(sigma), p) = trasladada(sigma, p)  by apply n25, n24
+          n27: biy(sigma, omega, omega) and p in fun_fin(prod(omega, omega))  by both n2, n24
+          n28: trasladada(sigma, p) in fun_fin(prod(omega, omega))
+              by apply prop_trasladada_condicion(sigma, p), n27
+          n29: trasladada(sigma, p) in fun_fin(prod(omega, omega))
+              -> val(aut_ind(pi), trasladada(sigma, p)) = trasladada(pi, trasladada(sigma, p))
+              by n19(trasladada(sigma, p))
+          n30: val(aut_ind(pi), trasladada(sigma, p)) = trasladada(pi, trasladada(sigma, p))
+              by apply n29, n28
+          n31: p in fun_fin(prod(omega, omega))
+              -> val(aut_ind(comp(pi, sigma)), p) = trasladada(comp(pi, sigma), p)
+              by n20(p)
+          n32: val(aut_ind(comp(pi, sigma)), p) = trasladada(comp(pi, sigma), p)  by apply n31, n24
+          n33a: app(sigma, omega, omega)                      by part n21
+          n33b: app(pi, omega, omega)                         by part n22
+          n33c: app(sigma, omega, omega) and app(pi, omega, omega)  by both n33a, n33b
+          n33: (app(sigma, omega, omega) and app(pi, omega, omega)) and p in fun_fin(prod(omega, omega))
+              by both n33c, n24
+          n34: trasladada(pi, trasladada(sigma, p)) = trasladada(comp(pi, sigma), p)
+              by apply prop_trasladada_compuesta(sigma, pi, p), n33
+          n35: dom(aut_ind(sigma)) = fun_fin(prod(omega, omega))  by part n15
+          n36: dom(aut_ind(pi)) = fun_fin(prod(omega, omega))  by part n16
+          n37: p in dom(aut_ind(sigma))                       by rewrite n35, n24
+          n38: val(aut_ind(sigma), p) in fun_fin(prod(omega, omega))  by rewrite n26, n28
+          n39: val(aut_ind(sigma), p) in dom(aut_ind(pi))     by rewrite n36, n38
+          n40a: fun(aut_ind(sigma))                           by part n15
+          n40b: fun(aut_ind(pi))                              by part n16
+          n40c: fun(aut_ind(sigma)) and fun(aut_ind(pi))      by both n40a, n40b
+          n40d: (fun(aut_ind(sigma)) and fun(aut_ind(pi))) and p in dom(aut_ind(sigma))  by both n40c, n37
+          n40: ((fun(aut_ind(sigma)) and fun(aut_ind(pi))) and p in dom(aut_ind(sigma)))
+              and val(aut_ind(sigma), p) in dom(aut_ind(pi))
+              by both n40d, n39
+          n41: val(comp(aut_ind(pi), aut_ind(sigma)), p) = val(aut_ind(pi), val(aut_ind(sigma), p))
+              by apply prop_composicion_valor(aut_ind(sigma), aut_ind(pi), p), n40
+          n42a: val(aut_ind(pi), val(aut_ind(sigma), p)) = trasladada(pi, trasladada(sigma, p))
+              by rewrite n26, n30
+          n42b: val(comp(aut_ind(pi), aut_ind(sigma)), p) = trasladada(pi, trasladada(sigma, p))
+              by rewrite n41, n42a
+          n42c: val(comp(aut_ind(pi), aut_ind(sigma)), p) = trasladada(comp(pi, sigma), p)
+              by rewrite n34, n42b
+          n42: val(comp(aut_ind(pi), aut_ind(sigma)), p) = val(aut_ind(comp(pi, sigma)), p)
+              by rewrite n32, n42c
+        n43: p in dom(comp(aut_ind(pi), aut_ind(sigma)))
+            -> val(comp(aut_ind(pi), aut_ind(sigma)), p) = val(aut_ind(comp(pi, sigma)), p)
+            by intro b23b
+      n44: forall p: p in dom(comp(aut_ind(pi), aut_ind(sigma)))
+          -> val(comp(aut_ind(pi), aut_ind(sigma)), p) = val(aut_ind(comp(pi, sigma)), p)
+          by intro b23a
+      n45a: fun(comp(aut_ind(pi), aut_ind(sigma)))            by part n10
+      n45b: fun(aut_ind(comp(pi, sigma)))                     by part n11
+      n45c: fun(comp(aut_ind(pi), aut_ind(sigma))) and fun(aut_ind(comp(pi, sigma)))  by both n45a, n45b
+      n45d: (fun(comp(aut_ind(pi), aut_ind(sigma))) and fun(aut_ind(comp(pi, sigma))))
+          and dom(comp(aut_ind(pi), aut_ind(sigma))) = dom(aut_ind(comp(pi, sigma)))
+          by both n45c, n14
+      n45: ((fun(comp(aut_ind(pi), aut_ind(sigma))) and fun(aut_ind(comp(pi, sigma))))
+          and dom(comp(aut_ind(pi), aut_ind(sigma))) = dom(aut_ind(comp(pi, sigma))))
+          and (forall p: p in dom(comp(aut_ind(pi), aut_ind(sigma)))
+          -> val(comp(aut_ind(pi), aut_ind(sigma)), p) = val(aut_ind(comp(pi, sigma)), p))
+          by both n45d, n44
+      n46: comp(aut_ind(pi), aut_ind(sigma)) = aut_ind(comp(pi, sigma))
+          by apply teo_ext_funciones(comp(aut_ind(pi), aut_ind(sigma)), aut_ind(comp(pi, sigma))), n45
+    n47: biy(sigma, omega, omega) and biy(pi, omega, omega)
+        -> comp(aut_ind(pi), aut_ind(sigma)) = aut_ind(comp(pi, sigma))
+        by intro b1b
+qed by intro b1a

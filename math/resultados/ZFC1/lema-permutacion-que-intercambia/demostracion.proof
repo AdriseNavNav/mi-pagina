@@ -1,0 +1,194 @@
+# lema:permutacion-que-intercambia
+# Lema
+theorem lema_permutacion_que_intercambia: forall n, k: n in omega and k in omega -> exists f:
+    ((biy(f, omega, omega) and val(f, n) = k) and val(f, k) = n)
+    and (forall j: (j in omega and j != n) and j != k -> val(f, j) = j)
+proof
+  box b1a: let n, k
+    box b1b: assume n1: n in omega and k in omega
+      n2: n in omega                                          by part n1
+      n3: k in omega                                          by part n1
+      box b4a: let x
+        box b4b: assume n4: x in omega
+          n5: (n in omega and k in omega) and x in omega      by both n1, n4
+          n6: exists! y: y in omega
+              and (((x = n -> y = k) and (x = k -> y = n)) and (x != n and x != k -> y = x))
+              by apply lema_valores_del_intercambio(n, k, x), n5
+        n7: x in omega -> exists! y: y in omega
+            and (((x = n -> y = k) and (x = k -> y = n)) and (x != n and x != k -> y = x))
+            by intro b4b
+      n8: forall x: x in omega -> exists! y: y in omega
+          and (((x = n -> y = k) and (x = k -> y = n)) and (x != n and x != k -> y = x))
+          by intro b4a
+      n9: exists f: (fun(f) and dom(f) = omega)
+          and (forall x: x in omega -> val(f, x) in omega
+          and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+          and (x != n and x != k -> val(f, x) = x)))
+          by apply teo_reemplazo_funcion{x, y => y in omega
+              and (((x = n -> y = k) and (x = k -> y = n)) and (x != n and x != k -> y = x))}(omega), n8
+      box b10a: let f; assume n10: (fun(f) and dom(f) = omega)
+          and (forall x: x in omega -> val(f, x) in omega
+          and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+          and (x != n and x != k -> val(f, x) = x)))
+        n11: forall x: x in omega -> val(f, x) in omega
+            and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+            and (x != n and x != k -> val(f, x) = x))
+            by part n10
+        box b12a: let x
+          n12: x in omega -> val(f, x) in omega
+              and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+              and (x != n and x != k -> val(f, x) = x))
+              by n11(x)
+          box b13a: assume n13a: x in omega
+            n13b: val(f, x) in omega
+                and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+                and (x != n and x != k -> val(f, x) = x))
+                by apply n12, n13a
+            n13c: val(f, x) in omega                          by part n13b
+          n13: x in omega -> val(f, x) in omega               by intro b13a
+        n14: forall x: x in omega -> val(f, x) in omega       by intro b12a
+        n15a: fun(f) and dom(f) = omega                       by part n10
+        n15: (fun(f) and dom(f) = omega) and (forall x: x in omega -> val(f, x) in omega)  by both n15a, n14
+        n16: app(f, omega, omega)                             by apply lema_aplicacion_por_valores(f, omega, omega), n15
+        n17: n in omega -> val(f, n) in omega
+            and (((n = n -> val(f, n) = k) and (n = k -> val(f, n) = n))
+            and (n != n and n != k -> val(f, n) = n))
+            by n11(n)
+        n18: k in omega -> val(f, k) in omega
+            and (((k = n -> val(f, k) = k) and (k = k -> val(f, k) = n))
+            and (k != n and k != k -> val(f, k) = k))
+            by n11(k)
+        n19: n = n                                            by refl
+        n20: k = k                                            by refl
+        n21a: val(f, n) in omega
+            and (((n = n -> val(f, n) = k) and (n = k -> val(f, n) = n))
+            and (n != n and n != k -> val(f, n) = n))
+            by apply n17, n2
+        n21b: n = n -> val(f, n) = k                          by part n21a
+        n21: val(f, n) = k                                    by apply n21b, n19
+        n22a: val(f, k) in omega
+            and (((k = n -> val(f, k) = k) and (k = k -> val(f, k) = n))
+            and (k != n and k != k -> val(f, k) = k))
+            by apply n18, n3
+        n22b: k = k -> val(f, k) = n                          by part n22a
+        n22: val(f, k) = n                                    by apply n22b, n20
+        box b23a: let j
+          box b23b: assume n23: (j in omega and j != n) and j != k
+            n24: j in omega -> val(f, j) in omega
+                and (((j = n -> val(f, j) = k) and (j = k -> val(f, j) = n))
+                and (j != n and j != k -> val(f, j) = j))
+                by n11(j)
+            n25a: j in omega                                  by part n23
+            n25b: val(f, j) in omega
+                and (((j = n -> val(f, j) = k) and (j = k -> val(f, j) = n))
+                and (j != n and j != k -> val(f, j) = j))
+                by apply n24, n25a
+            n25c: j != k                                      by part n23
+            n25d: j != n                                      by part n23
+            n25e: j != n and j != k -> val(f, j) = j          by part n25b
+            n25f: j != n and j != k                           by both n25d, n25c
+            n25: val(f, j) = j                                by apply n25e, n25f
+          n26: (j in omega and j != n) and j != k -> val(f, j) = j  by intro b23b
+        n27: forall j: (j in omega and j != n) and j != k -> val(f, j) = j  by intro b23a
+        box b28a: let y
+          box b28b: assume n28: y in omega
+            n29: y = n or y != n                              by ej_tercio_excluso{y = n}
+            box b30a: assume n30: y = n
+              n31: val(f, k) = y                              by rewrite n30, n22
+              n32: k in omega and val(f, k) = y               by both n3, n31
+              n33: exists x: x in omega and val(f, x) = y     by witness k for n32
+            box b34a: assume n34: y != n
+              n35: y = k or y != k                            by ej_tercio_excluso{y = k}
+              box b36a: assume n36: y = k
+                n37: val(f, n) = y                            by rewrite n36, n21
+                n38: n in omega and val(f, n) = y             by both n2, n37
+                n39: exists x: x in omega and val(f, x) = y   by witness n for n38
+              box b40a: assume n40: y != k
+                n41: (y in omega and y != n) and y != k -> val(f, y) = y  by n27(y)
+                n42a: y in omega and y != n                   by both n28, n34
+                n42b: (y in omega and y != n) and y != k      by both n42a, n40
+                n42c: val(f, y) = y                           by apply n41, n42b
+                n42: y in omega and val(f, y) = y             by both n28, n42c
+                n43: exists x: x in omega and val(f, x) = y   by witness y for n42
+              n44: exists x: x in omega and val(f, x) = y     by cases n35, b36a, b40a
+            n45: exists x: x in omega and val(f, x) = y       by cases n29, b30a, b34a
+          n46: y in omega -> exists x: x in omega and val(f, x) = y  by intro b28b
+        n47: forall y: y in omega -> exists x: x in omega and val(f, x) = y  by intro b28a
+        n48: app(f, omega, omega) and (forall y: y in omega -> exists x: x in omega and val(f, x) = y)
+            by both n16, n47
+        n49: sobre(f, omega, omega)                           by apply lema_sobreyectiva_de_valores(f, omega, omega), n48
+        box b50a: let x
+          box b50b: assume n50: x in omega
+            n51: x in omega -> val(f, x) in omega
+                and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+                and (x != n and x != k -> val(f, x) = x))
+                by n11(x)
+            n52: x = n or x != n                              by ej_tercio_excluso{x = n}
+            box b53a: assume n53: x = n
+              n54a: val(f, x) in omega
+                  and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+                  and (x != n and x != k -> val(f, x) = x))
+                  by apply n51, n50
+              n54b: x = n -> val(f, x) = k                    by part n54a
+              n54: val(f, x) = k                              by apply n54b, n53
+              n55a: val(f, val(f, x)) = n                     by rewrite n54, n22
+              n55: val(f, val(f, x)) = x                      by rewrite n53, n55a
+            box b56a: assume n56: x != n
+              n57: x = k or x != k                            by ej_tercio_excluso{x = k}
+              box b58a: assume n58: x = k
+                n59a: val(f, x) in omega
+                    and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+                    and (x != n and x != k -> val(f, x) = x))
+                    by apply n51, n50
+                n59b: x = k -> val(f, x) = n                  by part n59a
+                n59: val(f, x) = n                            by apply n59b, n58
+                n60a: val(f, val(f, x)) = k                   by rewrite n59, n21
+                n60: val(f, val(f, x)) = x                    by rewrite n58, n60a
+              box b61a: assume n61: x != k
+                n62a: val(f, x) in omega
+                    and (((x = n -> val(f, x) = k) and (x = k -> val(f, x) = n))
+                    and (x != n and x != k -> val(f, x) = x))
+                    by apply n51, n50
+                n62b: x != n and x != k -> val(f, x) = x      by part n62a
+                n62c: x != n and x != k                       by both n56, n61
+                n62: val(f, x) = x                            by apply n62b, n62c
+                n63: val(f, val(f, x)) = x                    by rewrite n62, n62
+              n64: val(f, val(f, x)) = x                      by cases n57, b58a, b61a
+            n65: val(f, val(f, x)) = x                        by cases n52, b53a, b56a
+          n66: x in omega -> val(f, val(f, x)) = x            by intro b50b
+        n67: forall x: x in omega -> val(f, val(f, x)) = x    by intro b50a
+        box b68a: let a, c
+          box b68b: assume n68: (a in omega and c in omega) and val(f, a) = val(f, c)
+            n69: a in omega -> val(f, val(f, a)) = a          by n67(a)
+            n70: c in omega -> val(f, val(f, c)) = c          by n67(c)
+            n71a: a in omega                                  by part n68
+            n71: val(f, val(f, a)) = a                        by apply n69, n71a
+            n72a: c in omega                                  by part n68
+            n72: val(f, val(f, c)) = c                        by apply n70, n72a
+            n73: val(f, a) = val(f, c)                        by part n68
+            n74a: val(f, val(f, a)) = c                       by rewrite n73, n72
+            n74: a = c                                        by rewrite n71, n74a
+          n75: (a in omega and c in omega) and val(f, a) = val(f, c) -> a = c  by intro b68b
+        n76: forall a, c: (a in omega and c in omega) and val(f, a) = val(f, c) -> a = c  by intro b68a
+        n77: app(f, omega, omega)
+            and (forall a, c: (a in omega and c in omega) and val(f, a) = val(f, c) -> a = c)
+            by both n16, n76
+        n78: iny(f)                                           by apply lema_inyectiva_de_valores(f, omega, omega), n77
+        n79: iny(f) and sobre(f, omega, omega)                by both n78, n49
+        n80: biy(f, omega, omega)                             by apply def biy(f, omega, omega), n79
+        n81a: biy(f, omega, omega) and val(f, n) = k          by both n80, n21
+        n81b: (biy(f, omega, omega) and val(f, n) = k) and val(f, k) = n  by both n81a, n22
+        n81: ((biy(f, omega, omega) and val(f, n) = k) and val(f, k) = n)
+            and (forall j: (j in omega and j != n) and j != k -> val(f, j) = j)
+            by both n81b, n27
+        n82: exists f: ((biy(f, omega, omega) and val(f, n) = k) and val(f, k) = n)
+            and (forall j: (j in omega and j != n) and j != k -> val(f, j) = j)
+            by witness f for n81
+      n83: exists f: ((biy(f, omega, omega) and val(f, n) = k) and val(f, k) = n)
+          and (forall j: (j in omega and j != n) and j != k -> val(f, j) = j)
+          by obtain n9, b10a
+    n84: n in omega and k in omega -> exists f:
+        ((biy(f, omega, omega) and val(f, n) = k) and val(f, k) = n)
+        and (forall j: (j in omega and j != n) and j != k -> val(f, j) = j)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,108 @@
+# lema:eleccion-parcial-union
+# Lema
+theorem lema_eleccion_parcial_union: forall C, x:
+    C subset sep{x' => exists y: y subset x and elec(x', y)}(power(prod(x, union(x)))) and cadena_inc(C)
+    -> union(C) in sep{x' => exists y: y subset x and elec(x', y)}(power(prod(x, union(x))))
+proof
+  box b1a: let C, x
+    box b1b: assume n1: C subset sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))
+        and cadena_inc(C)
+      n2: C subset sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))  by part n1
+      n3: cadena_inc(C)                                       by part n1
+      n4: forall z: z in C -> z in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))
+          by apply def subset(C, sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))),
+              n2
+      box b5a: let f
+        box b5b: assume n5: f in C
+          n6: f in C -> f in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))
+              by n4(f)
+          n7: f in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))  by apply n6, n5
+          n8: exists y: y subset x and elec(f, y)             by apply lema_eleccion_parcial_elementos(f, x), n7
+          box b9a: let y; assume n9: y subset x and elec(f, y)
+            n10: elec(f, y)                                   by part n9
+            n11: (fun(f) and dom(f) = y) and (forall w: w in y -> val(f, w) in w)
+                by apply def elec(f, y), n10
+            n12: fun(f)                                       by part n11
+            n13: dom(f) = y                                   by part n11
+            n14: y subset x                                   by part n9
+            n15: dom(f) subset x                              by rewrite n13, n14
+            n16: elec(f, dom(f))                              by rewrite n13, n10
+            n17a: fun(f) and dom(f) subset x                  by both n12, n15
+            n17: (fun(f) and dom(f) subset x) and elec(f, dom(f))  by both n17a, n16
+          n18: (fun(f) and dom(f) subset x) and elec(f, dom(f))  by obtain n8, b9a
+        n19: f in C -> (fun(f) and dom(f) subset x) and elec(f, dom(f))  by intro b5b
+      n20: forall f: f in C -> (fun(f) and dom(f) subset x) and elec(f, dom(f))  by intro b5a
+      box b21a: let f
+        box b21b: assume n21: f in C
+          n22: f in C -> (fun(f) and dom(f) subset x) and elec(f, dom(f))  by n20(f)
+          n23a: (fun(f) and dom(f) subset x) and elec(f, dom(f))  by apply n22, n21
+          n23: fun(f)                                         by part n23a
+        n24: f in C -> fun(f)                                 by intro b21b
+      n25: forall f: f in C -> fun(f)                         by intro b21a
+      n26a: (forall f: f in C -> fun(f)) and cadena_inc(C)    by both n25, n3
+      n26: forall f, g, x: ((f in C and g in C) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x)
+          by apply lema_cadena_funciones_compatibles(C), n26a
+      n27: (forall f: f in C -> fun(f))
+          and (forall f, g, x: ((f in C and g in C) and x in dom(f)) and x in dom(g)
+          -> val(f, x) = val(g, x))
+          by both n25, n26
+      n28: fun(union(C))                                      by apply teo_pegado(C), n27
+      box b29a: let a
+        box b29b: assume n29: a in dom(union(C))
+          n30: exists f: f in C and a in dom(f)               by apply prop_pegado_dominio(a, C), n29
+          box b31a: let f; assume n31: f in C and a in dom(f)
+            n32: f in C                                       by part n31
+            n33: a in dom(f)                                  by part n31
+            n34: f in C -> (fun(f) and dom(f) subset x) and elec(f, dom(f))  by n20(f)
+            n35a: (fun(f) and dom(f) subset x) and elec(f, dom(f))  by apply n34, n32
+            n35: dom(f) subset x                              by part n35a
+            n36: elec(f, dom(f))                              by part n35a
+            n37: forall z: z in dom(f) -> z in x              by apply def subset(dom(f), x), n35
+            n38: a in dom(f) -> a in x                        by n37(a)
+            n39a: elec(f, dom(f)) and a in dom(f)             by both n36, n33
+            n39: val(f, a) in a                               by apply lema_eleccion_valor(f, dom(f), a), n39a
+            n40a: ((forall f': f' in C -> fun(f'))
+                and (forall f', g, x: ((f' in C and g in C) and x in dom(f')) and x in dom(g)
+                -> val(f', x) = val(g, x))) and f in C
+                by both n27, n32
+            n40b: (((forall f': f' in C -> fun(f'))
+                and (forall f', g, x: ((f' in C and g in C) and x in dom(f')) and x in dom(g)
+                -> val(f', x) = val(g, x))) and f in C) and a in dom(f)
+                by both n40a, n33
+            n40: val(union(C), a) = val(f, a)                 by apply prop_pegado_valor(C, f, a), n40b
+            n41: val(union(C), a) in a                        by rewrite n40, n39
+            n42a: a in x                                      by apply n38, n33
+            n42: a in x and val(union(C), a) in a             by both n42a, n41
+          n43: a in x and val(union(C), a) in a               by obtain n30, b31a
+        n44: a in dom(union(C)) -> a in x and val(union(C), a) in a  by intro b29b
+      n45: forall a: a in dom(union(C)) -> a in x and val(union(C), a) in a  by intro b29a
+      box b46a: let a
+        box b46b: assume n46: a in dom(union(C))
+          n47: a in dom(union(C)) -> a in x and val(union(C), a) in a  by n45(a)
+          n48a: a in x and val(union(C), a) in a              by apply n47, n46
+          n48: val(union(C), a) in a                          by part n48a
+        n49: a in dom(union(C)) -> val(union(C), a) in a      by intro b46b
+      n50: forall a: a in dom(union(C)) -> val(union(C), a) in a  by intro b46a
+      box b51a: let a
+        box b51b: assume n51: a in dom(union(C))
+          n52: a in dom(union(C)) -> a in x and val(union(C), a) in a  by n45(a)
+          n53a: a in x and val(union(C), a) in a              by apply n52, n51
+          n53: a in x                                         by part n53a
+        n54: a in dom(union(C)) -> a in x                     by intro b51b
+      n55: forall a: a in dom(union(C)) -> a in x             by intro b51a
+      n56: dom(union(C)) subset x                             by apply def subset(dom(union(C)), x), n55
+      n57: dom(union(C)) = dom(union(C))                      by refl
+      n58a: fun(union(C)) and dom(union(C)) = dom(union(C))   by both n28, n57
+      n58: (fun(union(C)) and dom(union(C)) = dom(union(C)))
+          and (forall a: a in dom(union(C)) -> val(union(C), a) in a)
+          by both n58a, n50
+      n59: elec(union(C), dom(union(C)))                      by apply def elec(union(C), dom(union(C))), n58
+      n60: dom(union(C)) subset x and elec(union(C), dom(union(C)))  by both n56, n59
+      n61: exists y: y subset x and elec(union(C), y)         by witness dom(union(C)) for n60
+      n62: union(C) in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))
+          by apply lema_eleccion_parcial_elementos(union(C), x), n61
+    n63: C subset sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))
+        and cadena_inc(C)
+        -> union(C) in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))
+        by intro b1b
+qed by intro b1a

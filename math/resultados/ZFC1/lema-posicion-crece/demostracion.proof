@@ -1,0 +1,74 @@
+# lema:posicion-crece
+# Lema
+theorem lema_posicion_crece: forall X, x, z: ((finito(X) and X subset RR) and x in X)
+    and tuple(x, z) in menor_RR
+    -> card_fin(sep{x' => tuple(x', x) in menor_RR}(X)) < card_fin(sep{x' => tuple(x', z) in menor_RR}(X))
+proof
+  box b1a: let X, x, z
+    box b1b: assume n1: ((finito(X) and X subset RR) and x in X) and tuple(x, z) in menor_RR
+      n2: finito(X)                                           by part n1
+      n3: X subset RR                                         by part n1
+      n4: x in X                                              by part n1
+      n5: tuple(x, z) in menor_RR                             by part n1
+      n6: forall y: y in X -> y in RR                         by apply def subset(X, RR), n3
+      box b7a: let y
+        box b7b: assume n7: y in sep{y => tuple(y, x) in menor_RR}(X)
+          n8: y in X and tuple(y, x) in menor_RR
+              by apply prop_separacion_elementos{x' => tuple(x', x) in menor_RR}(X, y), n7
+          n9: y in X                                          by part n8
+          n10: tuple(y, x) in menor_RR                        by part n8
+          n11a: (grupo(RR, mas_RR, cero_RR) and ord_total(menor_RR, RR))
+              and (forall x, y, z: ((x in RR and y in RR) and z in RR) and tuple(x, y) in menor_RR
+              -> tuple(val(mas_RR, tuple(x, z)), val(mas_RR, tuple(y, z))) in menor_RR)
+              by apply def grupo_ord(RR, mas_RR, cero_RR, menor_RR), teo_R_grupo_ordenado
+          n11b: ord_total(menor_RR, RR)                       by part n11a
+          n11: tuple(y, z) in menor_RR                        by apply aux_tot_tr(menor_RR, RR, y, x, z), n11b, n10, n5
+          n12: y in X and tuple(y, z) in menor_RR             by both n9, n11
+          n13: y in sep{x => tuple(x, z) in menor_RR}(X)
+              by apply prop_separacion_elementos{x => tuple(x, z) in menor_RR}(X, y), n12
+        n14: y in sep{y => tuple(y, x) in menor_RR}(X) -> y in sep{x => tuple(x, z) in menor_RR}(X)
+            by intro b7b
+      n15: forall y: y in sep{y' => tuple(y', x) in menor_RR}(X)
+          -> y in sep{x => tuple(x, z) in menor_RR}(X)
+          by intro b7a
+      n16: sep{y => tuple(y, x) in menor_RR}(X) subset sep{x => tuple(x, z) in menor_RR}(X)
+          by apply def subset(sep{y => tuple(y, x) in menor_RR}(X), sep{x => tuple(x, z) in menor_RR}(X)),
+              n15
+      n17: x in X and tuple(x, z) in menor_RR                 by both n4, n5
+      n18: x in sep{x => tuple(x, z) in menor_RR}(X)
+          by apply prop_separacion_elementos{x => tuple(x, z) in menor_RR}(X, x), n17
+      n19: x in sep{y => tuple(y, x) in menor_RR}(X) <-> x in X and tuple(x, x) in menor_RR
+          by prop_separacion_elementos{x' => tuple(x', x) in menor_RR}(X, x)
+      n20a: (grupo(RR, mas_RR, cero_RR) and ord_total(menor_RR, RR))
+          and (forall x, y, z: ((x in RR and y in RR) and z in RR) and tuple(x, y) in menor_RR
+          -> tuple(val(mas_RR, tuple(x, z)), val(mas_RR, tuple(y, z))) in menor_RR)
+          by apply def grupo_ord(RR, mas_RR, cero_RR, menor_RR), teo_R_grupo_ordenado
+      n20b: ord_total(menor_RR, RR)                           by part n20a
+      box b20a: assume n20c: tuple(x, x) in menor_RR
+        n20d: false                                           by apply aux_tot_irr(menor_RR, RR, x), n20b, n20c
+      n20: not tuple(x, x) in menor_RR                        by intro b20a
+      box b21a: assume n21: sep{y => tuple(y, x) in menor_RR}(X) = sep{x => tuple(x, z) in menor_RR}(X)
+        n22: x in sep{y => tuple(y, x) in menor_RR}(X)        by rewrite n21, n18
+        n23a: x in X and tuple(x, x) in menor_RR              by apply n19, n22
+        n23b: tuple(x, x) in menor_RR                         by part n23a
+        n23: false                                            by apply n20, n23b
+      n24: sep{y => tuple(y, x) in menor_RR}(X) != sep{x => tuple(x, z) in menor_RR}(X)  by intro b21a
+      n25: sep{x => tuple(x, z) in menor_RR}(X) subset X
+          by lema_separacion_contenida{x, y => tuple(x, z) in menor_RR}(X)
+      n26a: finito(X) and sep{x => tuple(x, z) in menor_RR}(X) subset X  by both n2, n25
+      n26: finito(sep{x => tuple(x, z) in menor_RR}(X))
+          by apply cor_subconjunto_finito(X, sep{x => tuple(x, z) in menor_RR}(X)), n26a
+      n27a: finito(sep{x => tuple(x, z) in menor_RR}(X))
+          and sep{y => tuple(y, x) in menor_RR}(X) subset sep{x => tuple(x, z) in menor_RR}(X)
+          by both n26, n16
+      n27b: (finito(sep{x => tuple(x, z) in menor_RR}(X))
+          and sep{y => tuple(y, x) in menor_RR}(X) subset sep{x => tuple(x, z) in menor_RR}(X))
+          and sep{y => tuple(y, x) in menor_RR}(X) != sep{x => tuple(x, z) in menor_RR}(X)
+          by both n27a, n24
+      n27: card_fin(sep{y => tuple(y, x) in menor_RR}(X)) < card_fin(sep{x => tuple(x, z) in menor_RR}(X))
+          by apply prop_subconjunto_propio_menor(sep{x => tuple(x, z) in menor_RR}(X),
+              sep{y => tuple(y, x) in menor_RR}(X)), n27b
+    n28: ((finito(X) and X subset RR) and x in X) and tuple(x, z) in menor_RR
+        -> card_fin(sep{y => tuple(y, x) in menor_RR}(X)) < card_fin(sep{x => tuple(x, z) in menor_RR}(X))
+        by intro b1b
+qed by intro b1a

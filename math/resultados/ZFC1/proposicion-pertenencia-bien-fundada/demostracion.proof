@@ -1,0 +1,38 @@
+# prop:pertenencia-bien-fundada
+# Proposición
+theorem prop_pertenencia_bien_fundada: forall A: bien_fundada(pert(A), A)
+proof
+  box b1a: let A
+    box b1b: let X
+      box b1c: assume n1: X subset A and X != empty
+        n2: X != empty                                        by part n1
+        n3: exists y: y in X                                  by apply prop_no_vacio(X), n2
+        n4: exists y: y in X and not (exists z: z in y and z in X)  by apply Fund(X), n3
+        box b5a: let m; assume n5: m in X and not (exists z: z in m and z in X)
+          n6: m in X                                          by part n5
+          n7: not (exists z: z in m and z in X)               by part n5
+          n8: forall z: not (z in m and z in X)               by apply prop_der_neg_exists{x => x in m and x in X}, n7
+          box b9a: let x
+            box b9b: assume n9: x in X
+              n10: not (x in m and x in X)                    by n8(x)
+              n11: tuple(x, m) in pert(A) <-> (x in A and m in A) and x in m
+                  by prop_pertenencia_par(x, m, A)
+              box b12a: assume n12a: tuple(x, m) in pert(A)
+                n12b: (x in A and m in A) and x in m          by apply n11, n12a
+                n12c: x in m                                  by part n12b
+                n12d: x in m and x in X                       by both n12c, n9
+                n12e: false                                   by apply n10, n12d
+              n12: not tuple(x, m) in pert(A)                 by intro b12a
+            n13: x in X -> not tuple(x, m) in pert(A)         by intro b9b
+          n14: forall x: x in X -> not tuple(x, m) in pert(A)  by intro b9a
+          n15: m in X and (forall x: x in X -> not tuple(x, m) in pert(A))  by both n6, n14
+          n16: exists m: m in X and (forall x: x in X -> not tuple(x, m) in pert(A))  by witness m for n15
+        n17: exists m: m in X and (forall x: x in X -> not tuple(x, m) in pert(A))  by obtain n4, b5a
+      n18: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in pert(A))
+          by intro b1c
+    n19: forall X: X subset A and X != empty -> exists m: m in X
+        and (forall x: x in X -> not tuple(x, m) in pert(A))
+        by intro b1b
+    n20: bien_fundada(pert(A), A)                             by apply def bien_fundada(pert(A), A), n19
+qed by intro b1a

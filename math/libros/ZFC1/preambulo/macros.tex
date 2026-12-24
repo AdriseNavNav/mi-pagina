@@ -1,0 +1,341 @@
+%======================================================================
+%  macros.tex --- Notación del libro
+%  (Toda la notación se introduce y justifica en el texto; este archivo
+%   solo fija su forma tipográfica.)
+%======================================================================
+
+% --- Definiciones en el texto (negrita + entrada en el índice) ----------
+% \dfn{término}  o  \dfn[entrada del índice]{término}
+% La entrada, si se da, es la que se imprime en el índice («suma de ordinales» para
+% \dfn{suma}). Las tildes no cuentan para el orden alfabético: la clave de ordenación
+% es la entrada sin ellas, salvo que se escriba de forma explícita (clave@entrada).
+\ExplSyntaxOn
+\tl_new:N \l__libro_clave_tl
+\cs_new_protected:Npn \libro_indice:n #1
+  {
+    \tl_set:Nn \l__libro_clave_tl {#1}
+    \tl_if_in:NnF \l__libro_clave_tl { @ }
+      {
+        \tl_replace_all:Nnn \l__libro_clave_tl { á } { a }
+        \tl_replace_all:Nnn \l__libro_clave_tl { é } { e }
+        \tl_replace_all:Nnn \l__libro_clave_tl { í } { i }
+        \tl_replace_all:Nnn \l__libro_clave_tl { ó } { o }
+        \tl_replace_all:Nnn \l__libro_clave_tl { ú } { u }
+        \tl_if_eq:NnF \l__libro_clave_tl {#1}
+          { \tl_put_right:Nn \l__libro_clave_tl { @ #1 } }
+      }
+    \exp_args:NV \index \l__libro_clave_tl
+  }
+\NewDocumentCommand { \dfn } { o m }
+  { \textbf {#2} \IfNoValueTF {#1} { \libro_indice:n {#2} } { \libro_indice:n {#1} } }
+\ExplSyntaxOff
+
+% --- Lógica ---------------------------------------------------------------
+\newcommand{\Lang}{\mathcal{L}}
+\newcommand{\Lin}{\mathcal{L}_{\in}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Term}{\mathrm{Term}}
+\newcommand{\Frm}{\mathrm{Form}}
+\newcommand{\Sent}{\mathrm{Sent}}
+\DeclareMathOperator{\Lib}{Lib}             % variables libres
+\DeclareMathOperator{\Lig}{Lig}             % variables ligadas
+\DeclareMathOperator{\Sim}{sim}             % símbolos de una expresión
+\DeclareMathOperator{\lon}{long}            % longitud de una expresión
+\newcommand{\sust}[3]{#1[#2\mathbin{:=}#3]} % sustitución  phi[x:=t]
+\newcommand{\str}[1]{\mathfrak{#1}}         % estructuras
+\newcommand{\asg}[3]{#1[#2\mapsto #3]}      % asignación modificada
+\newcommand{\sat}{\models}
+\newcommand{\nsat}{\not\models}
+\newcommand{\der}{\vdash}
+\newcommand{\nder}{\nvdash}
+\newcommand{\eqder}{\dashv\vdash}
+\newcommand{\gn}[1]{\ulcorner #1\urcorner}  % código de Gödel
+\DeclareMathOperator{\Con}{Con}
+\newcommand{\ent}{\Longrightarrow}          % implicación metalingüística
+\newcommand{\sii}{\Longleftrightarrow}      % equivalencia metalingüística
+\newcommand{\defeq}{\mathrel{:\Longleftrightarrow}}
+
+% --- Teorías y axiomas ----------------------------------------------------
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\Zer}{\mathsf{Z}}
+\newcommand{\ZC}{\mathsf{ZC}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\AC}{\mathsf{AC}}
+\newcommand{\ACw}{\mathsf{AC}_{\omega}}
+\newcommand{\DC}{\mathsf{DC}}
+\newcommand{\CH}{\mathsf{CH}}
+\newcommand{\GCH}{\mathsf{GCH}}
+\newcommand{\Ax}[1]{\textsf{#1}}            % nombre de axioma: \Ax{Ext}
+
+% --- Conjuntos: notación básica ------------------------------------------
+\newcommand{\vacio}{\varnothing}
+\newcommand{\pow}{\mathcal{P}}
+\newcommand{\setof}[2]{\{\,#1\mid #2\,\}}
+\newcommand{\setin}[3]{\{\,#1\in #2\mid #3\,\}}
+\newcommand{\op}[2]{\langle #1,#2\rangle}
+\newcommand{\tup}[1]{\langle #1\rangle}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\campo}{campo}
+\newcommand{\restr}{\mathbin{\upharpoonright}}
+\newcommand{\funcs}[2]{{}^{#1}#2}           % conjunto de funciones de #1 en #2
+\newcommand{\finseq}[1]{{}^{<\omega}#1}     % sucesiones finitas
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\conc}{\mathbin{{}^\frown}}
+\DeclareMathOperator{\Fun}{Fun}
+\DeclareMathOperator{\Rel}{Rel}
+\DeclareMathOperator{\Iny}{Iny}
+\DeclareMathOperator{\Sob}{Sob}
+\DeclareMathOperator{\Biy}{Biy}
+\DeclareMathOperator{\Elec}{Elec}            % función de elección
+\DeclareMathOperator{\EsOrd}{Ord}          % α es un ordinal
+\DeclareMathOperator{\EsLim}{Lim}          % α es un ordinal límite
+\DeclareMathOperator{\FN}{FN}               % forma normal de un ordinal en una base
+\newcommand{\cbase}[3]{\mathrm{T}_{#1}^{#2}(#3)}   % cambio de la base #1 por #2 en la representación hereditaria
+\newcommand{\goodstein}[1]{\mathrm{G}_{#1}}        % sucesión de Goodstein de m
+
+% Elección (capítulo 18)
+\newcommand{\ordind}[3]{{#1}^{#2}_{#3}}               % orden inducido por una aplicación
+\DeclareMathOperator{\hartogs}{h}
+\DeclareMathOperator{\Cad}{Cad}
+\DeclareMathOperator{\OInd}{OInd}
+\DeclareMathOperator{\Maxl}{Maxl}
+\newcommand{\incsub}[1]{{\subseteq}_{#1}}
+\newcommand{\CadI}{\operatorname{Cad}_{\subseteq}}
+\DeclareMathOperator{\BienF}{BF}
+\DeclareMathOperator{\Filtro}{Filtro}
+\DeclareMathOperator{\UFiltro}{Ultrafiltro}
+\DeclareMathOperator{\EspVec}{EspVec}
+\DeclareMathOperator{\Subesp}{Subesp}
+\DeclareMathOperator{\LI}{LI}
+\DeclareMathOperator{\BaseV}{Base}
+\DeclareMathOperator{\Ideal}{Ideal}
+\DeclareMathOperator{\IdealMax}{IdealMax}
+\newcommand{\generado}[1]{\langle #1\rangle}
+\newcommand{\pertsub}[1]{{\in_{#1}}}       % la pertenencia entre los elementos de A
+\DeclareMathOperator{\Trans}{Trans}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Peano}{Peano}
+\DeclareMathOperator{\Fin}{Fin}            % conjunto finito
+\DeclareMathOperator{\DInf}{DInf}          % conjunto Dedekind-infinito
+\DeclareMathOperator{\BO}{BO}              % buen orden estricto
+\DeclareMathOperator{\OP}{OP}              % orden parcial
+\DeclareMathOperator{\OrdP}{OP}            % orden parcial (cajas formales)
+\DeclareMathOperator{\OrdE}{OE}            % orden estricto
+\DeclareMathOperator{\OrdT}{OT}            % orden estricto total
+\DeclareMathOperator{\Refl}{Refl}          % relación reflexiva en un conjunto
+\DeclareMathOperator{\Irrefl}{Irrefl}      % irreflexiva
+\DeclareMathOperator{\Simetrica}{Sim}            % simétrica
+\DeclareMathOperator{\Antisim}{Antisim}    % antisimétrica
+\DeclareMathOperator{\Tr}{Tr}              % relación transitiva
+\DeclareMathOperator{\Conexa}{Conex}       % conexa en un conjunto
+\DeclareMathOperator{\Equiv}{Equiv}        % relación de equivalencia
+\DeclareMathOperator{\Part}{Part}          % partición
+\DeclareMathOperator{\pred}{pred}          % segmento inicial pred(A,a,R)
+\newcommand{\inyec}{\rightarrowtail}
+\newcommand{\sobre}{\twoheadrightarrow}
+\newcommand{\biyec}{\xrightarrow{\;\sim\;}}
+\newcommand{\clase}[2]{[#1]_{#2}}
+\newcommand{\cociente}[2]{#1/#2}
+\newcommand{\suc}{\operatorname{S}}
+
+% --- Clases -----------------------------------------------------------------
+\newcommand{\clA}{\mathbf{A}}
+\newcommand{\clB}{\mathbf{B}}
+\newcommand{\clC}{\mathbf{C}}
+\newcommand{\clF}{\mathbf{F}}
+\newcommand{\clG}{\mathbf{G}}
+\newcommand{\clH}{\mathbf{H}}
+\newcommand{\clR}{\mathbf{R}}
+\newcommand{\clM}{\mathbf{M}}
+\newcommand{\clN}{\mathbf{N}}
+\newcommand{\clZ}{\mathbf{Z}}
+\newcommand{\V}{\mathbf{V}}
+\newcommand{\Ord}{\mathbf{Ord}}
+\newcommand{\Card}{\mathbf{Card}}
+\newcommand{\WF}{\mathbf{WF}}
+\newcommand{\Lc}{\mathbf{L}}
+\newcommand{\Lim}{\mathbf{Lim}}
+
+% --- Ordinales y cardinales ------------------------------------------------
+\DeclareMathOperator{\cf}{cf}
+\DeclareMathOperator{\ct}{ct}               % clausura transitiva
+\DeclareMathOperator{\rg}{rg}               % rango (de von Neumann)
+\DeclareMathOperator{\tipo}{tipo}           % tipo de orden
+\newcommand{\eqp}{\approx}
+\newcommand{\neqp}{\not\approx}
+\newcommand{\leqc}{\preccurlyeq}
+\newcommand{\lc}{\prec}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\Alg}{\mathbb{A}}                % números reales algebraicos
+\newcommand{\cardt}[1]{\lVert #1\rVert}     % cardinal de un conjunto cualquiera
+\newcommand{\alef}[1]{\aleph_{#1}}
+\newcommand{\bet}[1]{\beth_{#1}}
+\DeclareMathOperator{\EsCard}{Card}       % κ es un cardinal
+\DeclareMathOperator{\Cofin}{Cofin}
+\DeclareMathOperator{\Reg}{Reg}
+\DeclareMathOperator{\LimF}{LimF}
+\DeclareMathOperator{\Inac}{Inac}
+\DeclareMathOperator{\DInac}{DInac}
+\newcommand{\uniter}[2]{\operatorname{U}_{#2}(#1)}   % x, ⋃x, ⋃⋃x, …
+\newcommand{\niv}[1]{V_{#1}}                % nivel de la jerarquía acumulativa
+\newcommand{\trueque}[1]{\widehat{#1}}      % intercambio de ∅ y {∅}
+% Fórmulas codificadas y satisfacción (capítulo 22)
+\newcommand{\cat}{\mathbin{{}^{\frown}}}     % s prolongada con x
+\newcommand{\valv}[2]{\mathrm{v}_{#2}(#1)}   % valor de la variable #2 en la sucesión #1
+\newcommand{\cpe}[2]{(#1\mathbin{\dot\in}#2)}
+\newcommand{\cig}[2]{(#1\mathbin{\dot=}#2)}
+\newcommand{\cnc}[1]{\mathord{\dot{\barwedge}}#1}
+\newcommand{\cex}[1]{\mathord{\dot\exists}#1}
+\newcommand{\cfa}{\dot\bot}
+\newcommand{\cneg}[1]{\mathord{\dot\neg}#1}
+\newcommand{\cyy}[1]{\mathop{\dot{\bigwedge}}#1}
+\newcommand{\cdis}[2]{(#1\mathbin{\dot\vee}#2)}
+\newcommand{\cimp}[2]{(#1\mathbin{\dot\to}#2)}
+\newcommand{\csii}[2]{(#1\mathbin{\dot\leftrightarrow}#2)}
+\newcommand{\cto}[1]{\mathord{\dot\forall}#1}
+\DeclareMathOperator{\Dist}{Dist}            % código de «x es distinto de a»
+\DeclareMathOperator{\Diag}{Diag}            % código de la fórmula c aplicada a su propio código
+\newcommand{\ordrg}[1]{{<^{\rg}_{#1}}}       % tener menor rango, entre elementos de A
+\newcommand{\Satf}[2]{\operatorname{Sat}_{#1,#2}}
+\newcommand{\satisf}[4]{\op{#1}{#2}\models #3[#4]}
+\newcommand{\verda}[3]{\op{#1}{#2}\models #3}
+\DeclareMathOperator{\Cerr}{Cerr}            % clase cerrada para las reglas de formación
+\newcommand{\codn}[1]{{\Cod_{#1}}}            % códigos de las fórmulas con n variables
+\newcommand{\ceq}[1]{\mathsf{Esq}(#1)}          % axioma codificado con matriz d
+\newcommand{\csp}[1]{\mathsf{Sep}(#1)}          % axioma de separación codificado
+\newcommand{\ccl}[1]{\mathsf{Col}(#1)}          % axioma de colección codificado
+\DeclareMathOperator{\Mod}{Mod}              % ⟨M,E⟩ es modelo de un conjunto de códigos
+\newcommand{\modelo}[3]{\Mod(#1,#2,#3)}
+\newcommand{\Demt}[1]{\operatorname{Dem}_{#1}}   % «x es verdadero en los modelos de alguna parte finita de T»
+\newcommand{\HF}{\mathrm{HF}}               % conjuntos hereditariamente finitos (metateoría)
+\newcommand{\nom}[1]{\underline{#1}}        % término cerrado que designa un conjunto hereditariamente finito
+\newcommand{\cods}[1]{#1^{\sharp}}          % códigos de las sentencias de una teoría
+\DeclareMathOperator{\cony}{con}            % códigos de las conyuntivas de una fórmula
+\DeclareMathOperator{\Verd}{Verd}
+\DeclareMathOperator{\Cod}{Cod}             % códigos de las fórmulas con n variables libres
+\DeclareMathOperator{\EsWF}{WF}
+% El universo construible (capítulo 23)
+\newcommand{\dfnd}[3]{\operatorname{D}_{#1}(#2,#3)} % subconjunto de #1 definido por el código #2 y los parámetros #3
+\DeclareMathOperator{\Defi}{Def}            % subconjuntos definibles
+\newcommand{\Defp}[1]{\Defi(#1)}
+\newcommand{\ctr}{\mathsf{trans}}            % código de «x es transitivo»
+\newcommand{\cord}{\mathsf{ord}}             % código de «x es un ordinal»
+\newcommand{\nic}[1]{L_{#1}}                % nivel de la jerarquía construible
+\DeclareMathOperator{\Constr}{Constr}       % conjunto construible
+\DeclareMathOperator{\rgL}{rg_L}            % rango construible
+\newcommand{\VL}{\V\mathord{=}\Lc}          % axioma de constructibilidad
+
+% --- Forcing (capítulo 24) -----------------------------------------------------
+\DeclareMathOperator{\OC}{OC}                % orden de condiciones
+\DeclareMathOperator{\CDen}{Den}             % conjunto denso de condiciones
+\DeclareMathOperator{\FilO}{FilO}            % filtro de un orden de condiciones
+\DeclareMathOperator{\Gnr}{Gen}              % filtro genérico
+\DeclareMathOperator{\CNom}{CN}              % conjunto cerrado por nombres
+\DeclareMathOperator{\ACad}{ACad}            % anticadena
+\DeclareMathOperator{\ccc}{ccc}              % condición de cadena numerable
+\DeclareMathOperator{\GrAut}{GrAut}          % grupo de automorfismos
+\DeclareMathOperator{\SisSim}{SisSim}        % sistema simétrico
+\DeclareMathOperator{\Fij}{Fij}              % automorfismos que fijan un conjunto
+\newcommand{\sisC}{\mathcal{F}_{\mathrm{C}}}  % sistema simétrico de Cohen
+\DeclareMathOperator{\Fn}{Fn}                % funciones finitas con valores en 2
+\newcommand{\compat}[3]{#1\mathrel{\|_{#3}}#2}        % p y q son compatibles en R
+\newcommand{\valn}[2]{\operatorname{val}_{#1}(#2)}    % valor de un nombre
+\newcommand{\extg}[2]{#1[#2]}                         % extensión genérica
+\newcommand{\nomc}[1]{\check{#1}}                     % nombre canónico
+\newcommand{\nomg}[1]{\Gamma_{#1}}                    % nombre del filtro genérico
+\newcommand{\nomp}[2]{\operatorname{up}(#1,#2)}       % nombre del par
+\newcommand{\nomo}[2]{\operatorname{op}(#1,#2)}       % nombre del par ordenado
+\newcommand{\nomf}[1]{\operatorname{nf}(#1)}          % nombre de una función
+\newcommand{\fuco}[2]{\operatorname{I}_{#1}(#2)}      % condiciones que fuerzan la igualdad de las coordenadas
+\newcommand{\figu}[3]{\llbracket #2=#3\rrbracket_{#1}}    % condiciones que fuerzan x = y
+\newcommand{\fper}[3]{\llbracket #2\in#3\rrbracket_{#1}}  % condiciones que fuerzan x ∈ y
+\newcommand{\oinv}[1]{{\supseteq}_{#1}}               % orden inverso de la inclusión
+\newcommand{\accn}[2]{#1_{*}(#2)}                     % acción de un automorfismo sobre un nombre
+\newcommand{\NSim}[2]{\operatorname{Sim}_{#1}(#2)}    % nombre simétrico
+\newcommand{\HSim}[2]{\operatorname{HS}_{#1}(#2)}     % nombre hereditariamente simétrico
+\newcommand{\tras}[2]{#1\cdot #2}                     % condición trasladada por una permutación
+\newcommand{\perc}[1]{\widehat{#1}}                   % automorfismo inducido por una permutación
+\newcommand{\nomr}[1]{\dot a_{#1}}                    % nombre del n-ésimo conjunto genérico
+\newcommand{\nomA}{\dot A}                            % nombre del conjunto de los conjuntos genéricos
+\newcommand{\fuerza}{\Vdash}                          % relación de forcing
+\newcommand{\nfuerza}{\nVdash}
+\DeclareMathOperator{\Exten}{Exten}
+\DeclareMathOperator{\Colap}{Colap}
+\DeclareMathOperator{\scott}{sc}
+\newcommand{\cont}{\mathfrak{c}}            % cardinal del continuo
+
+% --- Sistemas numéricos ----------------------------------------------------
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\II}{\mathbb{I}}               % números irracionales
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\converge}[2]{\lim #1=#2}          % la sucesión #1 converge a #2
+\newcommand{\Serie}[2]{\sum #1=#2}        % la serie de término #1 tiene suma #2
+\newcommand{\Icc}[2]{\mathopen{[}#1,#2\mathclose{]}}   % intervalo cerrado
+\newcommand{\eul}{\mathrm{e}}              % el número e
+\newcommand{\fac}[1]{#1!}                 % factorial
+\DeclareMathOperator{\SP}{SP}               % sumas parciales
+\DeclareMathOperator{\Cauchy}{Cauchy}
+\DeclareMathOperator{\Cont}{Cont}           % continuidad en un punto
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\OO}{\mathbb{O}}
+\newcommand{\clz}[2]{[#1,#2]_{\ZZ}}
+\newcommand{\clq}[2]{[#1,#2]_{\QQ}}
+\newcommand{\corte}[1]{{#1}^{*}}
+\DeclareMathOperator{\Cort}{Cort}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+% Estructuras algebraicas (predicados que introduce el capítulo 12)
+\DeclareMathOperator{\Grupo}{Grupo}          % grupo abeliano
+\DeclareMathOperator{\GrupoOrd}{GrupoOrd}    % grupo abeliano ordenado
+\DeclareMathOperator{\Anillo}{Anillo}        % anillo conmutativo con unidad
+\DeclareMathOperator{\AnilloAs}{AnilloAs}    % anillo asociativo con unidad
+\DeclareMathOperator{\Dominio}{Dominio}      % dominio de integridad
+\DeclareMathOperator{\Cuerpo}{Cuerpo}
+\DeclareMathOperator{\AnOrd}{AnOrd}          % anillo ordenado
+\DeclareMathOperator{\CuerpoOrd}{CuerpoOrd}  % cuerpo ordenado
+\DeclareMathOperator{\CuerpoArq}{CuerpoArq}  % cuerpo ordenado arquimediano
+\DeclareMathOperator{\Completo}{Completo}    % cuerpo ordenado completo
+\DeclareMathOperator{\Cota}{Cota}            % cota superior de un conjunto
+\DeclareMathOperator{\Supr}{Sup}             % supremo de un conjunto
+\DeclareMathOperator{\ODenso}{Denso}         % orden denso sin extremos
+\DeclareMathOperator{\Hom}{Hom}              % homomorfismo de anillos
+\DeclareMathOperator{\Primo}{Primo}          % entero primo
+\DeclareMathOperator{\SucP}{SucP}            % sucesión no decreciente de primos
+\newcommand{\rescierre}{\textup{(Resultado de cierre.)}}% marca los resultados que usa la regla Cierre
+\DeclareMathOperator{\Real}{Re}
+\DeclareMathOperator{\Imag}{Im}
+\newcommand{\conj}[1]{\overline{#1}}
+\newcommand{\ic}{\mathrm{i}}                 % unidad imaginaria
+\newcommand{\qi}{\mathbf{i}}                 % unidades cuaternias
+\newcommand{\qj}{\mathbf{j}}
+\newcommand{\qk}{\mathbf{k}}
+\newcommand{\ql}{\ell}                       % la unidad l de los octoniones
+\newcommand{\Nor}{\operatorname{N}_{\HH}}     % norma de un cuaternión
+\newcommand{\NorO}{\operatorname{N}_{\OO}}    % norma de un octonión
+\DeclareMathOperator{\Pol}{Pol}             % anillo de polinomios
+\DeclareMathOperator{\mcd}{mcd}
+\DeclareMathOperator{\mcm}{mcm}
+% imágenes de un natural n, de un entero z y de un racional q en una estructura A
+\DeclareMathOperator{\nat}{nat}              % \nat_A(n)
+\DeclareMathOperator{\Ent}{ent}              % \Ent_A(z)
+\DeclareMathOperator{\Rac}{rac}              % \Rac_A(q)
+\DeclareMathOperator{\gr}{gr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\sop}{sop}
+\DeclareMathOperator{\coefp}{cp}
+
+% --- Varios -------------------------------------------------------------------
+\newcommand{\tq}{\mid}
+\newcommand{\eps}{\varepsilon}
+\renewcommand{\phi}{\varphi}
+\newcommand{\ord}[1]{#1^{\mathrm{o}}}
+
+% Operación iterada genérica (monoide)
+\newcommand{\bigast}{\mathop{\mathchoice{\vcenter{\hbox{\huge$\ast$}}}%
+  {\vcenter{\hbox{\Large$\ast$}}}{\ast}{\ast}}\displaylimits}
+\newcommand{\iterada}[5]{\bigast\nolimits^{#1,#2,#3}_{#4}#5}  % A, operación, elemento inicial, i<n, término

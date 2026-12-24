@@ -1,0 +1,64 @@
+# lema:cauchy-converge
+# Lema
+theorem lema_cauchy_converge: forall x: cauchy(x) -> exists L: converge(x, L)
+proof
+  box b1a: let x
+    box b1b: assume n1: cauchy(x)
+      n2: app(x, omega, RR)
+          and (forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> exists N: N in omega
+          and (forall m: m in omega -> forall n: n in omega -> N <= m and N <= n
+          -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+          val(mas_RR, tuple(val(x, m), opuesto(RR, mas_RR, cero_RR, val(x, n))))), epsilon) in menor_RR))
+          by apply def cauchy(x), n1
+      n3: app(x, omega, RR)                                   by part n2
+      n4: exists c: c in RR
+          and (forall n: n in omega -> tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(x, n)), c) in menor_RR
+          or abs(RR, mas_RR, cero_RR, menor_RR, val(x, n)) = c)
+          by apply lema_cauchy_acotada(x), n1
+      box b5a: let c; assume n5: c in RR
+          and (forall n: n in omega -> tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(x, n)), c) in menor_RR
+          or abs(RR, mas_RR, cero_RR, menor_RR, val(x, n)) = c)
+        n6a: c in RR                                          by part n5
+        n6b: app(x, omega, RR) and c in RR                    by both n3, n6a
+        n6c: forall n: n in omega -> tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(x, n)), c) in menor_RR
+            or abs(RR, mas_RR, cero_RR, menor_RR, val(x, n)) = c
+            by part n5
+        n6d: (app(x, omega, RR) and c in RR)
+            and (forall n: n in omega
+            -> tuple(abs(RR, mas_RR, cero_RR, menor_RR, val(x, n)), c) in menor_RR
+            or abs(RR, mas_RR, cero_RR, menor_RR, val(x, n)) = c)
+            by both n6b, n6c
+        n6: exists L: L in RR
+            and (forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> forall N: N in omega -> exists n:
+            n in omega
+            and (N <= n
+            and tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+            val(mas_RR, tuple(val(x, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR))
+            by apply lema_punto_acumulacion(x, c), n6d
+        box b7a: let L; assume n7: L in RR
+            and (forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> forall N: N in omega -> exists n:
+            n in omega
+            and (N <= n
+            and tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+            val(mas_RR, tuple(val(x, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR))
+          n8a: L in RR                                        by part n7
+          n8b: cauchy(x) and L in RR                          by both n1, n8a
+          n8c: forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> forall N: N in omega -> exists n:
+              n in omega
+              and (N <= n
+              and tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(val(x, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR)
+              by part n7
+          n8d: (cauchy(x) and L in RR)
+              and (forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> forall N: N in omega
+              -> exists n: n in omega
+              and (N <= n
+              and tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(val(x, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR))
+              by both n8b, n8c
+          n8: converge(x, L)                                  by apply lema_cauchy_acumulacion(x, L), n8d
+          n9: exists L: converge(x, L)                        by witness L for n8
+        n10: exists L: converge(x, L)                         by obtain n6, b7a
+      n11: exists L: converge(x, L)                           by obtain n4, b5a
+    n12: cauchy(x) -> exists L: converge(x, L)                by intro b1b
+qed by intro b1a

@@ -1,0 +1,26 @@
+# prop:valor-nombre-del-par-ordenado
+# Proposición
+theorem prop_valor_nombre_del_par_ordenado: forall G, x, y: empty in G
+    -> valn(G, nom_tupla(x, y)) = tuple(valn(G, x), valn(G, y))
+proof
+  box b1a: let G, x, y
+    box b1b: assume n1: empty in G
+      n2: nom_tupla(x, y) = nom_par(nom_par(x, x), nom_par(x, y))  by def nom_tupla(x, y)
+      n3: valn(G, nom_par(nom_par(x, x), nom_par(x, y))) = pair(valn(G, nom_par(x, x)),
+          valn(G, nom_par(x, y)))
+          by apply prop_valor_nombre_del_par(G, nom_par(x, x), nom_par(x, y)), n1
+      n4: valn(G, nom_par(x, x)) = pair(valn(G, x), valn(G, x))
+          by apply prop_valor_nombre_del_par(G, x, x), n1
+      n5: valn(G, nom_par(x, y)) = pair(valn(G, x), valn(G, y))
+          by apply prop_valor_nombre_del_par(G, x, y), n1
+      n6: tuple(valn(G, x), valn(G, y)) = pair(pair(valn(G, x), valn(G, x)), pair(valn(G, x), valn(G, y)))
+          by def tuple(valn(G, x), valn(G, y))
+      n7a: valn(G, nom_tupla(x, y)) = pair(valn(G, nom_par(x, x)), valn(G, nom_par(x, y)))
+          by rewrite n2, n3
+      n7b: valn(G, nom_tupla(x, y)) = pair(pair(valn(G, x), valn(G, x)), valn(G, nom_par(x, y)))
+          by rewrite n4, n7a
+      n7c: valn(G, nom_tupla(x, y)) = pair(pair(valn(G, x), valn(G, x)), pair(valn(G, x), valn(G, y)))
+          by rewrite n5, n7b
+      n7: valn(G, nom_tupla(x, y)) = tuple(valn(G, x), valn(G, y))  by rewrite n6, n7c
+    n8: empty in G -> valn(G, nom_tupla(x, y)) = tuple(valn(G, x), valn(G, y))  by intro b1b
+qed by intro b1a

@@ -1,0 +1,300 @@
+# lema:factorizacion-constante
+# Lema
+theorem lema_factorizacion_constante: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+    uno_P, p:
+    ((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and grado(cero_A, p, 0) -> exists c, t:
+    ((app(c, omega, A) and app(t, omega, P))
+    and (forall i: i in omega
+    -> val(t, i) = val(mas_P,
+    tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(c, i), 0))))))
+    and p = val(por_P, tuple(monomio(A, cero_A, val(p, 0), 0), prod_fin(P, por_P, uno_P, t, 0)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p
+    box b1b: assume n1:
+        ((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and grado(cero_A, p, 0)
+      n2: p in P                                              by part n1
+      n3: grado(cero_A, p, 0)                                 by part n1
+      n4: grado_men(cero_A, p, suc(0)) and val(p, 0) != cero_A  by apply def grado(cero_A, p, 0), n3
+      n5: grado_men(cero_A, p, suc(0))                        by part n4
+      n6: 1 = suc(0)                                          by def 1
+      n7: grado_men(cero_A, p, 1)                             by rewrite n6, n5
+      n8a: (anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P
+          by part n1
+      n8b: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+          and grado_men(cero_A, p, 1)
+          by both n8a, n7
+      n8: p = monomio(A, cero_A, val(p, 0), 0)
+          by apply lema_polinomio_constante(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+              uno_P, p), n8b
+      n9a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n9b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n9a
+      n9c: ((((app(mas_A, prod(A, A), A) and cero_A in A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(mas_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(x, val(mas_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))))
+          and (forall x: x in A -> val(mas_A, tuple(x, cero_A)) = x))
+          and (forall x: x in A -> exists y: y in A and val(mas_A, tuple(x, y)) = cero_A)
+          by apply def grupo(A, mas_A, cero_A), n9b
+      n9: cero_A in A                                         by part n9c
+      n10a: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n9a
+      n10: uno_A in A                                         by part n10a
+      n11a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n11b: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n9b, n11a
+      n11c: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A
+          by both n11b, n10
+      n11d: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and 1 in omega
+          by both n11c, prop_uno_en_omega
+      n11e: monomio(A, cero_A, uno_A, 1) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              uno_A, 1), n11d
+      n11f: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, uno_A, 1) in P
+          by both n11a, n11e
+      n11g: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n11h: anillo(P, mas_P, por_P, cero_P, uno_P)
+          by apply teo_anillo_polinomios(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n11g
+      n11i: grupo(P, mas_P, cero_P)                           by apply prop_anillo_grupo(P, mas_P, por_P, cero_P, uno_P), n11h
+      n11j: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and cero_A in A
+          by both n11b, n9
+      n11k: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and cero_A in A)
+          and 0 in omega
+          by both n11j, prop_cero_en_omega
+      n11l: monomio(A, cero_A, cero_A, 0) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              cero_A, 0), n11k
+      n11m: grupo(P, mas_P, cero_P) and monomio(A, cero_A, cero_A, 0) in P  by both n11i, n11l
+      n11n: opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)) in P
+          by apply prop_opuesto_en_grupo(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)), n11m
+      n11o: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, uno_A, 1) in P)
+          and opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)) in P
+          by both n11f, n11n
+      n11: val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))) in P
+          by apply lema_polinomio_suma_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0))), n11o
+      n12: app(prod(omega, pair(cero_A, cero_A)), omega, A)
+          by apply lema_constante_aplicacion(cero_A, A, omega), n9
+      n13: app(prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), omega, P)
+          by apply lema_constante_aplicacion(val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))), P, omega), n11
+      box b14a: let i
+        box b14b: assume n14: i in omega
+          n15: val(prod(omega, pair(cero_A, cero_A)), i) = cero_A
+              by apply lema_constante_valor(i, omega, cero_A), n14
+          n16: val(prod(omega,
+              pair(val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+              val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), i) = val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0))))
+              by apply lema_constante_valor(i, omega,
+                  val(mas_P,
+                  tuple(monomio(A, cero_A, uno_A, 1),
+                  opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0))))), n14
+          n17: val(prod(omega,
+              pair(val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+              val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), i) = val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(prod(omega, pair(cero_A, cero_A)), i), 0))))
+              by rewrite n15, n16
+        n18: i in omega
+            -> val(prod(omega,
+            pair(val(mas_P,
+            tuple(monomio(A, cero_A, uno_A, 1),
+            opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+            val(mas_P,
+            tuple(monomio(A, cero_A, uno_A, 1),
+            opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), i) = val(mas_P,
+            tuple(monomio(A, cero_A, uno_A, 1),
+            opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(prod(omega, pair(cero_A, cero_A)), i), 0))))
+            by intro b14b
+      n19: forall i: i in omega
+          -> val(prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), i) = val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(prod(omega, pair(cero_A, cero_A)), i), 0))))
+          by intro b14a
+      n20a: anillo(P, mas_P, por_P, cero_P, uno_P)
+          and app(prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), omega, P)
+          by both n11h, n13
+      n20: prod_fin(P, por_P, uno_P,
+          prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), 0) = uno_P
+          by apply prop_producto_finita_cero(P, mas_P, por_P, cero_P, uno_P,
+              prod(omega,
+              pair(val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+              val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0))))))), n20a
+      n21: 0 in omega                                         by part n11k
+      n22a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n11a, n2
+      n22b: app(p, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p), n22a
+      n22c: app(p, omega, A) and 0 in omega                   by both n22b, n21
+      n22: val(p, 0) in A                                     by apply prop_aplicacion_valor(p, omega, A, 0), n22c
+      n23a: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and val(p, 0) in A
+          by both n11b, n22
+      n23b: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+          and val(p, 0) in A) and 0 in omega
+          by both n23a, n21
+      n23: monomio(A, cero_A, val(p, 0), 0) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              val(p, 0), 0), n23b
+      n24a: val(por_P, tuple(p, uno_P)) = p                   by apply aux_an_ud(P, mas_P, por_P, cero_P, uno_P, p), n11h, n2
+      n24b: val(por_P, tuple(p, uno_P)) = val(por_P, tuple(p, uno_P))  by refl
+      n24c: p = val(por_P, tuple(p, uno_P))                   by rewrite n24a, n24b
+      n24: p = val(por_P, tuple(monomio(A, cero_A, val(p, 0), 0), uno_P))  by rewrite n8, n24c
+      n25: p = val(por_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          prod_fin(P, por_P, uno_P,
+          prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), 0)))
+          by rewrite n20, n24
+      n26a: app(prod(omega, pair(cero_A, cero_A)), omega, A)
+          and app(prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), omega, P)
+          by both n12, n13
+      n26b: (app(prod(omega, pair(cero_A, cero_A)), omega, A)
+          and app(prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), omega, P))
+          and (forall i: i in omega
+          -> val(prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), i) = val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(prod(omega, pair(cero_A, cero_A)), i), 0)))))
+          by both n26a, n19
+      n26: ((app(prod(omega, pair(cero_A, cero_A)), omega, A)
+          and app(prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), omega, P))
+          and (forall i: i in omega
+          -> val(prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), i) = val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(prod(omega, pair(cero_A, cero_A)), i), 0))))))
+          and p = val(por_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          prod_fin(P, por_P, uno_P,
+          prod(omega,
+          pair(val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))), 0)))
+          by both n26b, n25
+      n27: exists t:
+          ((app(prod(omega, pair(cero_A, cero_A)), omega, A) and app(t, omega, P))
+          and (forall i: i in omega
+          -> val(t, i) = val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(prod(omega, pair(cero_A, cero_A)), i), 0))))))
+          and p = val(por_P, tuple(monomio(A, cero_A, val(p, 0), 0), prod_fin(P, por_P, uno_P, t, 0)))
+          by witness prod(omega,
+              pair(val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))),
+              val(mas_P,
+              tuple(monomio(A, cero_A, uno_A, 1),
+              opuesto(P, mas_P, cero_P, monomio(A, cero_A, cero_A, 0)))))) for n26
+      n28: exists c, t:
+          ((app(c, omega, A) and app(t, omega, P))
+          and (forall i: i in omega
+          -> val(t, i) = val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1),
+          opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(c, i), 0))))))
+          and p = val(por_P, tuple(monomio(A, cero_A, val(p, 0), 0), prod_fin(P, por_P, uno_P, t, 0)))
+          by witness prod(omega, pair(cero_A, cero_A)) for n27
+    n29: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and grado(cero_A, p, 0) -> exists c, t:
+        ((app(c, omega, A) and app(t, omega, P))
+        and (forall i: i in omega
+        -> val(t, i) = val(mas_P,
+        tuple(monomio(A, cero_A, uno_A, 1),
+        opuesto(P, mas_P, cero_P, monomio(A, cero_A, val(c, i), 0))))))
+        and p = val(por_P, tuple(monomio(A, cero_A, val(p, 0), 0), prod_fin(P, por_P, uno_P, t, 0)))
+        by intro b1b
+qed by intro b1a

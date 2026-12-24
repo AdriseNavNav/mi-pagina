@@ -1,0 +1,113 @@
+# prop:funcion-desde-union-disjunta
+# Proposición
+theorem prop_funcion_desde_union_disjunta: forall g, A, C, h, B: app(g, A, C) and app(h, B, C)
+    -> exists F: app(F, uniondis(A, B), C)
+    and ((forall a: a in A -> val(F, tuple(a, 0)) = val(g, a))
+    and (forall b: b in B -> val(F, tuple(b, 1)) = val(h, b)))
+proof
+  box b1a: let g, A, C, h, B
+    box b1b: assume n1: app(g, A, C) and app(h, B, C)
+      box b2a: let x
+        n2: (app(g, A, C) and app(h, B, C)) and x in uniondis(A, B) -> exists y: y in C
+            and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+            by lema_valor_por_casos_existe(g, A, C, h, B, x)
+        box b3a: assume n3a: x in uniondis(A, B)
+          n3b: (app(g, A, C) and app(h, B, C)) and x in uniondis(A, B)  by both n1, n3a
+          n3c: exists y: y in C and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+              by apply n2, n3b
+        n3: x in uniondis(A, B) -> exists y: y in C
+            and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+            by intro b3a
+      n4: forall x: x in uniondis(A, B) -> exists y: y in C
+          and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+          by intro b2a
+      box b5a: let x, y, z
+        n5: (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+            and (seg(x) = 0 and z = val(g, pri(x)) or seg(x) = 1 and z = val(h, pri(x))) -> y = z
+            by lema_valor_por_casos_unico(x, y, g, h, z)
+        box b6a: assume n6a:
+            (((x in uniondis(A, B) and y in C) and z in C)
+            and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x))))
+            and (seg(x) = 0 and z = val(g, pri(x)) or seg(x) = 1 and z = val(h, pri(x)))
+          n6b: seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x))  by part n6a
+          n6c: seg(x) = 0 and z = val(g, pri(x)) or seg(x) = 1 and z = val(h, pri(x))  by part n6a
+          n6d: (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+              and (seg(x) = 0 and z = val(g, pri(x)) or seg(x) = 1 and z = val(h, pri(x)))
+              by both n6b, n6c
+          n6e: y = z                                          by apply n5, n6d
+        n6: (((x in uniondis(A, B) and y in C) and z in C)
+            and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x))))
+            and (seg(x) = 0 and z = val(g, pri(x)) or seg(x) = 1 and z = val(h, pri(x))) -> y = z
+            by intro b6a
+      n7: forall x, y, z:
+          (((x in uniondis(A, B) and y in C) and z in C)
+          and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x))))
+          and (seg(x) = 0 and z = val(g, pri(x)) or seg(x) = 1 and z = val(h, pri(x))) -> y = z
+          by intro b5a
+      n8a: (forall x: x in uniondis(A, B) -> exists y: y in C
+          and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x))))
+          and (forall x, y, z:
+          (((x in uniondis(A, B) and y in C) and z in C)
+          and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x))))
+          and (seg(x) = 0 and z = val(g, pri(x)) or seg(x) = 1 and z = val(h, pri(x))) -> y = z)
+          by both n4, n7
+      n8: exists F: app(F, uniondis(A, B), C)
+          and (forall x: x in uniondis(A, B) -> seg(x) = 0 and val(F, x) = val(g, pri(x)) or seg(x) = 1
+          and val(F, x) = val(h, pri(x)))
+          by apply lema_correspondencia_funcion{x, y => seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1
+              and y = val(h, pri(x))}(uniondis(A, B), C), n8a
+      box b9a: let F; assume n9: app(F, uniondis(A, B), C)
+          and (forall x: x in uniondis(A, B) -> seg(x) = 0 and val(F, x) = val(g, pri(x)) or seg(x) = 1
+          and val(F, x) = val(h, pri(x)))
+        n10: app(F, uniondis(A, B), C)                        by part n9
+        n11: forall x: x in uniondis(A, B) -> seg(x) = 0 and val(F, x) = val(g, pri(x)) or seg(x) = 1
+            and val(F, x) = val(h, pri(x))
+            by part n9
+        box b12a: let a
+          box b12b: assume n12: a in A
+            n13: tuple(a, 0) in uniondis(A, B)                by apply lema_union_disjunta_izquierda(a, A, B), n12
+            n14: tuple(a, 0) in uniondis(A, B) -> seg(tuple(a, 0)) = 0
+                and val(F, tuple(a, 0)) = val(g, pri(tuple(a, 0))) or seg(tuple(a, 0)) = 1
+                and val(F, tuple(a, 0)) = val(h, pri(tuple(a, 0)))
+                by n11(tuple(a, 0))
+            n15: seg(tuple(a, 0)) = 0 and val(F, tuple(a, 0)) = val(g, pri(tuple(a, 0)))
+                or seg(tuple(a, 0)) = 1 and val(F, tuple(a, 0)) = val(h, pri(tuple(a, 0)))
+                by apply n14, n13
+            n16: val(F, tuple(a, 0)) = val(g, a)
+                by apply lema_valor_por_casos_izquierda(a, val(F, tuple(a, 0)), g, h), n15
+          n17: a in A -> val(F, tuple(a, 0)) = val(g, a)      by intro b12b
+        n18: forall a: a in A -> val(F, tuple(a, 0)) = val(g, a)  by intro b12a
+        box b19a: let b
+          box b19b: assume n19: b in B
+            n20: tuple(b, 1) in uniondis(A, B)                by apply lema_union_disjunta_derecha(b, A, B), n19
+            n21: tuple(b, 1) in uniondis(A, B) -> seg(tuple(b, 1)) = 0
+                and val(F, tuple(b, 1)) = val(g, pri(tuple(b, 1))) or seg(tuple(b, 1)) = 1
+                and val(F, tuple(b, 1)) = val(h, pri(tuple(b, 1)))
+                by n11(tuple(b, 1))
+            n22: seg(tuple(b, 1)) = 0 and val(F, tuple(b, 1)) = val(g, pri(tuple(b, 1)))
+                or seg(tuple(b, 1)) = 1 and val(F, tuple(b, 1)) = val(h, pri(tuple(b, 1)))
+                by apply n21, n20
+            n23: val(F, tuple(b, 1)) = val(h, b)
+                by apply lema_valor_por_casos_derecha(b, val(F, tuple(b, 1)), g, h), n22
+          n24: b in B -> val(F, tuple(b, 1)) = val(h, b)      by intro b19b
+        n25: forall b: b in B -> val(F, tuple(b, 1)) = val(h, b)  by intro b19a
+        n26a: (forall a: a in A -> val(F, tuple(a, 0)) = val(g, a))
+            and (forall b: b in B -> val(F, tuple(b, 1)) = val(h, b))
+            by both n18, n25
+        n26: app(F, uniondis(A, B), C)
+            and ((forall a: a in A -> val(F, tuple(a, 0)) = val(g, a))
+            and (forall b: b in B -> val(F, tuple(b, 1)) = val(h, b)))
+            by both n10, n26a
+        n27: exists F: app(F, uniondis(A, B), C)
+            and ((forall a: a in A -> val(F, tuple(a, 0)) = val(g, a))
+            and (forall b: b in B -> val(F, tuple(b, 1)) = val(h, b)))
+            by witness F for n26
+      n28: exists F: app(F, uniondis(A, B), C)
+          and ((forall a: a in A -> val(F, tuple(a, 0)) = val(g, a))
+          and (forall b: b in B -> val(F, tuple(b, 1)) = val(h, b)))
+          by obtain n8, b9a
+    n29: app(g, A, C) and app(h, B, C) -> exists F: app(F, uniondis(A, B), C)
+        and ((forall a: a in A -> val(F, tuple(a, 0)) = val(g, a))
+        and (forall b: b in B -> val(F, tuple(b, 1)) = val(h, b)))
+        by intro b1b
+qed by intro b1a

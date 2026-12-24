@@ -1,0 +1,64 @@
+# prop:serie-escala
+# Proposición
+theorem prop_serie_escala: forall a, s, c, b: ((serie(a, s) and c in RR) and app(b, omega, RR))
+    and (forall n: n in omega -> val(b, n) = val(por_RR, tuple(c, val(a, n))))
+    -> serie(b, val(por_RR, tuple(c, s)))
+proof
+  box b1a: let a, s, c, b
+    box b1b: assume n1: ((serie(a, s) and c in RR) and app(b, omega, RR))
+        and (forall i: i in omega -> val(b, i) = val(por_RR, tuple(c, val(a, i))))
+      n2: serie(a, s)                                         by part n1
+      n3: c in RR                                             by part n1
+      n4: app(b, omega, RR)                                   by part n1
+      n5: forall i: i in omega -> val(b, i) = val(por_RR, tuple(c, val(a, i)))  by part n1
+      n6: app(a, omega, RR) and converge(sumas_par(a), s)     by apply def serie(a, s), n2
+      n7: app(a, omega, RR)                                   by part n6
+      n8: converge(sumas_par(a), s)                           by part n6
+      n9a: anillo(RR, mas_RR, por_RR, cero_RR, uno_RR) and c in RR  by both teo_R_anillo, n3
+      n9b: (anillo(RR, mas_RR, por_RR, cero_RR, uno_RR) and c in RR) and app(a, omega, RR)  by both n9a, n7
+      n9c: ((anillo(RR, mas_RR, por_RR, cero_RR, uno_RR) and c in RR) and app(a, omega, RR))
+          and app(b, omega, RR)
+          by both n9b, n4
+      n9d: (((anillo(RR, mas_RR, por_RR, cero_RR, uno_RR) and c in RR) and app(a, omega, RR))
+          and app(b, omega, RR)) and (forall i: i in omega -> val(b, i) = val(por_RR, tuple(c, val(a, i))))
+          by both n9c, n5
+      n9: forall n: n in omega
+          -> suma_fin(RR, mas_RR, cero_RR, b, n) = val(por_RR,
+          tuple(c, suma_fin(RR, mas_RR, cero_RR, a, n)))
+          by apply prop_suma_finita_escala(RR, mas_RR, por_RR, cero_RR, uno_RR, c, a, b), n9d
+      box b10a: let n
+        box b10b: assume n10: n in omega
+          n11: n in omega
+              -> suma_fin(RR, mas_RR, cero_RR, b, n) = val(por_RR,
+              tuple(c, suma_fin(RR, mas_RR, cero_RR, a, n)))
+              by n9(n)
+          n12: suma_fin(RR, mas_RR, cero_RR, b, n) = val(por_RR,
+              tuple(c, suma_fin(RR, mas_RR, cero_RR, a, n)))
+              by apply n11, n10
+          n13a: app(a, omega, RR) and n in omega              by both n7, n10
+          n13: val(sumas_par(a), n) = suma_fin(RR, mas_RR, cero_RR, a, n)
+              by apply prop_sumas_parciales_valor(a, n), n13a
+          n14a: app(b, omega, RR) and n in omega              by both n4, n10
+          n14: val(sumas_par(b), n) = suma_fin(RR, mas_RR, cero_RR, b, n)
+              by apply prop_sumas_parciales_valor(b, n), n14a
+          n15a: val(sumas_par(b), n) = val(por_RR, tuple(c, suma_fin(RR, mas_RR, cero_RR, a, n)))
+              by rewrite n14, n12
+          n15: val(sumas_par(b), n) = val(por_RR, tuple(c, val(sumas_par(a), n)))  by rewrite n13, n15a
+        n16: n in omega -> val(sumas_par(b), n) = val(por_RR, tuple(c, val(sumas_par(a), n)))  by intro b10b
+      n17: forall n: n in omega -> val(sumas_par(b), n) = val(por_RR, tuple(c, val(sumas_par(a), n)))
+          by intro b10a
+      n18: app(sumas_par(b), omega, RR)                       by apply prop_sumas_parciales_sucesion(b), n4
+      n19a: converge(sumas_par(a), s) and c in RR             by both n8, n3
+      n19b: (converge(sumas_par(a), s) and c in RR) and app(sumas_par(b), omega, RR)  by both n19a, n18
+      n19c: ((converge(sumas_par(a), s) and c in RR) and app(sumas_par(b), omega, RR))
+          and (forall n: n in omega -> val(sumas_par(b), n) = val(por_RR, tuple(c, val(sumas_par(a), n))))
+          by both n19b, n17
+      n19: converge(sumas_par(b), val(por_RR, tuple(c, s)))
+          by apply prop_limite_escala(sumas_par(a), s, c, sumas_par(b)), n19c
+      n20: app(b, omega, RR) and converge(sumas_par(b), val(por_RR, tuple(c, s)))  by both n4, n19
+      n21: serie(b, val(por_RR, tuple(c, s)))                 by apply def serie(b, val(por_RR, tuple(c, s))), n20
+    n22: ((serie(a, s) and c in RR) and app(b, omega, RR))
+        and (forall i: i in omega -> val(b, i) = val(por_RR, tuple(c, val(a, i))))
+        -> serie(b, val(por_RR, tuple(c, s)))
+        by intro b1b
+qed by intro b1a

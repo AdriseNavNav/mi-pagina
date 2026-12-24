@@ -1,0 +1,46 @@
+# lema:polinomio-desplazado-en
+# Lema
+theorem lema_polinomio_desplazado_en: forall P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+    uno_A, p: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+    -> desplazada(p) in P
+proof
+  box b1a: let P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A, p
+    box b1b: assume n1: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+        and p in P
+      n2: exists n: n in omega and grado_men(cero_A, p, n)
+          by apply prop_polinomio_grado_menor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, p), n1
+      n3: app(p, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p), n1
+      box b4a: let n; assume n4: n in omega and grado_men(cero_A, p, n)
+        n5: n in omega                                        by part n4
+        n6: n <= suc(n)                                       by apply aux_ord_md(n, suc(n)), prop_menor_que_sucesor(n)
+        n7: suc(n) in omega                                   by apply prop_sucesor_en_omega(n), n5
+        n8a: grado_men(cero_A, p, n)                          by part n4
+        n8b: grado_men(cero_A, p, n) and n in omega           by both n8a, n5
+        n8c: (grado_men(cero_A, p, n) and n in omega) and suc(n) in omega  by both n8b, n7
+        n8d: ((grado_men(cero_A, p, n) and n in omega) and suc(n) in omega) and n <= suc(n)  by both n8c, n6
+        n8: grado_men(cero_A, p, suc(n))                      by apply prop_grado_menor_mayor(cero_A, p, n, suc(n)), n8d
+        n9a: app(p, omega, A) and n in omega                  by both n3, n5
+        n9b: (app(p, omega, A) and n in omega) and grado_men(cero_A, p, suc(n))  by both n9a, n8
+        n9: grado_men(cero_A, desplazada(p), n)               by apply prop_desplazada_grado(p, A, n, cero_A), n9b
+        n10: app(desplazada(p), omega, A)                     by apply lema_desplazada_aplicacion(p, A), n3
+        n11a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+        n11b: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+            and app(desplazada(p), omega, A)
+            by both n11a, n10
+        n11c: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+            and app(desplazada(p), omega, A)) and n in omega
+            by both n11b, n5
+        n11d: ((polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+            and app(desplazada(p), omega, A)) and n in omega) and grado_men(cero_A, desplazada(p), n)
+            by both n11c, n9
+        n11: desplazada(p) in P
+            by apply lema_polinomio_por_grado(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                uno_A, desplazada(p), n), n11d
+      n12: desplazada(p) in P                                 by obtain n2, b4a
+    n13: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+        -> desplazada(p) in P
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,29 @@
+# prop:reales-elementos
+# Proposición
+theorem prop_reales_elementos: forall x: x in RR <-> cortadura(x)
+proof
+  box b1a: let x
+    n1: RR = sep{x => cortadura(x)}(power(QQ))                by def RR
+    n2: x in sep{x => cortadura(x)}(power(QQ)) <-> x in power(QQ) and cortadura(x)
+        by prop_separacion_elementos{x => cortadura(x)}(power(QQ), x)
+    n3: x in RR <-> x in power(QQ) and cortadura(x)           by rewrite n1, n2
+    n4: x in power(QQ) <-> x subset QQ                        by prop_potencia_elementos(QQ, x)
+    n5: cortadura(x)
+        <-> (((x subset QQ and (exists q: q in x)) and (exists q: q in QQ and not q in x))
+        and (forall p, q: q in x and tuple(p, q) in menor_QQ -> p in x))
+        and (forall p: p in x -> exists q: q in x and tuple(p, q) in menor_QQ)
+        by def cortadura(x)
+    box b6a: assume n6a: x in RR
+      n6b: x in power(QQ) and cortadura(x)                    by apply n3, n6a
+      n6c: cortadura(x)                                       by part n6b
+    box b6b: assume n6d: cortadura(x)
+      n6e: (((x subset QQ and (exists q: q in x)) and (exists q: q in QQ and not q in x))
+          and (forall p, q: q in x and tuple(p, q) in menor_QQ -> p in x))
+          and (forall p: p in x -> exists q: q in x and tuple(p, q) in menor_QQ)
+          by apply n5, n6d
+      n6f: x subset QQ                                        by part n6e
+      n6g: x in power(QQ)                                     by apply n4, n6f
+      n6h: x in power(QQ) and cortadura(x)                    by both n6g, n6d
+      n6i: x in RR                                            by apply n3, n6h
+    n6: x in RR <-> cortadura(x)                              by iff b6a, b6b
+qed by intro b1a

@@ -1,0 +1,36 @@
+# lema:funciones-inclusion
+# Lema
+theorem lema_funciones_inclusion: forall f, g: ((fun(f) and fun(g)) and dom(f) subset dom(g))
+    and (forall a: a in dom(f) -> val(f, a) = val(g, a)) -> f subset g
+proof
+  box b1a: let f, g
+    box b1b: assume n1: ((fun(f) and fun(g)) and dom(f) subset dom(g))
+        and (forall a: a in dom(f) -> val(f, a) = val(g, a))
+      n2: fun(f)                                              by part n1
+      n3: fun(g)                                              by part n1
+      n4: dom(f) subset dom(g)                                by part n1
+      n5: forall a: a in dom(f) -> val(f, a) = val(g, a)      by part n1
+      n6: forall z: z in dom(f) -> z in dom(g)                by apply def subset(dom(f), dom(g)), n4
+      box b7a: let p
+        box b7b: assume n7: p in f
+          n8a: fun(f) and p in f                              by both n2, n7
+          n8: exists a: a in dom(f) and p = tuple(a, val(f, a))  by apply prop_funcion_pares(f, p), n8a
+          box b9a: let a; assume n9: a in dom(f) and p = tuple(a, val(f, a))
+            n10: a in dom(f)                                  by part n9
+            n11: p = tuple(a, val(f, a))                      by part n9
+            n12: a in dom(f) -> a in dom(g)                   by n6(a)
+            n13: a in dom(g)                                  by apply n12, n10
+            n14a: fun(g) and a in dom(g)                      by both n3, n13
+            n14: tuple(a, val(g, a)) in g                     by apply prop_valor_par(g, a), n14a
+            n15: a in dom(f) -> val(f, a) = val(g, a)         by n5(a)
+            n16: val(f, a) = val(g, a)                        by apply n15, n10
+            n17: tuple(a, val(f, a)) in g                     by rewrite n16, n14
+            n18: p in g                                       by rewrite n11, n17
+          n19: p in g                                         by obtain n8, b9a
+        n20: p in f -> p in g                                 by intro b7b
+      n21: forall p: p in f -> p in g                         by intro b7a
+      n22: f subset g                                         by apply def subset(f, g), n21
+    n23: ((fun(f) and fun(g)) and dom(f) subset dom(g))
+        and (forall a: a in dom(f) -> val(f, a) = val(g, a)) -> f subset g
+        by intro b1b
+qed by intro b1a

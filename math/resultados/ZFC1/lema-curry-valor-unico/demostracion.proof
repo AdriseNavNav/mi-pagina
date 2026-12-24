@@ -1,0 +1,30 @@
+# lema:curry-valor-unico
+# Lema
+theorem lema_curry_valor_unico: forall y, B, C, F, a, z:
+    (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b))))
+    and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(a, b)))) -> y = z
+proof
+  box b1a: let y, B, C, F, a, z
+    box b1b: assume n1: (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b))))
+        and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(a, b))))
+      n2: app(y, B, C)                                        by part n1
+      n3: app(z, B, C)                                        by part n1
+      n4: forall b: b in B -> val(y, b) = val(F, tuple(a, b))  by part n1
+      n5: forall b: b in B -> val(z, b) = val(F, tuple(a, b))  by part n1
+      box b6a: let b
+        box b6b: assume n6: b in B
+          n7: b in B -> val(y, b) = val(F, tuple(a, b))       by n4(b)
+          n8: val(y, b) = val(F, tuple(a, b))                 by apply n7, n6
+          n9: b in B -> val(z, b) = val(F, tuple(a, b))       by n5(b)
+          n10: val(z, b) = val(F, tuple(a, b))                by apply n9, n6
+          n11: val(y, b) = val(z, b)                          by rewrite n10, n8
+        n12: b in B -> val(y, b) = val(z, b)                  by intro b6b
+      n13: forall b: b in B -> val(y, b) = val(z, b)          by intro b6a
+      n14a: app(y, B, C) and app(z, B, C)                     by both n2, n3
+      n14b: (app(y, B, C) and app(z, B, C)) and (forall b: b in B -> val(y, b) = val(z, b))
+          by both n14a, n13
+      n14: y = z                                              by apply lema_aplicacion_extensional(y, B, C, z, C), n14b
+    n15: (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b))))
+        and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(a, b)))) -> y = z
+        by intro b1b
+qed by intro b1a

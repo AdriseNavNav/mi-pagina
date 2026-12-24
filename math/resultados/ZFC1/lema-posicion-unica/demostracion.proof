@@ -1,0 +1,72 @@
+# lema:posicion-unica
+# Lema
+theorem lema_posicion_unica: forall X, x, z: (((finito(X) and X subset RR) and x in X) and z in X)
+    and card_fin(sep{x' => tuple(x', x) in menor_RR}(X)) = card_fin(sep{x' => tuple(x',
+    z) in menor_RR}(X)) -> x = z
+proof
+  box b1a: let X, x, z
+    box b1b: assume n1: (((finito(X) and X subset RR) and x in X) and z in X)
+        and card_fin(sep{y => tuple(y, x) in menor_RR}(X)) = card_fin(sep{x => tuple(x, z) in menor_RR}(X))
+      n2: finito(X)                                           by part n1
+      n3: X subset RR                                         by part n1
+      n4: x in X                                              by part n1
+      n5: z in X                                              by part n1
+      n6: card_fin(sep{y => tuple(y, x) in menor_RR}(X)) = card_fin(sep{x => tuple(x, z) in menor_RR}(X))
+          by part n1
+      n7: forall y: y in X -> y in RR                         by apply def subset(X, RR), n3
+      n8: x in X -> x in RR                                   by n7(x)
+      n9: z in X -> z in RR                                   by n7(z)
+      n10: x in RR                                            by apply n8, n4
+      n11: z in RR                                            by apply n9, n5
+      n12: sep{x => tuple(x, z) in menor_RR}(X) subset X
+          by lema_separacion_contenida{x, y => tuple(x, z) in menor_RR}(X)
+      n13a: finito(X) and sep{x => tuple(x, z) in menor_RR}(X) subset X  by both n2, n12
+      n13: finito(sep{x => tuple(x, z) in menor_RR}(X))
+          by apply cor_subconjunto_finito(X, sep{x => tuple(x, z) in menor_RR}(X)), n13a
+      n14: card_fin(sep{x => tuple(x, z) in menor_RR}(X)) in omega
+          and equip(sep{x => tuple(x, z) in menor_RR}(X), card_fin(sep{x => tuple(x, z) in menor_RR}(X)))
+          by apply prop_cardinal_finito(sep{x => tuple(x, z) in menor_RR}(X)), n13
+      n15: card_fin(sep{x => tuple(x, z) in menor_RR}(X)) in omega  by part n14
+      box b16a: assume n16: x != z
+        box b17a: assume n17: tuple(x, z) in menor_RR
+          n18a: (finito(X) and X subset RR) and x in X        by part n1
+          n18b: ((finito(X) and X subset RR) and x in X) and tuple(x, z) in menor_RR  by both n18a, n17
+          n18: card_fin(sep{y => tuple(y, x) in menor_RR}(X)) < card_fin(sep{x => tuple(x,
+              z) in menor_RR}(X))
+              by apply lema_posicion_crece(X, x, z), n18b
+          n19: card_fin(sep{x => tuple(x, z) in menor_RR}(X)) < card_fin(sep{x => tuple(x,
+              z) in menor_RR}(X))
+              by rewrite n6, n18
+          n20: false
+              by apply teo_orden_irreflexivo(card_fin(sep{x => tuple(x, z) in menor_RR}(X))), n15, n19
+        n21: not tuple(x, z) in menor_RR                      by intro b17a
+        n22a: (grupo(RR, mas_RR, cero_RR) and ord_total(menor_RR, RR))
+            and (forall x, y, z: ((x in RR and y in RR) and z in RR) and tuple(x, y) in menor_RR
+            -> tuple(val(mas_RR, tuple(x, z)), val(mas_RR, tuple(y, z))) in menor_RR)
+            by apply def grupo_ord(RR, mas_RR, cero_RR, menor_RR), teo_R_grupo_ordenado
+        n22b: ord_total(menor_RR, RR)                         by part n22a
+        n22c: tuple(z, x) in menor_RR or z = x                by apply aux_tot_nm(menor_RR, RR, x, z), n22b, n10, n11, n21
+        box b22a: assume n22d: z = x
+          n22e: z = z                                         by refl
+          n22f: x = z                                         by rewrite n22d, n22e
+          n22g: false                                         by apply n16, n22f
+        n22h: z != x                                          by intro b22a
+        box b22b: assume n22i: tuple(z, x) in menor_RR
+        box b22c: assume n22j: z = x
+          n22k: false                                         by apply n22h, n22j
+          n22l: tuple(z, x) in menor_RR                       by absurd n22k
+        n22: tuple(z, x) in menor_RR                          by cases n22c, b22b, b22c
+        n23a: finito(X) and X subset RR                       by part n1
+        n23b: (finito(X) and X subset RR) and z in X          by both n23a, n5
+        n23c: ((finito(X) and X subset RR) and z in X) and tuple(z, x) in menor_RR  by both n23b, n22
+        n23: card_fin(sep{x => tuple(x, z) in menor_RR}(X)) < card_fin(sep{y => tuple(y, x) in menor_RR}(X))
+            by apply lema_posicion_crece(X, z, x), n23c
+        n24: card_fin(sep{x => tuple(x, z) in menor_RR}(X)) < card_fin(sep{x => tuple(x, z) in menor_RR}(X))
+            by rewrite n6, n23
+        n25: false                                            by apply teo_orden_irreflexivo(card_fin(sep{x => tuple(x, z) in menor_RR}(X))), n15, n24
+      n26: x = z                                              by contradiction b16a
+    n27: (((finito(X) and X subset RR) and x in X) and z in X)
+        and card_fin(sep{y => tuple(y, x) in menor_RR}(X)) = card_fin(sep{x => tuple(x,
+        z) in menor_RR}(X)) -> x = z
+        by intro b1b
+qed by intro b1a

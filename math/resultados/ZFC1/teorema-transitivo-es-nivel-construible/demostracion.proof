@@ -1,0 +1,74 @@
+# teo:transitivo-es-nivel-construible
+# Teorema
+theorem teo_transitivo_es_nivel_construible: forall M:
+    (((trans(M) and empty in M) and (forall x: x in M -> ordinal(x) -> suc(x) in M))
+    and (forall x: x in M -> ordinal(x) -> nic(x) in M))
+    and (forall x: x in M -> exists y: y in M and (ordinal(y) and x in nic(y)))
+    -> limite(sep{x => ordinal(x)}(M)) and M = nic(sep{x => ordinal(x)}(M))
+proof
+  box b1a: let M
+    box b1b: assume n1:
+        (((trans(M) and empty in M) and (forall x: x in M -> ordinal(x) -> suc(x) in M))
+        and (forall x: x in M -> ordinal(x) -> nic(x) in M))
+        and (forall x: x in M -> exists y: y in M and (ordinal(y) and x in nic(y)))
+      n2: (trans(M) and empty in M) and (forall x: x in M -> ordinal(x) -> suc(x) in M)  by part n1
+      n3: limite(sep{x => ordinal(x)}(M))                     by apply lema_ordinales_de_un_transitivo_limite(M), n2
+      n4: ordinal(sep{x => ordinal(x)}(M))                    by apply prop_limite_ordinal(sep{x => ordinal(x)}(M)), n3
+      n5: trans(M)                                            by part n1
+      n6: forall x: x in M -> ordinal(x) -> nic(x) in M       by part n1
+      n7: forall x: x in M -> exists y: y in M and (ordinal(y) and x in nic(y))  by part n1
+      box b8a: let x
+        box b8b: assume n8: x in M
+          n9: x in M -> exists y: y in M and (ordinal(y) and x in nic(y))  by n7(x)
+          n10: exists y: y in M and (ordinal(y) and x in nic(y))  by apply n9, n8
+          box b11a: let y; assume n11: y in M and (ordinal(y) and x in nic(y))
+            n12a: y in M                                      by part n11
+            n12b: ordinal(y)                                  by part n11
+            n12: y in M and ordinal(y)                        by both n12a, n12b
+            n13: y in sep{x => ordinal(x)}(M)
+                by apply prop_separacion_elementos{x => ordinal(x)}(M, y), n12
+            n14: ordinal(y)                                   by n12b
+            n15a: y < sep{x => ordinal(x)}(M)                 by apply def <(y, sep{x => ordinal(x)}(M)), n13
+            n15: y <= sep{x => ordinal(x)}(M)                 by apply aux_ord_md(y, sep{x => ordinal(x)}(M)), n15a
+            n16a: ordinal(y) and ordinal(sep{x => ordinal(x)}(M))  by both n12b, n4
+            n16b: (ordinal(y) and ordinal(sep{x => ordinal(x)}(M))) and y <= sep{x => ordinal(x)}(M)
+                by both n16a, n15
+            n16: nic(y) subset nic(sep{x => ordinal(x)}(M))
+                by apply teo_niveles_construibles_crecientes(y, sep{x => ordinal(x)}(M)), n16b
+            n17: x in nic(y)                                  by part n11
+            n18a: nic(y) subset nic(sep{x => ordinal(x)}(M)) and x in nic(y)  by both n16, n17
+            n18: x in nic(sep{x => ordinal(x)}(M))
+                by apply lema_elemento_de_contenido(nic(y), nic(sep{x => ordinal(x)}(M)), x), n18a
+          n19: x in nic(sep{x => ordinal(x)}(M))              by obtain n10, b11a
+        box b20a: assume n20: x in nic(sep{x => ordinal(x)}(M))
+          n21: forall x: x in nic(sep{x' => ordinal(x')}(M)) <-> exists beta:
+              beta in sep{x' => ordinal(x')}(M) and x in nic(beta)
+              by apply prop_construible_limite(sep{x => ordinal(x)}(M)), n3
+          n22: x in nic(sep{x => ordinal(x)}(M)) <-> exists beta: beta in sep{x => ordinal(x)}(M)
+              and x in nic(beta)
+              by n21(x)
+          n23: exists beta: beta in sep{x => ordinal(x)}(M) and x in nic(beta)  by apply n22, n20
+          box b24a: let beta; assume n24: beta in sep{x => ordinal(x)}(M) and x in nic(beta)
+            n25: beta in sep{x => ordinal(x)}(M)              by part n24
+            n26: x in nic(beta)                               by part n24
+            n27: beta in M and ordinal(beta)
+                by apply prop_separacion_elementos{x => ordinal(x)}(M, beta), n25
+            n28: beta in M -> ordinal(beta) -> nic(beta) in M  by n6(beta)
+            n29a: beta in M                                   by part n27
+            n29b: ordinal(beta)                               by part n27
+            n29: nic(beta) in M                               by apply n28, n29a, n29b
+            n30a: trans(M) and nic(beta) in M                 by both n5, n29
+            n30b: (trans(M) and nic(beta) in M) and x in nic(beta)  by both n30a, n26
+            n30: x in M                                       by apply lema_transitivo_elemento(M, nic(beta), x), n30b
+          n31: x in M                                         by obtain n23, b24a
+        n32: x in M <-> x in nic(sep{x => ordinal(x)}(M))     by iff b8b, b20a
+      n33: forall x: x in M <-> x in nic(sep{x' => ordinal(x')}(M))  by intro b8a
+      n34: M = nic(sep{x => ordinal(x)}(M))
+          by apply cor_igualdad_extensional(M, nic(sep{x => ordinal(x)}(M))), n33
+      n35: limite(sep{x => ordinal(x)}(M)) and M = nic(sep{x => ordinal(x)}(M))  by both n3, n34
+    n36: (((trans(M) and empty in M) and (forall x: x in M -> ordinal(x) -> suc(x) in M))
+        and (forall x: x in M -> ordinal(x) -> nic(x) in M))
+        and (forall x: x in M -> exists y: y in M and (ordinal(y) and x in nic(y)))
+        -> limite(sep{x => ordinal(x)}(M)) and M = nic(sep{x => ordinal(x)}(M))
+        by intro b1b
+qed by intro b1a

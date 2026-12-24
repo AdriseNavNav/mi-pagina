@@ -1,0 +1,105 @@
+# lem:ampliar-independiente
+# Lema
+theorem lem_ampliar_independiente: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, X, v:
+    ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+    and lin_indep(X, V, mas_V, por_V, cero_V, K)) and v in V)
+    and not v in generado(V, mas_V, por_V, cero_V, K, X)
+    -> lin_indep(X cup pair(v, v), V, mas_V, por_V, cero_V, K)
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, X, v
+    box b1b: assume n1:
+        ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and lin_indep(X, V, mas_V, por_V, cero_V, K)) and v in V)
+        and not v in generado(V, mas_V, por_V, cero_V, K, X)
+      n2: lin_indep(X, V, mas_V, por_V, cero_V, K)            by part n1
+      n3: v in V                                              by part n1
+      n4: not v in generado(V, mas_V, por_V, cero_V, K, X)    by part n1
+      n5: X subset V
+          and (forall x: x in X -> not x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x))))
+          by apply def lin_indep(X, V, mas_V, por_V, cero_V, K), n2
+      n6: X subset V                                          by part n5
+      n7: pair(v, v) subset V                                 by apply lema_unitario_contenido(v, V), n3
+      n8a: X subset V and pair(v, v) subset V                 by both n6, n7
+      n8: (X cup pair(v, v)) subset V                         by apply prop_union_minima(X, pair(v, v), V), n8a
+      box b9a: let x
+        box b9b: assume n9: x in (X cup pair(v, v))
+          n10: x in X or x in pair(v, v)                      by apply prop_union_elementos(X, pair(v, v), x), n9
+          n11: x in pair(v, v) <-> x = v                      by prop_unitario_elementos(v, x)
+          n12: x = v or x != v                                by ej_tercio_excluso{x = v}
+          box b13a: assume n13: x = v
+            n14: dif(X cup pair(v, v), pair(v, v)) subset X   by lema_quitar_anadido(X, v)
+            n15: generado(V, mas_V, por_V, cero_V, K,
+                dif(X cup pair(v, v), pair(v, v))) subset generado(V, mas_V, por_V, cero_V, K, X)
+                by apply prop_generado_monotono(dif(X cup pair(v, v), pair(v, v)), X, V, mas_V, por_V,
+                    cero_V, K), n14
+            n16: forall z: z in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(v, v)))
+                -> z in generado(V, mas_V, por_V, cero_V, K, X)
+                by apply def subset(generado(V, mas_V, por_V, cero_V, K,
+                    dif(X cup pair(v, v), pair(v, v))), generado(V, mas_V, por_V, cero_V, K, X)), n15
+            n17: v in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(v, v)))
+                -> v in generado(V, mas_V, por_V, cero_V, K, X)
+                by n16(v)
+            box b18a: assume n18a:
+                v in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(v, v)))
+              n18b: v in generado(V, mas_V, por_V, cero_V, K, X)  by apply n17, n18a
+              n18c: false                                     by apply n4, n18b
+            n18: not v in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(v, v)))
+                by intro b18a
+            n19: not x in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x)))
+                by rewrite n13, n18
+          box b20a: assume n20: x != v
+            box b21a: assume n21a: x in X
+            box b21b: assume n21b: x in pair(v, v)
+              n21c: x = v                                     by apply n11, n21b
+              n21d: false                                     by apply n20, n21c
+              n21e: x in X                                    by absurd n21d
+            n21: x in X                                       by cases n10, b21a, b21b
+            n22a: (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(X, V, mas_V, por_V, cero_V, K)) and v in V)
+                and not v in generado(V, mas_V, por_V, cero_V, K, X)) and x in X
+                by both n1, n21
+            n22: not x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)) cup pair(v, v))
+                by apply lema_independiente_tras_anadir(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K,
+                    uno_K, X, v, x), n22a
+            n23: dif(X cup pair(v, v), pair(x, x)) subset (dif(X, pair(x, x)) cup pair(v, v))
+                by apply lema_quitar_de_anadir(x, v, X), n20
+            n24: generado(V, mas_V, por_V, cero_V, K,
+                dif(X cup pair(v, v), pair(x, x))) subset generado(V, mas_V, por_V, cero_V, K,
+                dif(X, pair(x, x)) cup pair(v, v))
+                by apply prop_generado_monotono(dif(X cup pair(v, v), pair(x, x)),
+                    dif(X, pair(x, x)) cup pair(v, v), V, mas_V, por_V, cero_V, K), n23
+            n25: forall z: z in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x)))
+                -> z in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)) cup pair(v, v))
+                by apply def subset(generado(V, mas_V, por_V, cero_V, K,
+                    dif(X cup pair(v, v), pair(x, x))),
+                    generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)) cup pair(v, v))), n24
+            n26: x in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x)))
+                -> x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)) cup pair(v, v))
+                by n25(x)
+            box b27a: assume n27a:
+                x in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x)))
+              n27b: x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)) cup pair(v, v))
+                  by apply n26, n27a
+              n27c: false                                     by apply n22, n27b
+            n27: not x in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x)))
+                by intro b27a
+          n28: not x in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x)))
+              by cases n12, b13a, b20a
+        n29: x in (X cup pair(v, v))
+            -> not x in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x)))
+            by intro b9b
+      n30: forall x: x in (X cup pair(v, v))
+          -> not x in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x)))
+          by intro b9a
+      n31: (X cup pair(v, v)) subset V
+          and (forall x: x in (X cup pair(v, v))
+          -> not x in generado(V, mas_V, por_V, cero_V, K, dif(X cup pair(v, v), pair(x, x))))
+          by both n8, n30
+      n32: lin_indep(X cup pair(v, v), V, mas_V, por_V, cero_V, K)
+          by apply def lin_indep(X cup pair(v, v), V, mas_V, por_V, cero_V, K), n31
+    n33: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and lin_indep(X, V, mas_V, por_V, cero_V, K)) and v in V)
+        and not v in generado(V, mas_V, por_V, cero_V, K, X)
+        -> lin_indep(X cup pair(v, v), V, mas_V, por_V, cero_V, K)
+        by intro b1b
+qed by intro b1a

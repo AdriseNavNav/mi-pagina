@@ -1,0 +1,51 @@
+# lema:funciones-acotadas
+# Lema
+theorem lema_funciones_acotadas: forall mu, lambda, G:
+    ((((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)) and fun(G)) and dom(G) = mu)
+    and (forall i: i in dom(G) -> val(G, i) = funcs(lambda, i)) -> funcs(lambda, mu) subset union(im(G))
+proof
+  box b1a: let mu, lambda, G
+    box b1b: assume n1:
+        ((((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)) and fun(G)) and dom(G) = mu)
+        and (forall i: i in dom(G) -> val(G, i) = funcs(lambda, i))
+      n2: ordinal(mu)                                         by part n1
+      n3: ordinal(lambda)                                     by part n1
+      n4: lambda < cofinalidad(mu)                            by part n1
+      n5: fun(G)                                              by part n1
+      n6: dom(G) = mu                                         by part n1
+      n7: forall i: i in dom(G) -> val(G, i) = funcs(lambda, i)  by part n1
+      box b8a: let f
+        box b8b: assume n8: f in funcs(lambda, mu)
+          n9: app(f, lambda, mu)                              by apply prop_conjunto_funciones_elementos(f, lambda, mu), n8
+          n10a: (ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)  by part n1
+          n10b: ((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)) and app(f, lambda, mu)
+              by both n10a, n9
+          n10: exists gamma: gamma in mu and (forall xi: xi in lambda -> val(f, xi) in gamma)
+              by apply lema_bajo_cofinalidad_acotado(mu, lambda, f), n10b
+          n11: (fun(f) and dom(f) = lambda) and im(f) subset mu  by apply def app(f, lambda, mu), n9
+          n12: fun(f)                                         by part n11
+          n13: dom(f) = lambda                                by part n11
+          box b14a: let gamma; assume n14: gamma in mu and (forall xi: xi in lambda -> val(f, xi) in gamma)
+            n15: gamma in mu                                  by part n14
+            n16: forall xi: xi in lambda -> val(f, xi) in gamma  by part n14
+            n17a: fun(f) and dom(f) = lambda                  by part n11
+            n17b: (fun(f) and dom(f) = lambda) and (forall xi: xi in lambda -> val(f, xi) in gamma)
+                by both n17a, n16
+            n17: app(f, lambda, gamma)                        by apply lema_aplicacion_por_valores(f, lambda, gamma), n17b
+            n18: f in funcs(lambda, gamma)
+                by apply prop_conjunto_funciones_elementos(f, lambda, gamma), n17
+            n19: gamma in dom(G)                              by rewrite n6, n15
+            n20: gamma in dom(G) -> val(G, gamma) = funcs(lambda, gamma)  by n7(gamma)
+            n21: val(G, gamma) = funcs(lambda, gamma)         by apply n20, n19
+            n22: f in val(G, gamma)                           by rewrite n21, n18
+            n23: gamma in dom(G) and f in val(G, gamma)       by both n19, n22
+            n24: exists i: i in dom(G) and f in val(G, i)     by witness gamma for n23
+            n25: f in union(im(G))                            by apply prop_union_familia_elementos(G, f), n5, n24
+          n26: f in union(im(G))                              by obtain n10, b14a
+        n27: f in funcs(lambda, mu) -> f in union(im(G))      by intro b8b
+      n28: forall f: f in funcs(lambda, mu) -> f in union(im(G))  by intro b8a
+      n29: funcs(lambda, mu) subset union(im(G))              by apply def subset(funcs(lambda, mu), union(im(G))), n28
+    n30: ((((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)) and fun(G)) and dom(G) = mu)
+        and (forall i: i in dom(G) -> val(G, i) = funcs(lambda, i)) -> funcs(lambda, mu) subset union(im(G))
+        by intro b1b
+qed by intro b1a

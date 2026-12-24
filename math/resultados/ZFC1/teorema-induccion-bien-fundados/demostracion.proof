@@ -1,0 +1,23 @@
+# teo:induccion-bien-fundados
+# Teorema (Inducción sobre los conjuntos bien fundados)
+theorem teo_induccion_bien_fundados[P(_)]:
+    (forall x: bien_fundado(x) and (forall beta: beta in x -> P(beta)) -> P(x)) -> forall x:
+    bien_fundado(x) -> P(x)
+proof
+  box b1a: assume n1: forall x: bien_fundado(x) and (forall beta: beta in x -> P(beta)) -> P(x)
+    n2: forall alpha: ordinal(alpha) -> forall u: u in niv(alpha) -> P(u)
+        by apply lema_induccion_por_niveles{x => P(x)}, n1
+    box b3a: let x
+      box b3b: assume n3: bien_fundado(x)
+        n4: exists alpha: ordinal(alpha) and x in niv(alpha)  by apply def bien_fundado(x), n3
+        box b5a: let alpha; assume n5: ordinal(alpha) and x in niv(alpha)
+          n6: ordinal(alpha)                                  by part n5
+          n7: x in niv(alpha)                                 by part n5
+          n8: ordinal(alpha) -> forall u: u in niv(alpha) -> P(u)  by n2(alpha)
+          n9: forall u: u in niv(alpha) -> P(u)               by apply n8, n6
+          n10: x in niv(alpha) -> P(x)                        by n9(x)
+          n11: P(x)                                           by apply n10, n7
+        n12: P(x)                                             by obtain n4, b5a
+      n13: bien_fundado(x) -> P(x)                            by intro b3b
+    n14: forall x: bien_fundado(x) -> P(x)                    by intro b3a
+qed by intro b1a

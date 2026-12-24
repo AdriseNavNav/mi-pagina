@@ -1,0 +1,51 @@
+# lema:estabilizador-comun
+# Lema
+theorem lema_estabilizador_comun: forall F, P, R, E, x: (sis_sim(F, P, R) and E in F) and nom_sim(F, x)
+    -> exists D: (D in F and D subset E) and (forall h: h in D -> accion(h, x) = x)
+proof
+  box b1a: let F, P, R, E, x
+    box b1b: assume n1: (sis_sim(F, P, R) and E in F) and nom_sim(F, x)
+      n2: sis_sim(F, P, R)                                    by part n1
+      n3: E in F                                              by part n1
+      n4: nom_sim(F, x)                                       by part n1
+      n5: (((ord_cond(P, R) and grupo_aut(union(F), P, R)) and (forall E: E in F -> id(P) in E))
+          and (forall E, D: E in F and D in F -> exists C: C in F and C subset cap(E, D)))
+          and (forall E, h: E in F and h in union(F) -> exists D: D in F
+          and (forall g: g in D -> comp(inversa(h), comp(g, h)) in E))
+          by apply def sis_sim(F, P, R), n2
+      n6: forall E, D: E in F and D in F -> exists C: C in F and C subset cap(E, D)  by part n5
+      n7: exists D: D in F and (forall h: h in D -> accion(h, x) = x)  by apply def nom_sim(F, x), n4
+      box b8a: let D; assume n8: D in F and (forall h: h in D -> accion(h, x) = x)
+        n9: forall h: h in D -> accion(h, x) = x              by part n8
+        n10: E in F and D in F -> exists C: C in F and C subset cap(E, D)  by n6(E, D)
+        n11a: D in F                                          by part n8
+        n11b: E in F and D in F                               by both n3, n11a
+        n11: exists C: C in F and C subset cap(E, D)          by apply n10, n11b
+        box b12a: let C; assume n12: C in F and C subset cap(E, D)
+          n13: C subset cap(E, D)                             by part n12
+          n14: cap(E, D) subset E                             by prop_interseccion_contenida(E, D)
+          n15: cap(E, D) subset D                             by cor_interseccion_contenida_der(E, D)
+          n16a: C subset cap(E, D) and cap(E, D) subset E     by both n13, n14
+          n16: C subset E                                     by apply prop_inclusion_transitiva(C, cap(E, D), E), n16a
+          n17a: C subset cap(E, D) and cap(E, D) subset D     by both n13, n15
+          n17: C subset D                                     by apply prop_inclusion_transitiva(C, cap(E, D), D), n17a
+          box b18a: let h
+            box b18b: assume n18: h in C
+              n19a: C subset D and h in C                     by both n17, n18
+              n19: h in D                                     by apply lema_elemento_de_contenido(C, D, h), n19a
+              n20: h in D -> accion(h, x) = x                 by n9(h)
+              n21: accion(h, x) = x                           by apply n20, n19
+            n22: h in C -> accion(h, x) = x                   by intro b18b
+          n23: forall h: h in C -> accion(h, x) = x           by intro b18a
+          n24a: C in F                                        by part n12
+          n24b: C in F and C subset E                         by both n24a, n16
+          n24: (C in F and C subset E) and (forall h: h in C -> accion(h, x) = x)  by both n24b, n23
+          n25: exists D: (D in F and D subset E) and (forall h: h in D -> accion(h, x) = x)
+              by witness C for n24
+        n26: exists D: (D in F and D subset E) and (forall h: h in D -> accion(h, x) = x)
+            by obtain n11, b12a
+      n27: exists D: (D in F and D subset E) and (forall h: h in D -> accion(h, x) = x)  by obtain n7, b8a
+    n28: (sis_sim(F, P, R) and E in F) and nom_sim(F, x) -> exists D: (D in F and D subset E)
+        and (forall h: h in D -> accion(h, x) = x)
+        by intro b1b
+qed by intro b1a

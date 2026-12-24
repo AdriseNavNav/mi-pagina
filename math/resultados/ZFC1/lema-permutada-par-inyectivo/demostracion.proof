@@ -1,0 +1,69 @@
+# lema:permutada-par-inyectivo
+# Lema
+theorem lema_permutada_par_inyectivo[T(_, _)]: forall e, a, b, c, d:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+    and desc{x => T(pair(desc{x' => T(pair(a, a), x')}(e), desc{x' => T(pair(a, b), x')}(e)),
+    x)}(e) = desc{x => T(pair(desc{x' => T(pair(c, c), x')}(e), desc{x' => T(pair(c, d), x')}(e)), x)}(e)
+    -> a = c and b = d
+proof
+  box b1a: let e, a, b, c, d
+    box b1b: assume n1: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+        and desc{x => T(pair(desc{x' => T(pair(a, a), x')}(e), desc{x' => T(pair(a, b), x')}(e)),
+        x)}(e) = desc{x => T(pair(desc{x' => T(pair(c, c), x')}(e), desc{x' => T(pair(c, d), x')}(e)),
+        x)}(e)
+      n2: forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x  by part n1
+      n3: desc{x => T(pair(desc{x' => T(pair(a, a), x')}(e), desc{x' => T(pair(a, b), x')}(e)),
+          x)}(e) = desc{x => T(pair(desc{x' => T(pair(c, c), x')}(e), desc{x' => T(pair(c, d), x')}(e)),
+          x)}(e)
+          by part n1
+      n4: pair(desc{x => T(pair(a, a), x)}(e),
+          desc{x => T(pair(a, b), x)}(e)) = pair(desc{x => T(pair(c, c), x)}(e),
+          desc{x => T(pair(c, d), x)}(e))
+          by apply lema_involucion_inyectiva{x, y => T(x, y)}(e,
+              pair(desc{x => T(pair(a, a), x)}(e), desc{x => T(pair(a, b), x)}(e)),
+              pair(desc{x => T(pair(c, c), x)}(e), desc{x => T(pair(c, d), x)}(e))), n1
+      box b5a: let w
+        box b5b: assume n5: w in tuple(a, b)
+          n6a: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+              and pair(desc{x => T(pair(a, a), x)}(e),
+              desc{x => T(pair(a, b), x)}(e)) = pair(desc{x => T(pair(c, c), x)}(e),
+              desc{x => T(pair(c, d), x)}(e))
+              by both n2, n4
+          n6b: ((forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+              and pair(desc{x => T(pair(a, a), x)}(e),
+              desc{x => T(pair(a, b), x)}(e)) = pair(desc{x => T(pair(c, c), x)}(e),
+              desc{x => T(pair(c, d), x)}(e))) and w in tuple(a, b)
+              by both n6a, n5
+          n6: w in tuple(c, d)
+              by apply lema_permutada_par_contenido{x, y => T(x, y)}(e, a, b, c, d, w), n6b
+        box b7a: assume n7: w in tuple(c, d)
+          n8a: pair(desc{x => T(pair(c, c), x)}(e),
+              desc{x => T(pair(c, d), x)}(e)) = pair(desc{x => T(pair(c, c), x)}(e),
+              desc{x => T(pair(c, d), x)}(e))
+              by refl
+          n8: pair(desc{x => T(pair(c, c), x)}(e),
+              desc{x => T(pair(c, d), x)}(e)) = pair(desc{x => T(pair(a, a), x)}(e),
+              desc{x => T(pair(a, b), x)}(e))
+              by rewrite n4, n8a
+          n9a: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+              and pair(desc{x => T(pair(c, c), x)}(e),
+              desc{x => T(pair(c, d), x)}(e)) = pair(desc{x => T(pair(a, a), x)}(e),
+              desc{x => T(pair(a, b), x)}(e))
+              by both n2, n8
+          n9b: ((forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+              and pair(desc{x => T(pair(c, c), x)}(e),
+              desc{x => T(pair(c, d), x)}(e)) = pair(desc{x => T(pair(a, a), x)}(e),
+              desc{x => T(pair(a, b), x)}(e))) and w in tuple(c, d)
+              by both n9a, n7
+          n9: w in tuple(a, b)
+              by apply lema_permutada_par_contenido{x, y => T(x, y)}(e, c, d, a, b, w), n9b
+        n10: w in tuple(a, b) <-> w in tuple(c, d)            by iff b5b, b7a
+      n11: forall w: w in tuple(a, b) <-> w in tuple(c, d)    by intro b5a
+      n12: tuple(a, b) = tuple(c, d)                          by apply Ext(tuple(a, b), tuple(c, d)), n11
+      n13: a = c and b = d                                    by apply teo_par_ordenado(a, b, c, d), n12
+    n14: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+        and desc{x => T(pair(desc{x' => T(pair(a, a), x')}(e), desc{x' => T(pair(a, b), x')}(e)),
+        x)}(e) = desc{x => T(pair(desc{x' => T(pair(c, c), x')}(e), desc{x' => T(pair(c, d), x')}(e)),
+        x)}(e) -> a = c and b = d
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,45 @@
+# lema:finito-por-termino
+# Lema
+theorem lema_finito_por_termino[T(_, _)]: forall c, B, C: finito(B)
+    and (forall q: q in C -> exists x: x in B and q = desc{x' => T(x, x')}(c)) -> finito(C)
+proof
+  box b1a: let c, B, C
+    box b1b: assume n1: finito(B) and (forall q: q in C -> exists r: r in B and q = desc{x => T(r, x)}(c))
+      n2: finito(B)                                           by part n1
+      n3: forall q: q in C -> exists r: r in B and q = desc{x => T(r, x)}(c)  by part n1
+      n4: exists f: (fun(f) and dom(f) = B) and (forall x: x in B -> val(f, x) = desc{x' => T(x, x')}(c))
+          by lema_funcion_de_termino{x, y => T(x, y)}(c, B)
+      box b5a: let f; assume n5: (fun(f) and dom(f) = B)
+          and (forall x: x in B -> val(f, x) = desc{x' => T(x, x')}(c))
+        n6: fun(f)                                            by part n5
+        n7: dom(f) = B                                        by part n5
+        n8: forall x: x in B -> val(f, x) = desc{x' => T(x, x')}(c)  by part n5
+        n9: dom(f) subset dom(f)                              by prop_inclusion_reflexiva(dom(f))
+        n10: dom(f) subset B                                  by rewrite n7, n9
+        n11a: fun(f) and dom(f) subset B                      by both n6, n10
+        n11: (fun(f) and dom(f) subset B) and finito(B)       by both n11a, n2
+        n12: finito(im(f))                                    by apply lema_imagen_finita(f, B), n11
+        box b13a: let q
+          box b13b: assume n13: q in C
+            n14: q in C -> exists r: r in B and q = desc{x => T(r, x)}(c)  by n3(q)
+            n15: exists r: r in B and q = desc{x => T(r, x)}(c)  by apply n14, n13
+            box b16a: let r; assume n16: r in B and q = desc{x => T(r, x)}(c)
+              n17: r in B                                     by part n16
+              n18: q = desc{x => T(r, x)}(c)                  by part n16
+              n19: r in B -> val(f, r) = desc{x => T(r, x)}(c)  by n8(r)
+              n20: val(f, r) = desc{x => T(r, x)}(c)          by apply n19, n17
+              n21: r in dom(f)                                by rewrite n7, n17
+              n22a: fun(f) and r in dom(f)                    by both n6, n21
+              n22: val(f, r) in im(f)                         by apply prop_valor_en_imagen(f, r), n22a
+              n23a: desc{x => T(r, x)}(c) in im(f)            by rewrite n20, n22
+              n23: q in im(f)                                 by rewrite n18, n23a
+            n24: q in im(f)                                   by obtain n15, b16a
+          n25: q in C -> q in im(f)                           by intro b13b
+        n26: forall q: q in C -> q in im(f)                   by intro b13a
+        n27: C subset im(f)                                   by apply def subset(C, im(f)), n26
+        n28a: finito(im(f)) and C subset im(f)                by both n12, n27
+        n28: finito(C)                                        by apply cor_subconjunto_finito(im(f), C), n28a
+      n29: finito(C)                                          by obtain n4, b5a
+    n30: finito(B) and (forall q: q in C -> exists r: r in B and q = desc{x => T(r, x)}(c)) -> finito(C)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,57 @@
+# prop:complemento-definible
+# Proposición
+theorem prop_complemento_definible: forall X, A: X in definibles(A) -> dif(A, X) in definibles(A)
+proof
+  box b1a: let X, A
+    box b1b: assume n1: X in definibles(A)
+      n2: exists c, s: (c in niv(omega) and s in finseq(A)) and X = conj_def(A, c, s)
+          by apply prop_definibles_elementos(X, A), n1
+      box b3a: let c, s; assume n3: (c in niv(omega) and s in finseq(A)) and X = conj_def(A, c, s)
+        n4: c in niv(omega)                                   by part n3
+        n5: s in finseq(A)                                    by part n3
+        n6: X = conj_def(A, c, s)                             by part n3
+        n7: cod_neg(c) in niv(omega)                          by apply prop_codigo_negacion_hereditario(c), n4
+        n8: dif(A, X) subset A                                by lema_diferencia_contenida(A, X)
+        box b9a: let x
+          box b9b: assume n9: x in A
+            n10a: s in finseq(A) and x in A                   by both n5, n9
+            n10: anadir(s, x) in finseq(A)                    by apply prop_anadir_sucesion(s, A, x), n10a
+            n11a: c in niv(omega) and anadir(s, x) in finseq(A)  by both n4, n10
+            n11: satisface(A, pert(A), cod_neg(c), anadir(s, x))
+                <-> not satisface(A, pert(A), c, anadir(s, x))
+                by apply prop_satisface_negacion(c, anadir(s, x), A, pert(A)), n11a
+            n12: x in conj_def(A, c, s) <-> x in A and satisface(A, pert(A), c, anadir(s, x))
+                by prop_conjunto_definido_elementos(x, A, c, s)
+            n13: x in X <-> x in A and satisface(A, pert(A), c, anadir(s, x))  by rewrite n6, n12
+            n14: x in dif(A, X) <-> x in A and not x in X     by prop_diferencia_elementos(A, X, x)
+            box b15a: assume n15a: x in dif(A, X)
+              box b15b: assume n15b: satisface(A, pert(A), c, anadir(s, x))
+                n15c: x in A and satisface(A, pert(A), c, anadir(s, x))  by both n9, n15b
+                n15d: x in X                                  by apply n13, n15c
+                n15e: x in A and not x in X                   by apply n14, n15a
+                n15f: not x in X                              by part n15e
+                n15g: false                                   by apply n15f, n15d
+              n15h: not satisface(A, pert(A), c, anadir(s, x))  by intro b15b
+              n15i: satisface(A, pert(A), cod_neg(c), anadir(s, x))  by apply n11, n15h
+            box b15c: assume n15j: satisface(A, pert(A), cod_neg(c), anadir(s, x))
+              box b15d: assume n15k: x in X
+                n15l: x in A and satisface(A, pert(A), c, anadir(s, x))  by apply n13, n15k
+                n15m: satisface(A, pert(A), c, anadir(s, x))  by part n15l
+                n15n: false                                   by apply n11, n15j, n15m
+              n15o: not x in X                                by intro b15d
+              n15p: x in A and not x in X                     by both n9, n15o
+              n15q: x in dif(A, X)                            by apply n14, n15p
+            n15: x in dif(A, X) <-> satisface(A, pert(A), cod_neg(c), anadir(s, x))  by iff b15a, b15c
+          n16: x in A -> (x in dif(A, X) <-> satisface(A, pert(A), cod_neg(c), anadir(s, x)))  by intro b9b
+        n17: forall x: x in A -> (x in dif(A, X) <-> satisface(A, pert(A), cod_neg(c), anadir(s, x)))
+            by intro b9a
+        n18a: cod_neg(c) in niv(omega) and s in finseq(A)     by both n7, n5
+        n18b: (cod_neg(c) in niv(omega) and s in finseq(A)) and dif(A, X) subset A  by both n18a, n8
+        n18: ((cod_neg(c) in niv(omega) and s in finseq(A)) and dif(A, X) subset A)
+            and (forall x: x in A -> (x in dif(A, X) <-> satisface(A, pert(A), cod_neg(c), anadir(s, x))))
+            by both n18b, n17
+        n19: dif(A, X) in definibles(A)
+            by apply lema_definible_por_codigo(cod_neg(c), s, A, dif(A, X)), n18
+      n20: dif(A, X) in definibles(A)                         by obtain n2, b3a
+    n21: X in definibles(A) -> dif(A, X) in definibles(A)     by intro b1b
+qed by intro b1a

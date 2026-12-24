@@ -1,0 +1,55 @@
+# lema:supremo-no-alcanzado
+# Lema
+theorem lema_supremo_no_alcanzado: forall X: ((forall x: x in X -> ordinal(x)) and X != empty)
+    and not union(X) in X -> limite(union(X))
+proof
+  box b1a: let X
+    box b1b: assume n1: ((forall x: x in X -> ordinal(x)) and X != empty) and not union(X) in X
+      n2: forall x: x in X -> ordinal(x)                      by part n1
+      n3: X != empty                                          by part n1
+      n4: not union(X) in X                                   by part n1
+      n5: ordinal(union(X))                                   by apply teo_union_ordinales(X), n2
+      n6: exists z: z in X                                    by apply prop_no_vacio(X), n3
+      box b7a: let beta; assume n7: beta in X
+        n8: (forall x: x in X -> ordinal(x)) and beta in X    by both n2, n7
+        n9: beta <= union(X)                                  by apply prop_union_ordinales_cota(X, beta), n8
+        n10a: ordinal(union(X)) and beta <= union(X)          by both n5, n9
+        n10: ordinal(beta)                                    by apply lema_menor_igual_ordinal(union(X), beta), n10a
+        box b11a: assume n11: union(X) = 0
+          n12a: 0 <= beta                                     by apply aux_odn_cero(beta), n10
+          n12b: union(X) <= beta                              by rewrite n11, n12a
+          n12: beta = union(X)                                by apply aux_odn_anti(union(X), beta), n5, n9, n12b
+          n13: union(X) in X                                  by rewrite n12, n7
+          n14: false                                          by apply n4, n13
+        n15: union(X) != 0                                    by intro b11a
+      n16: union(X) != 0                                      by obtain n6, b7a
+      box b17a: let delta
+        box b17b: assume n17: delta in union(X)
+          n18: exists w: w in X and delta in w                by apply prop_union_general_elementos(X, delta), n17
+          box b19a: let w; assume n19: w in X and delta in w
+            n20: w in X                                       by part n19
+            n21: delta in w                                   by part n19
+            n22: (forall x: x in X -> ordinal(x)) and w in X  by both n2, n20
+            n23: w <= union(X)                                by apply prop_union_ordinales_cota(X, w), n22
+            box b24a: assume n24: w = union(X)
+              n25: union(X) in X                              by rewrite n24, n20
+              n26: false                                      by apply n4, n25
+            n27: w != union(X)                                by intro b24a
+            n28a: ordinal(union(X)) and w <= union(X)         by both n5, n23
+            n28: ordinal(w)                                   by apply lema_menor_igual_ordinal(union(X), w), n28a
+            n29a: delta < w                                   by apply def <(delta, w), n21
+            n29b: suc(delta) <= w                             by apply aux_odn_suc(w, delta), n28, n29a
+            n29c: w < union(X)                                by apply aux_ord_dn(w, union(X)), n23, n27
+            n29d: suc(delta) < union(X)                       by apply aux_odn_tr_md(union(X), suc(delta), w), n5, n29b, n29c
+            n29: suc(delta) in union(X)                       by apply def <(suc(delta), union(X)), n29d
+          n30: suc(delta) in union(X)                         by obtain n18, b19a
+        n31: delta in union(X) -> suc(delta) in union(X)      by intro b17b
+      n32: forall delta: delta in union(X) -> suc(delta) in union(X)  by intro b17a
+      n33: limite(union(X)) <-> union(X) != 0
+          and (forall delta: delta in union(X) -> suc(delta) in union(X))
+          by apply teo_caracterizacion_limite(union(X)), n5
+      n34a: union(X) != 0 and (forall delta: delta in union(X) -> suc(delta) in union(X))  by both n16, n32
+      n34: limite(union(X))                                   by apply n33, n34a
+    n35: ((forall x: x in X -> ordinal(x)) and X != empty) and not union(X) in X -> limite(union(X))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,42 @@
+# prop:orden-inducido-buen-orden
+# Proposición
+theorem prop_orden_inducido_buen_orden: forall g, B, A, R: (app(g, B, A) and iny(g)) and buen_orden(R, A)
+    -> buen_orden(ord_ind(R, g, B), B)
+proof
+  box b1a: let g, B, A, R
+    box b1b: assume n1: (app(g, B, A) and iny(g)) and buen_orden(R, A)
+      n2: app(g, B, A)                                        by part n1
+      n3: iny(g)                                              by part n1
+      n4: buen_orden(R, A)                                    by part n1
+      n5: ord_total(R, A)
+          and (forall X: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in R))
+          by apply def buen_orden(R, A), n4
+      n6: ord_total(R, A)                                     by part n5
+      n7: forall X: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in R)
+          by part n5
+      n8: ord_estricto(R, A) and conexa(R, A)                 by apply def ord_total(R, A), n6
+      n9: ord_estricto(R, A)                                  by part n8
+      n10: conexa(R, A)                                       by part n8
+      n11a: app(g, B, A) and ord_estricto(R, A)               by both n2, n9
+      n11: ord_estricto(ord_ind(R, g, B), B)                  by apply lema_orden_inducido_estricto(g, B, A, R), n11a
+      n12a: app(g, B, A) and iny(g)                           by part n1
+      n12b: (app(g, B, A) and iny(g)) and conexa(R, A)        by both n12a, n10
+      n12: conexa(ord_ind(R, g, B), B)                        by apply lema_orden_inducido_conexo(g, B, A, R), n12b
+      n13: ord_estricto(ord_ind(R, g, B), B) and conexa(ord_ind(R, g, B), B)  by both n11, n12
+      n14: ord_total(ord_ind(R, g, B), B)                     by apply def ord_total(ord_ind(R, g, B), B), n13
+      n15a: app(g, B, A)
+          and (forall X: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in R))
+          by both n2, n7
+      n15: forall X: X subset B and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in ord_ind(R, g, B))
+          by apply lema_orden_inducido_minimo(g, B, A, R), n15a
+      n16: ord_total(ord_ind(R, g, B), B)
+          and (forall X: X subset B and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in ord_ind(R, g, B)))
+          by both n14, n15
+      n17: buen_orden(ord_ind(R, g, B), B)                    by apply def buen_orden(ord_ind(R, g, B), B), n16
+    n18: (app(g, B, A) and iny(g)) and buen_orden(R, A) -> buen_orden(ord_ind(R, g, B), B)  by intro b1b
+qed by intro b1a

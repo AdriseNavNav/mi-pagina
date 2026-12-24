@@ -1,0 +1,212 @@
+%======================================================================
+%  Capítulo 4 --- Deducción natural
+%======================================================================
+\chapter{Deducción formal: corrección y completitud}\label{cap:deduccion}
+
+La consecuencia lógica $\Gamma\sat\varphi$ del \cref{cap:semantica} se refiere a
+\emph{todas} las estructuras, una totalidad inabarcable. En este capítulo
+definimos una noción puramente sintáctica, la \emph{derivabilidad}
+$\Gamma\der\varphi$: existe una demostración formal de $\varphi$ a partir de
+hipótesis de $\Gamma$, construida con reglas mecánicamente verificables. Los
+dos teoremas centrales del capítulo afirman que ambas nociones coinciden:
+\[
+  \Gamma\der\varphi\ \sii\ \Gamma\sat\varphi .
+\]
+La implicación hacia la derecha es el \emph{teorema de corrección}; la
+recíproca, el \emph{teorema de completitud} de Gödel \parencite{Godel1930}, que
+demostraremos con el método de Henkin \parencite{Henkin1949}.
+
+Usamos un cálculo de \emph{deducción natural}, ideado por Gentzen y Jaśkowski
+para imitar la forma en que razonan los matemáticos: introduciendo hipótesis
+provisionales, razonando por casos, tomando un objeto arbitrario\ldots{}
+\parencite{vanDalen2013}. Como admitimos estructuras vacías
+(\cref{cap:semantica}), cada paso de una derivación lleva la cuenta de las
+variables de las que se dispone en ese momento, su \emph{contexto}: solo se
+puede hablar de un objeto concreto si se ha introducido antes una variable que
+lo nombre.
+
+\section{Secuentes y reglas}\label{sec:reglas}
+
+\resultado{metadefinicion-secuente}
+
+El secuente $\Gamma\Rightarrow_X\varphi$ expresa que $\varphi$ se sigue de las
+hipótesis de $\Gamma$ cuando las variables de $X$ nombran objetos del universo,
+es decir, $\Gamma\sat_X\varphi$ en el sentido de la \cref{mdef:consecuencia}.
+Que una variable esté en el contexto equivale, pues, a suponer que existe un
+objeto al que nombra.
+
+\resultado{metadefinicion-reglas}
+
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1}
+\setlength{\tabcolsep}{3pt}
+\caption{Reglas del cálculo de deducción natural.}\label{tab:reglas}
+\small
+\begin{tabular}{cc}
+\toprule
+\multicolumn{2}{c}{\emph{Reglas estructurales}}\\[4pt]
+\AxiomC{}\RightLabel{\scriptsize Hip}\UnaryInfC{$\Gamma\Rightarrow_X\varphi$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X\varphi$}\RightLabel{\scriptsize Deb}\UnaryInfC{$\Delta\Rightarrow_Y\varphi$}\DisplayProof
+\\[10pt]
+\multicolumn{2}{c}{\emph{Conjunción}}\\[4pt]
+\AxiomC{$\Gamma\Rightarrow_X\varphi$}\AxiomC{$\Gamma\Rightarrow_X\psi$}\RightLabel{\scriptsize $\wedge$I}\BinaryInfC{$\Gamma\Rightarrow_X\varphi\wedge\psi$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X\varphi\wedge\psi$}\RightLabel{\scriptsize $\wedge$E}\UnaryInfC{$\Gamma\Rightarrow_X\varphi$}\DisplayProof
+\quad
+\AxiomC{$\Gamma\Rightarrow_X\varphi\wedge\psi$}\RightLabel{\scriptsize $\wedge$E}\UnaryInfC{$\Gamma\Rightarrow_X\psi$}\DisplayProof
+\\[10pt]
+\multicolumn{2}{c}{\emph{Disyunción}}\\[4pt]
+\AxiomC{$\Gamma\Rightarrow_X\varphi$}\RightLabel{\scriptsize $\vee$I}\UnaryInfC{$\Gamma\Rightarrow_X\varphi\vee\psi$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X\psi$}\RightLabel{\scriptsize $\vee$I}\UnaryInfC{$\Gamma\Rightarrow_X\varphi\vee\psi$}\DisplayProof
+\\[10pt]
+\multicolumn{2}{c}{\AxiomC{$\Gamma\Rightarrow_X\varphi\vee\psi$}\AxiomC{$\Gamma,\varphi\Rightarrow_X\chi$}\AxiomC{$\Gamma,\psi\Rightarrow_X\chi$}\RightLabel{\scriptsize $\vee$E}\TrinaryInfC{$\Gamma\Rightarrow_X\chi$}\DisplayProof}
+\\[10pt]
+\multicolumn{2}{c}{\emph{Implicación y bicondicional}}\\[4pt]
+\AxiomC{$\Gamma,\varphi\Rightarrow_X\psi$}\RightLabel{\scriptsize $\to$I}\UnaryInfC{$\Gamma\Rightarrow_X\varphi\to\psi$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X\varphi\to\psi$}\AxiomC{$\Gamma\Rightarrow_X\varphi$}\RightLabel{\scriptsize $\to$E}\BinaryInfC{$\Gamma\Rightarrow_X\psi$}\DisplayProof
+\\[10pt]
+\multicolumn{2}{c}{\AxiomC{$\Gamma,\varphi\Rightarrow_X\psi$}\AxiomC{$\Gamma,\psi\Rightarrow_X\varphi$}\RightLabel{\scriptsize $\leftrightarrow$I}\BinaryInfC{$\Gamma\Rightarrow_X\varphi\leftrightarrow\psi$}\DisplayProof}
+\\[10pt]
+\AxiomC{$\Gamma\Rightarrow_X\varphi\leftrightarrow\psi$}\AxiomC{$\Gamma\Rightarrow_X\varphi$}\RightLabel{\scriptsize $\leftrightarrow$E}\BinaryInfC{$\Gamma\Rightarrow_X\psi$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X\varphi\leftrightarrow\psi$}\AxiomC{$\Gamma\Rightarrow_X\psi$}\RightLabel{\scriptsize $\leftrightarrow$E}\BinaryInfC{$\Gamma\Rightarrow_X\varphi$}\DisplayProof
+\\[10pt]
+\multicolumn{2}{c}{\emph{Negación y falsedad}}\\[4pt]
+\AxiomC{$\Gamma,\varphi\Rightarrow_X\bot$}\RightLabel{\scriptsize $\neg$I}\UnaryInfC{$\Gamma\Rightarrow_X\neg\varphi$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X\varphi$}\AxiomC{$\Gamma\Rightarrow_X\neg\varphi$}\RightLabel{\scriptsize $\neg$E}\BinaryInfC{$\Gamma\Rightarrow_X\bot$}\DisplayProof
+\\[10pt]
+\AxiomC{$\Gamma\Rightarrow_X\bot$}\RightLabel{\scriptsize $\bot$E}\UnaryInfC{$\Gamma\Rightarrow_X\varphi$}\DisplayProof
+&
+\AxiomC{$\Gamma,\neg\varphi\Rightarrow_X\bot$}\RightLabel{\scriptsize RAA}\UnaryInfC{$\Gamma\Rightarrow_X\varphi$}\DisplayProof
+\\[10pt]
+\multicolumn{2}{c}{\emph{Cuantificadores}}\\[4pt]
+\AxiomC{$\Gamma\Rightarrow_{X,y}\sust{\varphi}{x}{y}$}\RightLabel{\scriptsize $\forall$I}\UnaryInfC{$\Gamma\Rightarrow_X\forall x\,\varphi$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X\forall x\,\varphi$}\RightLabel{\scriptsize $\forall$E}\UnaryInfC{$\Gamma\Rightarrow_X\sust{\varphi}{x}{t}$}\DisplayProof
+\\[10pt]
+\AxiomC{$\Gamma\Rightarrow_X\sust{\varphi}{x}{t}$}\RightLabel{\scriptsize $\exists$I}\UnaryInfC{$\Gamma\Rightarrow_X\exists x\,\varphi$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X\exists x\,\varphi$}\AxiomC{$\Gamma,\sust{\varphi}{x}{y}\Rightarrow_{X,y}\chi$}\RightLabel{\scriptsize $\exists$E}\BinaryInfC{$\Gamma\Rightarrow_X\chi$}\DisplayProof
+\\[10pt]
+\multicolumn{2}{c}{\emph{Igualdad}}\\[4pt]
+\AxiomC{}\RightLabel{\scriptsize $=$I}\UnaryInfC{$\Gamma\Rightarrow_X t=t$}\DisplayProof
+&
+\AxiomC{$\Gamma\Rightarrow_X s=t$}\AxiomC{$\Gamma\Rightarrow_X\sust{\varphi}{x}{s}$}\RightLabel{\scriptsize $=$E}\BinaryInfC{$\Gamma\Rightarrow_X\sust{\varphi}{x}{t}$}\DisplayProof
+\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las reglas se agrupan por pares: para cada símbolo lógico, una regla de
+\emph{introducción} (I), que dice cómo demostrar una fórmula que empieza por
+ese símbolo, y una de \emph{eliminación} (E), que dice cómo usarla. La regla
+RAA (\emph{reducción al absurdo}) es la que hace \emph{clásico} al cálculo; sin
+ella se obtiene la lógica intuicionista.
+
+Las condiciones sobre las variables tienen un significado claro.
+\begin{itemize}
+  \item En $\forall$I, la variable propia $y$ no está en el contexto $X$, y
+        por tanto tampoco es libre en las hipótesis (que tienen sus variables
+        libres en $X$): $y$ nombra un objeto \emph{arbitrario} y nuevo, del que
+        nada se ha supuesto. Por eso lo demostrado para $y$ vale para todo $x$.
+        La conclusión ya no menciona $y$, que sale del contexto.
+  \item En $\exists$E, de $\exists x\,\varphi$ deducimos $\chi$ razonando con
+        un testigo $y$, nuevo, del que solo sabemos $\sust{\varphi}{x}{y}$. La
+        conclusión $\chi$ tiene sus variables libres en $X$, de modo que no
+        menciona el testigo.
+  \item En $\forall$E y $\exists$I, el término $t$ solo puede contener
+        variables del contexto. Si el contexto es vacío y el lenguaje no tiene
+        constantes, no hay ningún término disponible y estas reglas no se
+        pueden aplicar. Es la contrapartida formal de que el universo pueda
+        ser vacío: de $\forall x\,\varphi$ no se sigue nada sobre un objeto
+        concreto mientras no se disponga de alguno.
+\end{itemize}
+
+\resultado{metadefinicion-derivacion}
+
+Si $\Gamma$ es un conjunto de sentencias y $\sigma$ una sentencia, el contexto
+mínimo es vacío: $\Gamma\der\sigma$ significa que $\Gamma_0\Rightarrow_\vacio\sigma$
+es derivable para algún $\Gamma_0\subseteq\Gamma$ finito. Por la regla Deb, si
+$\Gamma_0\Rightarrow_{X_0}\varphi$ es derivable, también lo es
+$\Gamma_0\Rightarrow_X\varphi$ para todo $X\supseteq X_0$; lo contrario no es
+cierto en general, y precisamente por eso conviene fijar el contexto mínimo en
+la definición de $\Gamma\der\varphi$.
+
+Comprobar si una sucesión de secuentes es una derivación es una tarea
+mecánica: basta examinar cada paso y verificar que se ajusta a alguna de las
+reglas. Por el contrario, \emph{encontrar} una derivación requiere ingenio.
+
+\resultado{metaejemplo-derivacion-secuentes}
+
+\section{Derivaciones en notación de Fitch}\label{sec:fitch}
+
+Escribir derivaciones como sucesiones de secuentes es engorroso, porque las
+hipótesis y los contextos se repiten en cada línea. Usaremos la notación de
+Fitch, en la que:
+\begin{itemize}
+  \item cada línea contiene una fórmula, numerada a la izquierda y con su
+        justificación a la derecha;
+  \item las premisas de la derivación se escriben al principio, sobre una
+        raya horizontal;
+  \item las hipótesis provisionales abren una \emph{subderivación} (o
+        \emph{caja}), indicada por una barra vertical, y se señalan con una
+        raya horizontal debajo; al cerrarse la caja (con $\to$I, $\neg$I, RAA,
+        $\vee$E, $\leftrightarrow$I o $\exists$E) la hipótesis deja de estar
+        vigente;
+  \item las cajas de $\forall$I y $\exists$E llevan a la izquierda de su
+        barra su variable propia, que debe ser nueva: distinta de las
+        variables del contexto de la línea en la que se abre la caja; cuando
+        se abren y se cierran a la vez varias de estas cajas (varias
+        aplicaciones seguidas de $\forall$I, o de $\exists$E), las dibujamos
+        como una sola caja con todas sus variables propias, una debajo de
+        otra y en el orden de los cuantificadores;
+  \item el \dfn[contexto de una línea]{contexto} de una línea está formado por las variables libres
+        de las premisas y de la conclusión de la derivación (el \emph{contexto
+        global}) y por las variables propias de las cajas que contienen la
+        línea; las variables libres de cada línea, y las de los términos que
+        introducen las reglas $\forall$E, $\exists$I y $=$I, deben estar en su
+        contexto;
+  \item en cada línea se puede usar cualquier línea anterior que no esté
+        dentro de una caja ya cerrada, y cualquier caja ya cerrada que esté
+        directamente dentro de la caja de la línea; la justificación
+        \emph{Reit} (reiteración) repite una línea anterior utilizable.
+\end{itemize}
+
+Todas las derivaciones de Fitch de este libro han sido comprobadas por un
+programa de ordenador que verifica cada paso, incluidas las condiciones sobre
+los contextos y las variables propias (\cref{sec:verificacion}). El
+siguiente metalema justifica que una derivación de Fitch es una forma abreviada
+de escribir una derivación de secuentes.
+
+\resultado{metalema-fitch-secuentes}
+
+En las derivaciones \emph{esquemáticas}, en las que aparecen letras
+$\varphi,\psi,\chi$ que representan fórmulas cualesquiera, se sobrentiende que
+las variables propias de las cajas ($u$, $v$, \ldots) no aparecen en esas
+fórmulas ni en el contexto, y que en $\varphi$ solo son libres, además de los
+parámetros del contexto, las variables que se indican. Veamos algunos ejemplos.
+
+\resultado{ejemplo-tercio-excluso}
+
+\resultado{ejemplo-simetria-igualdad}
+
+\resultado{ejemplo-transitividad-igualdad}
+
+\resultado{ejemplo-existe-algo}
+
+\resultado{ejemplo-vacuo-existencia}
+
+\resultado{ejemplo-russell-formal}
+
+\resultado{ejemplo-intercambio}
+
+\resultado{ejemplo-neg-universal}
+
+\input{capitulos/parte1-logica/cap04/b-derivadas}
+\input{capitulos/parte1-logica/cap04/c-correccion}
+\input{capitulos/parte1-logica/cap04/d-completitud}

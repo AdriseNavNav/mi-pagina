@@ -1,0 +1,82 @@
+# lema:Z-sobreyeccion
+# Lema
+theorem lema_Z_sobreyeccion: exists h: sobre(h, prod(omega, omega), ZZ)
+proof
+  box b1a: let a, b
+    box b1b: assume n1: a in omega and b in omega
+      n2: clz(a, b) in ZZ                                     by apply prop_clz_en_Z(a, b), n1
+    n3: a in omega and b in omega -> clz(a, b) in ZZ          by intro b1b
+  n4: forall a, b: a in omega and b in omega -> clz(a, b) in ZZ  by intro b1a
+  box b5a: assume n5a: forall a, b: a in omega and b in omega -> clz(a, b) in ZZ
+    box b5b: let a
+      box b5c: let b
+        n5b: a in omega and b in omega -> desc{x => x = clz(a, b)}(empty) in ZZ
+            by rewrite aux_desc_termino(empty, clz(a, b)), n5a(a, b)
+      n5c: forall b: a in omega and b in omega -> desc{x => x = clz(a, b)}(empty) in ZZ  by intro b5c
+    n5d: forall a, b: a in omega and b in omega -> desc{x => x = clz(a, b)}(empty) in ZZ  by intro b5b
+    n5e: exists f: app(f, prod(omega, omega), ZZ)
+        and (forall a, b: a in omega and b in omega
+        -> val(f, tuple(a, b)) = desc{x => x = clz(a, b)}(empty))
+        by apply lema_funcion_explicita_pares{x, y, z => z = clz(x, y)}(empty, omega, omega, ZZ), n5d
+    box b5d: let h; assume n5f: app(h, prod(omega, omega), ZZ)
+        and (forall a, b: a in omega and b in omega
+        -> val(h, tuple(a, b)) = desc{x => x = clz(a, b)}(empty))
+      n5g: app(h, prod(omega, omega), ZZ)                     by part n5f
+      n5h: forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = desc{x => x = clz(a, b)}(empty)
+          by part n5f
+      box b5e: let a
+        box b5f: let b
+          n5i: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b)
+              by rewrite aux_desc_termino(empty, clz(a, b)), n5h(a, b)
+        n5j: forall b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b)  by intro b5f
+      n5k: forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b)  by intro b5e
+      n5l: app(h, prod(omega, omega), ZZ)
+          and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b))
+          by both n5g, n5k
+      n5m: exists h: app(h, prod(omega, omega), ZZ)
+          and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b))
+          by witness h for n5l
+    n5n: exists h: app(h, prod(omega, omega), ZZ)
+        and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b))
+        by obtain n5e, b5d
+  n5o: (forall a, b: a in omega and b in omega -> clz(a, b) in ZZ) -> exists h:
+      app(h, prod(omega, omega), ZZ)
+      and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b))
+      by intro b5a
+  n5: exists h: app(h, prod(omega, omega), ZZ)
+      and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b))
+      by apply n5o, n4
+  box b6a: let h; assume n6: app(h, prod(omega, omega), ZZ)
+      and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b))
+    n7: app(h, prod(omega, omega), ZZ)                        by part n6
+    n8: forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b)  by part n6
+    n9: (fun(h) and dom(h) = prod(omega, omega)) and im(h) subset ZZ
+        by apply def app(h, prod(omega, omega), ZZ), n7
+    n10: fun(h)                                               by part n9
+    n11: dom(h) = prod(omega, omega)                          by part n9
+    n12: im(h) subset ZZ                                      by part n9
+    box b13a: let z
+      box b13b: assume n13: z in ZZ
+        n14: exists a, f: (a in omega and f in omega) and z = clz(a, f)
+            by apply prop_Z_representantes(z), n13
+        box b15a: let a, b; assume n15: (a in omega and b in omega) and z = clz(a, b)
+          n16: a in omega and b in omega                      by part n15
+          n17: z = clz(a, b)                                  by part n15
+          n18: a in omega and b in omega -> val(h, tuple(a, b)) = clz(a, b)  by n8(a, b)
+          n19: val(h, tuple(a, b)) = clz(a, b)                by apply n18, n16
+          n20: tuple(a, b) in prod(omega, omega)              by apply prop_par_en_producto(omega, omega, a, b), n16
+          n21: tuple(a, b) in dom(h)                          by rewrite n11, n20
+          n22a: fun(h) and tuple(a, b) in dom(h)              by both n10, n21
+          n22: val(h, tuple(a, b)) in im(h)                   by apply prop_valor_en_imagen(h, tuple(a, b)), n22a
+          n23a: clz(a, b) in im(h)                            by rewrite n19, n22
+          n23: z in im(h)                                     by rewrite n17, n23a
+        n24: z in im(h)                                       by obtain n14, b15a
+      n25: z in ZZ -> z in im(h)                              by intro b13b
+    n26: forall z: z in ZZ -> z in im(h)                      by intro b13a
+    n27: ZZ subset im(h)                                      by apply def subset(ZZ, im(h)), n26
+    n28a: im(h) subset ZZ and ZZ subset im(h)                 by both n12, n27
+    n28: im(h) = ZZ                                           by apply teo_doble_inclusion(im(h), ZZ), n28a
+    n29: app(h, prod(omega, omega), ZZ) and im(h) = ZZ        by both n7, n28
+    n30: sobre(h, prod(omega, omega), ZZ)                     by apply def sobre(h, prod(omega, omega), ZZ), n29
+    n31: exists h: sobre(h, prod(omega, omega), ZZ)           by witness h for n30
+qed by obtain n5, b6a

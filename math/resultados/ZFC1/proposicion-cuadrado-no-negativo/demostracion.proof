@@ -1,0 +1,53 @@
+# prop:cuadrado-no-negativo
+# Proposición
+theorem prop_cuadrado_no_negativo: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x:
+    anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A
+    -> tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x
+    box b1b: assume n1: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A
+      n2: x = cero_A or x != cero_A                           by ej_tercio_excluso{x = cero_A}
+      box b3a: assume n3: x = cero_A
+        n4a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+        n4b: anillo(A, mas_A, por_A, cero_A, uno_A)
+            by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+        n4c: x in A                                           by part n1
+        n4d: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n4b, n4c
+        n4: val(por_A, tuple(x, cero_A)) = cero_A
+            by apply prop_anillo_por_cero(A, mas_A, por_A, cero_A, uno_A, x), n4d
+        n5a: cero_A = cero_A                                  by refl
+        n5b: cero_A = val(por_A, tuple(x, cero_A))            by rewrite n4, n5a
+        n5: cero_A = val(por_A, tuple(x, x))                  by rewrite n3, n5b
+        n6: tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+            by either n5
+      box b7a: assume n7: x != cero_A
+        n8a: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and x != cero_A
+            by both n1, n7
+        n8: tuple(cero_A, val(por_A, tuple(x, x))) in menor_A
+            by apply prop_cuadrado_positivo(A, mas_A, por_A, cero_A, uno_A, menor_A, x), n8a
+        n9: tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+            by either n8
+      n10: tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+          by cases n2, b3a, b7a
+    n11: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A
+        -> tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ao_sq: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x:
+    anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> x in A
+    -> tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x
+    box b1b: assume n1: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+      box b2a: assume n2: x in A
+        n3a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A  by both n1, n2
+        n3: tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+            by apply prop_cuadrado_no_negativo(A, mas_A, por_A, cero_A, uno_A, menor_A, x), n3a
+      n4: x in A -> tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+          by intro b2a
+    n5: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> x in A
+        -> tuple(cero_A, val(por_A, tuple(x, x))) in menor_A or cero_A = val(por_A, tuple(x, x))
+        by intro b1b
+qed by intro b1a

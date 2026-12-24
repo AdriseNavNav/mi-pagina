@@ -1,0 +1,71 @@
+# teo:polinomios-dominio
+# Teorema
+theorem teo_polinomios_dominio: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P:
+    dominio_int(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+    -> dominio_int(P, mas_P, por_P, cero_P, uno_P)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P
+    box b1b: assume n1: dominio_int(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+      box b2a: let p, q
+        box b2b: assume n2: (p in P and q in P) and val(por_P, tuple(p, q)) = cero_P
+          n3: val(por_P, tuple(p, q)) = cero_P                by part n2
+          n4: p in P and q in P                               by part n2
+          box b5a: assume n5: not (p = cero_P or q = cero_P)
+            box b6a: assume n6a: p = cero_P
+              n6b: p = cero_P or q = cero_P                   by either n6a
+              n6c: false                                      by apply n5, n6b
+            n6d: p != cero_P                                  by intro b6a
+            box b6b: assume n6e: q = cero_P
+              n6f: p = cero_P or q = cero_P                   by either n6e
+              n6g: false                                      by apply n5, n6f
+            n6h: q != cero_P                                  by intro b6b
+            n6: p != cero_P and q != cero_P                   by both n6d, n6h
+            n7a: p in P                                       by part n2
+            n7b: (dominio_int(A, mas_A, por_A, cero_A, uno_A)
+                and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P
+                by both n1, n7a
+            n7c: q in P                                       by part n2
+            n7d: ((dominio_int(A, mas_A, por_A, cero_A, uno_A)
+                and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+                and p in P) and q in P
+                by both n7b, n7c
+            n7e: (((dominio_int(A, mas_A, por_A, cero_A, uno_A)
+                and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+                and p in P) and q in P) and p != cero_P
+                by both n7d, n6d
+            n7f: ((((dominio_int(A, mas_A, por_A, cero_A, uno_A)
+                and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+                and p in P) and q in P) and p != cero_P) and q != cero_P
+                by both n7e, n6h
+            n7: val(por_P, tuple(p, q)) != cero_P
+                by apply lema_polinomio_producto_no_nulo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P,
+                    cero_P, uno_P, p, q), n7f
+            n8: false                                         by apply n7, n3
+          n9: p = cero_P or q = cero_P                        by contradiction b5a
+        n10: (p in P and q in P) and val(por_P, tuple(p, q)) = cero_P -> p = cero_P or q = cero_P
+            by intro b2b
+      n11: forall p, q: (p in P and q in P) and val(por_P, tuple(p, q)) = cero_P -> p = cero_P or q = cero_P
+          by intro b2a
+      n12a: dominio_int(A, mas_A, por_A, cero_A, uno_A)       by part n1
+      n12b: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_dominio_anillo(A, mas_A, por_A, cero_A, uno_A), n12a
+      n12c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n12d: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n12b, n12c
+      n12: anillo(P, mas_P, por_P, cero_P, uno_P)
+          by apply teo_anillo_polinomios(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n12d
+      n13: anillo(P, mas_P, por_P, cero_P, uno_P)
+          and (forall p, q: (p in P and q in P) and val(por_P, tuple(p, q)) = cero_P -> p = cero_P
+          or q = cero_P)
+          by both n12, n11
+      n14: dominio_int(P, mas_P, por_P, cero_P, uno_P)
+          by apply def dominio_int(P, mas_P, por_P, cero_P, uno_P), n13
+    n15: dominio_int(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+        -> dominio_int(P, mas_P, por_P, cero_P, uno_P)
+        by intro b1b
+qed by intro b1a

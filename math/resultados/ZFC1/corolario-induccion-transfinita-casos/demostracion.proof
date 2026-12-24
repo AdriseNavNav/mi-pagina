@@ -1,0 +1,48 @@
+# cor:induccion-transfinita-casos
+# Corolario (Inducción transfinita por casos)
+theorem cor_induccion_transfinita_casos[P(_)]:
+    (P(0) and (forall alpha: ordinal(alpha) and P(alpha) -> P(suc(alpha))))
+    and (forall alpha: limite(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha))
+    -> forall alpha: ordinal(alpha) -> P(alpha)
+proof
+  box b1a: assume n1: (P(0) and (forall alpha: ordinal(alpha) and P(alpha) -> P(suc(alpha))))
+      and (forall alpha: limite(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha))
+    n2: forall alpha: ordinal(alpha) and P(alpha) -> P(suc(alpha))  by part n1
+    n3: forall alpha: limite(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha)  by part n1
+    n4: P(0)                                                  by part n1
+    box b5a: let alpha
+      box b5b: assume n5: ordinal(alpha) and (forall beta: beta in alpha -> P(beta))
+        n6: ordinal(alpha)                                    by part n5
+        n7: forall beta: beta in alpha -> P(beta)             by part n5
+        n8: (alpha = 0 or (exists beta: ordinal(beta) and alpha = suc(beta))) or limite(alpha)
+            by apply prop_cero_sucesor_limite(alpha), n6
+        box b9a: assume n9: alpha = 0 or (exists beta: ordinal(beta) and alpha = suc(beta))
+          box b10a: assume n10: alpha = 0
+            n11: P(alpha)                                     by rewrite n10, n4
+          box b12a: assume n12: exists beta: ordinal(beta) and alpha = suc(beta)
+            box b13a: let beta; assume n13: ordinal(beta) and alpha = suc(beta)
+              n14: alpha = suc(beta)                          by part n13
+              n15: beta in suc(beta)                          by prop_pertenece_sucesor(beta)
+              n16: beta in alpha                              by rewrite n14, n15
+              n17: beta in alpha -> P(beta)                   by n7(beta)
+              n18: ordinal(beta) and P(beta) -> P(suc(beta))  by n2(beta)
+              n19a: ordinal(beta)                             by part n13
+              n19b: P(beta)                                   by apply n17, n16
+              n19c: ordinal(beta) and P(beta)                 by both n19a, n19b
+              n19: P(suc(beta))                               by apply n18, n19c
+              n20: P(alpha)                                   by rewrite n14, n19
+            n21: P(alpha)                                     by obtain n12, b13a
+          n22: P(alpha)                                       by cases n9, b10a, b12a
+        box b23a: assume n23: limite(alpha)
+          n24: limite(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha)  by n3(alpha)
+          n25a: limite(alpha) and (forall beta: beta in alpha -> P(beta))  by both n23, n7
+          n25: P(alpha)                                       by apply n24, n25a
+        n26: P(alpha)                                         by cases n8, b9a, b23a
+      n27: ordinal(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha)  by intro b5b
+    n28: forall alpha: ordinal(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha)  by intro b5a
+    n29: forall alpha: ordinal(alpha) -> P(alpha)             by apply teo_induccion_transfinita{x => P(x)}, n28
+  n30: (P(0) and (forall alpha: ordinal(alpha) and P(alpha) -> P(suc(alpha))))
+      and (forall alpha: limite(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha))
+      -> forall alpha: ordinal(alpha) -> P(alpha)
+      by intro b1a
+qed by n30

@@ -1,0 +1,68 @@
+# lema:permutada-eleccion-unica
+# Lema
+theorem lema_permutada_eleccion_unica[T(_, _)]: forall c, C, X, g, p, a, b:
+    ((forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+    and (forall p': p' in C <-> exists y: y in X
+    and p' = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c), desc{x' => T(pair(y, val(g, y)), x')}(c)),
+    x)}(c))) and (p in C
+    and (forall w: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = a)
+    or (forall u: u in desc{x => T(w, x)}(c) <-> u = a or u = b))) -> b = val(g, a)
+proof
+  box b1a: let c, C, X, g, p, a, b
+    box b1b: assume n1:
+        ((forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+        and (forall p': p' in C <-> exists y: y in X
+        and p' = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+        desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)))
+        and (p in C
+        and (forall w: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = a)
+        or (forall u: u in desc{x => T(w, x)}(c) <-> u = a or u = b)))
+      n2: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x  by part n1
+      n3: forall p: p in C <-> exists y: y in X
+          and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+          desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)
+          by part n1
+      n4: p in C                                              by part n1
+      n5: forall w: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = a)
+          or (forall u: u in desc{x => T(w, x)}(c) <-> u = a or u = b)
+          by part n1
+      n6: p = desc{x => T(pair(desc{x' => T(pair(a, a), x')}(c), desc{x' => T(pair(a, b), x')}(c)), x)}(c)
+          by apply prop_permutada_par_ordenado{x, y => T(x, y)}(c, p, a, b), n2, n5
+      n7: p in C <-> exists y: y in X
+          and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+          desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)
+          by n3(p)
+      n8: exists y: y in X
+          and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+          desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)
+          by apply n7, n4
+      box b9a: let y; assume n9: y in X
+          and p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+          desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)
+        n10: p = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+            desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)
+            by part n9
+        n11: desc{x => T(pair(desc{x' => T(pair(a, a), x')}(c), desc{x' => T(pair(a, b), x')}(c)),
+            x)}(c) = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+            desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)
+            by rewrite n6, n10
+        n12a: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+            and desc{x => T(pair(desc{x' => T(pair(a, a), x')}(c), desc{x' => T(pair(a, b), x')}(c)),
+            x)}(c) = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+            desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)
+            by both n2, n11
+        n12: a = y and b = val(g, y)
+            by apply lema_permutada_par_inyectivo{x, y => T(x, y)}(c, a, b, y, val(g, y)), n12a
+        n13: a = y                                            by part n12
+        n14: b = val(g, y)                                    by part n12
+        n15: b = val(g, a)                                    by rewrite n13, n14
+      n16: b = val(g, a)                                      by obtain n8, b9a
+    n17: ((forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+        and (forall p': p' in C <-> exists y: y in X
+        and p' = desc{x => T(pair(desc{x' => T(pair(y, y), x')}(c),
+        desc{x' => T(pair(y, val(g, y)), x')}(c)), x)}(c)))
+        and (p in C
+        and (forall w: w in desc{x => T(p, x)}(c) <-> (forall u: u in desc{x => T(w, x)}(c) <-> u = a)
+        or (forall u: u in desc{x => T(w, x)}(c) <-> u = a or u = b))) -> b = val(g, a)
+        by intro b1b
+qed by intro b1a

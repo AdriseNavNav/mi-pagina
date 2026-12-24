@@ -1,0 +1,127 @@
+# lema:familia-incompatible
+# Lema
+theorem lema_familia_incompatible[T(_, _)]: forall e, P, R, B:
+    ((ord_cond(P, R) and cad_num(P, R))
+    and (forall u: u in B -> exists p: p in P and p in desc{x => T(u, x)}(e)))
+    and (forall u, v, p, q: (((u in B and v in B) and u != v) and p in desc{x => T(u, x)}(e))
+    and q in desc{x => T(v, x)}(e) -> not compatibles(p, q, R)) -> dominado(B, omega)
+proof
+  box b1a: let e, P, R, B
+    box b1b: assume n1:
+        ((ord_cond(P, R) and cad_num(P, R))
+        and (forall u: u in B -> exists p: p in P and p in desc{x => T(u, x)}(e)))
+        and (forall u, v, p, q: (((u in B and v in B) and u != v) and p in desc{x => T(u, x)}(e))
+        and q in desc{x => T(v, x)}(e) -> not compatibles(p, q, R))
+      n2: ord_cond(P, R)                                      by part n1
+      n3: cad_num(P, R)                                       by part n1
+      n4: forall u: u in B -> exists p: p in P and p in desc{x => T(u, x)}(e)  by part n1
+      n5: forall u, v, p, q: (((u in B and v in B) and u != v) and p in desc{x => T(u, x)}(e))
+          and q in desc{x => T(v, x)}(e) -> not compatibles(p, q, R)
+          by part n1
+      n6: forall A: anticadena(A, P, R) -> dominado(A, omega)  by apply def cad_num(P, R), n3
+      n7: exists g: app(g, B, P) and (forall x: x in B -> val(g, x) in desc{x' => T(x, x')}(e))
+          by apply teo_eleccion_esquema{x, y => y in desc{x' => T(x, x')}(e)}(B, P), n4
+      box b8a: let g; assume n8: app(g, B, P) and (forall x: x in B -> val(g, x) in desc{x' => T(x, x')}(e))
+        n9: app(g, B, P)                                      by part n8
+        n10: forall x: x in B -> val(g, x) in desc{x' => T(x, x')}(e)  by part n8
+        n11: (fun(g) and dom(g) = B) and im(g) subset P       by apply def app(g, B, P), n9
+        n12: fun(g)                                           by part n11
+        n13: dom(g) = B                                       by part n11
+        n14: im(g) subset P                                   by part n11
+        box b15a: let u, v
+          box b15b: assume n15: (u in B and v in B) and u != v
+            n16: u in B -> val(g, u) in desc{x => T(u, x)}(e)  by n10(u)
+            n17: v in B -> val(g, v) in desc{x => T(v, x)}(e)  by n10(v)
+            n18: (((u in B and v in B) and u != v) and val(g, u) in desc{x => T(u, x)}(e))
+                and val(g, v) in desc{x => T(v, x)}(e) -> not compatibles(val(g, u), val(g, v), R)
+                by n5(u, v, val(g, u), val(g, v))
+            n19a: u in B                                      by part n15
+            n19b: val(g, u) in desc{x => T(u, x)}(e)          by apply n16, n19a
+            n19c: ((u in B and v in B) and u != v) and val(g, u) in desc{x => T(u, x)}(e)  by both n15, n19b
+            n19d: v in B                                      by part n15
+            n19e: val(g, v) in desc{x => T(v, x)}(e)          by apply n17, n19d
+            n19f: (((u in B and v in B) and u != v) and val(g, u) in desc{x => T(u, x)}(e))
+                and val(g, v) in desc{x => T(v, x)}(e)
+                by both n19c, n19e
+            n19: not compatibles(val(g, u), val(g, v), R)     by apply n18, n19f
+          n20: (u in B and v in B) and u != v -> not compatibles(val(g, u), val(g, v), R)  by intro b15b
+        n21: forall u, v: (u in B and v in B) and u != v -> not compatibles(val(g, u), val(g, v), R)
+            by intro b15a
+        box b22a: let p, q
+          box b22b: assume n22: (p in im(g) and q in im(g)) and p != q
+            n23: p in im(g)                                   by part n22
+            n24: q in im(g)                                   by part n22
+            n25: p != q                                       by part n22
+            n26: exists u: u in dom(g) and p = val(g, u)
+                by apply prop_imagen_funcion_elementos(g, p), n12, n23
+            n27: exists v: v in dom(g) and q = val(g, v)
+                by apply prop_imagen_funcion_elementos(g, q), n12, n24
+            box b28a: let u; assume n28: u in dom(g) and p = val(g, u)
+              n29: u in dom(g)                                by part n28
+              n30: p = val(g, u)                              by part n28
+              n31: u in B                                     by rewrite n13, n29
+              box b32a: let v; assume n32: v in dom(g) and q = val(g, v)
+                n33: v in dom(g)                              by part n32
+                n34: q = val(g, v)                            by part n32
+                n35: v in B                                   by rewrite n13, n33
+                box b36a: assume n36: u = v
+                  n37: val(g, u) = val(g, u)                  by refl
+                  n38: val(g, u) = val(g, v)                  by rewrite n36, n37
+                  n39a: p = val(g, v)                         by rewrite n38, n30
+                  n39: p = q                                  by rewrite n34, n39a
+                  n40: false                                  by apply n25, n39
+                n41: u != v                                   by intro b36a
+                n42: (u in B and v in B) and u != v -> not compatibles(val(g, u), val(g, v), R)
+                    by n21(u, v)
+                n43a: u in B and v in B                       by both n31, n35
+                n43b: (u in B and v in B) and u != v          by both n43a, n41
+                n43: not compatibles(val(g, u), val(g, v), R)  by apply n42, n43b
+                n44a: not compatibles(p, val(g, v), R)        by rewrite n30, n43
+                n44: not compatibles(p, q, R)                 by rewrite n34, n44a
+              n45: not compatibles(p, q, R)                   by obtain n27, b32a
+            n46: not compatibles(p, q, R)                     by obtain n26, b28a
+          n47: (p in im(g) and q in im(g)) and p != q -> not compatibles(p, q, R)  by intro b22b
+        n48: forall p, q: (p in im(g) and q in im(g)) and p != q -> not compatibles(p, q, R)  by intro b22a
+        n49: im(g) subset P
+            and (forall p, q: (p in im(g) and q in im(g)) and p != q -> not compatibles(p, q, R))
+            by both n14, n48
+        n50: anticadena(im(g), P, R)                          by apply def anticadena(im(g), P, R), n49
+        n51: anticadena(im(g), P, R) -> dominado(im(g), omega)  by n6(im(g))
+        n52: dominado(im(g), omega)                           by apply n51, n50
+        n53a: fun(g) and dom(g) = B                           by part n11
+        n53: app(g, B, im(g))                                 by apply lema_funcion_sobre_imagen(g, B), n53a
+        box b54a: let a, c
+          box b54b: assume n54: (a in B and c in B) and val(g, a) = val(g, c)
+            n55: a in B                                       by part n54
+            n56: c in B                                       by part n54
+            n57: val(g, a) = val(g, c)                        by part n54
+            box b58a: assume n58: a != c
+              n59: (a in B and c in B) and a != c -> not compatibles(val(g, a), val(g, c), R)  by n21(a, c)
+              n60a: a in B and c in B                         by part n54
+              n60b: (a in B and c in B) and a != c            by both n60a, n58
+              n60: not compatibles(val(g, a), val(g, c), R)   by apply n59, n60b
+              n61a: app(g, B, P) and a in B                   by both n9, n55
+              n61: val(g, a) in P                             by apply prop_aplicacion_valor(g, B, P, a), n61a
+              n62: ord_cond(P, R) and val(g, a) in P          by both n2, n61
+              n63: compatibles(val(g, a), val(g, a), R)
+                  by apply prop_compatible_consigo(P, R, val(g, a)), n62
+              n64: compatibles(val(g, a), val(g, c), R)       by rewrite n57, n63
+              n65: false                                      by apply n60, n64
+            n66: a = c                                        by contradiction b58a
+          n67: (a in B and c in B) and val(g, a) = val(g, c) -> a = c  by intro b54b
+        n68: forall a, c: (a in B and c in B) and val(g, a) = val(g, c) -> a = c  by intro b54a
+        n69a: app(g, B, im(g)) and (forall a, c: (a in B and c in B) and val(g, a) = val(g, c) -> a = c)
+            by both n53, n68
+        n69: iny(g)                                           by apply lema_inyectiva_de_valores(g, B, im(g)), n69a
+        n70: app(g, B, im(g)) and iny(g)                      by both n53, n69
+        n71: exists f: app(f, B, im(g)) and iny(f)            by witness g for n70
+        n72: dominado(B, im(g))                               by apply def dominado(B, im(g)), n71
+        n73a: dominado(B, im(g)) and dominado(im(g), omega)   by both n72, n52
+        n73: dominado(B, omega)                               by apply prop_dominacion_transitiva(B, im(g), omega), n73a
+      n74: dominado(B, omega)                                 by obtain n7, b8a
+    n75: ((ord_cond(P, R) and cad_num(P, R))
+        and (forall u: u in B -> exists p: p in P and p in desc{x => T(u, x)}(e)))
+        and (forall u, v, p, q: (((u in B and v in B) and u != v) and p in desc{x => T(u, x)}(e))
+        and q in desc{x => T(v, x)}(e) -> not compatibles(p, q, R)) -> dominado(B, omega)
+        by intro b1b
+qed by intro b1a

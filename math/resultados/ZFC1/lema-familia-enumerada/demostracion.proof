@@ -1,0 +1,87 @@
+# lema:familia-enumerada
+# Lema
+theorem lema_familia_enumerada: forall G, B: (forall n: n in omega -> fun(val(G, n)))
+    and (forall b: b in B -> exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n))
+    -> dominado(B, omega)
+proof
+  box b1a: let G, B
+    box b1b: assume n1: (forall n: n in omega -> fun(val(G, n)))
+        and (forall b: b in B -> exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n))
+      n2: forall n: n in omega -> fun(val(G, n))              by part n1
+      n3: forall b: b in B -> exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)
+          by part n1
+      n4: equip(prod(omega, omega), omega)                    by teo_omega_por_omega
+      n5: dominado(prod(omega, omega), omega)
+          by apply prop_equipotencia_dominacion(prod(omega, omega), omega), n4
+      n6: ordinal(omega)                                      by prop_omega_ordinal
+      box b7a: let b
+        box b7b: assume n7: b in B
+          n8: b in B -> exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)  by n3(b)
+          n9: exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n)  by apply n8, n7
+          box b10a: let n; assume n10: exists i: (n in omega and i in omega) and tuple(i, b) in val(G, n)
+            box b11a: let i; assume n11: (n in omega and i in omega) and tuple(i, b) in val(G, n)
+              n12: tuple(i, b) in val(G, n)                   by part n11
+              n13: tuple(n, i) in prod(omega, omega) <-> n in omega and i in omega
+                  by prop_par_en_producto(omega, omega, n, i)
+              n14: pri(tuple(n, i)) = n                       by prop_primera_coordenada(n, i)
+              n15: seg(tuple(n, i)) = i                       by prop_segunda_coordenada(n, i)
+              n16a: tuple(seg(tuple(n, i)), b) in val(G, n)   by rewrite n15, n12
+              n16: tuple(seg(tuple(n, i)), b) in val(G, pri(tuple(n, i)))  by rewrite n14, n16a
+              n17a: n in omega and i in omega                 by part n11
+              n17b: tuple(n, i) in prod(omega, omega)         by apply n13, n17a
+              n17: tuple(n, i) in prod(omega, omega)
+                  and tuple(seg(tuple(n, i)), b) in val(G, pri(tuple(n, i)))
+                  by both n17b, n16
+              n18: exists x: x in prod(omega, omega) and tuple(seg(x), b) in val(G, pri(x))
+                  by witness tuple(n, i) for n17
+            n19: exists x: x in prod(omega, omega) and tuple(seg(x), b) in val(G, pri(x))
+                by obtain n10, b11a
+          n20: exists x: x in prod(omega, omega) and tuple(seg(x), b) in val(G, pri(x))  by obtain n9, b10a
+        n21: b in B -> exists x: x in prod(omega, omega) and tuple(seg(x), b) in val(G, pri(x))
+            by intro b7b
+      n22: forall y: y in B -> exists x: x in prod(omega, omega) and tuple(seg(x), y) in val(G, pri(x))
+          by intro b7a
+      box b23a: let x, y, z
+        box b23b: assume n23: (x in prod(omega, omega) and tuple(seg(x), y) in val(G, pri(x)))
+            and tuple(seg(x), z) in val(G, pri(x))
+          n24: x in prod(omega, omega)                        by part n23
+          n25: (pri(x) in omega and seg(x) in omega) and x = tuple(pri(x), seg(x))
+              by apply prop_coordenadas(x, omega, omega), n24
+          n26: pri(x) in omega -> fun(val(G, pri(x)))         by n2(pri(x))
+          n27a: pri(x) in omega                               by part n25
+          n27: fun(val(G, pri(x)))                            by apply n26, n27a
+          n28: tuple(seg(x), y) in val(G, pri(x))             by part n23
+          n29: tuple(seg(x), z) in val(G, pri(x))             by part n23
+          n30: rel(val(G, pri(x)))
+              and (forall a, b, c: tuple(a, b) in val(G, pri(x)) and tuple(a, c) in val(G, pri(x)) -> b = c)
+              by apply def fun(val(G, pri(x))), n27
+          n31: forall a, b, c: tuple(a, b) in val(G, pri(x)) and tuple(a, c) in val(G, pri(x)) -> b = c
+              by part n30
+          n32: tuple(seg(x), y) in val(G, pri(x)) and tuple(seg(x), z) in val(G, pri(x)) -> y = z
+              by n31(seg(x), y, z)
+          n33a: tuple(seg(x), y) in val(G, pri(x)) and tuple(seg(x), z) in val(G, pri(x))  by both n28, n29
+          n33: y = z                                          by apply n32, n33a
+        n34: (x in prod(omega, omega) and tuple(seg(x), y) in val(G, pri(x)))
+            and tuple(seg(x), z) in val(G, pri(x)) -> y = z
+            by intro b23b
+      n35: forall x, y, z: (x in prod(omega, omega) and tuple(seg(x), y) in val(G, pri(x)))
+          and tuple(seg(x), z) in val(G, pri(x)) -> y = z
+          by intro b23a
+      n36a: ordinal(omega) and dominado(prod(omega, omega), omega)  by both n6, n5
+      n36b: (ordinal(omega) and dominado(prod(omega, omega), omega))
+          and (forall y: y in B -> exists x: x in prod(omega, omega) and tuple(seg(x), y) in val(G, pri(x)))
+          by both n36a, n22
+      n36c: ((ordinal(omega) and dominado(prod(omega, omega), omega))
+          and (forall y: y in B -> exists x: x in prod(omega, omega)
+          and tuple(seg(x), y) in val(G, pri(x))))
+          and (forall x, y, z: (x in prod(omega, omega) and tuple(seg(x), y) in val(G, pri(x)))
+          and tuple(seg(x), z) in val(G, pri(x)) -> y = z)
+          by both n36b, n35
+      n36: dominado(B, omega)
+          by apply teo_imagen_dominada{x, y => tuple(seg(x), y) in val(G, pri(x))}(omega,
+              prod(omega, omega), B), n36c
+    n37: (forall n: n in omega -> fun(val(G, n)))
+        and (forall b: b in B -> exists n, i: (n in omega and i in omega) and tuple(i, b) in val(G, n))
+        -> dominado(B, omega)
+        by intro b1b
+qed by intro b1a

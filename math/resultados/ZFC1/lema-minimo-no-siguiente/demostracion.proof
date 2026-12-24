@@ -1,0 +1,60 @@
+# lema:minimo-no-siguiente
+# Lema
+theorem lema_minimo_no_siguiente: forall X, g, a:
+    (X subset omega
+    and (app(g, X, X)
+    and (forall a': a' in X -> (val(g, a') in omega and (val(g, a') in X and a' < val(g, a')))
+    and (forall k: k in omega -> k in X and a' < k -> val(g, a') <= k))))
+    and (a in X and (forall x: x in X -> a <= x)) -> not a in im(g)
+proof
+  box b1a: let X, g, a
+    box b1b: assume n1:
+        (X subset omega
+        and (app(g, X, X)
+        and (forall a': a' in X -> (val(g, a') in omega and (val(g, a') in X and a' < val(g, a')))
+        and (forall k: k in omega -> k in X and a' < k -> val(g, a') <= k))))
+        and (a in X and (forall m: m in X -> a <= m))
+      n2: X subset omega                                      by part n1
+      n3: app(g, X, X)                                        by part n1
+      n4: forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+          and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k)
+          by part n1
+      n5: forall m: m in X -> a <= m                          by part n1
+      n6: (fun(g) and dom(g) = X) and im(g) subset X          by apply def app(g, X, X), n3
+      n7: fun(g)                                              by part n6
+      n8: dom(g) = X                                          by part n6
+      n9: forall z: z in X -> z in omega                      by apply def subset(X, omega), n2
+      box b10a: assume n10: a in im(g)
+        n11: a in im(g) <-> exists x: x in dom(g) and a = val(g, x)
+            by apply prop_imagen_funcion_elementos(g, a), n7
+        n12: exists x: x in dom(g) and a = val(g, x)          by apply n11, n10
+        box b13a: let x; assume n13: x in dom(g) and a = val(g, x)
+          n14: x in dom(g)                                    by part n13
+          n15: a = val(g, x)                                  by part n13
+          n16: x in X                                         by rewrite n8, n14
+          n17: x in X -> (val(g, x) in omega and (val(g, x) in X and x < val(g, x)))
+              and (forall k: k in omega -> k in X and x < k -> val(g, x) <= k)
+              by n4(x)
+          n18: (val(g, x) in omega and (val(g, x) in X and x < val(g, x)))
+              and (forall k: k in omega -> k in X and x < k -> val(g, x) <= k)
+              by apply n17, n16
+          n19: x < val(g, x)                                  by part n18
+          n20: x < a                                          by rewrite n15, n19
+          n21: x in X -> a <= x                               by n5(x)
+          n22: a <= x                                         by apply n21, n16
+          n23: x in X -> x in omega                           by n9(x)
+          n24: x in omega                                     by apply n23, n16
+          n25a: x in omega and x < a                          by both n24, n20
+          n25b: (x in omega and x < a) and a <= x             by both n25a, n22
+          n25: x < x                                          by apply lema_menor_menor_igual(x, x, a), n25b
+          n26: not x < x                                      by apply teo_orden_irreflexivo(x), n24
+          n27: false                                          by apply n26, n25
+        n28: false                                            by obtain n12, b13a
+      n29: not a in im(g)                                     by intro b10a
+    n30: (X subset omega
+        and (app(g, X, X)
+        and (forall a': a' in X -> (val(g, a') in omega and (val(g, a') in X and a' < val(g, a')))
+        and (forall k: k in omega -> k in X and a' < k -> val(g, a') <= k))))
+        and (a in X and (forall m: m in X -> a <= m)) -> not a in im(g)
+        by intro b1b
+qed by intro b1a

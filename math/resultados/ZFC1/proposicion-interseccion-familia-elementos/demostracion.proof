@@ -1,0 +1,49 @@
+# prop:interseccion-familia-elementos
+# Proposición
+theorem prop_interseccion_familia_elementos: forall A, x: fun(A) and dom(A) != empty
+    -> (x in inter(im(A)) <-> forall i: i in dom(A) -> x in val(A, i))
+proof
+  box b1a: let A, x
+    box b1b: assume n1: fun(A) and dom(A) != empty
+      n2: fun(A)                                              by part n1
+      n3: dom(A) != empty                                     by part n1
+      n4: exists j: j in dom(A)                               by apply prop_no_vacio(dom(A)), n3
+      box b5a: let j; assume n5: j in dom(A)
+        n6a: fun(A) and j in dom(A)                           by both n2, n5
+        n6: val(A, j) in im(A)                                by apply prop_valor_en_imagen(A, j), n6a
+        n7: exists z: z in im(A)                              by witness val(A, j) for n6
+        n8: im(A) != empty                                    by apply prop_no_vacio(im(A)), n7
+      n9: im(A) != empty                                      by obtain n4, b5a
+      n10: forall z: z in inter(im(A)) <-> forall w: w in im(A) -> z in w
+          by apply prop_interseccion_general_elementos(im(A)), n9
+      n11: x in inter(im(A)) <-> forall w: w in im(A) -> x in w  by n10(x)
+      box b12a: assume n12: x in inter(im(A))
+        n13: forall w: w in im(A) -> x in w                   by apply n11, n12
+        box b14a: let i
+          box b14b: assume n14: i in dom(A)
+            n15a: fun(A) and i in dom(A)                      by both n2, n14
+            n15: val(A, i) in im(A)                           by apply prop_valor_en_imagen(A, i), n15a
+            n16: val(A, i) in im(A) -> x in val(A, i)         by n13(val(A, i))
+            n17: x in val(A, i)                               by apply n16, n15
+          n18: i in dom(A) -> x in val(A, i)                  by intro b14b
+        n19: forall i: i in dom(A) -> x in val(A, i)          by intro b14a
+      box b20a: assume n20: forall i: i in dom(A) -> x in val(A, i)
+        box b21a: let w
+          box b21b: assume n21: w in im(A)
+            n22: w in im(A) <-> exists i: i in dom(A) and w = val(A, i)
+                by apply prop_imagen_funcion_elementos(A, w), n2
+            n23: exists i: i in dom(A) and w = val(A, i)      by apply n22, n21
+            box b24a: let i; assume n24: i in dom(A) and w = val(A, i)
+              n25: i in dom(A)                                by part n24
+              n26: w = val(A, i)                              by part n24
+              n27: i in dom(A) -> x in val(A, i)              by n20(i)
+              n28: x in val(A, i)                             by apply n27, n25
+              n29: x in w                                     by rewrite n26, n28
+            n30: x in w                                       by obtain n23, b24a
+          n31: w in im(A) -> x in w                           by intro b21b
+        n32: forall w: w in im(A) -> x in w                   by intro b21a
+        n33: x in inter(im(A))                                by apply n11, n32
+      n34: x in inter(im(A)) <-> forall i: i in dom(A) -> x in val(A, i)  by iff b12a, b20a
+    n35: fun(A) and dom(A) != empty -> (x in inter(im(A)) <-> forall i: i in dom(A) -> x in val(A, i))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,33 @@
+# prop:quitar-elemento-dominacion
+# Proposición
+theorem prop_quitar_elemento_dominacion: forall A, n, b: dominado(A, suc(n)) and b in A
+    -> dominado(dif(A, pair(b, b)), n)
+proof
+  box b1a: let A, n, b
+    box b1b: assume n1: dominado(A, suc(n)) and b in A
+      n2: dominado(A, suc(n))                                 by part n1
+      n3: b in A                                              by part n1
+      n4: exists f: app(f, A, suc(n)) and iny(f)              by apply def dominado(A, suc(n)), n2
+      box b5a: let f; assume n5: app(f, A, suc(n)) and iny(f)
+        n6: (app(f, A, suc(n)) and iny(f)) and b in A         by both n5, n3
+        n7: exists g: app(g, dif(A, pair(b, b)), n)
+            and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+            or val(f, x) != n and val(g, x) = val(f, x))
+            by apply lema_quitar_existe(f, A, n, b), n6
+        box b8a: let g; assume n8: app(g, dif(A, pair(b, b)), n)
+            and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+            or val(f, x) != n and val(g, x) = val(f, x))
+          n9a: ((app(f, A, suc(n)) and iny(f)) and b in A)
+              and (app(g, dif(A, pair(b, b)), n)
+              and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+              or val(f, x) != n and val(g, x) = val(f, x)))
+              by both n6, n8
+          n9: iny(g)                                          by apply lema_quitar_inyectiva(f, A, n, b, g), n9a
+          n10: app(g, dif(A, pair(b, b)), n)                  by part n8
+          n11: app(g, dif(A, pair(b, b)), n) and iny(g)       by both n10, n9
+          n12: exists u: app(u, dif(A, pair(b, b)), n) and iny(u)  by witness g for n11
+        n13: exists u: app(u, dif(A, pair(b, b)), n) and iny(u)  by obtain n7, b8a
+      n14: exists u: app(u, dif(A, pair(b, b)), n) and iny(u)  by obtain n4, b5a
+      n15: dominado(dif(A, pair(b, b)), n)                    by apply def dominado(dif(A, pair(b, b)), n), n14
+    n16: dominado(A, suc(n)) and b in A -> dominado(dif(A, pair(b, b)), n)  by intro b1b
+qed by intro b1a

@@ -1,0 +1,55 @@
+# prop:subespacio-total
+# Proposición
+theorem prop_subespacio_total: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K:
+    esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+    -> subespacio(V, V, mas_V, por_V, cero_V, K)
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K
+    box b1b: assume n1: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+      n2: V subset V                                          by prop_inclusion_reflexiva(V)
+      n3a: grupo(V, mas_V, cero_V)
+          by apply prop_espacio_grupo(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K), n1
+      n3b: ((((app(mas_V, prod(V, V), V) and cero_V in V)
+          and (forall x, y, z: (x in V and y in V) and z in V
+          -> val(mas_V, tuple(val(mas_V, tuple(x, y)), z)) = val(mas_V,
+          tuple(x, val(mas_V, tuple(y, z))))))
+          and (forall x, y: x in V and y in V -> val(mas_V, tuple(x, y)) = val(mas_V, tuple(y, x))))
+          and (forall x: x in V -> val(mas_V, tuple(x, cero_V)) = x))
+          and (forall x: x in V -> exists y: y in V and val(mas_V, tuple(x, y)) = cero_V)
+          by apply def grupo(V, mas_V, cero_V), n3a
+      n3: cero_V in V                                         by part n3b
+      box b4a: let u, v
+        box b4b: assume n4: u in V and v in V
+          n5a: u in V                                         by part n4
+          n5b: grupo(V, mas_V, cero_V) and u in V             by both n3a, n5a
+          n5c: v in V                                         by part n4
+          n5d: (grupo(V, mas_V, cero_V) and u in V) and v in V  by both n5b, n5c
+          n5: val(mas_V, tuple(u, v)) in V                    by apply prop_grupo_suma(V, mas_V, cero_V, u, v), n5d
+        n6: u in V and v in V -> val(mas_V, tuple(u, v)) in V  by intro b4b
+      n7: forall u, v: u in V and v in V -> val(mas_V, tuple(u, v)) in V  by intro b4a
+      box b8a: let a, v
+        box b8b: assume n8: a in K and v in V
+          n9a: a in K                                         by part n8
+          n9b: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and a in K  by both n1, n9a
+          n9c: v in V                                         by part n8
+          n9d: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and a in K) and v in V
+              by both n9b, n9c
+          n9: val(por_V, tuple(a, v)) in V
+              by apply prop_espacio_producto(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, a,
+                  v), n9d
+        n10: a in K and v in V -> val(por_V, tuple(a, v)) in V  by intro b8b
+      n11: forall a, v: a in K and v in V -> val(por_V, tuple(a, v)) in V  by intro b8a
+      n12a: V subset V and cero_V in V                        by both n2, n3
+      n12b: (V subset V and cero_V in V)
+          and (forall u, v: u in V and v in V -> val(mas_V, tuple(u, v)) in V)
+          by both n12a, n7
+      n12: ((V subset V and cero_V in V)
+          and (forall u, v: u in V and v in V -> val(mas_V, tuple(u, v)) in V))
+          and (forall a, v: a in K and v in V -> val(por_V, tuple(a, v)) in V)
+          by both n12b, n11
+      n13: subespacio(V, V, mas_V, por_V, cero_V, K)
+          by apply def subespacio(V, V, mas_V, por_V, cero_V, K), n12
+    n14: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        -> subespacio(V, V, mas_V, por_V, cero_V, K)
+        by intro b1b
+qed by intro b1a

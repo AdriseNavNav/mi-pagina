@@ -1,0 +1,157 @@
+# prop:potencia-ordinal-inyectiva
+# Proposición
+theorem prop_potencia_ordinal_inyectiva: forall alpha, beta, gamma:
+    (((ordinal(alpha) and 1 < alpha) and ordinal(beta)) and ordinal(gamma))
+    and pot_ord(alpha, beta) = pot_ord(alpha, gamma) -> beta = gamma
+proof
+  box b1a: let alpha, beta, gamma
+    box b1b: assume n1: (((ordinal(alpha) and 1 < alpha) and ordinal(beta)) and ordinal(gamma))
+        and pot_ord(alpha, beta) = pot_ord(alpha, gamma)
+      n2: ordinal(alpha) and 1 < alpha                        by part n1
+      n3: ((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in pot_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in pot_ord(alpha, xi))
+          by apply lema_potencia_ordinal_normal(alpha), n2
+      n4a: ordinal(beta)                                      by part n1
+      n4b: (((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in pot_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in pot_ord(alpha, xi))) and ordinal(beta)
+          by both n3, n4a
+      n4c: ordinal(gamma)                                     by part n1
+      n4d: ((((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in pot_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in pot_ord(alpha, xi))) and ordinal(beta)) and ordinal(gamma)
+          by both n4b, n4c
+      n4e: pot_ord(alpha, beta) = pot_ord(alpha, gamma)       by part n1
+      n4: (((((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in pot_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in pot_ord(alpha, xi))) and ordinal(beta)) and ordinal(gamma))
+          and pot_ord(alpha, beta) = pot_ord(alpha, gamma)
+          by both n4d, n4e
+      box b5a: assume n5a:
+          (((((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in pot_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in pot_ord(alpha, xi))) and ordinal(beta)) and ordinal(gamma))
+          and pot_ord(alpha, beta) = pot_ord(alpha, gamma)
+        n5b: forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi))  by part n3
+        box b5b: let beta'
+          n5c: ordinal(beta') -> ordinal(desc{x => x = pot_ord(alpha, beta')}(alpha))
+              by rewrite aux_desc_termino(alpha, pot_ord(alpha, beta')), n5b(beta')
+        n5d: forall beta: ordinal(beta) -> ordinal(desc{x => x = pot_ord(alpha, beta)}(alpha))  by intro b5b
+        n5e: forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))  by part n3
+        box b5c: let beta'
+          n5f: ordinal(beta') -> desc{x => x = pot_ord(alpha, beta')}(alpha) < pot_ord(alpha, suc(beta'))
+              by rewrite aux_desc_termino(alpha, pot_ord(alpha, beta')), n5e(beta')
+          n5g: ordinal(beta')
+              -> desc{x => x = pot_ord(alpha, beta')}(alpha) < desc{x => x = pot_ord(alpha,
+              suc(beta'))}(alpha)
+              by rewrite aux_desc_termino(alpha, pot_ord(alpha, suc(beta'))), n5f
+        n5h: forall beta: ordinal(beta)
+            -> desc{x => x = pot_ord(alpha, beta)}(alpha) < desc{x => x = pot_ord(alpha, suc(beta))}(alpha)
+            by intro b5c
+        n5i: (forall beta: ordinal(beta) -> ordinal(desc{x => x = pot_ord(alpha, beta)}(alpha)))
+            and (forall beta: ordinal(beta)
+            -> desc{x => x = pot_ord(alpha, beta)}(alpha) < desc{x => x = pot_ord(alpha, suc(beta))}(alpha))
+            by both n5d, n5h
+        n5j: forall delta: limite(delta) -> forall y: y in pot_ord(alpha, delta) <-> exists xi:
+            xi in delta and y in pot_ord(alpha, xi)
+            by part n3
+        box b5d: let gamma'
+          box b5e: assume n5k: limite(gamma')
+            n5l: forall y: y in pot_ord(alpha, gamma') <-> exists xi: xi in gamma'
+                and y in pot_ord(alpha, xi)
+                by apply n5j(gamma'), n5k
+            box b5f: let y
+              box b5g: assume n5m: y in desc{x => x = pot_ord(alpha, gamma')}(alpha)
+                n5n: y in pot_ord(alpha, gamma')
+                    by rewrite aux_desc_termino(alpha, pot_ord(alpha, gamma')), n5m
+                n5o: exists xi: xi in gamma' and y in pot_ord(alpha, xi)  by apply n5l(y), n5n
+                box b5h: let beta'; assume n5p: beta' in gamma' and y in pot_ord(alpha, beta')
+                  n5q: beta' in gamma'                        by part n5p
+                  n5r: y in pot_ord(alpha, beta')             by part n5p
+                  n5s: y in desc{x => x = pot_ord(alpha, beta')}(alpha)
+                      by rewrite aux_desc_termino(alpha, pot_ord(alpha, beta')), n5r
+                  n5t: beta' in gamma' and y in desc{x => x = pot_ord(alpha, beta')}(alpha)
+                      by both n5q, n5s
+                  n5u: exists beta: beta in gamma' and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                      by witness beta' for n5t
+                n5v: exists beta: beta in gamma' and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                    by obtain n5o, b5h
+              box b5i: assume n5w: exists beta: beta in gamma'
+                  and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                box b5j: let xi; assume n5x: xi in gamma' and y in desc{x => x = pot_ord(alpha, xi)}(alpha)
+                  n5y: xi in gamma'                           by part n5x
+                  n5z: y in desc{x => x = pot_ord(alpha, xi)}(alpha)  by part n5x
+                  n5aa: y in pot_ord(alpha, xi)               by rewrite aux_desc_termino(alpha, pot_ord(alpha, xi)), n5z
+                  n5ab: xi in gamma' and y in pot_ord(alpha, xi)  by both n5y, n5aa
+                  n5ac: exists xi: xi in gamma' and y in pot_ord(alpha, xi)  by witness xi for n5ab
+                n5ad: exists xi: xi in gamma' and y in pot_ord(alpha, xi)  by obtain n5w, b5j
+                n5ae: y in pot_ord(alpha, gamma')             by apply n5l(y), n5ad
+                n5af: y in desc{x => x = pot_ord(alpha, gamma')}(alpha)
+                    by rewrite aux_desc_termino(alpha, pot_ord(alpha, gamma')), n5ae
+              n5ag: y in desc{x => x = pot_ord(alpha, gamma')}(alpha) <-> exists beta: beta in gamma'
+                  and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                  by iff b5g, b5i
+            n5ah: forall y: y in desc{x => x = pot_ord(alpha, gamma')}(alpha) <-> exists beta:
+                beta in gamma' and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                by intro b5f
+          n5ai: limite(gamma') -> forall y: y in desc{x => x = pot_ord(alpha, gamma')}(alpha)
+              <-> exists beta: beta in gamma' and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+              by intro b5e
+        n5aj: forall gamma: limite(gamma) -> forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            <-> exists beta: beta in gamma and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+            by intro b5d
+        n5ak: ((forall beta: ordinal(beta) -> ordinal(desc{x => x = pot_ord(alpha, beta)}(alpha)))
+            and (forall beta: ordinal(beta)
+            -> desc{x => x = pot_ord(alpha, beta)}(alpha) < desc{x => x = pot_ord(alpha,
+            suc(beta))}(alpha)))
+            and (forall gamma: limite(gamma) -> forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            <-> exists beta: beta in gamma and y in desc{x => x = pot_ord(alpha, beta)}(alpha))
+            by both n5i, n5aj
+        n5al: (((forall beta': ordinal(beta') -> ordinal(desc{x => x = pot_ord(alpha, beta')}(alpha)))
+            and (forall beta': ordinal(beta')
+            -> desc{x => x = pot_ord(alpha, beta')}(alpha) < desc{x => x = pot_ord(alpha,
+            suc(beta'))}(alpha)))
+            and (forall gamma: limite(gamma) -> forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            <-> exists beta': beta' in gamma and y in desc{x => x = pot_ord(alpha, beta')}(alpha)))
+            and ordinal(beta)
+            by both n5ak, n4a
+        n5am: ((((forall beta': ordinal(beta') -> ordinal(desc{x => x = pot_ord(alpha, beta')}(alpha)))
+            and (forall beta': ordinal(beta')
+            -> desc{x => x = pot_ord(alpha, beta')}(alpha) < desc{x => x = pot_ord(alpha,
+            suc(beta'))}(alpha)))
+            and (forall gamma': limite(gamma') -> forall y:
+            y in desc{x => x = pot_ord(alpha, gamma')}(alpha) <-> exists beta': beta' in gamma'
+            and y in desc{x => x = pot_ord(alpha, beta')}(alpha))) and ordinal(beta)) and ordinal(gamma)
+            by both n5al, n4c
+        n5an: desc{x => x = pot_ord(alpha, beta)}(alpha) = pot_ord(alpha, gamma)
+            by rewrite aux_desc_termino(alpha, pot_ord(alpha, beta)), n4e
+        n5ao: desc{x => x = pot_ord(alpha, beta)}(alpha) = desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            by rewrite aux_desc_termino(alpha, pot_ord(alpha, gamma)), n5an
+        n5ap: (((((forall beta': ordinal(beta') -> ordinal(desc{x => x = pot_ord(alpha, beta')}(alpha)))
+            and (forall beta': ordinal(beta')
+            -> desc{x => x = pot_ord(alpha, beta')}(alpha) < desc{x => x = pot_ord(alpha,
+            suc(beta'))}(alpha)))
+            and (forall gamma': limite(gamma') -> forall y:
+            y in desc{x => x = pot_ord(alpha, gamma')}(alpha) <-> exists beta': beta' in gamma'
+            and y in desc{x => x = pot_ord(alpha, beta')}(alpha))) and ordinal(beta)) and ordinal(gamma))
+            and desc{x => x = pot_ord(alpha, beta)}(alpha) = desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            by both n5am, n5ao
+        n5aq: beta = gamma
+            by apply prop_normal_inyectiva{x, y => y = pot_ord(alpha, x)}(alpha, beta, gamma), n5ap
+      n5ar: (((((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in pot_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in pot_ord(alpha, xi))) and ordinal(beta)) and ordinal(gamma))
+          and pot_ord(alpha, beta) = pot_ord(alpha, gamma) -> beta = gamma
+          by intro b5a
+      n5: beta = gamma                                        by apply n5ar, n4
+    n6: (((ordinal(alpha) and 1 < alpha) and ordinal(beta)) and ordinal(gamma))
+        and pot_ord(alpha, beta) = pot_ord(alpha, gamma) -> beta = gamma
+        by intro b1b
+qed by intro b1a

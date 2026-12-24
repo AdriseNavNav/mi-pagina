@@ -1,0 +1,40 @@
+# lema:dos-construibles
+# Lema
+theorem lema_dos_construibles: forall x, y: construible(x) and construible(y) -> exists alpha:
+    (ordinal(alpha) and x in nic(alpha)) and y in nic(alpha)
+proof
+  box b1a: let x, y
+    box b1b: assume n1: construible(x) and construible(y)
+      box b2a: let z
+        box b2b: assume n2: z in pair(x, y)
+          n3: z = x or z = y                                  by apply prop_par_elementos(x, y, z), n2
+          n4: construible(x)                                  by part n1
+          n5: construible(y)                                  by part n1
+          box b6a: assume n6: z = x
+            n7: construible(z)                                by rewrite n6, n4
+          box b8a: assume n8: z = y
+            n9: construible(z)                                by rewrite n8, n5
+          n10: construible(z)                                 by cases n3, b6a, b8a
+        n11: z in pair(x, y) -> construible(z)                by intro b2b
+      n12: forall z: z in pair(x, y) -> construible(z)        by intro b2a
+      n13: exists alpha: ordinal(alpha) and pair(x, y) subset nic(alpha)
+          by apply prop_construibles_en_un_nivel(pair(x, y)), n12
+      box b14a: let alpha; assume n14: ordinal(alpha) and pair(x, y) subset nic(alpha)
+        n15: ordinal(alpha)                                   by part n14
+        n16: pair(x, y) subset nic(alpha)                     by part n14
+        n17: x in pair(x, y) and y in pair(x, y)              by prop_par_pertenece(x, y)
+        n18: x in pair(x, y)                                  by part n17
+        n19: y in pair(x, y)                                  by part n17
+        n20a: pair(x, y) subset nic(alpha) and x in pair(x, y)  by both n16, n18
+        n20: x in nic(alpha)                                  by apply lema_elemento_de_contenido(pair(x, y), nic(alpha), x), n20a
+        n21a: pair(x, y) subset nic(alpha) and y in pair(x, y)  by both n16, n19
+        n21: y in nic(alpha)                                  by apply lema_elemento_de_contenido(pair(x, y), nic(alpha), y), n21a
+        n22a: ordinal(alpha) and x in nic(alpha)              by both n15, n20
+        n22: (ordinal(alpha) and x in nic(alpha)) and y in nic(alpha)  by both n22a, n21
+        n23: exists alpha: (ordinal(alpha) and x in nic(alpha)) and y in nic(alpha)
+            by witness alpha for n22
+      n24: exists alpha: (ordinal(alpha) and x in nic(alpha)) and y in nic(alpha)  by obtain n13, b14a
+    n25: construible(x) and construible(y) -> exists alpha: (ordinal(alpha) and x in nic(alpha))
+        and y in nic(alpha)
+        by intro b1b
+qed by intro b1a

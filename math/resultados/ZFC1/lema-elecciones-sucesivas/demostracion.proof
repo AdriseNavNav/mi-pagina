@@ -1,0 +1,203 @@
+# lema:elecciones-sucesivas
+# Lema (Elecciones sucesivas)
+theorem lema_elecciones_sucesivas[P1(_, _, _)]: forall P, a: (dominado(P, omega) and a in P)
+    and (forall n, x: n in omega and x in P -> exists y: y in P and P1(n, x, y)) -> exists f:
+    (app(f, omega, P) and val(f, 0) = a) and (forall n: n in omega -> P1(n, val(f, n), val(f, suc(n))))
+proof
+  box b1a: let P, a
+    box b1b: assume n1: (dominado(P, omega) and a in P)
+        and (forall n, x: n in omega and x in P -> exists y: y in P and P1(n, x, y))
+      n2: dominado(P, omega)                                  by part n1
+      n3: a in P                                              by part n1
+      n4: forall n, x: n in omega and x in P -> exists y: y in P and P1(n, x, y)  by part n1
+      n5: exists f: app(f, P, omega) and iny(f)               by apply def dominado(P, omega), n2
+      box b6a: let g; assume n6: app(g, P, omega) and iny(g)
+        n7: app(g, P, omega)                                  by part n6
+        n8: iny(g)                                            by part n6
+        n9: (fun(g) and dom(g) = P) and im(g) subset omega    by apply def app(g, P, omega), n7
+        n10: fun(g)                                           by part n9
+        n11: dom(g) = P                                       by part n9
+        n12: forall a, c: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c
+            by apply prop_inyectiva_valores(g), n10, n8
+        box b13a: let m, x
+          box b13b: assume n13: m in omega and x in P
+            n14: m in omega and x in P -> exists y: y in P and P1(m, x, y)  by n4(m, x)
+            n15: exists y: y in P and P1(m, x, y)             by apply n14, n13
+            box b16a: let y; assume n16: y in P and P1(m, x, y)
+              n17: y in P                                     by part n16
+              n18a: app(g, P, omega) and y in P               by both n7, n17
+              n18: val(g, y) in omega                         by apply prop_aplicacion_valor(g, P, omega, y), n18a
+              n19: val(g, y) = val(g, y)                      by refl
+              n20: (y in P and P1(m, x, y)) and val(g, y) = val(g, y)  by both n16, n19
+              n21: exists e: (e in P and P1(m, x, e)) and val(g, e) = val(g, y)  by witness y for n20
+              n22: val(g, y) in omega and (exists e: (e in P and P1(m, x, e)) and val(g, e) = val(g, y))
+                  by both n18, n21
+              n23: exists n: n in omega and (exists e: (e in P and P1(m, x, e)) and val(g, e) = n)
+                  by witness val(g, y) for n22
+            n24: exists n: n in omega and (exists e: (e in P and P1(m, x, e)) and val(g, e) = n)
+                by obtain n15, b16a
+            n25: exists! n: (n in omega and (exists e: (e in P and P1(m, x, e)) and val(g, e) = n))
+                and (forall k: k in omega -> (exists e: (e in P and P1(m, x, e)) and val(g, e) = k)
+                -> n <= k)
+                by apply lema_minimo_esquema{x' => exists e: (e in P and P1(m, x, e)) and val(g, e) = x'},
+                    n24
+            box b26a: let j; assume n26:
+                ((j in omega and (exists e: (e in P and P1(m, x, e)) and val(g, e) = j))
+                and (forall k: k in omega -> (exists e: (e in P and P1(m, x, e)) and val(g, e) = k)
+                -> j <= k))
+                and (forall n: (n in omega and (exists e: (e in P and P1(m, x, e)) and val(g, e) = n))
+                and (forall k: k in omega -> (exists e: (e in P and P1(m, x, e)) and val(g, e) = k)
+                -> n <= k) -> n = j)
+              n27: (j in omega and (exists e: (e in P and P1(m, x, e)) and val(g, e) = j))
+                  and (forall k: k in omega -> (exists e: (e in P and P1(m, x, e)) and val(g, e) = k)
+                  -> j <= k)
+                  by part n26
+              n28: exists e: (e in P and P1(m, x, e)) and val(g, e) = j  by part n26
+              n29: forall k: k in omega -> (exists e: (e in P and P1(m, x, e)) and val(g, e) = k) -> j <= k
+                  by part n26
+              box b30a: let y; assume n30: (y in P and P1(m, x, y)) and val(g, y) = j
+                n31: y in P and P1(m, x, y)                   by part n30
+                n32: val(g, y) = j                            by part n30
+                box b33a: let z
+                  box b33b: assume n33: z in P and P1(m, x, z)
+                    n34: z in P                               by part n33
+                    n35a: app(g, P, omega) and z in P         by both n7, n34
+                    n35: val(g, z) in omega                   by apply prop_aplicacion_valor(g, P, omega, z), n35a
+                    n36: val(g, z) = val(g, z)                by refl
+                    n37: (z in P and P1(m, x, z)) and val(g, z) = val(g, z)  by both n33, n36
+                    n38: exists e: (e in P and P1(m, x, e)) and val(g, e) = val(g, z)  by witness z for n37
+                    n39: val(g, z) in omega
+                        -> (exists e: (e in P and P1(m, x, e)) and val(g, e) = val(g, z)) -> j <= val(g, z)
+                        by n29(val(g, z))
+                    n40: j <= val(g, z)                       by apply n39, n35, n38
+                    n41: val(g, y) <= val(g, z)               by rewrite n32, n40
+                  n42: z in P and P1(m, x, z) -> val(g, y) <= val(g, z)  by intro b33b
+                n43: forall z: z in P and P1(m, x, z) -> val(g, y) <= val(g, z)  by intro b33a
+                n44: (y in P and P1(m, x, y))
+                    and (forall z: z in P and P1(m, x, z) -> val(g, y) <= val(g, z))
+                    by both n31, n43
+                box b45a: let w
+                  box b45b: assume n45: (w in P and P1(m, x, w))
+                      and (forall z: z in P and P1(m, x, z) -> val(g, w) <= val(g, z))
+                    n46: w in P and P1(m, x, w)               by part n45
+                    n47: forall z: z in P and P1(m, x, z) -> val(g, w) <= val(g, z)  by part n45
+                    n48: y in P and P1(m, x, y) -> val(g, w) <= val(g, y)  by n47(y)
+                    n49: val(g, w) <= val(g, y)               by apply n48, n31
+                    n50: w in P and P1(m, x, w) -> val(g, y) <= val(g, w)  by n43(w)
+                    n51: val(g, y) <= val(g, w)               by apply n50, n46
+                    n52: w in P                               by part n45
+                    n53: y in P                               by part n30
+                    n54a: app(g, P, omega) and w in P         by both n7, n52
+                    n54: val(g, w) in omega                   by apply prop_aplicacion_valor(g, P, omega, w), n54a
+                    n55a: app(g, P, omega) and y in P         by both n7, n53
+                    n55: val(g, y) in omega                   by apply prop_aplicacion_valor(g, P, omega, y), n55a
+                    n56a: val(g, w) in omega and val(g, y) in omega  by both n54, n55
+                    n56b: (val(g, w) in omega and val(g, y) in omega) and val(g, w) <= val(g, y)
+                        by both n56a, n49
+                    n56c: ((val(g, w) in omega and val(g, y) in omega) and val(g, w) <= val(g, y))
+                        and val(g, y) <= val(g, w)
+                        by both n56b, n51
+                    n56: val(g, w) = val(g, y)
+                        by apply lema_menor_igual_antisimetrica(val(g, w), val(g, y)), n56c
+                    n57: (w in dom(g) and y in dom(g)) and val(g, w) = val(g, y) -> w = y  by n12(w, y)
+                    n58: (w in P and y in P) and val(g, w) = val(g, y) -> w = y  by rewrite n11, n57
+                    n59a: w in P and y in P                   by both n52, n53
+                    n59b: (w in P and y in P) and val(g, w) = val(g, y)  by both n59a, n56
+                    n59: w = y                                by apply n58, n59b
+                  n60: (w in P and P1(m, x, w))
+                      and (forall z: z in P and P1(m, x, z) -> val(g, w) <= val(g, z)) -> w = y
+                      by intro b45b
+                n61: forall w: (w in P and P1(m, x, w))
+                    and (forall z: z in P and P1(m, x, z) -> val(g, w) <= val(g, z)) -> w = y
+                    by intro b45a
+                n62: ((y in P and P1(m, x, y))
+                    and (forall z: z in P and P1(m, x, z) -> val(g, y) <= val(g, z)))
+                    and (forall w: (w in P and P1(m, x, w))
+                    and (forall z: z in P and P1(m, x, z) -> val(g, w) <= val(g, z)) -> w = y)
+                    by both n44, n61
+                n63: exists! y: (y in P and P1(m, x, y))
+                    and (forall z: z in P and P1(m, x, z) -> val(g, y) <= val(g, z))
+                    by witness y for n62
+              n64: exists! y: (y in P and P1(m, x, y))
+                  and (forall z: z in P and P1(m, x, z) -> val(g, y) <= val(g, z))
+                  by obtain n28, b30a
+            n65: exists! y: (y in P and P1(m, x, y))
+                and (forall z: z in P and P1(m, x, z) -> val(g, y) <= val(g, z))
+                by obtain n25, b26a
+          n66: m in omega and x in P -> exists! y: (y in P and P1(m, x, y))
+              and (forall z: z in P and P1(m, x, z) -> val(g, y) <= val(g, z))
+              by intro b13b
+        n67: forall n, x: n in omega and x in P -> exists! y: (y in P and P1(n, x, y))
+            and (forall z: z in P and P1(n, x, z) -> val(g, y) <= val(g, z))
+            by intro b13a
+        box b68a: let n, x, y
+          box b68b: assume n68a: (n in omega and x in P)
+              and ((y in P and P1(n, x, y))
+              and (forall z: z in P and P1(n, x, z) -> val(g, y) <= val(g, z)))
+            n68b: y in P                                      by part n68a
+          n68: (n in omega and x in P)
+              and ((y in P and P1(n, x, y))
+              and (forall z: z in P and P1(n, x, z) -> val(g, y) <= val(g, z))) -> y in P
+              by intro b68b
+        n69: forall n, x, y: (n in omega and x in P)
+            and ((y in P and P1(n, x, y))
+            and (forall z: z in P and P1(n, x, z) -> val(g, y) <= val(g, z))) -> y in P
+            by intro b68a
+        n70a: a in P and (forall n, x: n in omega and x in P -> exists! y: (y in P and P1(n, x, y))
+            and (forall z: z in P and P1(n, x, z) -> val(g, y) <= val(g, z)))
+            by both n3, n67
+        n70b: (a in P
+            and (forall n, x: n in omega and x in P -> exists! y: (y in P and P1(n, x, y))
+            and (forall z: z in P and P1(n, x, z) -> val(g, y) <= val(g, z))))
+            and (forall n, x, y: (n in omega and x in P)
+            and ((y in P and P1(n, x, y))
+            and (forall z: z in P and P1(n, x, z) -> val(g, y) <= val(g, z))) -> y in P)
+            by both n70a, n69
+        n70: exists! f: (app(f, omega, P) and val(f, 0) = a)
+            and (forall n: n in omega -> (val(f, suc(n)) in P and P1(n, val(f, n), val(f, suc(n))))
+            and (forall z: z in P and P1(n, val(f, n), z) -> val(g, val(f, suc(n))) <= val(g, z)))
+            by apply teo_recursion_formula_indice{x, y, z => (z in P and P1(x, y, z))
+                and (forall z': z' in P and P1(x, y, z') -> val(g, z) <= val(g, z'))}(a, P), n70b
+        box b71a: let f; assume n71:
+            ((app(f, omega, P) and val(f, 0) = a)
+            and (forall n: n in omega -> (val(f, suc(n)) in P and P1(n, val(f, n), val(f, suc(n))))
+            and (forall z: z in P and P1(n, val(f, n), z) -> val(g, val(f, suc(n))) <= val(g, z))))
+            and (forall w: (app(w, omega, P) and val(w, 0) = a)
+            and (forall n: n in omega -> (val(w, suc(n)) in P and P1(n, val(w, n), val(w, suc(n))))
+            and (forall z: z in P and P1(n, val(w, n), z) -> val(g, val(w, suc(n))) <= val(g, z))) -> w = f)
+          n72: (app(f, omega, P) and val(f, 0) = a)
+              and (forall n: n in omega -> (val(f, suc(n)) in P and P1(n, val(f, n), val(f, suc(n))))
+              and (forall z: z in P and P1(n, val(f, n), z) -> val(g, val(f, suc(n))) <= val(g, z)))
+              by part n71
+          n73: app(f, omega, P) and val(f, 0) = a             by part n71
+          n74: forall n: n in omega -> (val(f, suc(n)) in P and P1(n, val(f, n), val(f, suc(n))))
+              and (forall z: z in P and P1(n, val(f, n), z) -> val(g, val(f, suc(n))) <= val(g, z))
+              by part n71
+          box b75a: let n
+            n75: n in omega -> (val(f, suc(n)) in P and P1(n, val(f, n), val(f, suc(n))))
+                and (forall z: z in P and P1(n, val(f, n), z) -> val(g, val(f, suc(n))) <= val(g, z))
+                by n74(n)
+            box b76a: assume n76a: n in omega
+              n76b: (val(f, suc(n)) in P and P1(n, val(f, n), val(f, suc(n))))
+                  and (forall z: z in P and P1(n, val(f, n), z) -> val(g, val(f, suc(n))) <= val(g, z))
+                  by apply n75, n76a
+              n76c: P1(n, val(f, n), val(f, suc(n)))          by part n76b
+            n76: n in omega -> P1(n, val(f, n), val(f, suc(n)))  by intro b76a
+          n77: forall n: n in omega -> P1(n, val(f, n), val(f, suc(n)))  by intro b75a
+          n78: (app(f, omega, P) and val(f, 0) = a)
+              and (forall n: n in omega -> P1(n, val(f, n), val(f, suc(n))))
+              by both n73, n77
+          n79: exists f: (app(f, omega, P) and val(f, 0) = a)
+              and (forall n: n in omega -> P1(n, val(f, n), val(f, suc(n))))
+              by witness f for n78
+        n80: exists f: (app(f, omega, P) and val(f, 0) = a)
+            and (forall n: n in omega -> P1(n, val(f, n), val(f, suc(n))))
+            by obtain n70, b71a
+      n81: exists f: (app(f, omega, P) and val(f, 0) = a)
+          and (forall n: n in omega -> P1(n, val(f, n), val(f, suc(n))))
+          by obtain n5, b6a
+    n82: (dominado(P, omega) and a in P)
+        and (forall n, x: n in omega and x in P -> exists y: y in P and P1(n, x, y)) -> exists f:
+        (app(f, omega, P) and val(f, 0) = a) and (forall n: n in omega -> P1(n, val(f, n), val(f, suc(n))))
+        by intro b1b
+qed by intro b1a

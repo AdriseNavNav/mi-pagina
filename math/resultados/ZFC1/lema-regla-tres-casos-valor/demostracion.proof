@@ -1,0 +1,197 @@
+# lema:regla-tres-casos-valor
+# Lema
+theorem lema_regla_tres_casos_valor[T(_, _, _)]: forall c, f, xi, a: (fun(f) and ordinal(xi))
+    and xi subset dom(f)
+    -> (((dom(restr(f, xi)) = 0 -> val(f, xi) = a)
+    and (dom(restr(f, xi)) = suc(union(dom(restr(f, xi))))
+    -> val(f,
+    xi) = desc{x => T(union(dom(restr(f, xi))), val(restr(f, xi), union(dom(restr(f, xi)))), x)}(c)))
+    and (dom(restr(f, xi)) != 0 and dom(restr(f, xi)) != suc(union(dom(restr(f, xi))))
+    -> val(f, xi) = union(im(restr(f, xi))))
+    <-> ((xi = 0 -> val(f, xi) = a)
+    and (forall zeta: xi = suc(zeta) -> val(f, xi) = desc{x => T(zeta, val(f, zeta), x)}(c)))
+    and (limite(xi) -> val(f, xi) = union(im(restr(f, xi)))))
+proof
+  box b1a: let c, f, xi, a
+    box b1b: assume n1: (fun(f) and ordinal(xi)) and xi subset dom(f)
+      n2: fun(f)                                              by part n1
+      n3: ordinal(xi)                                         by part n1
+      n4: xi subset dom(f)                                    by part n1
+      n5: dom(restr(f, xi)) = xi                              by apply lema_restriccion_dominio_parte(xi, f), n4
+      box b6a: let gamma
+        box b6b: assume n6: xi = suc(gamma)
+          n7: gamma in suc(gamma)                             by prop_pertenece_sucesor(gamma)
+          n8: gamma in xi                                     by rewrite n6, n7
+          n9a: ordinal(xi) and gamma in xi                    by both n3, n8
+          n9: ordinal(gamma)                                  by apply lem_elemento_ordinal(xi, gamma), n9a
+          n10: union(suc(gamma)) = gamma                      by apply prop_union_de_sucesor(gamma), n9
+          n11: union(xi) = gamma                              by rewrite n6, n10
+          n12: forall z: z in xi -> z in dom(f)               by apply def subset(xi, dom(f)), n4
+          n13: gamma in xi -> gamma in dom(f)                 by n12(gamma)
+          n14a: gamma in dom(f)                               by apply n13, n8
+          n14b: fun(f) and gamma in dom(f)                    by both n2, n14a
+          n14: (fun(f) and gamma in dom(f)) and gamma in xi   by both n14b, n8
+          n15: val(restr(f, xi), gamma) = val(f, gamma)       by apply prop_restriccion_valor(f, gamma, xi), n14
+          n16: union(xi) = gamma and val(restr(f, xi), gamma) = val(f, gamma)  by both n11, n15
+        n17: xi = suc(gamma) -> union(xi) = gamma and val(restr(f, xi), gamma) = val(f, gamma)  by intro b6b
+      n18: forall gamma: xi = suc(gamma) -> union(xi) = gamma and val(restr(f, xi), gamma) = val(f, gamma)
+          by intro b6a
+      box b19a: assume n19:
+          ((dom(restr(f, xi)) = 0 -> val(f, xi) = a)
+          and (dom(restr(f, xi)) = suc(union(dom(restr(f, xi))))
+          -> val(f,
+          xi) = desc{x => T(union(dom(restr(f, xi))), val(restr(f, xi), union(dom(restr(f, xi)))),
+          x)}(c))) and (dom(restr(f, xi)) != 0 and dom(restr(f, xi)) != suc(union(dom(restr(f, xi))))
+          -> val(f, xi) = union(im(restr(f, xi))))
+        n20a: dom(restr(f, xi)) = 0 -> val(f, xi) = a         by part n19
+        n20b: dom(restr(f, xi)) = suc(union(dom(restr(f, xi))))
+            -> val(f,
+            xi) = desc{x => T(union(dom(restr(f, xi))), val(restr(f, xi), union(dom(restr(f, xi)))), x)}(c)
+            by part n19
+        n20c: dom(restr(f, xi)) != 0 and dom(restr(f, xi)) != suc(union(dom(restr(f, xi))))
+            -> val(f, xi) = union(im(restr(f, xi)))
+            by part n19
+        n20d: xi = 0 -> val(f, xi) = a                        by rewrite n5, n20a
+        n20e: xi = suc(union(xi))
+            -> val(f, xi) = desc{x => T(union(xi), val(restr(f, xi), union(xi)), x)}(c)
+            by rewrite n5, n20b
+        n20f: (xi = 0 -> val(f, xi) = a)
+            and (xi = suc(union(xi))
+            -> val(f, xi) = desc{x => T(union(xi), val(restr(f, xi), union(xi)), x)}(c))
+            by both n20d, n20e
+        n20g: xi != 0 and xi != suc(union(xi)) -> val(f, xi) = union(im(restr(f, xi)))  by rewrite n5, n20c
+        n20: ((xi = 0 -> val(f, xi) = a)
+            and (xi = suc(union(xi))
+            -> val(f, xi) = desc{x => T(union(xi), val(restr(f, xi), union(xi)), x)}(c)))
+            and (xi != 0 and xi != suc(union(xi)) -> val(f, xi) = union(im(restr(f, xi))))
+            by both n20f, n20g
+        box b21a: let gamma
+          box b21b: assume n21: xi = suc(gamma)
+            n22: xi = suc(gamma) -> union(xi) = gamma and val(restr(f, xi), gamma) = val(f, gamma)
+                by n18(gamma)
+            n23a: union(xi) = gamma and val(restr(f, xi), gamma) = val(f, gamma)  by apply n22, n21
+            n23: union(xi) = gamma                            by part n23a
+            n24: val(restr(f, xi), gamma) = val(f, gamma)     by part n23a
+            n25: xi = suc(union(xi))                          by rewrite n23, n21
+            n26: val(f, xi) = desc{x => T(union(xi), val(restr(f, xi), union(xi)), x)}(c)
+                by apply n20e, n25
+            n27a: val(f, xi) = desc{x => T(gamma, val(restr(f, xi), gamma), x)}(c)  by rewrite n23, n26
+            n27: val(f, xi) = desc{x => T(gamma, val(f, gamma), x)}(c)  by rewrite n24, n27a
+          n28: xi = suc(gamma) -> val(f, xi) = desc{x => T(gamma, val(f, gamma), x)}(c)  by intro b21b
+        n29: forall zeta: xi = suc(zeta) -> val(f, xi) = desc{x => T(zeta, val(f, zeta), x)}(c)
+            by intro b21a
+        box b30a: assume n30: limite(xi)
+          n31: union(xi) = xi                                 by apply prop_union_de_limite(xi), n30
+          n32: 0 < xi                                         by apply prop_limite_positivo(xi), n30
+          n33a: ordinal(suc(xi))                              by apply prop_sucesor_ordinal(xi), n3
+          n33: xi != suc(xi)                                  by apply aux_odn_ne(suc(xi), xi), n33a, prop_menor_que_sucesor(xi)
+          n34: xi != suc(union(xi))                           by rewrite n31, n33
+          n35: xi != 0                                        by apply aux_odn_en(xi, 0), n3, n32
+          n36a: xi != 0 and xi != suc(union(xi))              by both n35, n34
+          n36: val(f, xi) = union(im(restr(f, xi)))           by apply n20g, n36a
+        n37: limite(xi) -> val(f, xi) = union(im(restr(f, xi)))  by intro b30a
+        n38a: (xi = 0 -> val(f, xi) = a)
+            and (forall zeta: xi = suc(zeta) -> val(f, xi) = desc{x => T(zeta, val(f, zeta), x)}(c))
+            by both n20d, n29
+        n38: ((xi = 0 -> val(f, xi) = a)
+            and (forall zeta: xi = suc(zeta) -> val(f, xi) = desc{x => T(zeta, val(f, zeta), x)}(c)))
+            and (limite(xi) -> val(f, xi) = union(im(restr(f, xi))))
+            by both n38a, n37
+      box b39a: assume n39:
+          ((xi = 0 -> val(f, xi) = a)
+          and (forall zeta: xi = suc(zeta) -> val(f, xi) = desc{x => T(zeta, val(f, zeta), x)}(c)))
+          and (limite(xi) -> val(f, xi) = union(im(restr(f, xi))))
+        n40: forall zeta: xi = suc(zeta) -> val(f, xi) = desc{x => T(zeta, val(f, zeta), x)}(c)  by part n39
+        box b41a: assume n41: xi = suc(union(xi))
+          n42: xi = suc(union(xi)) -> val(f, xi) = desc{x => T(union(xi), val(f, union(xi)), x)}(c)
+              by n40(union(xi))
+          n43: val(f, xi) = desc{x => T(union(xi), val(f, union(xi)), x)}(c)  by apply n42, n41
+          n44: xi = suc(union(xi)) -> union(xi) = union(xi)
+              and val(restr(f, xi), union(xi)) = val(f, union(xi))
+              by n18(union(xi))
+          n45a: union(xi) = union(xi) and val(restr(f, xi), union(xi)) = val(f, union(xi))
+              by apply n44, n41
+          n45: val(restr(f, xi), union(xi)) = val(f, union(xi))  by part n45a
+          n46: val(f, xi) = desc{x => T(union(xi), val(restr(f, xi), union(xi)), x)}(c)  by rewrite n45, n43
+        n47: xi = suc(union(xi)) -> val(f, xi) = desc{x => T(union(xi), val(restr(f, xi), union(xi)), x)}(c)
+            by intro b41a
+        box b48a: assume n48: xi != 0 and xi != suc(union(xi))
+          n49: (xi = 0 or (exists beta: ordinal(beta) and xi = suc(beta))) or limite(xi)
+              by apply prop_cero_sucesor_limite(xi), n3
+          box b50a: assume n50: exists beta: ordinal(beta) and xi = suc(beta)
+            box b51a: let beta; assume n51: ordinal(beta) and xi = suc(beta)
+              n52: xi = suc(beta)                             by part n51
+              n53: xi = suc(beta) -> union(xi) = beta and val(restr(f, xi), beta) = val(f, beta)
+                  by n18(beta)
+              n54a: union(xi) = beta and val(restr(f, xi), beta) = val(f, beta)  by apply n53, n52
+              n54: union(xi) = beta                           by part n54a
+              n55: xi = suc(union(xi))                        by rewrite n54, n52
+              n56a: xi != suc(union(xi))                      by part n48
+              n56: false                                      by apply n56a, n55
+              n56b: false                                     by n56
+            n57: false                                        by obtain n50, b51a
+          n58: not (exists beta: ordinal(beta) and xi = suc(beta))  by intro b50a
+          n59a: limite(xi) -> val(f, xi) = union(im(restr(f, xi)))  by part n39
+          n59b: xi != 0                                       by part n48
+          box b59a: assume n59c: xi = 0
+            n59d: false                                       by apply n59b, n59c
+            n59e: limite(xi)                                  by absurd n59d
+          box b59b: assume n59f: exists beta: ordinal(beta) and xi = suc(beta)
+            n59g: false                                       by apply n58, n59f
+            n59h: limite(xi)                                  by absurd n59g
+          box b59c: assume n59i: limite(xi)
+          n59j: limite(xi)                                    by cases n49, b59a, b59b, b59c
+          n59: val(f, xi) = union(im(restr(f, xi)))           by apply n59a, n59j
+        n60: xi != 0 and xi != suc(union(xi)) -> val(f, xi) = union(im(restr(f, xi)))  by intro b48a
+        n61a: xi = 0 -> val(f, xi) = a                        by part n39
+        n61b: (xi = 0 -> val(f, xi) = a)
+            and (xi = suc(union(xi))
+            -> val(f, xi) = desc{x => T(union(xi), val(restr(f, xi), union(xi)), x)}(c))
+            by both n61a, n47
+        n61: ((xi = 0 -> val(f, xi) = a)
+            and (xi = suc(union(xi))
+            -> val(f, xi) = desc{x => T(union(xi), val(restr(f, xi), union(xi)), x)}(c)))
+            and (xi != 0 and xi != suc(union(xi)) -> val(f, xi) = union(im(restr(f, xi))))
+            by both n61b, n60
+        n62a: dom(restr(f, xi)) = 0 -> val(f, xi) = a         by rewrite n5, n61a
+        n62b: dom(restr(f, xi)) = suc(union(dom(restr(f, xi))))
+            -> val(f,
+            xi) = desc{x => T(union(dom(restr(f, xi))), val(restr(f, xi), union(dom(restr(f, xi)))), x)}(c)
+            by rewrite n5, n47
+        n62c: (dom(restr(f, xi)) = 0 -> val(f, xi) = a)
+            and (dom(restr(f, xi)) = suc(union(dom(restr(f, xi))))
+            -> val(f,
+            xi) = desc{x => T(union(dom(restr(f, xi))), val(restr(f, xi), union(dom(restr(f, xi)))), x)}(c))
+            by both n62a, n62b
+        n62d: dom(restr(f, xi)) != 0 and dom(restr(f, xi)) != suc(union(dom(restr(f, xi))))
+            -> val(f, xi) = union(im(restr(f, xi)))
+            by rewrite n5, n60
+        n62: ((dom(restr(f, xi)) = 0 -> val(f, xi) = a)
+            and (dom(restr(f, xi)) = suc(union(dom(restr(f, xi))))
+            -> val(f,
+            xi) = desc{x => T(union(dom(restr(f, xi))), val(restr(f, xi), union(dom(restr(f, xi)))),
+            x)}(c))) and (dom(restr(f, xi)) != 0 and dom(restr(f, xi)) != suc(union(dom(restr(f, xi))))
+            -> val(f, xi) = union(im(restr(f, xi))))
+            by both n62c, n62d
+      n63: ((dom(restr(f, xi)) = 0 -> val(f, xi) = a)
+          and (dom(restr(f, xi)) = suc(union(dom(restr(f, xi))))
+          -> val(f,
+          xi) = desc{x => T(union(dom(restr(f, xi))), val(restr(f, xi), union(dom(restr(f, xi)))),
+          x)}(c))) and (dom(restr(f, xi)) != 0 and dom(restr(f, xi)) != suc(union(dom(restr(f, xi))))
+          -> val(f, xi) = union(im(restr(f, xi))))
+          <-> ((xi = 0 -> val(f, xi) = a)
+          and (forall zeta: xi = suc(zeta) -> val(f, xi) = desc{x => T(zeta, val(f, zeta), x)}(c)))
+          and (limite(xi) -> val(f, xi) = union(im(restr(f, xi))))
+          by iff b19a, b39a
+    n64: (fun(f) and ordinal(xi)) and xi subset dom(f)
+        -> (((dom(restr(f, xi)) = 0 -> val(f, xi) = a)
+        and (dom(restr(f, xi)) = suc(union(dom(restr(f, xi))))
+        -> val(f,
+        xi) = desc{x => T(union(dom(restr(f, xi))), val(restr(f, xi), union(dom(restr(f, xi)))), x)}(c)))
+        and (dom(restr(f, xi)) != 0 and dom(restr(f, xi)) != suc(union(dom(restr(f, xi))))
+        -> val(f, xi) = union(im(restr(f, xi))))
+        <-> ((xi = 0 -> val(f, xi) = a)
+        and (forall zeta: xi = suc(zeta) -> val(f, xi) = desc{x => T(zeta, val(f, zeta), x)}(c)))
+        and (limite(xi) -> val(f, xi) = union(im(restr(f, xi)))))
+        by intro b1b
+qed by intro b1a

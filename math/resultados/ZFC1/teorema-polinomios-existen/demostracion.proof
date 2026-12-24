@@ -1,0 +1,138 @@
+# teo:polinomios-existen
+# Teorema (Existencia)
+theorem teo_polinomios_existen: forall A, mas_A, por_A, cero_A, uno_A:
+    anillo(A, mas_A, por_A, cero_A, uno_A) -> exists P, mas_P, por_P, cero_P, uno_P:
+    polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      n2: sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A)) = sep{p => exists n:
+          n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+          by refl
+      n3: exists P: P = sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+          by witness sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A)) for n2
+      box b4a: let P; assume n4:
+          P = sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+        n5a: grupo(A, mas_A, cero_A)                          by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n1
+        n5: exists mas_P:
+            app(mas_P,
+            prod(sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A)),
+            sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))),
+            sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A)))
+            and (forall p, q:
+            p in sep{p' => exists n: n in omega and grado_men(cero_A, p', n)}(funcs(omega, A))
+            and q in sep{p' => exists n: n in omega and grado_men(cero_A, p', n)}(funcs(omega, A))
+            -> forall n: n in omega
+            -> val(val(mas_P, tuple(p, q)), n) = val(mas_A, tuple(val(p, n), val(q, n))))
+            by apply lema_polinomios_operacion_suma(A, mas_A, cero_A), n5a
+        n6: exists mas_P: app(mas_P, prod(P, P), P)
+            and (forall p, q: p in P and q in P -> forall n: n in omega
+            -> val(val(mas_P, tuple(p, q)), n) = val(mas_A, tuple(val(p, n), val(q, n))))
+            by rewrite n4, n5
+        n7: exists por_P:
+            app(por_P,
+            prod(sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A)),
+            sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))),
+            sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A)))
+            and (forall p, q:
+            p in sep{p' => exists n: n in omega and grado_men(cero_A, p', n)}(funcs(omega, A))
+            and q in sep{p' => exists n: n in omega and grado_men(cero_A, p', n)}(funcs(omega, A))
+            -> val(por_P, tuple(p, q)) = prod_suc(A, mas_A, por_A, cero_A, p, q))
+            by apply lema_polinomios_operacion_producto(A, mas_A, por_A, cero_A, uno_A), n1
+        n8: exists por_P: app(por_P, prod(P, P), P)
+            and (forall p, q: p in P and q in P
+            -> val(por_P, tuple(p, q)) = prod_suc(A, mas_A, por_A, cero_A, p, q))
+            by rewrite n4, n7
+        box b9a: let mas_P; assume n9: app(mas_P, prod(P, P), P)
+            and (forall p, q: p in P and q in P -> forall n: n in omega
+            -> val(val(mas_P, tuple(p, q)), n) = val(mas_A, tuple(val(p, n), val(q, n))))
+          box b10a: let por_P; assume n10: app(por_P, prod(P, P), P)
+              and (forall p, q: p in P and q in P
+              -> val(por_P, tuple(p, q)) = prod_suc(A, mas_A, por_A, cero_A, p, q))
+            n11: monomio(A, cero_A, cero_A, 0) = monomio(A, cero_A, cero_A, 0)  by refl
+            n12: monomio(A, cero_A, uno_A, 0) = monomio(A, cero_A, uno_A, 0)  by refl
+            n13: exists cero_P: cero_P = monomio(A, cero_A, cero_A, 0)
+                by witness monomio(A, cero_A, cero_A, 0) for n11
+            n14: exists uno_P: uno_P = monomio(A, cero_A, uno_A, 0)
+                by witness monomio(A, cero_A, uno_A, 0) for n12
+            box b15a: let cero_P; assume n15: cero_P = monomio(A, cero_A, cero_A, 0)
+              box b16a: let uno_P; assume n16: uno_P = monomio(A, cero_A, uno_A, 0)
+                n17a: app(mas_P, prod(P, P), P)               by part n9
+                n17b: P = sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+                    and app(mas_P, prod(P, P), P)
+                    by both n4, n17a
+                n17c: app(por_P, prod(P, P), P)               by part n10
+                n17d: (P = sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+                    and app(mas_P, prod(P, P), P)) and app(por_P, prod(P, P), P)
+                    by both n17b, n17c
+                n17e: forall p, q: p in P and q in P -> forall n: n in omega
+                    -> val(val(mas_P, tuple(p, q)), n) = val(mas_A, tuple(val(p, n), val(q, n)))
+                    by part n9
+                n17f: ((P = sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+                    and app(mas_P, prod(P, P), P)) and app(por_P, prod(P, P), P))
+                    and (forall p, q: p in P and q in P -> forall n: n in omega
+                    -> val(val(mas_P, tuple(p, q)), n) = val(mas_A, tuple(val(p, n), val(q, n))))
+                    by both n17d, n17e
+                n17g: forall p, q: p in P and q in P
+                    -> val(por_P, tuple(p, q)) = prod_suc(A, mas_A, por_A, cero_A, p, q)
+                    by part n10
+                n17h: (((P = sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+                    and app(mas_P, prod(P, P), P)) and app(por_P, prod(P, P), P))
+                    and (forall p, q: p in P and q in P -> forall n: n in omega
+                    -> val(val(mas_P, tuple(p, q)), n) = val(mas_A, tuple(val(p, n), val(q, n)))))
+                    and (forall p, q: p in P and q in P
+                    -> val(por_P, tuple(p, q)) = prod_suc(A, mas_A, por_A, cero_A, p, q))
+                    by both n17f, n17g
+                n17i: ((((P = sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+                    and app(mas_P, prod(P, P), P)) and app(por_P, prod(P, P), P))
+                    and (forall p, q: p in P and q in P -> forall n: n in omega
+                    -> val(val(mas_P, tuple(p, q)), n) = val(mas_A, tuple(val(p, n), val(q, n)))))
+                    and (forall p, q: p in P and q in P
+                    -> val(por_P, tuple(p, q)) = prod_suc(A, mas_A, por_A, cero_A, p, q)))
+                    and cero_P = monomio(A, cero_A, cero_A, 0)
+                    by both n17h, n15
+                n17: (((((P = sep{p => exists n: n in omega and grado_men(cero_A, p, n)}(funcs(omega, A))
+                    and app(mas_P, prod(P, P), P)) and app(por_P, prod(P, P), P))
+                    and (forall p, q: p in P and q in P -> forall n: n in omega
+                    -> val(val(mas_P, tuple(p, q)), n) = val(mas_A, tuple(val(p, n), val(q, n)))))
+                    and (forall p, q: p in P and q in P
+                    -> val(por_P, tuple(p, q)) = prod_suc(A, mas_A, por_A, cero_A, p, q)))
+                    and cero_P = monomio(A, cero_A, cero_A, 0)) and uno_P = monomio(A, cero_A, uno_A, 0)
+                    by both n17i, n16
+                n18: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+                    by apply def polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                        uno_A), n17
+                n19: exists uno_P:
+                    polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+                    by witness uno_P for n18
+                n20: exists cero_P, uno_P:
+                    polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+                    by witness cero_P for n19
+              n21: exists cero_P, uno_P:
+                  polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+                  by obtain n14, b16a
+            n22: exists cero_P, uno_P:
+                polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+                by obtain n13, b15a
+            n23: exists por_P, cero_P, uno_P:
+                polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+                by witness por_P for n22
+          n24: exists por_P, cero_P, uno_P:
+              polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+              by obtain n8, b10a
+          n25: exists mas_P, por_P, cero_P, uno_P:
+              polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+              by witness mas_P for n24
+        n26: exists mas_P, por_P, cero_P, uno_P:
+            polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+            by obtain n6, b9a
+        n27: exists P, mas_P, por_P, cero_P, uno_P:
+            polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+            by witness P for n26
+      n28: exists P, mas_P, por_P, cero_P, uno_P:
+          polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by obtain n3, b4a
+    n29: anillo(A, mas_A, por_A, cero_A, uno_A) -> exists P, mas_P, por_P, cero_P, uno_P:
+        polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+        by intro b1b
+qed by intro b1a

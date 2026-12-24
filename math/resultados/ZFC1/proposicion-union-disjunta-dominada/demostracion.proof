@@ -1,0 +1,34 @@
+# prop:union-disjunta-dominada
+# Proposición
+theorem prop_union_disjunta_dominada: forall A, C, B, D: dominado(A, C) and dominado(B, D)
+    -> dominado(uniondis(A, B), uniondis(C, D))
+proof
+  box b1a: let A, C, B, D
+    box b1b: assume n1: dominado(A, C) and dominado(B, D)
+      n2: dominado(A, C)                                      by part n1
+      n3: dominado(B, D)                                      by part n1
+      n4: dominado(pair(0, 0), pair(0, 0))                    by prop_dominacion_reflexiva(pair(0, 0))
+      n5: dominado(pair(1, 1), pair(1, 1))                    by prop_dominacion_reflexiva(pair(1, 1))
+      n6a: dominado(A, C) and dominado(pair(0, 0), pair(0, 0))  by both n2, n4
+      n6: dominado(prod(A, pair(0, 0)), prod(C, pair(0, 0)))
+          by apply prop_producto_dominado(A, C, pair(0, 0), pair(0, 0)), n6a
+      n7a: dominado(B, D) and dominado(pair(1, 1), pair(1, 1))  by both n3, n5
+      n7: dominado(prod(B, pair(1, 1)), prod(D, pair(1, 1)))
+          by apply prop_producto_dominado(B, D, pair(1, 1), pair(1, 1)), n7a
+      n8: cap(prod(C, pair(0, 0)), prod(D, pair(1, 1))) = empty  by lema_copias_suma_disjuntas(C, D)
+      n9a: dominado(prod(A, pair(0, 0)), prod(C, pair(0, 0)))
+          and dominado(prod(B, pair(1, 1)), prod(D, pair(1, 1)))
+          by both n6, n7
+      n9b: (dominado(prod(A, pair(0, 0)), prod(C, pair(0, 0)))
+          and dominado(prod(B, pair(1, 1)), prod(D, pair(1, 1))))
+          and cap(prod(C, pair(0, 0)), prod(D, pair(1, 1))) = empty
+          by both n9a, n8
+      n9: dominado(prod(A, pair(0, 0)) cup prod(B, pair(1, 1)), prod(C, pair(0, 0)) cup prod(D, pair(1, 1)))
+          by apply prop_union_dominada(prod(A, pair(0, 0)), prod(C, pair(0, 0)), prod(B, pair(1, 1)),
+              prod(D, pair(1, 1))), n9b
+      n10: uniondis(A, B) = (prod(A, pair(0, 0)) cup prod(B, pair(1, 1)))  by def uniondis(A, B)
+      n11: uniondis(C, D) = (prod(C, pair(0, 0)) cup prod(D, pair(1, 1)))  by def uniondis(C, D)
+      n12a: dominado(uniondis(A, B), prod(C, pair(0, 0)) cup prod(D, pair(1, 1)))  by rewrite n10, n9
+      n12: dominado(uniondis(A, B), uniondis(C, D))           by rewrite n11, n12a
+    n13: dominado(A, C) and dominado(B, D) -> dominado(uniondis(A, B), uniondis(C, D))  by intro b1b
+qed by intro b1a

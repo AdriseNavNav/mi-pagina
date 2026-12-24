@@ -1,0 +1,31 @@
+# prop:composicion-aplicacion
+# Proposición
+theorem prop_composicion_aplicacion: forall f, A, B, g, C: app(f, A, B) and app(g, B, C)
+    -> app(comp(g, f), A, C)
+proof
+  box b1a: let f, A, B, g, C
+    box b1b: assume n1: app(f, A, B) and app(g, B, C)
+      n2: app(f, A, B)                                        by part n1
+      n3: app(g, B, C)                                        by part n1
+      n4: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n5: (fun(g) and dom(g) = B) and im(g) subset C          by apply def app(g, B, C), n3
+      n6: fun(f)                                              by part n4
+      n7: dom(f) = A                                          by part n4
+      n8: im(f) subset B                                      by part n4
+      n9: fun(g)                                              by part n5
+      n10: dom(g) = B                                         by part n5
+      n11: im(g) subset C                                     by part n5
+      n12: im(f) subset dom(g)                                by rewrite n10, n8
+      n13a: fun(f) and im(f) subset dom(g)                    by both n6, n12
+      n13: dom(comp(g, f)) = dom(f)                           by apply prop_composicion_dominio(f, g), n13a
+      n14: dom(comp(g, f)) = A                                by rewrite n13, n7
+      n15a: fun(f) and fun(g)                                 by both n6, n9
+      n15: fun(comp(g, f))                                    by apply teo_composicion_funciones(f, g), n15a
+      n16: im(comp(g, f)) subset im(g)                        by lema_composicion_imagen(g, f)
+      n17a: im(comp(g, f)) subset im(g) and im(g) subset C    by both n16, n11
+      n17: im(comp(g, f)) subset C                            by apply prop_inclusion_transitiva(im(comp(g, f)), im(g), C), n17a
+      n18a: fun(comp(g, f)) and dom(comp(g, f)) = A           by both n15, n14
+      n18b: (fun(comp(g, f)) and dom(comp(g, f)) = A) and im(comp(g, f)) subset C  by both n18a, n17
+      n18: app(comp(g, f), A, C)                              by apply def app(comp(g, f), A, C), n18b
+    n19: app(f, A, B) and app(g, B, C) -> app(comp(g, f), A, C)  by intro b1b
+qed by intro b1a

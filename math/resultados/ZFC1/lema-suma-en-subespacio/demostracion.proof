@@ -1,0 +1,84 @@
+# lema:suma-en-subespacio
+# Lema
+theorem lema_suma_en_subespacio: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, W, t, m:
+    (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+    and subespacio(W, V, mas_V, por_V, cero_V, K)) and app(t, omega, V)) and m in omega)
+    and (forall i: i in m -> val(t, i) in W) -> suma_fin(V, mas_V, cero_V, t, m) in W
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, W, t, m
+    box b1b: assume n1:
+        (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and subespacio(W, V, mas_V, por_V, cero_V, K)) and app(t, omega, V)) and m in omega)
+        and (forall i: i in m -> val(t, i) in W)
+      n2: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)  by part n1
+      n3: subespacio(W, V, mas_V, por_V, cero_V, K)           by part n1
+      n4: app(t, omega, V)                                    by part n1
+      n5: m in omega                                          by part n1
+      n6: forall i: i in m -> val(t, i) in W                  by part n1
+      n7: ((W subset V and cero_V in W)
+          and (forall u, v: u in W and v in W -> val(mas_V, tuple(u, v)) in W))
+          and (forall a, v: a in K and v in W -> val(por_V, tuple(a, v)) in W)
+          by apply def subespacio(W, V, mas_V, por_V, cero_V, K), n3
+      n8: forall u, v: u in W and v in W -> val(mas_V, tuple(u, v)) in W  by part n7
+      n9a: grupo(V, mas_V, cero_V)
+          by apply prop_espacio_grupo(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K), n2
+      n9b: grupo(V, mas_V, cero_V) and app(t, omega, V)       by both n9a, n4
+      n9: suma_fin(V, mas_V, cero_V, t, 0) = cero_V
+          by apply prop_suma_finita_cero(V, mas_V, cero_V, t), n9b
+      n10: cero_V in W                                        by part n7
+      n11: suma_fin(V, mas_V, cero_V, t, 0) in W              by rewrite n9, n10
+      box b12a: assume n12a: 0 <= m
+        n12b: suma_fin(V, mas_V, cero_V, t, 0) in W           by n11
+      n12: 0 <= m -> suma_fin(V, mas_V, cero_V, t, 0) in W    by intro b12a
+      box b13a: let k
+        box b13b: assume n13: k in omega and (k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W)
+          n14: k in omega                                     by part n13
+          box b15a: assume n15: suc(k) <= m
+            n16a: k < m                                       by apply aux_nat_tr_dm(m, k, suc(k)), n5, prop_menor_que_sucesor(k), n15
+            n16: k <= m                                       by apply aux_ord_md(k, m), n16a
+            n17: k in m                                       by apply def <(k, m), n16a
+            n18a: k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W  by part n13
+            n18: suma_fin(V, mas_V, cero_V, t, k) in W        by apply n18a, n16
+            n19: k in m -> val(t, k) in W                     by n6(k)
+            n20: val(t, k) in W                               by apply n19, n17
+            n21: suma_fin(V, mas_V, cero_V, t, k) in W and val(t, k) in W
+                -> val(mas_V, tuple(suma_fin(V, mas_V, cero_V, t, k), val(t, k))) in W
+                by n8(suma_fin(V, mas_V, cero_V, t, k), val(t, k))
+            n22a: suma_fin(V, mas_V, cero_V, t, k) in W and val(t, k) in W  by both n18, n20
+            n22: val(mas_V, tuple(suma_fin(V, mas_V, cero_V, t, k), val(t, k))) in W  by apply n21, n22a
+            n23a: (grupo(V, mas_V, cero_V) and app(t, omega, V)) and k in omega  by both n9b, n14
+            n23: suma_fin(V, mas_V, cero_V, t, suc(k)) = val(mas_V,
+                tuple(suma_fin(V, mas_V, cero_V, t, k), val(t, k)))
+                by apply prop_suma_finita_sucesor(V, mas_V, cero_V, t, k), n23a
+            n24: suma_fin(V, mas_V, cero_V, t, suc(k)) in W   by rewrite n23, n22
+          n25: suc(k) <= m -> suma_fin(V, mas_V, cero_V, t, suc(k)) in W  by intro b15a
+        n26: k in omega and (k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W) -> suc(k) <= m
+            -> suma_fin(V, mas_V, cero_V, t, suc(k)) in W
+            by intro b13b
+        box b27a: assume n27a: k in omega
+          box b27b: assume n27b: k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W
+            n27c: k in omega and (k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W)  by both n27a, n27b
+            n27d: suc(k) <= m -> suma_fin(V, mas_V, cero_V, t, suc(k)) in W  by apply n26, n27c
+          n27e: (k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W) -> suc(k) <= m
+              -> suma_fin(V, mas_V, cero_V, t, suc(k)) in W
+              by intro b27b
+        n27: k in omega -> (k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W) -> suc(k) <= m
+            -> suma_fin(V, mas_V, cero_V, t, suc(k)) in W
+            by intro b27a
+      n28: forall k: k in omega -> (k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W) -> suc(k) <= m
+          -> suma_fin(V, mas_V, cero_V, t, suc(k)) in W
+          by intro b13a
+      n29a: (0 <= m -> suma_fin(V, mas_V, cero_V, t, 0) in W)
+          and (forall k: k in omega -> (k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W) -> suc(k) <= m
+          -> suma_fin(V, mas_V, cero_V, t, suc(k)) in W)
+          by both n12, n28
+      n29: forall k: k in omega -> k <= m -> suma_fin(V, mas_V, cero_V, t, k) in W
+          by apply cor_induccion_esquema{x => x <= m -> suma_fin(V, mas_V, cero_V, t, x) in W}, n29a
+      n30: m in omega -> m <= m -> suma_fin(V, mas_V, cero_V, t, m) in W  by n29(m)
+      n31: m <= m                                             by aux_ord_refl(m)
+      n32: suma_fin(V, mas_V, cero_V, t, m) in W              by apply n30, n5, n31
+    n33: (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and subespacio(W, V, mas_V, por_V, cero_V, K)) and app(t, omega, V)) and m in omega)
+        and (forall i: i in m -> val(t, i) in W) -> suma_fin(V, mas_V, cero_V, t, m) in W
+        by intro b1b
+qed by intro b1a

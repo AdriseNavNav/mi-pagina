@@ -1,0 +1,38 @@
+# lema:extension-valor-viejo
+# Lema
+theorem lema_extension_valor_viejo: forall k, Y, A, b, a, y: ((app(k, Y, A) and not b in Y) and a in A)
+    and y in Y -> val(k cup prod(pair(b, b), pair(a, a)), y) = val(k, y)
+proof
+  box b1a: let k, Y, A, b, a, y
+    box b1b: assume n1: ((app(k, Y, A) and not b in Y) and a in A) and y in Y
+      n2: (app(k, Y, A) and not b in Y) and a in A            by part n1
+      n3: y in Y                                              by part n1
+      n4: app(k cup prod(pair(b, b), pair(a, a)), Y cup pair(b, b), A)
+          by apply lema_extension_aplicacion(k, Y, A, b, a), n2
+      n5: restr(k cup prod(pair(b, b), pair(a, a)), Y) = k
+          by apply lema_extension_restriccion(k, Y, A, b, a), n2
+      n6: (fun(k cup prod(pair(b, b), pair(a, a)))
+          and dom(k cup prod(pair(b, b), pair(a, a))) = (Y cup pair(b, b)))
+          and im(k cup prod(pair(b, b), pair(a, a))) subset A
+          by apply def app(k cup prod(pair(b, b), pair(a, a)), Y cup pair(b, b), A), n4
+      n7: fun(k cup prod(pair(b, b), pair(a, a)))             by part n6
+      n8: dom(k cup prod(pair(b, b), pair(a, a))) = (Y cup pair(b, b))  by part n6
+      n9: y in Y or y in pair(b, b)                           by either n3
+      n10: y in (Y cup pair(b, b))                            by apply prop_union_elementos(Y, pair(b, b), y), n9
+      n11: y in dom(k cup prod(pair(b, b), pair(a, a)))       by rewrite n8, n10
+      n12a: fun(k cup prod(pair(b, b), pair(a, a))) and y in dom(k cup prod(pair(b, b), pair(a, a)))
+          by both n7, n11
+      n12b: (fun(k cup prod(pair(b, b), pair(a, a))) and y in dom(k cup prod(pair(b, b), pair(a, a))))
+          and y in Y
+          by both n12a, n3
+      n12: val(restr(k cup prod(pair(b, b), pair(a, a)), Y), y) = val(k cup prod(pair(b, b), pair(a, a)), y)
+          by apply prop_restriccion_valor(k cup prod(pair(b, b), pair(a, a)), y, Y), n12b
+      n13a: val(k cup prod(pair(b, b), pair(a, a)), y) = val(k cup prod(pair(b, b), pair(a, a)), y)  by refl
+      n13b: val(k cup prod(pair(b, b), pair(a, a)), y) = val(restr(k cup prod(pair(b, b), pair(a, a)), Y),
+          y)
+          by rewrite n12, n13a
+      n13: val(k cup prod(pair(b, b), pair(a, a)), y) = val(k, y)  by rewrite n5, n13b
+    n14: ((app(k, Y, A) and not b in Y) and a in A) and y in Y
+        -> val(k cup prod(pair(b, b), pair(a, a)), y) = val(k, y)
+        by intro b1b
+qed by intro b1a

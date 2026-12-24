@@ -1,0 +1,30 @@
+# prop:grupoord-comparacion
+# Proposición
+theorem prop_grupoord_comparacion: forall A, mas_A, cero_A, menor_A, x, y:
+    (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A -> tuple(x, y) in menor_A
+    or (tuple(y, x) in menor_A or y = x)
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, x, y
+    box b1b: assume n1: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A
+      n2: tuple(x, y) in menor_A or not tuple(x, y) in menor_A  by ej_tercio_excluso{tuple(x, y) in menor_A}
+      box b3a: assume n3: not tuple(x, y) in menor_A
+        n4a: grupo_ord(A, mas_A, cero_A, menor_A)             by part n1
+        n4b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+            and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+            by apply def grupo_ord(A, mas_A, cero_A, menor_A), n4a
+        n4c: ord_total(menor_A, A)                            by part n4b
+        n4d: x in A                                           by part n1
+        n4e: y in A                                           by part n1
+        n4: tuple(y, x) in menor_A or y = x                   by apply aux_tot_nm(menor_A, A, x, y), n4c, n4d, n4e, n3
+      n5: not tuple(x, y) in menor_A -> tuple(y, x) in menor_A or y = x  by intro b3a
+      box b6a: assume n6a: tuple(x, y) in menor_A
+        n6b: tuple(x, y) in menor_A or (tuple(y, x) in menor_A or y = x)  by either n6a
+      box b6b: assume n6c: not tuple(x, y) in menor_A
+        n6d: tuple(y, x) in menor_A or y = x                  by apply n5, n6c
+        n6e: tuple(x, y) in menor_A or (tuple(y, x) in menor_A or y = x)  by either n6d
+      n6: tuple(x, y) in menor_A or (tuple(y, x) in menor_A or y = x)  by cases n2, b6a, b6b
+    n7: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A -> tuple(x, y) in menor_A
+        or (tuple(y, x) in menor_A or y = x)
+        by intro b1b
+qed by intro b1a

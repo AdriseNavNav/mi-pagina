@@ -1,0 +1,45 @@
+# teo:niveles-construibles-transitivos
+# Teorema
+theorem teo_niveles_construibles_transitivos: forall alpha: ordinal(alpha) -> trans(nic(alpha))
+proof
+  box b1a: let alpha
+    n1: trans(0)                                              by prop_cero_transitivo
+    n2: 0 = empty                                             by def 0
+    n3: nic(0) = empty                                        by prop_construible_cero
+    n4a: trans(empty)                                         by rewrite n2, n1
+    n4: trans(nic(0))                                         by rewrite n3, n4a
+    box b5a: let gamma
+      box b5b: assume n5: ordinal(gamma) and trans(nic(gamma))
+        n6: ordinal(gamma)                                    by part n5
+        n7: trans(nic(gamma))                                 by part n5
+        n8: nic(suc(gamma)) = definibles(nic(gamma))          by apply prop_construible_sucesor(gamma), n6
+        n9: trans(definibles(nic(gamma)))                     by apply prop_definibles_transitivo(nic(gamma)), n7
+        n10: trans(nic(suc(gamma)))                           by rewrite n8, n9
+      n11: ordinal(gamma) and trans(nic(gamma)) -> trans(nic(suc(gamma)))  by intro b5b
+    n12: forall gamma: ordinal(gamma) and trans(nic(gamma)) -> trans(nic(suc(gamma)))  by intro b5a
+    box b13a: let gamma
+      box b13b: assume n13: limite(gamma) and (forall beta: beta in gamma -> trans(nic(beta)))
+        n14: limite(gamma)                                    by part n13
+        n15: forall beta: beta in gamma -> trans(nic(beta))   by part n13
+        n16: forall y: y in nic(gamma) <-> exists beta: beta in gamma and y in nic(beta)
+            by apply prop_construible_limite(gamma), n14
+        n17a: (forall y: y in nic(gamma) <-> exists beta: beta in gamma and y in nic(beta))
+            and (forall beta: beta in gamma -> trans(nic(beta)))
+            by both n16, n15
+        n17: trans(nic(gamma))                                by apply lema_limite_de_transitivos(nic(gamma), gamma), n17a
+      n18: limite(gamma) and (forall beta: beta in gamma -> trans(nic(beta))) -> trans(nic(gamma))
+          by intro b13b
+    n19: forall gamma: limite(gamma) and (forall beta: beta in gamma -> trans(nic(beta)))
+        -> trans(nic(gamma))
+        by intro b13a
+    n20a: trans(nic(0)) and (forall gamma: ordinal(gamma) and trans(nic(gamma)) -> trans(nic(suc(gamma))))
+        by both n4, n12
+    n20: (trans(nic(0))
+        and (forall gamma: ordinal(gamma) and trans(nic(gamma)) -> trans(nic(suc(gamma)))))
+        and (forall gamma: limite(gamma) and (forall beta: beta in gamma -> trans(nic(beta)))
+        -> trans(nic(gamma)))
+        by both n20a, n19
+    n21: forall alpha: ordinal(alpha) -> trans(nic(alpha))
+        by apply cor_induccion_transfinita_casos{x => trans(nic(x))}, n20
+    n22: ordinal(alpha) -> trans(nic(alpha))                  by n21(alpha)
+qed by intro b1a

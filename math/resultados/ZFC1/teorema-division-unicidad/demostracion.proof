@@ -1,0 +1,61 @@
+# teo:division-unicidad
+# Teorema (División euclídea: unicidad)
+theorem teo_division_unicidad: forall n, q, s, r, t:
+    ((((n in omega and q in omega) and s in omega) and r < n) and t < n) and n * q + r = n * s + t
+    -> q = s and r = t
+proof
+  box b1a: let n, q, s, r, t
+    box b1b: assume n1: ((((n in omega and q in omega) and s in omega) and r < n) and t < n)
+        and n * q + r = n * s + t
+      n2: n in omega                                          by part n1
+      n3: q in omega                                          by part n1
+      n4: s in omega                                          by part n1
+      n5: r < n                                               by part n1
+      n6: t < n                                               by part n1
+      n7: n * q + r = n * s + t                               by part n1
+      n8a: q in omega and s in omega                          by both n3, n4
+      n8: (q < s or q = s) or s < q                           by apply teo_tricotomia(q, s), n8a
+      n9: (n in omega and q in omega) and s in omega          by part n1
+      n10a: n in omega and s in omega                         by both n2, n4
+      n10: (n in omega and s in omega) and q in omega         by both n10a, n3
+      box b11a: assume n11: q < s
+        n12a: ((n in omega and q in omega) and s in omega) and q < s  by both n9, n11
+        n12b: (((n in omega and q in omega) and s in omega) and q < s) and r < n  by both n12a, n5
+        n12c: ((((n in omega and q in omega) and s in omega) and q < s) and r < n) and t < n
+            by both n12b, n6
+        n12: n * q + r != n * s + t                           by apply lema_division_cociente_menor(n, q, s, r, t), n12c
+        n13: false                                            by apply n12, n7
+      n14: not q < s                                          by intro b11a
+      box b15a: assume n15: s < q
+        n16a: ((n in omega and s in omega) and q in omega) and s < q  by both n10, n15
+        n16b: (((n in omega and s in omega) and q in omega) and s < q) and t < n  by both n16a, n6
+        n16c: ((((n in omega and s in omega) and q in omega) and s < q) and t < n) and r < n
+            by both n16b, n5
+        n16: n * s + t != n * q + r                           by apply lema_division_cociente_menor(n, s, q, t, r), n16c
+        n17: n * s + t = n * s + t                            by refl
+        n18: n * s + t = n * q + r                            by rewrite n7, n17
+        n19: false                                            by apply n16, n18
+      n20: not s < q                                          by intro b15a
+      box b21a: assume n21a: q < s
+        n21b: false                                           by apply n14, n21a
+        n21c: q = s                                           by absurd n21b
+      box b21b: assume n21d: q = s
+      box b21c: assume n21e: s < q
+        n21f: false                                           by apply n20, n21e
+        n21g: q = s                                           by absurd n21f
+      n21: q = s                                              by cases n8, b21a, b21b, b21c
+      n22: n * s + r = n * s + t                              by rewrite n21, n7
+      n23a: n in omega and r < n                              by both n2, n5
+      n23: r in omega                                         by apply lema_menor_natural(n, r), n23a
+      n24a: n in omega and t < n                              by both n2, n6
+      n24: t in omega                                         by apply lema_menor_natural(n, t), n24a
+      n25: n * s in omega                                     by apply prop_producto_en_omega(n, s), n10a
+      n26a: r in omega and t in omega                         by both n23, n24
+      n26b: (r in omega and t in omega) and n * s in omega    by both n26a, n25
+      n26c: ((r in omega and t in omega) and n * s in omega) and n * s + r = n * s + t  by both n26b, n22
+      n26: r = t                                              by apply cor_suma_cancelativa_izq(r, t, n * s), n26c
+      n27: q = s and r = t                                    by both n21, n26
+    n28: ((((n in omega and q in omega) and s in omega) and r < n) and t < n) and n * q + r = n * s + t
+        -> q = s and r = t
+        by intro b1b
+qed by intro b1a

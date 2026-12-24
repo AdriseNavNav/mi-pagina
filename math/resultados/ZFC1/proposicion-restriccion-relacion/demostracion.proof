@@ -1,0 +1,20 @@
+# prop:restriccion-relacion
+# Proposición
+theorem prop_restriccion_relacion: forall R, A: rel(restr(R, A))
+proof
+  box b1a: let R, A
+    n1: restr(R, A) = sep{p => exists a, b: a in A and p = tuple(a, b)}(R)  by def restr(R, A)
+    box b2a: let p
+      box b2b: assume n2: p in restr(R, A)
+        n3: p in sep{p => exists a, b: a in A and p = tuple(a, b)}(R)  by rewrite n1, n2
+        n4: p in R and (exists x, b: x in A and p = tuple(x, b))
+            by apply prop_separacion_elementos{x => exists a, b: a in A and x = tuple(a, b)}(R, p), n3
+        n5: exists x, b: x in A and p = tuple(x, b)           by part n4
+        box b6a: let x, y; assume n6: x in A and p = tuple(x, y)
+          n7: p = tuple(x, y)                                 by part n6
+          n8: exists a, b: p = tuple(a, b)                    by witness x, y for n7
+        n9: exists a, b: p = tuple(a, b)                      by obtain n5, b6a
+      n10: p in restr(R, A) -> exists a, b: p = tuple(a, b)   by intro b2b
+    n11: forall p: p in restr(R, A) -> exists a, b: p = tuple(a, b)  by intro b2a
+    n12: rel(restr(R, A))                                     by apply def rel(restr(R, A)), n11
+qed by intro b1a

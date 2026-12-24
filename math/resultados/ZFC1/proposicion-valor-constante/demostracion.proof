@@ -1,0 +1,74 @@
+# prop:valor-constante
+# Proposición
+theorem prop_valor_constante: forall A, mas_A, por_A, cero_A, uno_A, a, x:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and a in A) and x in A
+    -> val_pol(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x) = a
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, a, x
+    box b1b: assume n1: (anillo(A, mas_A, por_A, cero_A, uno_A) and a in A) and x in A
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2c: a in A                                             by part n1
+      n2d: grupo(A, mas_A, cero_A) and a in A                 by both n2b, n2c
+      n2: app(monomio(A, cero_A, a, 0), omega, A)
+          by apply lema_monomio_aplicacion(A, mas_A, cero_A, a, 0), n2d
+      n3a: (grupo(A, mas_A, cero_A) and a in A) and 0 in omega  by both n2d, prop_cero_en_omega
+      n3: grado_men(cero_A, monomio(A, cero_A, a, 0), suc(0))
+          by apply prop_monomio_grado_menor(A, mas_A, cero_A, a, 0), n3a
+      n4a: anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, 0), omega, A)
+          by both n2a, n2
+      n4b: x in A                                             by part n1
+      n4c: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, 0), omega, A)) and x in A
+          by both n4a, n4b
+      n4d: 0 in omega                                         by part n3a
+      n4e: suc(0) in omega                                    by apply prop_sucesor_en_omega(0), n4d
+      n4f: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, 0), omega, A))
+          and x in A) and suc(0) in omega
+          by both n4c, n4e
+      n4g: (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, 0), omega, A))
+          and x in A) and suc(0) in omega) and grado_men(cero_A, monomio(A, cero_A, a, 0), suc(0))
+          by both n4f, n3
+      n4: val_pol(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x) = suma_pot(A, mas_A, por_A,
+          cero_A, uno_A, monomio(A, cero_A, a, 0), suc(0), x)
+          by apply prop_valor_polinomio(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x,
+              suc(0)), n4g
+      n5a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(monomio(A, cero_A, a, 0), omega, A))
+          and x in A) and 0 in omega
+          by both n4c, n4d
+      n5: suma_pot(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), suc(0), x) = val(mas_A,
+          tuple(suma_pot(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), 0, x),
+          val(por_A, tuple(val(monomio(A, cero_A, a, 0), 0), pot(A, por_A, uno_A, x, 0)))))
+          by apply prop_suma_potencias_sucesor(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0),
+              x, 0), n5a
+      n6: suma_pot(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), 0, x) = cero_A
+          by apply prop_suma_potencias_cero(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x),
+              n4c
+      n7: val(monomio(A, cero_A, a, 0), 0) = a                by apply prop_monomio_valor(A, mas_A, cero_A, a, 0), n3a
+      n8a: val_pol(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x) = val(mas_A,
+          tuple(suma_pot(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), 0, x),
+          val(por_A, tuple(val(monomio(A, cero_A, a, 0), 0), pot(A, por_A, uno_A, x, 0)))))
+          by rewrite n4, n5
+      n8b: val_pol(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x) = val(mas_A,
+          tuple(cero_A, val(por_A, tuple(val(monomio(A, cero_A, a, 0), 0), pot(A, por_A, uno_A, x, 0)))))
+          by rewrite n6, n8a
+      n8: val_pol(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x) = val(mas_A,
+          tuple(cero_A, val(por_A, tuple(a, pot(A, por_A, uno_A, x, 0)))))
+          by rewrite n7, n8b
+      n9a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n2a, n4b
+      n9b: pot(A, por_A, uno_A, x, 0) = uno_A
+          by apply prop_potencia_anillo_cero(A, mas_A, por_A, cero_A, uno_A, x), n9a
+      n9c: val(mas_A, tuple(cero_A, val(por_A, tuple(a, uno_A)))) = val(mas_A,
+          tuple(cero_A, val(por_A, tuple(a, uno_A))))
+          by refl
+      n9d: val(por_A, tuple(a, uno_A)) = a                    by apply aux_an_ud(A, mas_A, por_A, cero_A, uno_A, a), n2a, n2c
+      n9e: val(mas_A, tuple(cero_A, a)) = a                   by apply aux_gr_ni(A, mas_A, cero_A, a), n2b, n2c
+      n9f: val(mas_A, tuple(cero_A, val(por_A, tuple(a, uno_A)))) = val(mas_A, tuple(cero_A, a))
+          by rewrite n9d, n9c
+      n9g: val(mas_A, tuple(cero_A, val(por_A, tuple(a, uno_A)))) = a  by rewrite n9e, n9f
+      n9: val(mas_A, tuple(cero_A, val(por_A, tuple(a, pot(A, por_A, uno_A, x, 0))))) = a
+          by rewrite n9b, n9g
+      n10: val_pol(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x) = a  by rewrite n9, n8
+    n11: (anillo(A, mas_A, por_A, cero_A, uno_A) and a in A) and x in A
+        -> val_pol(A, mas_A, por_A, cero_A, uno_A, monomio(A, cero_A, a, 0), x) = a
+        by intro b1b
+qed by intro b1a

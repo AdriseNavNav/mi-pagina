@@ -1,0 +1,30 @@
+# lema:eliminacion-funcion
+# Lema
+theorem lema_eliminacion_funcion[P(_, _), Q(_), F(_, _)]: forall c, xbar:
+    (forall xbar', y: y = desc{x => F(xbar', x)}(c) <-> P(xbar', y))
+    -> (Q(desc{x => F(xbar, x)}(c)) <-> exists y: P(xbar, y) and Q(y))
+proof
+  box b1a: let c, xbar
+    box b1b: assume n1a: forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> P(xbar, y)
+      n1: forall xbar, y: y = desc{x => F(xbar, x)}(c) <-> P(xbar, y)  by n1a
+      n2: forall y: y = desc{x => F(xbar, x)}(c) <-> P(xbar, y)  by n1a(xbar)
+      box b3a: assume n3: Q(desc{x => F(xbar, x)}(c))
+        n4: desc{x => F(xbar, x)}(c) = desc{x => F(xbar, x)}(c) <-> P(xbar, desc{x => F(xbar, x)}(c))
+            by n2(desc{x => F(xbar, x)}(c))
+        n5: desc{x => F(xbar, x)}(c) = desc{x => F(xbar, x)}(c)  by refl
+        n6: P(xbar, desc{x => F(xbar, x)}(c))                 by apply n4, n5
+        n7: P(xbar, desc{x => F(xbar, x)}(c)) and Q(desc{x => F(xbar, x)}(c))  by both n6, n3
+        n8: exists y: P(xbar, y) and Q(y)                     by witness desc{x => F(xbar, x)}(c) for n7
+      box b9a: assume n9: exists y: P(xbar, y) and Q(y)
+        box b10a: let z; assume n10: P(xbar, z) and Q(z)
+          n11: P(xbar, z)                                     by part n10
+          n12: z = desc{x => F(xbar, x)}(c) <-> P(xbar, z)    by n2(z)
+          n13: z = desc{x => F(xbar, x)}(c)                   by apply n12, n11
+          n14: Q(z)                                           by part n10
+          n15: Q(desc{x => F(xbar, x)}(c))                    by rewrite n13, n14
+        n16: Q(desc{x => F(xbar, x)}(c))                      by obtain n9, b10a
+      n17: Q(desc{x => F(xbar, x)}(c)) <-> exists y: P(xbar, y) and Q(y)  by iff b3a, b9a
+    n1b: (forall xbar', y: y = desc{x => F(xbar', x)}(c) <-> P(xbar', y))
+        -> (Q(desc{x => F(xbar, x)}(c)) <-> exists y: P(xbar, y) and Q(y))
+        by intro b1b
+qed by intro b1a

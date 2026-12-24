@@ -1,0 +1,26 @@
+# prop:bien-fundada-irreflexiva
+# Proposición
+theorem prop_bien_fundada_irreflexiva: forall R, A, a: bien_fundada(R, A) and a in A -> not tuple(a, a) in R
+proof
+  box b1a: let R, A, a
+    box b1b: assume n1: bien_fundada(R, A) and a in A
+      n2: bien_fundada(R, A)                                  by part n1
+      n3: a in A                                              by part n1
+      n4: pair(a, a) subset A                                 by apply lema_unitario_contenido(a, A), n3
+      n5: a in pair(a, a)                                     by prop_unitario_pertenece(a)
+      n6: exists z: z in pair(a, a)                           by witness a for n5
+      n7: pair(a, a) != empty                                 by apply prop_no_vacio(pair(a, a)), n6
+      n8a: bien_fundada(R, A) and pair(a, a) subset A         by both n2, n4
+      n8b: (bien_fundada(R, A) and pair(a, a) subset A) and pair(a, a) != empty  by both n8a, n7
+      n8: exists m: m in pair(a, a) and (forall x: x in pair(a, a) -> not tuple(x, m) in R)
+          by apply prop_bien_fundada_minimal(R, A, pair(a, a)), n8b
+      box b9a: let m; assume n9: m in pair(a, a) and (forall x: x in pair(a, a) -> not tuple(x, m) in R)
+        n10: m in pair(a, a)                                  by part n9
+        n11: m = a                                            by apply prop_unitario_elementos(a, m), n10
+        n12: forall x: x in pair(a, a) -> not tuple(x, m) in R  by part n9
+        n13: a in pair(a, a) -> not tuple(a, m) in R          by n12(a)
+        n14: not tuple(a, m) in R                             by apply n13, n5
+        n15: not tuple(a, a) in R                             by rewrite n11, n14
+      n16: not tuple(a, a) in R                               by obtain n8, b9a
+    n17: bien_fundada(R, A) and a in A -> not tuple(a, a) in R  by intro b1b
+qed by intro b1a

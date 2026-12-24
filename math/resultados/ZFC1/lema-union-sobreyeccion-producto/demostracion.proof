@@ -1,0 +1,65 @@
+# lema:union-sobreyeccion-producto
+# Lema
+theorem lema_union_sobreyeccion_producto: forall t, G, g, h:
+    (sobre(t, omega, G) and (forall n: n in omega -> sobre(val(g, n), omega, val(t, n))))
+    and (app(h, prod(omega, omega), union(G))
+    and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a)))
+    -> sobre(h, prod(omega, omega), union(G))
+proof
+  box b1a: let t, G, g, h
+    box b1b: assume n1:
+        (sobre(t, omega, G) and (forall n: n in omega -> sobre(val(g, n), omega, val(t, n))))
+        and (app(h, prod(omega, omega), union(G))
+        and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a)))
+      n2: sobre(t, omega, G)                                  by part n1
+      n3a: forall n: n in omega -> sobre(val(g, n), omega, val(t, n))  by part n1
+      n3b: app(h, prod(omega, omega), union(G))
+          and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a))
+          by part n1
+      n3: (forall n: n in omega -> sobre(val(g, n), omega, val(t, n)))
+          and (app(h, prod(omega, omega), union(G))
+          and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a)))
+          by both n3a, n3b
+      n4: app(h, prod(omega, omega), union(G))                by part n1
+      n5: (fun(h) and dom(h) = prod(omega, omega)) and im(h) subset union(G)
+          by apply def app(h, prod(omega, omega), union(G)), n4
+      n6: im(h) subset union(G)                               by part n5
+      box b7a: let z
+        box b7b: assume n7: z in union(G)
+          n8: exists w: w in G and z in w                     by apply prop_union_general_elementos(G, z), n7
+          box b9a: let w; assume n9: w in G and z in w
+            n10a: w in G                                      by part n9
+            n10: sobre(t, omega, G) and w in G                by both n2, n10a
+            n11: z in w                                       by part n9
+            n12: exists b: b in omega and w = val(t, b)
+                by apply lema_sobreyectiva_preimagen(t, omega, G, w), n10
+            box b13a: let b; assume n13: b in omega and w = val(t, b)
+              n14: b in omega                                 by part n13
+              n15: w = val(t, b)                              by part n13
+              n16: z in val(t, b)                             by rewrite n15, n11
+              n17a: ((forall n: n in omega -> sobre(val(g, n), omega, val(t, n)))
+                  and (app(h, prod(omega, omega), union(G))
+                  and (forall a, b': a in omega and b' in omega
+                  -> val(h, tuple(a, b')) = val(val(g, b'), a)))) and b in omega
+                  by both n3, n14
+              n17b: (((forall n: n in omega -> sobre(val(g, n), omega, val(t, n)))
+                  and (app(h, prod(omega, omega), union(G))
+                  and (forall a, b': a in omega and b' in omega
+                  -> val(h, tuple(a, b')) = val(val(g, b'), a)))) and b in omega) and z in val(t, b)
+                  by both n17a, n16
+              n17: z in im(h)                                 by apply lema_union_sobre_indice(g, t, h, G, b, z), n17b
+            n18: z in im(h)                                   by obtain n12, b13a
+          n19: z in im(h)                                     by obtain n8, b9a
+        n20: z in union(G) -> z in im(h)                      by intro b7b
+      n21: forall z: z in union(G) -> z in im(h)              by intro b7a
+      n22: union(G) subset im(h)                              by apply def subset(union(G), im(h)), n21
+      n23a: im(h) subset union(G) and union(G) subset im(h)   by both n6, n22
+      n23: im(h) = union(G)                                   by apply teo_doble_inclusion(im(h), union(G)), n23a
+      n24: app(h, prod(omega, omega), union(G)) and im(h) = union(G)  by both n4, n23
+      n25: sobre(h, prod(omega, omega), union(G))             by apply def sobre(h, prod(omega, omega), union(G)), n24
+    n26: (sobre(t, omega, G) and (forall n: n in omega -> sobre(val(g, n), omega, val(t, n))))
+        and (app(h, prod(omega, omega), union(G))
+        and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a)))
+        -> sobre(h, prod(omega, omega), union(G))
+        by intro b1b
+qed by intro b1a

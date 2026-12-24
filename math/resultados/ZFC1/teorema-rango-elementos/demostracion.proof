@@ -1,0 +1,47 @@
+# teo:rango-elementos
+# Teorema
+theorem teo_rango_elementos: forall x, alpha: bien_fundado(x) and ordinal(alpha)
+    -> (alpha in rango(x) <-> exists y: y in x and alpha <= rango(y))
+proof
+  box b1a: let x, alpha
+    box b1b: assume n1: bien_fundado(x) and ordinal(alpha)
+      n2: bien_fundado(x)                                     by part n1
+      n3: ordinal(alpha)                                      by part n1
+      n4: ordinal(rango(x))                                   by prop_rango_ordinal(x)
+      box b5a: assume n5: alpha in rango(x)
+        box b6a: assume n6: not (exists y: y in x and alpha <= rango(y))
+          box b7a: let y
+            box b7b: assume n7: y in x
+              n8: ordinal(rango(y))                           by prop_rango_ordinal(y)
+              box b9a: assume n9: alpha <= rango(y)
+                n10: y in x and alpha <= rango(y)             by both n7, n9
+                n11: exists y: y in x and alpha <= rango(y)   by witness y for n10
+                n12: false                                    by apply n6, n11
+              n13: not alpha <= rango(y)                      by intro b9a
+              n14a: rango(y) < alpha                          by apply aux_odn_nd(alpha, rango(y)), n3, n8, n13
+              n14: rango(y) in alpha                          by apply def <(rango(y), alpha), n14a
+            n15: y in x -> rango(y) in alpha                  by intro b7b
+          n16: forall y: y in x -> rango(y) in alpha          by intro b7a
+          n17: rango(x) <= alpha                              by apply teo_rango_menor_igual(x, alpha), n1, n16
+          box b18a: assume n18a: alpha in rango(x)
+            n18b: alpha < rango(x)                            by apply def <(alpha, rango(x)), n18a
+            n18c: false                                       by apply aux_odn_d_nm(alpha, rango(x)), n3, n17, n18b
+          n18: not alpha in rango(x)                          by intro b18a
+          n19: false                                          by apply n18, n5
+        n20: exists y: y in x and alpha <= rango(y)           by contradiction b6a
+      box b21a: assume n21: exists y: y in x and alpha <= rango(y)
+        box b22a: let y; assume n22: y in x and alpha <= rango(y)
+          n23: y in x                                         by part n22
+          n24: alpha <= rango(y)                              by part n22
+          n25a: bien_fundado(x) and y in x                    by both n2, n23
+          n25: rango(y) in rango(x)                           by apply prop_rango_de_elemento(x, y), n25a
+          n26: ordinal(rango(y))                              by prop_rango_ordinal(y)
+          n27a: rango(y) < rango(x)                           by apply def <(rango(y), rango(x)), n25
+          n27b: alpha < rango(x)                              by apply aux_odn_tr_md(rango(x), alpha, rango(y)), n4, n24, n27a
+          n27: alpha in rango(x)                              by apply def <(alpha, rango(x)), n27b
+        n28: alpha in rango(x)                                by obtain n21, b22a
+      n29: alpha in rango(x) <-> exists y: y in x and alpha <= rango(y)  by iff b5a, b21a
+    n30: bien_fundado(x) and ordinal(alpha)
+        -> (alpha in rango(x) <-> exists y: y in x and alpha <= rango(y))
+        by intro b1b
+qed by intro b1a

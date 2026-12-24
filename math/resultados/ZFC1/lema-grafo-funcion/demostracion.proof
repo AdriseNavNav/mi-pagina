@@ -1,0 +1,138 @@
+# lema:grafo-funcion
+# Lema
+theorem lema_grafo_funcion[P(_, _)]: forall A, B: (forall x: x in A -> exists! y: P(x, y))
+    and (forall x, y: x in A and P(x, y) -> y in B)
+    -> app(sep{x => exists x', y: x = tuple(x', y) and P(x', y)}(prod(A, B)), A, B)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: (forall x: x in A -> exists! y: P(x, y))
+        and (forall x, y: x in A and P(x, y) -> y in B)
+      n2: forall x: x in A -> exists! y: P(x, y)              by part n1
+      n3: forall x, y: x in A and P(x, y) -> y in B           by part n1
+      n4: forall a, b: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          <-> a in A and P(a, b)
+          by apply lema_grafo_par{x, y => P(x, y)}(A, B), n3
+      box b5a: let p
+        box b5b: assume n5: p in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          n6: p in prod(A, B) and (exists x, y: p = tuple(x, y) and P(x, y))
+              by apply prop_separacion_elementos{x => exists x', y: x = tuple(x', y)
+                  and P(x', y)}(prod(A, B), p), n5
+          n7: p in prod(A, B)                                 by part n6
+        n8: p in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) -> p in prod(A, B)
+            by intro b5b
+      n9: forall p: p in sep{p' => exists x, y: p' = tuple(x, y) and P(x, y)}(prod(A, B)) -> p in prod(A, B)
+          by intro b5a
+      n10: sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) subset prod(A, B)
+          by apply def subset(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), prod(A, B)),
+              n9
+      n11: rel(prod(A, B))                                    by prop_producto_relacion(A, B)
+      n12a: rel(prod(A, B))
+          and sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) subset prod(A, B)
+          by both n11, n10
+      n12: rel(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          by apply prop_subconjunto_relacion(prod(A, B),
+              sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))), n12a
+      box b13a: let a, b, c
+        box b13b: assume n13:
+            tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+            and tuple(a, c) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          n14: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) <-> a in A
+              and P(a, b)
+              by n4(a, b)
+          n15: tuple(a, c) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) <-> a in A
+              and P(a, c)
+              by n4(a, c)
+          n16a: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))  by part n13
+          n16b: tuple(a, c) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))  by part n13
+          n16c: a in A and P(a, b)                            by apply n14, n16a
+          n16: a in A                                         by part n16c
+          n17: P(a, b)                                        by part n16c
+          n18a: a in A and P(a, c)                            by apply n15, n16b
+          n18: P(a, c)                                        by part n18a
+          n19a: (forall x: x in A -> exists! y: P(x, y)) and a in A  by both n2, n16
+          n19b: ((forall x: x in A -> exists! y: P(x, y)) and a in A) and P(a, b)  by both n19a, n17
+          n19c: (((forall x: x in A -> exists! y: P(x, y)) and a in A) and P(a, b)) and P(a, c)
+              by both n19b, n18
+          n19: b = c                                          by apply lema_formula_valor_unico{x, y => P(x, y)}(A, a, b, c), n19c
+        n20: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+            and tuple(a, c) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) -> b = c
+            by intro b13b
+      n21: forall a, b, c: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          and tuple(a, c) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) -> b = c
+          by intro b13a
+      n22a: rel(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          and (forall a, b, c:
+          tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          and tuple(a, c) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) -> b = c)
+          by both n12, n21
+      n22: fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          by apply def fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))), n22a
+      box b23a: let a
+        box b23b: assume n23: a in dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          n24: exists z: tuple(a, z) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+              by apply prop_dominio_elementos(sep{p => exists x, y: p = tuple(x, y)
+                  and P(x, y)}(prod(A, B)), a), n23
+          box b25a: let b; assume n25:
+              tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+            n26: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) <-> a in A
+                and P(a, b)
+                by n4(a, b)
+            n27a: a in A and P(a, b)                          by apply n26, n25
+            n27: a in A                                       by part n27a
+          n28: a in A                                         by obtain n24, b25a
+        box b29a: assume n29: a in A
+          n30: a in A -> exists! y: P(a, y)                   by n2(a)
+          n31: exists! y: P(a, y)                             by apply n30, n29
+          box b32a: let b; assume n32: P(a, b) and (forall w: P(a, w) -> w = b)
+            n33: P(a, b)                                      by part n32
+            n34: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) <-> a in A
+                and P(a, b)
+                by n4(a, b)
+            n35a: a in A and P(a, b)                          by both n29, n33
+            n35: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+                by apply n34, n35a
+            n36: exists z: tuple(a, z) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+                by witness b for n35
+            n37: a in dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+                by apply prop_dominio_elementos(sep{p => exists x, y: p = tuple(x, y)
+                    and P(x, y)}(prod(A, B)), a), n36
+          n38: a in dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))  by obtain n31, b32a
+        n39: a in dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) <-> a in A
+            by iff b23b, b29a
+      n40: forall a: a in dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) <-> a in A
+          by intro b23a
+      n41: dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) = A
+          by apply Ext(dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))), A), n40
+      box b42a: let b
+        box b42b: assume n42: b in im(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          n43: exists a: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+              by apply prop_imagen_elementos(sep{p => exists x, y: p = tuple(x, y)
+                  and P(x, y)}(prod(A, B)), b), n42
+          box b44a: let a; assume n44:
+              tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+            n45: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) <-> a in A
+                and P(a, b)
+                by n4(a, b)
+            n46: a in A and P(a, b)                           by apply n45, n44
+            n47: a in A and P(a, b) -> b in B                 by n3(a, b)
+            n48: b in B                                       by apply n47, n46
+          n49: b in B                                         by obtain n43, b44a
+        n50: b in im(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) -> b in B
+            by intro b42b
+      n51: forall b: b in im(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) -> b in B
+          by intro b42a
+      n52: im(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) subset B
+          by apply def subset(im(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))), B), n51
+      n53a: fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          and dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) = A
+          by both n22, n41
+      n53b: (fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          and dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) = A)
+          and im(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) subset B
+          by both n53a, n52
+      n53: app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B)
+          by apply def app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B), n53b
+    n54: (forall x: x in A -> exists! y: P(x, y)) and (forall x, y: x in A and P(x, y) -> y in B)
+        -> app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B)
+        by intro b1b
+qed by intro b1a

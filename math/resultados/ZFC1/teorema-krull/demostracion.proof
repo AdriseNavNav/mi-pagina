@@ -1,0 +1,91 @@
+# teo:krull
+# Teorema (Krull, 1929)
+theorem teo_krull: forall A, mas_A, por_A, cero_A, uno_A, I:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(I, A, mas_A, por_A, cero_A, uno_A)) and I != A
+    -> exists M: I subset M and ideal_max(M, A, mas_A, por_A, cero_A, uno_A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, I
+    box b1b: assume n1:
+        (anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(I, A, mas_A, por_A, cero_A, uno_A)) and I != A
+      n2: anillo(A, mas_A, por_A, cero_A, uno_A)              by part n1
+      n3: ideal(I, A, mas_A, por_A, cero_A, uno_A)            by part n1
+      n4: I != A                                              by part n1
+      n5a: anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(I, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n5: I != A <-> not uno_A in I                           by apply prop_ideal_propio(A, mas_A, por_A, cero_A, uno_A, I), n5a
+      n6a: not uno_A in I                                     by apply n5, n4
+      n6: ideal(I, A, mas_A, por_A, cero_A, uno_A) and not uno_A in I  by both n3, n6a
+      box b7a: let J
+        box b7b: assume n7: ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J
+          n8: ideal(J, A, mas_A, por_A, cero_A, uno_A)        by part n7
+          n9: J subset A                                      by apply lema_ideal_contenido(J, A, mas_A, por_A, cero_A, uno_A), n8
+        n10: ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J -> J subset A  by intro b7b
+      n11: forall J: ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J -> J subset A  by intro b7a
+      box b12a: let C
+        n12: (C != empty and cadena_inc(C))
+            and (forall J: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J)
+            -> ideal(union(C), A, mas_A, por_A, cero_A, uno_A) and not uno_A in union(C)
+            by lema_union_cadena_propios(C, A, mas_A, por_A, cero_A, uno_A)
+      n13: forall C: (C != empty and cadena_inc(C))
+          and (forall J: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J)
+          -> ideal(union(C), A, mas_A, por_A, cero_A, uno_A) and not uno_A in union(C)
+          by intro b12a
+      n14a: (ideal(I, A, mas_A, por_A, cero_A, uno_A) and not uno_A in I)
+          and (forall J: ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J -> J subset A)
+          by both n6, n11
+      n14b: ((ideal(I, A, mas_A, por_A, cero_A, uno_A) and not uno_A in I)
+          and (forall J: ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J -> J subset A))
+          and (forall C: (C != empty and cadena_inc(C))
+          and (forall J: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J)
+          -> ideal(union(C), A, mas_A, por_A, cero_A, uno_A) and not uno_A in union(C))
+          by both n14a, n13
+      n14: exists M: I subset M
+          and ((ideal(M, A, mas_A, por_A, cero_A, uno_A) and not uno_A in M)
+          and (forall J: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J) and M subset J
+          -> J = M))
+          by apply cor_zorn_propiedad{x => ideal(x, A, mas_A, por_A, cero_A, uno_A) and not uno_A in x}(I,
+              A), n14b
+      box b15a: let M; assume n15: I subset M
+          and ((ideal(M, A, mas_A, por_A, cero_A, uno_A) and not uno_A in M)
+          and (forall J: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J) and M subset J
+          -> J = M))
+        n16: ideal(M, A, mas_A, por_A, cero_A, uno_A)         by part n15
+        n17: not uno_A in M                                   by part n15
+        n18: forall J: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J) and M subset J -> J = M
+            by part n15
+        n19a: anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(M, A, mas_A, por_A, cero_A, uno_A)
+            by both n2, n16
+        n19: M != A <-> not uno_A in M                        by apply prop_ideal_propio(A, mas_A, por_A, cero_A, uno_A, M), n19a
+        box b20a: let J
+          box b20b: assume n20: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and J != A) and M subset J
+            n21: ideal(J, A, mas_A, por_A, cero_A, uno_A)     by part n20
+            n22a: anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(J, A, mas_A, por_A, cero_A, uno_A)
+                by both n2, n21
+            n22: J != A <-> not uno_A in J
+                by apply prop_ideal_propio(A, mas_A, por_A, cero_A, uno_A, J), n22a
+            n23: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J) and M subset J -> J = M
+                by n18(J)
+            n24a: J != A                                      by part n20
+            n24b: not uno_A in J                              by apply n22, n24a
+            n24c: ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J  by both n21, n24b
+            n24d: M subset J                                  by part n20
+            n24e: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and not uno_A in J) and M subset J
+                by both n24c, n24d
+            n24: J = M                                        by apply n23, n24e
+          n25: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and J != A) and M subset J -> J = M  by intro b20b
+        n26: forall J: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and J != A) and M subset J -> J = M
+            by intro b20a
+        n27a: M != A                                          by apply n19, n17
+        n27b: ideal(M, A, mas_A, por_A, cero_A, uno_A) and M != A  by both n16, n27a
+        n27: (ideal(M, A, mas_A, por_A, cero_A, uno_A) and M != A)
+            and (forall J: (ideal(J, A, mas_A, por_A, cero_A, uno_A) and J != A) and M subset J -> J = M)
+            by both n27b, n26
+        n28: ideal_max(M, A, mas_A, por_A, cero_A, uno_A)
+            by apply def ideal_max(M, A, mas_A, por_A, cero_A, uno_A), n27
+        n29a: I subset M                                      by part n15
+        n29: I subset M and ideal_max(M, A, mas_A, por_A, cero_A, uno_A)  by both n29a, n28
+        n30: exists M: I subset M and ideal_max(M, A, mas_A, por_A, cero_A, uno_A)  by witness M for n29
+      n31: exists M: I subset M and ideal_max(M, A, mas_A, por_A, cero_A, uno_A)  by obtain n14, b15a
+    n32: (anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(I, A, mas_A, por_A, cero_A, uno_A)) and I != A
+        -> exists M: I subset M and ideal_max(M, A, mas_A, por_A, cero_A, uno_A)
+        by intro b1b
+qed by intro b1a

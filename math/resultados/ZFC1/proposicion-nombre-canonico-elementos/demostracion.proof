@@ -1,0 +1,67 @@
+# prop:nombre-canonico-elementos
+# Proposición
+theorem prop_nombre_canonico_elementos: forall z, x: z in nomc(x) <-> exists y: y in x
+    and z = tuple(nomc(y), empty)
+proof
+  box b1a: let z, x
+    box b1b: let f; assume n1a: (fun(f) and dom(f) = x)
+        and (forall x': x' in x -> val(f, x') = desc{x => x = nomc(x')}(z))
+      n1b: fun(f) and dom(f) = x                              by part n1a
+      n1c: forall x': x' in x -> val(f, x') = desc{x => x = nomc(x')}(z)  by part n1a
+      box b1c: let y
+        n1d: y in x -> val(f, y) = nomc(y)                    by rewrite aux_desc_termino(z, nomc(y)), n1c(y)
+      n1e: forall y: y in x -> val(f, y) = nomc(y)            by intro b1c
+      n1f: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) = nomc(y))  by both n1b, n1e
+      n1g: exists f: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) = nomc(y))
+          by witness f for n1f
+    n1: exists f: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) = nomc(y))
+        by obtain lema_funcion_de_termino{x, y => y = nomc(x)}(z, x), b1b
+    box b2a: let F; assume n2: (fun(F) and dom(F) = x) and (forall y: y in x -> val(F, y) = nomc(y))
+      n3: fun(F)                                              by part n2
+      n4: dom(F) = x                                          by part n2
+      n5: forall y: y in x -> val(F, y) = nomc(y)             by part n2
+      n6: nomc(x) = prod(im(F), pair(empty, empty))           by apply lema_nombre_canonico_ecuacion(F, x), n2
+      box b7a: assume n7: z in nomc(x)
+        n8: z in prod(im(F), pair(empty, empty))              by rewrite n6, n7
+        n9: exists u, v: (u in im(F) and v in pair(empty, empty)) and z = tuple(u, v)
+            by apply prop_producto_elementos(im(F), pair(empty, empty), z), n8
+        box b10a: let u, v; assume n10: (u in im(F) and v in pair(empty, empty)) and z = tuple(u, v)
+          n11: u in im(F)                                     by part n10
+          n12: v in pair(empty, empty)                        by part n10
+          n13: z = tuple(u, v)                                by part n10
+          n14: v = empty                                      by apply prop_unitario_elementos(empty, v), n12
+          n15: exists a: a in dom(F) and u = val(F, a)
+              by apply prop_imagen_funcion_elementos(F, u), n3, n11
+          box b16a: let y; assume n16: y in dom(F) and u = val(F, y)
+            n17: y in dom(F)                                  by part n16
+            n18: u = val(F, y)                                by part n16
+            n19: y in x                                       by rewrite n4, n17
+            n20: y in x -> val(F, y) = nomc(y)                by n5(y)
+            n21: val(F, y) = nomc(y)                          by apply n20, n19
+            n22a: z = tuple(val(F, y), v)                     by rewrite n18, n13
+            n22b: z = tuple(nomc(y), v)                       by rewrite n21, n22a
+            n22: z = tuple(nomc(y), empty)                    by rewrite n14, n22b
+            n23: y in x and z = tuple(nomc(y), empty)         by both n19, n22
+            n24: exists y: y in x and z = tuple(nomc(y), empty)  by witness y for n23
+          n25: exists y: y in x and z = tuple(nomc(y), empty)  by obtain n15, b16a
+        n26: exists y: y in x and z = tuple(nomc(y), empty)   by obtain n9, b10a
+      box b27a: assume n27: exists y: y in x and z = tuple(nomc(y), empty)
+        box b28a: let y; assume n28: y in x and z = tuple(nomc(y), empty)
+          n29: y in x                                         by part n28
+          n30: z = tuple(nomc(y), empty)                      by part n28
+          n31: y in x -> val(F, y) = nomc(y)                  by n5(y)
+          n32: val(F, y) = nomc(y)                            by apply n31, n29
+          n33: y in dom(F)                                    by rewrite n4, n29
+          n34a: fun(F) and y in dom(F)                        by both n3, n33
+          n34: val(F, y) in im(F)                             by apply prop_valor_en_imagen(F, y), n34a
+          n35: nomc(y) in im(F)                               by rewrite n32, n34
+          n36: empty in pair(empty, empty)                    by prop_unitario_pertenece(empty)
+          n37: nomc(y) in im(F) and empty in pair(empty, empty)  by both n35, n36
+          n38: tuple(nomc(y), empty) in prod(im(F), pair(empty, empty))
+              by apply prop_par_en_producto(im(F), pair(empty, empty), nomc(y), empty), n37
+          n39a: z in prod(im(F), pair(empty, empty))          by rewrite n30, n38
+          n39: z in nomc(x)                                   by rewrite n6, n39a
+        n40: z in nomc(x)                                     by obtain n27, b28a
+      n41: z in nomc(x) <-> exists y: y in x and z = tuple(nomc(y), empty)  by iff b7a, b27a
+    n42: z in nomc(x) <-> exists y: y in x and z = tuple(nomc(y), empty)  by obtain n1, b2a
+qed by intro b1a

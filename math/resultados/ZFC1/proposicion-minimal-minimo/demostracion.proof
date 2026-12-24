@@ -1,0 +1,55 @@
+# prop:minimal-minimo
+# Proposición
+theorem prop_minimal_minimo: forall R, A, X, m: ((reflexiva(R, A) and conexa(R, A)) and X subset A)
+    and (m in X and (forall x: x in X and tuple(x, m) in R -> x = m)) -> m in X
+    and (forall y: y in X -> tuple(m, y) in R)
+proof
+  box b1a: let R, A, X, m
+    box b1b: assume n1: ((reflexiva(R, A) and conexa(R, A)) and X subset A)
+        and (m in X and (forall x: x in X and tuple(x, m) in R -> x = m))
+      n2: reflexiva(R, A)                                     by part n1
+      n3: conexa(R, A)                                        by part n1
+      n4: X subset A                                          by part n1
+      n5: m in X and (forall x: x in X and tuple(x, m) in R -> x = m)  by part n1
+      n6: m in X                                              by part n1
+      n7: forall x: x in X and tuple(x, m) in R -> x = m      by part n1
+      n8: forall u: u in A -> tuple(u, u) in R                by apply def reflexiva(R, A), n2
+      n9: forall u, v: u in A and v in A -> (tuple(u, v) in R or u = v) or tuple(v, u) in R
+          by apply def conexa(R, A), n3
+      n10: forall z: z in X -> z in A                         by apply def subset(X, A), n4
+      n11: m in X -> m in A                                   by n10(m)
+      n12: m in A                                             by apply n11, n6
+      n13: m in A -> tuple(m, m) in R                         by n8(m)
+      n14: tuple(m, m) in R                                   by apply n13, n12
+      box b15a: let x
+        box b15b: assume n15: x in X
+          n16: x in X -> x in A                               by n10(x)
+          n17: x in A                                         by apply n16, n15
+          n18: m in A and x in A -> (tuple(m, x) in R or m = x) or tuple(x, m) in R  by n9(m, x)
+          n19a: m in A and x in A                             by both n12, n17
+          n19: (tuple(m, x) in R or m = x) or tuple(x, m) in R  by apply n18, n19a
+          n20: x in X and tuple(x, m) in R -> x = m           by n7(x)
+          box b21a: assume n21: x = m
+            n22: tuple(m, x) in R                             by rewrite n21, n14
+          n23: x = m -> tuple(m, x) in R                      by intro b21a
+          box b24a: assume n24: m = x
+            n25: tuple(m, x) in R                             by rewrite n24, n14
+          n26: m = x -> tuple(m, x) in R                      by intro b24a
+          box b27a: assume n27a: tuple(m, x) in R
+          box b27b: assume n27b: m = x
+            n27c: tuple(m, x) in R                            by apply n26, n27b
+          box b27c: assume n27d: tuple(x, m) in R
+            n27e: x in X and tuple(x, m) in R                 by both n15, n27d
+            n27f: x = m                                       by apply n20, n27e
+            n27g: x = x                                       by refl
+            n27h: m = x                                       by rewrite n27f, n27g
+            n27i: tuple(m, x) in R                            by apply n26, n27h
+          n27: tuple(m, x) in R                               by cases n19, b27a, b27b, b27c
+        n28: x in X -> tuple(m, x) in R                       by intro b15b
+      n29: forall x: x in X -> tuple(m, x) in R               by intro b15a
+      n30: m in X and (forall x: x in X -> tuple(m, x) in R)  by both n6, n29
+    n31: ((reflexiva(R, A) and conexa(R, A)) and X subset A)
+        and (m in X and (forall x: x in X and tuple(x, m) in R -> x = m)) -> m in X
+        and (forall x: x in X -> tuple(m, x) in R)
+        by intro b1b
+qed by intro b1a

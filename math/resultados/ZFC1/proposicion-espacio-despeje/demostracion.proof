@@ -1,0 +1,77 @@
+# prop:espacio-despeje
+# Proposición
+theorem prop_espacio_despeje: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, a, v:
+    ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and a in K) and a != cero_K)
+    and v in V -> val(por_V, tuple(inverso(K, por_K, uno_K, a), val(por_V, tuple(a, v)))) = v
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, a, v
+    box b1b: assume n1:
+        ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and a in K) and a != cero_K)
+        and v in V
+      n2: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)  by part n1
+      n3: a in K                                              by part n1
+      n4: a != cero_K                                         by part n1
+      n5: v in V                                              by part n1
+      n6a: cuerpo(K, mas_K, por_K, cero_K, uno_K)
+          by apply prop_espacio_cuerpo(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K), n2
+      n6b: cuerpo(K, mas_K, por_K, cero_K, uno_K) and a in K  by both n6a, n3
+      n6c: (cuerpo(K, mas_K, por_K, cero_K, uno_K) and a in K) and a != cero_K  by both n6b, n4
+      n6: inverso(K, por_K, uno_K, a) in K
+          by apply prop_inverso_en_cuerpo(K, mas_K, por_K, cero_K, uno_K, a), n6c
+      n7a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+          and inverso(K, por_K, uno_K, a) in K
+          by both n2, n6
+      n7b: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+          and inverso(K, por_K, uno_K, a) in K) and a in K
+          by both n7a, n3
+      n7c: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+          and inverso(K, por_K, uno_K, a) in K) and a in K) and v in V
+          by both n7b, n5
+      n7: val(por_V, tuple(val(por_K, tuple(inverso(K, por_K, uno_K, a), a)), v)) = val(por_V,
+          tuple(inverso(K, por_K, uno_K, a), val(por_V, tuple(a, v))))
+          by apply prop_espacio_asociativa(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K,
+              inverso(K, por_K, uno_K, a), a, v), n7c
+      n8a: anillo(K, mas_K, por_K, cero_K, uno_K)
+          by apply prop_cuerpo_anillo(K, mas_K, por_K, cero_K, uno_K), n6a
+      n8b: grupo(K, mas_K, cero_K)                            by apply prop_anillo_grupo(K, mas_K, por_K, cero_K, uno_K), n8a
+      n8c: val(por_K, tuple(a, inverso(K, por_K, uno_K, a))) = uno_K
+          by apply aux_cu_inv(K, mas_K, por_K, cero_K, uno_K, a), n6a, n3, n4
+      n8d: val(por_K, tuple(inverso(K, por_K, uno_K, a), a)) in K
+          by apply aux_an_cl(K, mas_K, por_K, cero_K, uno_K, inverso(K, por_K, uno_K, a), a), n8a, n6, n3
+      n8e: ((((((grupo(K, mas_K, cero_K) and app(por_K, prod(K, K), K)) and uno_K in K)
+          and uno_K != cero_K)
+          and (forall x, y, z: (x in K and y in K) and z in K
+          -> val(por_K, tuple(val(por_K, tuple(x, y)), z)) = val(por_K,
+          tuple(x, val(por_K, tuple(y, z))))))
+          and (forall x, y: x in K and y in K -> val(por_K, tuple(x, y)) = val(por_K, tuple(y, x))))
+          and (forall x: x in K -> val(por_K, tuple(x, uno_K)) = x))
+          and (forall x, y, z: (x in K and y in K) and z in K
+          -> val(por_K, tuple(x, val(mas_K, tuple(y, z)))) = val(mas_K,
+          tuple(val(por_K, tuple(x, y)), val(por_K, tuple(x, z)))))
+          by apply def anillo(K, mas_K, por_K, cero_K, uno_K), n8a
+      n8f: uno_K in K                                         by part n8e
+      n8g: val(mas_K, tuple(val(por_K, tuple(inverso(K, por_K, uno_K, a), a)), uno_K)) = val(mas_K,
+          tuple(uno_K, val(por_K, tuple(inverso(K, por_K, uno_K, a), a))))
+          by apply aux_gr_co(K, mas_K, cero_K, val(por_K, tuple(inverso(K, por_K, uno_K, a), a)), uno_K),
+              n8b, n8d, n8f
+      n8h: val(por_K, tuple(a, inverso(K, por_K, uno_K, a))) = val(por_K,
+          tuple(inverso(K, por_K, uno_K, a), a))
+          by apply aux_an_co(K, mas_K, por_K, cero_K, uno_K, a, inverso(K, por_K, uno_K, a)), n8a, n3, n6
+      n8i: val(mas_K, tuple(val(por_K, tuple(inverso(K, por_K, uno_K, a), a)), uno_K)) = val(mas_K,
+          tuple(uno_K, val(por_K, tuple(a, inverso(K, por_K, uno_K, a)))))
+          by rewrite n8h, n8g
+      n8j: val(mas_K, tuple(val(por_K, tuple(inverso(K, por_K, uno_K, a), a)), uno_K)) = val(mas_K,
+          tuple(uno_K, uno_K))
+          by rewrite n8c, n8i
+      n8: val(por_K, tuple(inverso(K, por_K, uno_K, a), a)) = uno_K
+          by apply aux_gr_ca(K, mas_K, cero_K, val(por_K, tuple(inverso(K, por_K, uno_K, a), a)), uno_K,
+              uno_K), n8b, n8d, n8f, n8f, n8j
+      n9a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and v in V  by both n2, n5
+      n9: val(por_V, tuple(uno_K, v)) = v
+          by apply prop_espacio_uno(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, v), n9a
+      n10: val(por_V, tuple(val(por_K, tuple(inverso(K, por_K, uno_K, a), a)), v)) = v  by rewrite n8, n9
+      n11: val(por_V, tuple(inverso(K, por_K, uno_K, a), val(por_V, tuple(a, v)))) = v  by rewrite n7, n10
+    n12: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and a in K) and a != cero_K)
+        and v in V -> val(por_V, tuple(inverso(K, por_K, uno_K, a), val(por_V, tuple(a, v)))) = v
+        by intro b1b
+qed by intro b1a

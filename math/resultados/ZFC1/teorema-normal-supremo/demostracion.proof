@@ -1,0 +1,145 @@
+# teo:normal-supremo
+# Teorema (Las operaciones normales conservan los supremos)
+theorem teo_normal_supremo[U(_, _)]: forall c, X:
+    ((((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+    and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+    and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+    beta in gamma and y in desc{x => U(beta, x)}(c))) and (forall x: x in X -> ordinal(x))) and X != empty
+    -> forall y: y in desc{x => U(union(X), x)}(c) <-> exists beta: beta in X
+    and y in desc{x => U(beta, x)}(c)
+proof
+  box b1a: let c, X
+    box b1b: assume n1:
+        ((((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+        and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))) and (forall x: x in X -> ordinal(x)))
+        and X != empty
+      n2: ((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+          and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+          and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => U(beta, x)}(c))
+          by part n1
+      n3: forall x: x in X -> ordinal(x)                      by part n1
+      n4: X != empty                                          by part n1
+      n5: forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))  by part n1
+      n6: forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => U(beta, x)}(c)
+          by part n1
+      n7: ordinal(union(X))                                   by apply teo_union_ordinales(X), n3
+      n8: ordinal(union(X)) -> ordinal(desc{x => U(union(X), x)}(c))  by n5(union(X))
+      n9: ordinal(desc{x => U(union(X), x)}(c))               by apply n8, n7
+      box b10a: let beta
+        box b10b: assume n10: beta in X
+          n11: (forall x: x in X -> ordinal(x)) and beta in X  by both n3, n10
+          n12: beta <= union(X)                               by apply prop_union_ordinales_cota(X, beta), n11
+          n13a: (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+              and (forall beta: ordinal(beta)
+              -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+              and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c)
+              <-> exists beta: beta in gamma and y in desc{x => U(beta, x)}(c))) and ordinal(union(X))
+              by both n2, n7
+          n13: ((((forall beta': ordinal(beta') -> ordinal(desc{x => U(beta', x)}(c)))
+              and (forall beta': ordinal(beta')
+              -> desc{x => U(beta', x)}(c) < desc{x => U(suc(beta'), x)}(c)))
+              and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c)
+              <-> exists beta': beta' in gamma and y in desc{x => U(beta', x)}(c))) and ordinal(union(X)))
+              and beta <= union(X)
+              by both n13a, n12
+          n14: desc{x => U(beta, x)}(c) <= desc{x => U(union(X), x)}(c)
+              by apply prop_normal_creciente_debil{x, y => U(x, y)}(c, union(X), beta), n13
+        n15: beta in X -> desc{x => U(beta, x)}(c) <= desc{x => U(union(X), x)}(c)  by intro b10b
+      n16: forall beta: beta in X -> desc{x => U(beta, x)}(c) <= desc{x => U(union(X), x)}(c)  by intro b10a
+      box b17a: let y
+        box b17b: assume n17: y in desc{x => U(union(X), x)}(c)
+          n18: union(X) in X or not union(X) in X             by ej_tercio_excluso{union(X) in X}
+          box b19a: assume n19: union(X) in X
+            n20: union(X) in X and y in desc{x => U(union(X), x)}(c)  by both n19, n17
+            n21: exists beta: beta in X and y in desc{x => U(beta, x)}(c)  by witness union(X) for n20
+          box b22a: assume n22: not union(X) in X
+            n23a: (forall x: x in X -> ordinal(x)) and X != empty  by both n3, n4
+            n23: ((forall x: x in X -> ordinal(x)) and X != empty) and not union(X) in X  by both n23a, n22
+            n24: limite(union(X))                             by apply lema_supremo_no_alcanzado(X), n23
+            n25: limite(union(X)) -> forall y: y in desc{x => U(union(X), x)}(c) <-> exists beta:
+                beta in union(X) and y in desc{x => U(beta, x)}(c)
+                by n6(union(X))
+            n26: forall y: y in desc{x => U(union(X), x)}(c) <-> exists beta: beta in union(X)
+                and y in desc{x => U(beta, x)}(c)
+                by apply n25, n24
+            n27: y in desc{x => U(union(X), x)}(c) <-> exists beta: beta in union(X)
+                and y in desc{x => U(beta, x)}(c)
+                by n26(y)
+            n28: exists beta: beta in union(X) and y in desc{x => U(beta, x)}(c)  by apply n27, n17
+            box b29a: let beta; assume n29: beta in union(X) and y in desc{x => U(beta, x)}(c)
+              n30: beta in union(X)                           by part n29
+              n31: y in desc{x => U(beta, x)}(c)              by part n29
+              n32: exists w: w in X and beta in w             by apply prop_union_general_elementos(X, beta), n30
+              box b33a: let w; assume n33: w in X and beta in w
+                n34: w in X                                   by part n33
+                n35: beta in w                                by part n33
+                n36: w in X -> ordinal(w)                     by n3(w)
+                n37: ordinal(w)                               by apply n36, n34
+                n38a: beta < w                                by apply def <(beta, w), n35
+                n38: beta <= w                                by apply aux_ord_md(beta, w), n38a
+                n39a: (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+                    and (forall beta: ordinal(beta)
+                    -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+                    and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c)
+                    <-> exists beta: beta in gamma and y in desc{x => U(beta, x)}(c))) and ordinal(w)
+                    by both n2, n37
+                n39: ((((forall beta': ordinal(beta') -> ordinal(desc{x => U(beta', x)}(c)))
+                    and (forall beta': ordinal(beta')
+                    -> desc{x => U(beta', x)}(c) < desc{x => U(suc(beta'), x)}(c)))
+                    and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c)
+                    <-> exists beta': beta' in gamma and y in desc{x => U(beta', x)}(c))) and ordinal(w))
+                    and beta <= w
+                    by both n39a, n38
+                n40: desc{x => U(beta, x)}(c) <= desc{x => U(w, x)}(c)
+                    by apply prop_normal_creciente_debil{x, y => U(x, y)}(c, w, beta), n39
+                n41: ordinal(w) -> ordinal(desc{x => U(w, x)}(c))  by n5(w)
+                n42: ordinal(desc{x => U(w, x)}(c))           by apply n41, n37
+                n43a: ordinal(desc{x => U(w, x)}(c)) and desc{x => U(beta, x)}(c) <= desc{x => U(w, x)}(c)
+                    by both n42, n40
+                n43: ordinal(desc{x => U(beta, x)}(c))
+                    by apply lema_menor_igual_ordinal(desc{x => U(w, x)}(c), desc{x => U(beta, x)}(c)), n43a
+                n44a: y < desc{x => U(beta, x)}(c)            by apply def <(y, desc{x => U(beta, x)}(c)), n31
+                n44b: y < desc{x => U(w, x)}(c)
+                    by apply aux_odn_tr_dm(desc{x => U(w, x)}(c), y, desc{x => U(beta, x)}(c)), n42, n44a,
+                        n40
+                n44: y in desc{x => U(w, x)}(c)               by apply def <(y, desc{x => U(w, x)}(c)), n44b
+                n45: w in X and y in desc{x => U(w, x)}(c)    by both n34, n44
+                n46: exists beta: beta in X and y in desc{x => U(beta, x)}(c)  by witness w for n45
+              n47: exists beta: beta in X and y in desc{x => U(beta, x)}(c)  by obtain n32, b33a
+            n48: exists beta: beta in X and y in desc{x => U(beta, x)}(c)  by obtain n28, b29a
+          n49: exists beta: beta in X and y in desc{x => U(beta, x)}(c)  by cases n18, b19a, b22a
+        box b50a: assume n50: exists beta: beta in X and y in desc{x => U(beta, x)}(c)
+          box b51a: let beta; assume n51: beta in X and y in desc{x => U(beta, x)}(c)
+            n52: beta in X                                    by part n51
+            n53: y in desc{x => U(beta, x)}(c)                by part n51
+            n54: beta in X -> desc{x => U(beta, x)}(c) <= desc{x => U(union(X), x)}(c)  by n16(beta)
+            n55: desc{x => U(beta, x)}(c) <= desc{x => U(union(X), x)}(c)  by apply n54, n52
+            n56a: ordinal(desc{x => U(union(X), x)}(c))
+                and desc{x => U(beta, x)}(c) <= desc{x => U(union(X), x)}(c)
+                by both n9, n55
+            n56: ordinal(desc{x => U(beta, x)}(c))
+                by apply lema_menor_igual_ordinal(desc{x => U(union(X), x)}(c), desc{x => U(beta, x)}(c)),
+                    n56a
+            n57a: y < desc{x => U(beta, x)}(c)                by apply def <(y, desc{x => U(beta, x)}(c)), n53
+            n57b: y < desc{x => U(union(X), x)}(c)
+                by apply aux_odn_tr_dm(desc{x => U(union(X), x)}(c), y, desc{x => U(beta, x)}(c)), n9,
+                    n57a, n55
+            n57: y in desc{x => U(union(X), x)}(c)            by apply def <(y, desc{x => U(union(X), x)}(c)), n57b
+          n58: y in desc{x => U(union(X), x)}(c)              by obtain n50, b51a
+        n59: y in desc{x => U(union(X), x)}(c) <-> exists beta: beta in X and y in desc{x => U(beta, x)}(c)
+            by iff b17b, b50a
+      n60: forall y: y in desc{x => U(union(X), x)}(c) <-> exists beta: beta in X
+          and y in desc{x => U(beta, x)}(c)
+          by intro b17a
+    n61: ((((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+        and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))) and (forall x: x in X -> ordinal(x)))
+        and X != empty -> forall y: y in desc{x => U(union(X), x)}(c) <-> exists beta: beta in X
+        and y in desc{x => U(beta, x)}(c)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,36 @@
+# prop:nivel-omega-reemplazo
+# Proposición
+theorem prop_nivel_omega_reemplazo[P(_, _, _)]: forall A: A in niv(omega)
+    -> (forall x: x in niv(omega) -> x in A -> exists y: y in niv(omega)
+    and (P(x, y, A) and (forall z: z in niv(omega) -> P(x, z, A) -> z = y))) -> exists b: b in niv(omega)
+    and (forall x: x in niv(omega) -> x in A -> exists y: y in niv(omega) and (y in b and P(x, y, A)))
+proof
+  box b1a: let A
+    box b1b: assume n1: A in niv(omega)
+      n2: A subset niv(omega) and finito(A)                   by apply teo_nivel_omega_elementos(A), n1
+      n3: finito(A)                                           by part n2
+      box b4a: let f
+        box b4b: assume n4: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> y in niv(omega))
+          n5: fun(f) and dom(f) subset A                      by part n4
+          n6a: (fun(f) and dom(f) subset A) and finito(A)     by both n5, n3
+          n6: finito(im(f))                                   by apply lema_imagen_finita(f, A), n6a
+          n7: forall y: y in im(f) -> y in niv(omega)         by part n4
+          n8: im(f) subset niv(omega)                         by apply def subset(im(f), niv(omega)), n7
+          n9a: im(f) subset niv(omega) and finito(im(f))      by both n8, n6
+          n9: im(f) in niv(omega)                             by apply teo_nivel_omega_elementos(im(f)), n9a
+          n10: im(f) subset im(f)                             by prop_inclusion_reflexiva(im(f))
+          n11: im(f) in niv(omega) and im(f) subset im(f)     by both n9, n10
+          n12: exists b: b in niv(omega) and im(f) subset b   by witness im(f) for n11
+        n13: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> y in niv(omega)) -> exists b:
+            b in niv(omega) and im(f) subset b
+            by intro b4b
+      n14: forall f: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> y in niv(omega))
+          -> exists b: b in niv(omega) and im(f) subset b
+          by intro b4a
+    n15: A in niv(omega) -> forall f: (fun(f) and dom(f) subset A)
+        and (forall y: y in im(f) -> y in niv(omega)) -> exists b: b in niv(omega) and im(f) subset b
+        by intro b1b
+  n16: forall A: A in niv(omega) -> forall f: (fun(f) and dom(f) subset A)
+      and (forall y: y in im(f) -> y in niv(omega)) -> exists b: b in niv(omega) and im(f) subset b
+      by intro b1a
+qed by apply prop_clase_reem{x, y, z => P(x, y, z); x => x in niv(omega)}, n16

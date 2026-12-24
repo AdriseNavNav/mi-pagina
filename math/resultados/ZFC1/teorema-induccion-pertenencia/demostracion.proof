@@ -1,0 +1,27 @@
+# teo:induccion-pertenencia
+# Teorema (Inducción sobre la pertenencia)
+theorem teo_induccion_pertenencia[P(_)]: (forall x: (forall beta: beta in x -> P(beta)) -> P(x))
+    -> forall x: P(x)
+proof
+  box b1a: assume n1: forall x: (forall beta: beta in x -> P(beta)) -> P(x)
+    box b2a: assume n2: not (forall x: P(x))
+      n3: exists x: not P(x)                                  by apply prop_der_neg_forall{x => P(x)}, n2
+      n4: exists x: not P(x) and (forall y: y in x -> not not P(y))
+          by apply teo_minimal_de_clase{x => not P(x)}, n3
+      box b5a: let x; assume n5: not P(x) and (forall y: y in x -> not not P(y))
+        n6: not P(x)                                          by part n5
+        n7: forall y: y in x -> not not P(y)                  by part n5
+        box b8a: let y
+          n8: y in x -> not not P(y)                          by n7(y)
+          box b9a: assume n9a: y in x
+            box b9b: assume n9b: not P(y)
+              n9c: false                                      by apply n8, n9a, n9b
+            n9d: P(y)                                         by contradiction b9b
+          n9: y in x -> P(y)                                  by intro b9a
+        n10: forall y: y in x -> P(y)                         by intro b8a
+        n11: (forall y: y in x -> P(y)) -> P(x)               by n1(x)
+        n12: P(x)                                             by apply n11, n10
+        n13: false                                            by apply n6, n12
+      n14: false                                              by obtain n4, b5a
+    n15: forall x: P(x)                                       by contradiction b2a
+qed by intro b1a

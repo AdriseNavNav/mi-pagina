@@ -24,17 +24,17 @@ const proyectos = [
 export default function Proyectos() {
   return (
     <>
-      <Hero titulo="Proyectos">
+      <Hero titulo="Proyectos" simbolo="λ" tono="dorado">
         <p>Programación, animaciones y otros proyectos personales.</p>
       </Hero>
-      <div className="mx-auto grid max-w-5xl gap-6 px-5 py-12 md:grid-cols-2">
+      <div className="mx-auto grid max-w-5xl gap-1.5 px-5 py-12 md:grid-cols-2">
         {proyectos.map((p) => (
-          <article key={p.titulo} className="rounded-lg border border-white/10 bg-white/[0.02] p-6">
-            <h2 className="font-slab text-xl text-acento">{p.titulo}</h2>
+          <article key={p.titulo} className="piedra p-6">
+            <h2 className="font-titulo text-3xl text-white">{p.titulo}</h2>
             <p className="mt-3 leading-relaxed text-texto-suave">{p.descripcion}</p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {p.etiquetas.map((e) => (
-                <li key={e} className="rounded-full border border-white/15 px-3 py-0.5 text-xs text-neutral-300">
+                <li key={e} className="rounded-full border border-white/15 px-3 py-0.5 text-xs text-texto-suave">
                   {e}
                 </li>
               ))}

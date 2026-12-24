@@ -1,0 +1,41 @@
+# prop:acotada-dominio
+# Proposición
+theorem prop_acotada_dominio: forall R, A: A = dom(R) <-> (forall a: a in A -> a in dom(R))
+    and (forall p: p in R -> forall u: u in p -> forall a: a in u
+    -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A)
+proof
+  box b1a: let R, A
+    n1: dom(R) subset A <-> forall p: p in R -> forall u: u in p -> forall a: a in u
+        -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+        by lema_dominio_contenido_acotado(R, A)
+    box b2a: assume n2: A = dom(R)
+      box b3a: let a
+        box b3b: assume n3: a in A
+          n4: a in dom(R)                                     by rewrite n2, n3
+        n5: a in A -> a in dom(R)                             by intro b3b
+      n6: forall a: a in A -> a in dom(R)                     by intro b3a
+      n7: A subset A                                          by prop_inclusion_reflexiva(A)
+      n8: dom(R) subset A                                     by rewrite n2, n7
+      n9: forall p: p in R -> forall u: u in p -> forall a: a in u
+          -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+          by apply n1, n8
+      n10: (forall a: a in A -> a in dom(R))
+          and (forall p: p in R -> forall u: u in p -> forall a: a in u
+          -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A)
+          by both n6, n9
+    box b11a: assume n11: (forall a: a in A -> a in dom(R))
+        and (forall p: p in R -> forall u: u in p -> forall a: a in u
+        -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A)
+      n12: forall a: a in A -> a in dom(R)                    by part n11
+      n13: forall p: p in R -> forall u: u in p -> forall a: a in u
+          -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+          by part n11
+      n14: dom(R) subset A                                    by apply n1, n13
+      n15: A subset dom(R)                                    by apply def subset(A, dom(R)), n12
+      n16: A subset dom(R) and dom(R) subset A                by both n15, n14
+      n17: A = dom(R)                                         by apply teo_doble_inclusion(A, dom(R)), n16
+    n18: A = dom(R) <-> (forall a: a in A -> a in dom(R))
+        and (forall p: p in R -> forall u: u in p -> forall a: a in u
+        -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A)
+        by iff b2a, b11a
+qed by intro b1a

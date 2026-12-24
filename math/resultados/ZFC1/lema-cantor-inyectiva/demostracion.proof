@@ -1,0 +1,78 @@
+# lema:cantor-inyectiva
+# Lema
+theorem lema_cantor_inyectiva: forall T, J:
+    (((app(T, omega, omega) and val(T, 0) = 0)
+    and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)))
+    and app(J, prod(omega, omega), omega))
+    and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a) -> iny(J)
+proof
+  box b1a: let T, J
+    box b1b: assume n1:
+        (((app(T, omega, omega) and val(T, 0) = 0)
+        and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)))
+        and app(J, prod(omega, omega), omega))
+        and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a)
+      n2: (app(T, omega, omega) and val(T, 0) = 0)
+          and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k))
+          by part n1
+      n3: app(J, prod(omega, omega), omega)                   by part n1
+      n4: forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a  by part n1
+      n5: (fun(J) and dom(J) = prod(omega, omega)) and im(J) subset omega
+          by apply def app(J, prod(omega, omega), omega), n3
+      n6: fun(J)                                              by part n5
+      n7: dom(J) = prod(omega, omega)                         by part n5
+      box b8a: let u, v
+        box b8b: assume n8: (u in dom(J) and v in dom(J)) and val(J, u) = val(J, v)
+          n9: u in dom(J)                                     by part n8
+          n10: v in dom(J)                                    by part n8
+          n11: val(J, u) = val(J, v)                          by part n8
+          n12: u in prod(omega, omega)                        by rewrite n7, n9
+          n13: v in prod(omega, omega)                        by rewrite n7, n10
+          n14: exists a, b: (a in omega and b in omega) and u = tuple(a, b)
+              by apply prop_producto_elementos(omega, omega, u), n12
+          n15: exists a, b: (a in omega and b in omega) and v = tuple(a, b)
+              by apply prop_producto_elementos(omega, omega, v), n13
+          box b16a: let m, n; assume n16: (m in omega and n in omega) and u = tuple(m, n)
+            n17: m in omega and n in omega                    by part n16
+            n18: u = tuple(m, n)                              by part n16
+            n19: m in omega and n in omega -> val(J, tuple(m, n)) = val(T, m + n) + m  by n4(m, n)
+            n20: val(J, tuple(m, n)) = val(T, m + n) + m      by apply n19, n17
+            box b21a: let c, d; assume n21: (c in omega and d in omega) and v = tuple(c, d)
+              n22: c in omega and d in omega                  by part n21
+              n23: v = tuple(c, d)                            by part n21
+              n24: c in omega and d in omega -> val(J, tuple(c, d)) = val(T, c + d) + c  by n4(c, d)
+              n25: val(J, tuple(c, d)) = val(T, c + d) + c    by apply n24, n22
+              n26: val(J, tuple(m, n)) = val(J, v)            by rewrite n18, n11
+              n27: val(J, tuple(m, n)) = val(J, tuple(c, d))  by rewrite n23, n26
+              n28: val(T, m + n) + m = val(J, tuple(c, d))    by rewrite n20, n27
+              n29: val(T, m + n) + m = val(T, c + d) + c      by rewrite n28, n25
+              n30a: c in omega                                by part n21
+              n30b: (m in omega and n in omega) and c in omega  by both n17, n30a
+              n30c: d in omega                                by part n21
+              n30d: ((m in omega and n in omega) and c in omega) and d in omega  by both n30b, n30c
+              n30e: ((app(T, omega, omega) and val(T, 0) = 0)
+                  and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)))
+                  and (((m in omega and n in omega) and c in omega) and d in omega)
+                  by both n2, n30d
+              n30f: (((app(T, omega, omega) and val(T, 0) = 0)
+                  and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)))
+                  and (((m in omega and n in omega) and c in omega) and d in omega))
+                  and val(T, m + n) + m = val(T, c + d) + c
+                  by both n30e, n29
+              n30: m = c and n = d                            by apply lema_cantor_inyectiva_valores(T, m, n, c, d), n30f
+              n31: tuple(m, n) = tuple(c, d)                  by apply teo_par_ordenado(m, n, c, d), n30
+              n32: u = tuple(c, d)                            by rewrite n18, n31
+              n33: u = v                                      by rewrite n23, n32
+            n34: u = v                                        by obtain n15, b21a
+          n35: u = v                                          by obtain n14, b16a
+        n36: (u in dom(J) and v in dom(J)) and val(J, u) = val(J, v) -> u = v  by intro b8b
+      n37: forall u, v: (u in dom(J) and v in dom(J)) and val(J, u) = val(J, v) -> u = v  by intro b8a
+      n38: iny(J) <-> forall u, v: (u in dom(J) and v in dom(J)) and val(J, u) = val(J, v) -> u = v
+          by apply prop_inyectiva_valores(J), n6
+      n39: iny(J)                                             by apply n38, n37
+    n40: (((app(T, omega, omega) and val(T, 0) = 0)
+        and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)))
+        and app(J, prod(omega, omega), omega))
+        and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a) -> iny(J)
+        by intro b1b
+qed by intro b1a

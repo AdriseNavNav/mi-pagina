@@ -1,0 +1,77 @@
+# teo:anillo-polinomios
+# Teorema (El anillo de polinomios es un anillo)
+theorem teo_anillo_polinomios: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P:
+    anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+    -> anillo(P, mas_P, por_P, cero_P, uno_P)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+      n2a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n2: app(mas_P, prod(P, P), P) and app(por_P, prod(P, P), P)
+          by apply lema_polinomios_operaciones(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A), n2a
+      n3: grupo(P, mas_P, cero_P)
+          by apply lema_polinomios_grupo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P), n1
+      n4: uno_P in P
+          by apply lema_polinomio_uno_en(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P), n1
+      n5: uno_P != cero_P
+          by apply lema_polinomio_uno_no_cero(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+              uno_P), n1
+      n6: forall p, q, r: (p in P and q in P) and r in P
+          -> val(por_P, tuple(val(por_P, tuple(p, q)), r)) = val(por_P, tuple(p, val(por_P, tuple(q, r))))
+          by apply lema_polinomio_producto_asociativo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P,
+              cero_P, uno_P), n1
+      n7: forall p, q: p in P and q in P -> val(por_P, tuple(p, q)) = val(por_P, tuple(q, p))
+          by apply lema_polinomio_producto_conmutativo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P,
+              cero_P, uno_P), n1
+      n8: forall p: p in P -> val(por_P, tuple(p, uno_P)) = p
+          by apply lema_polinomio_producto_uno(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+              uno_P), n1
+      n9: forall p, q, r: (p in P and q in P) and r in P
+          -> val(por_P, tuple(p, val(mas_P, tuple(q, r)))) = val(mas_P,
+          tuple(val(por_P, tuple(p, q)), val(por_P, tuple(p, r))))
+          by apply lema_polinomio_distributiva(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+              uno_P), n1
+      n10a: app(por_P, prod(P, P), P)                         by part n2
+      n10b: grupo(P, mas_P, cero_P) and app(por_P, prod(P, P), P)  by both n3, n10a
+      n10c: (grupo(P, mas_P, cero_P) and app(por_P, prod(P, P), P)) and uno_P in P  by both n10b, n4
+      n10: ((grupo(P, mas_P, cero_P) and app(por_P, prod(P, P), P)) and uno_P in P) and uno_P != cero_P
+          by both n10c, n5
+      n11a: (((grupo(P, mas_P, cero_P) and app(por_P, prod(P, P), P)) and uno_P in P) and uno_P != cero_P)
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(por_P, tuple(val(por_P, tuple(p, q)), r)) = val(por_P, tuple(p, val(por_P, tuple(q, r)))))
+          by both n10, n6
+      n11b: ((((grupo(P, mas_P, cero_P) and app(por_P, prod(P, P), P)) and uno_P in P)
+          and uno_P != cero_P)
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(por_P, tuple(val(por_P, tuple(p, q)), r)) = val(por_P,
+          tuple(p, val(por_P, tuple(q, r))))))
+          and (forall p, q: p in P and q in P -> val(por_P, tuple(p, q)) = val(por_P, tuple(q, p)))
+          by both n11a, n7
+      n11c: (((((grupo(P, mas_P, cero_P) and app(por_P, prod(P, P), P)) and uno_P in P)
+          and uno_P != cero_P)
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(por_P, tuple(val(por_P, tuple(p, q)), r)) = val(por_P,
+          tuple(p, val(por_P, tuple(q, r))))))
+          and (forall p, q: p in P and q in P -> val(por_P, tuple(p, q)) = val(por_P, tuple(q, p))))
+          and (forall p: p in P -> val(por_P, tuple(p, uno_P)) = p)
+          by both n11b, n8
+      n11: ((((((grupo(P, mas_P, cero_P) and app(por_P, prod(P, P), P)) and uno_P in P)
+          and uno_P != cero_P)
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(por_P, tuple(val(por_P, tuple(p, q)), r)) = val(por_P,
+          tuple(p, val(por_P, tuple(q, r))))))
+          and (forall p, q: p in P and q in P -> val(por_P, tuple(p, q)) = val(por_P, tuple(q, p))))
+          and (forall p: p in P -> val(por_P, tuple(p, uno_P)) = p))
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(por_P, tuple(p, val(mas_P, tuple(q, r)))) = val(mas_P,
+          tuple(val(por_P, tuple(p, q)), val(por_P, tuple(p, r)))))
+          by both n11c, n9
+      n12: anillo(P, mas_P, por_P, cero_P, uno_P)             by apply def anillo(P, mas_P, por_P, cero_P, uno_P), n11
+    n13: anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+        -> anillo(P, mas_P, por_P, cero_P, uno_P)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,50 @@
+# prop:polinomio-grado-existe
+# Proposición
+theorem prop_polinomio_grado_existe: forall A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+    uno_A, p:
+    ((grupo(A, mas_A, cero_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and p != cero_P -> exists m: m in omega and grado(cero_A, p, m)
+proof
+  box b1a: let A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A, p
+    box b1b: assume n1:
+        ((grupo(A, mas_A, cero_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and p != cero_P
+      n2: p != cero_P                                         by part n1
+      n3a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n3b: p in P                                             by part n1
+      n3c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n3a, n3b
+      n3: exists n: n in omega and grado_men(cero_A, p, n)
+          by apply prop_polinomio_grado_menor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, p), n3c
+      box b4a: let n; assume n4: n in omega and grado_men(cero_A, p, n)
+        n5a: n in omega                                       by part n4
+        n5b: grado_men(cero_A, p, n)                          by part n4
+        n5: grado_men(cero_A, p, 0) or (exists n: n in omega and grado(cero_A, p, n))
+            by apply prop_grado_existe(cero_A, p, n), n5a, n5b
+        box b6a: assume n6: grado_men(cero_A, p, 0)
+          n7a: (grupo(A, mas_A, cero_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P
+              by part n1
+          n7b: ((grupo(A, mas_A, cero_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+              and grado_men(cero_A, p, 0)
+              by both n7a, n6
+          n7: p = cero_P
+              by apply prop_polinomio_grado_cero(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+                  uno_A, p), n7b
+          n8: false                                           by apply n2, n7
+        n9: not grado_men(cero_A, p, 0)                       by intro b6a
+        box b10a: assume n10a: grado_men(cero_A, p, 0)
+          n10b: false                                         by apply n9, n10a
+          n10c: exists n: n in omega and grado(cero_A, p, n)  by absurd n10b
+        box b10b: assume n10d: exists n: n in omega and grado(cero_A, p, n)
+        n10: exists n: n in omega and grado(cero_A, p, n)     by cases n5, b10a, b10b
+      n11: exists n: n in omega and grado(cero_A, p, n)       by obtain n3, b4a
+    n12: ((grupo(A, mas_A, cero_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and p != cero_P -> exists n: n in omega and grado(cero_A, p, n)
+        by intro b1b
+qed by intro b1a

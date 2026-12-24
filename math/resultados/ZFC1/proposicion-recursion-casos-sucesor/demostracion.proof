@@ -1,0 +1,86 @@
+# prop:recursion-casos-sucesor
+# Proposición
+theorem prop_recursion_casos_sucesor[T(_, _, _), U(_, _)]: forall c, a, beta:
+    (forall beta': ordinal(beta') -> exists f:
+    ((((fun(f) and dom(f) = suc(beta')) and (0 in suc(beta') -> val(f, 0) = a))
+    and (forall gamma: suc(gamma) in suc(beta')
+    -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+    and (forall zeta: zeta in suc(beta') and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))))
+    and desc{x => U(beta', x)}(c) = val(f, beta')) and ordinal(beta)
+    -> desc{x => U(suc(beta), x)}(c) = desc{x => T(beta, desc{x' => U(beta, x')}(c), x)}(c)
+proof
+  box b1a: let c, a, beta
+    box b1b: assume n1:
+        (forall beta': ordinal(beta') -> exists f:
+        ((((fun(f) and dom(f) = suc(beta')) and (0 in suc(beta') -> val(f, 0) = a))
+        and (forall gamma: suc(gamma) in suc(beta')
+        -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+        and (forall zeta: zeta in suc(beta') and limite(zeta)
+        -> val(f, zeta) = union(im(restr(f, zeta))))) and desc{x => U(beta', x)}(c) = val(f, beta'))
+        and ordinal(beta)
+      n2: ordinal(beta)                                       by part n1
+      n3a: ordinal(suc(beta))                                 by apply prop_sucesor_ordinal(beta), n2
+      n3: ordinal(suc(suc(beta)))                             by apply prop_sucesor_ordinal(suc(beta)), n3a
+      n4a: forall beta: ordinal(beta) -> exists f:
+          ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+          and (forall gamma: suc(gamma) in suc(beta)
+          -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(beta) and limite(zeta)
+          -> val(f, zeta) = union(im(restr(f, zeta))))) and desc{x => U(beta, x)}(c) = val(f, beta)
+          by part n1
+      n4: (forall beta': ordinal(beta') -> exists f:
+          ((((fun(f) and dom(f) = suc(beta')) and (0 in suc(beta') -> val(f, 0) = a))
+          and (forall gamma: suc(gamma) in suc(beta')
+          -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(beta') and limite(zeta)
+          -> val(f, zeta) = union(im(restr(f, zeta))))) and desc{x => U(beta', x)}(c) = val(f, beta'))
+          and ordinal(suc(suc(beta)))
+          by both n4a, n3
+      n5: exists g:
+          ((((fun(g) and dom(g) = suc(suc(beta))) and (0 in suc(suc(beta)) -> val(g, 0) = a))
+          and (forall gamma: suc(gamma) in suc(suc(beta))
+          -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(suc(beta)) and limite(zeta)
+          -> val(g, zeta) = union(im(restr(g, zeta)))))
+          and (forall gamma: gamma in suc(suc(beta)) -> val(g, gamma) = desc{x => U(gamma, x)}(c))
+          by apply lema_recursion_casos_computo{x, y, z => T(x, y, z); x, y => U(x, y)}(c, a,
+              suc(suc(beta))), n4
+      box b6a: let g; assume n6:
+          ((((fun(g) and dom(g) = suc(suc(beta))) and (0 in suc(suc(beta)) -> val(g, 0) = a))
+          and (forall gamma: suc(gamma) in suc(suc(beta))
+          -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(suc(beta)) and limite(zeta)
+          -> val(g, zeta) = union(im(restr(g, zeta)))))
+          and (forall gamma: gamma in suc(suc(beta)) -> val(g, gamma) = desc{x => U(gamma, x)}(c))
+        n7: forall gamma: gamma in suc(suc(beta)) -> val(g, gamma) = desc{x => U(gamma, x)}(c)  by part n6
+        n8: forall gamma: suc(gamma) in suc(suc(beta))
+            -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)
+            by part n6
+        n9: suc(beta) in suc(suc(beta))                       by prop_pertenece_sucesor(suc(beta))
+        n10: suc(beta) in suc(suc(beta)) -> val(g, suc(beta)) = desc{x => T(beta, val(g, beta), x)}(c)
+            by n8(beta)
+        n11: val(g, suc(beta)) = desc{x => T(beta, val(g, beta), x)}(c)  by apply n10, n9
+        n12: suc(beta) in suc(suc(beta)) -> val(g, suc(beta)) = desc{x => U(suc(beta), x)}(c)
+            by n7(suc(beta))
+        n13: val(g, suc(beta)) = desc{x => U(suc(beta), x)}(c)  by apply n12, n9
+        n14a: beta < suc(suc(beta))
+            by apply aux_odn_tr(suc(suc(beta)), beta, suc(beta)), n3, prop_menor_que_sucesor(beta),
+                prop_menor_que_sucesor(suc(beta))
+        n14: beta in suc(suc(beta))                           by apply def <(beta, suc(suc(beta))), n14a
+        n15: beta in suc(suc(beta)) -> val(g, beta) = desc{x => U(beta, x)}(c)  by n7(beta)
+        n16: val(g, beta) = desc{x => U(beta, x)}(c)          by apply n15, n14
+        n17a: desc{x => U(suc(beta), x)}(c) = desc{x => T(beta, val(g, beta), x)}(c)  by rewrite n13, n11
+        n17: desc{x => U(suc(beta), x)}(c) = desc{x => T(beta, desc{x' => U(beta, x')}(c), x)}(c)
+            by rewrite n16, n17a
+      n18: desc{x => U(suc(beta), x)}(c) = desc{x => T(beta, desc{x' => U(beta, x')}(c), x)}(c)
+          by obtain n5, b6a
+    n19: (forall beta': ordinal(beta') -> exists f:
+        ((((fun(f) and dom(f) = suc(beta')) and (0 in suc(beta') -> val(f, 0) = a))
+        and (forall gamma: suc(gamma) in suc(beta')
+        -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+        and (forall zeta: zeta in suc(beta') and limite(zeta)
+        -> val(f, zeta) = union(im(restr(f, zeta))))) and desc{x => U(beta', x)}(c) = val(f, beta'))
+        and ordinal(beta)
+        -> desc{x => U(suc(beta), x)}(c) = desc{x => T(beta, desc{x' => U(beta, x')}(c), x)}(c)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,60 @@
+# lema:konig-sin-sobreyeccion
+# Lema
+theorem lema_konig_sin_sobreyeccion: forall K, L, F: ((fun(K) and fun(L)) and dom(K) = dom(L))
+    and (forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i))) and val(K, i) < val(L, i))
+    -> not sobre(F, suma_fam(K), prod_gen(L))
+proof
+  box b1a: let K, L, F
+    box b1b: assume n1: ((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i)))
+        and val(K, i) < val(L, i))
+      box b2a: assume n2: sobre(F, suma_fam(K), prod_gen(L))
+        n3: exists g: g in prod_gen(L)
+            and (forall i: i in dom(K) -> val(g, i) in val(L, i)
+            and (forall a: a in val(K, i) -> val(g, i) != val(val(F, tuple(a, i)), i)))
+            by apply lema_konig_diagonal(K, L, F), n1
+        box b4a: let g; assume n4: g in prod_gen(L)
+            and (forall i: i in dom(K) -> val(g, i) in val(L, i)
+            and (forall a: a in val(K, i) -> val(g, i) != val(val(F, tuple(a, i)), i)))
+          n5: g in prod_gen(L)                                by part n4
+          n6: forall i: i in dom(K) -> val(g, i) in val(L, i)
+              and (forall a: a in val(K, i) -> val(g, i) != val(val(F, tuple(a, i)), i))
+              by part n4
+          n7a: sobre(F, suma_fam(K), prod_gen(L)) and g in prod_gen(L)  by both n2, n5
+          n7: exists p: p in suma_fam(K) and g = val(F, p)
+              by apply lema_sobreyectiva_preimagen(F, suma_fam(K), prod_gen(L), g), n7a
+          box b8a: let p; assume n8: p in suma_fam(K) and g = val(F, p)
+            n9: p in suma_fam(K)                              by part n8
+            n10: g = val(F, p)                                by part n8
+            n11: (p = tuple(pri(p), seg(p)) and seg(p) in dom(K)) and pri(p) in val(K, seg(p))
+                by apply lema_suma_familia_elemento(p, K), n9
+            n12: p = tuple(pri(p), seg(p))                    by part n11
+            n13: seg(p) in dom(K)                             by part n11
+            n14: pri(p) in val(K, seg(p))                     by part n11
+            n15: seg(p) in dom(K) -> val(g, seg(p)) in val(L, seg(p))
+                and (forall a: a in val(K, seg(p))
+                -> val(g, seg(p)) != val(val(F, tuple(a, seg(p))), seg(p)))
+                by n6(seg(p))
+            n16a: val(g, seg(p)) in val(L, seg(p))
+                and (forall a: a in val(K, seg(p))
+                -> val(g, seg(p)) != val(val(F, tuple(a, seg(p))), seg(p)))
+                by apply n15, n13
+            n16: forall a: a in val(K, seg(p)) -> val(g, seg(p)) != val(val(F, tuple(a, seg(p))), seg(p))
+                by part n16a
+            n17: pri(p) in val(K, seg(p)) -> val(g, seg(p)) != val(val(F, tuple(pri(p), seg(p))), seg(p))
+                by n16(pri(p))
+            n18: val(g, seg(p)) != val(val(F, tuple(pri(p), seg(p))), seg(p))  by apply n17, n14
+            n19a: val(F, tuple(pri(p), seg(p))) = val(F, tuple(pri(p), seg(p)))  by refl
+            n19b: val(F, tuple(pri(p), seg(p))) = val(F, p)   by rewrite n12, n19a
+            n19: val(F, tuple(pri(p), seg(p))) = g            by rewrite n10, n19b
+            n20: val(g, seg(p)) != val(g, seg(p))             by rewrite n19, n18
+            n21: val(g, seg(p)) = val(g, seg(p))              by refl
+            n22: false                                        by apply n20, n21
+          n23: false                                          by obtain n7, b8a
+        n24: false                                            by obtain n3, b4a
+      n25: not sobre(F, suma_fam(K), prod_gen(L))             by intro b2a
+    n26: ((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i)))
+        and val(K, i) < val(L, i)) -> not sobre(F, suma_fam(K), prod_gen(L))
+        by intro b1b
+qed by intro b1a

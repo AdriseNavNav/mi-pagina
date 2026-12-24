@@ -1,0 +1,63 @@
+# lem:secciones-buen-orden
+# Lema
+theorem lem_secciones_buen_orden: forall R, A, I:
+    (buen_orden(R, A) and (I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)))
+    and I != A -> exists a: a in dif(A, I) and I = pred(A, a, R)
+proof
+  box b1a: let R, A, I
+    box b1b: assume n1:
+        (buen_orden(R, A) and (I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)))
+        and I != A
+      n2: buen_orden(R, A)                                    by part n1
+      n3: I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)  by part n1
+      n4: I != A                                              by part n1
+      n5: I subset A                                          by part n1
+      n6: forall x, y: tuple(x, y) in R and y in I -> x in I  by part n1
+      n7: ord_total(R, A)
+          and (forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R))
+          by apply def buen_orden(R, A), n2
+      n8: ord_total(R, A)                                     by part n7
+      n9: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by part n7
+      n10: ord_estricto(R, A) and conexa(R, A)                by apply def ord_total(R, A), n8
+      n11: conexa(R, A)                                       by part n10
+      box b12a: let z
+        box b12b: assume n12: z in dif(A, I)
+          n13: z in A and not z in I                          by apply prop_diferencia_elementos(A, I, z), n12
+          n14: z in A                                         by part n13
+        n15: z in dif(A, I) -> z in A                         by intro b12b
+      n16: forall z: z in dif(A, I) -> z in A                 by intro b12a
+      n17: dif(A, I) subset A                                 by apply def subset(dif(A, I), A), n16
+      box b18a: assume n18: dif(A, I) = empty
+        n19: A subset I                                       by apply prop_inclusion_diferencia(A, I), n18
+        n20a: I subset A and A subset I                       by both n5, n19
+        n20: I = A                                            by apply teo_doble_inclusion(I, A), n20a
+        n21: false                                            by apply n4, n20
+      n22: dif(A, I) != empty                                 by intro b18a
+      n23: dif(A, I) subset A and dif(A, I) != empty -> exists m: m in dif(A, I)
+          and (forall x: x in dif(A, I) -> not tuple(x, m) in R)
+          by n9(dif(A, I))
+      n24a: dif(A, I) subset A and dif(A, I) != empty         by both n17, n22
+      n24: exists m: m in dif(A, I) and (forall x: x in dif(A, I) -> not tuple(x, m) in R)
+          by apply n23, n24a
+      box b25a: let m; assume n25: m in dif(A, I) and (forall x: x in dif(A, I) -> not tuple(x, m) in R)
+        n26: m in dif(A, I)                                   by part n25
+        n27: forall x: x in dif(A, I) -> not tuple(x, m) in R  by part n25
+        n28a: (I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)) and m in dif(A, I)
+            by both n3, n26
+        n28b: conexa(R, A)
+            and ((I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)) and m in dif(A, I))
+            by both n11, n28a
+        n28: I subset pred(A, m, R)                           by apply lema_seccion_en_segmento(R, A, I, m), n28b
+        n29: pred(A, m, R) subset I                           by apply lema_segmento_en_seccion(R, A, I, m), n27
+        n30a: I subset pred(A, m, R) and pred(A, m, R) subset I  by both n28, n29
+        n30: I = pred(A, m, R)                                by apply teo_doble_inclusion(I, pred(A, m, R)), n30a
+        n31: m in dif(A, I) and I = pred(A, m, R)             by both n26, n30
+        n32: exists a: a in dif(A, I) and I = pred(A, a, R)   by witness m for n31
+      n33: exists a: a in dif(A, I) and I = pred(A, a, R)     by obtain n24, b25a
+    n34: (buen_orden(R, A) and (I subset A and (forall x, y: tuple(x, y) in R and y in I -> x in I)))
+        and I != A -> exists a: a in dif(A, I) and I = pred(A, a, R)
+        by intro b1b
+qed by intro b1a

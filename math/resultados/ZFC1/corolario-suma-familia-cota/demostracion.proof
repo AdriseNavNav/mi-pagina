@@ -1,0 +1,45 @@
+# cor:suma-familia-cota
+# Corolario
+theorem cor_suma_familia_cota: forall K, A: fun(K) and (forall i: i in dom(K) -> dominado(val(K, i), A))
+    -> dominado(suma_fam(K), prod(A, dom(K)))
+proof
+  box b1a: let K, A
+    box b1b: assume n1: fun(K) and (forall i: i in dom(K) -> dominado(val(K, i), A))
+      n2: fun(K)                                              by part n1
+      n3: forall i: i in dom(K) -> dominado(val(K, i), A)     by part n1
+      n4: exists C: (fun(C) and dom(C) = dom(K)) and (forall i: i in dom(K) -> val(C, i) = A)
+          by rewrite aux_desc_termino(K, A), lema_funcion_de_termino{x, y => y = A}(K, dom(K))
+      box b5a: let C; assume n5: (fun(C) and dom(C) = dom(K)) and (forall i: i in dom(K) -> val(C, i) = A)
+        n6: fun(C)                                            by part n5
+        n7: dom(C) = dom(K)                                   by part n5
+        n8a: dom(K) = dom(K)                                  by refl
+        n8: dom(K) = dom(C)                                   by rewrite n7, n8a
+        n9: forall i: i in dom(K) -> val(C, i) = A            by part n5
+        box b10a: let i
+          n10: i in dom(K) -> dominado(val(K, i), A)          by n3(i)
+          n11: i in dom(K) -> val(C, i) = A                   by n9(i)
+          box b12a: assume n12: i in dom(K)
+            n13: dominado(val(K, i), A)                       by apply n10, n12
+            n14: val(C, i) = A                                by apply n11, n12
+            n15: dominado(val(K, i), val(C, i))               by rewrite n14, n13
+          n16: i in dom(K) -> dominado(val(K, i), val(C, i))  by intro b12a
+        n17: forall i: i in dom(K) -> dominado(val(K, i), val(C, i))  by intro b10a
+        box b18a: let i
+          n18: i in dom(K) -> val(C, i) = A                   by n9(i)
+          n19: i in dom(C) -> val(C, i) = A                   by rewrite n8, n18
+        n20: forall i: i in dom(C) -> val(C, i) = A           by intro b18a
+        n21a: fun(K) and fun(C)                               by both n2, n6
+        n21b: (fun(K) and fun(C)) and dom(K) = dom(C)         by both n21a, n8
+        n21: ((fun(K) and fun(C)) and dom(K) = dom(C))
+            and (forall i: i in dom(K) -> dominado(val(K, i), val(C, i)))
+            by both n21b, n17
+        n22: dominado(suma_fam(K), suma_fam(C))               by apply prop_suma_familia_dominada(K, C), n21
+        n23a: fun(C) and (forall i: i in dom(C) -> val(C, i) = A)  by both n6, n20
+        n23: suma_fam(C) = prod(A, dom(C))                    by apply prop_suma_familia_constante(C, A), n23a
+        n24a: dominado(suma_fam(K), prod(A, dom(C)))          by rewrite n23, n22
+        n24: dominado(suma_fam(K), prod(A, dom(K)))           by rewrite n7, n24a
+      n25: dominado(suma_fam(K), prod(A, dom(K)))             by obtain n4, b5a
+    n26: fun(K) and (forall i: i in dom(K) -> dominado(val(K, i), A))
+        -> dominado(suma_fam(K), prod(A, dom(K)))
+        by intro b1b
+qed by intro b1a

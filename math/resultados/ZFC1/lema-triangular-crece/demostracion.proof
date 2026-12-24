@@ -1,0 +1,87 @@
+# lema:triangular-crece
+# Lema
+theorem lema_triangular_crece: forall T, s:
+    ((app(T, omega, omega) and val(T, 0) = 0)
+    and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k))) and s in omega -> forall n:
+    n in omega -> s < n -> val(T, s) + s < val(T, n)
+proof
+  box b1a: let T, s
+    box b1b: assume n1:
+        ((app(T, omega, omega) and val(T, 0) = 0)
+        and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k))) and s in omega
+      n2: app(T, omega, omega)                                by part n1
+      n3: forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)  by part n1
+      n4: s in omega                                          by part n1
+      n5a: app(T, omega, omega) and s in omega                by both n2, n4
+      n5: val(T, s) in omega                                  by apply prop_aplicacion_valor(T, omega, omega, s), n5a
+      box b6a: assume n6: s < 0
+        n7: s in 0                                            by apply def <(s, 0), n6
+        n8: not s in 0                                        by prop_cero_sin_elementos(s)
+        n9: false                                             by apply n8, n7
+        n10: val(T, s) + s < val(T, 0)                        by absurd n9
+      n11: s < 0 -> val(T, s) + s < val(T, 0)                 by intro b6a
+      box b12a: let n
+        box b12b: assume n12: n in omega and (s < n -> val(T, s) + s < val(T, n))
+          n13: n in omega                                     by part n12
+          n14: s < n -> val(T, s) + s < val(T, n)             by part n12
+          n15: n in omega -> val(T, suc(n)) = val(T, n) + suc(n)  by n3(n)
+          n16: val(T, suc(n)) = val(T, n) + suc(n)            by apply n15, n13
+          n17a: app(T, omega, omega) and n in omega           by both n2, n13
+          n17: val(T, n) in omega                             by apply prop_aplicacion_valor(T, omega, omega, n), n17a
+          n18: suc(n) in omega                                by apply prop_sucesor_en_omega(n), n13
+          n19a: val(T, n) in omega and suc(n) in omega        by both n17, n18
+          n19: val(T, n) <= val(T, n) + suc(n)                by apply lema_suma_mayor_igual(val(T, n), suc(n)), n19a
+          n20: val(T, n) <= val(T, suc(n))                    by rewrite n16, n19
+          n21a: app(T, omega, omega) and suc(n) in omega      by both n2, n18
+          n21: val(T, suc(n)) in omega                        by apply prop_aplicacion_valor(T, omega, omega, suc(n)), n21a
+          box b22a: assume n22: s < suc(n)
+            n23: s <= n                                       by apply prop_menor_sucesor(s, n), n22
+            n24: s < n or s = n                               by apply def <=(s, n), n23
+            box b25a: assume n25: s < n
+              n26: val(T, s) + s < val(T, n)                  by apply n14, n25
+              n27a: val(T, suc(n)) in omega and val(T, s) + s < val(T, n)  by both n21, n26
+              n27b: (val(T, suc(n)) in omega and val(T, s) + s < val(T, n)) and val(T, n) <= val(T, suc(n))
+                  by both n27a, n20
+              n27: val(T, s) + s < val(T, suc(n))
+                  by apply lema_menor_menor_igual(val(T, suc(n)), val(T, s) + s, val(T, n)), n27b
+            box b28a: assume n28: s = n
+              n29: s < suc(s)                                 by prop_menor_que_sucesor(s)
+              n30: suc(s) in omega                            by apply prop_sucesor_en_omega(s), n4
+              n31a: s in omega and suc(s) in omega            by both n4, n30
+              n31b: (s in omega and suc(s) in omega) and val(T, s) in omega  by both n31a, n5
+              n31c: ((s in omega and suc(s) in omega) and val(T, s) in omega) and s < suc(s)
+                  by both n31b, n29
+              n31: val(T, s) + s < val(T, s) + suc(s)
+                  by apply cor_suma_conserva_menor_izq(s, suc(s), val(T, s)), n31c
+              n32: s in omega -> val(T, suc(s)) = val(T, s) + suc(s)  by n3(s)
+              n33: val(T, suc(s)) = val(T, s) + suc(s)        by apply n32, n4
+              n34: val(T, s) + s < val(T, suc(s))             by rewrite n33, n31
+              n35: val(T, s) + s < val(T, suc(n))             by rewrite n28, n34
+            n36: val(T, s) + s < val(T, suc(n))               by cases n24, b25a, b28a
+          n37: s < suc(n) -> val(T, s) + s < val(T, suc(n))   by intro b22a
+        n38: n in omega and (s < n -> val(T, s) + s < val(T, n)) -> s < suc(n)
+            -> val(T, s) + s < val(T, suc(n))
+            by intro b12b
+        box b39a: assume n39a: n in omega
+          box b39b: assume n39b: s < n -> val(T, s) + s < val(T, n)
+            n39c: n in omega and (s < n -> val(T, s) + s < val(T, n))  by both n39a, n39b
+            n39d: s < suc(n) -> val(T, s) + s < val(T, suc(n))  by apply n38, n39c
+          n39e: (s < n -> val(T, s) + s < val(T, n)) -> s < suc(n) -> val(T, s) + s < val(T, suc(n))
+              by intro b39b
+        n39: n in omega -> (s < n -> val(T, s) + s < val(T, n)) -> s < suc(n)
+            -> val(T, s) + s < val(T, suc(n))
+            by intro b39a
+      n40: forall n: n in omega -> (s < n -> val(T, s) + s < val(T, n)) -> s < suc(n)
+          -> val(T, s) + s < val(T, suc(n))
+          by intro b12a
+      n41a: (s < 0 -> val(T, s) + s < val(T, 0))
+          and (forall n: n in omega -> (s < n -> val(T, s) + s < val(T, n)) -> s < suc(n)
+          -> val(T, s) + s < val(T, suc(n)))
+          by both n11, n40
+      n41: forall n: n in omega -> s < n -> val(T, s) + s < val(T, n)
+          by apply cor_induccion_esquema{x => s < x -> val(T, s) + s < val(T, x)}, n41a
+    n42: ((app(T, omega, omega) and val(T, 0) = 0)
+        and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k))) and s in omega -> forall n:
+        n in omega -> s < n -> val(T, s) + s < val(T, n)
+        by intro b1b
+qed by intro b1a

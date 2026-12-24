@@ -1,0 +1,96 @@
+# lema:aproximacion-unica
+# Lema
+theorem lema_aproximacion_unica[P(_, _)]: forall delta, h, k:
+    (((forall x: exists! y: P(x, y)) and ordinal(delta))
+    and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+    and ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))) -> h = k
+proof
+  box b1a: let delta, h, k
+    box b1b: assume n1:
+        (((forall x: exists! y: P(x, y)) and ordinal(delta))
+        and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+        and ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+      n2: forall x: exists! y: P(x, y)                        by part n1
+      n3: ordinal(delta)                                      by part n1
+      n4: (fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+          by part n1
+      n5: (fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))
+          by part n1
+      n6: fun(h)                                              by part n1
+      n7: fun(k)                                              by part n1
+      n8: dom(h) = delta                                      by part n1
+      n9: dom(k) = delta                                      by part n1
+      n10: forall xi: xi in delta -> P(restr(h, xi), val(h, xi))  by part n1
+      n11: forall xi: xi in delta -> P(restr(k, xi), val(k, xi))  by part n1
+      box b12a: let zeta
+        box b12b: assume n12: ordinal(zeta)
+            and (forall beta: beta in zeta -> beta in delta -> val(h, beta) = val(k, beta))
+          n13: forall beta: beta in zeta -> beta in delta -> val(h, beta) = val(k, beta)  by part n12
+          box b14a: assume n14: zeta in delta
+            n15a: zeta < delta                                by apply def <(zeta, delta), n14
+            n15b: zeta <= delta                               by apply aux_ord_md(zeta, delta), n15a
+            n15: zeta subset delta                            by apply aux_odn_dsub(delta, zeta), n3, n15b
+            n16: zeta subset dom(h)                           by rewrite n8, n15
+            n17: zeta subset dom(k)                           by rewrite n9, n15
+            box b18a: let u
+              n18: u in zeta -> u in delta -> val(h, u) = val(k, u)  by n13(u)
+              n19: (ordinal(delta) and u in zeta) and zeta in delta -> u in delta
+                  by prop_orden_ordinal_transitivo(delta, u, zeta)
+              box b20a: assume n20a: u in zeta
+                n20b: ordinal(delta) and u in zeta            by both n3, n20a
+                n20c: (ordinal(delta) and u in zeta) and zeta in delta  by both n20b, n14
+                n20d: u in delta                              by apply n19, n20c
+                n20e: val(h, u) = val(k, u)                   by apply n18, n20a, n20d
+              n20: u in zeta -> val(h, u) = val(k, u)         by intro b20a
+            n21: forall u: u in zeta -> val(h, u) = val(k, u)  by intro b18a
+            n22a: fun(h) and fun(k)                           by both n6, n7
+            n22b: (fun(h) and fun(k)) and zeta subset dom(h)  by both n22a, n16
+            n22c: ((fun(h) and fun(k)) and zeta subset dom(h)) and zeta subset dom(k)  by both n22b, n17
+            n22: (((fun(h) and fun(k)) and zeta subset dom(h)) and zeta subset dom(k))
+                and (forall u: u in zeta -> val(h, u) = val(k, u))
+                by both n22c, n21
+            n23: restr(h, zeta) = restr(k, zeta)              by apply lema_restricciones_iguales(h, k, zeta), n22
+            n24: zeta in delta -> P(restr(h, zeta), val(h, zeta))  by n10(zeta)
+            n25: zeta in delta -> P(restr(k, zeta), val(k, zeta))  by n11(zeta)
+            n26: P(restr(h, zeta), val(h, zeta))              by apply n24, n14
+            n27: P(restr(k, zeta), val(k, zeta))              by apply n25, n14
+            n28: P(restr(h, zeta), val(k, zeta))              by rewrite n23, n27
+            n29: exists! y: P(restr(h, zeta), y)              by n2(restr(h, zeta))
+            n30a: (exists! y: P(restr(h, zeta), y)) and P(restr(h, zeta), val(h, zeta))  by both n29, n26
+            n30: ((exists! y: P(restr(h, zeta), y)) and P(restr(h, zeta), val(h, zeta)))
+                and P(restr(h, zeta), val(k, zeta))
+                by both n30a, n28
+            n31: val(h, zeta) = val(k, zeta)
+                by apply lema_existe_unico_iguales{x => P(restr(h, zeta), x)}(val(h, zeta), val(k, zeta)),
+                    n30
+          n32: zeta in delta -> val(h, zeta) = val(k, zeta)   by intro b14a
+        n33: ordinal(zeta) and (forall beta: beta in zeta -> beta in delta -> val(h, beta) = val(k, beta))
+            -> zeta in delta -> val(h, zeta) = val(k, zeta)
+            by intro b12b
+      n34: forall zeta: ordinal(zeta)
+          and (forall beta: beta in zeta -> beta in delta -> val(h, beta) = val(k, beta)) -> zeta in delta
+          -> val(h, zeta) = val(k, zeta)
+          by intro b12a
+      n35: forall zeta: ordinal(zeta) -> zeta in delta -> val(h, zeta) = val(k, zeta)
+          by apply teo_induccion_transfinita{x => x in delta -> val(h, x) = val(k, x)}, n34
+      box b36a: let a
+        box b36b: assume n36: a in dom(h)
+          n37: a in delta                                     by rewrite n8, n36
+          n38a: ordinal(delta) and a in delta                 by both n3, n37
+          n38: ordinal(a)                                     by apply lem_elemento_ordinal(delta, a), n38a
+          n39: ordinal(a) -> a in delta -> val(h, a) = val(k, a)  by n35(a)
+          n40: val(h, a) = val(k, a)                          by apply n39, n38, n37
+        n41: a in dom(h) -> val(h, a) = val(k, a)             by intro b36b
+      n42: forall a: a in dom(h) -> val(h, a) = val(k, a)     by intro b36a
+      n43: dom(h) = dom(k)                                    by rewrite n9, n8
+      n44a: fun(h) and fun(k)                                 by both n6, n7
+      n44b: (fun(h) and fun(k)) and dom(h) = dom(k)           by both n44a, n43
+      n44: ((fun(h) and fun(k)) and dom(h) = dom(k)) and (forall a: a in dom(h) -> val(h, a) = val(k, a))
+          by both n44b, n42
+      n45: h = k                                              by apply teo_ext_funciones(h, k), n44
+    n46: (((forall x: exists! y: P(x, y)) and ordinal(delta))
+        and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+        and ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+        -> h = k
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,131 @@
+# prop:clase-reem
+# Proposición
+theorem prop_clase_reem[P(_, _, _), M(_)]:
+    (forall A: M(A) -> forall f: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> M(y))
+    -> exists b: M(b) and im(f) subset b) -> forall A: M(A)
+    -> (forall x: M(x) -> x in A -> exists y: M(y)
+    and (P(x, y, A) and (forall z: M(z) -> P(x, z, A) -> z = y))) -> exists b: M(b)
+    and (forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A)))
+proof
+  box b1a: assume n1: forall A: M(A) -> forall f: (fun(f) and dom(f) subset A)
+      and (forall y: y in im(f) -> M(y)) -> exists b: M(b) and im(f) subset b
+    box b2a: let A
+      box b2b: assume n2: M(A)
+        box b3a: assume n3: forall x: M(x) -> x in A -> exists y: M(y)
+            and (P(x, y, A) and (forall z: M(z) -> P(x, z, A) -> z = y))
+          box b4a: let x
+            n4: x in sep{x => M(x)}(A) <-> x in A and M(x)    by prop_separacion_elementos{x => M(x)}(A, x)
+          n5: forall x: x in sep{x' => M(x')}(A) <-> x in A and M(x)  by intro b4a
+          box b6a: let x
+            box b6b: assume n6: x in sep{x => M(x)}(A)
+              n7: x in sep{x => M(x)}(A) <-> x in A and M(x)  by n5(x)
+              n8: M(x) -> x in A -> exists y: M(y)
+                  and (P(x, y, A) and (forall z: M(z) -> P(x, z, A) -> z = y))
+                  by n3(x)
+              n9a: x in A and M(x)                            by apply n7, n6
+              n9b: M(x)                                       by part n9a
+              n9c: x in A                                     by part n9a
+              n9: exists y: M(y) and (P(x, y, A) and (forall z: M(z) -> P(x, z, A) -> z = y))
+                  by apply n8, n9b, n9c
+              box b10a: let y; assume n10: M(y) and (P(x, y, A) and (forall z: M(z) -> P(x, z, A) -> z = y))
+                n11a: M(y)                                    by part n10
+                n11b: P(x, y, A)                              by part n10
+                n11: M(y) and P(x, y, A)                      by both n11a, n11b
+                n12: forall z: M(z) -> P(x, z, A) -> z = y    by part n10
+                box b13a: let z
+                  box b13b: assume n13: M(z) and P(x, z, A)
+                    n14: M(z) -> P(x, z, A) -> z = y          by n12(z)
+                    n15a: M(z)                                by part n13
+                    n15b: P(x, z, A)                          by part n13
+                    n15: z = y                                by apply n14, n15a, n15b
+                  n16: M(z) and P(x, z, A) -> z = y           by intro b13b
+                n17: forall z: M(z) and P(x, z, A) -> z = y   by intro b13a
+                n18: (M(y) and P(x, y, A)) and (forall z: M(z) and P(x, z, A) -> z = y)  by both n11, n17
+                n19: exists! y: M(y) and P(x, y, A)           by witness y for n18
+              n20: exists! y: M(y) and P(x, y, A)             by obtain n9, b10a
+            n21: x in sep{x => M(x)}(A) -> exists! y: M(y) and P(x, y, A)  by intro b6b
+          n22: forall x: x in sep{x' => M(x')}(A) -> exists! y: M(y) and P(x, y, A)  by intro b6a
+          n23: exists f: (fun(f) and dom(f) = sep{x => M(x)}(A))
+              and (forall x: x in sep{x' => M(x')}(A) -> M(val(f, x)) and P(x, val(f, x), A))
+              by apply teo_reemplazo_funcion{x, y => M(y) and P(x, y, A)}(sep{x => M(x)}(A)), n22
+          box b24a: let f; assume n24: (fun(f) and dom(f) = sep{x => M(x)}(A))
+              and (forall x: x in sep{x' => M(x')}(A) -> M(val(f, x)) and P(x, val(f, x), A))
+            n25: fun(f)                                       by part n24
+            n26: dom(f) = sep{x => M(x)}(A)                   by part n24
+            n27: forall x: x in sep{x' => M(x')}(A) -> M(val(f, x)) and P(x, val(f, x), A)  by part n24
+            n28: sep{x => M(x)}(A) subset A                   by lema_separacion_contenida{x, y => M(x)}(A)
+            n29: dom(f) subset A                              by rewrite n26, n28
+            box b30a: let y
+              box b30b: assume n30: y in im(f)
+                n31: exists x: x in dom(f) and y = val(f, x)
+                    by apply prop_imagen_funcion_elementos(f, y), n25, n30
+                box b32a: let x; assume n32: x in dom(f) and y = val(f, x)
+                  n33: x in dom(f)                            by part n32
+                  n34: x in sep{x => M(x)}(A)                 by rewrite n26, n33
+                  n35: x in sep{x => M(x)}(A) -> M(val(f, x)) and P(x, val(f, x), A)  by n27(x)
+                  n36a: M(val(f, x)) and P(x, val(f, x), A)   by apply n35, n34
+                  n36: M(val(f, x))                           by part n36a
+                  n37: y = val(f, x)                          by part n32
+                  n38: M(y)                                   by rewrite n37, n36
+                n39: M(y)                                     by obtain n31, b32a
+              n40: y in im(f) -> M(y)                         by intro b30b
+            n41: forall y: y in im(f) -> M(y)                 by intro b30a
+            n42a: fun(f) and dom(f) subset A                  by both n25, n29
+            n42: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> M(y))  by both n42a, n41
+            n43: M(A) -> forall f: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> M(y))
+                -> exists b: M(b) and im(f) subset b
+                by n1(A)
+            n44: forall f: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> M(y)) -> exists b:
+                M(b) and im(f) subset b
+                by apply n43, n2
+            n45: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> M(y)) -> exists b: M(b)
+                and im(f) subset b
+                by n44(f)
+            n46: exists b: M(b) and im(f) subset b            by apply n45, n42
+            box b47a: let b; assume n47: M(b) and im(f) subset b
+              n48: M(b)                                       by part n47
+              n49: im(f) subset b                             by part n47
+              box b50a: let x
+                box b50b: assume n50: M(x)
+                  box b51a: assume n51: x in A
+                    n52: x in sep{x => M(x)}(A) <-> x in A and M(x)  by n5(x)
+                    n53a: x in A and M(x)                     by both n51, n50
+                    n53: x in sep{x => M(x)}(A)               by apply n52, n53a
+                    n54: x in sep{x => M(x)}(A) -> M(val(f, x)) and P(x, val(f, x), A)  by n27(x)
+                    n55: x in dom(f)                          by rewrite n26, n53
+                    n56a: fun(f) and x in dom(f)              by both n25, n55
+                    n56: val(f, x) in im(f)                   by apply prop_valor_en_imagen(f, x), n56a
+                    n57a: im(f) subset b and val(f, x) in im(f)  by both n49, n56
+                    n57: val(f, x) in b                       by apply lema_elemento_de_contenido(im(f), b, val(f, x)), n57a
+                    n58a: M(val(f, x)) and P(x, val(f, x), A)  by apply n54, n53
+                    n58b: M(val(f, x))                        by part n58a
+                    n58c: P(x, val(f, x), A)                  by part n58a
+                    n58d: val(f, x) in b and P(x, val(f, x), A)  by both n57, n58c
+                    n58: M(val(f, x)) and (val(f, x) in b and P(x, val(f, x), A))  by both n58b, n58d
+                    n59: exists y: M(y) and (y in b and P(x, y, A))  by witness val(f, x) for n58
+                  n60: x in A -> exists y: M(y) and (y in b and P(x, y, A))  by intro b51a
+                n61: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A))  by intro b50b
+              n62: forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A))  by intro b50a
+              n63: M(b) and (forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A)))
+                  by both n48, n62
+              n64: exists b: M(b)
+                  and (forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A)))
+                  by witness b for n63
+            n65: exists b: M(b) and (forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A)))
+                by obtain n46, b47a
+          n66: exists b: M(b) and (forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A)))
+              by obtain n23, b24a
+        n67: (forall x: M(x) -> x in A -> exists y: M(y)
+            and (P(x, y, A) and (forall z: M(z) -> P(x, z, A) -> z = y))) -> exists b: M(b)
+            and (forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A)))
+            by intro b3a
+      n68: M(A) -> (forall x: M(x) -> x in A -> exists y: M(y)
+          and (P(x, y, A) and (forall z: M(z) -> P(x, z, A) -> z = y))) -> exists b: M(b)
+          and (forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A)))
+          by intro b2b
+    n69: forall A: M(A)
+        -> (forall x: M(x) -> x in A -> exists y: M(y)
+        and (P(x, y, A) and (forall z: M(z) -> P(x, z, A) -> z = y))) -> exists b: M(b)
+        and (forall x: M(x) -> x in A -> exists y: M(y) and (y in b and P(x, y, A)))
+        by intro b2a
+qed by intro b1a

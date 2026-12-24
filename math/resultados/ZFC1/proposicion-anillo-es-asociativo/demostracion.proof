@@ -1,0 +1,106 @@
+# prop:anillo-es-asociativo
+# Proposición
+theorem prop_anillo_es_asociativo: forall A, mas_A, por_A, cero_A, uno_A:
+    anillo(A, mas_A, por_A, cero_A, uno_A) -> anillo_as(A, mas_A, por_A, cero_A, uno_A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: let x, y, z
+        box b2b: assume n2: (x in A and y in A) and z in A
+          n3a: x in A                                         by part n2
+          n3b: y in A                                         by part n2
+          n3c: z in A                                         by part n2
+          n3: val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(x, val(por_A, tuple(y, z))))
+              by apply aux_an_as(A, mas_A, por_A, cero_A, uno_A, x, y, z), n1, n3a, n3b, n3c
+        n4: (x in A and y in A) and z in A
+            -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(x, val(por_A, tuple(y, z))))
+            by intro b2b
+      n5: forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(x, val(por_A, tuple(y, z))))
+          by intro b2a
+      box b6a: let x
+        box b6b: assume n6: x in A
+          n7: val(por_A, tuple(x, uno_A)) = x                 by apply aux_an_ud(A, mas_A, por_A, cero_A, uno_A, x), n1, n6
+          n8: val(por_A, tuple(uno_A, x)) = x                 by apply aux_an_ui(A, mas_A, por_A, cero_A, uno_A, x), n1, n6
+          n9: val(por_A, tuple(x, uno_A)) = x and val(por_A, tuple(uno_A, x)) = x  by both n7, n8
+        n10: x in A -> val(por_A, tuple(x, uno_A)) = x and val(por_A, tuple(uno_A, x)) = x  by intro b6b
+      n11: forall x: x in A -> val(por_A, tuple(x, uno_A)) = x and val(por_A, tuple(uno_A, x)) = x
+          by intro b6a
+      box b12a: let x, y, z
+        box b12b: assume n12: (x in A and y in A) and z in A
+          n13a: x in A                                        by part n12
+          n13b: y in A                                        by part n12
+          n13c: z in A                                        by part n12
+          n13: val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+              tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+              by apply aux_an_di(A, mas_A, por_A, cero_A, uno_A, x, y, z), n1, n13a, n13b, n13c
+        n14: (x in A and y in A) and z in A
+            -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+            tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+            by intro b12b
+      n15: forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+          by intro b12a
+      box b16a: let x, y, z
+        box b16b: assume n16: (x in A and y in A) and z in A
+          n17a: x in A                                        by part n16
+          n17b: y in A                                        by part n16
+          n17c: z in A                                        by part n16
+          n17: val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+              tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+              by apply aux_an_dd(A, mas_A, por_A, cero_A, uno_A, x, y, z), n1, n17a, n17b, n17c
+        n18: (x in A and y in A) and z in A
+            -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+            tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+            by intro b16b
+      n19: forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+          by intro b16a
+      n20: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n1
+      n21: app(por_A, prod(A, A), A)                          by apply prop_anillo_operacion(A, mas_A, por_A, cero_A, uno_A), n1
+      n22: uno_A in A                                         by apply prop_anillo_uno(A, mas_A, por_A, cero_A, uno_A), n1
+      n23: uno_A != cero_A                                    by apply prop_anillo_no_trivial(A, mas_A, por_A, cero_A, uno_A), n1
+      n24a: grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)  by both n20, n21
+      n24b: (grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A  by both n24a, n22
+      n24c: ((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A) and uno_A != cero_A
+          by both n24b, n23
+      n24d: (((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A) and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(x, val(por_A, tuple(y, z)))))
+          by both n24c, n5
+      n24e: ((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x and val(por_A, tuple(uno_A, x)) = x)
+          by both n24d, n11
+      n24f: (((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x and val(por_A, tuple(uno_A, x)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by both n24e, n15
+      n24: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x and val(por_A, tuple(uno_A, x)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z)))))
+          by both n24f, n19
+      n25: anillo_as(A, mas_A, por_A, cero_A, uno_A)
+          by apply def anillo_as(A, mas_A, por_A, cero_A, uno_A), n24
+    n26: anillo(A, mas_A, por_A, cero_A, uno_A) -> anillo_as(A, mas_A, por_A, cero_A, uno_A)  by intro b1b
+qed by intro b1a

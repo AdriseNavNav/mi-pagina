@@ -1,0 +1,32 @@
+# teo:clausura-transitiva
+# Teorema (Caracterización de la clausura transitiva)
+theorem teo_clausura_transitiva: forall t, x: t = clt(x) <-> (trans(t) and x subset t)
+    and (forall s: trans(s) and x subset s -> t subset s)
+proof
+  box b1a: let t, x
+    n1: trans(clt(x))                                         by prop_clausura_transitiva_transitiva(x)
+    n2: x subset clt(x)                                       by prop_clausura_transitiva_contiene(x)
+    box b3a: let s
+      n3: trans(s) and x subset s -> clt(x) subset s          by prop_clausura_transitiva_minima(s, x)
+    n4: forall s: trans(s) and x subset s -> clt(x) subset s  by intro b3a
+    box b5a: assume n5: t = clt(x)
+      n6a: trans(clt(x)) and x subset clt(x)                  by both n1, n2
+      n6: (trans(clt(x)) and x subset clt(x)) and (forall s: trans(s) and x subset s -> clt(x) subset s)
+          by both n6a, n4
+      n7a: trans(t)                                           by rewrite n5, n1
+      n7b: x subset t                                         by rewrite n5, n2
+      n7c: trans(t) and x subset t                            by both n7a, n7b
+      n7d: forall s: trans(s) and x subset s -> t subset s    by rewrite n5, n4
+      n7: (trans(t) and x subset t) and (forall s: trans(s) and x subset s -> t subset s)  by both n7c, n7d
+    box b8a: assume n8: (trans(t) and x subset t) and (forall s: trans(s) and x subset s -> t subset s)
+      n9: trans(t) and x subset t                             by part n8
+      n10: clt(x) subset t                                    by apply prop_clausura_transitiva_minima(t, x), n9
+      n11: forall s: trans(s) and x subset s -> t subset s    by part n8
+      n12: trans(clt(x)) and x subset clt(x) -> t subset clt(x)  by n11(clt(x))
+      n13a: trans(clt(x)) and x subset clt(x)                 by both n1, n2
+      n13: t subset clt(x)                                    by apply n12, n13a
+      n14a: t subset clt(x) and clt(x) subset t               by both n13, n10
+      n14: t = clt(x)                                         by apply teo_doble_inclusion(t, clt(x)), n14a
+    n15: t = clt(x) <-> (trans(t) and x subset t) and (forall s: trans(s) and x subset s -> t subset s)
+        by iff b5a, b8a
+qed by intro b1a

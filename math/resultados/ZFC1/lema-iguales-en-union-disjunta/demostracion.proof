@@ -1,0 +1,49 @@
+# lema:iguales-en-union-disjunta
+# Lema
+theorem lema_iguales_en_union_disjunta: forall F, A, B, C, G:
+    ((app(F, uniondis(A, B), C) and app(G, uniondis(A, B), C))
+    and (forall a: a in A -> val(F, tuple(a, 0)) = val(G, tuple(a, 0))))
+    and (forall b: b in B -> val(F, tuple(b, 1)) = val(G, tuple(b, 1))) -> F = G
+proof
+  box b1a: let F, A, B, C, G
+    box b1b: assume n1:
+        ((app(F, uniondis(A, B), C) and app(G, uniondis(A, B), C))
+        and (forall a: a in A -> val(F, tuple(a, 0)) = val(G, tuple(a, 0))))
+        and (forall b: b in B -> val(F, tuple(b, 1)) = val(G, tuple(b, 1)))
+      n2: app(F, uniondis(A, B), C)                           by part n1
+      n3: app(G, uniondis(A, B), C)                           by part n1
+      n4: forall a: a in A -> val(F, tuple(a, 0)) = val(G, tuple(a, 0))  by part n1
+      n5: forall b: b in B -> val(F, tuple(b, 1)) = val(G, tuple(b, 1))  by part n1
+      box b6a: let x
+        box b6b: assume n6: x in uniondis(A, B)
+          n7: (exists a: a in A and x = tuple(a, 0)) or (exists b: b in B and x = tuple(b, 1))
+              by apply prop_union_disjunta_elementos(x, A, B), n6
+          box b8a: assume n8: exists a: a in A and x = tuple(a, 0)
+            box b9a: let a; assume n9: a in A and x = tuple(a, 0)
+              n10: a in A -> val(F, tuple(a, 0)) = val(G, tuple(a, 0))  by n4(a)
+              n11a: a in A                                    by part n9
+              n11: val(F, tuple(a, 0)) = val(G, tuple(a, 0))  by apply n10, n11a
+              n12: x = tuple(a, 0)                            by part n9
+              n13: val(F, x) = val(G, x)                      by rewrite n12, n11
+            n14: val(F, x) = val(G, x)                        by obtain n8, b9a
+          box b15a: assume n15: exists b: b in B and x = tuple(b, 1)
+            box b16a: let b; assume n16: b in B and x = tuple(b, 1)
+              n17: b in B -> val(F, tuple(b, 1)) = val(G, tuple(b, 1))  by n5(b)
+              n18a: b in B                                    by part n16
+              n18: val(F, tuple(b, 1)) = val(G, tuple(b, 1))  by apply n17, n18a
+              n19: x = tuple(b, 1)                            by part n16
+              n20: val(F, x) = val(G, x)                      by rewrite n19, n18
+            n21: val(F, x) = val(G, x)                        by obtain n15, b16a
+          n22: val(F, x) = val(G, x)                          by cases n7, b8a, b15a
+        n23: x in uniondis(A, B) -> val(F, x) = val(G, x)     by intro b6b
+      n24: forall x: x in uniondis(A, B) -> val(F, x) = val(G, x)  by intro b6a
+      n25a: app(F, uniondis(A, B), C) and app(G, uniondis(A, B), C)  by part n1
+      n25b: (app(F, uniondis(A, B), C) and app(G, uniondis(A, B), C))
+          and (forall x: x in uniondis(A, B) -> val(F, x) = val(G, x))
+          by both n25a, n24
+      n25: F = G                                              by apply lema_aplicacion_extensional(F, uniondis(A, B), C, G, C), n25b
+    n26: ((app(F, uniondis(A, B), C) and app(G, uniondis(A, B), C))
+        and (forall a: a in A -> val(F, tuple(a, 0)) = val(G, tuple(a, 0))))
+        and (forall b: b in B -> val(F, tuple(b, 1)) = val(G, tuple(b, 1))) -> F = G
+        by intro b1b
+qed by intro b1a

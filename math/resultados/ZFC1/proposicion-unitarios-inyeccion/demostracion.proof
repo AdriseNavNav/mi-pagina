@@ -1,0 +1,61 @@
+# prop:unitarios-inyeccion
+# Proposición
+theorem prop_unitarios_inyeccion: forall A: dominado(A, power(A))
+proof
+  box b1a: let A
+    box b1b: let x
+      box b1c: assume n1: x in A
+        n2: exists! y: y = pair(x, x)                         by lema_existe_unico_termino(pair(x, x))
+      n3: x in A -> exists! y: y = pair(x, x)                 by intro b1c
+    n4: forall x: x in A -> exists! y: y = pair(x, x)         by intro b1b
+    box b5a: let x, y
+      box b5b: assume n5: x in A and y = pair(x, x)
+        n6: x in A                                            by part n5
+        n7: y = pair(x, x)                                    by part n5
+        box b8a: let z
+          box b8b: assume n8: z in pair(x, x)
+            n9: z = x                                         by apply prop_unitario_elementos(x, z), n8
+            n10: z in A                                       by rewrite n9, n6
+          n11: z in pair(x, x) -> z in A                      by intro b8b
+        n12: forall z: z in pair(x, x) -> z in A              by intro b8a
+        n13: pair(x, x) subset A                              by apply def subset(pair(x, x), A), n12
+        n14: pair(x, x) in power(A)                           by apply prop_potencia_elementos(A, pair(x, x)), n13
+        n15: y in power(A)                                    by rewrite n7, n14
+      n16: x in A and y = pair(x, x) -> y in power(A)         by intro b5b
+    n17: forall x, y: x in A and y = pair(x, x) -> y in power(A)  by intro b5a
+    n18a: (forall x: x in A -> exists! y: y = pair(x, x))
+        and (forall x, y: x in A and y = pair(x, x) -> y in power(A))
+        by both n4, n17
+    n18: exists! g: app(g, A, power(A)) and (forall a: a in A -> val(g, a) = pair(a, a))
+        by apply lem_funcion_termino{x, y => y = pair(x, x)}(A, power(A)), n18a
+    box b19a: let g; assume n19: (app(g, A, power(A)) and (forall a: a in A -> val(g, a) = pair(a, a)))
+        and (forall v: app(v, A, power(A)) and (forall a: a in A -> val(v, a) = pair(a, a)) -> v = g)
+      n20: app(g, A, power(A))                                by part n19
+      n21: forall a: a in A -> val(g, a) = pair(a, a)         by part n19
+      n22: (fun(g) and dom(g) = A) and im(g) subset power(A)  by apply def app(g, A, power(A)), n20
+      n23: fun(g)                                             by part n22
+      n24: dom(g) = A                                         by part n22
+      box b25a: let a, c
+        box b25b: assume n25: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c)
+          n26: a in dom(g)                                    by part n25
+          n27: c in dom(g)                                    by part n25
+          n28: val(g, a) = val(g, c)                          by part n25
+          n29: a in A                                         by rewrite n24, n26
+          n30: c in A                                         by rewrite n24, n27
+          n31: a in A -> val(g, a) = pair(a, a)               by n21(a)
+          n32: c in A -> val(g, c) = pair(c, c)               by n21(c)
+          n33: val(g, a) = pair(a, a)                         by apply n31, n29
+          n34: val(g, c) = pair(c, c)                         by apply n32, n30
+          n35: pair(a, a) = val(g, c)                         by rewrite n33, n28
+          n36: pair(a, a) = pair(c, c)                        by rewrite n35, n34
+          n37: a = c                                          by apply prop_unitario_igualdad(a, c), n36
+        n38: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c  by intro b25b
+      n39: forall a, c: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c  by intro b25a
+      n40: iny(g) <-> forall a, c: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c
+          by apply prop_inyectiva_valores(g), n23
+      n41: iny(g)                                             by apply n40, n39
+      n42: app(g, A, power(A)) and iny(g)                     by both n20, n41
+      n43: exists f: app(f, A, power(A)) and iny(f)           by witness g for n42
+    n44: exists f: app(f, A, power(A)) and iny(f)             by obtain n18, b19a
+    n45: dominado(A, power(A))                                by apply def dominado(A, power(A)), n44
+qed by intro b1a

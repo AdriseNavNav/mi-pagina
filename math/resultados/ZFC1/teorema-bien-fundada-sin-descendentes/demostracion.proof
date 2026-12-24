@@ -1,0 +1,57 @@
+# teo:bien-fundada-sin-descendentes
+# Teorema
+theorem teo_bien_fundada_sin_descendentes: forall R, A: bien_fundada(R, A)
+    -> not (exists f: app(f, omega, A) and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R))
+proof
+  box b1a: let R, A
+    box b1b: assume n1: bien_fundada(R, A)
+      box b2a: assume n2: exists f: app(f, omega, A)
+          and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R)
+        box b3a: let f; assume n3: app(f, omega, A)
+            and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R)
+          n4: app(f, omega, A)                                by part n3
+          n5: forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R  by part n3
+          n6: (fun(f) and dom(f) = omega) and im(f) subset A  by apply def app(f, omega, A), n4
+          n7: fun(f)                                          by part n6
+          n8: dom(f) = omega                                  by part n6
+          n9: im(f) subset A                                  by part n6
+          n10: 0 in omega                                     by prop_cero_en_omega
+          n11: 0 in dom(f)                                    by rewrite n8, n10
+          n12a: fun(f) and 0 in dom(f)                        by both n7, n11
+          n12: val(f, 0) in im(f)                             by apply prop_valor_en_imagen(f, 0), n12a
+          n13: exists z: z in im(f)                           by witness val(f, 0) for n12
+          n14: im(f) != empty                                 by apply prop_no_vacio(im(f)), n13
+          n15a: bien_fundada(R, A) and im(f) subset A         by both n1, n9
+          n15b: (bien_fundada(R, A) and im(f) subset A) and im(f) != empty  by both n15a, n14
+          n15: exists m: m in im(f) and (forall x: x in im(f) -> not tuple(x, m) in R)
+              by apply prop_bien_fundada_minimal(R, A, im(f)), n15b
+          box b16a: let y; assume n16: y in im(f) and (forall x: x in im(f) -> not tuple(x, y) in R)
+            n17: y in im(f)                                   by part n16
+            n18: forall x: x in im(f) -> not tuple(x, y) in R  by part n16
+            n19: exists n: n in dom(f) and y = val(f, n)
+                by apply prop_imagen_funcion_elementos(f, y), n7, n17
+            box b20a: let n; assume n20: n in dom(f) and y = val(f, n)
+              n21: n in dom(f)                                by part n20
+              n22: y = val(f, n)                              by part n20
+              n23: n in omega                                 by rewrite n8, n21
+              n24: suc(n) in omega                            by apply prop_sucesor_en_omega(n), n23
+              n25: suc(n) in dom(f)                           by rewrite n8, n24
+              n26a: fun(f) and suc(n) in dom(f)               by both n7, n25
+              n26: val(f, suc(n)) in im(f)                    by apply prop_valor_en_imagen(f, suc(n)), n26a
+              n27: val(f, suc(n)) in im(f) -> not tuple(val(f, suc(n)), y) in R  by n18(val(f, suc(n)))
+              n28: not tuple(val(f, suc(n)), y) in R          by apply n27, n26
+              n29: not tuple(val(f, suc(n)), val(f, n)) in R  by rewrite n22, n28
+              n30: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R  by n5(n)
+              n31a: tuple(val(f, suc(n)), val(f, n)) in R     by apply n30, n23
+              n31: false                                      by apply n29, n31a
+            n32: false                                        by obtain n19, b20a
+          n33: false                                          by obtain n15, b16a
+        n34: false                                            by obtain n2, b3a
+      n35: not (exists f: app(f, omega, A)
+          and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R))
+          by intro b2a
+    n36: bien_fundada(R, A)
+        -> not (exists f: app(f, omega, A)
+        and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in R))
+        by intro b1b
+qed by intro b1a

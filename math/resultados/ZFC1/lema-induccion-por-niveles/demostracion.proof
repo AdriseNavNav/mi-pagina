@@ -1,0 +1,42 @@
+# lema:induccion-por-niveles
+# Lema
+theorem lema_induccion_por_niveles[P(_)]:
+    (forall x: bien_fundado(x) and (forall beta: beta in x -> P(beta)) -> P(x)) -> forall alpha:
+    ordinal(alpha) -> forall u: u in niv(alpha) -> P(u)
+proof
+  box b1a: assume n1: forall x: bien_fundado(x) and (forall beta: beta in x -> P(beta)) -> P(x)
+    box b2a: let alpha
+      box b2b: assume n2: ordinal(alpha)
+          and (forall beta: beta in alpha -> forall u: u in niv(beta) -> P(u))
+        n3: ordinal(alpha)                                    by part n2
+        n4: forall beta: beta in alpha -> forall u: u in niv(beta) -> P(u)  by part n2
+        box b5a: let x
+          box b5b: assume n5: x in niv(alpha)
+            n6: bien_fundado(x) and rango(x) in alpha         by apply teo_nivel_por_rango(alpha, x), n3, n5
+            n7: bien_fundado(x)                               by part n6
+            n8: rango(x) in alpha                             by part n6
+            n9: rango(x) in alpha -> forall u: u in niv(rango(x)) -> P(u)  by n4(rango(x))
+            n10: forall u: u in niv(rango(x)) -> P(u)         by apply n9, n8
+            n11: x subset niv(rango(x))                       by apply prop_rango_contiene(x), n7
+            box b12a: let y
+              box b12b: assume n12: y in x
+                n13a: x subset niv(rango(x)) and y in x       by both n11, n12
+                n13: y in niv(rango(x))                       by apply lema_elemento_de_contenido(x, niv(rango(x)), y), n13a
+                n14: y in niv(rango(x)) -> P(y)               by n10(y)
+                n15: P(y)                                     by apply n14, n13
+              n16: y in x -> P(y)                             by intro b12b
+            n17: forall y: y in x -> P(y)                     by intro b12a
+            n18: bien_fundado(x) and (forall y: y in x -> P(y))  by both n7, n17
+            n19: bien_fundado(x) and (forall y: y in x -> P(y)) -> P(x)  by n1(x)
+            n20: P(x)                                         by apply n19, n18
+          n21: x in niv(alpha) -> P(x)                        by intro b5b
+        n22: forall u: u in niv(alpha) -> P(u)                by intro b5a
+      n23: ordinal(alpha) and (forall beta: beta in alpha -> forall u: u in niv(beta) -> P(u))
+          -> forall u: u in niv(alpha) -> P(u)
+          by intro b2b
+    n24: forall alpha: ordinal(alpha) and (forall beta: beta in alpha -> forall u: u in niv(beta) -> P(u))
+        -> forall u: u in niv(alpha) -> P(u)
+        by intro b2a
+    n25: forall alpha: ordinal(alpha) -> forall u: u in niv(alpha) -> P(u)
+        by apply teo_induccion_transfinita{x => forall u: u in niv(x) -> P(u)}, n24
+qed by intro b1a

@@ -1,0 +1,78 @@
+# lema:extension-restriccion
+# Lema
+theorem lema_extension_restriccion: forall k, Y, A, b, a: (app(k, Y, A) and not b in Y) and a in A
+    -> restr(k cup prod(pair(b, b), pair(a, a)), Y) = k
+proof
+  box b1a: let k, Y, A, b, a
+    box b1b: assume n1: (app(k, Y, A) and not b in Y) and a in A
+      n2: app(k, Y, A)                                        by part n1
+      n3: (fun(k) and dom(k) = Y) and im(k) subset A          by apply def app(k, Y, A), n2
+      n4: fun(k)                                              by part n3
+      n5: dom(k) = Y                                          by part n3
+      n6: app(k cup prod(pair(b, b), pair(a, a)), Y cup pair(b, b), A)
+          by apply lema_extension_aplicacion(k, Y, A, b, a), n1
+      n7: (fun(k cup prod(pair(b, b), pair(a, a)))
+          and dom(k cup prod(pair(b, b), pair(a, a))) = (Y cup pair(b, b)))
+          and im(k cup prod(pair(b, b), pair(a, a))) subset A
+          by apply def app(k cup prod(pair(b, b), pair(a, a)), Y cup pair(b, b), A), n6
+      n8: fun(k cup prod(pair(b, b), pair(a, a)))             by part n7
+      n9: dom(k cup prod(pair(b, b), pair(a, a))) = (Y cup pair(b, b))  by part n7
+      n10: fun(restr(k cup prod(pair(b, b), pair(a, a)), Y))
+          by apply prop_restriccion_funcion(k cup prod(pair(b, b), pair(a, a)), Y), n8
+      n11: dom(restr(k cup prod(pair(b, b), pair(a, a)),
+          Y)) = cap(dom(k cup prod(pair(b, b), pair(a, a))), Y)
+          by prop_restriccion_dominio(k cup prod(pair(b, b), pair(a, a)), Y)
+      n12: dom(restr(k cup prod(pair(b, b), pair(a, a)), Y)) = cap(Y cup pair(b, b), Y)  by rewrite n9, n11
+      n13: cap(Y cup pair(b, b), Y) = cap(Y, Y cup pair(b, b))
+          by prop_interseccion_conmutativa(Y cup pair(b, b), Y)
+      n14: cap(Y, Y cup pair(b, b)) = Y                       by prop_absorcion_interseccion(Y, pair(b, b))
+      n15: dom(restr(k cup prod(pair(b, b), pair(a, a)), Y)) = cap(Y, Y cup pair(b, b))  by rewrite n12, n13
+      n16: dom(restr(k cup prod(pair(b, b), pair(a, a)), Y)) = Y  by rewrite n15, n14
+      n17: dom(restr(k cup prod(pair(b, b), pair(a, a)), Y)) = dom(k)  by rewrite n5, n16
+      n18: k subset (k cup prod(pair(b, b), pair(a, a)))
+          by prop_union_contiene(k, prod(pair(b, b), pair(a, a)))
+      box b19a: let x
+        box b19b: assume n19: x in dom(restr(k cup prod(pair(b, b), pair(a, a)), Y))
+          n20: x in Y                                         by rewrite n16, n19
+          n21: x in Y or x in pair(b, b)                      by either n20
+          n22: x in (Y cup pair(b, b))                        by apply prop_union_elementos(Y, pair(b, b), x), n21
+          n23: x in dom(k cup prod(pair(b, b), pair(a, a)))   by rewrite n9, n22
+          n24a: fun(k cup prod(pair(b, b), pair(a, a))) and x in dom(k cup prod(pair(b, b), pair(a, a)))
+              by both n8, n23
+          n24b: (fun(k cup prod(pair(b, b), pair(a, a))) and x in dom(k cup prod(pair(b, b), pair(a, a))))
+              and x in Y
+              by both n24a, n20
+          n24: val(restr(k cup prod(pair(b, b), pair(a, a)), Y),
+              x) = val(k cup prod(pair(b, b), pair(a, a)), x)
+              by apply prop_restriccion_valor(k cup prod(pair(b, b), pair(a, a)), x, Y), n24b
+          n25: x in dom(k)                                    by rewrite n5, n20
+          n26a: fun(k cup prod(pair(b, b), pair(a, a))) and fun(k)  by both n8, n4
+          n26b: (fun(k cup prod(pair(b, b), pair(a, a))) and fun(k))
+              and k subset (k cup prod(pair(b, b), pair(a, a)))
+              by both n26a, n18
+          n26c: ((fun(k cup prod(pair(b, b), pair(a, a))) and fun(k))
+              and k subset (k cup prod(pair(b, b), pair(a, a)))) and x in dom(k)
+              by both n26b, n25
+          n26: val(k cup prod(pair(b, b), pair(a, a)), x) = val(k, x)
+              by apply lema_subfuncion_valor(k cup prod(pair(b, b), pair(a, a)), k, x), n26c
+          n27: val(restr(k cup prod(pair(b, b), pair(a, a)), Y), x) = val(k, x)  by rewrite n24, n26
+        n28: x in dom(restr(k cup prod(pair(b, b), pair(a, a)), Y))
+            -> val(restr(k cup prod(pair(b, b), pair(a, a)), Y), x) = val(k, x)
+            by intro b19b
+      n29: forall x: x in dom(restr(k cup prod(pair(b, b), pair(a, a)), Y))
+          -> val(restr(k cup prod(pair(b, b), pair(a, a)), Y), x) = val(k, x)
+          by intro b19a
+      n30a: fun(restr(k cup prod(pair(b, b), pair(a, a)), Y)) and fun(k)  by both n10, n4
+      n30b: (fun(restr(k cup prod(pair(b, b), pair(a, a)), Y)) and fun(k))
+          and dom(restr(k cup prod(pair(b, b), pair(a, a)), Y)) = dom(k)
+          by both n30a, n17
+      n30c: ((fun(restr(k cup prod(pair(b, b), pair(a, a)), Y)) and fun(k))
+          and dom(restr(k cup prod(pair(b, b), pair(a, a)), Y)) = dom(k))
+          and (forall x: x in dom(restr(k cup prod(pair(b, b), pair(a, a)), Y))
+          -> val(restr(k cup prod(pair(b, b), pair(a, a)), Y), x) = val(k, x))
+          by both n30b, n29
+      n30: restr(k cup prod(pair(b, b), pair(a, a)), Y) = k
+          by apply teo_ext_funciones(restr(k cup prod(pair(b, b), pair(a, a)), Y), k), n30c
+    n31: (app(k, Y, A) and not b in Y) and a in A -> restr(k cup prod(pair(b, b), pair(a, a)), Y) = k
+        by intro b1b
+qed by intro b1a

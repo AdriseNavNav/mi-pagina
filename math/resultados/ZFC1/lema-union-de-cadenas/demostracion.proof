@@ -1,0 +1,71 @@
+# lema:union-de-cadenas
+# Lema
+theorem lema_union_de_cadenas: forall K, P, R: (forall X: X in K -> X subset P and cadena(X, R))
+    and cadena_inc(K) -> union(K) subset P and cadena(union(K), R)
+proof
+  box b1a: let K, P, R
+    box b1b: assume n1: (forall X: X in K -> X subset P and cadena(X, R)) and cadena_inc(K)
+      n2: forall X: X in K -> X subset P and cadena(X, R)     by part n1
+      n3: cadena_inc(K)                                       by part n1
+      n4: forall x, y: x in K and y in K -> x subset y or y subset x  by apply def cadena_inc(K), n3
+      box b5a: let X
+        box b5b: assume n5: X in K
+          n6: X in K -> X subset P and cadena(X, R)           by n2(X)
+          n7a: X subset P and cadena(X, R)                    by apply n6, n5
+          n7: X subset P                                      by part n7a
+        n8: X in K -> X subset P                              by intro b5b
+      n9: forall X: X in K -> X subset P                      by intro b5a
+      n10: union(K) subset P                                  by apply prop_union_minima_general(K, P), n9
+      box b11a: let x, y
+        box b11b: assume n11: x in union(K) and y in union(K)
+          n12: x in union(K)                                  by part n11
+          n13: y in union(K)                                  by part n11
+          n14: exists w: w in K and x in w                    by apply prop_union_general_elementos(K, x), n12
+          n15: exists w: w in K and y in w                    by apply prop_union_general_elementos(K, y), n13
+          box b16a: let X; assume n16: X in K and x in X
+            box b17a: let Y; assume n17: Y in K and y in Y
+              n18: X in K and Y in K -> X subset Y or Y subset X  by n4(X, Y)
+              n19a: X in K                                    by part n16
+              n19b: Y in K                                    by part n17
+              n19c: X in K and Y in K                         by both n19a, n19b
+              n19: X subset Y or Y subset X                   by apply n18, n19c
+              box b20a: assume n20: X subset Y
+                n21: forall z: z in X -> z in Y               by apply def subset(X, Y), n20
+                n22: x in X -> x in Y                         by n21(x)
+                n23: Y in K -> Y subset P and cadena(Y, R)    by n2(Y)
+                n24a: y in Y                                  by part n17
+                n24b: Y subset P and cadena(Y, R)             by apply n23, n19b
+                n24: cadena(Y, R)                             by part n24b
+                n25: forall x, y: x in Y and y in Y -> tuple(x, y) in R or tuple(y, x) in R
+                    by apply def cadena(Y, R), n24
+                n26: x in Y and y in Y -> tuple(x, y) in R or tuple(y, x) in R  by n25(x, y)
+                n27a: x in X                                  by part n16
+                n27b: x in Y                                  by apply n22, n27a
+                n27c: x in Y and y in Y                       by both n27b, n24a
+                n27: tuple(x, y) in R or tuple(y, x) in R     by apply n26, n27c
+              box b28a: assume n28: Y subset X
+                n29: forall z: z in Y -> z in X               by apply def subset(Y, X), n28
+                n30: y in Y -> y in X                         by n29(y)
+                n31: X in K -> X subset P and cadena(X, R)    by n2(X)
+                n32a: x in X                                  by part n16
+                n32b: X subset P and cadena(X, R)             by apply n31, n19a
+                n32: cadena(X, R)                             by part n32b
+                n33: forall x, y: x in X and y in X -> tuple(x, y) in R or tuple(y, x) in R
+                    by apply def cadena(X, R), n32
+                n34: x in X and y in X -> tuple(x, y) in R or tuple(y, x) in R  by n33(x, y)
+                n35a: y in Y                                  by part n17
+                n35b: y in X                                  by apply n30, n35a
+                n35c: x in X and y in X                       by both n32a, n35b
+                n35: tuple(x, y) in R or tuple(y, x) in R     by apply n34, n35c
+              n36: tuple(x, y) in R or tuple(y, x) in R       by cases n19, b20a, b28a
+            n37: tuple(x, y) in R or tuple(y, x) in R         by obtain n15, b17a
+          n38: tuple(x, y) in R or tuple(y, x) in R           by obtain n14, b16a
+        n39: x in union(K) and y in union(K) -> tuple(x, y) in R or tuple(y, x) in R  by intro b11b
+      n40: forall x, y: x in union(K) and y in union(K) -> tuple(x, y) in R or tuple(y, x) in R
+          by intro b11a
+      n41: cadena(union(K), R)                                by apply def cadena(union(K), R), n40
+      n42: union(K) subset P and cadena(union(K), R)          by both n10, n41
+    n43: (forall X: X in K -> X subset P and cadena(X, R)) and cadena_inc(K) -> union(K) subset P
+        and cadena(union(K), R)
+        by intro b1b
+qed by intro b1a

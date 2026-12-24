@@ -1,0 +1,47 @@
+# teo:union-de-dominados
+# Teorema
+theorem teo_union_de_dominados: forall kappa, F:
+    ((ordinal(kappa) and omega <= kappa) and dominado(F, kappa))
+    and (forall x: x in F -> dominado(x, kappa)) -> dominado(union(F), kappa)
+proof
+  box b1a: let kappa, F
+    box b1b: assume n1: ((ordinal(kappa) and omega <= kappa) and dominado(F, kappa))
+        and (forall x: x in F -> dominado(x, kappa))
+      n2: ordinal(kappa)                                      by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: dominado(F, kappa)                                  by part n1
+      n5: forall x: x in F -> dominado(x, kappa)              by part n1
+      n6: exists G: forall x: x in F -> app(val(G, x), x, kappa) and iny(val(G, x))
+          by apply lema_inyecciones_simultaneas(F, kappa), n5
+      n7: dominado(kappa, kappa)                              by prop_dominacion_reflexiva(kappa)
+      n8a: (ordinal(kappa) and omega <= kappa) and dominado(F, kappa)  by part n1
+      n8b: ((ordinal(kappa) and omega <= kappa) and dominado(F, kappa)) and dominado(kappa, kappa)
+          by both n8a, n7
+      n8: dominado(prod(F, kappa), kappa)                     by apply cor_producto_bajo_ordinal(kappa, F, kappa), n8b
+      box b9a: let G; assume n9: forall x: x in F -> app(val(G, x), x, kappa) and iny(val(G, x))
+        n10: forall y: y in union(F) -> exists p: p in prod(F, kappa)
+            and (y in pri(p) and val(val(G, pri(p)), y) = seg(p))
+            by apply lema_union_de_dominados(F, G, kappa), n9
+        n11: forall p, y, z: (p in prod(F, kappa) and (y in pri(p) and val(val(G, pri(p)), y) = seg(p)))
+            and (z in pri(p) and val(val(G, pri(p)), z) = seg(p)) -> y = z
+            by apply lema_union_de_dominados_unico(F, G, kappa), n9
+        n12a: ordinal(kappa) and dominado(prod(F, kappa), kappa)  by both n2, n8
+        n12b: (ordinal(kappa) and dominado(prod(F, kappa), kappa))
+            and (forall y: y in union(F) -> exists p: p in prod(F, kappa)
+            and (y in pri(p) and val(val(G, pri(p)), y) = seg(p)))
+            by both n12a, n10
+        n12c: ((ordinal(kappa) and dominado(prod(F, kappa), kappa))
+            and (forall y: y in union(F) -> exists p: p in prod(F, kappa)
+            and (y in pri(p) and val(val(G, pri(p)), y) = seg(p))))
+            and (forall p, y, z:
+            (p in prod(F, kappa) and (y in pri(p) and val(val(G, pri(p)), y) = seg(p)))
+            and (z in pri(p) and val(val(G, pri(p)), z) = seg(p)) -> y = z)
+            by both n12b, n11
+        n12: dominado(union(F), kappa)
+            by apply teo_imagen_dominada{x, y => y in pri(x) and val(val(G, pri(x)), y) = seg(x)}(kappa,
+                prod(F, kappa), union(F)), n12c
+      n13: dominado(union(F), kappa)                          by obtain n6, b9a
+    n14: ((ordinal(kappa) and omega <= kappa) and dominado(F, kappa))
+        and (forall x: x in F -> dominado(x, kappa)) -> dominado(union(F), kappa)
+        by intro b1b
+qed by intro b1a

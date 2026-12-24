@@ -1,0 +1,156 @@
+# lema:isomorfismo-finito-vuelta
+# Lema (Paso de vuelta)
+theorem lema_isomorfismo_finito_vuelta: forall R, A, Q, B, p, b:
+    ((ord_denso(R, A) and ord_total(Q, B))
+    and ((p subset prod(A, B) and finito(dom(p)))
+    and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and b in B -> exists a: a in A
+    and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+    and (tuple(a, x) in R <-> tuple(b, y) in Q))
+proof
+  box b1a: let R, A, Q, B, p, b
+    box b1b: assume n1:
+        ((ord_denso(R, A) and ord_total(Q, B))
+        and ((p subset prod(A, B) and finito(dom(p)))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and b in B
+      n2: ord_denso(R, A)                                     by part n1
+      n3: ord_total(Q, B)                                     by part n1
+      n4: p subset prod(A, B)                                 by part n1
+      n5: finito(dom(p))                                      by part n1
+      n6: forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by part n1
+      n7: b in B                                              by part n1
+      n8: forall q: q in p -> q in prod(A, B)                 by apply def subset(p, prod(A, B)), n4
+      box b9a: let x, y
+        box b9b: assume n9: tuple(x, y) in inversa(p)
+          n10: tuple(y, x) in p                               by apply prop_inversa_par(p, y, x), n9
+          n11: tuple(y, x) in p -> tuple(y, x) in prod(A, B)  by n8(tuple(y, x))
+          n12: tuple(y, x) in prod(A, B)                      by apply n11, n10
+          n13: y in A and x in B                              by apply prop_par_en_producto(A, B, y, x), n12
+          n14a: x in B                                        by part n13
+          n14b: y in A                                        by part n13
+          n14: x in B and y in A                              by both n14a, n14b
+          n15: tuple(x, y) in prod(B, A)                      by apply prop_par_en_producto(B, A, x, y), n14
+        n16: tuple(x, y) in inversa(p) -> tuple(x, y) in prod(B, A)  by intro b9b
+      n17: forall x, y: tuple(x, y) in inversa(p) -> tuple(x, y) in prod(B, A)  by intro b9a
+      n18: rel(inversa(p))                                    by prop_inversa_relacion(p)
+      n19a: rel(inversa(p)) and (forall x, y: tuple(x, y) in inversa(p) -> tuple(x, y) in prod(B, A))
+          by both n18, n17
+      n19: inversa(p) subset prod(B, A)                       by apply lema_relacion_inclusion(inversa(p), prod(B, A)), n19a
+      n20: im(inversa(p)) = dom(p)                            by prop_imagen_inversa(p)
+      n21: finito(im(inversa(p)))                             by rewrite n20, n5
+      box b22a: let x, y, u, v
+        n22: tuple(x, y) in inversa(p) <-> tuple(y, x) in p   by prop_inversa_par(p, y, x)
+        n23: tuple(u, v) in inversa(p) <-> tuple(v, u) in p   by prop_inversa_par(p, v, u)
+        n24: tuple(y, x) in p and tuple(v, u) in p -> (tuple(y, v) in R <-> tuple(x, u) in Q)
+            by n6(y, x, v, u)
+        box b25a: assume n25a: tuple(x, y) in inversa(p) and tuple(u, v) in inversa(p)
+          box b25b: assume n25b: tuple(x, u) in Q
+            n25c: tuple(x, y) in inversa(p)                   by part n25a
+            n25d: tuple(y, x) in p                            by apply n22, n25c
+            n25e: tuple(u, v) in inversa(p)                   by part n25a
+            n25f: tuple(v, u) in p                            by apply n23, n25e
+            n25g: tuple(y, x) in p and tuple(v, u) in p       by both n25d, n25f
+            n25h: tuple(y, v) in R                            by apply n24, n25g, n25b
+          box b25c: assume n25i: tuple(y, v) in R
+            n25j: tuple(x, y) in inversa(p)                   by part n25a
+            n25k: tuple(y, x) in p                            by apply n22, n25j
+            n25l: tuple(u, v) in inversa(p)                   by part n25a
+            n25m: tuple(v, u) in p                            by apply n23, n25l
+            n25n: tuple(y, x) in p and tuple(v, u) in p       by both n25k, n25m
+            n25o: tuple(x, u) in Q                            by apply n24, n25n, n25i
+          n25p: tuple(x, u) in Q <-> tuple(y, v) in R         by iff b25b, b25c
+        n25: tuple(x, y) in inversa(p) and tuple(u, v) in inversa(p)
+            -> (tuple(x, u) in Q <-> tuple(y, v) in R)
+            by intro b25a
+      n26: forall x, y, u, v: tuple(x, y) in inversa(p) and tuple(u, v) in inversa(p)
+          -> (tuple(x, u) in Q <-> tuple(y, v) in R)
+          by intro b22a
+      n27a: ord_total(Q, B) and ord_denso(R, A)               by both n3, n2
+      n27b: inversa(p) subset prod(B, A) and finito(im(inversa(p)))  by both n19, n21
+      n27c: (inversa(p) subset prod(B, A) and finito(im(inversa(p))))
+          and (forall x, y, u, v: tuple(x, y) in inversa(p) and tuple(u, v) in inversa(p)
+          -> (tuple(x, u) in Q <-> tuple(y, v) in R))
+          by both n27b, n26
+      n27d: (ord_total(Q, B) and ord_denso(R, A))
+          and ((inversa(p) subset prod(B, A) and finito(im(inversa(p))))
+          and (forall x, y, u, v: tuple(x, y) in inversa(p) and tuple(u, v) in inversa(p)
+          -> (tuple(x, u) in Q <-> tuple(y, v) in R)))
+          by both n27a, n27c
+      n27e: ((ord_total(Q, B) and ord_denso(R, A))
+          and ((inversa(p) subset prod(B, A) and finito(im(inversa(p))))
+          and (forall x, y, u, v: tuple(x, y) in inversa(p) and tuple(u, v) in inversa(p)
+          -> (tuple(x, u) in Q <-> tuple(y, v) in R)))) and b in B
+          by both n27d, n7
+      n27: exists a: a in A
+          and (forall x, y: tuple(x, y) in inversa(p) -> (tuple(x, b) in Q <-> tuple(y, a) in R)
+          and (tuple(b, x) in Q <-> tuple(a, y) in R))
+          by apply lema_isomorfismo_finito_ida(Q, B, R, A, inversa(p), b), n27e
+      box b28a: let a; assume n28: a in A
+          and (forall x, y: tuple(x, y) in inversa(p) -> (tuple(x, b) in Q <-> tuple(y, a) in R)
+          and (tuple(b, x) in Q <-> tuple(a, y) in R))
+        n29: a in A                                           by part n28
+        n30: forall x, y: tuple(x, y) in inversa(p) -> (tuple(x, b) in Q <-> tuple(y, a) in R)
+            and (tuple(b, x) in Q <-> tuple(a, y) in R)
+            by part n28
+        box b31a: let c, d
+          n31: tuple(d, c) in inversa(p) <-> tuple(c, d) in p  by prop_inversa_par(p, c, d)
+          n32: tuple(d, c) in inversa(p) -> (tuple(d, b) in Q <-> tuple(c, a) in R)
+              and (tuple(b, d) in Q <-> tuple(a, c) in R)
+              by n30(d, c)
+          box b33a: assume n33a: tuple(c, d) in p
+            box b33b: assume n33b: tuple(c, a) in R
+              n33c: tuple(d, c) in inversa(p)                 by apply n31, n33a
+              n33d: (tuple(d, b) in Q <-> tuple(c, a) in R) and (tuple(b, d) in Q <-> tuple(a, c) in R)
+                  by apply n32, n33c
+              n33e: tuple(d, b) in Q <-> tuple(c, a) in R     by part n33d
+              n33f: tuple(d, b) in Q                          by apply n33e, n33b
+            box b33c: assume n33g: tuple(d, b) in Q
+              n33h: tuple(d, c) in inversa(p)                 by apply n31, n33a
+              n33i: (tuple(d, b) in Q <-> tuple(c, a) in R) and (tuple(b, d) in Q <-> tuple(a, c) in R)
+                  by apply n32, n33h
+              n33j: tuple(d, b) in Q <-> tuple(c, a) in R     by part n33i
+              n33k: tuple(c, a) in R                          by apply n33j, n33g
+            n33l: tuple(c, a) in R <-> tuple(d, b) in Q       by iff b33b, b33c
+            box b33d: assume n33m: tuple(a, c) in R
+              n33n: tuple(d, c) in inversa(p)                 by apply n31, n33a
+              n33o: (tuple(d, b) in Q <-> tuple(c, a) in R) and (tuple(b, d) in Q <-> tuple(a, c) in R)
+                  by apply n32, n33n
+              n33p: tuple(b, d) in Q <-> tuple(a, c) in R     by part n33o
+              n33q: tuple(b, d) in Q                          by apply n33p, n33m
+            box b33e: assume n33r: tuple(b, d) in Q
+              n33s: tuple(d, c) in inversa(p)                 by apply n31, n33a
+              n33t: (tuple(d, b) in Q <-> tuple(c, a) in R) and (tuple(b, d) in Q <-> tuple(a, c) in R)
+                  by apply n32, n33s
+              n33u: tuple(b, d) in Q <-> tuple(a, c) in R     by part n33t
+              n33v: tuple(a, c) in R                          by apply n33u, n33r
+            n33w: tuple(a, c) in R <-> tuple(b, d) in Q       by iff b33d, b33e
+            n33x: (tuple(c, a) in R <-> tuple(d, b) in Q) and (tuple(a, c) in R <-> tuple(b, d) in Q)
+                by both n33l, n33w
+          n33: tuple(c, d) in p -> (tuple(c, a) in R <-> tuple(d, b) in Q)
+              and (tuple(a, c) in R <-> tuple(b, d) in Q)
+              by intro b33a
+        n34: forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+            and (tuple(a, x) in R <-> tuple(b, y) in Q)
+            by intro b31a
+        n35: a in A and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+            and (tuple(a, x) in R <-> tuple(b, y) in Q))
+            by both n29, n34
+        n36: exists a: a in A
+            and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+            and (tuple(a, x) in R <-> tuple(b, y) in Q))
+            by witness a for n35
+      n37: exists a: a in A
+          and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+          and (tuple(a, x) in R <-> tuple(b, y) in Q))
+          by obtain n27, b28a
+    n38: ((ord_denso(R, A) and ord_total(Q, B))
+        and ((p subset prod(A, B) and finito(dom(p)))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and b in B -> exists a: a in A
+        and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+        and (tuple(a, x) in R <-> tuple(b, y) in Q))
+        by intro b1b
+qed by intro b1a

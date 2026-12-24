@@ -1,0 +1,83 @@
+# prop:sucesiones-finalmente-constantes
+# Proposición
+theorem prop_sucesiones_finalmente_constantes: forall kappa, A, q:
+    ((ordinal(kappa) and omega <= kappa) and dominado(A, kappa)) and q in A
+    -> dominado(sep{x => exists n: n in omega
+    and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A)), kappa)
+proof
+  box b1a: let kappa, A, q
+    box b1b: assume n1: ((ordinal(kappa) and omega <= kappa) and dominado(A, kappa)) and q in A
+      n2: (ordinal(kappa) and omega <= kappa) and dominado(A, kappa)  by part n1
+      n3: q in A                                              by part n1
+      n4: ordinal(kappa)                                      by part n1
+      n5: dominado(finseq(A), kappa)                          by apply teo_sucesiones_finitas_ordinal(kappa, A), n2
+      box b6a: let p
+        box b6b: assume n6:
+            p in sep{x => exists n: n in omega
+            and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A))
+          n7: p in funcs(omega, A)
+              and (exists n: n in omega and (forall k: k in omega and n <= k -> val(p, k) = q))
+              by apply prop_separacion_elementos{x => exists n: n in omega
+                  and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A), p), n6
+          n8: p in funcs(omega, A)                            by part n7
+          n9: exists n: n in omega and (forall k: k in omega and n <= k -> val(p, k) = q)  by part n7
+          n10: app(p, omega, A)                               by apply prop_conjunto_funciones_elementos(p, omega, A), n8
+          box b11a: let n; assume n11: n in omega and (forall k: k in omega and n <= k -> val(p, k) = q)
+            n12a: q in A and app(p, omega, A)                 by both n3, n10
+            n12b: n in omega                                  by part n11
+            n12c: (q in A and app(p, omega, A)) and n in omega  by both n12a, n12b
+            n12d: forall k: k in omega and n <= k -> val(p, k) = q  by part n11
+            n12: ((q in A and app(p, omega, A)) and n in omega)
+                and (forall k: k in omega and n <= k -> val(p, k) = q)
+                by both n12c, n12d
+            n13: exists s: s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q)))
+                by apply lema_sucesion_truncada(q, A, p, n), n12
+          n14: exists s: s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q)))
+              by obtain n9, b11a
+        n15: p in sep{x => exists n: n in omega
+            and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A)) -> exists s:
+            s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q)))
+            by intro b6b
+      n16: forall p:
+          p in sep{x => exists n: n in omega
+          and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A)) -> exists s:
+          s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q)))
+          by intro b6a
+      box b17a: let s, p, r
+        box b17b: assume n17: (s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q))))
+            and r = (s cup prod(dif(omega, dom(s)), pair(q, q)))
+          n18: p = (s cup prod(dif(omega, dom(s)), pair(q, q)))  by part n17
+          n19: r = (s cup prod(dif(omega, dom(s)), pair(q, q)))  by part n17
+          n20: p = r                                          by rewrite n19, n18
+        n21: (s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q))))
+            and r = (s cup prod(dif(omega, dom(s)), pair(q, q))) -> p = r
+            by intro b17b
+      n22: forall s, p, r: (s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q))))
+          and r = (s cup prod(dif(omega, dom(s)), pair(q, q))) -> p = r
+          by intro b17a
+      n23a: ordinal(kappa) and dominado(finseq(A), kappa)     by both n4, n5
+      n23b: (ordinal(kappa) and dominado(finseq(A), kappa))
+          and (forall p:
+          p in sep{x => exists n: n in omega
+          and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A)) -> exists s:
+          s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q))))
+          by both n23a, n16
+      n23c: ((ordinal(kappa) and dominado(finseq(A), kappa))
+          and (forall p:
+          p in sep{x => exists n: n in omega
+          and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A)) -> exists s:
+          s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q)))))
+          and (forall s, p, r: (s in finseq(A) and p = (s cup prod(dif(omega, dom(s)), pair(q, q))))
+          and r = (s cup prod(dif(omega, dom(s)), pair(q, q))) -> p = r)
+          by both n23b, n22
+      n23: dominado(sep{x => exists n: n in omega
+          and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A)), kappa)
+          by apply teo_imagen_dominada{x, y => y = (x cup prod(dif(omega, dom(x)), pair(q, q)))}(kappa,
+              finseq(A),
+              sep{x => exists n: n in omega
+              and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A))), n23c
+    n24: ((ordinal(kappa) and omega <= kappa) and dominado(A, kappa)) and q in A
+        -> dominado(sep{x => exists n: n in omega
+        and (forall k: k in omega and n <= k -> val(x, k) = q)}(funcs(omega, A)), kappa)
+        by intro b1b
+qed by intro b1a

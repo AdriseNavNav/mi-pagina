@@ -1,0 +1,40 @@
+# lema:interseccion-dos-cotas
+# Lema
+theorem lema_interseccion_dos_cotas: forall Y, X, U, Z, V: cap(Y, X) subset U and cap(Z, X) subset V
+    -> cap(cap(Y, Z), X) subset cap(U, V)
+proof
+  box b1a: let Y, X, U, Z, V
+    box b1b: assume n1: cap(Y, X) subset U and cap(Z, X) subset V
+      n2: cap(Y, X) subset U                                  by part n1
+      n3: cap(Z, X) subset V                                  by part n1
+      n4: forall z: z in cap(Y, X) -> z in U                  by apply def subset(cap(Y, X), U), n2
+      n5: forall z: z in cap(Z, X) -> z in V                  by apply def subset(cap(Z, X), V), n3
+      box b6a: let z
+        box b6b: assume n6: z in cap(cap(Y, Z), X)
+          n7: z in cap(cap(Y, Z), X) <-> z in cap(Y, Z) and z in X
+              by prop_interseccion_elementos(cap(Y, Z), X, z)
+          n8: z in cap(Y, Z) <-> z in Y and z in Z            by prop_interseccion_elementos(Y, Z, z)
+          n9: z in cap(Y, X) <-> z in Y and z in X            by prop_interseccion_elementos(Y, X, z)
+          n10: z in cap(Z, X) <-> z in Z and z in X           by prop_interseccion_elementos(Z, X, z)
+          n11: z in cap(Y, X) -> z in U                       by n4(z)
+          n12: z in cap(Z, X) -> z in V                       by n5(z)
+          n13: z in cap(U, V) <-> z in U and z in V           by prop_interseccion_elementos(U, V, z)
+          n14a: z in cap(Y, Z) and z in X                     by apply n7, n6
+          n14b: z in cap(Y, Z)                                by part n14a
+          n14c: z in Y and z in Z                             by apply n8, n14b
+          n14d: z in Y                                        by part n14c
+          n14e: z in X                                        by part n14a
+          n14f: z in Y and z in X                             by both n14d, n14e
+          n14g: z in cap(Y, X)                                by apply n9, n14f
+          n14h: z in U                                        by apply n11, n14g
+          n14i: z in Z                                        by part n14c
+          n14j: z in Z and z in X                             by both n14i, n14e
+          n14k: z in cap(Z, X)                                by apply n10, n14j
+          n14l: z in V                                        by apply n12, n14k
+          n14m: z in U and z in V                             by both n14h, n14l
+          n14: z in cap(U, V)                                 by apply n13, n14m
+        n15: z in cap(cap(Y, Z), X) -> z in cap(U, V)         by intro b6b
+      n16: forall z: z in cap(cap(Y, Z), X) -> z in cap(U, V)  by intro b6a
+      n17: cap(cap(Y, Z), X) subset cap(U, V)                 by apply def subset(cap(cap(Y, Z), X), cap(U, V)), n16
+    n18: cap(Y, X) subset U and cap(Z, X) subset V -> cap(cap(Y, Z), X) subset cap(U, V)  by intro b1b
+qed by intro b1a

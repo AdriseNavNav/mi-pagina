@@ -1,0 +1,110 @@
+# lema:finitos-acotados
+# Lema
+theorem lema_finitos_acotados: forall lambda: limite(lambda) -> forall n: n in omega -> forall f:
+    app(f, n, lambda) -> exists gamma: gamma in lambda and (forall xi: xi in n -> val(f, xi) in gamma)
+proof
+  box b1a: let lambda
+    box b1b: assume n1: limite(lambda)
+      n2: ordinal(lambda)                                     by apply prop_limite_ordinal(lambda), n1
+      n3: 0 < lambda                                          by apply prop_limite_positivo(lambda), n1
+      n4: 0 in lambda                                         by apply def <(0, lambda), n3
+      box b5a: let f
+        box b5b: let i
+          n5: not i in 0                                      by prop_cero_sin_elementos(i)
+          box b6a: assume n6a: i in 0
+            n6b: false                                        by apply n5, n6a
+            n6c: val(f, i) in 0                               by absurd n6b
+          n6: i in 0 -> val(f, i) in 0                        by intro b6a
+        n7: forall i: i in 0 -> val(f, i) in 0                by intro b5b
+        n8: 0 in lambda and (forall i: i in 0 -> val(f, i) in 0)  by both n4, n7
+        n9: exists gamma: gamma in lambda and (forall i: i in 0 -> val(f, i) in gamma)  by witness 0 for n8
+        box b10a: assume n10a: app(f, 0, lambda)
+          n10b: exists gamma: gamma in lambda and (forall i: i in 0 -> val(f, i) in gamma)  by n9
+        n10: app(f, 0, lambda) -> exists gamma: gamma in lambda and (forall i: i in 0 -> val(f, i) in gamma)
+            by intro b10a
+      n11: forall f: app(f, 0, lambda) -> exists gamma: gamma in lambda
+          and (forall i: i in 0 -> val(f, i) in gamma)
+          by intro b5a
+      box b12a: let n
+        box b12b: assume n12: n in omega
+            and (forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+            and (forall i: i in n -> val(f, i) in gamma))
+          n13: n in omega                                     by part n12
+          n14: forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+              and (forall i: i in n -> val(f, i) in gamma)
+              by part n12
+          box b15a: let f
+            box b15b: assume n15: app(f, suc(n), lambda)
+              n16a: n <= suc(n)                               by apply aux_ord_md(n, suc(n)), prop_menor_que_sucesor(n)
+              n16b: ordinal(n)                                by apply prop_natural_ordinal(n), n13
+              n16c: ordinal(suc(n))                           by apply prop_sucesor_ordinal(n), n16b
+              n16: n subset suc(n)                            by apply aux_odn_dsub(suc(n), n), n16c, n16a
+              n17a: app(f, suc(n), lambda) and n subset suc(n)  by both n15, n16
+              n17: app(restr(f, n), n, lambda)
+                  by apply prop_restriccion_aplicacion(f, suc(n), lambda, n), n17a
+              n18: app(restr(f, n), n, lambda) -> exists gamma: gamma in lambda
+                  and (forall i: i in n -> val(restr(f, n), i) in gamma)
+                  by n14(restr(f, n))
+              n19: exists gamma: gamma in lambda and (forall i: i in n -> val(restr(f, n), i) in gamma)
+                  by apply n18, n17
+              box b20a: let gamma; assume n20: gamma in lambda
+                  and (forall i: i in n -> val(restr(f, n), i) in gamma)
+                n21a: limite(lambda) and n in omega           by both n1, n13
+                n21b: (limite(lambda) and n in omega) and app(f, suc(n), lambda)  by both n21a, n15
+                n21: ((limite(lambda) and n in omega) and app(f, suc(n), lambda))
+                    and (gamma in lambda and (forall i: i in n -> val(restr(f, n), i) in gamma))
+                    by both n21b, n20
+                n22: exists gamma: gamma in lambda and (forall i: i in suc(n) -> val(f, i) in gamma)
+                    by apply lema_acotacion_agrega_uno(lambda, n, f, gamma), n21
+              n23: exists gamma: gamma in lambda and (forall i: i in suc(n) -> val(f, i) in gamma)
+                  by obtain n19, b20a
+            n24: app(f, suc(n), lambda) -> exists gamma: gamma in lambda
+                and (forall i: i in suc(n) -> val(f, i) in gamma)
+                by intro b15b
+          n25: forall f: app(f, suc(n), lambda) -> exists gamma: gamma in lambda
+              and (forall i: i in suc(n) -> val(f, i) in gamma)
+              by intro b15a
+        n26: n in omega
+            and (forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+            and (forall i: i in n -> val(f, i) in gamma)) -> forall f: app(f, suc(n), lambda)
+            -> exists gamma: gamma in lambda and (forall i: i in suc(n) -> val(f, i) in gamma)
+            by intro b12b
+        box b27a: assume n27a: n in omega
+          box b27b: assume n27b: forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+              and (forall i: i in n -> val(f, i) in gamma)
+            n27c: n in omega
+                and (forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+                and (forall i: i in n -> val(f, i) in gamma))
+                by both n27a, n27b
+            n27d: forall f: app(f, suc(n), lambda) -> exists gamma: gamma in lambda
+                and (forall i: i in suc(n) -> val(f, i) in gamma)
+                by apply n26, n27c
+          n27e: (forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+              and (forall i: i in n -> val(f, i) in gamma)) -> forall f: app(f, suc(n), lambda)
+              -> exists gamma: gamma in lambda and (forall i: i in suc(n) -> val(f, i) in gamma)
+              by intro b27b
+        n27: n in omega
+            -> (forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+            and (forall i: i in n -> val(f, i) in gamma)) -> forall f: app(f, suc(n), lambda)
+            -> exists gamma: gamma in lambda and (forall i: i in suc(n) -> val(f, i) in gamma)
+            by intro b27a
+      n28: forall n: n in omega
+          -> (forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+          and (forall xi: xi in n -> val(f, xi) in gamma)) -> forall f: app(f, suc(n), lambda)
+          -> exists gamma: gamma in lambda and (forall i: i in suc(n) -> val(f, i) in gamma)
+          by intro b12a
+      n29a: (forall f: app(f, 0, lambda) -> exists gamma: gamma in lambda
+          and (forall i: i in 0 -> val(f, i) in gamma))
+          and (forall n: n in omega
+          -> (forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+          and (forall xi: xi in n -> val(f, xi) in gamma)) -> forall f: app(f, suc(n), lambda)
+          -> exists gamma: gamma in lambda and (forall i: i in suc(n) -> val(f, i) in gamma))
+          by both n11, n28
+      n29: forall n: n in omega -> forall f: app(f, n, lambda) -> exists gamma: gamma in lambda
+          and (forall xi: xi in n -> val(f, xi) in gamma)
+          by apply cor_induccion_esquema{x => forall f: app(f, x, lambda) -> exists gamma: gamma in lambda
+              and (forall xi: xi in x -> val(f, xi) in gamma)}, n29a
+    n30: limite(lambda) -> forall n: n in omega -> forall f: app(f, n, lambda) -> exists gamma:
+        gamma in lambda and (forall xi: xi in n -> val(f, xi) in gamma)
+        by intro b1b
+qed by intro b1a

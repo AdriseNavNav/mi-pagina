@@ -1,0 +1,113 @@
+# prop:regular-union-pequena
+# Proposición
+theorem prop_regular_union_pequena: forall kappa, F: (regular(kappa) and dominado_est(F, kappa))
+    and (forall x: x in F -> dominado_est(x, kappa)) -> dominado_est(union(F), kappa)
+proof
+  box b1a: let kappa, F
+    box b1b: assume n1: (regular(kappa) and dominado_est(F, kappa))
+        and (forall x: x in F -> dominado_est(x, kappa))
+      n2: regular(kappa)                                      by part n1
+      n3: dominado_est(F, kappa)                              by part n1
+      n4: forall x: x in F -> dominado_est(x, kappa)          by part n1
+      n5: (cardinal(kappa) and omega <= kappa) and cofinalidad(kappa) = kappa
+          by apply def regular(kappa), n2
+      n6: cardinal(kappa)                                     by part n5
+      n7: omega <= kappa                                      by part n5
+      n8: cofinalidad(kappa) = kappa                          by part n5
+      n9: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n6
+      n10: ordinal(omega)                                     by prop_omega_ordinal
+      box b11a: assume n11: omega = kappa
+        n12: dominado_est(F, omega)                           by rewrite n11, n3
+        n13: finito(F)                                        by apply lema_menor_que_omega_finito(F), n12
+        box b14a: let x
+          n14: x in F -> dominado_est(x, kappa)               by n4(x)
+          box b15a: assume n15: x in F
+            n16: dominado_est(x, kappa)                       by apply n14, n15
+            n17: dominado_est(x, omega)                       by rewrite n11, n16
+            n18: finito(x)                                    by apply lema_menor_que_omega_finito(x), n17
+          n19: x in F -> finito(x)                            by intro b15a
+        n20: forall x: x in F -> finito(x)                    by intro b14a
+        n21a: finito(F) and (forall x: x in F -> finito(x))   by both n13, n20
+        n21: finito(union(F))                                 by apply prop_union_familia_finita(F), n21a
+        n22: dominado_est(union(F), omega)                    by apply lema_menor_que_omega_finito(union(F)), n21
+        n23: dominado_est(union(F), kappa)                    by rewrite n11, n22
+      box b24a: assume n24: omega < kappa
+        n25: card(kappa) = kappa                              by apply cor_cardinal_de_cardinal(kappa), n6
+        n26: card(F) < card(kappa)                            by apply teo_cardinales_menor(F, kappa), n3
+        n27: card(F) < kappa                                  by rewrite n25, n26
+        n28: equip(F, card(F))                                by teo_equipotente_a_su_cardinal(F)
+        n29: dominado(F, card(F))                             by apply prop_equipotencia_dominacion(F, card(F)), n28
+        n30: cardinal(card(F))                                by prop_cardinal_de_conjunto_es_cardinal(F)
+        n31: ordinal(card(F))                                 by apply prop_cardinal_es_ordinal(card(F)), n30
+        n32: card(F) < cofinalidad(kappa)                     by rewrite n8, n27
+        box b33a: let x
+          n33: x in F -> dominado_est(x, kappa)               by n4(x)
+          box b34a: assume n34: x in F
+            n35: dominado_est(x, kappa)                       by apply n33, n34
+            n36: card(x) < card(kappa)                        by apply teo_cardinales_menor(x, kappa), n35
+            n37: card(x) < kappa                              by rewrite n25, n36
+            n38: card(x) in kappa                             by apply def <(card(x), kappa), n37
+          n39: x in F -> card(x) in kappa                     by intro b34a
+        n40: forall x: x in F -> card(x) in kappa             by intro b33a
+        n41a: ordinal(kappa) and ordinal(card(F))             by both n9, n31
+        n41b: (ordinal(kappa) and ordinal(card(F))) and card(F) < cofinalidad(kappa)  by both n41a, n32
+        n41c: ((ordinal(kappa) and ordinal(card(F))) and card(F) < cofinalidad(kappa))
+            and dominado(F, card(F))
+            by both n41b, n29
+        n41: (((ordinal(kappa) and ordinal(card(F))) and card(F) < cofinalidad(kappa))
+            and dominado(F, card(F))) and (forall x: x in F -> card(x) in kappa)
+            by both n41c, n40
+        n42: exists gamma: gamma in kappa and (forall x: x in F -> card(x) in gamma)
+            by apply lema_cardinales_de_miembros_acotados(kappa, card(F), F), n41
+        box b43a: let gamma; assume n43: gamma in kappa and (forall x: x in F -> card(x) in gamma)
+          n44: gamma in kappa                                 by part n43
+          n45: forall x: x in F -> card(x) in gamma           by part n43
+          n46a: ordinal(kappa) and gamma in kappa             by both n9, n44
+          n46: ordinal(gamma)                                 by apply lem_elemento_ordinal(kappa, gamma), n46a
+          n47: gamma < kappa                                  by apply def <(gamma, kappa), n44
+          box b48a: let x
+            n48: x in F -> card(x) in gamma                   by n45(x)
+            box b49a: assume n49: x in F
+              n50: card(x) in gamma                           by apply n48, n49
+              n51a: ordinal(gamma) and card(x) in gamma       by both n46, n50
+              n51: ordinal(card(x))                           by apply lem_elemento_ordinal(gamma, card(x)), n51a
+              n52a: card(x) < gamma                           by apply def <(card(x), gamma), n50
+              n52: card(x) <= gamma                           by apply aux_ord_md(card(x), gamma), n52a
+              n53a: ordinal(gamma) and card(x) <= gamma       by both n46, n52
+              n53: dominado(card(x), gamma)                   by apply lema_menor_igual_dominado(gamma, card(x)), n53a
+              n54: equip(x, card(x))                          by teo_equipotente_a_su_cardinal(x)
+              n55: dominado(x, card(x))                       by apply prop_equipotencia_dominacion(x, card(x)), n54
+              n56a: dominado(x, card(x)) and dominado(card(x), gamma)  by both n55, n53
+              n56: dominado(x, gamma)                         by apply prop_dominacion_transitiva(x, card(x), gamma), n56a
+            n57: x in F -> dominado(x, gamma)                 by intro b49a
+          n58: forall x: x in F -> dominado(x, gamma)         by intro b48a
+          n59a: cardinal(kappa) and omega < kappa             by both n6, n24
+          n59b: (cardinal(kappa) and omega < kappa) and card(F) < kappa  by both n59a, n27
+          n59c: ((cardinal(kappa) and omega < kappa) and card(F) < kappa) and gamma < kappa
+              by both n59b, n47
+          n59d: (((cardinal(kappa) and omega < kappa) and card(F) < kappa) and gamma < kappa)
+              and dominado(F, card(F))
+              by both n59c, n29
+          n59: ((((cardinal(kappa) and omega < kappa) and card(F) < kappa) and gamma < kappa)
+              and dominado(F, card(F))) and (forall x: x in F -> dominado(x, gamma))
+              by both n59d, n58
+          n60: dominado_est(union(F), kappa)                  by apply lema_union_bajo_cotas(kappa, card(F), gamma, F), n59
+        n61: dominado_est(union(F), kappa)                    by obtain n42, b43a
+      box b62a: assume n62a: not (omega = kappa or omega < kappa)
+        box b62b: assume n62b: omega = kappa
+          n62c: omega = kappa or omega < kappa                by either n62b
+          n62d: false                                         by apply n62a, n62c
+        n62e: omega != kappa                                  by intro b62b
+        box b62c: assume n62f: omega < kappa
+          n62g: omega = kappa or omega < kappa                by either n62f
+          n62h: false                                         by apply n62a, n62g
+        n62i: not omega < kappa                               by intro b62c
+        n62j: kappa <= omega                                  by apply aux_odn_nm(omega, kappa), n10, n9, n62i
+        n62k: omega = kappa                                   by apply aux_odn_anti(kappa, omega), n9, n7, n62j
+        n62l: false                                           by apply n62e, n62k
+      n62: omega = kappa or omega < kappa                     by contradiction b62a
+      n63: dominado_est(union(F), kappa)                      by cases n62, b11a, b24a
+    n64: (regular(kappa) and dominado_est(F, kappa)) and (forall x: x in F -> dominado_est(x, kappa))
+        -> dominado_est(union(F), kappa)
+        by intro b1b
+qed by intro b1a

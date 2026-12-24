@@ -1,0 +1,51 @@
+# lema:pares-transitiva
+# Lema
+theorem lema_pares_transitiva: forall R, M, N: R subset prod(prod(M, N), prod(M, N))
+    and (forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+    and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R) -> transitiva(R)
+proof
+  box b1a: let R, M, N
+    box b1b: assume n1: R subset prod(prod(M, N), prod(M, N))
+        and (forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+        and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R)
+      n2: R subset prod(prod(M, N), prod(M, N))               by part n1
+      n3: forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+          and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R
+          by part n1
+      box b4a: let x, y, z
+        box b4b: assume n4: tuple(x, y) in R and tuple(y, z) in R
+          n5: tuple(x, y) in R                                by part n4
+          n6: tuple(y, z) in R                                by part n4
+          n7a: R subset prod(prod(M, N), prod(M, N)) and tuple(x, y) in R  by both n2, n5
+          n7: exists a, b, c, d: x = tuple(a, b) and y = tuple(c, d)
+              by apply lema_relacion_pares_componentes(R, M, N, x, y), n7a
+          n8a: R subset prod(prod(M, N), prod(M, N)) and tuple(y, z) in R  by both n2, n6
+          n8: exists i, j, e, f: y = tuple(i, j) and z = tuple(e, f)
+              by apply lema_relacion_pares_componentes(R, M, N, y, z), n8a
+          box b9a: let a, b, c, d; assume n9: x = tuple(a, b) and y = tuple(c, d)
+            n10: x = tuple(a, b)                              by part n9
+            n11: y = tuple(c, d)                              by part n9
+            box b12a: let i, j, e, f; assume n12: y = tuple(i, j) and z = tuple(e, f)
+              n13: z = tuple(e, f)                            by part n12
+              n14a: tuple(tuple(a, b), y) in R                by rewrite n10, n5
+              n14: tuple(tuple(a, b), tuple(c, d)) in R       by rewrite n11, n14a
+              n15a: tuple(tuple(c, d), z) in R                by rewrite n11, n6
+              n15: tuple(tuple(c, d), tuple(e, f)) in R       by rewrite n13, n15a
+              n16: tuple(tuple(a, b), tuple(c, d)) in R and tuple(tuple(c, d), tuple(e, f)) in R
+                  -> tuple(tuple(a, b), tuple(e, f)) in R
+                  by n3(a, b, c, d, e, f)
+              n17a: tuple(tuple(a, b), tuple(c, d)) in R and tuple(tuple(c, d), tuple(e, f)) in R
+                  by both n14, n15
+              n17: tuple(tuple(a, b), tuple(e, f)) in R       by apply n16, n17a
+              n18a: tuple(x, tuple(e, f)) in R                by rewrite n10, n17
+              n18: tuple(x, z) in R                           by rewrite n13, n18a
+            n19: tuple(x, z) in R                             by obtain n8, b12a
+          n20: tuple(x, z) in R                               by obtain n7, b9a
+        n21: tuple(x, y) in R and tuple(y, z) in R -> tuple(x, z) in R  by intro b4b
+      n22: forall x, y, z: tuple(x, y) in R and tuple(y, z) in R -> tuple(x, z) in R  by intro b4a
+      n23: transitiva(R)                                      by apply def transitiva(R), n22
+    n24: R subset prod(prod(M, N), prod(M, N))
+        and (forall a, b, c, d, e, f: tuple(tuple(a, b), tuple(c, d)) in R
+        and tuple(tuple(c, d), tuple(e, f)) in R -> tuple(tuple(a, b), tuple(e, f)) in R) -> transitiva(R)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,379 @@
+# prop:anillo-opuesto-producto
+# Proposición
+theorem prop_anillo_opuesto_producto: forall A, mas_A, por_A, cero_A, uno_A, x, y:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A
+    -> val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) = opuesto(A, mas_A, cero_A,
+    val(por_A, tuple(x, y)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y
+    box b1b: assume n1: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2c: y in A                                             by part n1
+      n2d: grupo(A, mas_A, cero_A) and y in A                 by both n2b, n2c
+      n2e: opuesto(A, mas_A, cero_A, y) in A                  by apply prop_opuesto_en_grupo(A, mas_A, cero_A, y), n2d
+      n2f: ((anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A)
+          and opuesto(A, mas_A, cero_A, y) in A
+          by both n1, n2e
+      n2: val(por_A, tuple(x, val(mas_A, tuple(y, opuesto(A, mas_A, cero_A, y))))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y)))))
+          by apply prop_anillo_distributiva(A, mas_A, por_A, cero_A, uno_A, x, y,
+              opuesto(A, mas_A, cero_A, y)), n2f
+      n3: val(mas_A, tuple(y, opuesto(A, mas_A, cero_A, y))) = cero_A
+          by apply prop_opuesto_suma(A, mas_A, cero_A, y), n2d
+      n4a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by part n1
+      n4: val(por_A, tuple(x, cero_A)) = cero_A
+          by apply prop_anillo_por_cero(A, mas_A, por_A, cero_A, uno_A, x), n4a
+      n5a: val(por_A, tuple(x, val(mas_A, tuple(y, opuesto(A, mas_A, cero_A, y))))) = cero_A
+          by rewrite n3, n4
+      n5: val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))))) = cero_A
+          by rewrite n2, n5a
+      n6a: val(por_A, tuple(x, y)) in A
+          by apply prop_anillo_producto(A, mas_A, por_A, cero_A, uno_A, x, y), n1
+      n6b: grupo(A, mas_A, cero_A) and val(por_A, tuple(x, y)) in A  by both n2b, n6a
+      n6c: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and opuesto(A, mas_A, cero_A, y) in A
+          by both n4a, n2e
+      n6d: val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) in A
+          by apply prop_anillo_producto(A, mas_A, por_A, cero_A, uno_A, x, opuesto(A, mas_A, cero_A, y)),
+              n6c
+      n6e: (grupo(A, mas_A, cero_A) and val(por_A, tuple(x, y)) in A)
+          and val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) in A
+          by both n6b, n6d
+      n6f: ((grupo(A, mas_A, cero_A) and val(por_A, tuple(x, y)) in A)
+          and val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) in A)
+          and val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))))) = cero_A
+          by both n6e, n5
+      n6: val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) = opuesto(A, mas_A, cero_A,
+          val(por_A, tuple(x, y)))
+          by apply prop_opuesto_caracterizacion(A, mas_A, cero_A, val(por_A, tuple(x, y)),
+              val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y)))), n6f
+    n7: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A
+        -> val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) = opuesto(A, mas_A, cero_A,
+        val(por_A, tuple(x, y)))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_gr: forall A, mas_A, por_A, cero_A, uno_A: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> grupo(A, mas_A, cero_A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      n2: grupo(A, mas_A, cero_A)                             by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n1
+    n3: anillo(A, mas_A, por_A, cero_A, uno_A) -> grupo(A, mas_A, cero_A)  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_cl: forall A, mas_A, por_A, cero_A, uno_A, x, y: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> y in A -> val(por_A, tuple(x, y)) in A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          n4a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+          n4b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A  by both n4a, n3
+          n4: val(por_A, tuple(x, y)) in A
+              by apply prop_anillo_producto(A, mas_A, por_A, cero_A, uno_A, x, y), n4b
+        n5: y in A -> val(por_A, tuple(x, y)) in A            by intro b3a
+      n6: x in A -> y in A -> val(por_A, tuple(x, y)) in A    by intro b2a
+    n7: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> y in A -> val(por_A, tuple(x, y)) in A
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_as: forall A, mas_A, por_A, cero_A, uno_A, x, y, z: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> y in A -> z in A
+    -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(x, val(por_A, tuple(y, z))))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y, z
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          box b4a: assume n4: z in A
+            n5a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+            n5b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A  by both n5a, n3
+            n5c: ((anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A) and z in A
+                by both n5b, n4
+            n5: val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+                tuple(x, val(por_A, tuple(y, z))))
+                by apply prop_anillo_asociativa(A, mas_A, por_A, cero_A, uno_A, x, y, z), n5c
+          n6: z in A -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+              tuple(x, val(por_A, tuple(y, z))))
+              by intro b4a
+        n7: y in A -> z in A
+            -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(x, val(por_A, tuple(y, z))))
+            by intro b3a
+      n8: x in A -> y in A -> z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(x, val(por_A, tuple(y, z))))
+          by intro b2a
+    n9: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> y in A -> z in A
+        -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(x, val(por_A, tuple(y, z))))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_co: forall A, mas_A, por_A, cero_A, uno_A, x, y: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          n4a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+          n4b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A  by both n4a, n3
+          n4: val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))
+              by apply prop_anillo_conmutativa(A, mas_A, por_A, cero_A, uno_A, x, y), n4b
+        n5: y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))  by intro b3a
+      n6: x in A -> y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))  by intro b2a
+    n7: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> y in A
+        -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_rc: forall A, mas_A, por_A, cero_A, uno_A, x, y, z: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> y in A -> z in A
+    -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(val(por_A, tuple(x, z)), y))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y, z
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          box b4a: assume n4: z in A
+            n5: val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+                tuple(x, val(por_A, tuple(y, z))))
+                by apply aux_an_as(A, mas_A, por_A, cero_A, uno_A, x, y, z), n1, n2, n3, n4
+            n6: val(por_A, tuple(y, z)) = val(por_A, tuple(z, y))
+                by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, y, z), n1, n3, n4
+            n7: val(por_A, tuple(val(por_A, tuple(x, z)), y)) = val(por_A,
+                tuple(x, val(por_A, tuple(z, y))))
+                by apply aux_an_as(A, mas_A, por_A, cero_A, uno_A, x, z, y), n1, n2, n4, n3
+            n8a: val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+                tuple(x, val(por_A, tuple(z, y))))
+                by rewrite n6, n5
+            n8: val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+                tuple(val(por_A, tuple(x, z)), y))
+                by rewrite n7, n8a
+          n9: z in A -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+              tuple(val(por_A, tuple(x, z)), y))
+              by intro b4a
+        n10: y in A -> z in A
+            -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(val(por_A, tuple(x, z)), y))
+            by intro b3a
+      n11: x in A -> y in A -> z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(val(por_A, tuple(x, z)), y))
+          by intro b2a
+    n12: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> y in A -> z in A
+        -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A, tuple(val(por_A, tuple(x, z)), y))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_ud: forall A, mas_A, por_A, cero_A, uno_A, x: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> val(por_A, tuple(x, uno_A)) = x
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        n3a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+        n3: val(por_A, tuple(x, uno_A)) = x
+            by apply prop_anillo_unidad(A, mas_A, por_A, cero_A, uno_A, x), n3a
+      n4: x in A -> val(por_A, tuple(x, uno_A)) = x           by intro b2a
+    n5: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> val(por_A, tuple(x, uno_A)) = x  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_ui: forall A, mas_A, por_A, cero_A, uno_A, x: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> val(por_A, tuple(uno_A, x)) = x
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        n3: uno_A in A                                        by apply prop_anillo_uno(A, mas_A, por_A, cero_A, uno_A), n1
+        n4: val(por_A, tuple(uno_A, x)) = val(por_A, tuple(x, uno_A))
+            by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, uno_A, x), n1, n3, n2
+        n5a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+        n5: val(por_A, tuple(x, uno_A)) = x
+            by apply prop_anillo_unidad(A, mas_A, por_A, cero_A, uno_A, x), n5a
+        n6: val(por_A, tuple(uno_A, x)) = x                   by rewrite n5, n4
+      n7: x in A -> val(por_A, tuple(uno_A, x)) = x           by intro b2a
+    n8: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> val(por_A, tuple(uno_A, x)) = x  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_dd: forall A, mas_A, por_A, cero_A, uno_A, x, y, z: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> y in A -> z in A
+    -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+    tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y, z
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          box b4a: assume n4: z in A
+            n5a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+            n5b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A  by both n5a, n3
+            n5c: ((anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A) and z in A
+                by both n5b, n4
+            n5: val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+                tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+                by apply prop_anillo_distributiva_derecha(A, mas_A, por_A, cero_A, uno_A, x, y, z), n5c
+          n6: z in A -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+              tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+              by intro b4a
+        n7: y in A -> z in A
+            -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+            tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+            by intro b3a
+      n8: x in A -> y in A -> z in A
+          -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+          by intro b2a
+    n9: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> y in A -> z in A
+        -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+        tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_di: forall A, mas_A, por_A, cero_A, uno_A, x, y, z: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> y in A -> z in A
+    -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+    tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y, z
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          box b4a: assume n4: z in A
+            n5a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+            n5b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A  by both n5a, n3
+            n5c: ((anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A) and z in A
+                by both n5b, n4
+            n5: val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+                tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+                by apply prop_anillo_distributiva(A, mas_A, por_A, cero_A, uno_A, x, y, z), n5c
+          n6: z in A -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+              tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+              by intro b4a
+        n7: y in A -> z in A
+            -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+            tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+            by intro b3a
+      n8: x in A -> y in A -> z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+          by intro b2a
+    n9: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> y in A -> z in A
+        -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+        tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z))))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_cd: forall A, mas_A, por_A, cero_A, uno_A, x: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> val(por_A, tuple(x, cero_A)) = cero_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        n3a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+        n3: val(por_A, tuple(x, cero_A)) = cero_A
+            by apply prop_anillo_por_cero(A, mas_A, por_A, cero_A, uno_A, x), n3a
+      n4: x in A -> val(por_A, tuple(x, cero_A)) = cero_A     by intro b2a
+    n5: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> val(por_A, tuple(x, cero_A)) = cero_A
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_ci: forall A, mas_A, por_A, cero_A, uno_A, x: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> val(por_A, tuple(cero_A, x)) = cero_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        n3: grupo(A, mas_A, cero_A)                           by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n1
+        n4: cero_A in A                                       by apply prop_grupo_cero(A, mas_A, cero_A), n3
+        n5: val(por_A, tuple(cero_A, x)) = val(por_A, tuple(x, cero_A))
+            by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, cero_A, x), n1, n4, n2
+        n6a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+        n6: val(por_A, tuple(x, cero_A)) = cero_A
+            by apply prop_anillo_por_cero(A, mas_A, por_A, cero_A, uno_A, x), n6a
+        n7: val(por_A, tuple(cero_A, x)) = cero_A             by rewrite n6, n5
+      n8: x in A -> val(por_A, tuple(cero_A, x)) = cero_A     by intro b2a
+    n9: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> val(por_A, tuple(cero_A, x)) = cero_A
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_od: forall A, mas_A, por_A, cero_A, uno_A, x, y: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> y in A
+    -> val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) = opuesto(A, mas_A, cero_A,
+    val(por_A, tuple(x, y)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          n4a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n1, n2
+          n4b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A  by both n4a, n3
+          n4: val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) = opuesto(A, mas_A, cero_A,
+              val(por_A, tuple(x, y)))
+              by apply prop_anillo_opuesto_producto(A, mas_A, por_A, cero_A, uno_A, x, y), n4b
+        n5: y in A -> val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) = opuesto(A, mas_A, cero_A,
+            val(por_A, tuple(x, y)))
+            by intro b3a
+      n6: x in A -> y in A
+          -> val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) = opuesto(A, mas_A, cero_A,
+          val(por_A, tuple(x, y)))
+          by intro b2a
+    n7: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> y in A
+        -> val(por_A, tuple(x, opuesto(A, mas_A, cero_A, y))) = opuesto(A, mas_A, cero_A,
+        val(por_A, tuple(x, y)))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_an_oi: forall A, mas_A, por_A, cero_A, uno_A, x, y: anillo(A, mas_A, por_A, cero_A, uno_A)
+    -> x in A -> y in A
+    -> val(por_A, tuple(opuesto(A, mas_A, cero_A, x), y)) = opuesto(A, mas_A, cero_A,
+    val(por_A, tuple(x, y)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          n4: grupo(A, mas_A, cero_A)                         by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n1
+          n5: opuesto(A, mas_A, cero_A, x) in A               by apply aux_gr_op(A, mas_A, cero_A, x), n4, n2
+          n6: val(por_A, tuple(opuesto(A, mas_A, cero_A, x), y)) = val(por_A,
+              tuple(y, opuesto(A, mas_A, cero_A, x)))
+              by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, opuesto(A, mas_A, cero_A, x), y), n1, n5,
+                  n3
+          n7a: anillo(A, mas_A, por_A, cero_A, uno_A) and y in A  by both n1, n3
+          n7b: (anillo(A, mas_A, por_A, cero_A, uno_A) and y in A) and x in A  by both n7a, n2
+          n7: val(por_A, tuple(y, opuesto(A, mas_A, cero_A, x))) = opuesto(A, mas_A, cero_A,
+              val(por_A, tuple(y, x)))
+              by apply prop_anillo_opuesto_producto(A, mas_A, por_A, cero_A, uno_A, y, x), n7b
+          n8: val(por_A, tuple(y, x)) = val(por_A, tuple(x, y))
+              by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, y, x), n1, n3, n2
+          n9a: val(por_A, tuple(opuesto(A, mas_A, cero_A, x), y)) = opuesto(A, mas_A, cero_A,
+              val(por_A, tuple(y, x)))
+              by rewrite n7, n6
+          n9: val(por_A, tuple(opuesto(A, mas_A, cero_A, x), y)) = opuesto(A, mas_A, cero_A,
+              val(por_A, tuple(x, y)))
+              by rewrite n8, n9a
+        n10: y in A -> val(por_A, tuple(opuesto(A, mas_A, cero_A, x), y)) = opuesto(A, mas_A, cero_A,
+            val(por_A, tuple(x, y)))
+            by intro b3a
+      n11: x in A -> y in A
+          -> val(por_A, tuple(opuesto(A, mas_A, cero_A, x), y)) = opuesto(A, mas_A, cero_A,
+          val(por_A, tuple(x, y)))
+          by intro b2a
+    n12: anillo(A, mas_A, por_A, cero_A, uno_A) -> x in A -> y in A
+        -> val(por_A, tuple(opuesto(A, mas_A, cero_A, x), y)) = opuesto(A, mas_A, cero_A,
+        val(por_A, tuple(x, y)))
+        by intro b1b
+qed by intro b1a

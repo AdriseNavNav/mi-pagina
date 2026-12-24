@@ -4,23 +4,21 @@ type Props = {
   href: string;
   titulo: string;
   simbolo: string;
+  /** Color de la sección: solo en el símbolo y el subrayado. */
+  tono?: "verde" | "azul" | "dorado" | "violeta";
+  className?: string;
   children: React.ReactNode;
 };
 
-/** Tarjeta de sección: ícono a la izquierda, título en verde y una descripción breve. */
-export default function Tarjeta({ href, titulo, simbolo, children }: Props) {
+/** Tarjeta de sección: un bloque de piedra a oscuras que la luz revela al pasar el cursor. */
+export default function Tarjeta({ href, titulo, simbolo, tono = "verde", className = "", children }: Props) {
   return (
-    <Link href={href} className="group flex gap-5 rounded-lg p-3 transition-colors hover:bg-white/[0.04]">
-      <div
-        aria-hidden
-        className="flex h-28 w-24 shrink-0 items-center justify-center rounded-md border border-white/10 bg-gradient-to-br from-neutral-800 to-neutral-950 font-slab text-4xl text-acento"
-      >
+    <Link href={href} className={`piedra tarjeta tono-${tono} ${className}`}>
+      <span aria-hidden className="tarjeta-simbolo">
         {simbolo}
-      </div>
+      </span>
       <div>
-        <h3 className="font-slab text-lg font-bold text-acento underline decoration-acento/40 underline-offset-4 group-hover:decoration-acento">
-          {titulo}
-        </h3>
+        <h3 className="tarjeta-titulo">{titulo}</h3>
         <p className="mt-2 text-sm leading-relaxed text-texto-suave">{children}</p>
       </div>
     </Link>

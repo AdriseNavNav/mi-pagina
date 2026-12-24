@@ -1,0 +1,67 @@
+# prop:unico-limite-en-nivel
+# Proposición
+theorem prop_unico_limite_en_nivel: forall mu: mu in niv(suma_ord(omega, omega))
+    -> (limite(mu) <-> mu = omega)
+proof
+  box b1a: let mu
+    box b1b: assume n1: mu in niv(suma_ord(omega, omega))
+      n2: ordinal(omega)                                      by prop_omega_ordinal
+      n3a: ordinal(omega) and ordinal(omega)                  by both n2, n2
+      n3: ordinal(suma_ord(omega, omega))                     by apply prop_suma_ordinal_cerrada(omega, omega), n3a
+      box b4a: assume n4: limite(mu)
+        n5: ordinal(mu)                                       by apply prop_limite_ordinal(mu), n4
+        n6: omega <= mu                                       by apply teo_omega_menor_limite(mu), n4
+        n7a: ordinal(suma_ord(omega, omega)) and ordinal(mu)  by both n3, n5
+        n7: mu in suma_ord(omega, omega)
+            by apply teo_ordinales_en_niveles(suma_ord(omega, omega), mu), n7a, n1
+        n8a: ordinal(mu) and omega <= mu                      by both n5, n6
+        n8: exists! delta: ordinal(delta) and suma_ord(omega, delta) = mu
+            by apply teo_resta_ordinal(mu, omega), n8a
+        box b9a: let delta; assume n9: (ordinal(delta) and suma_ord(omega, delta) = mu)
+            and (forall zeta: ordinal(zeta) and suma_ord(omega, zeta) = mu -> zeta = delta)
+          n10: ordinal(delta)                                 by part n9
+          n11: suma_ord(omega, delta) = mu                    by part n9
+          n12: suma_ord(omega, delta) in suma_ord(omega, omega)  by rewrite n11, n7
+          n13: suma_ord(omega, delta) < suma_ord(omega, omega)
+              by apply def <(suma_ord(omega, delta), suma_ord(omega, omega)), n12
+          n14a: ordinal(omega) and ordinal(delta)             by both n2, n10
+          n14b: (ordinal(omega) and ordinal(delta)) and ordinal(omega)  by both n14a, n2
+          n14: delta < omega                                  by apply prop_suma_ordinal_estricta_derecha(omega, delta, omega), n14b, n13
+          n15: delta in omega                                 by apply def <(delta, omega), n14
+          n16: (delta = 0 or (exists beta: ordinal(beta) and delta = suc(beta))) or limite(delta)
+              by apply prop_cero_sucesor_limite(delta), n10
+          n17: not limite(delta)                              by apply prop_natural_no_limite(delta), n15
+          box b18a: assume n18: exists beta: ordinal(beta) and delta = suc(beta)
+            box b19a: let beta; assume n19: ordinal(beta) and delta = suc(beta)
+              n20: ordinal(beta)                              by part n19
+              n21: delta = suc(beta)                          by part n19
+              n22: suma_ord(omega, suc(beta)) = suc(suma_ord(omega, beta))
+                  by apply prop_suma_ordinal_sucesor(beta, omega), n20
+              n23a: suma_ord(omega, delta) = suc(suma_ord(omega, beta))  by rewrite n21, n22
+              n23: mu = suc(suma_ord(omega, beta))            by rewrite n11, n23a
+              n24a: ordinal(omega) and ordinal(beta)          by both n2, n20
+              n24: ordinal(suma_ord(omega, beta))             by apply prop_suma_ordinal_cerrada(omega, beta), n24a
+              n25: not limite(suc(suma_ord(omega, beta)))
+                  by apply prop_sucesor_no_limite(suma_ord(omega, beta)), n24
+              n26: limite(suc(suma_ord(omega, beta)))         by rewrite n23, n4
+              n27: false                                      by apply n25, n26
+            n28: false                                        by obtain n18, b19a
+          n29: not (exists beta: ordinal(beta) and delta = suc(beta))  by intro b18a
+          box b30a: assume n30a: delta = 0
+          box b30b: assume n30b: exists beta: ordinal(beta) and delta = suc(beta)
+            n30c: false                                       by apply n29, n30b
+            n30d: delta = 0                                   by absurd n30c
+          box b30c: assume n30e: limite(delta)
+            n30f: false                                       by apply n17, n30e
+            n30g: delta = 0                                   by absurd n30f
+          n30: delta = 0                                      by cases n16, b30a, b30b, b30c
+          n31: suma_ord(omega, 0) = omega                     by prop_suma_ordinal_cero(omega)
+          n32a: suma_ord(omega, delta) = omega                by rewrite n30, n31
+          n32: mu = omega                                     by rewrite n11, n32a
+        n33: mu = omega                                       by obtain n8, b9a
+      box b34a: assume n34: mu = omega
+        n35: limite(omega)                                    by prop_omega_limite
+        n36: limite(mu)                                       by rewrite n34, n35
+      n37: limite(mu) <-> mu = omega                          by iff b4a, b34a
+    n38: mu in niv(suma_ord(omega, omega)) -> (limite(mu) <-> mu = omega)  by intro b1b
+qed by intro b1a

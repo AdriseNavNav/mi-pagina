@@ -1,0 +1,72 @@
+# prop:infinito-omega-dedekind
+# Proposición
+theorem prop_infinito_omega_dedekind: forall X: X subset omega and not finito(X) -> ded_infinito(X)
+proof
+  box b1a: let X
+    box b1b: assume n1: X subset omega and not finito(X)
+      n2: X subset omega                                      by part n1
+      n3: not finito(X)                                       by part n1
+      box b4a: assume n4: X = empty
+        n5: finito(empty)                                     by prop_vacio_finito
+        n6: finito(X)                                         by rewrite n4, n5
+        n7: false                                             by apply n3, n6
+      n8: X != empty                                          by intro b4a
+      n9a: X subset omega and X != empty                      by both n2, n8
+      n9: exists n: n in X and (forall m: m in X -> n <= m)   by apply teo_buen_orden_omega(X), n9a
+      n10: exists! g: app(g, X, X)
+          and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+          and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))
+          by apply lema_siguiente_aplicacion(X), n1
+      box b11a: let g; assume n11:
+          (app(g, X, X)
+          and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+          and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k)))
+          and (forall w: app(w, X, X)
+          and (forall a: a in X -> (val(w, a) in omega and (val(w, a) in X and a < val(w, a)))
+          and (forall k: k in omega -> k in X and a < k -> val(w, a) <= k)) -> w = g)
+        n12: app(g, X, X)                                     by part n11
+        n13: forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+            and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k)
+            by part n11
+        n14a: X subset omega and app(g, X, X)                 by both n2, n12
+        n14b: (X subset omega and app(g, X, X))
+            and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+            and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))
+            by both n14a, n13
+        n14: iny(g)                                           by apply lema_siguiente_inyectiva(X, g), n14b
+        n15a: app(g, X, X) and iny(g)                         by both n12, n14
+        n15: biy(g, X, im(g))                                 by apply lema_inyectiva_imagen(g, X, X), n15a
+        n16: exists f: biy(f, X, im(g))                       by witness g for n15
+        n17: equip(X, im(g))                                  by apply def equip(X, im(g)), n16
+        n18: (fun(g) and dom(g) = X) and im(g) subset X       by apply def app(g, X, X), n12
+        n19: im(g) subset X                                   by part n18
+        box b20a: let a; assume n20: a in X and (forall m: m in X -> a <= m)
+          n21: a in X                                         by part n20
+          n22a: app(g, X, X)
+              and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+              and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))
+              by part n11
+          n22b: X subset omega
+              and (app(g, X, X)
+              and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+              and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k)))
+              by both n2, n22a
+          n22c: (X subset omega
+              and (app(g, X, X)
+              and (forall a': a' in X -> (val(g, a') in omega and (val(g, a') in X and a' < val(g, a')))
+              and (forall k: k in omega -> k in X and a' < k -> val(g, a') <= k))))
+              and (a in X and (forall m: m in X -> a <= m))
+              by both n22b, n20
+          n22: not a in im(g)                                 by apply lema_minimo_no_siguiente(X, g, a), n22c
+          box b23a: assume n23: im(g) = X
+            n24: a in im(g)                                   by rewrite n23, n21
+            n25: false                                        by apply n22, n24
+          n26: im(g) != X                                     by intro b23a
+          n27a: im(g) subset X and im(g) != X                 by both n19, n26
+          n27: (im(g) subset X and im(g) != X) and equip(X, im(g))  by both n27a, n17
+          n28: exists Z: (Z subset X and Z != X) and equip(X, Z)  by witness im(g) for n27
+          n29: ded_infinito(X)                                by apply def ded_infinito(X), n28
+        n30: ded_infinito(X)                                  by obtain n9, b20a
+      n31: ded_infinito(X)                                    by obtain n10, b11a
+    n32: X subset omega and not finito(X) -> ded_infinito(X)  by intro b1b
+qed by intro b1a

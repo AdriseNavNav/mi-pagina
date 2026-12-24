@@ -1,0 +1,112 @@
+# lema:coincidencia-existencial
+# Lema
+theorem lema_coincidencia_existencial: forall n, a, M, E: (n in omega and a in niv(omega))
+    and (forall s, t: (s in finseq(M) and t in finseq(M))
+    and ((suc(n) subset dom(s) and suc(n) subset dom(t))
+    and (forall i: i in suc(n) -> valv(s, i) = valv(t, i)))
+    -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))) -> forall s, t:
+    (s in finseq(M) and t in finseq(M))
+    and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+    -> (satisface(M, E, cod_ex(a), s) <-> satisface(M, E, cod_ex(a), t))
+proof
+  box b1a: let n, a, M, E
+    box b1b: assume n1: (n in omega and a in niv(omega))
+        and (forall s, t: (s in finseq(M) and t in finseq(M))
+        and ((suc(n) subset dom(s) and suc(n) subset dom(t))
+        and (forall i: i in suc(n) -> valv(s, i) = valv(t, i)))
+        -> (satisface(M, E, a, s) <-> satisface(M, E, a, t)))
+      n2: n in omega                                          by part n1
+      n3: a in niv(omega)                                     by part n1
+      n4: forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((suc(n) subset dom(s) and suc(n) subset dom(t))
+          and (forall i: i in suc(n) -> valv(s, i) = valv(t, i)))
+          -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))
+          by part n1
+      box b5a: let s, t
+        box b5b: assume n5: (s in finseq(M) and t in finseq(M))
+            and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+          n6: s in finseq(M)                                  by part n5
+          n7: t in finseq(M)                                  by part n5
+          n8a: a in niv(omega) and s in finseq(M)             by both n3, n6
+          n8: satisface(M, E, cod_ex(a), s) <-> exists x: x in M and satisface(M, E, a, anadir(s, x))
+              by apply prop_satisface_existencial(a, s, M, E), n8a
+          n9a: a in niv(omega) and t in finseq(M)             by both n3, n7
+          n9: satisface(M, E, cod_ex(a), t) <-> exists x: x in M and satisface(M, E, a, anadir(t, x))
+              by apply prop_satisface_existencial(a, t, M, E), n9a
+          box b10a: let x
+            box b10b: assume n10: x in M
+              n11a: s in finseq(M) and x in M                 by both n6, n10
+              n11: anadir(s, x) in finseq(M)                  by apply prop_anadir_sucesion(s, M, x), n11a
+              n12a: t in finseq(M) and x in M                 by both n7, n10
+              n12: anadir(t, x) in finseq(M)                  by apply prop_anadir_sucesion(t, M, x), n12a
+              n13a: n in omega and s in finseq(M)             by both n2, n6
+              n13b: (n in omega and s in finseq(M)) and t in finseq(M)  by both n13a, n7
+              n13c: ((n in omega and s in finseq(M)) and t in finseq(M)) and x in M  by both n13b, n10
+              n13d: (n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i))
+                  by part n5
+              n13: (((n in omega and s in finseq(M)) and t in finseq(M)) and x in M)
+                  and ((n subset dom(s) and n subset dom(t))
+                  and (forall i: i in n -> valv(s, i) = valv(t, i)))
+                  by both n13c, n13d
+              n14: (suc(n) subset dom(anadir(s, x)) and suc(n) subset dom(anadir(t, x)))
+                  and (forall i: i in suc(n) -> valv(anadir(s, x), i) = valv(anadir(t, x), i))
+                  by apply lema_coincidencia_anadir(n, s, M, t, x), n13
+              n15: (anadir(s, x) in finseq(M) and anadir(t, x) in finseq(M))
+                  and ((suc(n) subset dom(anadir(s, x)) and suc(n) subset dom(anadir(t, x)))
+                  and (forall i: i in suc(n) -> valv(anadir(s, x), i) = valv(anadir(t, x), i)))
+                  -> (satisface(M, E, a, anadir(s, x)) <-> satisface(M, E, a, anadir(t, x)))
+                  by n4(anadir(s, x), anadir(t, x))
+              n16a: anadir(s, x) in finseq(M) and anadir(t, x) in finseq(M)  by both n11, n12
+              n16b: (anadir(s, x) in finseq(M) and anadir(t, x) in finseq(M))
+                  and ((suc(n) subset dom(anadir(s, x)) and suc(n) subset dom(anadir(t, x)))
+                  and (forall i: i in suc(n) -> valv(anadir(s, x), i) = valv(anadir(t, x), i)))
+                  by both n16a, n14
+              n16: satisface(M, E, a, anadir(s, x)) <-> satisface(M, E, a, anadir(t, x))  by apply n15, n16b
+            n17: x in M -> (satisface(M, E, a, anadir(s, x)) <-> satisface(M, E, a, anadir(t, x)))
+                by intro b10b
+            box b18a: assume n18a: x in M and satisface(M, E, a, anadir(s, x))
+              n18b: x in M                                    by part n18a
+              n18c: satisface(M, E, a, anadir(s, x))          by part n18a
+              n18d: satisface(M, E, a, anadir(t, x))          by apply n17, n18b, n18c
+              n18e: x in M and satisface(M, E, a, anadir(t, x))  by both n18b, n18d
+            box b18b: assume n18f: x in M and satisface(M, E, a, anadir(t, x))
+              n18g: x in M                                    by part n18f
+              n18h: satisface(M, E, a, anadir(t, x))          by part n18f
+              n18i: satisface(M, E, a, anadir(s, x))          by apply n17, n18g, n18h
+              n18j: x in M and satisface(M, E, a, anadir(s, x))  by both n18g, n18i
+            n18: x in M and satisface(M, E, a, anadir(s, x)) <-> x in M and satisface(M, E, a, anadir(t, x))
+                by iff b18a, b18b
+          n19: forall x: x in M and satisface(M, E, a, anadir(s, x)) <-> x in M
+              and satisface(M, E, a, anadir(t, x))
+              by intro b10a
+          n20: (exists x: x in M and satisface(M, E, a, anadir(s, x))) <-> exists x: x in M
+              and satisface(M, E, a, anadir(t, x))
+              by apply lema_existenciales_equivalentes{x => x in M and satisface(M, E, a, anadir(s, x));
+                  x => x in M and satisface(M, E, a, anadir(t, x))}, n19
+          box b21a: assume n21a: satisface(M, E, cod_ex(a), s)
+            n21b: exists x: x in M and satisface(M, E, a, anadir(s, x))  by apply n8, n21a
+            n21c: exists x: x in M and satisface(M, E, a, anadir(t, x))  by apply n20, n21b
+            n21d: satisface(M, E, cod_ex(a), t)               by apply n9, n21c
+          box b21b: assume n21e: satisface(M, E, cod_ex(a), t)
+            n21f: exists x: x in M and satisface(M, E, a, anadir(t, x))  by apply n9, n21e
+            n21g: exists x: x in M and satisface(M, E, a, anadir(s, x))  by apply n20, n21f
+            n21h: satisface(M, E, cod_ex(a), s)               by apply n8, n21g
+          n21: satisface(M, E, cod_ex(a), s) <-> satisface(M, E, cod_ex(a), t)  by iff b21a, b21b
+        n22: (s in finseq(M) and t in finseq(M))
+            and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+            -> (satisface(M, E, cod_ex(a), s) <-> satisface(M, E, cod_ex(a), t))
+            by intro b5b
+      n23: forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+          -> (satisface(M, E, cod_ex(a), s) <-> satisface(M, E, cod_ex(a), t))
+          by intro b5a
+    n24: (n in omega and a in niv(omega))
+        and (forall s, t: (s in finseq(M) and t in finseq(M))
+        and ((suc(n) subset dom(s) and suc(n) subset dom(t))
+        and (forall i: i in suc(n) -> valv(s, i) = valv(t, i)))
+        -> (satisface(M, E, a, s) <-> satisface(M, E, a, t))) -> forall s, t:
+        (s in finseq(M) and t in finseq(M))
+        and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+        -> (satisface(M, E, cod_ex(a), s) <-> satisface(M, E, cod_ex(a), t))
+        by intro b1b
+qed by intro b1a

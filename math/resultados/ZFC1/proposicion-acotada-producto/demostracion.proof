@@ -1,0 +1,83 @@
+# prop:acotada-producto
+# Proposición
+theorem prop_acotada_producto: forall A, B, C: C = prod(A, B)
+    <-> (forall p: p in C -> exists a: a in A and (exists b: b in B and p = tuple(a, b)))
+    and (forall a: a in A -> forall b: b in B -> tuple(a, b) in C)
+proof
+  box b1a: let A, B, C
+    box b1b: assume n1: C = prod(A, B)
+      box b2a: let p
+        box b2b: assume n2: p in C
+          n3: p in prod(A, B)                                 by rewrite n1, n2
+          n4: exists x, y: (x in A and y in B) and p = tuple(x, y)
+              by apply prop_producto_elementos(A, B, p), n3
+          box b5a: let x; assume n5: exists y: (x in A and y in B) and p = tuple(x, y)
+            box b6a: let y; assume n6: (x in A and y in B) and p = tuple(x, y)
+              n7a: y in B                                     by part n6
+              n7b: p = tuple(x, y)                            by part n6
+              n7: y in B and p = tuple(x, y)                  by both n7a, n7b
+              n8: exists b: b in B and p = tuple(x, b)        by witness y for n7
+              n9a: x in A                                     by part n6
+              n9: x in A and (exists b: b in B and p = tuple(x, b))  by both n9a, n8
+              n10: exists a: a in A and (exists b: b in B and p = tuple(a, b))  by witness x for n9
+            n11: exists a: a in A and (exists b: b in B and p = tuple(a, b))  by obtain n5, b6a
+          n12: exists a: a in A and (exists b: b in B and p = tuple(a, b))  by obtain n4, b5a
+        n13: p in C -> exists a: a in A and (exists b: b in B and p = tuple(a, b))  by intro b2b
+      n14: forall p: p in C -> exists a: a in A and (exists b: b in B and p = tuple(a, b))  by intro b2a
+      box b15a: let a
+        box b15b: assume n15: a in A
+          box b16a: let b
+            box b16b: assume n16: b in B
+              n17: a in A and b in B                          by both n15, n16
+              n18: tuple(a, b) in prod(A, B)                  by apply prop_par_en_producto(A, B, a, b), n17
+              n19: tuple(a, b) in C                           by rewrite n1, n18
+            n20: b in B -> tuple(a, b) in C                   by intro b16b
+          n21: forall b: b in B -> tuple(a, b) in C           by intro b16a
+        n22: a in A -> forall b: b in B -> tuple(a, b) in C   by intro b15b
+      n23: forall a: a in A -> forall b: b in B -> tuple(a, b) in C  by intro b15a
+      n24: (forall p: p in C -> exists a: a in A and (exists b: b in B and p = tuple(a, b)))
+          and (forall a: a in A -> forall b: b in B -> tuple(a, b) in C)
+          by both n14, n23
+    box b25a: assume n25:
+        (forall p: p in C -> exists a: a in A and (exists b: b in B and p = tuple(a, b)))
+        and (forall a: a in A -> forall b: b in B -> tuple(a, b) in C)
+      n26: forall p: p in C -> exists a: a in A and (exists b: b in B and p = tuple(a, b))  by part n25
+      n27: forall a: a in A -> forall b: b in B -> tuple(a, b) in C  by part n25
+      box b28a: let p
+        box b28b: assume n28: p in C
+          n29: p in C -> exists a: a in A and (exists b: b in B and p = tuple(a, b))  by n26(p)
+          n30: exists a: a in A and (exists b: b in B and p = tuple(a, b))  by apply n29, n28
+          box b31a: let a; assume n31: a in A and (exists b: b in B and p = tuple(a, b))
+            n32: exists b: b in B and p = tuple(a, b)         by part n31
+            box b33a: let b; assume n33: b in B and p = tuple(a, b)
+              n34a: a in A                                    by part n31
+              n34b: b in B                                    by part n33
+              n34: a in A and b in B                          by both n34a, n34b
+              n35: tuple(a, b) in prod(A, B)                  by apply prop_par_en_producto(A, B, a, b), n34
+              n36: p = tuple(a, b)                            by part n33
+              n37: p in prod(A, B)                            by rewrite n36, n35
+            n38: p in prod(A, B)                              by obtain n32, b33a
+          n39: p in prod(A, B)                                by obtain n30, b31a
+        box b40a: assume n40: p in prod(A, B)
+          n41: exists x, y: (x in A and y in B) and p = tuple(x, y)
+              by apply prop_producto_elementos(A, B, p), n40
+          box b42a: let x; assume n42: exists y: (x in A and y in B) and p = tuple(x, y)
+            box b43a: let y; assume n43: (x in A and y in B) and p = tuple(x, y)
+              n44: x in A -> forall b: b in B -> tuple(x, b) in C  by n27(x)
+              n45a: x in A                                    by part n43
+              n45: forall b: b in B -> tuple(x, b) in C       by apply n44, n45a
+              n46: y in B -> tuple(x, y) in C                 by n45(y)
+              n47a: y in B                                    by part n43
+              n47: tuple(x, y) in C                           by apply n46, n47a
+              n48: p = tuple(x, y)                            by part n43
+              n49: p in C                                     by rewrite n48, n47
+            n50: p in C                                       by obtain n42, b43a
+          n51: p in C                                         by obtain n41, b42a
+        n52: p in C <-> p in prod(A, B)                       by iff b28b, b40a
+      n53: forall p: p in C <-> p in prod(A, B)               by intro b28a
+      n54: C = prod(A, B)                                     by apply cor_igualdad_extensional(C, prod(A, B)), n53
+    n55: C = prod(A, B)
+        <-> (forall p: p in C -> exists a: a in A and (exists b: b in B and p = tuple(a, b)))
+        and (forall a: a in A -> forall b: b in B -> tuple(a, b) in C)
+        by iff b1b, b25a
+qed by intro b1a

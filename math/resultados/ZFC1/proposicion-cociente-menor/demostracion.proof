@@ -1,0 +1,399 @@
+# prop:cociente-menor
+# Proposición
+theorem prop_cociente_menor: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y, u:
+    ((cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+    and tuple(cero_A, u) in menor_A
+    -> (tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), y) in menor_A
+    <-> tuple(x, val(por_A, tuple(y, u))) in menor_A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y, u
+    box b1b: assume n1: ((cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and tuple(cero_A, u) in menor_A
+      n2: tuple(cero_A, u) in menor_A                         by part n1
+      n3a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n3b: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(cero_A, u) in menor_A
+          by both n3a, n2
+      n3: tuple(cero_A, inverso(A, por_A, uno_A, u)) in menor_A
+          by apply prop_inverso_positivo(A, mas_A, por_A, cero_A, uno_A, menor_A, u), n3b
+      box b4a: assume n4: tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), y) in menor_A
+        n5a: cuerpo(A, mas_A, por_A, cero_A, uno_A)
+            by apply prop_cuerpoord_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n3a
+        n5b: anillo(A, mas_A, por_A, cero_A, uno_A)
+            by apply prop_cuerpo_anillo(A, mas_A, por_A, cero_A, uno_A), n5a
+        n5c: grupo(A, mas_A, cero_A)                          by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n5b
+        n5d: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+            by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n3a
+        n5e: grupo_ord(A, mas_A, cero_A, menor_A)
+            by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n5d
+        n5f: tuple(val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u)),
+            val(por_A, tuple(y, u))) in menor_A
+            by apply aux_ao_rm(A, mas_A, por_A, cero_A, uno_A, menor_A,
+                val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), y, u), n5d, n4, n2
+        n5g: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, u) in menor_A  by both n5e, n2
+        n5h: u != cero_A                                      by apply prop_positivo_no_nulo(A, mas_A, cero_A, menor_A, u), n5g
+        n5i: cero_A in A and u in A
+            by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A, u), n5g
+        n5j: u in A                                           by part n5i
+        n5k: val(por_A, tuple(u, inverso(A, por_A, uno_A, u))) = uno_A
+            by apply aux_cu_inv(A, mas_A, por_A, cero_A, uno_A, u), n5a, n5j, n5h
+        box b5a: let x1, x2, x3, x4, s; assume n5l: (((x1 in A and x2 in A) and x3 in A) and x4 in A)
+            and s = val(mas_A,
+            tuple(val(mas_A, tuple(x3, val(por_A, tuple(x1, x2)))),
+            val(por_A, tuple(x3, val(por_A, tuple(x2, x4))))))
+          n5m: s = val(mas_A,
+              tuple(val(mas_A, tuple(x3, val(por_A, tuple(x1, x2)))),
+              val(por_A, tuple(x3, val(por_A, tuple(x2, x4))))))
+              by part n5l
+          n5n: x3 in A                                        by part n5l
+          n5o: x1 in A                                        by part n5l
+          n5p: x2 in A                                        by part n5l
+          n5q: val(por_A, tuple(x1, x2)) in A
+              by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x1, x2), n5b, n5o, n5p
+          n5r: val(mas_A, tuple(x3, val(por_A, tuple(x1, x2)))) = val(mas_A,
+              tuple(val(por_A, tuple(x1, x2)), x3))
+              by apply aux_gr_co(A, mas_A, cero_A, x3, val(por_A, tuple(x1, x2))), n5c, n5n, n5q
+          n5s: x4 in A                                        by part n5l
+          n5t: val(por_A, tuple(val(por_A, tuple(x3, x2)), x4)) = val(por_A,
+              tuple(x3, val(por_A, tuple(x2, x4))))
+              by apply aux_an_as(A, mas_A, por_A, cero_A, uno_A, x3, x2, x4), n5b, n5n, n5p, n5s
+          n5u: val(por_A, tuple(x3, x2)) = val(por_A, tuple(x2, x3))
+              by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, x3, x2), n5b, n5n, n5p
+          n5v: val(por_A, tuple(x2, x3)) in A
+              by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x2, x3), n5b, n5p, n5n
+          n5w: val(por_A, tuple(val(por_A, tuple(x2, x3)), x4)) in A
+              by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, val(por_A, tuple(x2, x3)), x4), n5b, n5v,
+                  n5s
+          n5x: val(mas_A,
+              tuple(val(mas_A, tuple(val(por_A, tuple(x1, x2)), x3)),
+              val(por_A, tuple(val(por_A, tuple(x2, x3)), x4)))) = val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(val(por_A, tuple(x2, x3)), x4)))), x3))
+              by apply aux_gr_rc(A, mas_A, cero_A, val(por_A, tuple(x1, x2)), x3,
+                  val(por_A, tuple(val(por_A, tuple(x2, x3)), x4))), n5c, n5q, n5n, n5w
+          n5y: val(por_A, tuple(x3, uno_A)) = x3
+              by apply aux_an_ud(A, mas_A, por_A, cero_A, uno_A, x3), n5b, n5n
+          n5z: val(por_A, tuple(val(por_A, tuple(x3, x4)), x2)) = val(por_A,
+              tuple(val(por_A, tuple(x3, x2)), x4))
+              by apply aux_an_rc(A, mas_A, por_A, cero_A, uno_A, x3, x4, x2), n5b, n5n, n5s, n5p
+          n5aa: s = val(mas_A,
+              tuple(val(mas_A, tuple(val(por_A, tuple(x1, x2)), x3)),
+              val(por_A, tuple(x3, val(por_A, tuple(x2, x4))))))
+              by rewrite n5r, n5m
+          n5ab: s = val(mas_A,
+              tuple(val(mas_A, tuple(val(por_A, tuple(x1, x2)), x3)),
+              val(por_A, tuple(val(por_A, tuple(x3, x2)), x4))))
+              by rewrite n5t, n5aa
+          n5ac: s = val(mas_A,
+              tuple(val(mas_A, tuple(val(por_A, tuple(x1, x2)), x3)),
+              val(por_A, tuple(val(por_A, tuple(x2, x3)), x4))))
+              by rewrite n5u, n5ab
+          n5ad: s = val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(val(por_A, tuple(x2, x3)), x4)))), x3))
+              by rewrite n5x, n5ac
+          n5ae: s = val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(val(por_A, tuple(x2, x3)), x4)))),
+              val(por_A, tuple(x3, uno_A))))
+              by rewrite n5y, n5ad
+          n5af: s = val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(val(por_A, tuple(x3, x2)), x4)))),
+              val(por_A, tuple(x3, uno_A))))
+              by rewrite n5u, n5ae
+          n5ag: s = val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(val(por_A, tuple(x3, x4)), x2)))),
+              val(por_A, tuple(x3, uno_A))))
+              by rewrite n5z, n5af
+        n5ah: forall x1, x2, x3, x4, s: (((x1 in A and x2 in A) and x3 in A) and x4 in A)
+            and s = val(mas_A,
+            tuple(val(mas_A, tuple(x3, val(por_A, tuple(x1, x2)))),
+            val(por_A, tuple(x3, val(por_A, tuple(x2, x4))))))
+            -> s = val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x1, x2)), val(por_A, tuple(val(por_A, tuple(x3, x4)), x2)))),
+            val(por_A, tuple(x3, uno_A))))
+            by intro b5a
+        n5ai: y in A                                          by part n1
+        n5aj: y in A and u in A                               by both n5ai, n5j
+        n5ak: x in A                                          by part n1
+        n5al: (y in A and u in A) and x in A                  by both n5aj, n5ak
+        n5am: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, inverso(A, por_A, uno_A, u)) in menor_A
+            by both n5e, n3
+        n5an: cero_A in A and inverso(A, por_A, uno_A, u) in A
+            by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A,
+                inverso(A, por_A, uno_A, u)), n5am
+        n5ao: inverso(A, por_A, uno_A, u) in A                by part n5an
+        n5ap: ((y in A and u in A) and x in A) and inverso(A, por_A, uno_A, u) in A  by both n5al, n5ao
+        n5aq: val(mas_A,
+            tuple(val(mas_A, tuple(x, val(por_A, tuple(y, u)))),
+            val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u))))))) = val(mas_A,
+            tuple(val(mas_A, tuple(x, val(por_A, tuple(y, u)))),
+            val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u)))))))
+            by refl
+        n5ar: (((y in A and u in A) and x in A) and inverso(A, por_A, uno_A, u) in A)
+            and val(mas_A,
+            tuple(val(mas_A, tuple(x, val(por_A, tuple(y, u)))),
+            val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u))))))) = val(mas_A,
+            tuple(val(mas_A, tuple(x, val(por_A, tuple(y, u)))),
+            val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u)))))))
+            by both n5ap, n5aq
+        n5as: val(mas_A,
+            tuple(val(mas_A, tuple(x, val(por_A, tuple(y, u)))),
+            val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u))))))) = val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(y, u)),
+            val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u)))),
+            val(por_A, tuple(x, uno_A))))
+            by apply n5ah(y, u, x, inverso(A, por_A, uno_A, u),
+                val(mas_A,
+                tuple(val(mas_A, tuple(x, val(por_A, tuple(y, u)))),
+                val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u)))))))), n5ar
+        n5at: val(mas_A,
+            tuple(val(mas_A, tuple(x, val(por_A, tuple(y, u)))),
+            val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u))))))) = val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(y, u)),
+            val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u)))),
+            val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u)))))))
+            by rewrite n5k, n5as
+        n5au: val(por_A, tuple(y, u)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, y, u), n5b, n5ai, n5j
+        n5av: val(mas_A, tuple(x, val(por_A, tuple(y, u)))) in A
+            by apply aux_gr_cl(A, mas_A, cero_A, x, val(por_A, tuple(y, u))), n5c, n5ak, n5au
+        n5aw: val(por_A, tuple(x, inverso(A, por_A, uno_A, u))) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x, inverso(A, por_A, uno_A, u)), n5b, n5ak,
+                n5ao
+        n5ax: val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A,
+                val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u), n5b, n5aw, n5j
+        n5ay: val(mas_A,
+            tuple(val(por_A, tuple(y, u)),
+            val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u)))) in A
+            by apply aux_gr_cl(A, mas_A, cero_A, val(por_A, tuple(y, u)),
+                val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u))), n5c, n5au, n5ax
+        n5az: val(por_A, tuple(u, inverso(A, por_A, uno_A, u))) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, u, inverso(A, por_A, uno_A, u)), n5b, n5j,
+                n5ao
+        n5ba: val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u))))) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x,
+                val(por_A, tuple(u, inverso(A, por_A, uno_A, u)))), n5b, n5ak, n5az
+        n5bb: val(mas_A, tuple(x, val(por_A, tuple(y, u)))) = val(mas_A,
+            tuple(val(por_A, tuple(y, u)),
+            val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u))))
+            by apply aux_gr_ca(A, mas_A, cero_A, val(mas_A, tuple(x, val(por_A, tuple(y, u)))),
+                val(mas_A,
+                tuple(val(por_A, tuple(y, u)),
+                val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u)))),
+                val(por_A, tuple(x, val(por_A, tuple(u, inverso(A, por_A, uno_A, u)))))), n5c, n5av, n5ay,
+                n5ba, n5at
+        n5: tuple(x, val(por_A, tuple(y, u))) in menor_A
+            by apply aux_go_fm(A, mas_A, cero_A, menor_A, x, val(por_A, tuple(y, u)),
+                val(por_A, tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), u)),
+                val(por_A, tuple(y, u))), n5e, n5ak, n5au, n5f, n5bb
+      box b6a: assume n6: tuple(x, val(por_A, tuple(y, u))) in menor_A
+        n7a: cuerpo(A, mas_A, por_A, cero_A, uno_A)
+            by apply prop_cuerpoord_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n3a
+        n7b: anillo(A, mas_A, por_A, cero_A, uno_A)
+            by apply prop_cuerpo_anillo(A, mas_A, por_A, cero_A, uno_A), n7a
+        n7c: grupo(A, mas_A, cero_A)                          by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n7b
+        n7d: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+            by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n3a
+        n7e: grupo_ord(A, mas_A, cero_A, menor_A)
+            by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n7d
+        n7f: tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u)))) in menor_A
+            by apply aux_ao_rm(A, mas_A, por_A, cero_A, uno_A, menor_A, x, val(por_A, tuple(y, u)),
+                inverso(A, por_A, uno_A, u)), n7d, n6, n3
+        n7g: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, u) in menor_A  by both n7e, n2
+        n7h: u != cero_A                                      by apply prop_positivo_no_nulo(A, mas_A, cero_A, menor_A, u), n7g
+        n7i: cero_A in A and u in A
+            by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A, u), n7g
+        n7j: u in A                                           by part n7i
+        n7k: val(por_A, tuple(u, inverso(A, por_A, uno_A, u))) = uno_A
+            by apply aux_cu_inv(A, mas_A, por_A, cero_A, uno_A, u), n7a, n7j, n7h
+        box b7a: let x1, x2, x3, x4, s; assume n7l: (((x1 in A and x2 in A) and x3 in A) and x4 in A)
+            and s = val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x2, x3)), val(por_A, tuple(val(por_A, tuple(x1, x4)), x3)))),
+            val(por_A, tuple(x1, uno_A))))
+          n7m: s = val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x2, x3)), val(por_A, tuple(val(por_A, tuple(x1, x4)), x3)))),
+              val(por_A, tuple(x1, uno_A))))
+              by part n7l
+          n7n: x1 in A                                        by part n7l
+          n7o: x4 in A                                        by part n7l
+          n7p: x3 in A                                        by part n7l
+          n7q: val(por_A, tuple(val(por_A, tuple(x1, x4)), x3)) = val(por_A,
+              tuple(val(por_A, tuple(x1, x3)), x4))
+              by apply aux_an_rc(A, mas_A, por_A, cero_A, uno_A, x1, x4, x3), n7b, n7n, n7o, n7p
+          n7r: val(por_A, tuple(x1, uno_A)) = x1
+              by apply aux_an_ud(A, mas_A, por_A, cero_A, uno_A, x1), n7b, n7n
+          n7s: x2 in A                                        by part n7l
+          n7t: val(por_A, tuple(x2, x3)) in A
+              by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x2, x3), n7b, n7s, n7p
+          n7u: val(por_A, tuple(x1, x3)) in A
+              by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x1, x3), n7b, n7n, n7p
+          n7v: val(por_A, tuple(val(por_A, tuple(x1, x3)), x4)) in A
+              by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, val(por_A, tuple(x1, x3)), x4), n7b, n7u,
+                  n7o
+          n7w: val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x2, x3)), val(por_A, tuple(val(por_A, tuple(x1, x3)), x4)))),
+              x1)) = val(mas_A,
+              tuple(val(mas_A, tuple(val(por_A, tuple(x2, x3)), x1)),
+              val(por_A, tuple(val(por_A, tuple(x1, x3)), x4))))
+              by apply aux_gr_rc(A, mas_A, cero_A, val(por_A, tuple(x2, x3)),
+                  val(por_A, tuple(val(por_A, tuple(x1, x3)), x4)), x1), n7c, n7t, n7v, n7n
+          n7x: val(mas_A, tuple(val(por_A, tuple(x2, x3)), x1)) = val(mas_A,
+              tuple(x1, val(por_A, tuple(x2, x3))))
+              by apply aux_gr_co(A, mas_A, cero_A, val(por_A, tuple(x2, x3)), x1), n7c, n7t, n7n
+          n7y: val(por_A, tuple(val(por_A, tuple(x1, x3)), x4)) = val(por_A,
+              tuple(x1, val(por_A, tuple(x3, x4))))
+              by apply aux_an_as(A, mas_A, por_A, cero_A, uno_A, x1, x3, x4), n7b, n7n, n7p, n7o
+          n7z: val(por_A, tuple(x4, x3)) = val(por_A, tuple(x3, x4))
+              by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, x4, x3), n7b, n7o, n7p
+          n7aa: s = val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x2, x3)), val(por_A, tuple(val(por_A, tuple(x1, x3)), x4)))),
+              val(por_A, tuple(x1, uno_A))))
+              by rewrite n7q, n7m
+          n7ab: s = val(mas_A,
+              tuple(val(mas_A,
+              tuple(val(por_A, tuple(x2, x3)), val(por_A, tuple(val(por_A, tuple(x1, x3)), x4)))), x1))
+              by rewrite n7r, n7aa
+          n7ac: s = val(mas_A,
+              tuple(val(mas_A, tuple(val(por_A, tuple(x2, x3)), x1)),
+              val(por_A, tuple(val(por_A, tuple(x1, x3)), x4))))
+              by rewrite n7w, n7ab
+          n7ad: s = val(mas_A,
+              tuple(val(mas_A, tuple(x1, val(por_A, tuple(x2, x3)))),
+              val(por_A, tuple(val(por_A, tuple(x1, x3)), x4))))
+              by rewrite n7x, n7ac
+          n7ae: s = val(mas_A,
+              tuple(val(mas_A, tuple(x1, val(por_A, tuple(x2, x3)))),
+              val(por_A, tuple(x1, val(por_A, tuple(x3, x4))))))
+              by rewrite n7y, n7ad
+          n7af: s = val(mas_A,
+              tuple(val(mas_A, tuple(x1, val(por_A, tuple(x2, x3)))),
+              val(por_A, tuple(x1, val(por_A, tuple(x4, x3))))))
+              by rewrite n7z, n7ae
+        n7ag: forall x1, x2, x3, x4, s: (((x1 in A and x2 in A) and x3 in A) and x4 in A)
+            and s = val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x2, x3)), val(por_A, tuple(val(por_A, tuple(x1, x4)), x3)))),
+            val(por_A, tuple(x1, uno_A))))
+            -> s = val(mas_A,
+            tuple(val(mas_A, tuple(x1, val(por_A, tuple(x2, x3)))),
+            val(por_A, tuple(x1, val(por_A, tuple(x4, x3))))))
+            by intro b7a
+        n7ah: y in A                                          by part n1
+        n7ai: x in A                                          by part n1
+        n7aj: y in A and x in A                               by both n7ah, n7ai
+        n7ak: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, inverso(A, por_A, uno_A, u)) in menor_A
+            by both n7e, n3
+        n7al: cero_A in A and inverso(A, por_A, uno_A, u) in A
+            by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A,
+                inverso(A, por_A, uno_A, u)), n7ak
+        n7am: inverso(A, por_A, uno_A, u) in A                by part n7al
+        n7an: (y in A and x in A) and inverso(A, por_A, uno_A, u) in A  by both n7aj, n7am
+        n7ao: ((y in A and x in A) and inverso(A, por_A, uno_A, u) in A) and u in A  by both n7an, n7j
+        n7ap: val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))),
+            val(por_A, tuple(y, uno_A)))) = val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))),
+            val(por_A, tuple(y, uno_A))))
+            by refl
+        n7aq: (((y in A and x in A) and inverso(A, por_A, uno_A, u) in A) and u in A)
+            and val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))),
+            val(por_A, tuple(y, uno_A)))) = val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))),
+            val(por_A, tuple(y, uno_A))))
+            by both n7ao, n7ap
+        n7ar: val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))),
+            val(por_A, tuple(y, uno_A)))) = val(mas_A,
+            tuple(val(mas_A, tuple(y, val(por_A, tuple(x, inverso(A, por_A, uno_A, u))))),
+            val(por_A, tuple(y, val(por_A, tuple(u, inverso(A, por_A, uno_A, u)))))))
+            by apply n7ag(y, x, inverso(A, por_A, uno_A, u), u,
+                val(mas_A,
+                tuple(val(mas_A,
+                tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+                val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))),
+                val(por_A, tuple(y, uno_A))))), n7aq
+        n7as: val(mas_A,
+            tuple(val(mas_A,
+            tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))),
+            val(por_A, tuple(y, uno_A)))) = val(mas_A,
+            tuple(val(mas_A, tuple(y, val(por_A, tuple(x, inverso(A, por_A, uno_A, u))))),
+            val(por_A, tuple(y, uno_A))))
+            by rewrite n7k, n7ar
+        n7at: val(por_A, tuple(x, inverso(A, por_A, uno_A, u))) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x, inverso(A, por_A, uno_A, u)), n7b, n7ai,
+                n7am
+        n7au: val(por_A, tuple(y, u)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, y, u), n7b, n7ah, n7j
+        n7av: val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, val(por_A, tuple(y, u)),
+                inverso(A, por_A, uno_A, u)), n7b, n7au, n7am
+        n7aw: val(mas_A,
+            tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))) in A
+            by apply aux_gr_cl(A, mas_A, cero_A, val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+                val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u)))), n7c, n7at, n7av
+        n7ax: val(mas_A, tuple(y, val(por_A, tuple(x, inverso(A, por_A, uno_A, u))))) in A
+            by apply aux_gr_cl(A, mas_A, cero_A, y, val(por_A, tuple(x, inverso(A, por_A, uno_A, u)))),
+                n7c, n7ah, n7at
+        n7ay: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+            and uno_A != cero_A)
+            and (forall x, y, z: (x in A and y in A) and z in A
+            -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+            tuple(x, val(por_A, tuple(y, z))))))
+            and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+            and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+            and (forall x, y, z: (x in A and y in A) and z in A
+            -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+            tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+            by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n7b
+        n7az: uno_A in A                                      by part n7ay
+        n7ba: val(por_A, tuple(y, uno_A)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, y, uno_A), n7b, n7ah, n7az
+        n7bb: val(mas_A,
+            tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+            val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))) = val(mas_A,
+            tuple(y, val(por_A, tuple(x, inverso(A, por_A, uno_A, u)))))
+            by apply aux_gr_ca(A, mas_A, cero_A,
+                val(mas_A,
+                tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+                val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u))))),
+                val(mas_A, tuple(y, val(por_A, tuple(x, inverso(A, por_A, uno_A, u))))),
+                val(por_A, tuple(y, uno_A))), n7c, n7aw, n7ax, n7ba, n7as
+        n7: tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), y) in menor_A
+            by apply aux_go_fm(A, mas_A, cero_A, menor_A,
+                val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), y,
+                val(por_A, tuple(x, inverso(A, por_A, uno_A, u))),
+                val(por_A, tuple(val(por_A, tuple(y, u)), inverso(A, por_A, uno_A, u)))), n7e, n7at, n7ah,
+                n7f, n7bb
+      n8: tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), y) in menor_A
+          <-> tuple(x, val(por_A, tuple(y, u))) in menor_A
+          by iff b4a, b6a
+    n9: ((cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and tuple(cero_A, u) in menor_A
+        -> (tuple(val(por_A, tuple(x, inverso(A, por_A, uno_A, u))), y) in menor_A
+        <-> tuple(x, val(por_A, tuple(y, u))) in menor_A)
+        by intro b1b
+qed by intro b1a

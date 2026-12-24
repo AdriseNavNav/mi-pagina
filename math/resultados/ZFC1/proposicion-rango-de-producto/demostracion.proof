@@ -1,0 +1,39 @@
+# prop:rango-de-producto
+# Proposición
+theorem prop_rango_de_producto: forall A, B: bien_fundado(A) and bien_fundado(B)
+    -> rango(prod(A, B)) <= suc(suc(rango(A) cup rango(B)))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: bien_fundado(A) and bien_fundado(B)
+      n2: bien_fundado(prod(A, B))                            by apply prop_producto_bien_fundado(A, B), n1
+      n3: ordinal(rango(A))                                   by prop_rango_ordinal(A)
+      n4: ordinal(rango(B))                                   by prop_rango_ordinal(B)
+      n5a: ordinal(rango(A)) and ordinal(rango(B))            by both n3, n4
+      n5: ordinal(rango(A) cup rango(B))                      by apply prop_union_dos_ordinales(rango(A), rango(B)), n5a
+      n6a: ordinal(suc(rango(A) cup rango(B)))                by apply prop_sucesor_ordinal(rango(A) cup rango(B)), n5
+      n6: ordinal(suc(suc(rango(A) cup rango(B))))
+          by apply prop_sucesor_ordinal(suc(rango(A) cup rango(B))), n6a
+      box b7a: let p
+        box b7b: assume n7: p in prod(A, B)
+          n8: exists x, y: (x in A and y in B) and p = tuple(x, y)
+              by apply prop_producto_elementos(A, B, p), n7
+          box b9a: let x; assume n9: exists y: (x in A and y in B) and p = tuple(x, y)
+            box b10a: let y; assume n10: (x in A and y in B) and p = tuple(x, y)
+              n11a: x in A                                    by part n10
+              n11b: (bien_fundado(A) and bien_fundado(B)) and x in A  by both n1, n11a
+              n11c: y in B                                    by part n10
+              n11: ((bien_fundado(A) and bien_fundado(B)) and x in A) and y in B  by both n11b, n11c
+              n12: rango(tuple(x, y)) in suc(suc(rango(A) cup rango(B)))
+                  by apply lema_rango_de_par_en_producto(A, B, x, y), n11
+              n13: p = tuple(x, y)                            by part n10
+              n14: rango(p) in suc(suc(rango(A) cup rango(B)))  by rewrite n13, n12
+            n15: rango(p) in suc(suc(rango(A) cup rango(B)))  by obtain n9, b10a
+          n16: rango(p) in suc(suc(rango(A) cup rango(B)))    by obtain n8, b9a
+        n17: p in prod(A, B) -> rango(p) in suc(suc(rango(A) cup rango(B)))  by intro b7b
+      n18: forall p: p in prod(A, B) -> rango(p) in suc(suc(rango(A) cup rango(B)))  by intro b7a
+      n19a: bien_fundado(prod(A, B)) and ordinal(suc(suc(rango(A) cup rango(B))))  by both n2, n6
+      n19: rango(prod(A, B)) <= suc(suc(rango(A) cup rango(B)))
+          by apply teo_rango_menor_igual(prod(A, B), suc(suc(rango(A) cup rango(B)))), n19a, n18
+    n20: bien_fundado(A) and bien_fundado(B) -> rango(prod(A, B)) <= suc(suc(rango(A) cup rango(B)))
+        by intro b1b
+qed by intro b1a

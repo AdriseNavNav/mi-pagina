@@ -1,0 +1,34 @@
+# prop:identidad-elementos
+# Proposición
+theorem prop_identidad_elementos: forall A, p: p in id(A) <-> exists a: a in A and p = tuple(a, a)
+proof
+  box b1a: let A, p
+    n1: id(A) = sep{q => exists a: q = tuple(a, a)}(prod(A, A))  by def id(A)
+    n2: p in sep{q => exists a: q = tuple(a, a)}(prod(A, A)) <-> p in prod(A, A)
+        and (exists x: p = tuple(x, x))
+        by prop_separacion_elementos{x => exists a: x = tuple(a, a)}(prod(A, A), p)
+    n3: p in id(A) <-> p in prod(A, A) and (exists x: p = tuple(x, x))  by rewrite n1, n2
+    box b4a: assume n4: p in id(A)
+      n5: p in prod(A, A) and (exists x: p = tuple(x, x))     by apply n3, n4
+      n6: p in prod(A, A)                                     by part n5
+      n7: exists x: p = tuple(x, x)                           by part n5
+      box b8a: let x; assume n8: p = tuple(x, x)
+        n9: tuple(x, x) in prod(A, A)                         by rewrite n8, n6
+        n10: x in A and x in A                                by apply prop_par_en_producto(A, A, x, x), n9
+        n11: x in A                                           by part n10
+        n12: x in A and p = tuple(x, x)                       by both n11, n8
+        n13: exists a: a in A and p = tuple(a, a)             by witness x for n12
+      n14: exists a: a in A and p = tuple(a, a)               by obtain n7, b8a
+    box b15a: assume n15: exists a: a in A and p = tuple(a, a)
+      box b16a: let a; assume n16: a in A and p = tuple(a, a)
+        n17: a in A                                           by part n16
+        n18: p = tuple(a, a)                                  by part n16
+        n19: a in A and a in A                                by both n17, n17
+        n20: tuple(a, a) in prod(A, A)                        by apply prop_par_en_producto(A, A, a, a), n19
+        n21: p in prod(A, A)                                  by rewrite n18, n20
+        n22: exists x: p = tuple(x, x)                        by witness a for n18
+        n23: p in prod(A, A) and (exists x: p = tuple(x, x))  by both n21, n22
+        n24: p in id(A)                                       by apply n3, n23
+      n25: p in id(A)                                         by obtain n15, b16a
+    n26: p in id(A) <-> exists a: a in A and p = tuple(a, a)  by iff b4a, b15a
+qed by intro b1a

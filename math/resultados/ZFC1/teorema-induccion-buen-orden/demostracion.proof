@@ -1,0 +1,76 @@
+# teo:induccion-buen-orden
+# Teorema (Inducción en un buen orden)
+theorem teo_induccion_buen_orden[P(_)]: forall R, A: buen_orden(R, A)
+    and (forall x: x in A and (forall y: y in A and tuple(y, x) in R -> P(y)) -> P(x)) -> forall beta:
+    beta in A -> P(beta)
+proof
+  box b1a: let R, A
+    box b1b: assume n1: buen_orden(R, A)
+        and (forall a: a in A and (forall x: x in A and tuple(x, a) in R -> P(x)) -> P(a))
+      n2: buen_orden(R, A)                                    by part n1
+      n3: forall a: a in A and (forall x: x in A and tuple(x, a) in R -> P(x)) -> P(a)  by part n1
+      n4: ord_total(R, A)
+          and (forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R))
+          by apply def buen_orden(R, A), n2
+      n5: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by part n4
+      box b6a: let z
+        box b6b: assume n6: z in sep{a => not P(a)}(A)
+          n7: z in A and not P(z)                             by apply prop_separacion_elementos{x => not P(x)}(A, z), n6
+          n8: z in A                                          by part n7
+        n9: z in sep{a => not P(a)}(A) -> z in A              by intro b6b
+      n10: forall z: z in sep{a => not P(a)}(A) -> z in A     by intro b6a
+      n11: sep{a => not P(a)}(A) subset A                     by apply def subset(sep{a => not P(a)}(A), A), n10
+      box b12a: assume n12: sep{a => not P(a)}(A) != empty
+        n13: sep{a => not P(a)}(A) subset A and sep{a => not P(a)}(A) != empty -> exists m:
+            m in sep{a => not P(a)}(A) and (forall x: x in sep{a => not P(a)}(A) -> not tuple(x, m) in R)
+            by n5(sep{a => not P(a)}(A))
+        n14a: sep{a => not P(a)}(A) subset A and sep{a => not P(a)}(A) != empty  by both n11, n12
+        n14: exists m: m in sep{a => not P(a)}(A)
+            and (forall x: x in sep{a => not P(a)}(A) -> not tuple(x, m) in R)
+            by apply n13, n14a
+        box b15a: let m; assume n15: m in sep{a => not P(a)}(A)
+            and (forall x: x in sep{a => not P(a)}(A) -> not tuple(x, m) in R)
+          n16: m in sep{a => not P(a)}(A)                     by part n15
+          n17: forall x: x in sep{a => not P(a)}(A) -> not tuple(x, m) in R  by part n15
+          n18: m in A and not P(m)                            by apply prop_separacion_elementos{x => not P(x)}(A, m), n16
+          n19: m in A                                         by part n18
+          n20: not P(m)                                       by part n18
+          box b21a: let x
+            box b21b: assume n21: x in A and tuple(x, m) in R
+              box b22a: assume n22: not P(x)
+                n23: x in A                                   by part n21
+                n24: x in A and not P(x)                      by both n23, n22
+                n25: x in sep{a => not P(a)}(A)
+                    by apply prop_separacion_elementos{x => not P(x)}(A, x), n24
+                n26: x in sep{a => not P(a)}(A) -> not tuple(x, m) in R  by n17(x)
+                n27: not tuple(x, m) in R                     by apply n26, n25
+                n28: tuple(x, m) in R                         by part n21
+                n29: false                                    by apply n27, n28
+              n30: P(x)                                       by contradiction b22a
+            n31: x in A and tuple(x, m) in R -> P(x)          by intro b21b
+          n32: forall x: x in A and tuple(x, m) in R -> P(x)  by intro b21a
+          n33: m in A and (forall x: x in A and tuple(x, m) in R -> P(x)) -> P(m)  by n3(m)
+          n34a: m in A and (forall x: x in A and tuple(x, m) in R -> P(x))  by both n19, n32
+          n34: P(m)                                           by apply n33, n34a
+          n35: false                                          by apply n20, n34
+        n36: false                                            by obtain n14, b15a
+      n37: sep{a => not P(a)}(A) = empty                      by contradiction b12a
+      box b38a: let a
+        box b38b: assume n38: a in A
+          box b39a: assume n39: not P(a)
+            n40: a in A and not P(a)                          by both n38, n39
+            n41: a in sep{a => not P(a)}(A)                   by apply prop_separacion_elementos{x => not P(x)}(A, a), n40
+            n42: a in empty                                   by rewrite n37, n41
+            n43: not a in empty                               by prop_vacio_sin_elementos(a)
+            n44: false                                        by apply n43, n42
+          n45: P(a)                                           by contradiction b39a
+        n46: a in A -> P(a)                                   by intro b38b
+      n47: forall a: a in A -> P(a)                           by intro b38a
+    n48: buen_orden(R, A)
+        and (forall a: a in A and (forall x: x in A and tuple(x, a) in R -> P(x)) -> P(a)) -> forall a:
+        a in A -> P(a)
+        by intro b1b
+qed by intro b1a

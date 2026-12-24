@@ -1,0 +1,45 @@
+# lema:recursion-aplicacion
+# Lema
+theorem lema_recursion_aplicacion: forall F, A, a, g:
+    (F subset prod(omega, A)
+    and (tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+    and (forall R: R subset prod(omega, A)
+    and (tuple(0, a) in R and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+    -> F subset R) -> app(F, omega, A)
+proof
+  box b1a: let F, A, a, g
+    box b1b: assume n1:
+        (F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+      n2: F subset prod(omega, A)                             by part n1
+      n3: fun(F)                                              by apply lema_recursion_funcion(F, A, a, g), n1
+      n4: dom(F) = omega                                      by apply lema_recursion_dominio(F, A, a, g), n1
+      n5: forall z: z in F -> z in prod(omega, A)             by apply def subset(F, prod(omega, A)), n2
+      box b6a: let v
+        box b6b: assume n6: v in im(F)
+          n7: exists u: tuple(u, v) in F                      by apply prop_imagen_elementos(F, v), n6
+          box b8a: let u; assume n8: tuple(u, v) in F
+            n9: tuple(u, v) in F -> tuple(u, v) in prod(omega, A)  by n5(tuple(u, v))
+            n10: tuple(u, v) in prod(omega, A)                by apply n9, n8
+            n11: u in omega and v in A                        by apply prop_par_en_producto(omega, A, u, v), n10
+            n12: v in A                                       by part n11
+          n13: v in A                                         by obtain n7, b8a
+        n14: v in im(F) -> v in A                             by intro b6b
+      n15: forall v: v in im(F) -> v in A                     by intro b6a
+      n16: im(F) subset A                                     by apply def subset(im(F), A), n15
+      n17a: fun(F) and dom(F) = omega                         by both n3, n4
+      n17b: (fun(F) and dom(F) = omega) and im(F) subset A    by both n17a, n16
+      n17: app(F, omega, A)                                   by apply def app(F, omega, A), n17b
+    n18: (F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+        -> app(F, omega, A)
+        by intro b1b
+qed by intro b1a

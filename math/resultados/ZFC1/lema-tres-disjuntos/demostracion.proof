@@ -1,0 +1,54 @@
+# lema:tres-disjuntos
+# Lema
+theorem lema_tres_disjuntos: forall X, Y, Z: (cap(X, Y) = empty and cap(X, Z) = empty)
+    and cap(Y, Z) = empty -> cap(X cup Y, Z) = empty and cap(X, Y cup Z) = empty
+proof
+  box b1a: let X, Y, Z
+    box b1b: assume n1: (cap(X, Y) = empty and cap(X, Z) = empty) and cap(Y, Z) = empty
+      n2: cap(X, Y) = empty                                   by part n1
+      n3: cap(X, Z) = empty                                   by part n1
+      n4: cap(Y, Z) = empty                                   by part n1
+      box b5a: let u
+        n5: not (u in X and u in Y)                           by apply lema_disjuntos(X, Y, u), n2
+        n6: not (u in X and u in Z)                           by apply lema_disjuntos(X, Z, u), n3
+        n7: not (u in Y and u in Z)                           by apply lema_disjuntos(Y, Z, u), n4
+        n8: u in (X cup Y) <-> u in X or u in Y               by prop_union_elementos(X, Y, u)
+        box b9a: assume n9a: u in (X cup Y) and u in Z
+          n9b: u in (X cup Y)                                 by part n9a
+          n9c: u in X or u in Y                               by apply n8, n9b
+          n9d: u in Z                                         by part n9a
+          box b9b: assume n9e: u in X
+          box b9c: assume n9f: u in Y
+            n9g: u in Y and u in Z                            by both n9f, n9d
+            n9h: false                                        by apply n7, n9g
+            n9i: u in X                                       by absurd n9h
+          n9j: u in X                                         by cases n9c, b9b, b9c
+          n9k: u in X and u in Z                              by both n9j, n9d
+          n9l: false                                          by apply n6, n9k
+        n9: not (u in (X cup Y) and u in Z)                   by intro b9a
+      n10: forall u: not (u in (X cup Y) and u in Z)          by intro b5a
+      n11: cap(X cup Y, Z) = empty                            by apply lema_disjuntos_intro(X cup Y, Z), n10
+      box b12a: let u
+        n12: not (u in X and u in Y)                          by apply lema_disjuntos(X, Y, u), n2
+        n13: not (u in X and u in Z)                          by apply lema_disjuntos(X, Z, u), n3
+        n14: u in (Y cup Z) <-> u in Y or u in Z              by prop_union_elementos(Y, Z, u)
+        box b15a: assume n15a: u in X and u in (Y cup Z)
+          n15b: u in X                                        by part n15a
+          n15c: u in (Y cup Z)                                by part n15a
+          n15d: u in Y or u in Z                              by apply n14, n15c
+          box b15b: assume n15e: u in Y
+          box b15c: assume n15f: u in Z
+            n15g: u in X and u in Z                           by both n15b, n15f
+            n15h: false                                       by apply n13, n15g
+            n15i: u in Y                                      by absurd n15h
+          n15j: u in Y                                        by cases n15d, b15b, b15c
+          n15k: u in X and u in Y                             by both n15b, n15j
+          n15l: false                                         by apply n12, n15k
+        n15: not (u in X and u in (Y cup Z))                  by intro b15a
+      n16: forall u: not (u in X and u in (Y cup Z))          by intro b12a
+      n17: cap(X, Y cup Z) = empty                            by apply lema_disjuntos_intro(X, Y cup Z), n16
+      n18: cap(X cup Y, Z) = empty and cap(X, Y cup Z) = empty  by both n11, n17
+    n19: (cap(X, Y) = empty and cap(X, Z) = empty) and cap(Y, Z) = empty -> cap(X cup Y, Z) = empty
+        and cap(X, Y cup Z) = empty
+        by intro b1b
+qed by intro b1a

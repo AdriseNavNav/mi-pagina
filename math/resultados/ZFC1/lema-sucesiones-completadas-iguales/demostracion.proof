@@ -1,0 +1,62 @@
+# lema:sucesiones-completadas-iguales
+# Lema
+theorem lema_sucesiones_completadas_iguales: forall q, A, x, z:
+    (((q in A and x in finseq(A)) and z in finseq(A)) and dom(x) = dom(z))
+    and (forall i: i in omega -> i < dom(x)
+    -> val(x cup prod(dif(omega, dom(x)), pair(q, q)),
+    i) = val(z cup prod(dif(omega, dom(z)), pair(q, q)), i)) -> x = z
+proof
+  box b1a: let q, A, x, z
+    box b1b: assume n1: (((q in A and x in finseq(A)) and z in finseq(A)) and dom(x) = dom(z))
+        and (forall i: i in omega -> i < dom(x)
+        -> val(x cup prod(dif(omega, dom(x)), pair(q, q)),
+        i) = val(z cup prod(dif(omega, dom(z)), pair(q, q)), i))
+      n2: q in A                                              by part n1
+      n3: x in finseq(A)                                      by part n1
+      n4: z in finseq(A)                                      by part n1
+      n5: dom(x) = dom(z)                                     by part n1
+      n6: forall i: i in omega -> i < dom(x)
+          -> val(x cup prod(dif(omega, dom(x)), pair(q, q)),
+          i) = val(z cup prod(dif(omega, dom(z)), pair(q, q)), i)
+          by part n1
+      n7: dom(x) in omega and app(x, dom(x), A)               by apply lema_sucesion_dominio(x, A), n3
+      n8: dom(z) in omega and app(z, dom(z), A)               by apply lema_sucesion_dominio(z, A), n4
+      n9: dom(x) in omega                                     by part n7
+      n10: app(x, dom(x), A)                                  by part n7
+      n11: app(z, dom(z), A)                                  by part n8
+      n12: app(z, dom(x), A)                                  by rewrite n5, n11
+      box b13a: let i
+        box b13b: assume n13: i in dom(x)
+          n14: i in dom(z)                                    by rewrite n5, n13
+          n15: i < dom(x)                                     by apply def <(i, dom(x)), n13
+          n16a: dom(x) in omega and i < dom(x)                by both n9, n15
+          n16: i in omega                                     by apply lema_menor_natural(dom(x), i), n16a
+          n17: i in omega -> i < dom(x)
+              -> val(x cup prod(dif(omega, dom(x)), pair(q, q)),
+              i) = val(z cup prod(dif(omega, dom(z)), pair(q, q)), i)
+              by n6(i)
+          n18: val(x cup prod(dif(omega, dom(x)), pair(q, q)),
+              i) = val(z cup prod(dif(omega, dom(z)), pair(q, q)), i)
+              by apply n17, n16, n15
+          n19a: q in A and x in finseq(A)                     by part n1
+          n19b: (q in A and x in finseq(A)) and i in dom(x)   by both n19a, n13
+          n19: val(x cup prod(dif(omega, dom(x)), pair(q, q)), i) = val(x, i)
+              by apply lema_sucesion_completada_valor(q, A, x, i), n19b
+          n20a: q in A and z in finseq(A)                     by both n2, n4
+          n20b: (q in A and z in finseq(A)) and i in dom(z)   by both n20a, n14
+          n20: val(z cup prod(dif(omega, dom(z)), pair(q, q)), i) = val(z, i)
+              by apply lema_sucesion_completada_valor(q, A, z, i), n20b
+          n21a: val(x cup prod(dif(omega, dom(x)), pair(q, q)), i) = val(z, i)  by rewrite n18, n20
+          n21: val(x, i) = val(z, i)                          by rewrite n19, n21a
+        n22: i in dom(x) -> val(x, i) = val(z, i)             by intro b13b
+      n23: forall i: i in dom(x) -> val(x, i) = val(z, i)     by intro b13a
+      n24a: app(x, dom(x), A) and app(z, dom(x), A)           by both n10, n12
+      n24b: (app(x, dom(x), A) and app(z, dom(x), A)) and (forall i: i in dom(x) -> val(x, i) = val(z, i))
+          by both n24a, n23
+      n24: x = z                                              by apply lema_aplicacion_extensional(x, dom(x), A, z, A), n24b
+    n25: (((q in A and x in finseq(A)) and z in finseq(A)) and dom(x) = dom(z))
+        and (forall i: i in omega -> i < dom(x)
+        -> val(x cup prod(dif(omega, dom(x)), pair(q, q)),
+        i) = val(z cup prod(dif(omega, dom(z)), pair(q, q)), i)) -> x = z
+        by intro b1b
+qed by intro b1a

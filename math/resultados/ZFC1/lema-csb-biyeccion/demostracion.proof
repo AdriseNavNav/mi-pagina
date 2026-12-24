@@ -1,0 +1,70 @@
+# lema:csb-biyeccion
+# Lema
+theorem lema_csb_biyeccion: forall f, A, B, g, C:
+    (((app(f, A, B) and iny(f)) and app(g, B, A)) and iny(g))
+    and (C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C))))
+    -> biy(restr(f, C) cup restr(inversa(g), dif(A, C)), A, B)
+proof
+  box b1a: let f, A, B, g, C
+    box b1b: assume n1: (((app(f, A, B) and iny(f)) and app(g, B, A)) and iny(g))
+        and (C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C))))
+      n2: app(f, A, B)                                        by part n1
+      n3: iny(f)                                              by part n1
+      n4: app(g, B, A)                                        by part n1
+      n5: iny(g)                                              by part n1
+      n6: C subset A                                          by part n1
+      n7: dif(A, C) = imagen(g, dif(B, imagen(f, C)))         by part n1
+      n8: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n9: (fun(g) and dom(g) = B) and im(g) subset A          by apply def app(g, B, A), n4
+      n10: dom(f) = A                                         by part n8
+      n11: C subset dom(f)                                    by rewrite n10, n6
+      n12a: iny(f) and C subset dom(f)                        by both n3, n11
+      n12: biy(restr(f, C), C, imagen(f, C))                  by apply lema_restriccion_biyectiva(f, C), n12a
+      n13: iny(inversa(g))                                    by apply prop_inversa_inyectiva(g), n5
+      n14: dom(inversa(g)) = im(g)                            by prop_dominio_inversa(g)
+      n15: imagen(g, dif(B, imagen(f, C))) subset im(g)
+          by lema_imagen_conjunto_contenida(g, dif(B, imagen(f, C)))
+      n16: dif(A, C) subset im(g)                             by rewrite n7, n15
+      n17: dif(A, C) subset dom(inversa(g))                   by rewrite n14, n16
+      n18a: iny(inversa(g)) and dif(A, C) subset dom(inversa(g))  by both n13, n17
+      n18: biy(restr(inversa(g), dif(A, C)), dif(A, C), imagen(inversa(g), dif(A, C)))
+          by apply lema_restriccion_biyectiva(inversa(g), dif(A, C)), n18a
+      n19: dom(g) = B                                         by part n9
+      n20: dif(B, imagen(f, C)) subset B                      by lema_diferencia_contenida(B, imagen(f, C))
+      n21: dif(B, imagen(f, C)) subset dom(g)                 by rewrite n19, n20
+      n22a: iny(g) and dif(B, imagen(f, C)) subset dom(g)     by both n5, n21
+      n22: imagen(inversa(g), imagen(g, dif(B, imagen(f, C)))) = dif(B, imagen(f, C))
+          by apply cor_preimagen_imagen_inyectiva(g, dif(B, imagen(f, C))), n22a
+      n23: imagen(inversa(g), dif(A, C)) = dif(B, imagen(f, C))  by rewrite n7, n22
+      n24: biy(restr(inversa(g), dif(A, C)), dif(A, C), dif(B, imagen(f, C)))  by rewrite n23, n18
+      n25: cap(C, dif(A, C)) = empty                          by lema_diferencia_disjunta(C, A)
+      n26: cap(imagen(f, C), dif(B, imagen(f, C))) = empty    by lema_diferencia_disjunta(imagen(f, C), B)
+      n27a: biy(restr(f, C), C, imagen(f, C))
+          and biy(restr(inversa(g), dif(A, C)), dif(A, C), dif(B, imagen(f, C)))
+          by both n12, n24
+      n27b: (biy(restr(f, C), C, imagen(f, C))
+          and biy(restr(inversa(g), dif(A, C)), dif(A, C), dif(B, imagen(f, C))))
+          and cap(C, dif(A, C)) = empty
+          by both n27a, n25
+      n27c: ((biy(restr(f, C), C, imagen(f, C))
+          and biy(restr(inversa(g), dif(A, C)), dif(A, C), dif(B, imagen(f, C))))
+          and cap(C, dif(A, C)) = empty) and cap(imagen(f, C), dif(B, imagen(f, C))) = empty
+          by both n27b, n26
+      n27: biy(restr(f, C) cup restr(inversa(g), dif(A, C)), C cup dif(A, C),
+          imagen(f, C) cup dif(B, imagen(f, C)))
+          by apply lema_union_biyecciones(restr(f, C), C, imagen(f, C), restr(inversa(g), dif(A, C)),
+              dif(A, C), dif(B, imagen(f, C))), n27c
+      n28: (C cup dif(A, C)) = A                              by apply lema_union_diferencia(C, A), n6
+      n29: imagen(f, C) subset im(f)                          by lema_imagen_conjunto_contenida(f, C)
+      n30: im(f) subset B                                     by part n8
+      n31a: imagen(f, C) subset im(f) and im(f) subset B      by both n29, n30
+      n31: imagen(f, C) subset B                              by apply prop_inclusion_transitiva(imagen(f, C), im(f), B), n31a
+      n32: (imagen(f, C) cup dif(B, imagen(f, C))) = B        by apply lema_union_diferencia(imagen(f, C), B), n31
+      n33: biy(restr(f, C) cup restr(inversa(g), dif(A, C)), A, imagen(f, C) cup dif(B, imagen(f, C)))
+          by rewrite n28, n27
+      n34: biy(restr(f, C) cup restr(inversa(g), dif(A, C)), A, B)  by rewrite n32, n33
+    n35: (((app(f, A, B) and iny(f)) and app(g, B, A)) and iny(g))
+        and (C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C))))
+        -> biy(restr(f, C) cup restr(inversa(g), dif(A, C)), A, B)
+        by intro b1b
+qed by intro b1a

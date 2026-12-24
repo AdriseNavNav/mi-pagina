@@ -1,0 +1,43 @@
+# prop:buen-orden-minimo-unico
+# Proposición
+theorem prop_buen_orden_minimo_unico: forall R, A, X, m, n:
+    (ord_estricto(R, A) and (m in X and (forall x: x in X -> m = x or tuple(m, x) in R)))
+    and (n in X and (forall z: z in X -> n = z or tuple(n, z) in R)) -> m = n
+proof
+  box b1a: let R, A, X, m, n
+    box b1b: assume n1:
+        (ord_estricto(R, A) and (m in X and (forall x: x in X -> m = x or tuple(m, x) in R)))
+        and (n in X and (forall x: x in X -> n = x or tuple(n, x) in R))
+      n2: ord_estricto(R, A)                                  by part n1
+      n3: m in X and (forall x: x in X -> m = x or tuple(m, x) in R)  by part n1
+      n4: n in X and (forall x: x in X -> n = x or tuple(n, x) in R)  by part n1
+      n5: m in X                                              by part n1
+      n6: forall x: x in X -> m = x or tuple(m, x) in R       by part n1
+      n7: n in X                                              by part n1
+      n8: forall x: x in X -> n = x or tuple(n, x) in R       by part n1
+      n9: n in X -> m = n or tuple(m, n) in R                 by n6(n)
+      n10: m in X -> n = m or tuple(n, m) in R                by n8(m)
+      box b11a: assume n11: tuple(m, n) in R
+        n12a: ord_estricto(R, A) and tuple(m, n) in R         by both n2, n11
+        n12: not tuple(n, m) in R                             by apply prop_orden_estricto_asimetrico(R, A, m, n), n12a
+      n13: tuple(m, n) in R -> not tuple(n, m) in R           by intro b11a
+      box b14a: assume n14: n = m
+        n15: m = m                                            by refl
+        n16: m = n                                            by rewrite n14, n15
+      n17: n = m -> m = n                                     by intro b14a
+      n18a: m = n or tuple(m, n) in R                         by apply n9, n7
+      n18b: n = m or tuple(n, m) in R                         by apply n10, n5
+      box b18a: assume n18c: m = n
+      box b18b: assume n18d: tuple(m, n) in R
+        box b18c: assume n18e: n = m
+          n18f: n = n                                         by refl
+          n18g: m = n                                         by rewrite n18e, n18f
+        box b18d: assume n18h: tuple(n, m) in R
+          n18i: false                                         by apply n13, n18d, n18h
+          n18j: m = n                                         by absurd n18i
+        n18k: m = n                                           by cases n18b, b18c, b18d
+      n18: m = n                                              by cases n18a, b18a, b18b
+    n19: (ord_estricto(R, A) and (m in X and (forall x: x in X -> m = x or tuple(m, x) in R)))
+        and (n in X and (forall x: x in X -> n = x or tuple(n, x) in R)) -> m = n
+        by intro b1b
+qed by intro b1a

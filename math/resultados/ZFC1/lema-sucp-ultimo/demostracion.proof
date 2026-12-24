@@ -1,0 +1,40 @@
+# lema:sucp-ultimo
+# Lema
+theorem lema_sucp_ultimo: forall s, n, i: ((suc_primos(s, suc(n)) and n in omega) and i in omega)
+    and i < suc(n) -> tuple(val(s, i), val(s, n)) in menor_ZZ or val(s, i) = val(s, n)
+proof
+  box b1a: let s, n, i
+    box b1b: assume n1: ((suc_primos(s, suc(n)) and n in omega) and i in omega) and i < suc(n)
+      n2: suc_primos(s, suc(n))                               by part n1
+      n3: i < suc(n)                                          by part n1
+      n4a: i in omega                                         by part n1
+      n4b: n in omega                                         by part n1
+      n4c: i in omega and n in omega                          by both n4a, n4b
+      n4: (i < n or i = n) or n < i                           by apply teo_tricotomia(i, n), n4c
+      n5a: i <= n                                             by apply aux_ord_msuc(i, n), n3
+      n5: not n < i                                           by apply aux_nat_d_nm(n, i), n4b, n5a
+      box b6a: assume n6a: i < n
+        n6b: i < n or i = n                                   by either n6a
+      box b6b: assume n6c: i = n
+        n6d: i < n or i = n                                   by either n6c
+      box b6c: assume n6e: n < i
+        n6f: false                                            by apply n5, n6e
+        n6g: i < n or i = n                                   by absurd n6f
+      n6: i < n or i = n                                      by cases n4, b6a, b6b, b6c
+      box b7a: assume n7: i < n
+        n8: n < suc(n)                                        by prop_menor_que_sucesor(n)
+        n9a: (i in omega and n in omega) and i < n            by both n4c, n7
+        n9b: ((i in omega and n in omega) and i < n) and n < suc(n)  by both n9a, n8
+        n9c: suc_primos(s, suc(n)) and (((i in omega and n in omega) and i < n) and n < suc(n))
+            by both n2, n9b
+        n9: tuple(val(s, i), val(s, n)) in menor_ZZ or val(s, i) = val(s, n)
+            by apply lema_sucp_orden(s, suc(n), i, n), n9c
+      box b10a: assume n10: i = n
+        n11a: val(s, i) = val(s, i)                           by refl
+        n11: val(s, i) = val(s, n)                            by rewrite n10, n11a
+        n12: tuple(val(s, i), val(s, n)) in menor_ZZ or val(s, i) = val(s, n)  by either n11
+      n13: tuple(val(s, i), val(s, n)) in menor_ZZ or val(s, i) = val(s, n)  by cases n6, b7a, b10a
+    n14: ((suc_primos(s, suc(n)) and n in omega) and i in omega) and i < suc(n)
+        -> tuple(val(s, i), val(s, n)) in menor_ZZ or val(s, i) = val(s, n)
+        by intro b1b
+qed by intro b1a

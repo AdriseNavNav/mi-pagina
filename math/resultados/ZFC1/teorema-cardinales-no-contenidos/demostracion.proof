@@ -1,0 +1,42 @@
+# teo:cardinales-no-contenidos
+# Teorema
+theorem teo_cardinales_no_contenidos: not (exists x: forall y: cardinal(y) -> y in x)
+proof
+  box b1a: assume n1: exists x: forall y: cardinal(y) -> y in x
+    box b2a: let x; assume n2: forall y: cardinal(y) -> y in x
+      box b3a: let y
+        n3: y in sep{z => cardinal(z)}(x) <-> y in x and cardinal(y)
+            by prop_separacion_elementos{x => cardinal(x)}(x, y)
+        box b4a: assume n4a: y in sep{z => cardinal(z)}(x)
+          n4b: y in x and cardinal(y)                         by apply n3, n4a
+          n4c: cardinal(y)                                    by part n4b
+        n4: y in sep{z => cardinal(z)}(x) -> cardinal(y)      by intro b4a
+      n5: forall y: y in sep{z => cardinal(z)}(x) -> cardinal(y)  by intro b3a
+      n6: cardinal(union(sep{z => cardinal(z)}(x)))
+          by apply teo_supremo_de_cardinales(sep{z => cardinal(z)}(x)), n5
+      n7: ordinal(union(sep{z => cardinal(z)}(x)))
+          by apply prop_cardinal_es_ordinal(union(sep{z => cardinal(z)}(x))), n6
+      n8: exists kappa: cardinal(kappa) and union(sep{z => cardinal(z)}(x)) < kappa
+          by apply cor_cardinales_arbitrariamente_grandes(union(sep{z => cardinal(z)}(x))), n7
+      box b9a: let kappa; assume n9: cardinal(kappa) and union(sep{z => cardinal(z)}(x)) < kappa
+        n10: cardinal(kappa)                                  by part n9
+        n11: union(sep{z => cardinal(z)}(x)) < kappa          by part n9
+        n12: cardinal(kappa) -> kappa in x                    by n2(kappa)
+        n13: kappa in sep{z => cardinal(z)}(x) <-> kappa in x and cardinal(kappa)
+            by prop_separacion_elementos{x => cardinal(x)}(x, kappa)
+        n14a: kappa in x                                      by apply n12, n10
+        n14b: kappa in x and cardinal(kappa)                  by both n14a, n10
+        n14: kappa in sep{z => cardinal(z)}(x)                by apply n13, n14b
+        n15: forall y: y in sep{z => cardinal(z)}(x) -> ordinal(y)
+            by apply lema_cardinales_son_ordinales(sep{z => cardinal(z)}(x)), n5
+        n16a: (forall y: y in sep{z => cardinal(z)}(x) -> ordinal(y)) and kappa in sep{z => cardinal(z)}(x)
+            by both n15, n14
+        n16: kappa <= union(sep{z => cardinal(z)}(x))
+            by apply prop_union_ordinales_cota(sep{z => cardinal(z)}(x), kappa), n16a
+        n17a: union(sep{z => cardinal(z)}(x)) < union(sep{z => cardinal(z)}(x))
+            by apply aux_odn_tr_dm(union(sep{z => cardinal(z)}(x)), union(sep{z => cardinal(z)}(x)),
+                kappa), n7, n11, n16
+        n17: false                                            by apply aux_odn_irr(union(sep{z => cardinal(z)}(x))), n7, n17a
+      n18: false                                              by obtain n8, b9a
+    n19: false                                                by obtain n1, b2a
+qed by intro b1a

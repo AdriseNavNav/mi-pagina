@@ -1,0 +1,149 @@
+# prop:valor-suma
+# Proposición
+theorem prop_valor_suma: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, x, p, q:
+    (((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and x in A)
+    and p in P) and q in P
+    -> val_pol(A, mas_A, por_A, cero_A, uno_A, val(mas_P, tuple(p, q)), x) = val(mas_A,
+    tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, p, x), val_pol(A, mas_A, por_A, cero_A, uno_A, q, x)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, x, p, q
+    box b1b: assume n1:
+        (((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and x in A)
+        and p in P) and q in P
+      box b2a: let i
+        box b2b: assume n2: i in omega
+          n3a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+          n3b: p in P                                         by part n1
+          n3c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+              by both n3a, n3b
+          n3d: q in P                                         by part n1
+          n3e: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+              and q in P
+              by both n3c, n3d
+          n3f: ((polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+              and q in P) and i in omega
+              by both n3e, n2
+          n3: val(val(mas_P, tuple(p, q)), i) = val(mas_A, tuple(val(p, i), val(q, i)))
+              by apply prop_polinomio_suma_valor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                  uno_A, p, q, i), n3f
+          n4a: anillo(A, mas_A, por_A, cero_A, uno_A)         by part n1
+          n4b: app(p, omega, A)
+              by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                  uno_A, p), n3c
+          n4c: app(p, omega, A) and i in omega                by both n4b, n2
+          n4d: val(p, i) in A                                 by apply prop_aplicacion_valor(p, omega, A, i), n4c
+          n4e: val(por_A, tuple(uno_A, val(p, i))) = val(p, i)
+              by apply aux_an_ui(A, mas_A, por_A, cero_A, uno_A, val(p, i)), n4a, n4d
+          n4f: val(mas_A, tuple(val(p, i), val(q, i))) = val(mas_A, tuple(val(p, i), val(q, i)))  by refl
+          n4g: val(mas_A, tuple(val(p, i), val(q, i))) = val(mas_A,
+              tuple(val(por_A, tuple(uno_A, val(p, i))), val(q, i)))
+              by rewrite n4e, n4f
+          n4: val(val(mas_P, tuple(p, q)), i) = val(mas_A,
+              tuple(val(por_A, tuple(uno_A, val(p, i))), val(q, i)))
+              by rewrite n3, n4g
+        n5: i in omega
+            -> val(val(mas_P, tuple(p, q)), i) = val(mas_A,
+            tuple(val(por_A, tuple(uno_A, val(p, i))), val(q, i)))
+            by intro b2b
+      n6: forall i: i in omega
+          -> val(val(mas_P, tuple(p, q)), i) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(p, i))), val(q, i)))
+          by intro b2a
+      n7a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n7b: p in P                                             by part n1
+      n7c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n7a, n7b
+      n7d: q in P                                             by part n1
+      n7e: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+          and q in P
+          by both n7c, n7d
+      n7: val(mas_P, tuple(p, q)) in P
+          by apply lema_polinomio_suma_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p, q), n7e
+      n8a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n8b: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n8a
+      n8: uno_A in A                                          by part n8b
+      n9a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n9b: (anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A
+          by both n9a, n8
+      n9c: x in A                                             by part n1
+      n9d: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and x in A
+          by both n9b, n9c
+      n9e: (((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and x in A) and p in P
+          by both n9d, n7b
+      n9f: ((((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and x in A) and p in P) and q in P
+          by both n9e, n7d
+      n9g: (((((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and x in A) and p in P) and q in P) and val(mas_P, tuple(p, q)) in P
+          by both n9f, n7
+      n9h: ((((((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and x in A) and p in P) and q in P) and val(mas_P, tuple(p, q)) in P)
+          and (forall i: i in omega
+          -> val(val(mas_P, tuple(p, q)), i) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(p, i))), val(q, i))))
+          by both n9g, n6
+      n9: val_pol(A, mas_A, por_A, cero_A, uno_A, val(mas_P, tuple(p, q)), x) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val_pol(A, mas_A, por_A, cero_A, uno_A, p, x))),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, q, x)))
+          by apply lema_valor_lineal(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P,
+              uno_A, x, p, q, val(mas_P, tuple(p, q))), n9h
+      n10a: (anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P
+          by both n9a, n7b
+      n10b: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+          and x in A
+          by both n10a, n9c
+      n10c: val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) in A
+          by apply lema_valor_en_anillo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p,
+              x), n10b
+      n10d: val(por_A, tuple(uno_A, val_pol(A, mas_A, por_A, cero_A, uno_A, p, x))) = val_pol(A, mas_A,
+          por_A, cero_A, uno_A, p, x)
+          by apply aux_an_ui(A, mas_A, por_A, cero_A, uno_A,
+              val_pol(A, mas_A, por_A, cero_A, uno_A, p, x)), n8a, n10c
+      n10e: val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val_pol(A, mas_A, por_A, cero_A, uno_A, p, x))),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, q, x))) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val_pol(A, mas_A, por_A, cero_A, uno_A, p, x))),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, q, x)))
+          by refl
+      n10f: val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val_pol(A, mas_A, por_A, cero_A, uno_A, p, x))),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, q, x))) = val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, p, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, q, x)))
+          by rewrite n10d, n10e
+      n10: val_pol(A, mas_A, por_A, cero_A, uno_A, val(mas_P, tuple(p, q)), x) = val(mas_A,
+          tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, p, x),
+          val_pol(A, mas_A, por_A, cero_A, uno_A, q, x)))
+          by rewrite n9, n10f
+    n11: (((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and x in A)
+        and p in P) and q in P
+        -> val_pol(A, mas_A, por_A, cero_A, uno_A, val(mas_P, tuple(p, q)), x) = val(mas_A,
+        tuple(val_pol(A, mas_A, por_A, cero_A, uno_A, p, x), val_pol(A, mas_A, por_A, cero_A, uno_A, q, x)))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,56 @@
+# lema:valores-distintos-inyectiva
+# Lema
+theorem lema_valores_distintos_inyectiva: forall theta, h:
+    ((ordinal(theta) and fun(h)) and dom(h) = theta)
+    and (forall xi, zeta: xi in zeta and zeta in theta -> val(h, xi) != val(h, zeta)) -> iny(h)
+proof
+  box b1a: let theta, h
+    box b1b: assume n1: ((ordinal(theta) and fun(h)) and dom(h) = theta)
+        and (forall xi, zeta: xi in zeta and zeta in theta -> val(h, xi) != val(h, zeta))
+      n2: ordinal(theta)                                      by part n1
+      n3: fun(h)                                              by part n1
+      n4: dom(h) = theta                                      by part n1
+      n5: forall xi, zeta: xi in zeta and zeta in theta -> val(h, xi) != val(h, zeta)  by part n1
+      box b6a: let a, b
+        box b6b: assume n6: (a in dom(h) and b in dom(h)) and val(h, a) = val(h, b)
+          n7: a in dom(h)                                     by part n6
+          n8: b in dom(h)                                     by part n6
+          n9: a in theta                                      by rewrite n4, n7
+          n10: b in theta                                     by rewrite n4, n8
+          n11: a in b and b in theta -> val(h, a) != val(h, b)  by n5(a, b)
+          n12: b in a and a in theta -> val(h, b) != val(h, a)  by n5(b, a)
+          n13: val(h, a) = val(h, b) -> val(h, b) = val(h, a)  by ej_simetria_igualdad(val(h, a), val(h, b))
+          box b14a: assume n14a: a in b
+            n14b: val(h, a) = val(h, b)                       by part n6
+            n14c: a in b and b in theta                       by both n14a, n10
+            n14d: false                                       by apply n11, n14c, n14b
+          n14: not a in b                                     by intro b14a
+          box b15a: assume n15a: b in a
+            n15b: val(h, a) = val(h, b)                       by part n6
+            n15c: b in a and a in theta                       by both n15a, n9
+            n15d: val(h, a) = val(h, a)                       by refl
+            n15e: val(h, b) = val(h, a)                       by rewrite n15b, n15d
+            n15f: false                                       by apply n12, n15c, n15e
+          n15: not b in a                                     by intro b15a
+          n16a: ordinal(theta) and a in theta                 by both n2, n9
+          n16: ordinal(a)                                     by apply lem_elemento_ordinal(theta, a), n16a
+          n17a: ordinal(theta) and b in theta                 by both n2, n10
+          n17: ordinal(b)                                     by apply lem_elemento_ordinal(theta, b), n17a
+          box b18a: assume n18a: b < a
+            n18b: b in a                                      by apply def <(b, a), n18a
+            n18c: false                                       by apply n15, n18b
+          n18d: not b < a                                     by intro b18a
+          n18e: a <= b                                        by apply aux_odn_nm(b, a), n17, n16, n18d
+          box b18b: assume n18f: a < b
+            n18g: a in b                                      by apply def <(a, b), n18f
+            n18h: false                                       by apply n14, n18g
+          n18i: not a < b                                     by intro b18b
+          n18j: b <= a                                        by apply aux_odn_nm(a, b), n16, n17, n18i
+          n18: a = b                                          by apply aux_odn_anti(b, a), n17, n18e, n18j
+        n19: (a in dom(h) and b in dom(h)) and val(h, a) = val(h, b) -> a = b  by intro b6b
+      n20: forall a, b: (a in dom(h) and b in dom(h)) and val(h, a) = val(h, b) -> a = b  by intro b6a
+      n21: iny(h)                                             by apply prop_inyectiva_valores(h), n3, n20
+    n22: ((ordinal(theta) and fun(h)) and dom(h) = theta)
+        and (forall xi, zeta: xi in zeta and zeta in theta -> val(h, xi) != val(h, zeta)) -> iny(h)
+        by intro b1b
+qed by intro b1a

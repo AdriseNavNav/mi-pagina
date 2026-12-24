@@ -1,0 +1,34 @@
+# lema:nivel-construible-en-jerarquia-limite
+# Lema
+theorem lema_nivel_construible_en_jerarquia_limite: forall gamma: limite(gamma)
+    and (forall beta: beta in gamma -> nic(beta) subset niv(beta)) -> nic(gamma) subset niv(gamma)
+proof
+  box b1a: let gamma
+    box b1b: assume n1: limite(gamma) and (forall beta: beta in gamma -> nic(beta) subset niv(beta))
+      n2: limite(gamma)                                       by part n1
+      n3: forall beta: beta in gamma -> nic(beta) subset niv(beta)  by part n1
+      n4: forall x: x in nic(gamma) <-> exists beta: beta in gamma and x in nic(beta)
+          by apply prop_construible_limite(gamma), n2
+      box b5a: let x
+        box b5b: assume n5: x in nic(gamma)
+          n6: x in nic(gamma) <-> exists beta: beta in gamma and x in nic(beta)  by n4(x)
+          n7: exists beta: beta in gamma and x in nic(beta)   by apply n6, n5
+          box b8a: let beta; assume n8: beta in gamma and x in nic(beta)
+            n9: beta in gamma                                 by part n8
+            n10: x in nic(beta)                               by part n8
+            n11: beta in gamma -> nic(beta) subset niv(beta)  by n3(beta)
+            n12: nic(beta) subset niv(beta)                   by apply n11, n9
+            n13a: nic(beta) subset niv(beta) and x in nic(beta)  by both n12, n10
+            n13: x in niv(beta)                               by apply lema_elemento_de_contenido(nic(beta), niv(beta), x), n13a
+            n14a: limite(gamma) and beta in gamma             by both n2, n9
+            n14: niv(beta) subset niv(gamma)                  by apply lema_nivel_contenido_en_limite(gamma, beta), n14a
+            n15a: niv(beta) subset niv(gamma) and x in niv(beta)  by both n14, n13
+            n15: x in niv(gamma)                              by apply lema_elemento_de_contenido(niv(beta), niv(gamma), x), n15a
+          n16: x in niv(gamma)                                by obtain n7, b8a
+        n17: x in nic(gamma) -> x in niv(gamma)               by intro b5b
+      n18: forall x: x in nic(gamma) -> x in niv(gamma)       by intro b5a
+      n19: nic(gamma) subset niv(gamma)                       by apply def subset(nic(gamma), niv(gamma)), n18
+    n20: limite(gamma) and (forall beta: beta in gamma -> nic(beta) subset niv(beta))
+        -> nic(gamma) subset niv(gamma)
+        by intro b1b
+qed by intro b1a

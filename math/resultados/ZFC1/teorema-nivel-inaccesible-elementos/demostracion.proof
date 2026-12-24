@@ -1,0 +1,86 @@
+# teo:nivel-inaccesible-elementos
+# Teorema
+theorem teo_nivel_inaccesible_elementos: forall kappa, x: inaccesible(kappa)
+    -> (x in niv(kappa) <-> x subset niv(kappa) and dominado_est(x, kappa))
+proof
+  box b1a: let kappa, x
+    box b1b: assume n1: inaccesible(kappa)
+      n2: cardinal(kappa)                                     by apply lema_inaccesible_cardinal(kappa), n1
+      n3: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n4: (omega < kappa and regular(kappa)) and lim_fuerte(kappa)  by apply def inaccesible(kappa), n1
+      n5: regular(kappa)                                      by part n4
+      n6: limite(kappa)                                       by apply lema_inaccesible_limite(kappa), n1
+      box b7a: assume n7: x in niv(kappa)
+        n8a: ordinal(kappa) and x in niv(kappa)               by both n3, n7
+        n8: x subset niv(kappa)                               by apply prop_elemento_contenido_en_nivel(kappa, x), n8a
+        n9: exists beta: beta in kappa and x subset niv(beta)
+            by apply teo_nivel_elementos(kappa, x), n3, n7
+        box b10a: let beta; assume n10: beta in kappa and x subset niv(beta)
+          n11: beta in kappa                                  by part n10
+          n12: x subset niv(beta)                             by part n10
+          n13a: inaccesible(kappa) and beta in kappa          by both n1, n11
+          n13: dominado_est(niv(beta), kappa)                 by apply lema_nivel_bajo_inaccesible(kappa, beta), n13a
+          n14: dominado(x, niv(beta))                         by apply prop_inclusion_dominacion(x, niv(beta)), n12
+          n15a: dominado(x, niv(beta)) and dominado_est(niv(beta), kappa)  by both n14, n13
+          n15: dominado_est(x, kappa)
+              by apply lema_dominacion_seguida_de_estricta(x, niv(beta), kappa), n15a
+        n16: dominado_est(x, kappa)                           by obtain n9, b10a
+        n17: x subset niv(kappa) and dominado_est(x, kappa)   by both n8, n16
+      box b18a: assume n18: x subset niv(kappa) and dominado_est(x, kappa)
+        n19: x subset niv(kappa)                              by part n18
+        n20: dominado_est(x, kappa)                           by part n18
+        box b21a: let y
+          box b21b: assume n21: y in x
+            n22a: x subset niv(kappa) and y in x              by both n19, n21
+            n22: y in niv(kappa)                              by apply lema_elemento_de_contenido(x, niv(kappa), y), n22a
+            n23: bien_fundado(y) and rango(y) in kappa        by apply teo_nivel_por_rango(kappa, y), n3, n22
+          n24: y in x -> bien_fundado(y) and rango(y) in kappa  by intro b21b
+        n25: forall y: y in x -> bien_fundado(y) and rango(y) in kappa  by intro b21a
+        box b26a: let y
+          n26: y in x -> bien_fundado(y) and rango(y) in kappa  by n25(y)
+          box b27a: assume n27a: y in x
+            n27b: bien_fundado(y) and rango(y) in kappa       by apply n26, n27a
+            n27c: rango(y) in kappa                           by part n27b
+          n27: y in x -> rango(y) in kappa                    by intro b27a
+        n28: forall y: y in x -> rango(y) in kappa            by intro b26a
+        n29a: regular(kappa) and dominado_est(x, kappa)       by both n5, n20
+        n29b: (regular(kappa) and dominado_est(x, kappa)) and (forall y: y in x -> rango(y) in kappa)
+            by both n29a, n28
+        n29: exists gamma: gamma in kappa and (forall y: y in x -> rango(y) <= gamma)
+            by apply lema_rangos_acotados_bajo_regular(kappa, x), n29b
+        box b30a: let gamma; assume n30: gamma in kappa and (forall y: y in x -> rango(y) <= gamma)
+          n31: gamma in kappa                                 by part n30
+          n32: forall y: y in x -> rango(y) <= gamma          by part n30
+          n33a: ordinal(kappa) and gamma in kappa             by both n3, n31
+          n33: ordinal(gamma)                                 by apply lem_elemento_ordinal(kappa, gamma), n33a
+          n34: gamma < kappa                                  by apply def <(gamma, kappa), n31
+          n35a: limite(kappa) and gamma < kappa               by both n6, n34
+          n35: suc(gamma) < kappa                             by apply prop_limite_sucesores(kappa, gamma), n35a
+          n36: suc(gamma) in kappa                            by apply def <(suc(gamma), kappa), n35
+          n37: ordinal(suc(gamma))                            by apply prop_sucesor_ordinal(gamma), n33
+          box b38a: let y
+            box b38b: assume n38: y in x
+              n39: y in x -> bien_fundado(y) and rango(y) in kappa  by n25(y)
+              n40a: bien_fundado(y) and rango(y) in kappa     by apply n39, n38
+              n40: bien_fundado(y)                            by part n40a
+              n41: y in x -> rango(y) <= gamma                by n32(y)
+              n42: rango(y) <= gamma                          by apply n41, n38
+              n43: ordinal(rango(y))                          by prop_rango_ordinal(y)
+              n44a: rango(y) < suc(gamma)
+                  by apply aux_odn_tr_md(suc(gamma), rango(y), gamma), n37, n42,
+                      prop_menor_que_sucesor(gamma)
+              n44: rango(y) in suc(gamma)                     by apply def <(rango(y), suc(gamma)), n44a
+              n45: bien_fundado(y) and rango(y) in suc(gamma)  by both n40, n44
+            n46: y in x -> bien_fundado(y) and rango(y) in suc(gamma)  by intro b38b
+          n47: forall y: y in x -> bien_fundado(y) and rango(y) in suc(gamma)  by intro b38a
+          n48a: ordinal(suc(gamma)) and (forall y: y in x -> bien_fundado(y) and rango(y) in suc(gamma))
+              by both n37, n47
+          n48: x subset niv(suc(gamma))                       by apply lema_elementos_de_rango_menor(suc(gamma), x), n48a
+          n49a: ordinal(kappa) and suc(gamma) in kappa        by both n3, n36
+          n49b: (ordinal(kappa) and suc(gamma) in kappa) and x subset niv(suc(gamma))  by both n49a, n48
+          n49: x in niv(kappa)                                by apply prop_contenido_en_nivel_anterior(kappa, suc(gamma), x), n49b
+        n50: x in niv(kappa)                                  by obtain n29, b30a
+      n51: x in niv(kappa) <-> x subset niv(kappa) and dominado_est(x, kappa)  by iff b7a, b18a
+    n52: inaccesible(kappa) -> (x in niv(kappa) <-> x subset niv(kappa) and dominado_est(x, kappa))
+        by intro b1b
+qed by intro b1a

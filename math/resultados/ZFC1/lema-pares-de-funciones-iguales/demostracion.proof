@@ -1,0 +1,44 @@
+# lema:pares-de-funciones-iguales
+# Lema
+theorem lema_pares_de_funciones_iguales: forall p, A, C, B, D, q:
+    ((p in prod(funcs(A, C), funcs(B, D)) and q in prod(funcs(A, C), funcs(B, D)))
+    and (forall a: a in A -> val(pri(p), a) = val(pri(q), a)))
+    and (forall b: b in B -> val(seg(p), b) = val(seg(q), b)) -> p = q
+proof
+  box b1a: let p, A, C, B, D, q
+    box b1b: assume n1:
+        ((p in prod(funcs(A, C), funcs(B, D)) and q in prod(funcs(A, C), funcs(B, D)))
+        and (forall a: a in A -> val(pri(p), a) = val(pri(q), a)))
+        and (forall b: b in B -> val(seg(p), b) = val(seg(q), b))
+      n2: p in prod(funcs(A, C), funcs(B, D))                 by part n1
+      n3: q in prod(funcs(A, C), funcs(B, D))                 by part n1
+      n4: forall a: a in A -> val(pri(p), a) = val(pri(q), a)  by part n1
+      n5: forall b: b in B -> val(seg(p), b) = val(seg(q), b)  by part n1
+      n6: (app(pri(p), A, C) and app(seg(p), B, D)) and p = tuple(pri(p), seg(p))
+          by apply lema_pares_de_funciones(p, A, C, B, D), n2
+      n7: (app(pri(q), A, C) and app(seg(q), B, D)) and q = tuple(pri(q), seg(q))
+          by apply lema_pares_de_funciones(q, A, C, B, D), n3
+      n8: app(pri(p), A, C)                                   by part n6
+      n9: app(pri(q), A, C)                                   by part n7
+      n10: app(seg(p), B, D)                                  by part n6
+      n11: app(seg(q), B, D)                                  by part n7
+      n12a: app(pri(p), A, C) and app(pri(q), A, C)           by both n8, n9
+      n12b: (app(pri(p), A, C) and app(pri(q), A, C))
+          and (forall a: a in A -> val(pri(p), a) = val(pri(q), a))
+          by both n12a, n4
+      n12: pri(p) = pri(q)                                    by apply lema_aplicacion_extensional(pri(p), A, C, pri(q), C), n12b
+      n13a: app(seg(p), B, D) and app(seg(q), B, D)           by both n10, n11
+      n13b: (app(seg(p), B, D) and app(seg(q), B, D))
+          and (forall b: b in B -> val(seg(p), b) = val(seg(q), b))
+          by both n13a, n5
+      n13: seg(p) = seg(q)                                    by apply lema_aplicacion_extensional(seg(p), B, D, seg(q), D), n13b
+      n14: p = tuple(pri(p), seg(p))                          by part n6
+      n15: q = tuple(pri(q), seg(q))                          by part n7
+      n16a: p = tuple(pri(q), seg(p))                         by rewrite n12, n14
+      n16b: p = tuple(pri(q), seg(q))                         by rewrite n13, n16a
+      n16: p = q                                              by rewrite n15, n16b
+    n17: ((p in prod(funcs(A, C), funcs(B, D)) and q in prod(funcs(A, C), funcs(B, D)))
+        and (forall a: a in A -> val(pri(p), a) = val(pri(q), a)))
+        and (forall b: b in B -> val(seg(p), b) = val(seg(q), b)) -> p = q
+        by intro b1b
+qed by intro b1a

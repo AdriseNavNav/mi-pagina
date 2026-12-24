@@ -1,0 +1,24 @@
+# prop:finito-construible
+# Proposición
+theorem prop_finito_construible: forall X: finito(X) and (forall y: y in X -> construible(y))
+    -> construible(X)
+proof
+  box b1a: let X
+    box b1b: assume n1: finito(X) and (forall x: x in X -> construible(x))
+      n2: finito(X)                                           by part n1
+      n3: forall x: x in X -> construible(x)                  by part n1
+      n4: exists alpha: ordinal(alpha) and X subset nic(alpha)
+          by apply prop_construibles_en_un_nivel(X), n3
+      box b5a: let alpha; assume n5: ordinal(alpha) and X subset nic(alpha)
+        n6: ordinal(alpha)                                    by part n5
+        n7: X subset nic(alpha)                               by part n5
+        n8a: finito(X) and X subset nic(alpha)                by both n2, n7
+        n8: X in definibles(nic(alpha))                       by apply prop_finito_definible(X, nic(alpha)), n8a
+        n9: nic(suc(alpha)) = definibles(nic(alpha))          by apply prop_construible_sucesor(alpha), n6
+        n10: X in nic(suc(alpha))                             by rewrite n9, n8
+        n11: ordinal(suc(alpha))                              by apply prop_sucesor_ordinal(alpha), n6
+        n12a: ordinal(suc(alpha)) and X in nic(suc(alpha))    by both n11, n10
+        n12: construible(X)                                   by apply prop_elemento_de_nivel_es_construible(suc(alpha), X), n12a
+      n13: construible(X)                                     by obtain n4, b5a
+    n14: finito(X) and (forall x: x in X -> construible(x)) -> construible(X)  by intro b1b
+qed by intro b1a

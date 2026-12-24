@@ -1,0 +1,84 @@
+# lema:parte-entera-comparacion
+# Lema
+theorem lema_parte_entera_comparacion: forall A, mas_A, por_A, cero_A, uno_A, menor_A, z, w, x:
+    (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in ZZ) and w in ZZ)
+    and (tuple(ent_en(A, mas_A, cero_A, uno_A, z), x) in menor_A
+    or ent_en(A, mas_A, cero_A, uno_A, z) = x))
+    and tuple(x, ent_en(A, mas_A, cero_A, uno_A, val(mas_ZZ, tuple(w, uno_ZZ)))) in menor_A
+    -> tuple(z, w) in menor_ZZ or z = w
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, z, w, x
+    box b1b: assume n1:
+        (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in ZZ) and w in ZZ)
+        and (tuple(ent_en(A, mas_A, cero_A, uno_A, z), x) in menor_A
+        or ent_en(A, mas_A, cero_A, uno_A, z) = x))
+        and tuple(x, ent_en(A, mas_A, cero_A, uno_A, val(mas_ZZ, tuple(w, uno_ZZ)))) in menor_A
+      n2: tuple(ent_en(A, mas_A, cero_A, uno_A, z), x) in menor_A or ent_en(A, mas_A, cero_A, uno_A, z) = x
+          by part n1
+      n3: tuple(x, ent_en(A, mas_A, cero_A, uno_A, val(mas_ZZ, tuple(w, uno_ZZ)))) in menor_A  by part n1
+      n4a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n4b: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n4c: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+          and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+          by apply def grupo_ord(A, mas_A, cero_A, menor_A), n4b
+      n4d: ord_total(menor_A, A)                              by part n4c
+      n4: tuple(ent_en(A, mas_A, cero_A, uno_A, z),
+          ent_en(A, mas_A, cero_A, uno_A, val(mas_ZZ, tuple(w, uno_ZZ)))) in menor_A
+          by apply aux_tot_tr_md(menor_A, A, ent_en(A, mas_A, cero_A, uno_A, z), x,
+              ent_en(A, mas_A, cero_A, uno_A, val(mas_ZZ, tuple(w, uno_ZZ)))), n4d, n2, n3
+      n5a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in ZZ  by part n1
+      n5b: w in ZZ                                            by part n1
+      n5c: grupo(ZZ, mas_ZZ, cero_ZZ) and w in ZZ             by both teo_Z_grupo, n5b
+      n5d: (grupo(ZZ, mas_ZZ, cero_ZZ) and w in ZZ) and uno_ZZ in ZZ  by both n5c, prop_uno_en_Z
+      n5e: val(mas_ZZ, tuple(w, uno_ZZ)) in ZZ
+          by apply prop_grupo_suma(ZZ, mas_ZZ, cero_ZZ, w, uno_ZZ), n5d
+      n5f: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in ZZ)
+          and val(mas_ZZ, tuple(w, uno_ZZ)) in ZZ
+          by both n5a, n5e
+      n5: tuple(z, val(mas_ZZ, tuple(w, uno_ZZ))) in menor_ZZ
+          by apply prop_entero_anillo_orden(A, mas_A, por_A, cero_A, uno_A, menor_A, z,
+              val(mas_ZZ, tuple(w, uno_ZZ))), n5f, n4
+      n6a: grupo(ZZ, mas_ZZ, cero_ZZ)                         by part n5c
+      n6b: z in ZZ                                            by part n1
+      n6c: z in ZZ and val(mas_ZZ, tuple(w, uno_ZZ)) in ZZ    by both n6b, n5e
+      n6d: (z in ZZ and val(mas_ZZ, tuple(w, uno_ZZ)) in ZZ)
+          and tuple(z, val(mas_ZZ, tuple(w, uno_ZZ))) in menor_ZZ
+          by both n6c, n5
+      n6e: tuple(val(mas_ZZ, tuple(z, uno_ZZ)), val(mas_ZZ, tuple(w, uno_ZZ))) in menor_ZZ
+          or val(mas_ZZ, tuple(z, uno_ZZ)) = val(mas_ZZ, tuple(w, uno_ZZ))
+          by apply teo_Z_discreto(z, val(mas_ZZ, tuple(w, uno_ZZ))), n6d
+      n6f: val(mas_ZZ, tuple(z, val(mas_ZZ, tuple(w, uno_ZZ)))) = val(mas_ZZ,
+          tuple(z, val(mas_ZZ, tuple(w, uno_ZZ))))
+          by refl
+      n6g: uno_ZZ in ZZ                                       by part n5d
+      n6h: val(mas_ZZ, tuple(val(mas_ZZ, tuple(z, w)), uno_ZZ)) = val(mas_ZZ,
+          tuple(z, val(mas_ZZ, tuple(w, uno_ZZ))))
+          by apply aux_gr_as(ZZ, mas_ZZ, cero_ZZ, z, w, uno_ZZ), n6a, n6b, n5b, n6g
+      n6i: val(mas_ZZ, tuple(z, w)) = val(mas_ZZ, tuple(w, z))
+          by apply aux_gr_co(ZZ, mas_ZZ, cero_ZZ, z, w), n6a, n6b, n5b
+      n6j: val(mas_ZZ, tuple(val(mas_ZZ, tuple(w, z)), uno_ZZ)) = val(mas_ZZ,
+          tuple(w, val(mas_ZZ, tuple(z, uno_ZZ))))
+          by apply aux_gr_as(ZZ, mas_ZZ, cero_ZZ, w, z, uno_ZZ), n6a, n5b, n6b, n6g
+      n6k: val(mas_ZZ, tuple(z, val(mas_ZZ, tuple(w, uno_ZZ)))) = val(mas_ZZ,
+          tuple(val(mas_ZZ, tuple(z, w)), uno_ZZ))
+          by rewrite n6h, n6f
+      n6l: val(mas_ZZ, tuple(z, val(mas_ZZ, tuple(w, uno_ZZ)))) = val(mas_ZZ,
+          tuple(val(mas_ZZ, tuple(w, z)), uno_ZZ))
+          by rewrite n6i, n6k
+      n6m: val(mas_ZZ, tuple(z, val(mas_ZZ, tuple(w, uno_ZZ)))) = val(mas_ZZ,
+          tuple(w, val(mas_ZZ, tuple(z, uno_ZZ))))
+          by rewrite n6j, n6l
+      n6n: val(mas_ZZ, tuple(z, uno_ZZ)) in ZZ
+          by apply aux_gr_cl(ZZ, mas_ZZ, cero_ZZ, z, uno_ZZ), n6a, n6b, n6g
+      n6: tuple(z, w) in menor_ZZ or z = w
+          by apply aux_go_fd(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, z, w, val(mas_ZZ, tuple(z, uno_ZZ)),
+              val(mas_ZZ, tuple(w, uno_ZZ))), teo_Z_grupo_ordenado, n6b, n5b, n6n, n6e, n6m
+    n7: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in ZZ) and w in ZZ)
+        and (tuple(ent_en(A, mas_A, cero_A, uno_A, z), x) in menor_A
+        or ent_en(A, mas_A, cero_A, uno_A, z) = x))
+        and tuple(x, ent_en(A, mas_A, cero_A, uno_A, val(mas_ZZ, tuple(w, uno_ZZ)))) in menor_A
+        -> tuple(z, w) in menor_ZZ or z = w
+        by intro b1b
+qed by intro b1a

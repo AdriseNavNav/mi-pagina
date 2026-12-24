@@ -1,0 +1,134 @@
+# teo:recursion-por-rango-ecuacion
+# Teorema
+theorem teo_recursion_por_rango_ecuacion[T(_, _, _), U(_, _)]: forall c, F, x:
+    (forall x': exists H:
+    ((fun(H) and dom(H) = niv(suc(rango(x'))))
+    and (forall y: y in niv(suc(rango(x')))
+    -> val(H, y) = desc{x'' => T(y, restr(H, niv(rango(y))), x'')}(c)))
+    and desc{x'' => U(x', x'')}(c) = val(H, x'))
+    and ((fun(F) and dom(F) = niv(rango(x)))
+    and (forall y: y in niv(rango(x)) -> val(F, y) = desc{x' => U(y, x')}(c)))
+    -> desc{x' => U(x, x')}(c) = desc{x' => T(x, F, x')}(c)
+proof
+  box b1a: let c, F, x
+    box b1b: assume n1:
+        (forall x': exists H:
+        ((fun(H) and dom(H) = niv(suc(rango(x'))))
+        and (forall u: u in niv(suc(rango(x')))
+        -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c)))
+        and desc{x => U(x', x)}(c) = val(H, x'))
+        and ((fun(F) and dom(F) = niv(rango(x)))
+        and (forall y: y in niv(rango(x)) -> val(F, y) = desc{x => U(y, x)}(c)))
+      n2: forall x: exists H:
+          ((fun(H) and dom(H) = niv(suc(rango(x))))
+          and (forall u: u in niv(suc(rango(x)))
+          -> val(H, u) = desc{x' => T(u, restr(H, niv(rango(u))), x')}(c)))
+          and desc{x' => U(x, x')}(c) = val(H, x)
+          by part n1
+      n3: (fun(F) and dom(F) = niv(rango(x)))
+          and (forall y: y in niv(rango(x)) -> val(F, y) = desc{x => U(y, x)}(c))
+          by part n1
+      n4: fun(F)                                              by part n1
+      n5: dom(F) = niv(rango(x))                              by part n1
+      n6: forall y: y in niv(rango(x)) -> val(F, y) = desc{x => U(y, x)}(c)  by part n1
+      n7: exists H:
+          ((fun(H) and dom(H) = niv(suc(rango(x))))
+          and (forall u: u in niv(suc(rango(x)))
+          -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c)))
+          and desc{x' => U(x, x')}(c) = val(H, x)
+          by n2(x)
+      n8: ordinal(rango(x))                                   by prop_rango_ordinal(x)
+      n9: ordinal(suc(rango(x)))                              by apply prop_sucesor_ordinal(rango(x)), n8
+      n10: rango(x) <= suc(rango(x))
+          by apply aux_ord_md(rango(x), suc(rango(x))), prop_menor_que_sucesor(rango(x))
+      n11a: ordinal(rango(x)) and ordinal(suc(rango(x)))      by both n8, n9
+      n11b: (ordinal(rango(x)) and ordinal(suc(rango(x)))) and rango(x) <= suc(rango(x))  by both n11a, n10
+      n11: niv(rango(x)) subset niv(suc(rango(x)))
+          by apply teo_niveles_crecientes(rango(x), suc(rango(x))), n11b
+      box b12a: let H; assume n12:
+          ((fun(H) and dom(H) = niv(suc(rango(x))))
+          and (forall u: u in niv(suc(rango(x)))
+          -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c)))
+          and desc{x' => U(x, x')}(c) = val(H, x)
+        n13: (fun(H) and dom(H) = niv(suc(rango(x))))
+            and (forall u: u in niv(suc(rango(x)))
+            -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c))
+            by part n12
+        n14: desc{x' => U(x, x')}(c) = val(H, x)              by part n12
+        n15: fun(H)                                           by part n12
+        n16: dom(H) = niv(suc(rango(x)))                      by part n12
+        n17: forall u: u in niv(suc(rango(x))) -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c)
+            by part n12
+        n18: niv(rango(x)) subset dom(H)                      by rewrite n16, n11
+        n19: niv(rango(x)) subset niv(rango(x))               by prop_inclusion_reflexiva(niv(rango(x)))
+        n20: niv(rango(x)) subset dom(F)                      by rewrite n5, n19
+        box b21a: let y
+          box b21b: assume n21: y in niv(rango(x))
+            n22a: niv(rango(x)) subset niv(suc(rango(x))) and y in niv(rango(x))  by both n11, n21
+            n22: y in niv(suc(rango(x)))
+                by apply lema_elemento_de_contenido(niv(rango(x)), niv(suc(rango(x))), y), n22a
+            n23: exists H:
+                ((fun(H) and dom(H) = niv(suc(rango(y))))
+                and (forall u: u in niv(suc(rango(y)))
+                -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c)))
+                and desc{x => U(y, x)}(c) = val(H, y)
+                by n2(y)
+            n24a: ordinal(suc(rango(x)))
+                and ((fun(H) and dom(H) = niv(suc(rango(x))))
+                and (forall u: u in niv(suc(rango(x)))
+                -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c)))
+                by both n9, n13
+            n24b: (ordinal(suc(rango(x)))
+                and ((fun(H) and dom(H) = niv(suc(rango(x))))
+                and (forall u: u in niv(suc(rango(x)))
+                -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c)))) and y in niv(suc(rango(x)))
+                by both n24a, n22
+            n24c: ((ordinal(suc(rango(x)))
+                and ((fun(H) and dom(H) = niv(suc(rango(x))))
+                and (forall u: u in niv(suc(rango(x)))
+                -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c))))
+                and y in niv(suc(rango(x))))
+                and (exists H':
+                ((fun(H') and dom(H') = niv(suc(rango(y))))
+                and (forall u: u in niv(suc(rango(y)))
+                -> val(H', u) = desc{x => T(u, restr(H', niv(rango(u))), x)}(c)))
+                and desc{x => U(y, x)}(c) = val(H', y))
+                by both n24b, n23
+            n24: val(H, y) = desc{x => U(y, x)}(c)
+                by apply lema_recursion_por_rango_coherente{x, y, z => T(x, y, z)}(c, suc(rango(x)), H, y,
+                    desc{x => U(y, x)}(c)), n24c
+            n25: y in niv(rango(x)) -> val(F, y) = desc{x => U(y, x)}(c)  by n6(y)
+            n26: val(F, y) = desc{x => U(y, x)}(c)            by apply n25, n21
+            n27: val(H, y) = val(F, y)                        by rewrite n26, n24
+          n28: y in niv(rango(x)) -> val(H, y) = val(F, y)    by intro b21b
+        n29: forall y: y in niv(rango(x)) -> val(H, y) = val(F, y)  by intro b21a
+        n30a: fun(H) and fun(F)                               by both n15, n4
+        n30b: (fun(H) and fun(F)) and niv(rango(x)) subset dom(H)  by both n30a, n18
+        n30c: ((fun(H) and fun(F)) and niv(rango(x)) subset dom(H)) and niv(rango(x)) subset dom(F)
+            by both n30b, n20
+        n30: (((fun(H) and fun(F)) and niv(rango(x)) subset dom(H)) and niv(rango(x)) subset dom(F))
+            and (forall y: y in niv(rango(x)) -> val(H, y) = val(F, y))
+            by both n30c, n29
+        n31: restr(H, niv(rango(x))) = restr(F, niv(rango(x)))
+            by apply lema_restricciones_iguales(H, F, niv(rango(x))), n30
+        n32: restr(F, dom(F)) = F                             by apply lema_restriccion_completa(F), n4
+        n33: restr(F, niv(rango(x))) = F                      by rewrite n5, n32
+        n34: restr(H, niv(rango(x))) = F                      by rewrite n31, n33
+        n35: x in niv(suc(rango(x)))                          by lema_en_el_nivel_de_su_rango(x)
+        n36: x in niv(suc(rango(x))) -> val(H, x) = desc{x' => T(x, restr(H, niv(rango(x))), x')}(c)
+            by n17(x)
+        n37: val(H, x) = desc{x' => T(x, restr(H, niv(rango(x))), x')}(c)  by apply n36, n35
+        n38a: desc{x' => U(x, x')}(c) = desc{x' => T(x, restr(H, niv(rango(x))), x')}(c)
+            by rewrite n14, n37
+        n38: desc{x' => U(x, x')}(c) = desc{x' => T(x, F, x')}(c)  by rewrite n34, n38a
+      n39: desc{x' => U(x, x')}(c) = desc{x' => T(x, F, x')}(c)  by obtain n7, b12a
+    n40: (forall x': exists H:
+        ((fun(H) and dom(H) = niv(suc(rango(x'))))
+        and (forall u: u in niv(suc(rango(x')))
+        -> val(H, u) = desc{x => T(u, restr(H, niv(rango(u))), x)}(c)))
+        and desc{x => U(x', x)}(c) = val(H, x'))
+        and ((fun(F) and dom(F) = niv(rango(x)))
+        and (forall y: y in niv(rango(x)) -> val(F, y) = desc{x => U(y, x)}(c)))
+        -> desc{x' => U(x, x')}(c) = desc{x' => T(x, F, x')}(c)
+        by intro b1b
+qed by intro b1a

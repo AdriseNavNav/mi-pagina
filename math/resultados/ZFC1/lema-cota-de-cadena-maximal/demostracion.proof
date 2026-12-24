@@ -1,0 +1,79 @@
+# lema:cota-de-cadena-maximal
+# Lema
+theorem lema_cota_de_cadena_maximal: forall R, P, M, c:
+    ((ord_parcial(R, P)
+    and ((M subset P and cadena(M, R))
+    and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))) and c in P)
+    and (forall x: x in M -> tuple(x, c) in R) -> maximal(c, P, R)
+proof
+  box b1a: let R, P, M, c
+    box b1b: assume n1:
+        ((ord_parcial(R, P)
+        and ((M subset P and cadena(M, R))
+        and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))) and c in P)
+        and (forall x: x in M -> tuple(x, c) in R)
+      n2: ord_parcial(R, P)                                   by part n1
+      n3: (M subset P and cadena(M, R))
+          and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M)
+          by part n1
+      n4: c in P                                              by part n1
+      n5: forall x: x in M -> tuple(x, c) in R                by part n1
+      n6: M subset P and cadena(M, R)                         by part n1
+      n7: forall X: (X subset P and cadena(X, R)) and M subset X -> X = M  by part n1
+      n8: ((R subset prod(P, P) and reflexiva(R, P)) and antisimetrica(R)) and transitiva(R)
+          by apply def ord_parcial(R, P), n2
+      n9: antisimetrica(R)                                    by part n8
+      n10: transitiva(R)                                      by part n8
+      n11: forall a, b: tuple(a, b) in R and tuple(b, a) in R -> a = b  by apply def antisimetrica(R), n9
+      n12: forall a, b, c: tuple(a, b) in R and tuple(b, c) in R -> tuple(a, c) in R
+          by apply def transitiva(R), n10
+      box b13a: let p
+        box b13b: assume n13: p in P and tuple(c, p) in R
+          n14: p in P                                         by part n13
+          n15: tuple(c, p) in R                               by part n13
+          box b16a: let x
+            box b16b: assume n16: x in M
+              n17: x in M -> tuple(x, c) in R                 by n5(x)
+              n18: tuple(x, c) in R and tuple(c, p) in R -> tuple(x, p) in R  by n12(x, c, p)
+              n19a: tuple(x, c) in R                          by apply n17, n16
+              n19b: tuple(x, c) in R and tuple(c, p) in R     by both n19a, n15
+              n19: tuple(x, p) in R                           by apply n18, n19b
+            n20: x in M -> tuple(x, p) in R                   by intro b16b
+          n21: forall x: x in M -> tuple(x, p) in R           by intro b16a
+          n22a: M subset P                                    by part n1
+          n22b: ord_parcial(R, P) and M subset P              by both n2, n22a
+          n22c: cadena(M, R)                                  by part n1
+          n22d: (ord_parcial(R, P) and M subset P) and cadena(M, R)  by both n22b, n22c
+          n22e: ((ord_parcial(R, P) and M subset P) and cadena(M, R)) and p in P  by both n22d, n14
+          n22f: (((ord_parcial(R, P) and M subset P) and cadena(M, R)) and p in P)
+              and (forall x: x in M -> tuple(x, p) in R)
+              by both n22e, n21
+          n22: (M cup pair(p, p)) subset P and cadena(M cup pair(p, p), R)
+              by apply lema_cadena_con_cota(R, P, M, p), n22f
+          n23: M subset (M cup pair(p, p))                    by prop_union_contiene(M, pair(p, p))
+          n24: ((M cup pair(p, p)) subset P and cadena(M cup pair(p, p), R))
+              and M subset (M cup pair(p, p)) -> (M cup pair(p, p)) = M
+              by n7(M cup pair(p, p))
+          n25a: ((M cup pair(p, p)) subset P and cadena(M cup pair(p, p), R))
+              and M subset (M cup pair(p, p))
+              by both n22, n23
+          n25: (M cup pair(p, p)) = M                         by apply n24, n25a
+          n26: p in pair(p, p)                                by prop_unitario_pertenece(p)
+          n27: p in M or p in pair(p, p)                      by either n26
+          n28: p in (M cup pair(p, p))                        by apply prop_union_elementos(M, pair(p, p), p), n27
+          n29: p in M                                         by rewrite n25, n28
+          n30: p in M -> tuple(p, c) in R                     by n5(p)
+          n31: tuple(p, c) in R                               by apply n30, n29
+          n32: tuple(p, c) in R and tuple(c, p) in R -> p = c  by n11(p, c)
+          n33a: tuple(p, c) in R and tuple(c, p) in R         by both n31, n15
+          n33: p = c                                          by apply n32, n33a
+        n34: p in P and tuple(c, p) in R -> p = c             by intro b13b
+      n35: forall p: p in P and tuple(c, p) in R -> p = c     by intro b13a
+      n36: c in P and (forall p: p in P and tuple(c, p) in R -> p = c)  by both n4, n35
+      n37: maximal(c, P, R)                                   by apply def maximal(c, P, R), n36
+    n38: ((ord_parcial(R, P)
+        and ((M subset P and cadena(M, R))
+        and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))) and c in P)
+        and (forall x: x in M -> tuple(x, c) in R) -> maximal(c, P, R)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,48 @@
+# prop:identidad-par
+# Proposición
+theorem prop_identidad_par: forall A, a, b: tuple(a, b) in id(A) <-> a in A and a = b
+proof
+  box b1a: let A, a, b
+    n1: id(A) = sep{p => exists a: p = tuple(a, a)}(prod(A, A))  by def id(A)
+    n2: tuple(a, b) in sep{p => exists a': p = tuple(a', a')}(prod(A, A)) <-> tuple(a, b) in prod(A, A)
+        and (exists x: tuple(a, b) = tuple(x, x))
+        by prop_separacion_elementos{x => exists a: x = tuple(a, a)}(prod(A, A), tuple(a, b))
+    n3: tuple(a, b) in id(A) <-> tuple(a, b) in prod(A, A) and (exists x: tuple(a, b) = tuple(x, x))
+        by rewrite n1, n2
+    n4: tuple(a, b) in prod(A, A) <-> a in A and b in A       by prop_par_en_producto(A, A, a, b)
+    box b5a: assume n5: exists x: tuple(a, b) = tuple(x, x)
+      box b6a: let x; assume n6: tuple(a, b) = tuple(x, x)
+        n7: a = x and b = x                                   by apply teo_par_ordenado(a, b, x, x), n6
+        n8: a = x                                             by part n7
+        n9: b = x                                             by part n7
+        n10: a = b                                            by rewrite n9, n8
+      n11: a = b                                              by obtain n5, b6a
+    box b12a: assume n12: a = b
+      n13: tuple(a, b) = tuple(a, b)                          by refl
+      n14: tuple(a, b) = tuple(a, a)                          by rewrite n12, n13
+      n15: exists x: tuple(a, b) = tuple(x, x)                by witness a for n14
+    n16: (exists x: tuple(a, b) = tuple(x, x)) <-> a = b      by iff b5a, b12a
+    box b17a: assume n17: a = b
+      box b18a: assume n18: a in A
+        n19: b in A                                           by rewrite n17, n18
+      n20: a in A -> b in A                                   by intro b18a
+    n21: a = b -> a in A -> b in A                            by intro b17a
+    box b22a: assume n22a: tuple(a, b) in id(A)
+      n22b: tuple(a, b) in prod(A, A) and (exists x: tuple(a, b) = tuple(x, x))  by apply n3, n22a
+      n22c: tuple(a, b) in prod(A, A)                         by part n22b
+      n22d: a in A and b in A                                 by apply n4, n22c
+      n22e: a in A                                            by part n22d
+      n22f: exists x: tuple(a, b) = tuple(x, x)               by part n22b
+      n22g: a = b                                             by apply n16, n22f
+      n22h: a in A and a = b                                  by both n22e, n22g
+    box b22b: assume n22i: a in A and a = b
+      n22j: a in A                                            by part n22i
+      n22k: a = b                                             by part n22i
+      n22l: b in A                                            by apply n21, n22k, n22j
+      n22m: a in A and b in A                                 by both n22j, n22l
+      n22n: tuple(a, b) in prod(A, A)                         by apply n4, n22m
+      n22o: exists x: tuple(a, b) = tuple(x, x)               by apply n16, n22k
+      n22p: tuple(a, b) in prod(A, A) and (exists x: tuple(a, b) = tuple(x, x))  by both n22n, n22o
+      n22q: tuple(a, b) in id(A)                              by apply n3, n22p
+    n22: tuple(a, b) in id(A) <-> a in A and a = b            by iff b22a, b22b
+qed by intro b1a

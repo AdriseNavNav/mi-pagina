@@ -1,0 +1,34 @@
+# teo:L-reemplazo
+# Teorema
+theorem teo_L_reemplazo[P(_, _, _)]: forall A: construible(A)
+    -> (forall x: construible(x) -> x in A -> exists y: construible(y)
+    and (P(x, y, A) and (forall z: construible(z) -> P(x, z, A) -> z = y))) -> exists b: construible(b)
+    and (forall x: construible(x) -> x in A -> exists y: construible(y) and (y in b and P(x, y, A)))
+proof
+  box b1a: let A
+    box b1b: assume n1: construible(A)
+      box b2a: let f
+        box b2b: assume n2: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> construible(y))
+          n3: forall y: y in im(f) -> construible(y)          by part n2
+          n4: exists alpha: ordinal(alpha) and im(f) subset nic(alpha)
+              by apply prop_construibles_en_un_nivel(im(f)), n3
+          box b5a: let alpha; assume n5: ordinal(alpha) and im(f) subset nic(alpha)
+            n6: ordinal(alpha)                                by part n5
+            n7: im(f) subset nic(alpha)                       by part n5
+            n8: construible(nic(alpha))                       by apply prop_nivel_construible_es_construible(alpha), n6
+            n9: construible(nic(alpha)) and im(f) subset nic(alpha)  by both n8, n7
+            n10: exists b: construible(b) and im(f) subset b  by witness nic(alpha) for n9
+          n11: exists b: construible(b) and im(f) subset b    by obtain n4, b5a
+        n12: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> construible(y)) -> exists b:
+            construible(b) and im(f) subset b
+            by intro b2b
+      n13: forall f: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> construible(y))
+          -> exists b: construible(b) and im(f) subset b
+          by intro b2a
+    n14: construible(A) -> forall f: (fun(f) and dom(f) subset A)
+        and (forall y: y in im(f) -> construible(y)) -> exists b: construible(b) and im(f) subset b
+        by intro b1b
+  n15: forall A: construible(A) -> forall f: (fun(f) and dom(f) subset A)
+      and (forall y: y in im(f) -> construible(y)) -> exists b: construible(b) and im(f) subset b
+      by intro b1a
+qed by apply prop_clase_reem{x, y, z => P(x, y, z); x => construible(x)}, n15

@@ -1,0 +1,255 @@
+# teo:cubrimiento-simetrico
+# Teorema
+theorem teo_cubrimiento_simetrico: forall F, P, R, a: sis_sim(F, P, R) -> exists b:
+    (((forall x: x in a and her_sim(F, x) -> x in b) and (forall y: y in b -> her_sim(F, y)))
+    and her_sim(F, prod(b, pair(empty, empty))))
+    and (forall h: h in union(F) -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+proof
+  box b1a: let F, P, R, a
+    box b1b: assume n1: sis_sim(F, P, R)
+      box b2a: let b; assume n2a: forall y: y in b <-> exists x:
+          x in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+          and y = desc{x' => x' = accion(pri(x), seg(x))}(F)
+        box b2b: let y
+          box b2c: assume n2b: y in b
+            n2c: exists x: x in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                and y = desc{x' => x' = accion(pri(x), seg(x))}(F)
+                by apply n2a(y), n2b
+            box b2d: let w; assume n2d: w in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                and y = desc{x => x = accion(pri(w), seg(w))}(F)
+              n2e: w in sep{w => her_sim(F, seg(w))}(prod(union(F), a))  by part n2d
+              n2f: y = desc{x => x = accion(pri(w), seg(w))}(F)  by part n2d
+              n2g: y = accion(pri(w), seg(w))                 by rewrite aux_desc_termino(F, accion(pri(w), seg(w))), n2f
+              n2h: w in sep{w => her_sim(F, seg(w))}(prod(union(F), a)) and y = accion(pri(w), seg(w))
+                  by both n2e, n2g
+              n2i: exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+                  and y = accion(pri(w), seg(w))
+                  by witness w for n2h
+            n2j: exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+                and y = accion(pri(w), seg(w))
+                by obtain n2c, b2d
+          box b2e: assume n2k: exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+              and y = accion(pri(w), seg(w))
+            box b2f: let x; assume n2l: x in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                and y = accion(pri(x), seg(x))
+              n2m: x in sep{w => her_sim(F, seg(w))}(prod(union(F), a))  by part n2l
+              n2n: y = accion(pri(x), seg(x))                 by part n2l
+              n2o: y = desc{x' => x' = accion(pri(x), seg(x))}(F)
+                  by rewrite aux_desc_termino(F, accion(pri(x), seg(x))), n2n
+              n2p: x in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                  and y = desc{x' => x' = accion(pri(x), seg(x))}(F)
+                  by both n2m, n2o
+              n2q: exists x: x in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                  and y = desc{x' => x' = accion(pri(x), seg(x))}(F)
+                  by witness x for n2p
+            n2r: exists x: x in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                and y = desc{x' => x' = accion(pri(x), seg(x))}(F)
+                by obtain n2k, b2f
+            n2s: y in b                                       by apply n2a(y), n2r
+          n2t: y in b <-> exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+              and y = accion(pri(w), seg(w))
+              by iff b2c, b2e
+        n2u: forall y: y in b <-> exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+            and y = accion(pri(w), seg(w))
+            by intro b2b
+        n2v: exists b: forall y: y in b <-> exists w:
+            w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a)) and y = accion(pri(w), seg(w))
+            by witness b for n2u
+      n2: exists b: forall y: y in b <-> exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+          and y = accion(pri(w), seg(w))
+          by obtain lema_imagen_de_un_termino{x, y => y = accion(pri(x), seg(x))}(F,
+              sep{w => her_sim(F, seg(w))}(prod(union(F), a))), b2a
+      box b3a: let b; assume n3: forall y: y in b <-> exists w:
+          w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a)) and y = accion(pri(w), seg(w))
+        box b4a: let g, x
+          box b4b: assume n4: (g in union(F) and x in a) and her_sim(F, x)
+            n5: pri(tuple(g, x)) = g                          by prop_primera_coordenada(g, x)
+            n6: seg(tuple(g, x)) = x                          by prop_segunda_coordenada(g, x)
+            n7: g in union(F) and x in a                      by part n4
+            n8: tuple(g, x) in prod(union(F), a)              by apply prop_par_en_producto(union(F), a, g, x), n7
+            n9: her_sim(F, x)                                 by part n4
+            n10: her_sim(F, seg(tuple(g, x)))                 by rewrite n6, n9
+            n11: tuple(g, x) in prod(union(F), a) and her_sim(F, seg(tuple(g, x)))  by both n8, n10
+            n12: tuple(g, x) in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                by apply prop_separacion_elementos{x => her_sim(F, seg(x))}(prod(union(F), a),
+                    tuple(g, x)), n11
+            n13: accion(g, x) = accion(g, x)                  by refl
+            n14a: accion(g, x) = accion(pri(tuple(g, x)), x)  by rewrite n5, n13
+            n14: accion(g, x) = accion(pri(tuple(g, x)), seg(tuple(g, x)))  by rewrite n6, n14a
+            n15: tuple(g, x) in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                and accion(g, x) = accion(pri(tuple(g, x)), seg(tuple(g, x)))
+                by both n12, n14
+            n16: exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+                and accion(g, x) = accion(pri(w), seg(w))
+                by witness tuple(g, x) for n15
+            n17: accion(g, x) in b <-> exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+                and accion(g, x) = accion(pri(w), seg(w))
+                by n3(accion(g, x))
+            n18: accion(g, x) in b                            by apply n17, n16
+          n19: (g in union(F) and x in a) and her_sim(F, x) -> accion(g, x) in b  by intro b4b
+        n20: forall g, x: (g in union(F) and x in a) and her_sim(F, x) -> accion(g, x) in b  by intro b4a
+        box b21a: let y
+          box b21b: assume n21: y in b
+            n22: y in b <-> exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+                and y = accion(pri(w), seg(w))
+                by n3(y)
+            n23: exists w: w in sep{w' => her_sim(F, seg(w'))}(prod(union(F), a))
+                and y = accion(pri(w), seg(w))
+                by apply n22, n21
+            box b24a: let w; assume n24: w in sep{w => her_sim(F, seg(w))}(prod(union(F), a))
+                and y = accion(pri(w), seg(w))
+              n25: w in sep{w => her_sim(F, seg(w))}(prod(union(F), a))  by part n24
+              n26: y = accion(pri(w), seg(w))                 by part n24
+              n27: w in prod(union(F), a) and her_sim(F, seg(w))
+                  by apply prop_separacion_elementos{x => her_sim(F, seg(x))}(prod(union(F), a), w), n25
+              n28: w in prod(union(F), a)                     by part n27
+              n29: her_sim(F, seg(w))                         by part n27
+              n30: exists g, x: (g in union(F) and x in a) and w = tuple(g, x)
+                  by apply prop_producto_elementos(union(F), a, w), n28
+              box b31a: let g, x; assume n31: (g in union(F) and x in a) and w = tuple(g, x)
+                n32: w = tuple(g, x)                          by part n31
+                n33: pri(tuple(g, x)) = g                     by prop_primera_coordenada(g, x)
+                n34: seg(tuple(g, x)) = x                     by prop_segunda_coordenada(g, x)
+                n35a: y = accion(pri(tuple(g, x)), seg(w))    by rewrite n32, n26
+                n35b: y = accion(g, seg(w))                   by rewrite n33, n35a
+                n35c: y = accion(g, seg(tuple(g, x)))         by rewrite n32, n35b
+                n35: y = accion(g, x)                         by rewrite n34, n35c
+                n36a: her_sim(F, seg(tuple(g, x)))            by rewrite n32, n29
+                n36: her_sim(F, x)                            by rewrite n34, n36a
+                n37a: g in union(F) and x in a                by part n31
+                n37b: (g in union(F) and x in a) and her_sim(F, x)  by both n37a, n36
+                n37: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)  by both n37b, n35
+                n38: exists g, x: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)
+                    by witness g, x for n37
+              n39: exists g, x: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)
+                  by obtain n30, b31a
+            n40: exists g, x: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)
+                by obtain n23, b24a
+          n41: y in b -> exists g, x: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)
+              by intro b21b
+        n42: forall y: y in b -> exists g, x: ((g in union(F) and x in a) and her_sim(F, x))
+            and y = accion(g, x)
+            by intro b21a
+        box b43a: let x
+          box b43b: assume n43: x in a and her_sim(F, x)
+            n44: her_sim(F, x)                                by part n43
+            n45: nom_sim(F, x)                                by apply prop_hs_simetrico(F, x), n44
+            n46: sis_sim(F, P, R) and nom_sim(F, x)           by both n1, n45
+            n47: accion(id(P), x) = x                         by apply lema_simetrico_fijo_por_la_identidad(F, P, R, x), n46
+            n48: id(P) in union(F) and (exists E: E in F)     by apply lema_sistema_identidad(F, P, R), n1
+            n49: (id(P) in union(F) and x in a) and her_sim(F, x) -> accion(id(P), x) in b  by n20(id(P), x)
+            n50a: id(P) in union(F)                           by part n48
+            n50b: x in a                                      by part n43
+            n50c: id(P) in union(F) and x in a                by both n50a, n50b
+            n50d: (id(P) in union(F) and x in a) and her_sim(F, x)  by both n50c, n44
+            n50: accion(id(P), x) in b                        by apply n49, n50d
+            n51: x in b                                       by rewrite n47, n50
+          n52: x in a and her_sim(F, x) -> x in b             by intro b43b
+        n53: forall x: x in a and her_sim(F, x) -> x in b     by intro b43a
+        box b54a: let y
+          box b54b: assume n54: y in b
+            n55: y in b -> exists g, x: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)
+                by n42(y)
+            n56: exists g, x: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)
+                by apply n55, n54
+            box b57a: let g, x; assume n57: ((g in union(F) and x in a) and her_sim(F, x))
+                and y = accion(g, x)
+              n58: y = accion(g, x)                           by part n57
+              n59a: g in union(F)                             by part n57
+              n59: sis_sim(F, P, R) and g in union(F)         by both n1, n59a
+              n60: forall x: her_sim(F, x) -> her_sim(F, accion(g, x))
+                  by apply teo_accion_hs(F, P, R, g), n59
+              n61: her_sim(F, x) -> her_sim(F, accion(g, x))  by n60(x)
+              n62a: her_sim(F, x)                             by part n57
+              n62: her_sim(F, accion(g, x))                   by apply n61, n62a
+              n63: her_sim(F, y)                              by rewrite n58, n62
+            n64: her_sim(F, y)                                by obtain n56, b57a
+          n65: y in b -> her_sim(F, y)                        by intro b54b
+        n66: forall x: x in b -> her_sim(F, x)                by intro b54a
+        box b67a: let h, y
+          box b67b: assume n67: h in union(F) and y in b
+            n68: h in union(F)                                by part n67
+            n69: y in b                                       by part n67
+            n70: y in b -> exists g, x: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)
+                by n42(y)
+            n71: exists g, x: ((g in union(F) and x in a) and her_sim(F, x)) and y = accion(g, x)
+                by apply n70, n69
+            box b72a: let g, x; assume n72: ((g in union(F) and x in a) and her_sim(F, x))
+                and y = accion(g, x)
+              n73: y = accion(g, x)                           by part n72
+              n74a: sis_sim(F, P, R) and h in union(F)        by both n1, n68
+              n74b: g in union(F)                             by part n72
+              n74: (sis_sim(F, P, R) and h in union(F)) and g in union(F)  by both n74a, n74b
+              n75: comp(h, g) in union(F)                     by apply lema_sistema_compuesta(F, P, R, h, g), n74
+              n76: sis_sim(F, P, R) and h in union(F)         by n74a
+              n77: sis_sim(F, P, R) and g in union(F)         by both n1, n74b
+              n78: isomorfismo(h, P, R, P, R) and inversa(h) in union(F)
+                  by apply lema_sistema_automorfismo(F, P, R, h), n74a
+              n79: isomorfismo(g, P, R, P, R) and inversa(g) in union(F)
+                  by apply lema_sistema_automorfismo(F, P, R, g), n77
+              n80: isomorfismo(h, P, R, P, R)                 by part n78
+              n81: isomorfismo(g, P, R, P, R)                 by part n79
+              n82: (app(h, P, P) and fun(h)) and dom(h) = P
+                  by apply lema_automorfismo_aplicacion(h, P, R), n80
+              n83: (app(g, P, P) and fun(g)) and dom(g) = P
+                  by apply lema_automorfismo_aplicacion(g, P, R), n81
+              n84a: app(g, P, P)                              by part n83
+              n84b: app(h, P, P)                              by part n82
+              n84: app(g, P, P) and app(h, P, P)              by both n84a, n84b
+              n85: forall x: accion(h, accion(g, x)) = accion(comp(h, g), x)
+                  by apply prop_accion_compuesta(g, P, h), n84
+              n86: accion(h, accion(g, x)) = accion(comp(h, g), x)  by n85(x)
+              n87: (comp(h, g) in union(F) and x in a) and her_sim(F, x) -> accion(comp(h, g), x) in b
+                  by n20(comp(h, g), x)
+              n88a: x in a                                    by part n72
+              n88b: comp(h, g) in union(F) and x in a         by both n75, n88a
+              n88c: her_sim(F, x)                             by part n72
+              n88d: (comp(h, g) in union(F) and x in a) and her_sim(F, x)  by both n88b, n88c
+              n88: accion(comp(h, g), x) in b                 by apply n87, n88d
+              n89a: accion(h, accion(g, x)) in b              by rewrite n86, n88
+              n89: accion(h, y) in b                          by rewrite n73, n89a
+            n90: accion(h, y) in b                            by obtain n71, b72a
+          n91: h in union(F) and y in b -> accion(h, y) in b  by intro b67b
+        n92: forall h, y: h in union(F) and y in b -> accion(h, y) in b  by intro b67a
+        n93a: sis_sim(F, P, R) and (forall h, y: h in union(F) and y in b -> accion(h, y) in b)
+            by both n1, n92
+        n93: (sis_sim(F, P, R) and (forall h, y: h in union(F) and y in b -> accion(h, y) in b))
+            and (forall x: x in b -> her_sim(F, x))
+            by both n93a, n66
+        n94: her_sim(F, prod(b, pair(empty, empty)))
+            and (forall h: h in union(F)
+            -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+            by apply lema_hs_conjunto_invariante(F, P, R, b), n93
+        n95a: (forall x: x in a and her_sim(F, x) -> x in b) and (forall x: x in b -> her_sim(F, x))
+            by both n53, n66
+        n95b: her_sim(F, prod(b, pair(empty, empty)))         by part n94
+        n95c: ((forall x: x in a and her_sim(F, x) -> x in b) and (forall x: x in b -> her_sim(F, x)))
+            and her_sim(F, prod(b, pair(empty, empty)))
+            by both n95a, n95b
+        n95d: forall h: h in union(F)
+            -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))
+            by part n94
+        n95: (((forall x: x in a and her_sim(F, x) -> x in b) and (forall x: x in b -> her_sim(F, x)))
+            and her_sim(F, prod(b, pair(empty, empty))))
+            and (forall h: h in union(F)
+            -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+            by both n95c, n95d
+        n96: exists b:
+            (((forall x: x in a and her_sim(F, x) -> x in b) and (forall x: x in b -> her_sim(F, x)))
+            and her_sim(F, prod(b, pair(empty, empty))))
+            and (forall h: h in union(F)
+            -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+            by witness b for n95
+      n97: exists b:
+          (((forall x: x in a and her_sim(F, x) -> x in b) and (forall x: x in b -> her_sim(F, x)))
+          and her_sim(F, prod(b, pair(empty, empty))))
+          and (forall h: h in union(F)
+          -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+          by obtain n2, b3a
+    n98: sis_sim(F, P, R) -> exists b:
+        (((forall x: x in a and her_sim(F, x) -> x in b) and (forall x: x in b -> her_sim(F, x)))
+        and her_sim(F, prod(b, pair(empty, empty))))
+        and (forall h: h in union(F)
+        -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty)))
+        by intro b1b
+qed by intro b1a

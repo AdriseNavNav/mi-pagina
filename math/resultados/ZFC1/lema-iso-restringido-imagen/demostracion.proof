@@ -1,0 +1,79 @@
+# lema:iso-restringido-imagen
+# Lema
+theorem lema_iso_restringido_imagen: forall h, A, R, B, Q, x: isomorfismo(h, A, R, B, Q) and x in A
+    -> im(restr(h, pred(A, x, R))) = pred(B, val(h, x), Q)
+proof
+  box b1a: let h, A, R, B, Q, x
+    box b1b: assume n1: isomorfismo(h, A, R, B, Q) and x in A
+      n2: isomorfismo(h, A, R, B, Q)                          by part n1
+      n3: x in A                                              by part n1
+      n4: app(h, A, B)                                        by apply lema_iso_aplicacion(h, A, R, B, Q), n2
+      n5: (fun(h) and dom(h) = A) and im(h) subset B          by apply def app(h, A, B), n4
+      n6: fun(h)                                              by part n5
+      n7: dom(h) = A                                          by part n5
+      n8: iny(h) and im(h) = B                                by apply lema_iso_inyectiva(h, A, R, B, Q), n2
+      n9: im(h) = B                                           by part n8
+      box b10a: let y
+        n10: y in im(restr(h, pred(A, x, R))) <-> exists u: u in pred(A, x, R) and tuple(u, y) in h
+            by lema_imagen_restriccion(y, h, pred(A, x, R))
+        n11: y in pred(B, val(h, x), Q) <-> y in B and tuple(y, val(h, x)) in Q
+            by prop_segmento_inicial_elementos(B, val(h, x), Q, y)
+        box b12a: assume n12: exists u: u in pred(A, x, R) and tuple(u, y) in h
+          box b13a: let u; assume n13: u in pred(A, x, R) and tuple(u, y) in h
+            n14: u in pred(A, x, R)                           by part n13
+            n15: tuple(u, y) in h                             by part n13
+            n16: u in A and tuple(u, x) in R                  by apply prop_segmento_inicial_elementos(A, x, R, u), n14
+            n17: u in A                                       by part n16
+            n18: tuple(u, x) in R                             by part n16
+            n19a: fun(h) and tuple(u, y) in h                 by both n6, n15
+            n19: val(h, u) = y                                by apply prop_valor_caracterizacion(h, u, y), n19a
+            n20a: isomorfismo(h, A, R, B, Q) and u in A       by both n2, n17
+            n20b: (isomorfismo(h, A, R, B, Q) and u in A) and x in A  by both n20a, n3
+            n20: tuple(u, x) in R <-> tuple(val(h, u), val(h, x)) in Q
+                by apply lema_iso_orden(h, A, R, B, Q, u, x), n20b
+            n21: tuple(val(h, u), val(h, x)) in Q             by apply n20, n18
+            n22: tuple(y, val(h, x)) in Q                     by rewrite n19, n21
+            n23a: app(h, A, B) and u in A                     by both n4, n17
+            n23: val(h, u) in B                               by apply prop_aplicacion_valor(h, A, B, u), n23a
+            n24: y in B                                       by rewrite n19, n23
+            n25a: y in B and tuple(y, val(h, x)) in Q         by both n24, n22
+            n25: y in pred(B, val(h, x), Q)                   by apply n11, n25a
+          n26: y in pred(B, val(h, x), Q)                     by obtain n12, b13a
+        box b27a: assume n27: y in pred(B, val(h, x), Q)
+          n28a: y in B and tuple(y, val(h, x)) in Q           by apply n11, n27
+          n28: y in B                                         by part n28a
+          n29: tuple(y, val(h, x)) in Q                       by part n28a
+          n30: y in im(h)                                     by rewrite n9, n28
+          n31: exists u: tuple(u, y) in h                     by apply prop_imagen_elementos(h, y), n30
+          box b32a: let u; assume n32: tuple(u, y) in h
+            n33: exists b: tuple(u, b) in h                   by witness y for n32
+            n34: u in dom(h)                                  by apply prop_dominio_elementos(h, u), n33
+            n35: u in A                                       by rewrite n7, n34
+            n36a: fun(h) and tuple(u, y) in h                 by both n6, n32
+            n36: val(h, u) = y                                by apply prop_valor_caracterizacion(h, u, y), n36a
+            n37: tuple(val(h, u), val(h, x)) in Q             by rewrite n36, n29
+            n38a: isomorfismo(h, A, R, B, Q) and u in A       by both n2, n35
+            n38b: (isomorfismo(h, A, R, B, Q) and u in A) and x in A  by both n38a, n3
+            n38: tuple(u, x) in R <-> tuple(val(h, u), val(h, x)) in Q
+                by apply lema_iso_orden(h, A, R, B, Q, u, x), n38b
+            n39: tuple(u, x) in R                             by apply n38, n37
+            n40: u in A and tuple(u, x) in R                  by both n35, n39
+            n41: u in pred(A, x, R)                           by apply prop_segmento_inicial_elementos(A, x, R, u), n40
+            n42: u in pred(A, x, R) and tuple(u, y) in h      by both n41, n32
+            n43: exists u: u in pred(A, x, R) and tuple(u, y) in h  by witness u for n42
+          n44: exists u: u in pred(A, x, R) and tuple(u, y) in h  by obtain n31, b32a
+        n45: (exists u: u in pred(A, x, R) and tuple(u, y) in h) <-> y in pred(B, val(h, x), Q)
+            by iff b12a, b27a
+        box b46a: assume n46a: y in im(restr(h, pred(A, x, R)))
+          n46b: exists u: u in pred(A, x, R) and tuple(u, y) in h  by apply n10, n46a
+          n46c: y in pred(B, val(h, x), Q)                    by apply n45, n46b
+        box b46b: assume n46d: y in pred(B, val(h, x), Q)
+          n46e: exists u: u in pred(A, x, R) and tuple(u, y) in h  by apply n45, n46d
+          n46f: y in im(restr(h, pred(A, x, R)))              by apply n10, n46e
+        n46: y in im(restr(h, pred(A, x, R))) <-> y in pred(B, val(h, x), Q)  by iff b46a, b46b
+      n47: forall y: y in im(restr(h, pred(A, x, R))) <-> y in pred(B, val(h, x), Q)  by intro b10a
+      n48: im(restr(h, pred(A, x, R))) = pred(B, val(h, x), Q)
+          by apply Ext(im(restr(h, pred(A, x, R))), pred(B, val(h, x), Q)), n47
+    n49: isomorfismo(h, A, R, B, Q) and x in A -> im(restr(h, pred(A, x, R))) = pred(B, val(h, x), Q)
+        by intro b1b
+qed by intro b1a

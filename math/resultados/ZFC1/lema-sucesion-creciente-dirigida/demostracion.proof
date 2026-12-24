@@ -1,0 +1,41 @@
+# lema:sucesion-creciente-dirigida
+# Lema
+theorem lema_sucesion_creciente_dirigida: forall k:
+    (forall n: n in omega -> val(k, n) subset val(k, suc(n))) -> forall m, n: m in omega and n in omega
+    -> exists p: (p in omega and val(k, m) subset val(k, p)) and val(k, n) subset val(k, p)
+proof
+  box b1a: let k
+    box b1b: assume n1: forall n: n in omega -> val(k, n) subset val(k, suc(n))
+      box b2a: let m, n
+        box b2b: assume n2: m in omega and n in omega
+          n3: m in omega                                      by part n2
+          n4: n in omega                                      by part n2
+          n5a: (forall n: n in omega -> val(k, n) subset val(k, suc(n))) and m in omega  by both n1, n3
+          n5: forall j: j in omega -> val(k, m) subset val(k, m + j)
+              by apply lema_sucesion_creciente_monotona(k, m), n5a
+          n6: n in omega -> val(k, m) subset val(k, m + n)    by n5(n)
+          n7: val(k, m) subset val(k, m + n)                  by apply n6, n4
+          n8a: (forall n': n' in omega -> val(k, n') subset val(k, suc(n'))) and n in omega  by both n1, n4
+          n8: forall j: j in omega -> val(k, n) subset val(k, n + j)
+              by apply lema_sucesion_creciente_monotona(k, n), n8a
+          n9: m in omega -> val(k, n) subset val(k, n + m)    by n8(m)
+          n10: val(k, n) subset val(k, n + m)                 by apply n9, n3
+          n11: n + m = m + n                                  by apply aux_om_co(n, m), n4, n3
+          n12: val(k, n) subset val(k, m + n)                 by rewrite n11, n10
+          n13: m + n in omega                                 by apply prop_suma_en_omega(m, n), n2
+          n14a: m + n in omega and val(k, m) subset val(k, m + n)  by both n13, n7
+          n14: (m + n in omega and val(k, m) subset val(k, m + n)) and val(k, n) subset val(k, m + n)
+              by both n14a, n12
+          n15: exists p: (p in omega and val(k, m) subset val(k, p)) and val(k, n) subset val(k, p)
+              by witness m + n for n14
+        n16: m in omega and n in omega -> exists p: (p in omega and val(k, m) subset val(k, p))
+            and val(k, n) subset val(k, p)
+            by intro b2b
+      n17: forall m, n: m in omega and n in omega -> exists p: (p in omega and val(k, m) subset val(k, p))
+          and val(k, n) subset val(k, p)
+          by intro b2a
+    n18: (forall n: n in omega -> val(k, n) subset val(k, suc(n))) -> forall m, n: m in omega
+        and n in omega -> exists p: (p in omega and val(k, m) subset val(k, p))
+        and val(k, n) subset val(k, p)
+        by intro b1b
+qed by intro b1a

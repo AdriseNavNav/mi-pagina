@@ -1,0 +1,65 @@
+# teo:bet-limite-fuerte
+# Teorema
+theorem teo_bet_limite_fuerte: forall delta: limite(delta) -> lim_fuerte(bet(delta))
+proof
+  box b1a: let delta
+    box b1b: assume n1: limite(delta)
+      n2: ordinal(delta)                                      by apply prop_limite_ordinal(delta), n1
+      n3: cardinal(bet(delta))                                by apply teo_bet_es_cardinal(delta), n2
+      n4: ordinal(bet(delta))                                 by apply prop_cardinal_es_ordinal(bet(delta)), n3
+      n5: cardinal(alef(delta))                               by apply teo_alef_es_cardinal(delta), n2
+      n6: omega <= alef(delta)                                by apply prop_alef_infinito(delta), n2
+      n7: alef(delta) <= bet(delta)                           by apply prop_alef_menor_igual_bet(delta), n2
+      n8: omega <= bet(delta)                                 by apply aux_odn_tr_d(bet(delta), omega, alef(delta)), n4, n6, n7
+      n9: forall y: y in bet(delta) <-> exists beta: beta in delta and y in bet(beta)
+          by apply prop_bet_limite(delta), n1
+      box b10a: let lambda
+        box b10b: assume n10: cardinal(lambda) and lambda < bet(delta)
+          n11: cardinal(lambda)                               by part n10
+          n12: lambda < bet(delta)                            by part n10
+          n13: lambda in bet(delta)                           by apply def <(lambda, bet(delta)), n12
+          n14: lambda in bet(delta) <-> exists beta: beta in delta and lambda in bet(beta)  by n9(lambda)
+          n15: exists beta: beta in delta and lambda in bet(beta)  by apply n14, n13
+          box b16a: let beta; assume n16: beta in delta and lambda in bet(beta)
+            n17: beta in delta                                by part n16
+            n18: lambda in bet(beta)                          by part n16
+            n19a: ordinal(delta) and beta in delta            by both n2, n17
+            n19: ordinal(beta)                                by apply lem_elemento_ordinal(delta, beta), n19a
+            n20: cardinal(bet(beta))                          by apply teo_bet_es_cardinal(beta), n19
+            n21a: lambda < bet(beta)                          by apply def <(lambda, bet(beta)), n18
+            n21: lambda <= bet(beta)                          by apply aux_ord_md(lambda, bet(beta)), n21a
+            n22a: 0 <= 1                                      by apply aux_nat_cero(1), prop_uno_en_omega
+            n22b: suc(1) in omega                             by apply prop_sucesor_en_omega(1), prop_uno_en_omega
+            n22c: 0 < suc(1)                                  by apply aux_nat_tr_md(suc(1), 0, 1), n22b, n22a, prop_menor_que_sucesor(1)
+            n22d: 0 < 2                                       by rewrite def 2, n22c
+            n22: 2 != 0                                       by apply aux_nat_en(2, 0), prop_dos_en_omega, n22d
+            n23a: cardinal(bet(beta)) and lambda <= bet(beta)  by both n20, n21
+            n23b: (cardinal(bet(beta)) and lambda <= bet(beta)) and 2 != 0  by both n23a, n22
+            n23: pot_card(2, lambda) <= pot_card(2, bet(beta))
+                by apply prop_potencia_cardinal_monotona_exponente(bet(beta), lambda, 2), n23b
+            n24: bet(suc(beta)) = pot_card(2, bet(beta))      by apply prop_bet_sucesor(beta), n19
+            n25: beta < delta                                 by apply def <(beta, delta), n17
+            n26a: limite(delta) and beta < delta              by both n1, n25
+            n26: suc(beta) < delta                            by apply prop_limite_sucesores(delta, beta), n26a
+            n27: ordinal(suc(beta))                           by apply prop_sucesor_ordinal(beta), n19
+            n28a: ordinal(suc(beta)) and ordinal(delta)       by both n27, n2
+            n28: bet(suc(beta)) < bet(delta) <-> suc(beta) < delta
+                by apply prop_bet_creciente(suc(beta), delta), n28a
+            n29: bet(suc(beta)) < bet(delta)                  by apply n28, n26
+            n30: pot_card(2, bet(beta)) < bet(delta)          by rewrite n24, n29
+            n31: cardinal(pot_card(2, lambda))                by prop_potencia_cardinal_es_cardinal(2, lambda)
+            n32: cardinal(pot_card(2, bet(beta)))             by prop_potencia_cardinal_es_cardinal(2, bet(beta))
+            n33: pot_card(2, lambda) < bet(delta)
+                by apply aux_odn_tr_md(bet(delta), pot_card(2, lambda), pot_card(2, bet(beta))), n4, n23,
+                    n30
+          n34: pot_card(2, lambda) < bet(delta)               by obtain n15, b16a
+        n35: cardinal(lambda) and lambda < bet(delta) -> pot_card(2, lambda) < bet(delta)  by intro b10b
+      n36: forall lambda: cardinal(lambda) and lambda < bet(delta) -> pot_card(2, lambda) < bet(delta)
+          by intro b10a
+      n37a: cardinal(bet(delta)) and omega <= bet(delta)      by both n3, n8
+      n37: (cardinal(bet(delta)) and omega <= bet(delta))
+          and (forall lambda: cardinal(lambda) and lambda < bet(delta) -> pot_card(2, lambda) < bet(delta))
+          by both n37a, n36
+      n38: lim_fuerte(bet(delta))                             by apply def lim_fuerte(bet(delta)), n37
+    n39: limite(delta) -> lim_fuerte(bet(delta))              by intro b1b
+qed by intro b1a

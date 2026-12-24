@@ -1,0 +1,58 @@
+# lema:ordinal-tipo-segmento
+# Lema
+theorem lema_ordinal_tipo_segmento: forall R, A, alpha:
+    (buen_orden(R, A) and not (exists beta: ordinal(beta) and isomorfos(A, R, beta, pert(beta))))
+    and ordinal(alpha) -> exists a: a in A and isomorfos(pred(A, a, R), R, alpha, pert(alpha))
+proof
+  box b1a: let R, A, alpha
+    box b1b: assume n1:
+        (buen_orden(R, A) and not (exists beta: ordinal(beta) and isomorfos(A, R, beta, pert(beta))))
+        and ordinal(alpha)
+      n2: buen_orden(R, A)                                    by part n1
+      n3: not (exists beta: ordinal(beta) and isomorfos(A, R, beta, pert(beta)))  by part n1
+      n4: ordinal(alpha)                                      by part n1
+      n5: buen_orden(pert(alpha), alpha)                      by apply prop_ordinal_buen_orden(alpha), n4
+      n6a: buen_orden(R, A) and buen_orden(pert(alpha), alpha)  by both n2, n5
+      n6: (isomorfos(A, R, alpha, pert(alpha))
+          or (exists b: b in alpha and isomorfos(A, R, pred(alpha, b, pert(alpha)), pert(alpha))))
+          or (exists a: a in A and isomorfos(pred(A, a, R), R, alpha, pert(alpha)))
+          by apply teo_comparacion_buenos_ordenes(R, A, pert(alpha), alpha), n6a
+      box b7a: assume n7: isomorfos(A, R, alpha, pert(alpha))
+        n8: ordinal(alpha) and isomorfos(A, R, alpha, pert(alpha))  by both n4, n7
+        n9: exists beta: ordinal(beta) and isomorfos(A, R, beta, pert(beta))  by witness alpha for n8
+        n10: false                                            by apply n3, n9
+      n11: not isomorfos(A, R, alpha, pert(alpha))            by intro b7a
+      box b12a: assume n12: exists b: b in alpha
+          and isomorfos(A, R, pred(alpha, b, pert(alpha)), pert(alpha))
+        box b13a: let b; assume n13: b in alpha
+            and isomorfos(A, R, pred(alpha, b, pert(alpha)), pert(alpha))
+          n14: b in alpha                                     by part n13
+          n15: isomorfos(A, R, pred(alpha, b, pert(alpha)), pert(alpha))  by part n13
+          n16: ordinal(alpha) and b in alpha                  by both n4, n14
+          n17: pred(alpha, b, pert(alpha)) = b                by apply lema_ordinal_segmento(alpha, b), n16
+          n18: isomorfos(A, R, b, pert(alpha))                by rewrite n17, n15
+          n19: b subset alpha                                 by apply lema_ordinal_contiene_elementos(alpha, b), n16
+          n20: isomorfos(A, R, b, pert(alpha)) <-> isomorfos(A, R, b, pert(b))
+              by apply lema_isomorfos_pertenencia(b, alpha, A, R), n19
+          n21: ordinal(b)                                     by apply lem_elemento_ordinal(alpha, b), n16
+          n22a: isomorfos(A, R, b, pert(b))                   by apply n20, n18
+          n22: ordinal(b) and isomorfos(A, R, b, pert(b))     by both n21, n22a
+          n23: exists beta: ordinal(beta) and isomorfos(A, R, beta, pert(beta))  by witness b for n22
+          n24: false                                          by apply n3, n23
+        n25: false                                            by obtain n12, b13a
+      n26: not (exists b: b in alpha and isomorfos(A, R, pred(alpha, b, pert(alpha)), pert(alpha)))
+          by intro b12a
+      box b27a: assume n27a: isomorfos(A, R, alpha, pert(alpha))
+        n27b: false                                           by apply n11, n27a
+        n27c: exists a: a in A and isomorfos(pred(A, a, R), R, alpha, pert(alpha))  by absurd n27b
+      box b27b: assume n27d: exists b: b in alpha
+          and isomorfos(A, R, pred(alpha, b, pert(alpha)), pert(alpha))
+        n27e: false                                           by apply n26, n27d
+        n27f: exists a: a in A and isomorfos(pred(A, a, R), R, alpha, pert(alpha))  by absurd n27e
+      box b27c: assume n27g: exists a: a in A and isomorfos(pred(A, a, R), R, alpha, pert(alpha))
+      n27: exists a: a in A and isomorfos(pred(A, a, R), R, alpha, pert(alpha))
+          by cases n6, b27a, b27b, b27c
+    n28: (buen_orden(R, A) and not (exists beta: ordinal(beta) and isomorfos(A, R, beta, pert(beta))))
+        and ordinal(alpha) -> exists a: a in A and isomorfos(pred(A, a, R), R, alpha, pert(alpha))
+        by intro b1b
+qed by intro b1a

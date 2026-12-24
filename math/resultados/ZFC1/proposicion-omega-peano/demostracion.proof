@@ -1,0 +1,85 @@
+# prop:omega-peano
+# Proposición
+theorem prop_omega_peano: forall s: app(s, omega, omega) and (forall n: n in omega -> val(s, n) = suc(n))
+    -> peano(omega, 0, s)
+proof
+  box b1a: let s
+    box b1b: assume n1: app(s, omega, omega) and (forall n: n in omega -> val(s, n) = suc(n))
+      n2: app(s, omega, omega)                                by part n1
+      n3: forall n: n in omega -> val(s, n) = suc(n)          by part n1
+      n4: (fun(s) and dom(s) = omega) and im(s) subset omega  by apply def app(s, omega, omega), n2
+      n5: fun(s)                                              by part n4
+      n6: dom(s) = omega                                      by part n4
+      n7: 0 in omega                                          by prop_cero_en_omega
+      box b8a: let u, v
+        box b8b: assume n8: (u in dom(s) and v in dom(s)) and val(s, u) = val(s, v)
+          n9: u in dom(s)                                     by part n8
+          n10: v in dom(s)                                    by part n8
+          n11: val(s, u) = val(s, v)                          by part n8
+          n12: u in omega                                     by rewrite n6, n9
+          n13: v in omega                                     by rewrite n6, n10
+          n14: u in omega -> val(s, u) = suc(u)               by n3(u)
+          n15: val(s, u) = suc(u)                             by apply n14, n12
+          n16: v in omega -> val(s, v) = suc(v)               by n3(v)
+          n17: val(s, v) = suc(v)                             by apply n16, n13
+          n18: suc(u) = val(s, v)                             by rewrite n15, n11
+          n19: suc(u) = suc(v)                                by rewrite n18, n17
+          n20a: u in omega and v in omega                     by both n12, n13
+          n20b: (u in omega and v in omega) and suc(u) = suc(v)  by both n20a, n19
+          n20: u = v                                          by apply teo_sucesor_inyectivo(u, v), n20b
+        n21: (u in dom(s) and v in dom(s)) and val(s, u) = val(s, v) -> u = v  by intro b8b
+      n22: forall u, v: (u in dom(s) and v in dom(s)) and val(s, u) = val(s, v) -> u = v  by intro b8a
+      n23: iny(s) <-> forall u, v: (u in dom(s) and v in dom(s)) and val(s, u) = val(s, v) -> u = v
+          by apply prop_inyectiva_valores(s), n5
+      n24: iny(s)                                             by apply n23, n22
+      box b25a: assume n25: 0 in im(s)
+        n26: 0 in im(s) <-> exists w: w in dom(s) and 0 = val(s, w)
+            by apply prop_imagen_funcion_elementos(s, 0), n5
+        n27: exists w: w in dom(s) and 0 = val(s, w)          by apply n26, n25
+        box b28a: let w; assume n28: w in dom(s) and 0 = val(s, w)
+          n29: w in dom(s)                                    by part n28
+          n30: 0 = val(s, w)                                  by part n28
+          n31: w in omega                                     by rewrite n6, n29
+          n32: w in omega -> val(s, w) = suc(w)               by n3(w)
+          n33: val(s, w) = suc(w)                             by apply n32, n31
+          n34: 0 = suc(w)                                     by rewrite n30, n33
+          n35: suc(w) = suc(w)                                by refl
+          n36: suc(w) = 0                                     by rewrite n34, n35
+          n37: suc(w) != 0                                    by prop_sucesor_no_cero(w)
+          n38: false                                          by apply n37, n36
+        n39: false                                            by obtain n27, b28a
+      n40: not 0 in im(s)                                     by intro b25a
+      box b41a: let X
+        box b41b: assume n41: (X subset omega and 0 in X) and (forall x: x in X -> val(s, x) in X)
+          n42: X subset omega                                 by part n41
+          n43: 0 in X                                         by part n41
+          n44: forall x: x in X -> val(s, x) in X             by part n41
+          n45: forall z: z in X -> z in omega                 by apply def subset(X, omega), n42
+          box b46a: let n
+            box b46b: assume n46: n in X
+              n47: n in X -> n in omega                       by n45(n)
+              n48: n in omega                                 by apply n47, n46
+              n49: n in X -> val(s, n) in X                   by n44(n)
+              n50: val(s, n) in X                             by apply n49, n46
+              n51: n in omega -> val(s, n) = suc(n)           by n3(n)
+              n52: val(s, n) = suc(n)                         by apply n51, n48
+              n53: suc(n) in X                                by rewrite n52, n50
+            n54: n in X -> suc(n) in X                        by intro b46b
+          n55: forall n: n in X -> suc(n) in X                by intro b46a
+          n56a: X subset omega and 0 in X                     by part n41
+          n56b: (X subset omega and 0 in X) and (forall n: n in X -> suc(n) in X)  by both n56a, n55
+          n56: X = omega                                      by apply teo_induccion(X), n56b
+        n57: (X subset omega and 0 in X) and (forall x: x in X -> val(s, x) in X) -> X = omega
+            by intro b41b
+      n58: forall X: (X subset omega and 0 in X) and (forall x: x in X -> val(s, x) in X) -> X = omega
+          by intro b41a
+      n59a: 0 in omega and app(s, omega, omega)               by both n7, n2
+      n59b: (0 in omega and app(s, omega, omega)) and iny(s)  by both n59a, n24
+      n59c: ((0 in omega and app(s, omega, omega)) and iny(s)) and not 0 in im(s)  by both n59b, n40
+      n59: (((0 in omega and app(s, omega, omega)) and iny(s)) and not 0 in im(s))
+          and (forall X: (X subset omega and 0 in X) and (forall x: x in X -> val(s, x) in X) -> X = omega)
+          by both n59c, n58
+      n60: peano(omega, 0, s)                                 by apply def peano(omega, 0, s), n59
+    n61: app(s, omega, omega) and (forall n: n in omega -> val(s, n) = suc(n)) -> peano(omega, 0, s)
+        by intro b1b
+qed by intro b1a

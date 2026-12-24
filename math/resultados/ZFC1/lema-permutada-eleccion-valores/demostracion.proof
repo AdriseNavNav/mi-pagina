@@ -1,0 +1,52 @@
+# lema:permutada-eleccion-valores
+# Lema
+theorem lema_permutada_eleccion_valores[T(_, _)]: forall c, X:
+    (forall y: y in X -> exists z: z in desc{x => T(y, x)}(c)) -> exists g: (fun(g) and dom(g) = X)
+    and (forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c))
+proof
+  box b1a: let c, X
+    box b1b: assume n1: forall y: y in X -> exists z: z in desc{x => T(y, x)}(c)
+      n2: exists B: forall y: y in B <-> exists u: u in X and y = desc{x => T(u, x)}(c)
+          by lema_imagen_de_un_termino{x, y => T(x, y)}(c, X)
+      box b3a: let B; assume n3: forall y: y in B <-> exists u: u in X and y = desc{x => T(u, x)}(c)
+        box b4a: let y
+          box b4b: assume n4: y in X
+            n5: y in X -> exists z: z in desc{x => T(y, x)}(c)  by n1(y)
+            n6: exists z: z in desc{x => T(y, x)}(c)          by apply n5, n4
+            box b7a: let z; assume n7: z in desc{x => T(y, x)}(c)
+              n8: desc{x => T(y, x)}(c) = desc{x => T(y, x)}(c)  by refl
+              n9: y in X and desc{x => T(y, x)}(c) = desc{x => T(y, x)}(c)  by both n4, n8
+              n10: exists u: u in X and desc{x => T(y, x)}(c) = desc{x => T(u, x)}(c)  by witness y for n9
+              n11: desc{x => T(y, x)}(c) in B <-> exists u: u in X
+                  and desc{x => T(y, x)}(c) = desc{x => T(u, x)}(c)
+                  by n3(desc{x => T(y, x)}(c))
+              n12: desc{x => T(y, x)}(c) in B                 by apply n11, n10
+              n13: desc{x => T(y, x)}(c) in B and z in desc{x => T(y, x)}(c)  by both n12, n7
+              n14: exists w: w in B and z in w                by witness desc{x => T(y, x)}(c) for n13
+              n15: z in union(B)                              by apply prop_union_general_elementos(B, z), n14
+              n16: z in union(B) and z in desc{x => T(y, x)}(c)  by both n15, n7
+              n17: exists z: z in union(B) and z in desc{x => T(y, x)}(c)  by witness z for n16
+            n18: exists z: z in union(B) and z in desc{x => T(y, x)}(c)  by obtain n6, b7a
+          n19: y in X -> exists z: z in union(B) and z in desc{x => T(y, x)}(c)  by intro b4b
+        n20: forall y: y in X -> exists z: z in union(B) and z in desc{x => T(y, x)}(c)  by intro b4a
+        n21: exists g: app(g, X, union(B)) and (forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c))
+            by apply teo_eleccion_esquema{x, y => y in desc{x' => T(x, x')}(c)}(X, union(B)), n20
+        box b22a: let g; assume n22: app(g, X, union(B))
+            and (forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c))
+          n23: app(g, X, union(B))                            by part n22
+          n24: (fun(g) and dom(g) = X) and im(g) subset union(B)  by apply def app(g, X, union(B)), n23
+          n25a: fun(g) and dom(g) = X                         by part n24
+          n25b: forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c)  by part n22
+          n25: (fun(g) and dom(g) = X) and (forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c))
+              by both n25a, n25b
+          n26: exists g: (fun(g) and dom(g) = X)
+              and (forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c))
+              by witness g for n25
+        n27: exists g: (fun(g) and dom(g) = X) and (forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c))
+            by obtain n21, b22a
+      n28: exists g: (fun(g) and dom(g) = X) and (forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c))
+          by obtain n2, b3a
+    n29: (forall y: y in X -> exists z: z in desc{x => T(y, x)}(c)) -> exists g: (fun(g) and dom(g) = X)
+        and (forall y: y in X -> val(g, y) in desc{x => T(y, x)}(c))
+        by intro b1b
+qed by intro b1a

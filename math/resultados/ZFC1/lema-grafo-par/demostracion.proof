@@ -1,0 +1,53 @@
+# lema:grafo-par
+# Lema
+theorem lema_grafo_par[P(_, _)]: forall A, B: (forall x, y: x in A and P(x, y) -> y in B) -> forall a, b:
+    tuple(a, b) in sep{x => exists x', y: x = tuple(x', y) and P(x', y)}(prod(A, B)) <-> a in A and P(a, b)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: forall x, y: x in A and P(x, y) -> y in B
+      box b2a: let a, b
+        n2: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+            <-> tuple(a, b) in prod(A, B) and (exists x, y: tuple(a, b) = tuple(x, y) and P(x, y))
+            by prop_separacion_elementos{x => exists x', y: x = tuple(x', y) and P(x', y)}(prod(A, B),
+                tuple(a, b))
+        box b3a: assume n3: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          n4a: tuple(a, b) in prod(A, B) and (exists x, y: tuple(a, b) = tuple(x, y) and P(x, y))
+              by apply n2, n3
+          n4: tuple(a, b) in prod(A, B)                       by part n4a
+          n5: exists x, y: tuple(a, b) = tuple(x, y) and P(x, y)  by part n4a
+          n6: a in A and b in B                               by apply prop_par_en_producto(A, B, a, b), n4
+          n7: a in A                                          by part n6
+          box b8a: let x, y; assume n8: tuple(a, b) = tuple(x, y) and P(x, y)
+            n9: tuple(a, b) = tuple(x, y)                     by part n8
+            n10: P(x, y)                                      by part n8
+            n11: a = x and b = y                              by apply teo_par_ordenado(a, b, x, y), n9
+            n12: a = x                                        by part n11
+            n13: b = y                                        by part n11
+            n14: P(a, y)                                      by rewrite n12, n10
+            n15: P(a, b)                                      by rewrite n13, n14
+          n16: P(a, b)                                        by obtain n5, b8a
+          n17: a in A and P(a, b)                             by both n7, n16
+        box b18a: assume n18: a in A and P(a, b)
+          n19: a in A                                         by part n18
+          n20: P(a, b)                                        by part n18
+          n21: a in A and P(a, b) -> b in B                   by n1(a, b)
+          n22: b in B                                         by apply n21, n18
+          n23a: a in A and b in B                             by both n19, n22
+          n23: tuple(a, b) in prod(A, B)                      by apply prop_par_en_producto(A, B, a, b), n23a
+          n24: tuple(a, b) = tuple(a, b)                      by refl
+          n25: tuple(a, b) = tuple(a, b) and P(a, b)          by both n24, n20
+          n26: exists x, y: tuple(a, b) = tuple(x, y) and P(x, y)  by witness a, b for n25
+          n27a: tuple(a, b) in prod(A, B) and (exists x, y: tuple(a, b) = tuple(x, y) and P(x, y))
+              by both n23, n26
+          n27: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+              by apply n2, n27a
+        n28: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) <-> a in A
+            and P(a, b)
+            by iff b3a, b18a
+      n29: forall a, b: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          <-> a in A and P(a, b)
+          by intro b2a
+    n30: (forall x, y: x in A and P(x, y) -> y in B) -> forall a, b:
+        tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) <-> a in A and P(a, b)
+        by intro b1b
+qed by intro b1a

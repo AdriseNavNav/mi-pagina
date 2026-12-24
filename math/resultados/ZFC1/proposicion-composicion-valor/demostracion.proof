@@ -1,0 +1,28 @@
+# prop:composicion-valor
+# Proposición
+theorem prop_composicion_valor: forall f, g, x: ((fun(f) and fun(g)) and x in dom(f))
+    and val(f, x) in dom(g) -> val(comp(g, f), x) = val(g, val(f, x))
+proof
+  box b1a: let f, g, x
+    box b1b: assume n1: ((fun(f) and fun(g)) and x in dom(f)) and val(f, x) in dom(g)
+      n2: fun(f)                                              by part n1
+      n3: fun(g)                                              by part n1
+      n4: x in dom(f)                                         by part n1
+      n5: val(f, x) in dom(g)                                 by part n1
+      n6a: fun(f) and x in dom(f)                             by both n2, n4
+      n6: tuple(x, val(f, x)) in f                            by apply prop_valor_par(f, x), n6a
+      n7a: fun(g) and val(f, x) in dom(g)                     by both n3, n5
+      n7: tuple(val(f, x), val(g, val(f, x))) in g            by apply prop_valor_par(g, val(f, x)), n7a
+      n8: tuple(x, val(f, x)) in f and tuple(val(f, x), val(g, val(f, x))) in g  by both n6, n7
+      n9: exists u: tuple(x, u) in f and tuple(u, val(g, val(f, x))) in g  by witness val(f, x) for n8
+      n10: tuple(x, val(g, val(f, x))) in comp(g, f)
+          by apply prop_composicion_par(g, f, x, val(g, val(f, x))), n9
+      n11a: fun(f) and fun(g)                                 by part n1
+      n11: fun(comp(g, f))                                    by apply teo_composicion_funciones(f, g), n11a
+      n12a: fun(comp(g, f)) and tuple(x, val(g, val(f, x))) in comp(g, f)  by both n11, n10
+      n12: val(comp(g, f), x) = val(g, val(f, x))
+          by apply prop_valor_caracterizacion(comp(g, f), x, val(g, val(f, x))), n12a
+    n13: ((fun(f) and fun(g)) and x in dom(f)) and val(f, x) in dom(g)
+        -> val(comp(g, f), x) = val(g, val(f, x))
+        by intro b1b
+qed by intro b1a

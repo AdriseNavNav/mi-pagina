@@ -1,0 +1,50 @@
+# lema:recursion-valor-sucesor
+# Lema
+theorem lema_recursion_valor_sucesor: forall F, A, a, g, n:
+    ((F subset prod(omega, A)
+    and (tuple(0, a) in F
+    and (forall n', x: tuple(n', x) in F -> tuple(suc(n'), val(g, tuple(n', x))) in F)))
+    and (forall R: R subset prod(omega, A)
+    and (tuple(0, a) in R
+    and (forall n', x: tuple(n', x) in R -> tuple(suc(n'), val(g, tuple(n', x))) in R)) -> F subset R))
+    and n in omega -> val(F, suc(n)) = val(g, tuple(n, val(F, n)))
+proof
+  box b1a: let F, A, a, g, n
+    box b1b: assume n1:
+        ((F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n', x: tuple(n', x) in F -> tuple(suc(n'), val(g, tuple(n', x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n', x: tuple(n', x) in R -> tuple(suc(n'), val(g, tuple(n', x))) in R))
+        -> F subset R)) and n in omega
+      n2: (F subset prod(omega, A)
+          and (tuple(0, a) in F
+          and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+          and (forall R: R subset prod(omega, A)
+          and (tuple(0, a) in R
+          and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+          by part n1
+      n3: n in omega                                          by part n1
+      n4: tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)
+          by part n1
+      n5: forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F  by part n1
+      n6: fun(F)                                              by apply lema_recursion_funcion(F, A, a, g), n2
+      n7: dom(F) = omega                                      by apply lema_recursion_dominio(F, A, a, g), n2
+      n8: n in dom(F)                                         by rewrite n7, n3
+      n9a: fun(F) and n in dom(F)                             by both n6, n8
+      n9: tuple(n, val(F, n)) in F                            by apply prop_valor_par(F, n), n9a
+      n10: tuple(n, val(F, n)) in F -> tuple(suc(n), val(g, tuple(n, val(F, n)))) in F  by n5(n, val(F, n))
+      n11: tuple(suc(n), val(g, tuple(n, val(F, n)))) in F    by apply n10, n9
+      n12a: fun(F) and tuple(suc(n), val(g, tuple(n, val(F, n)))) in F  by both n6, n11
+      n12: val(F, suc(n)) = val(g, tuple(n, val(F, n)))
+          by apply prop_valor_caracterizacion(F, suc(n), val(g, tuple(n, val(F, n)))), n12a
+    n13: ((F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n', x: tuple(n', x) in F -> tuple(suc(n'), val(g, tuple(n', x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n', x: tuple(n', x) in R -> tuple(suc(n'), val(g, tuple(n', x))) in R))
+        -> F subset R)) and n in omega -> val(F, suc(n)) = val(g, tuple(n, val(F, n)))
+        by intro b1b
+qed by intro b1a

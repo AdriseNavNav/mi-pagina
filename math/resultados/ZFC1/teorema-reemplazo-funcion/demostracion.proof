@@ -1,0 +1,37 @@
+# teo:reemplazo-funcion
+# Teorema
+theorem teo_reemplazo_funcion[P(_, _)]: forall A: (forall x: x in A -> exists! y: P(x, y)) -> exists f:
+    (fun(f) and dom(f) = A) and (forall x: x in A -> P(x, val(f, x)))
+proof
+  box b1a: let A
+    box b1b: assume n1: forall x: x in A -> exists! y: P(x, y)
+      n2: (forall x: x in A -> exists! y: P(x, y)) -> exists b: forall x: x in A -> exists y: y in b
+          and P(x, y)
+          by Reem{x, y => P(x, y)}(A)
+      n3: exists b: forall x: x in A -> exists y: y in b and P(x, y)  by apply n2, n1
+      box b4a: let b; assume n4: forall x: x in A -> exists y: y in b and P(x, y)
+        n5a: (forall x: x in A -> exists! y: P(x, y)) and (forall x: x in A -> exists y: y in b and P(x, y))
+            by both n1, n4
+        n5: forall x, y: x in A and P(x, y) -> y in b
+            by apply lema_reemplazo_cota{x, y => P(x, y)}(A, b), n5a
+        n6a: (forall x: x in A -> exists! y: P(x, y)) and (forall x, y: x in A and P(x, y) -> y in b)
+            by both n1, n5
+        n6: exists! f: app(f, A, b) and (forall a: a in A -> P(a, val(f, a)))
+            by apply lem_funcion_termino{x, y => P(x, y)}(A, b), n6a
+        box b7a: let f; assume n7: (app(f, A, b) and (forall a: a in A -> P(a, val(f, a))))
+            and (forall g: app(g, A, b) and (forall a: a in A -> P(a, val(g, a))) -> g = f)
+          n8: app(f, A, b)                                    by part n7
+          n9: forall a: a in A -> P(a, val(f, a))             by part n7
+          n10: (fun(f) and dom(f) = A) and im(f) subset b     by apply def app(f, A, b), n8
+          n11: fun(f)                                         by part n10
+          n12: dom(f) = A                                     by part n10
+          n13a: fun(f) and dom(f) = A                         by part n10
+          n13: (fun(f) and dom(f) = A) and (forall a: a in A -> P(a, val(f, a)))  by both n13a, n9
+          n14: exists f: (fun(f) and dom(f) = A) and (forall a: a in A -> P(a, val(f, a)))
+              by witness f for n13
+        n15: exists f: (fun(f) and dom(f) = A) and (forall a: a in A -> P(a, val(f, a)))  by obtain n6, b7a
+      n16: exists f: (fun(f) and dom(f) = A) and (forall a: a in A -> P(a, val(f, a)))  by obtain n3, b4a
+    n17: (forall x: x in A -> exists! y: P(x, y)) -> exists f: (fun(f) and dom(f) = A)
+        and (forall a: a in A -> P(a, val(f, a)))
+        by intro b1b
+qed by intro b1a

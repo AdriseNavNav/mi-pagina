@@ -1,0 +1,92 @@
+# lema:recursion-valor-unico
+# Lema
+theorem lema_recursion_valor_unico[P(_, _)]: forall delta:
+    ((forall x: exists! y: P(x, y)) and ordinal(delta))
+    and (exists h: (fun(h) and dom(h) = delta)
+    and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))) -> exists! y: exists k:
+    ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))) and P(k, y)
+proof
+  box b1a: let delta
+    box b1b: assume n1: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+        and (exists h: (fun(h) and dom(h) = delta)
+        and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi))))
+      n2: forall x: exists! y: P(x, y)                        by part n1
+      n3: ordinal(delta)                                      by part n1
+      n4: exists h: (fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+          by part n1
+      box b5a: let h; assume n5: (fun(h) and dom(h) = delta)
+          and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+        n6: exists! y: P(h, y)                                by n2(h)
+        box b7a: let u; assume n7: P(h, u) and (forall w: P(h, w) -> w = u)
+          n8: forall w: P(h, w) -> w = u                      by part n7
+          n9a: P(h, u)                                        by part n7
+          n9: ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi))))
+              and P(h, u)
+              by both n5, n9a
+          n10: exists k:
+              ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+              and P(k, u)
+              by witness h for n9
+          box b11a: let w
+            box b11b: assume n11: exists k:
+                ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+                and P(k, w)
+              box b12a: let k; assume n12:
+                  ((fun(k) and dom(k) = delta)
+                  and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))) and P(k, w)
+                n13a: (forall x: exists! y: P(x, y)) and ordinal(delta)  by part n1
+                n13b: (fun(k) and dom(k) = delta)
+                    and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))
+                    by part n12
+                n13c: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+                    and ((fun(k) and dom(k) = delta)
+                    and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+                    by both n13a, n13b
+                n13: (((forall x: exists! y: P(x, y)) and ordinal(delta))
+                    and ((fun(k) and dom(k) = delta)
+                    and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))))
+                    and ((fun(h) and dom(h) = delta)
+                    and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi))))
+                    by both n13c, n5
+                n14: k = h                                    by apply lema_aproximacion_unica{x, y => P(x, y)}(delta, k, h), n13
+                n15: P(k, w)                                  by part n12
+                n16: P(h, w)                                  by rewrite n14, n15
+                n17: P(h, w) -> w = u                         by n8(w)
+                n18: w = u                                    by apply n17, n16
+              n19: w = u                                      by obtain n11, b12a
+            n20: (exists k:
+                ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+                and P(k, w)) -> w = u
+                by intro b11b
+          n21: forall w:
+              (exists k:
+              ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+              and P(k, w)) -> w = u
+              by intro b11a
+          n22: (exists k:
+              ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+              and P(k, u))
+              and (forall w:
+              (exists k:
+              ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+              and P(k, w)) -> w = u)
+              by both n10, n21
+          n23: exists! y: exists k:
+              ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+              and P(k, y)
+              by witness u for n22
+        n24: exists! y: exists k:
+            ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)
+            by obtain n6, b7a
+      n25: exists! y: exists k:
+          ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)
+          by obtain n4, b5a
+    n26: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+        and (exists h: (fun(h) and dom(h) = delta)
+        and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))) -> exists! y: exists k:
+        ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+        and P(k, y)
+        by intro b1b
+qed by intro b1a

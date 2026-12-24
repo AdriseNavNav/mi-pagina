@@ -1,0 +1,48 @@
+# prop:acotada-natural
+# Proposición
+theorem prop_acotada_natural: forall x: x in omega <-> ordinal(x)
+    and (not limite(x) and (forall y: y in x -> not limite(y)))
+proof
+  box b1a: let x
+    n1: x in omega <-> ordinal(x) and (forall beta: beta <= x -> not limite(beta))
+        by teo_naturales_sin_limites(x)
+    box b2a: assume n2: x in omega
+      n3: ordinal(x) and (forall beta: beta <= x -> not limite(beta))  by apply n1, n2
+      n4: ordinal(x)                                          by part n3
+      n5: forall beta: beta <= x -> not limite(beta)          by part n3
+      n6: x <= x -> not limite(x)                             by n5(x)
+      n7: x <= x                                              by aux_ord_refl(x)
+      n8: not limite(x)                                       by apply n6, n7
+      box b9a: let y
+        box b9b: assume n9: y in x
+          n10a: ordinal(x) and y in x                         by both n4, n9
+          n10: ordinal(y)                                     by apply lem_elemento_ordinal(x, y), n10a
+          n11a: y < x                                         by apply def <(y, x), n9
+          n11: y <= x                                         by apply aux_ord_md(y, x), n11a
+          n12: y <= x -> not limite(y)                        by n5(y)
+          n13: not limite(y)                                  by apply n12, n11
+        n14: y in x -> not limite(y)                          by intro b9b
+      n15: forall y: y in x -> not limite(y)                  by intro b9a
+      n16a: not limite(x) and (forall y: y in x -> not limite(y))  by both n8, n15
+      n16: ordinal(x) and (not limite(x) and (forall y: y in x -> not limite(y)))  by both n4, n16a
+    box b17a: assume n17: ordinal(x) and (not limite(x) and (forall y: y in x -> not limite(y)))
+      n18: ordinal(x)                                         by part n17
+      n19: not limite(x)                                      by part n17
+      n20: forall y: y in x -> not limite(y)                  by part n17
+      box b21a: let beta
+        box b21b: assume n21: beta <= x
+          n22: beta < x or beta = x                           by apply def <=(beta, x), n21
+          box b23a: assume n23: beta < x
+            n24: beta in x                                    by apply def <(beta, x), n23
+            n25: beta in x -> not limite(beta)                by n20(beta)
+            n26: not limite(beta)                             by apply n25, n24
+          box b27a: assume n27: beta = x
+            n28: not limite(beta)                             by rewrite n27, n19
+          n29: not limite(beta)                               by cases n22, b23a, b27a
+        n30: beta <= x -> not limite(beta)                    by intro b21b
+      n31: forall beta: beta <= x -> not limite(beta)         by intro b21a
+      n32: ordinal(x) and (forall beta: beta <= x -> not limite(beta))  by both n18, n31
+      n33: x in omega                                         by apply n1, n32
+    n34: x in omega <-> ordinal(x) and (not limite(x) and (forall y: y in x -> not limite(y)))
+        by iff b2a, b17a
+qed by intro b1a

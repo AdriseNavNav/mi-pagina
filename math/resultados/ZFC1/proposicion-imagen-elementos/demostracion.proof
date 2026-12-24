@@ -1,0 +1,25 @@
+# prop:imagen-elementos
+# Proposición
+theorem prop_imagen_elementos: forall R, b: b in im(R) <-> exists a: tuple(a, b) in R
+proof
+  box b1_10: let R, b
+    n1: im(R) = sep{x => exists a: tuple(a, x) in R}(union(union(R)))    by def im(R)
+    n2: b in sep{x => exists a: tuple(a, x) in R}(union(union(R))) <-> b in union(union(R))
+        and (exists a: tuple(a, b) in R)
+        by prop_separacion_elementos{x => exists a: tuple(a, x) in R}(union(union(R)), b)
+    n3: b in im(R) <-> b in union(union(R)) and (exists a: tuple(a, b) in R)    by rewrite n1, n2
+    box b4_8: assume n4: exists a: tuple(a, b) in R
+      box b5_7: let a; assume n5: tuple(a, b) in R
+        n6: a in union(union(R)) and b in union(union(R))     by apply lema_componentes_en_union(R, a, b), n5
+        n7: b in union(union(R))                              by part n6
+      n8: b in union(union(R))                                by obtain n4, b5_7
+    n9: (exists a: tuple(a, b) in R) -> b in union(union(R))    by intro b4_8
+    box b10a: assume n10b: b in im(R)
+      n10c: b in union(union(R)) and (exists a: tuple(a, b) in R)    by apply n3, n10b
+      n10d: exists a: tuple(a, b) in R                        by part n10c
+    box b10e: assume n10f: exists a: tuple(a, b) in R
+      n10g: b in union(union(R))                              by apply n9, n10f
+      n10h: b in union(union(R)) and (exists a: tuple(a, b) in R)    by both n10g, n10f
+      n10i: b in im(R)                                        by apply n3, n10h
+    n10: b in im(R) <-> exists a: tuple(a, b) in R            by iff b10a, b10e
+qed by intro b1_10

@@ -1,0 +1,64 @@
+# lema:ordinales-en-niveles-paso
+# Lema
+theorem lema_ordinales_en_niveles_paso: forall alpha, delta:
+    (ordinal(alpha)
+    and (forall beta: beta in alpha -> forall xi: ordinal(xi) -> (xi in niv(beta) <-> xi in beta)))
+    and ordinal(delta) -> (delta in niv(alpha) <-> delta in alpha)
+proof
+  box b1a: let alpha, delta
+    box b1b: assume n1:
+        (ordinal(alpha)
+        and (forall beta: beta in alpha -> forall xi: ordinal(xi) -> (xi in niv(beta) <-> xi in beta)))
+        and ordinal(delta)
+      n2: ordinal(alpha)                                      by part n1
+      n3: forall beta: beta in alpha -> forall xi: ordinal(xi) -> (xi in niv(beta) <-> xi in beta)
+          by part n1
+      n4: ordinal(delta)                                      by part n1
+      box b5a: assume n5: delta in niv(alpha)
+        n6: exists beta: beta in alpha and delta subset niv(beta)
+            by apply teo_nivel_elementos(alpha, delta), n2, n5
+        box b7a: let beta; assume n7: beta in alpha and delta subset niv(beta)
+          n8: beta in alpha                                   by part n7
+          n9: delta subset niv(beta)                          by part n7
+          n10a: ordinal(alpha) and beta in alpha              by both n2, n8
+          n10: ordinal(beta)                                  by apply lem_elemento_ordinal(alpha, beta), n10a
+          n11: beta in alpha -> forall xi: ordinal(xi) -> (xi in niv(beta) <-> xi in beta)  by n3(beta)
+          n12: forall xi: ordinal(xi) -> (xi in niv(beta) <-> xi in beta)  by apply n11, n8
+          box b13a: let epsilon
+            box b13b: assume n13: epsilon in delta
+              n14a: delta subset niv(beta) and epsilon in delta  by both n9, n13
+              n14: epsilon in niv(beta)
+                  by apply lema_elemento_de_contenido(delta, niv(beta), epsilon), n14a
+              n15a: ordinal(delta) and epsilon in delta       by both n4, n13
+              n15: ordinal(epsilon)                           by apply lem_elemento_ordinal(delta, epsilon), n15a
+              n16: ordinal(epsilon) -> (epsilon in niv(beta) <-> epsilon in beta)  by n12(epsilon)
+              n17: epsilon in beta                            by apply n16, n15, n14
+            n18: epsilon in delta -> epsilon in beta          by intro b13b
+          n19: forall epsilon: epsilon in delta -> epsilon in beta  by intro b13a
+          n20: delta subset beta                              by apply def subset(delta, beta), n19
+          n21a: delta <= beta                                 by apply aux_odn_sub(delta, beta), n4, n10, n20
+          n21b: beta < alpha                                  by apply def <(beta, alpha), n8
+          n21c: delta < alpha                                 by apply aux_odn_tr_md(alpha, delta, beta), n2, n21a, n21b
+          n21: delta in alpha                                 by apply def <(delta, alpha), n21c
+        n22: delta in alpha                                   by obtain n6, b7a
+      box b23a: assume n23: delta in alpha
+        n24: delta in alpha -> forall xi: ordinal(xi) -> (xi in niv(delta) <-> xi in delta)  by n3(delta)
+        n25: forall xi: ordinal(xi) -> (xi in niv(delta) <-> xi in delta)  by apply n24, n23
+        box b26a: let epsilon
+          box b26b: assume n26: epsilon in delta
+            n27a: ordinal(delta) and epsilon in delta         by both n4, n26
+            n27: ordinal(epsilon)                             by apply lem_elemento_ordinal(delta, epsilon), n27a
+            n28: ordinal(epsilon) -> (epsilon in niv(delta) <-> epsilon in delta)  by n25(epsilon)
+            n29: epsilon in niv(delta)                        by apply n28, n27, n26
+          n30: epsilon in delta -> epsilon in niv(delta)      by intro b26b
+        n31: forall epsilon: epsilon in delta -> epsilon in niv(delta)  by intro b26a
+        n32: delta subset niv(delta)                          by apply def subset(delta, niv(delta)), n31
+        n33a: ordinal(alpha) and delta in alpha               by both n2, n23
+        n33b: (ordinal(alpha) and delta in alpha) and delta subset niv(delta)  by both n33a, n32
+        n33: delta in niv(alpha)                              by apply prop_contenido_en_nivel_anterior(alpha, delta, delta), n33b
+      n34: delta in niv(alpha) <-> delta in alpha             by iff b5a, b23a
+    n35: (ordinal(alpha)
+        and (forall beta: beta in alpha -> forall xi: ordinal(xi) -> (xi in niv(beta) <-> xi in beta)))
+        and ordinal(delta) -> (delta in niv(alpha) <-> delta in alpha)
+        by intro b1b
+qed by intro b1a

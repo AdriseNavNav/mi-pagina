@@ -1,0 +1,84 @@
+# lema:funcion-producto
+# Lema (Aplicaciones definidas sobre un producto)
+theorem lema_funcion_producto[P(_, _, _)]: forall X, Y, Z:
+    (forall a, b: a in X and b in Y -> exists! y: P(a, b, y))
+    and (forall a, b, y: (a in X and b in Y) and P(a, b, y) -> y in Z) -> exists h: app(h, prod(X, Y), Z)
+    and (forall a, b: a in X and b in Y -> P(a, b, val(h, tuple(a, b))))
+proof
+  box b1a: let X, Y, Z
+    box b1b: assume n1: (forall a, b: a in X and b in Y -> exists! y: P(a, b, y))
+        and (forall a, b, y: (a in X and b in Y) and P(a, b, y) -> y in Z)
+      n2: forall a, b: a in X and b in Y -> exists! y: P(a, b, y)  by part n1
+      n3: forall a, b, y: (a in X and b in Y) and P(a, b, y) -> y in Z  by part n1
+      box b4a: let x
+        box b4b: assume n4: x in prod(X, Y)
+          n5: exists a, b: (a in X and b in Y) and x = tuple(a, b)
+              by apply prop_producto_elementos(X, Y, x), n4
+          box b6a: let a, b; assume n6: (a in X and b in Y) and x = tuple(a, b)
+            n7: a in X and b in Y                             by part n6
+            n8: x = tuple(a, b)                               by part n6
+            n9: a in X and b in Y -> exists! y: P(a, b, y)    by n2(a, b)
+            n10: exists! y: P(a, b, y)                        by apply n9, n7
+            n11: exists! y: exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, y)
+                by apply lema_funcion_producto_unico{x, y, z => P(x, y, z)}(a, b), n10
+            n12: exists! y: exists u, v: x = tuple(u, v) and P(u, v, y)  by rewrite n8, n11
+          n13: exists! y: exists u, v: x = tuple(u, v) and P(u, v, y)  by obtain n5, b6a
+        n14: x in prod(X, Y) -> exists! y: exists u, v: x = tuple(u, v) and P(u, v, y)  by intro b4b
+      n15: forall x: x in prod(X, Y) -> exists! y: exists u, v: x = tuple(u, v) and P(u, v, y)  by intro b4a
+      box b16a: let x, y
+        box b16b: assume n16: x in prod(X, Y) and (exists u, v: x = tuple(u, v) and P(u, v, y))
+          n17: x in prod(X, Y)                                by part n16
+          n18: exists u, v: x = tuple(u, v) and P(u, v, y)    by part n16
+          box b19a: let u, v; assume n19: x = tuple(u, v) and P(u, v, y)
+            n20: x = tuple(u, v)                              by part n19
+            n21: P(u, v, y)                                   by part n19
+            n22: tuple(u, v) in prod(X, Y)                    by rewrite n20, n17
+            n23: u in X and v in Y                            by apply prop_par_en_producto(X, Y, u, v), n22
+            n24: (u in X and v in Y) and P(u, v, y) -> y in Z  by n3(u, v, y)
+            n25a: (u in X and v in Y) and P(u, v, y)          by both n23, n21
+            n25: y in Z                                       by apply n24, n25a
+          n26: y in Z                                         by obtain n18, b19a
+        n27: x in prod(X, Y) and (exists u, v: x = tuple(u, v) and P(u, v, y)) -> y in Z  by intro b16b
+      n28: forall x, y: x in prod(X, Y) and (exists u, v: x = tuple(u, v) and P(u, v, y)) -> y in Z
+          by intro b16a
+      n29a: (forall x: x in prod(X, Y) -> exists! y: exists u, v: x = tuple(u, v) and P(u, v, y))
+          and (forall x, y: x in prod(X, Y) and (exists u, v: x = tuple(u, v) and P(u, v, y)) -> y in Z)
+          by both n15, n28
+      n29: exists! h: app(h, prod(X, Y), Z)
+          and (forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x)))
+          by apply lem_funcion_termino{x, y => exists u, v: x = tuple(u, v) and P(u, v, y)}(prod(X, Y),
+              Z), n29a
+      box b30a: let h; assume n30:
+          (app(h, prod(X, Y), Z)
+          and (forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x))))
+          and (forall w: app(w, prod(X, Y), Z)
+          and (forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(w, x))) -> w = h)
+        n31: app(h, prod(X, Y), Z)                            by part n30
+        n32: forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x))  by part n30
+        box b33a: let a, b
+          box b33b: assume n33: a in X and b in Y
+            n34a: a in X                                      by part n33
+            n34b: (forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x)))
+                and a in X
+                by both n32, n34a
+            n34c: b in Y                                      by part n33
+            n34d: ((forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x)))
+                and a in X) and b in Y
+                by both n34b, n34c
+            n34: P(a, b, val(h, tuple(a, b)))
+                by apply lema_funcion_producto_valor{x, y, z => P(x, y, z)}(X, Y, h, a, b), n34d
+          n35: a in X and b in Y -> P(a, b, val(h, tuple(a, b)))  by intro b33b
+        n36: forall a, b: a in X and b in Y -> P(a, b, val(h, tuple(a, b)))  by intro b33a
+        n37: app(h, prod(X, Y), Z) and (forall a, b: a in X and b in Y -> P(a, b, val(h, tuple(a, b))))
+            by both n31, n36
+        n38: exists h: app(h, prod(X, Y), Z)
+            and (forall a, b: a in X and b in Y -> P(a, b, val(h, tuple(a, b))))
+            by witness h for n37
+      n39: exists h: app(h, prod(X, Y), Z)
+          and (forall a, b: a in X and b in Y -> P(a, b, val(h, tuple(a, b))))
+          by obtain n29, b30a
+    n40: (forall a, b: a in X and b in Y -> exists! y: P(a, b, y))
+        and (forall a, b, y: (a in X and b in Y) and P(a, b, y) -> y in Z) -> exists h:
+        app(h, prod(X, Y), Z) and (forall a, b: a in X and b in Y -> P(a, b, val(h, tuple(a, b))))
+        by intro b1b
+qed by intro b1a

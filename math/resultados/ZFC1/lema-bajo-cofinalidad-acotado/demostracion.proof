@@ -1,0 +1,61 @@
+# lema:bajo-cofinalidad-acotado
+# Lema
+theorem lema_bajo_cofinalidad_acotado: forall lambda, beta, f:
+    ((ordinal(lambda) and ordinal(beta)) and beta < cofinalidad(lambda)) and app(f, beta, lambda)
+    -> exists gamma: gamma in lambda and (forall xi: xi in beta -> val(f, xi) in gamma)
+proof
+  box b1a: let lambda, beta, f
+    box b1b: assume n1: ((ordinal(lambda) and ordinal(beta)) and beta < cofinalidad(lambda))
+        and app(f, beta, lambda)
+      n2: ordinal(lambda)                                     by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: beta < cofinalidad(lambda)                          by part n1
+      n5: app(f, beta, lambda)                                by part n1
+      n6: ordinal(cofinalidad(lambda))                        by apply prop_cofinalidad_ordinal(lambda), n2
+      box b7a: assume n7:
+          not (exists gamma: gamma in lambda and (forall xi: xi in beta -> val(f, xi) in gamma))
+        box b8a: let gamma
+          box b8b: assume n8: gamma in lambda
+            n9a: ordinal(lambda) and gamma in lambda          by both n2, n8
+            n9: ordinal(gamma)                                by apply lem_elemento_ordinal(lambda, gamma), n9a
+            box b10a: assume n10: not (exists xi: xi in beta and gamma <= val(f, xi))
+              box b11a: let xi
+                box b11b: assume n11: xi in beta
+                  n12a: app(f, beta, lambda) and xi in beta   by both n5, n11
+                  n12: val(f, xi) in lambda                   by apply prop_aplicacion_valor(f, beta, lambda, xi), n12a
+                  n13a: ordinal(lambda) and val(f, xi) in lambda  by both n2, n12
+                  n13: ordinal(val(f, xi))                    by apply lem_elemento_ordinal(lambda, val(f, xi)), n13a
+                  box b14a: assume n14: not val(f, xi) in gamma
+                    box b15a: assume n15a: val(f, xi) < gamma
+                      n15b: val(f, xi) in gamma               by apply def <(val(f, xi), gamma), n15a
+                      n15c: false                             by apply n14, n15b
+                    n15d: not val(f, xi) < gamma              by intro b15a
+                    n15: gamma <= val(f, xi)                  by apply aux_odn_nm(val(f, xi), gamma), n13, n9, n15d
+                    n16: xi in beta and gamma <= val(f, xi)   by both n11, n15
+                    n17: exists xi: xi in beta and gamma <= val(f, xi)  by witness xi for n16
+                    n18: false                                by apply n10, n17
+                  n19: val(f, xi) in gamma                    by contradiction b14a
+                n20: xi in beta -> val(f, xi) in gamma        by intro b11b
+              n21: forall xi: xi in beta -> val(f, xi) in gamma  by intro b11a
+              n22: gamma in lambda and (forall xi: xi in beta -> val(f, xi) in gamma)  by both n8, n21
+              n23: exists gamma: gamma in lambda and (forall xi: xi in beta -> val(f, xi) in gamma)
+                  by witness gamma for n22
+              n24: false                                      by apply n7, n23
+            n25: exists xi: xi in beta and gamma <= val(f, xi)  by contradiction b10a
+          n26: gamma in lambda -> exists xi: xi in beta and gamma <= val(f, xi)  by intro b8b
+        n27: forall gamma: gamma in lambda -> exists xi: xi in beta and gamma <= val(f, xi)  by intro b8a
+        n28: app(f, beta, lambda)
+            and (forall gamma: gamma in lambda -> exists xi: xi in beta and gamma <= val(f, xi))
+            by both n5, n27
+        n29: cofinal(f, beta, lambda)                         by apply def cofinal(f, beta, lambda), n28
+        n30a: ordinal(lambda) and ordinal(beta)               by part n1
+        n30b: (ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda)  by both n30a, n29
+        n30: cofinalidad(lambda) <= beta                      by apply prop_cofinalidad_minima(lambda, beta, f), n30b
+        n31a: beta < beta                                     by apply aux_odn_tr_dm(beta, beta, cofinalidad(lambda)), n3, n4, n30
+        n31: false                                            by apply aux_odn_irr(beta), n3, n31a
+      n32: exists gamma: gamma in lambda and (forall xi: xi in beta -> val(f, xi) in gamma)
+          by contradiction b7a
+    n33: ((ordinal(lambda) and ordinal(beta)) and beta < cofinalidad(lambda)) and app(f, beta, lambda)
+        -> exists gamma: gamma in lambda and (forall xi: xi in beta -> val(f, xi) in gamma)
+        by intro b1b
+qed by intro b1a

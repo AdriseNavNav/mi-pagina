@@ -1,0 +1,85 @@
+# prop:corte-racional-en-R
+# Proposición
+theorem prop_corte_racional_en_R: forall c: c in QQ -> corte(c) in RR
+proof
+  box b1a: let c
+    box b1b: assume n1: c in QQ
+      n2a: tuple(cero_QQ, uno_QQ) in menor_QQ
+          by apply prop_cero_menor_uno(QQ, mas_QQ, por_QQ, cero_QQ, uno_QQ, menor_QQ), teo_Q_anillo_ordenado
+      n2b: val(mas_QQ, tuple(val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))), uno_QQ)) = c
+          by apply aux_gr_ce(QQ, mas_QQ, cero_QQ, c, uno_QQ), teo_Q_grupo, n1, prop_uno_en_Q
+      n2c: val(mas_QQ, tuple(c, cero_QQ)) = c                 by apply aux_gr_nd(QQ, mas_QQ, cero_QQ, c), teo_Q_grupo, n1
+      n2d: val(mas_QQ,
+          tuple(val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))), uno_QQ)) = val(mas_QQ,
+          tuple(c, cero_QQ))
+          by rewrite n2c, n2b
+      n2e: opuesto(QQ, mas_QQ, cero_QQ, uno_QQ) in QQ
+          by apply aux_gr_op(QQ, mas_QQ, cero_QQ, uno_QQ), teo_Q_grupo, prop_uno_en_Q
+      n2f: val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))) in QQ
+          by apply aux_gr_cl(QQ, mas_QQ, cero_QQ, c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ)), teo_Q_grupo,
+              n1, n2e
+      n2: tuple(val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))), c) in menor_QQ
+          by apply aux_go_fm(QQ, mas_QQ, cero_QQ, menor_QQ,
+              val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))), c, cero_QQ, uno_QQ),
+              teo_Q_grupo_ordenado, n2f, n1, n2a, n2d
+      n3: val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))) in QQ  by n2f
+      n4: val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))) in QQ
+          and tuple(val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))), c) in menor_QQ
+          by both n2f, n2
+      n5: exists r: r in QQ and tuple(r, c) in menor_QQ
+          by witness val(mas_QQ, tuple(c, opuesto(QQ, mas_QQ, cero_QQ, uno_QQ))) for n4
+      n6a: grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and c in QQ  by both teo_Q_grupo_ordenado, n1
+      n6: not tuple(c, c) in menor_QQ
+          by apply prop_grupoord_irreflexivo(QQ, mas_QQ, cero_QQ, menor_QQ, c), n6a
+      n7: c in QQ and not tuple(c, c) in menor_QQ             by both n1, n6
+      n8: exists r: r in QQ and not tuple(r, c) in menor_QQ   by witness c for n7
+      box b9a: let p, q
+        box b9b: assume n9: tuple(q, c) in menor_QQ and tuple(p, q) in menor_QQ
+          n10: tuple(q, c) in menor_QQ                        by part n9
+          n11: tuple(p, q) in menor_QQ                        by part n9
+          n12a: (grupo(QQ, mas_QQ, cero_QQ) and ord_total(menor_QQ, QQ))
+              and (forall x, y, z: ((x in QQ and y in QQ) and z in QQ) and tuple(x, y) in menor_QQ
+              -> tuple(val(mas_QQ, tuple(x, z)), val(mas_QQ, tuple(y, z))) in menor_QQ)
+              by apply def grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ), teo_Q_grupo_ordenado
+          n12b: ord_total(menor_QQ, QQ)                       by part n12a
+          n12: tuple(p, c) in menor_QQ                        by apply aux_tot_tr(menor_QQ, QQ, p, q, c), n12b, n11, n10
+        n13: tuple(q, c) in menor_QQ and tuple(p, q) in menor_QQ -> tuple(p, c) in menor_QQ  by intro b9b
+      n14: forall p, q: tuple(q, c) in menor_QQ and tuple(p, q) in menor_QQ -> tuple(p, c) in menor_QQ
+          by intro b9a
+      box b15a: let p
+        box b15b: assume n15: p in QQ and tuple(p, c) in menor_QQ
+          n16: tuple(p, c) in menor_QQ                        by part n15
+          n17: exists q: tuple(p, q) in menor_QQ and tuple(q, c) in menor_QQ
+              by apply teo_Q_denso(p, c), n16
+          box b18a: let q; assume n18: tuple(p, q) in menor_QQ and tuple(q, c) in menor_QQ
+            n19a: tuple(q, c) in menor_QQ                     by part n18
+            n19b: tuple(p, q) in menor_QQ                     by part n18
+            n19: tuple(q, c) in menor_QQ and tuple(p, q) in menor_QQ  by both n19a, n19b
+            n20: exists q: tuple(q, c) in menor_QQ and tuple(p, q) in menor_QQ  by witness q for n19
+          n21: exists q: tuple(q, c) in menor_QQ and tuple(p, q) in menor_QQ  by obtain n17, b18a
+        n22: p in QQ and tuple(p, c) in menor_QQ -> exists q: tuple(q, c) in menor_QQ
+            and tuple(p, q) in menor_QQ
+            by intro b15b
+      n23: forall p: p in QQ and tuple(p, c) in menor_QQ -> exists q: tuple(q, c) in menor_QQ
+          and tuple(p, q) in menor_QQ
+          by intro b15a
+      n24a: (exists r: r in QQ and tuple(r, c) in menor_QQ)
+          and (exists r: r in QQ and not tuple(r, c) in menor_QQ)
+          by both n5, n8
+      n24b: ((exists r: r in QQ and tuple(r, c) in menor_QQ)
+          and (exists r: r in QQ and not tuple(r, c) in menor_QQ))
+          and (forall p, q: tuple(q, c) in menor_QQ and tuple(p, q) in menor_QQ -> tuple(p, c) in menor_QQ)
+          by both n24a, n14
+      n24c: (((exists r: r in QQ and tuple(r, c) in menor_QQ)
+          and (exists r: r in QQ and not tuple(r, c) in menor_QQ))
+          and (forall p, q: tuple(q, c) in menor_QQ and tuple(p, q) in menor_QQ
+          -> tuple(p, c) in menor_QQ))
+          and (forall p: p in QQ and tuple(p, c) in menor_QQ -> exists q: tuple(q, c) in menor_QQ
+          and tuple(p, q) in menor_QQ)
+          by both n24b, n23
+      n24: sep{r => tuple(r, c) in menor_QQ}(QQ) in RR
+          by apply lema_corte_esquema{x => tuple(x, c) in menor_QQ}, n24c
+      n25: corte(c) = sep{r => tuple(r, c) in menor_QQ}(QQ)   by def corte(c)
+      n26: corte(c) in RR                                     by rewrite n25, n24
+    n27: c in QQ -> corte(c) in RR                            by intro b1b
+qed by intro b1a

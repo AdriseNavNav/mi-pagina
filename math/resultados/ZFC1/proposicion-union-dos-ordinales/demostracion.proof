@@ -1,0 +1,30 @@
+# prop:union-dos-ordinales
+# Proposición
+theorem prop_union_dos_ordinales: forall alpha, beta: ordinal(alpha) and ordinal(beta)
+    -> ordinal(alpha cup beta)
+proof
+  box b1a: let alpha, beta
+    box b1b: assume n1: ordinal(alpha) and ordinal(beta)
+      n2: ordinal(alpha)                                      by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: alpha <= beta or not alpha <= beta                  by ej_tercio_excluso{alpha <= beta}
+      box b5a: assume n5: alpha <= beta
+        n6: alpha <= beta <-> alpha subset beta
+            by apply prop_ordinal_menor_igual_inclusion(alpha, beta), n1
+        n7: alpha subset beta                                 by apply n6, n5
+        n8: (alpha cup beta) = beta                           by apply prop_inclusion_union(alpha, beta), n7
+        n9: ordinal(alpha cup beta)                           by rewrite n8, n3
+      box b10a: assume n10: not alpha <= beta
+        n11a: beta < alpha                                    by apply aux_odn_nd(alpha, beta), n2, n3, n10
+        n11: beta <= alpha                                    by apply aux_ord_md(beta, alpha), n11a
+        n12a: ordinal(beta) and ordinal(alpha)                by both n3, n2
+        n12: beta <= alpha <-> beta subset alpha
+            by apply prop_ordinal_menor_igual_inclusion(beta, alpha), n12a
+        n13: beta subset alpha                                by apply n12, n11
+        n14: (beta cup alpha) = alpha                         by apply prop_inclusion_union(beta, alpha), n13
+        n15: (alpha cup beta) = (beta cup alpha)              by prop_union_conmutativa(alpha, beta)
+        n16a: ordinal(beta cup alpha)                         by rewrite n14, n2
+        n16: ordinal(alpha cup beta)                          by rewrite n15, n16a
+      n17: ordinal(alpha cup beta)                            by cases n4, b5a, b10a
+    n18: ordinal(alpha) and ordinal(beta) -> ordinal(alpha cup beta)  by intro b1b
+qed by intro b1a

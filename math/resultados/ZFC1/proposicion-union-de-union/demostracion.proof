@@ -1,0 +1,76 @@
+# prop:union-de-union
+# Proposición
+theorem prop_union_de_union: forall x, y: union(x cup y) = (union(x) cup union(y))
+proof
+  box b1a: let x, y
+    box b1b: let z
+      n1: z in union(x cup y) <-> exists w: w in (x cup y) and z in w
+          by prop_union_general_elementos(x cup y, z)
+      n2: z in union(x) <-> exists w: w in x and z in w       by prop_union_general_elementos(x, z)
+      n3: z in union(y) <-> exists w: w in y and z in w       by prop_union_general_elementos(y, z)
+      n4: z in (union(x) cup union(y)) <-> z in union(x) or z in union(y)
+          by prop_union_elementos(union(x), union(y), z)
+      box b5a: assume n5: exists w: w in (x cup y) and z in w
+        box b6a: let w; assume n6: w in (x cup y) and z in w
+          n7: w in (x cup y)                                  by part n6
+          n8: z in w                                          by part n6
+          n9: w in x or w in y                                by apply prop_union_elementos(x, y, w), n7
+          box b10a: assume n10: w in x
+            n11: w in x and z in w                            by both n10, n8
+            n12: exists w: w in x and z in w                  by witness w for n11
+            n13: (exists w: w in x and z in w) or (exists w: w in y and z in w)  by either n12
+          box b14a: assume n14: w in y
+            n15: w in y and z in w                            by both n14, n8
+            n16: exists w: w in y and z in w                  by witness w for n15
+            n17: (exists w: w in x and z in w) or (exists w: w in y and z in w)  by either n16
+          n18: (exists w: w in x and z in w) or (exists w: w in y and z in w)  by cases n9, b10a, b14a
+        n19: (exists w: w in x and z in w) or (exists w: w in y and z in w)  by obtain n5, b6a
+      box b20a: assume n20: (exists w: w in x and z in w) or (exists w: w in y and z in w)
+        box b21a: assume n21: exists w: w in x and z in w
+          box b22a: let w; assume n22: w in x and z in w
+            n23: w in x                                       by part n22
+            n24: z in w                                       by part n22
+            n25: w in x or w in y                             by either n23
+            n26: w in (x cup y)                               by apply prop_union_elementos(x, y, w), n25
+            n27: w in (x cup y) and z in w                    by both n26, n24
+            n28: exists w: w in (x cup y) and z in w          by witness w for n27
+          n29: exists w: w in (x cup y) and z in w            by obtain n21, b22a
+        box b30a: assume n30: exists w: w in y and z in w
+          box b31a: let w; assume n31: w in y and z in w
+            n32: w in y                                       by part n31
+            n33: z in w                                       by part n31
+            n34: w in x or w in y                             by either n32
+            n35: w in (x cup y)                               by apply prop_union_elementos(x, y, w), n34
+            n36: w in (x cup y) and z in w                    by both n35, n33
+            n37: exists w: w in (x cup y) and z in w          by witness w for n36
+          n38: exists w: w in (x cup y) and z in w            by obtain n30, b31a
+        n39: exists w: w in (x cup y) and z in w              by cases n20, b21a, b30a
+      n40: (exists w: w in (x cup y) and z in w) <-> (exists w: w in x and z in w)
+          or (exists w: w in y and z in w)
+          by iff b5a, b20a
+      box b41a: assume n41a: z in union(x cup y)
+        n41b: exists w: w in (x cup y) and z in w             by apply n1, n41a
+        n41c: (exists w: w in x and z in w) or (exists w: w in y and z in w)  by apply n40, n41b
+        box b41b: assume n41d: exists w: w in x and z in w
+          n41e: z in union(x)                                 by apply n2, n41d
+          n41f: z in union(x) or z in union(y)                by either n41e
+        box b41c: assume n41g: exists w: w in y and z in w
+          n41h: z in union(y)                                 by apply n3, n41g
+          n41i: z in union(x) or z in union(y)                by either n41h
+        n41j: z in union(x) or z in union(y)                  by cases n41c, b41b, b41c
+        n41k: z in (union(x) cup union(y))                    by apply n4, n41j
+      box b41d: assume n41l: z in (union(x) cup union(y))
+        n41m: z in union(x) or z in union(y)                  by apply n4, n41l
+        box b41e: assume n41n: z in union(x)
+          n41o: exists w: w in x and z in w                   by apply n2, n41n
+          n41p: (exists w: w in x and z in w) or (exists w: w in y and z in w)  by either n41o
+        box b41f: assume n41q: z in union(y)
+          n41r: exists w: w in y and z in w                   by apply n3, n41q
+          n41s: (exists w: w in x and z in w) or (exists w: w in y and z in w)  by either n41r
+        n41t: (exists w: w in x and z in w) or (exists w: w in y and z in w)  by cases n41m, b41e, b41f
+        n41u: exists w: w in (x cup y) and z in w             by apply n40, n41t
+        n41v: z in union(x cup y)                             by apply n1, n41u
+      n41: z in union(x cup y) <-> z in (union(x) cup union(y))  by iff b41a, b41d
+    n42: forall z: z in union(x cup y) <-> z in (union(x) cup union(y))  by intro b1b
+    n43: union(x cup y) = (union(x) cup union(y))             by apply Ext(union(x cup y), union(x) cup union(y)), n42
+qed by intro b1a

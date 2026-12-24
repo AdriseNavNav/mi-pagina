@@ -1,0 +1,46 @@
+# lema:cubierto-por-cofinal
+# Lema
+theorem lema_cubierto_por_cofinal: forall lambda, f, beta: limite(lambda) and cofinal(f, beta, lambda)
+    -> lambda subset union(im(f))
+proof
+  box b1a: let lambda, f, beta
+    box b1b: assume n1: limite(lambda) and cofinal(f, beta, lambda)
+      n2: limite(lambda)                                      by part n1
+      n3: cofinal(f, beta, lambda)                            by part n1
+      n4: ordinal(lambda)                                     by apply prop_limite_ordinal(lambda), n2
+      n5: app(f, beta, lambda)                                by apply lema_cofinal_aplicacion(f, beta, lambda), n3
+      n6: (fun(f) and dom(f) = beta) and im(f) subset lambda  by apply def app(f, beta, lambda), n5
+      n7: fun(f)                                              by part n6
+      n8: dom(f) = beta                                       by part n6
+      box b9a: let gamma
+        box b9b: assume n9: gamma in lambda
+          n10a: ordinal(lambda) and gamma in lambda           by both n4, n9
+          n10: ordinal(gamma)                                 by apply lem_elemento_ordinal(lambda, gamma), n10a
+          n11: gamma < lambda                                 by apply def <(gamma, lambda), n9
+          n12a: limite(lambda) and gamma < lambda             by both n2, n11
+          n12: suc(gamma) < lambda                            by apply prop_limite_sucesores(lambda, gamma), n12a
+          n13: suc(gamma) in lambda                           by apply def <(suc(gamma), lambda), n12
+          n14a: cofinal(f, beta, lambda) and suc(gamma) in lambda  by both n3, n13
+          n14: exists xi: xi in beta and suc(gamma) <= val(f, xi)
+              by apply lema_cofinal_alcanza(f, beta, lambda, suc(gamma)), n14a
+          box b15a: let xi; assume n15: xi in beta and suc(gamma) <= val(f, xi)
+            n16: xi in beta                                   by part n15
+            n17: suc(gamma) <= val(f, xi)                     by part n15
+            n18a: app(f, beta, lambda) and xi in beta         by both n5, n16
+            n18: val(f, xi) in lambda                         by apply prop_aplicacion_valor(f, beta, lambda, xi), n18a
+            n19a: ordinal(lambda) and val(f, xi) in lambda    by both n4, n18
+            n19: ordinal(val(f, xi))                          by apply lem_elemento_ordinal(lambda, val(f, xi)), n19a
+            n20a: gamma < val(f, xi)
+                by apply aux_odn_tr_dm(val(f, xi), gamma, suc(gamma)), n19, prop_menor_que_sucesor(gamma),
+                    n17
+            n20: gamma in val(f, xi)                          by apply def <(gamma, val(f, xi)), n20a
+            n21: xi in dom(f)                                 by rewrite n8, n16
+            n22: xi in dom(f) and gamma in val(f, xi)         by both n21, n20
+            n23: exists xi: xi in dom(f) and gamma in val(f, xi)  by witness xi for n22
+            n24: gamma in union(im(f))                        by apply prop_union_familia_elementos(f, gamma), n7, n23
+          n25: gamma in union(im(f))                          by obtain n14, b15a
+        n26: gamma in lambda -> gamma in union(im(f))         by intro b9b
+      n27: forall gamma: gamma in lambda -> gamma in union(im(f))  by intro b9a
+      n28: lambda subset union(im(f))                         by apply def subset(lambda, union(im(f))), n27
+    n29: limite(lambda) and cofinal(f, beta, lambda) -> lambda subset union(im(f))  by intro b1b
+qed by intro b1a

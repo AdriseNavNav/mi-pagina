@@ -1,0 +1,59 @@
+# lema:minimo-por-isomorfismo
+# Lema
+theorem lema_minimo_por_isomorfismo: forall h, A, R, B, Q, X: (isomorfismo(h, A, R, B, Q) and X subset A)
+    and (exists m: m in imagen(h, X) and (forall x: x in imagen(h, X) -> not tuple(x, m) in Q))
+    -> exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)
+proof
+  box b1a: let h, A, R, B, Q, X
+    box b1b: assume n1: (isomorfismo(h, A, R, B, Q) and X subset A)
+        and (exists m: m in imagen(h, X) and (forall x: x in imagen(h, X) -> not tuple(x, m) in Q))
+      n2: isomorfismo(h, A, R, B, Q)                          by part n1
+      n3: X subset A                                          by part n1
+      n4: exists m: m in imagen(h, X) and (forall x: x in imagen(h, X) -> not tuple(x, m) in Q)  by part n1
+      n5: app(h, A, B)                                        by apply lema_iso_aplicacion(h, A, R, B, Q), n2
+      n6: (fun(h) and dom(h) = A) and im(h) subset B          by apply def app(h, A, B), n5
+      n7: fun(h)                                              by part n6
+      n8: dom(h) = A                                          by part n6
+      box b9a: let n; assume n9: n in imagen(h, X) and (forall x: x in imagen(h, X) -> not tuple(x, n) in Q)
+        n10: n in imagen(h, X)                                by part n9
+        n11: forall x: x in imagen(h, X) -> not tuple(x, n) in Q  by part n9
+        n12: exists u: (u in X and u in dom(h)) and n = val(h, u)
+            by apply prop_imagen_funcion_conjunto(h, n, X), n7, n10
+        box b13a: let m; assume n13: (m in X and m in dom(h)) and n = val(h, m)
+          n14: m in X                                         by part n13
+          n15: n = val(h, m)                                  by part n13
+          n16a: X subset A and m in X                         by both n3, n14
+          n16: m in A                                         by apply lema_elemento_de_contenido(X, A, m), n16a
+          box b17a: let x
+            box b17b: assume n17: x in X
+              n18a: X subset A and x in X                     by both n3, n17
+              n18: x in A                                     by apply lema_elemento_de_contenido(X, A, x), n18a
+              n19: x in dom(h)                                by rewrite n8, n18
+              n20: val(h, x) = val(h, x)                      by refl
+              n21a: x in X and x in dom(h)                    by both n17, n19
+              n21: (x in X and x in dom(h)) and val(h, x) = val(h, x)  by both n21a, n20
+              n22: exists u: (u in X and u in dom(h)) and val(h, x) = val(h, u)  by witness x for n21
+              n23: val(h, x) in imagen(h, X)
+                  by apply prop_imagen_funcion_conjunto(h, val(h, x), X), n7, n22
+              n24: val(h, x) in imagen(h, X) -> not tuple(val(h, x), n) in Q  by n11(val(h, x))
+              n25: not tuple(val(h, x), n) in Q               by apply n24, n23
+              n26: not tuple(val(h, x), val(h, m)) in Q       by rewrite n15, n25
+              n27a: isomorfismo(h, A, R, B, Q) and x in A     by both n2, n18
+              n27b: (isomorfismo(h, A, R, B, Q) and x in A) and m in A  by both n27a, n16
+              n27: tuple(x, m) in R <-> tuple(val(h, x), val(h, m)) in Q
+                  by apply lema_iso_orden(h, A, R, B, Q, x, m), n27b
+              box b28a: assume n28a: tuple(x, m) in R
+                n28b: tuple(val(h, x), val(h, m)) in Q        by apply n27, n28a
+                n28c: false                                   by apply n26, n28b
+              n28: not tuple(x, m) in R                       by intro b28a
+            n29: x in X -> not tuple(x, m) in R               by intro b17b
+          n30: forall x: x in X -> not tuple(x, m) in R       by intro b17a
+          n31: m in X and (forall x: x in X -> not tuple(x, m) in R)  by both n14, n30
+          n32: exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)  by witness m for n31
+        n33: exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)  by obtain n12, b13a
+      n34: exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)  by obtain n4, b9a
+    n35: (isomorfismo(h, A, R, B, Q) and X subset A)
+        and (exists m: m in imagen(h, X) and (forall x: x in imagen(h, X) -> not tuple(x, m) in Q))
+        -> exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)
+        by intro b1b
+qed by intro b1a

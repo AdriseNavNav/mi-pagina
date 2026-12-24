@@ -1,0 +1,64 @@
+# teo:konig-conjuntos
+# Teorema
+theorem teo_konig_conjuntos: forall A, B: ((fun(A) and fun(B)) and dom(A) = dom(B))
+    and (forall i: i in dom(A) -> dominado_est(val(A, i), val(B, i)))
+    -> dominado_est(suma_fam(A), prod_gen(B))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: ((fun(A) and fun(B)) and dom(A) = dom(B))
+        and (forall i: i in dom(A) -> dominado_est(val(A, i), val(B, i)))
+      n2: (fun(A) and fun(B)) and dom(A) = dom(B)             by part n1
+      n3: forall i: i in dom(A) -> dominado_est(val(A, i), val(B, i))  by part n1
+      n4: dom(A) = dom(B)                                     by part n1
+      box b5a: let K; assume n5a: (fun(K) and dom(K) = dom(A))
+          and (forall x: x in dom(A) -> val(K, x) = desc{x' => x' = card(val(A, x))}(A))
+        n5b: fun(K) and dom(K) = dom(A)                       by part n5a
+        n5c: forall x: x in dom(A) -> val(K, x) = desc{x' => x' = card(val(A, x))}(A)  by part n5a
+        box b5b: let i
+          n5d: i in dom(A) -> val(K, i) = card(val(A, i))
+              by rewrite aux_desc_termino(A, card(val(A, i))), n5c(i)
+        n5e: forall i: i in dom(A) -> val(K, i) = card(val(A, i))  by intro b5b
+        n5f: (fun(K) and dom(K) = dom(A)) and (forall i: i in dom(A) -> val(K, i) = card(val(A, i)))
+            by both n5b, n5e
+        n5g: exists K: (fun(K) and dom(K) = dom(A))
+            and (forall i: i in dom(A) -> val(K, i) = card(val(A, i)))
+            by witness K for n5f
+      n5: exists K: (fun(K) and dom(K) = dom(A)) and (forall i: i in dom(A) -> val(K, i) = card(val(A, i)))
+          by obtain lema_funcion_de_termino{x, y => y = card(val(A, x))}(A, dom(A)), b5a
+      box b6a: let L; assume n6a: (fun(L) and dom(L) = dom(B))
+          and (forall x: x in dom(B) -> val(L, x) = desc{x' => x' = card(val(B, x))}(A))
+        n6b: fun(L) and dom(L) = dom(B)                       by part n6a
+        n6c: forall x: x in dom(B) -> val(L, x) = desc{x' => x' = card(val(B, x))}(A)  by part n6a
+        box b6b: let i
+          n6d: i in dom(B) -> val(L, i) = card(val(B, i))
+              by rewrite aux_desc_termino(A, card(val(B, i))), n6c(i)
+        n6e: forall i: i in dom(B) -> val(L, i) = card(val(B, i))  by intro b6b
+        n6f: (fun(L) and dom(L) = dom(B)) and (forall i: i in dom(B) -> val(L, i) = card(val(B, i)))
+            by both n6b, n6e
+        n6g: exists L: (fun(L) and dom(L) = dom(B))
+            and (forall i: i in dom(B) -> val(L, i) = card(val(B, i)))
+            by witness L for n6f
+      n6: exists L: (fun(L) and dom(L) = dom(B)) and (forall i: i in dom(B) -> val(L, i) = card(val(B, i)))
+          by obtain lema_funcion_de_termino{x, y => y = card(val(B, x))}(A, dom(B)), b6a
+      box b7a: let K; assume n7: (fun(K) and dom(K) = dom(A))
+          and (forall i: i in dom(A) -> val(K, i) = card(val(A, i)))
+        box b8a: let L; assume n8: (fun(L) and dom(L) = dom(B))
+            and (forall i: i in dom(B) -> val(L, i) = card(val(B, i)))
+          n9a: (((fun(A) and fun(B)) and dom(A) = dom(B))
+              and (forall i: i in dom(A) -> dominado_est(val(A, i), val(B, i))))
+              and ((fun(K) and dom(K) = dom(A)) and (forall i: i in dom(A) -> val(K, i) = card(val(A, i))))
+              by both n1, n7
+          n9b: ((((fun(A) and fun(B)) and dom(A) = dom(B))
+              and (forall i: i in dom(A) -> dominado_est(val(A, i), val(B, i))))
+              and ((fun(K) and dom(K) = dom(A))
+              and (forall i: i in dom(A) -> val(K, i) = card(val(A, i)))))
+              and ((fun(L) and dom(L) = dom(B)) and (forall i: i in dom(B) -> val(L, i) = card(val(B, i))))
+              by both n9a, n8
+          n9: dominado_est(suma_fam(A), prod_gen(B))          by apply lema_konig_con_cardinales(A, B, K, L), n9b
+        n10: dominado_est(suma_fam(A), prod_gen(B))           by obtain n6, b8a
+      n11: dominado_est(suma_fam(A), prod_gen(B))             by obtain n5, b7a
+    n12: ((fun(A) and fun(B)) and dom(A) = dom(B))
+        and (forall i: i in dom(A) -> dominado_est(val(A, i), val(B, i)))
+        -> dominado_est(suma_fam(A), prod_gen(B))
+        by intro b1b
+qed by intro b1a

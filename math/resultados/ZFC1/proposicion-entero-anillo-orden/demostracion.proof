@@ -1,0 +1,75 @@
+# prop:entero-anillo-orden
+# Proposición
+theorem prop_entero_anillo_orden: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y:
+    (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in ZZ) and y in ZZ
+    -> (tuple(x, y) in menor_ZZ
+    <-> tuple(ent_en(A, mas_A, cero_A, uno_A, x), ent_en(A, mas_A, cero_A, uno_A, y)) in menor_A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y
+    box b1b: assume n1: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in ZZ) and y in ZZ
+      box b2a: assume n2: tuple(x, y) in menor_ZZ
+        n3a: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in ZZ) and y in ZZ)
+            and tuple(x, y) in menor_ZZ
+            by both n1, n2
+        n3: tuple(ent_en(A, mas_A, cero_A, uno_A, x), ent_en(A, mas_A, cero_A, uno_A, y)) in menor_A
+            by apply prop_entero_anillo_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n3a
+      box b4a: assume n4:
+          tuple(ent_en(A, mas_A, cero_A, uno_A, x), ent_en(A, mas_A, cero_A, uno_A, y)) in menor_A
+        n5a: x in ZZ                                          by part n1
+        n5b: grupo_ord(ZZ, mas_ZZ, cero_ZZ, menor_ZZ) and x in ZZ  by both teo_Z_grupo_ordenado, n5a
+        n5c: y in ZZ                                          by part n1
+        n5d: (grupo_ord(ZZ, mas_ZZ, cero_ZZ, menor_ZZ) and x in ZZ) and y in ZZ  by both n5b, n5c
+        n5: (tuple(x, y) in menor_ZZ or x = y) or tuple(y, x) in menor_ZZ
+            by apply prop_grupoord_tricotomia(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, x, y), n5d
+        box b6a: assume n6: not tuple(x, y) in menor_ZZ
+          box b7a: assume n7a: tuple(x, y) in menor_ZZ
+            n7b: false                                        by apply n6, n7a
+            n7c: x = y or tuple(y, x) in menor_ZZ             by absurd n7b
+          box b7b: assume n7d: x = y
+            n7e: x = y or tuple(y, x) in menor_ZZ             by either n7d
+          box b7c: assume n7f: tuple(y, x) in menor_ZZ
+            n7g: x = y or tuple(y, x) in menor_ZZ             by either n7f
+          n7: x = y or tuple(y, x) in menor_ZZ                by cases n5, b7a, b7b, b7c
+          box b8a: assume n8: x = y
+            n9: tuple(ent_en(A, mas_A, cero_A, uno_A, y), ent_en(A, mas_A, cero_A, uno_A, y)) in menor_A
+                by rewrite n8, n4
+            n10a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+            n10b: grupo_ord(A, mas_A, cero_A, menor_A)
+                by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n10a
+            n10c: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+                and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+                -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+                by apply def grupo_ord(A, mas_A, cero_A, menor_A), n10b
+            n10d: ord_total(menor_A, A)                       by part n10c
+            n10: false                                        by apply aux_tot_irr(menor_A, A, ent_en(A, mas_A, cero_A, uno_A, y)), n10d, n9
+          box b11a: assume n11: tuple(y, x) in menor_ZZ
+            n12a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+            n12b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in ZZ  by both n12a, n5c
+            n12c: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in ZZ) and x in ZZ
+                by both n12b, n5a
+            n12d: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in ZZ) and x in ZZ)
+                and tuple(y, x) in menor_ZZ
+                by both n12c, n11
+            n12: tuple(ent_en(A, mas_A, cero_A, uno_A, y), ent_en(A, mas_A, cero_A, uno_A, x)) in menor_A
+                by apply prop_entero_anillo_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, y, x), n12d
+            n13a: grupo_ord(A, mas_A, cero_A, menor_A)
+                by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n12a
+            n13b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+                and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+                -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+                by apply def grupo_ord(A, mas_A, cero_A, menor_A), n13a
+            n13c: ord_total(menor_A, A)                       by part n13b
+            n13d: tuple(ent_en(A, mas_A, cero_A, uno_A, x), ent_en(A, mas_A, cero_A, uno_A, x)) in menor_A
+                by apply aux_tot_tr(menor_A, A, ent_en(A, mas_A, cero_A, uno_A, x),
+                    ent_en(A, mas_A, cero_A, uno_A, y), ent_en(A, mas_A, cero_A, uno_A, x)), n13c, n4, n12
+            n13: false                                        by apply aux_tot_irr(menor_A, A, ent_en(A, mas_A, cero_A, uno_A, x)), n13c, n13d
+          n14: false                                          by cases n7, b8a, b11a
+        n15: tuple(x, y) in menor_ZZ                          by contradiction b6a
+      n16: tuple(x, y) in menor_ZZ
+          <-> tuple(ent_en(A, mas_A, cero_A, uno_A, x), ent_en(A, mas_A, cero_A, uno_A, y)) in menor_A
+          by iff b2a, b4a
+    n17: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in ZZ) and y in ZZ
+        -> (tuple(x, y) in menor_ZZ
+        <-> tuple(ent_en(A, mas_A, cero_A, uno_A, x), ent_en(A, mas_A, cero_A, uno_A, y)) in menor_A)
+        by intro b1b
+qed by intro b1a

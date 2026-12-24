@@ -1,0 +1,86 @@
+# lema:valor-variable
+# Lema
+theorem lema_valor_variable: forall s, M, p, i: ((s in finseq(M) and p in omega) and i in omega)
+    and suc(p) + i = dom(s) -> valv(s, i) = val(s, p)
+proof
+  box b1a: let s, M, p, i
+    box b1b: assume n1: ((s in finseq(M) and p in omega) and i in omega) and suc(p) + i = dom(s)
+      n2: s in finseq(M)                                      by part n1
+      n3: p in omega                                          by part n1
+      n4: i in omega                                          by part n1
+      n5: suc(p) + i = dom(s)                                 by part n1
+      n6: dom(s) in omega and app(s, dom(s), M)               by apply lema_sucesion_dominio(s, M), n2
+      n7: dom(s) in omega                                     by part n6
+      n8: app(s, dom(s), M)                                   by part n6
+      n9: (fun(s) and dom(s) = dom(s)) and im(s) subset M     by apply def app(s, dom(s), M), n8
+      n10: fun(s)                                             by part n9
+      n11a: p in omega and i in omega                         by both n3, n4
+      n11b: (p in omega and i in omega) and dom(s) in omega   by both n11a, n7
+      n11c: ((p in omega and i in omega) and dom(s) in omega) and suc(p) + i = dom(s)  by both n11b, n5
+      n11: p in dom(s)                                        by apply lema_posicion_en_dominio(p, i, dom(s)), n11c
+      n12a: fun(s) and p in dom(s)                            by both n10, n11
+      n12: tuple(p, val(s, p)) in s                           by apply prop_valor_par(s, p), n12a
+      box b13a: let z
+        box b13b: assume n13:
+            z in sep{x => exists p: (p in omega and suc(p) + i = dom(s)) and tuple(p, x) in s}(im(s))
+          n14: z in im(s) and (exists p: (p in omega and suc(p) + i = dom(s)) and tuple(p, z) in s)
+              by apply prop_separacion_elementos{x => exists p: (p in omega and suc(p) + i = dom(s))
+                  and tuple(p, x) in s}(im(s), z), n13
+          n15: exists p: (p in omega and suc(p) + i = dom(s)) and tuple(p, z) in s  by part n14
+          box b16a: let q; assume n16: (q in omega and suc(q) + i = dom(s)) and tuple(q, z) in s
+            n17: q in omega                                   by part n16
+            n18: suc(q) + i = dom(s)                          by part n16
+            n19: tuple(q, z) in s                             by part n16
+            n20: suc(q) + i = suc(p) + i                      by rewrite n5, n18
+            n21: suc(q) in omega                              by apply prop_sucesor_en_omega(q), n17
+            n22: suc(p) in omega                              by apply prop_sucesor_en_omega(p), n3
+            n23a: suc(q) in omega and suc(p) in omega         by both n21, n22
+            n23b: (suc(q) in omega and suc(p) in omega) and i in omega  by both n23a, n4
+            n23c: ((suc(q) in omega and suc(p) in omega) and i in omega) and suc(q) + i = suc(p) + i
+                by both n23b, n20
+            n23: suc(q) = suc(p)                              by apply teo_suma_cancelativa(suc(q), suc(p), i), n23c
+            n24a: q in omega and p in omega                   by both n17, n3
+            n24b: (q in omega and p in omega) and suc(q) = suc(p)  by both n24a, n23
+            n24: q = p                                        by apply teo_sucesor_inyectivo(q, p), n24b
+            n25: tuple(p, z) in s                             by rewrite n24, n19
+            n26a: fun(s) and tuple(p, z) in s                 by both n10, n25
+            n26: val(s, p) = z                                by apply prop_valor_caracterizacion(s, p, z), n26a
+            n27a: z = z                                       by refl
+            n27: z = val(s, p)                                by rewrite n26, n27a
+          n28: z = val(s, p)                                  by obtain n15, b16a
+          n29: z in pair(val(s, p), val(s, p))                by apply prop_unitario_elementos(val(s, p), z), n28
+        box b30a: assume n30: z in pair(val(s, p), val(s, p))
+          n31: z = val(s, p)                                  by apply prop_unitario_elementos(val(s, p), z), n30
+          n32: tuple(p, z) in s                               by rewrite n31, n12
+          n33: exists a: tuple(a, z) in s                     by witness p for n32
+          n34: z in im(s)                                     by apply prop_imagen_elementos(s, z), n33
+          n35a: p in omega and suc(p) + i = dom(s)            by both n3, n5
+          n35: (p in omega and suc(p) + i = dom(s)) and tuple(p, z) in s  by both n35a, n32
+          n36: exists p: (p in omega and suc(p) + i = dom(s)) and tuple(p, z) in s  by witness p for n35
+          n37: z in im(s) and (exists p: (p in omega and suc(p) + i = dom(s)) and tuple(p, z) in s)
+              by both n34, n36
+          n38: z in sep{x => exists p: (p in omega and suc(p) + i = dom(s)) and tuple(p, x) in s}(im(s))
+              by apply prop_separacion_elementos{x => exists p: (p in omega and suc(p) + i = dom(s))
+                  and tuple(p, x) in s}(im(s), z), n37
+        n39: z in sep{x => exists p': (p' in omega and suc(p') + i = dom(s)) and tuple(p', x) in s}(im(s))
+            <-> z in pair(val(s, p), val(s, p))
+            by iff b13b, b30a
+      n40: forall z:
+          z in sep{x => exists p': (p' in omega and suc(p') + i = dom(s)) and tuple(p', x) in s}(im(s))
+          <-> z in pair(val(s, p), val(s, p))
+          by intro b13a
+      n41: sep{x => exists p': (p' in omega and suc(p') + i = dom(s))
+          and tuple(p', x) in s}(im(s)) = pair(val(s, p), val(s, p))
+          by apply cor_igualdad_extensional(sep{x => exists p: (p in omega and suc(p) + i = dom(s))
+              and tuple(p, x) in s}(im(s)), pair(val(s, p), val(s, p))), n40
+      n42: valv(s, i) = union(sep{x => exists p: (p in omega and suc(p) + i = dom(s))
+          and tuple(p, x) in s}(im(s)))
+          by def valv(s, i)
+      n43: union(pair(val(s, p), val(s, p))) = val(s, p)      by prop_union_unitario(val(s, p))
+      n44a: union(sep{x => exists p': (p' in omega and suc(p') + i = dom(s))
+          and tuple(p', x) in s}(im(s))) = val(s, p)
+          by rewrite n41, n43
+      n44: valv(s, i) = val(s, p)                             by rewrite n42, n44a
+    n45: ((s in finseq(M) and p in omega) and i in omega) and suc(p) + i = dom(s) -> valv(s, i) = val(s, p)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,111 @@
+# lema:enumeracion-termina
+# Lema
+theorem lema_enumeracion_termina: forall c, A: elec(c, dif(power(A), pair(empty, empty))) -> exists theta:
+    ordinal(theta)
+    and (exists h:
+    ((fun(h) and dom(h) = theta)
+    and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+    and dif(A, im(h)) = empty)
+proof
+  box b1a: let c, A
+    box b1b: assume n1: elec(c, dif(power(A), pair(empty, empty)))
+      n2: ordinal(hartogs(A))                                 by prop_hartogs_ordinal(A)
+      n3: exists h: (fun(h) and dom(h) = hartogs(A))
+          and (forall zeta: zeta in hartogs(A) -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))
+          by apply lema_enumeracion_existe(hartogs(A), c, A), n2
+      box b4a: let h; assume n4: (fun(h) and dom(h) = hartogs(A))
+          and (forall zeta: zeta in hartogs(A) -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))
+        box b5a: assume n5: forall zeta: zeta in hartogs(A) -> dif(A, im(restr(h, zeta))) != empty
+          n6a: elec(c, dif(power(A), pair(empty, empty))) and ordinal(hartogs(A))  by both n1, n2
+          n6b: (elec(c, dif(power(A), pair(empty, empty))) and ordinal(hartogs(A)))
+              and ((fun(h) and dom(h) = hartogs(A))
+              and (forall zeta: zeta in hartogs(A) -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+              by both n6a, n4
+          n6c: ((elec(c, dif(power(A), pair(empty, empty))) and ordinal(hartogs(A)))
+              and ((fun(h) and dom(h) = hartogs(A))
+              and (forall zeta: zeta in hartogs(A) -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+              and (forall zeta: zeta in hartogs(A) -> dif(A, im(restr(h, zeta))) != empty)
+              by both n6b, n5
+          n6: app(h, hartogs(A), A) and iny(h)
+              by apply lema_enumeracion_inyectiva(c, A, hartogs(A), h), n6c
+          n7: exists f: app(f, hartogs(A), A) and iny(f)      by witness h for n6
+          n8: dominado(hartogs(A), A)                         by apply def dominado(hartogs(A), A), n7
+          n9: not dominado(hartogs(A), A)                     by teo_hartogs(A)
+          n10: false                                          by apply n9, n8
+        n11: not (forall zeta: zeta in hartogs(A) -> dif(A, im(restr(h, zeta))) != empty)  by intro b5a
+        n12: exists xi: not (xi in hartogs(A) -> dif(A, im(restr(h, xi))) != empty)
+            by apply prop_der_neg_forall{x => x in hartogs(A) -> dif(A, im(restr(h, x))) != empty}, n11
+        box b13a: let xi; assume n13: not (xi in hartogs(A) -> dif(A, im(restr(h, xi))) != empty)
+          box b14a: assume n14a: not xi in hartogs(A)
+            box b14b: assume n14b: xi in hartogs(A)
+              n14c: false                                     by apply n14a, n14b
+              n14d: dif(A, im(restr(h, xi))) != empty         by absurd n14c
+            n14e: xi in hartogs(A) -> dif(A, im(restr(h, xi))) != empty  by intro b14b
+            n14f: false                                       by apply n13, n14e
+          n14: xi in hartogs(A)                               by contradiction b14a
+          box b15a: assume n15a: dif(A, im(restr(h, xi))) != empty
+            box b15b: assume n15b: xi in hartogs(A)
+              n15c: dif(A, im(restr(h, xi))) != empty         by n15a
+            n15d: xi in hartogs(A) -> dif(A, im(restr(h, xi))) != empty  by intro b15b
+            n15e: false                                       by apply n13, n15d
+          n15: dif(A, im(restr(h, xi))) = empty               by contradiction b15a
+          n16a: ordinal(hartogs(A)) and xi in hartogs(A)      by both n2, n14
+          n16: ordinal(xi)                                    by apply lem_elemento_ordinal(hartogs(A), xi), n16a
+          n17a: xi < hartogs(A)                               by apply def <(xi, hartogs(A)), n14
+          n17b: xi <= hartogs(A)                              by apply aux_ord_md(xi, hartogs(A)), n17a
+          n17: xi subset hartogs(A)                           by apply aux_odn_dsub(hartogs(A), xi), n2, n17b
+          n18a: ordinal(xi)
+              and ((fun(h) and dom(h) = hartogs(A))
+              and (forall zeta: zeta in hartogs(A) -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+              by both n16, n4
+          n18b: (ordinal(xi)
+              and ((fun(h) and dom(h) = hartogs(A))
+              and (forall zeta: zeta in hartogs(A) -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+              and xi subset hartogs(A)
+              by both n18a, n17
+          n18: (fun(restr(h, xi)) and dom(restr(h, xi)) = xi)
+              and (forall zeta: zeta in xi
+              -> val(restr(h, xi), zeta) = val(c, dif(A, im(restr(restr(h, xi), zeta)))))
+              by apply lema_aproximacion_restriccion{x, y => y = val(c, dif(A, im(x)))}(xi, h,
+                  hartogs(A)), n18b
+          n19: ((fun(restr(h, xi)) and dom(restr(h, xi)) = xi)
+              and (forall zeta: zeta in xi
+              -> val(restr(h, xi), zeta) = val(c, dif(A, im(restr(restr(h, xi), zeta))))))
+              and dif(A, im(restr(h, xi))) = empty
+              by both n18, n15
+          n20: exists h:
+              ((fun(h) and dom(h) = xi)
+              and (forall zeta: zeta in xi -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+              and dif(A, im(h)) = empty
+              by witness restr(h, xi) for n19
+          n21: ordinal(xi)
+              and (exists h:
+              ((fun(h) and dom(h) = xi)
+              and (forall zeta: zeta in xi -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+              and dif(A, im(h)) = empty)
+              by both n16, n20
+          n22: exists theta: ordinal(theta)
+              and (exists h:
+              ((fun(h) and dom(h) = theta)
+              and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+              and dif(A, im(h)) = empty)
+              by witness xi for n21
+        n23: exists theta: ordinal(theta)
+            and (exists h:
+            ((fun(h) and dom(h) = theta)
+            and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+            and dif(A, im(h)) = empty)
+            by obtain n12, b13a
+      n24: exists theta: ordinal(theta)
+          and (exists h:
+          ((fun(h) and dom(h) = theta)
+          and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+          and dif(A, im(h)) = empty)
+          by obtain n3, b4a
+    n25: elec(c, dif(power(A), pair(empty, empty))) -> exists theta: ordinal(theta)
+        and (exists h:
+        ((fun(h) and dom(h) = theta)
+        and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+        and dif(A, im(h)) = empty)
+        by intro b1b
+qed by intro b1a

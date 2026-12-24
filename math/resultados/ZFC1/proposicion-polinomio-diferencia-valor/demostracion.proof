@@ -1,0 +1,115 @@
+# prop:polinomio-diferencia-valor
+# Proposición
+theorem prop_polinomio_diferencia_valor: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+    uno_P, p, q, n:
+    (((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and q in P) and n in omega
+    -> val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n) = val(mas_A,
+    tuple(val(p, n), opuesto(A, mas_A, cero_A, val(q, n))))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p, q, n
+    box b1b: assume n1:
+        (((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and q in P) and n in omega
+      n2: n in omega                                          by part n1
+      n3a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n3b: grupo(P, mas_P, cero_P)
+          by apply lema_polinomios_grupo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n3a
+      n3c: p in P                                             by part n1
+      n3d: grupo(P, mas_P, cero_P) and p in P                 by both n3b, n3c
+      n3e: q in P                                             by part n1
+      n3f: grupo(P, mas_P, cero_P) and q in P                 by both n3b, n3e
+      n3g: opuesto(P, mas_P, cero_P, q) in P                  by apply prop_opuesto_en_grupo(P, mas_P, cero_P, q), n3f
+      n3h: (grupo(P, mas_P, cero_P) and p in P) and opuesto(P, mas_P, cero_P, q) in P  by both n3d, n3g
+      n3: val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))) in P
+          by apply prop_grupo_suma(P, mas_P, cero_P, p, opuesto(P, mas_P, cero_P, q)), n3h
+      n4a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n4b: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))) in P
+          by both n4a, n3
+      n4c: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))) in P) and q in P
+          by both n4b, n3e
+      n4d: ((polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))) in P) and q in P) and n in omega
+          by both n4c, n2
+      n4: val(val(mas_P, tuple(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), q)), n) = val(mas_A,
+          tuple(val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n), val(q, n)))
+          by apply prop_polinomio_suma_valor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), q, n), n4d
+      n5: val(mas_P, tuple(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), q)) = p
+          by apply aux_gr_ce(P, mas_P, cero_P, p, q), n3b, n3c, n3e
+      n6: val(p, n) = val(mas_A,
+          tuple(val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n), val(q, n)))
+          by rewrite n5, n4
+      n7a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n7b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n7a
+      n7c: val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))),
+          n) = val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n)
+          by refl
+      n7d: app(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q)))), n4b
+      n7e: app(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), omega, A) and n in omega  by both n7d, n2
+      n7f: val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n) in A
+          by apply prop_aplicacion_valor(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), omega, A, n),
+              n7e
+      n7g: val(mas_A,
+          tuple(cero_A, val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n))) = val(val(mas_P,
+          tuple(p, opuesto(P, mas_P, cero_P, q))), n)
+          by apply aux_gr_ni(A, mas_A, cero_A,
+              val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n)), n7b, n7f
+      n7h: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and q in P
+          by both n4a, n3e
+      n7i: app(q, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              q), n7h
+      n7j: app(q, omega, A) and n in omega                    by both n7i, n2
+      n7k: val(q, n) in A                                     by apply prop_aplicacion_valor(q, omega, A, n), n7j
+      n7l: val(mas_A, tuple(val(q, n), opuesto(A, mas_A, cero_A, val(q, n)))) = cero_A
+          by apply aux_gr_od(A, mas_A, cero_A, val(q, n)), n7b, n7k
+      n7m: opuesto(A, mas_A, cero_A, val(q, n)) in A
+          by apply aux_gr_op(A, mas_A, cero_A, val(q, n)), n7b, n7k
+      n7n: val(mas_A,
+          tuple(val(mas_A, tuple(val(q, n), val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n))),
+          opuesto(A, mas_A, cero_A, val(q, n)))) = val(mas_A,
+          tuple(val(mas_A, tuple(val(q, n), opuesto(A, mas_A, cero_A, val(q, n)))),
+          val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n)))
+          by apply aux_gr_rc(A, mas_A, cero_A, val(q, n),
+              val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n),
+              opuesto(A, mas_A, cero_A, val(q, n))), n7b, n7k, n7f, n7m
+      n7o: val(mas_A,
+          tuple(val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n), val(q, n))) = val(mas_A,
+          tuple(val(q, n), val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n)))
+          by apply aux_gr_co(A, mas_A, cero_A, val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n),
+              val(q, n)), n7b, n7f, n7k
+      n7p: val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n) = val(mas_A,
+          tuple(cero_A, val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n)))
+          by rewrite n7g, n7c
+      n7q: val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n) = val(mas_A,
+          tuple(val(mas_A, tuple(val(q, n), opuesto(A, mas_A, cero_A, val(q, n)))),
+          val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n)))
+          by rewrite n7l, n7p
+      n7r: val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n) = val(mas_A,
+          tuple(val(mas_A, tuple(val(q, n), val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n))),
+          opuesto(A, mas_A, cero_A, val(q, n))))
+          by rewrite n7n, n7q
+      n7s: val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n) = val(mas_A,
+          tuple(val(mas_A, tuple(val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n), val(q, n))),
+          opuesto(A, mas_A, cero_A, val(q, n))))
+          by rewrite n7o, n7r
+      n7: val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n) = val(mas_A,
+          tuple(val(p, n), opuesto(A, mas_A, cero_A, val(q, n))))
+          by rewrite n6, n7s
+    n8: (((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and q in P) and n in omega
+        -> val(val(mas_P, tuple(p, opuesto(P, mas_P, cero_P, q))), n) = val(mas_A,
+        tuple(val(p, n), opuesto(A, mas_A, cero_A, val(q, n))))
+        by intro b1b
+qed by intro b1a

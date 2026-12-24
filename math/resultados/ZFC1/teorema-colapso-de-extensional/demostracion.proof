@@ -1,0 +1,75 @@
+# teo:colapso-de-extensional
+# Teorema
+theorem teo_colapso_de_extensional: forall N, T: (extensional(pert(N), N) and T subset N) and trans(T)
+    -> exists F, M:
+    (((trans(M) and T subset M) and dominado(M, N)) and isomorfismo(F, N, pert(N), M, pert(M)))
+    and (forall x: x in T -> val(F, x) = x)
+proof
+  box b1a: let N, T
+    box b1b: assume n1: (extensional(pert(N), N) and T subset N) and trans(T)
+      n2: extensional(pert(N), N)                             by part n1
+      n3: T subset N                                          by part n1
+      n4: trans(T)                                            by part n1
+      n5: bien_fundada(pert(N), N)                            by prop_pertenencia_bien_fundada(N)
+      n6: exists! F: colapso(F, N, pert(N))                   by apply teo_colapso_existe(pert(N), N), n5
+      box b7a: let F; assume n7: colapso(F, N, pert(N)) and (forall G: colapso(G, N, pert(N)) -> G = F)
+        n8: colapso(F, N, pert(N))                            by part n7
+        n9a: bien_fundada(pert(N), N) and extensional(pert(N), N)  by both n5, n2
+        n9b: (bien_fundada(pert(N), N) and extensional(pert(N), N)) and colapso(F, N, pert(N))
+            by both n9a, n8
+        n9: isomorfismo(F, N, pert(N), im(F), pert(im(F)))
+            by apply teo_mostowski_isomorfismo(pert(N), N, F), n9b
+        n10: trans(im(F))                                     by apply prop_imagen_del_colapso_transitiva(F, N, pert(N)), n8
+        n11a: colapso(F, N, pert(N)) and T subset N           by both n8, n3
+        n11b: (colapso(F, N, pert(N)) and T subset N) and trans(T)  by both n11a, n4
+        n11: forall x: x in T -> val(F, x) = x                by apply lema_colapso_fija_transitivos(F, N, T), n11b
+        n12: fun(F) and dom(F) = N                            by apply lema_colapso_funcion(F, N, pert(N)), n8
+        n13: fun(F)                                           by part n12
+        n14: dom(F) = N                                       by part n12
+        box b15a: let x
+          box b15b: assume n15: x in T
+            n16a: T subset N and x in T                       by both n3, n15
+            n16: x in N                                       by apply lema_elemento_de_contenido(T, N, x), n16a
+            n17: x in dom(F)                                  by rewrite n14, n16
+            n18a: fun(F) and x in dom(F)                      by both n13, n17
+            n18: val(F, x) in im(F)                           by apply prop_valor_en_imagen(F, x), n18a
+            n19: x in T -> val(F, x) = x                      by n11(x)
+            n20: val(F, x) = x                                by apply n19, n15
+            n21: x in im(F)                                   by rewrite n20, n18
+          n22: x in T -> x in im(F)                           by intro b15b
+        n23: forall x: x in T -> x in im(F)                   by intro b15a
+        n24: T subset im(F)                                   by apply def subset(T, im(F)), n23
+        n25: biy(F, N, im(F))
+            and (forall x, y: x in N and y in N
+            -> (tuple(x, y) in pert(N) <-> tuple(val(F, x), val(F, y)) in pert(im(F))))
+            by apply def isomorfismo(F, N, pert(N), im(F), pert(im(F))), n9
+        n26: biy(F, N, im(F))                                 by part n25
+        n27: exists g: biy(g, N, im(F))                       by witness F for n26
+        n28: equip(N, im(F))                                  by apply def equip(N, im(F)), n27
+        n29: equip(im(F), N)                                  by apply prop_equipotencia_simetrica(N, im(F)), n28
+        n30: dominado(im(F), N)                               by apply prop_equipotencia_dominacion(im(F), N), n29
+        n31a: trans(im(F)) and T subset im(F)                 by both n10, n24
+        n31b: (trans(im(F)) and T subset im(F)) and dominado(im(F), N)  by both n31a, n30
+        n31c: ((trans(im(F)) and T subset im(F)) and dominado(im(F), N))
+            and isomorfismo(F, N, pert(N), im(F), pert(im(F)))
+            by both n31b, n9
+        n31: (((trans(im(F)) and T subset im(F)) and dominado(im(F), N))
+            and isomorfismo(F, N, pert(N), im(F), pert(im(F)))) and (forall x: x in T -> val(F, x) = x)
+            by both n31c, n11
+        n32: exists M:
+            (((trans(M) and T subset M) and dominado(M, N)) and isomorfismo(F, N, pert(N), M, pert(M)))
+            and (forall x: x in T -> val(F, x) = x)
+            by witness im(F) for n31
+        n33: exists F, M:
+            (((trans(M) and T subset M) and dominado(M, N)) and isomorfismo(F, N, pert(N), M, pert(M)))
+            and (forall x: x in T -> val(F, x) = x)
+            by witness F for n32
+      n34: exists F, M:
+          (((trans(M) and T subset M) and dominado(M, N)) and isomorfismo(F, N, pert(N), M, pert(M)))
+          and (forall x: x in T -> val(F, x) = x)
+          by obtain n6, b7a
+    n35: (extensional(pert(N), N) and T subset N) and trans(T) -> exists F, M:
+        (((trans(M) and T subset M) and dominado(M, N)) and isomorfismo(F, N, pert(N), M, pert(M)))
+        and (forall x: x in T -> val(F, x) = x)
+        by intro b1b
+qed by intro b1a

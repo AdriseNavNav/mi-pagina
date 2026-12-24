@@ -1,0 +1,33 @@
+# lema:conjunto-de-valores
+# Lema
+theorem lema_conjunto_de_valores[T(_, _)]: forall c, A: exists! B: forall y: y in B <-> exists x: x in A
+    and y = desc{x' => T(x, x')}(c)
+proof
+  box b1a: let c, A
+    n1: exists B: forall y: y in B <-> exists x: x in A and y = desc{x' => T(x, x')}(c)
+        by lema_imagen_de_un_termino{x, y => T(x, y)}(c, A)
+    box b2a: let B; assume n2: forall y: y in B <-> exists x: x in A and y = desc{x' => T(x, x')}(c)
+      box b3a: let C
+        box b3b: assume n3: forall y: y in C <-> exists x: x in A and y = desc{x' => T(x, x')}(c)
+          box b4a: let y
+            n4: y in C <-> exists x: x in A and y = desc{x' => T(x, x')}(c)  by n3(y)
+            n5: y in B <-> exists x: x in A and y = desc{x' => T(x, x')}(c)  by n2(y)
+            box b6a: assume n6a: y in C
+              n6b: exists x: x in A and y = desc{x' => T(x, x')}(c)  by apply n4, n6a
+              n6c: y in B                                     by apply n5, n6b
+            box b6b: assume n6d: y in B
+              n6e: exists x: x in A and y = desc{x' => T(x, x')}(c)  by apply n5, n6d
+              n6f: y in C                                     by apply n4, n6e
+            n6: y in C <-> y in B                             by iff b6a, b6b
+          n7: forall y: y in C <-> y in B                     by intro b4a
+          n8: C = B                                           by apply cor_igualdad_extensional(C, B), n7
+        n9: (forall y: y in C <-> exists x: x in A and y = desc{x' => T(x, x')}(c)) -> C = B  by intro b3b
+      n10: forall C: (forall y: y in C <-> exists x: x in A and y = desc{x' => T(x, x')}(c)) -> C = B
+          by intro b3a
+      n11: (forall y: y in B <-> exists x: x in A and y = desc{x' => T(x, x')}(c))
+          and (forall C: (forall y: y in C <-> exists x: x in A and y = desc{x' => T(x, x')}(c)) -> C = B)
+          by both n2, n10
+      n12: exists! B: forall y: y in B <-> exists x: x in A and y = desc{x' => T(x, x')}(c)
+          by witness B for n11
+    n13: exists! B: forall y: y in B <-> exists x: x in A and y = desc{x' => T(x, x')}(c)  by obtain n1, b2a
+qed by intro b1a

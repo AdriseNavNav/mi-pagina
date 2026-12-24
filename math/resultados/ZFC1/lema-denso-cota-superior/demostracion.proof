@@ -1,0 +1,71 @@
+# lema:denso-cota-superior
+# Lema
+theorem lema_denso_cota_superior: forall R, A, X: (ord_denso(R, A) and finito(X)) and X subset A
+    -> exists z: z in A and (forall x: x in X -> tuple(x, z) in R)
+proof
+  box b1a: let R, A, X
+    box b1b: assume n1: (ord_denso(R, A) and finito(X)) and X subset A
+      n2: ord_denso(R, A)                                     by part n1
+      n3: (((ord_total(R, A) and A != empty)
+          and (forall x, y: (x in A and y in A) and tuple(x, y) in R -> exists z:
+          (z in A and tuple(x, z) in R) and tuple(z, y) in R))
+          and (forall x: x in A -> exists b: b in A and tuple(x, b) in R))
+          and (forall x: x in A -> exists a: a in A and tuple(a, x) in R)
+          by apply def ord_denso(R, A), n2
+      n4: ord_total(R, A)                                     by part n3
+      n5: A != empty                                          by part n3
+      n6: forall x: x in A -> exists b: b in A and tuple(x, b) in R  by part n3
+      n7: X = empty or X != empty                             by ej_tercio_excluso{X = empty}
+      box b8a: assume n8: X = empty
+        n9: exists z: z in A                                  by apply prop_no_vacio(A), n5
+        box b10a: let z; assume n10: z in A
+          box b11a: let x
+            n11: not x in empty                               by prop_vacio_sin_elementos(x)
+            n12: not x in X                                   by rewrite n8, n11
+            box b13a: assume n13a: x in X
+              n13b: false                                     by apply n12, n13a
+              n13c: tuple(x, z) in R                          by absurd n13b
+            n13: x in X -> tuple(x, z) in R                   by intro b13a
+          n14: forall x: x in X -> tuple(x, z) in R           by intro b11a
+          n15: z in A and (forall x: x in X -> tuple(x, z) in R)  by both n10, n14
+          n16: exists z: z in A and (forall x: x in X -> tuple(x, z) in R)  by witness z for n15
+        n17: exists z: z in A and (forall x: x in X -> tuple(x, z) in R)  by obtain n9, b10a
+      box b18a: assume n18: X != empty
+        n19a: finito(X)                                       by part n1
+        n19b: ord_total(R, A) and finito(X)                   by both n4, n19a
+        n19c: X subset A                                      by part n1
+        n19d: X subset A and X != empty                       by both n19c, n18
+        n19: (ord_total(R, A) and finito(X)) and (X subset A and X != empty)  by both n19b, n19d
+        n20: exists m: m in X and (forall x: x in X -> tuple(x, m) in R or x = m)
+            by apply prop_finito_maximo(R, A, X), n19
+        box b21a: let m; assume n21: m in X and (forall x: x in X -> tuple(x, m) in R or x = m)
+          n22: m in X                                         by part n21
+          n23: forall x: x in X -> tuple(x, m) in R or x = m  by part n21
+          n24: X subset A                                     by n19c
+          n25: forall x: x in X -> x in A                     by apply def subset(X, A), n19c
+          n26: m in X -> m in A                               by n25(m)
+          n27: m in A                                         by apply n26, n22
+          n28: m in A -> exists y: y in A and tuple(m, y) in R  by n6(m)
+          n29: exists y: y in A and tuple(m, y) in R          by apply n28, n27
+          box b30a: let z; assume n30: z in A and tuple(m, z) in R
+            n31: z in A                                       by part n30
+            n32: tuple(m, z) in R                             by part n30
+            box b33a: let x
+              box b33b: assume n33: x in X
+                n34: x in X -> tuple(x, m) in R or x = m      by n23(x)
+                n35: tuple(x, m) in R or x = m                by apply n34, n33
+                n36a: ord_total(R, A) and (tuple(x, m) in R or x = m)  by both n4, n35
+                n36b: (ord_total(R, A) and (tuple(x, m) in R or x = m)) and tuple(m, z) in R
+                    by both n36a, n32
+                n36: tuple(x, z) in R                         by apply lema_orden_total_mixto(R, A, x, m, z), n36b
+              n37: x in X -> tuple(x, z) in R                 by intro b33b
+            n38: forall x: x in X -> tuple(x, z) in R         by intro b33a
+            n39: z in A and (forall x: x in X -> tuple(x, z) in R)  by both n31, n38
+            n40: exists z: z in A and (forall x: x in X -> tuple(x, z) in R)  by witness z for n39
+          n41: exists z: z in A and (forall x: x in X -> tuple(x, z) in R)  by obtain n29, b30a
+        n42: exists z: z in A and (forall x: x in X -> tuple(x, z) in R)  by obtain n20, b21a
+      n43: exists z: z in A and (forall x: x in X -> tuple(x, z) in R)  by cases n7, b8a, b18a
+    n44: (ord_denso(R, A) and finito(X)) and X subset A -> exists z: z in A
+        and (forall x: x in X -> tuple(x, z) in R)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,141 @@
+# teo:normal-punto-fijo
+# Teorema (Puntos fijos de las operaciones normales)
+theorem teo_normal_punto_fijo[U(_, _)]: forall c, alpha:
+    (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+    and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+    and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+    beta in gamma and y in desc{x => U(beta, x)}(c))) and ordinal(alpha) -> exists beta:
+    (ordinal(beta) and alpha <= beta) and desc{x => U(beta, x)}(c) = beta
+proof
+  box b1a: let c, alpha
+    box b1b: assume n1:
+        (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+        and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))) and ordinal(alpha)
+      n2: ((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+          and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+          and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => U(beta, x)}(c))
+          by part n1
+      n3a: forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))  by part n1
+      n3b: ordinal(alpha)                                     by part n1
+      n3: (forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))) and ordinal(alpha)
+          by both n3a, n3b
+      n4: forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))  by n3a
+      n5: exists f:
+          (((fun(f) and dom(f) = omega) and val(f, 0) = alpha)
+          and (forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)))
+          and (forall n: n in omega -> ordinal(val(f, n)))
+          by apply lema_iteracion_ordinal{x, y => U(x, y)}(c, alpha), n3
+      box b6a: let f; assume n6:
+          (((fun(f) and dom(f) = omega) and val(f, 0) = alpha)
+          and (forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)))
+          and (forall n: n in omega -> ordinal(val(f, n)))
+        n7: fun(f)                                            by part n6
+        n8: dom(f) = omega                                    by part n6
+        n9: val(f, 0) = alpha                                 by part n6
+        n10: forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by part n6
+        n11: forall n: n in omega -> ordinal(val(f, n))       by part n6
+        box b12a: let x
+          box b12b: assume n12: x in im(f)
+            n13: exists n: n in dom(f) and x = val(f, n)
+                by apply prop_imagen_funcion_elementos(f, x), n7, n12
+            box b14a: let n; assume n14: n in dom(f) and x = val(f, n)
+              n15: n in dom(f)                                by part n14
+              n16: x = val(f, n)                              by part n14
+              n17: n in omega                                 by rewrite n8, n15
+              n18: n in omega -> ordinal(val(f, n))           by n11(n)
+              n19: ordinal(val(f, n))                         by apply n18, n17
+              n20: ordinal(x)                                 by rewrite n16, n19
+              n21: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by n10(n)
+              n22: val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by apply n21, n17
+              n23: val(f, suc(n)) = desc{x' => U(x, x')}(c)   by rewrite n16, n22
+              n24: suc(n) in omega                            by apply prop_sucesor_en_omega(n), n17
+              n25: suc(n) in dom(f)                           by rewrite n8, n24
+              n26a: fun(f) and suc(n) in dom(f)               by both n7, n25
+              n26: val(f, suc(n)) in im(f)                    by apply prop_valor_en_imagen(f, suc(n)), n26a
+              n27: desc{x' => U(x, x')}(c) in im(f)           by rewrite n23, n26
+              n28: ordinal(x) and desc{x' => U(x, x')}(c) in im(f)  by both n20, n27
+            n29: ordinal(x) and desc{x' => U(x, x')}(c) in im(f)  by obtain n13, b14a
+          n30: x in im(f) -> ordinal(x) and desc{x' => U(x, x')}(c) in im(f)  by intro b12b
+        n31: forall x: x in im(f) -> ordinal(x) and desc{x' => U(x, x')}(c) in im(f)  by intro b12a
+        box b32a: let x
+          n32: x in im(f) -> ordinal(x) and desc{x' => U(x, x')}(c) in im(f)  by n31(x)
+          box b33a: assume n33a: x in im(f)
+            n33b: ordinal(x) and desc{x' => U(x, x')}(c) in im(f)  by apply n32, n33a
+            n33c: ordinal(x)                                  by part n33b
+          n33: x in im(f) -> ordinal(x)                       by intro b33a
+        n34: forall x: x in im(f) -> ordinal(x)               by intro b32a
+        n35: 0 in omega                                       by prop_cero_en_omega
+        n36: 0 in dom(f)                                      by rewrite n8, n35
+        n37a: fun(f) and 0 in dom(f)                          by both n7, n36
+        n37: val(f, 0) in im(f)                               by apply prop_valor_en_imagen(f, 0), n37a
+        n38: alpha in im(f)                                   by rewrite n9, n37
+        n39: exists x: x in im(f)                             by witness alpha for n38
+        n40: im(f) != empty                                   by apply prop_no_vacio(im(f)), n39
+        n41: ordinal(union(im(f)))                            by apply teo_union_ordinales(im(f)), n34
+        n42: (forall x: x in im(f) -> ordinal(x)) and alpha in im(f)  by both n34, n38
+        n43: alpha <= union(im(f))                            by apply prop_union_ordinales_cota(im(f), alpha), n42
+        n44a: (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+            and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+            and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+            beta in gamma and y in desc{x => U(beta, x)}(c))) and (forall x: x in im(f) -> ordinal(x))
+            by both n2, n34
+        n44: ((((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+            and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+            and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+            beta in gamma and y in desc{x => U(beta, x)}(c))) and (forall x: x in im(f) -> ordinal(x)))
+            and im(f) != empty
+            by both n44a, n40
+        n45: forall y: y in desc{x => U(union(im(f)), x)}(c) <-> exists beta: beta in im(f)
+            and y in desc{x => U(beta, x)}(c)
+            by apply teo_normal_supremo{x, y => U(x, y)}(c, im(f)), n44
+        box b46a: let y
+          box b46b: assume n46: y in desc{x => U(union(im(f)), x)}(c)
+            n47: y in desc{x => U(union(im(f)), x)}(c) <-> exists beta: beta in im(f)
+                and y in desc{x => U(beta, x)}(c)
+                by n45(y)
+            n48: exists beta: beta in im(f) and y in desc{x => U(beta, x)}(c)  by apply n47, n46
+            box b49a: let beta; assume n49: beta in im(f) and y in desc{x => U(beta, x)}(c)
+              n50: beta in im(f) -> ordinal(beta) and desc{x => U(beta, x)}(c) in im(f)  by n31(beta)
+              n51a: beta in im(f)                             by part n49
+              n51b: y in desc{x => U(beta, x)}(c)             by part n49
+              n51c: ordinal(beta) and desc{x => U(beta, x)}(c) in im(f)  by apply n50, n51a
+              n51d: desc{x => U(beta, x)}(c) in im(f)         by part n51c
+              n51: desc{x => U(beta, x)}(c) in im(f) and y in desc{x => U(beta, x)}(c)  by both n51d, n51b
+              n52: exists w: w in im(f) and y in w            by witness desc{x => U(beta, x)}(c) for n51
+              n53: y in union(im(f))                          by apply prop_union_general_elementos(im(f), y), n52
+            n54: y in union(im(f))                            by obtain n48, b49a
+          n55: y in desc{x => U(union(im(f)), x)}(c) -> y in union(im(f))  by intro b46b
+        n56: forall y: y in desc{x => U(union(im(f)), x)}(c) -> y in union(im(f))  by intro b46a
+        n57: desc{x => U(union(im(f)), x)}(c) subset union(im(f))
+            by apply def subset(desc{x => U(union(im(f)), x)}(c), union(im(f))), n56
+        n58: (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+            and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+            and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+            beta in gamma and y in desc{x => U(beta, x)}(c))) and ordinal(union(im(f)))
+            by both n2, n41
+        n59: union(im(f)) <= desc{x => U(union(im(f)), x)}(c)
+            by apply prop_normal_no_decrece{x, y => U(x, y)}(c, union(im(f))), n58
+        n60: ordinal(union(im(f))) -> ordinal(desc{x => U(union(im(f)), x)}(c))  by n3a(union(im(f)))
+        n61: ordinal(desc{x => U(union(im(f)), x)}(c))        by apply n60, n41
+        n62a: desc{x => U(union(im(f)), x)}(c) <= union(im(f))
+            by apply aux_odn_sub(desc{x => U(union(im(f)), x)}(c), union(im(f))), n61, n41, n57
+        n62: desc{x => U(union(im(f)), x)}(c) = union(im(f))
+            by apply aux_odn_anti(union(im(f)), desc{x => U(union(im(f)), x)}(c)), n41, n62a, n59
+        n63a: ordinal(union(im(f))) and alpha <= union(im(f))  by both n41, n43
+        n63: (ordinal(union(im(f))) and alpha <= union(im(f)))
+            and desc{x => U(union(im(f)), x)}(c) = union(im(f))
+            by both n63a, n62
+        n64: exists beta: (ordinal(beta) and alpha <= beta) and desc{x => U(beta, x)}(c) = beta
+            by witness union(im(f)) for n63
+      n65: exists beta: (ordinal(beta) and alpha <= beta) and desc{x => U(beta, x)}(c) = beta
+          by obtain n5, b6a
+    n66: (((forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c)))
+        and (forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) < desc{x => U(suc(beta), x)}(c)))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))) and ordinal(alpha) -> exists beta:
+        (ordinal(beta) and alpha <= beta) and desc{x => U(beta, x)}(c) = beta
+        by intro b1b
+qed by intro b1a

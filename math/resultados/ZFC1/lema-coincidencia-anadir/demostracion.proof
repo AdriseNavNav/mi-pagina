@@ -1,0 +1,81 @@
+# lema:coincidencia-anadir
+# Lema
+theorem lema_coincidencia_anadir: forall n, s, M, t, x:
+    (((n in omega and s in finseq(M)) and t in finseq(M)) and x in M)
+    and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+    -> (suc(n) subset dom(anadir(s, x)) and suc(n) subset dom(anadir(t, x)))
+    and (forall i: i in suc(n) -> valv(anadir(s, x), i) = valv(anadir(t, x), i))
+proof
+  box b1a: let n, s, M, t, x
+    box b1b: assume n1: (((n in omega and s in finseq(M)) and t in finseq(M)) and x in M)
+        and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+      n2: n in omega                                          by part n1
+      n3a: s in finseq(M)                                     by part n1
+      n3b: x in M                                             by part n1
+      n3: s in finseq(M) and x in M                           by both n3a, n3b
+      n4a: t in finseq(M)                                     by part n1
+      n4: t in finseq(M) and x in M                           by both n4a, n3b
+      n5: n subset dom(s)                                     by part n1
+      n6: n subset dom(t)                                     by part n1
+      n7: forall i: i in n -> valv(s, i) = valv(t, i)         by part n1
+      n8a: (s in finseq(M) and x in M) and n in omega         by both n3, n2
+      n8: ((s in finseq(M) and x in M) and n in omega) and n subset dom(s)  by both n8a, n5
+      n9: suc(n) subset dom(anadir(s, x))                     by apply lema_indices_anadir(s, M, x, n), n8
+      n10a: (t in finseq(M) and x in M) and n in omega        by both n4, n2
+      n10: ((t in finseq(M) and x in M) and n in omega) and n subset dom(t)  by both n10a, n6
+      n11: suc(n) subset dom(anadir(t, x))                    by apply lema_indices_anadir(t, M, x, n), n10
+      box b12a: let i
+        box b12b: assume n12: i in suc(n)
+          n13: suc(n) in omega                                by apply prop_sucesor_en_omega(n), n2
+          n14: trans(omega)                                   by teo_omega_transitivo
+          n15a: trans(omega) and suc(n) in omega              by both n14, n13
+          n15b: (trans(omega) and suc(n) in omega) and i in suc(n)  by both n15a, n12
+          n15: i in omega                                     by apply lema_transitivo_elemento(omega, suc(n), i), n15b
+          n16: i = 0 or (exists m: m in omega and i = suc(m))  by apply lem_cero_o_sucesor(i), n15
+          box b17a: assume n17: i = 0
+            n18: valv(anadir(s, x), 0) = x                    by apply prop_valor_variable_cero(s, M, x), n3
+            n19: valv(anadir(t, x), 0) = x                    by apply prop_valor_variable_cero(t, M, x), n4
+            n20a: valv(anadir(s, x), i) = x                   by rewrite n17, n18
+            n20b: valv(anadir(s, x), i) = valv(anadir(t, x), 0)  by rewrite n19, n20a
+            n20: valv(anadir(s, x), i) = valv(anadir(t, x), i)  by rewrite n17, n20b
+          box b21a: assume n21: exists m: m in omega and i = suc(m)
+            box b22a: let m; assume n22: m in omega and i = suc(m)
+              n23: m in omega                                 by part n22
+              n24: i = suc(m)                                 by part n22
+              n25: suc(m) in suc(n)                           by rewrite n24, n12
+              n26: ordinal(n)                                 by apply prop_natural_ordinal(n), n2
+              n27: ordinal(m)                                 by apply prop_natural_ordinal(m), n23
+              n28a: suc(m) < suc(n)                           by apply def <(suc(m), suc(n)), n25
+              n28b: suc(m) <= n                               by apply aux_ord_msuc(suc(m), n), n28a
+              n28c: m < n                                     by apply aux_nat_tr_dm(n, m, suc(m)), n2, prop_menor_que_sucesor(m), n28b
+              n28: m in n                                     by apply def <(m, n), n28c
+              n29a: n subset dom(s) and m in n                by both n5, n28
+              n29: m in dom(s)                                by apply lema_elemento_de_contenido(n, dom(s), m), n29a
+              n30a: n subset dom(t) and m in n                by both n6, n28
+              n30: m in dom(t)                                by apply lema_elemento_de_contenido(n, dom(t), m), n30a
+              n31a: (s in finseq(M) and x in M) and m in dom(s)  by both n3, n29
+              n31: valv(anadir(s, x), suc(m)) = valv(s, m)
+                  by apply prop_valor_variable_sucesor(s, M, x, m), n31a
+              n32a: (t in finseq(M) and x in M) and m in dom(t)  by both n4, n30
+              n32: valv(anadir(t, x), suc(m)) = valv(t, m)
+                  by apply prop_valor_variable_sucesor(t, M, x, m), n32a
+              n33: m in n -> valv(s, m) = valv(t, m)          by n7(m)
+              n34: valv(s, m) = valv(t, m)                    by apply n33, n28
+              n35a: valv(anadir(s, x), suc(m)) = valv(t, m)   by rewrite n31, n34
+              n35b: valv(anadir(s, x), i) = valv(t, m)        by rewrite n24, n35a
+              n35c: valv(anadir(s, x), i) = valv(anadir(t, x), suc(m))  by rewrite n32, n35b
+              n35: valv(anadir(s, x), i) = valv(anadir(t, x), i)  by rewrite n24, n35c
+            n36: valv(anadir(s, x), i) = valv(anadir(t, x), i)  by obtain n21, b22a
+          n37: valv(anadir(s, x), i) = valv(anadir(t, x), i)  by cases n16, b17a, b21a
+        n38: i in suc(n) -> valv(anadir(s, x), i) = valv(anadir(t, x), i)  by intro b12b
+      n39: forall i: i in suc(n) -> valv(anadir(s, x), i) = valv(anadir(t, x), i)  by intro b12a
+      n40a: suc(n) subset dom(anadir(s, x)) and suc(n) subset dom(anadir(t, x))  by both n9, n11
+      n40: (suc(n) subset dom(anadir(s, x)) and suc(n) subset dom(anadir(t, x)))
+          and (forall i: i in suc(n) -> valv(anadir(s, x), i) = valv(anadir(t, x), i))
+          by both n40a, n39
+    n41: (((n in omega and s in finseq(M)) and t in finseq(M)) and x in M)
+        and ((n subset dom(s) and n subset dom(t)) and (forall i: i in n -> valv(s, i) = valv(t, i)))
+        -> (suc(n) subset dom(anadir(s, x)) and suc(n) subset dom(anadir(t, x)))
+        and (forall i: i in suc(n) -> valv(anadir(s, x), i) = valv(anadir(t, x), i))
+        by intro b1b
+qed by intro b1a

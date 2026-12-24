@@ -1,0 +1,31 @@
+# prop:union-bien-fundada
+# Proposición
+theorem prop_union_bien_fundada: forall x: bien_fundado(union(x)) <-> bien_fundado(x)
+proof
+  box b1a: let x
+    box b1b: assume n1: bien_fundado(union(x))
+      box b2a: let y
+        box b2b: assume n2: y in x
+          n3: y subset union(x)                               by apply prop_union_cota(x, y), n2
+          n4a: bien_fundado(union(x)) and y subset union(x)   by both n1, n3
+          n4: bien_fundado(y)                                 by apply prop_subconjunto_bien_fundado(union(x), y), n4a
+        n5: y in x -> bien_fundado(y)                         by intro b2b
+      n6: forall y: y in x -> bien_fundado(y)                 by intro b2a
+      n7: bien_fundado(x)                                     by apply teo_bien_fundado_por_elementos(x), n6
+    box b8a: assume n8: bien_fundado(x)
+      box b9a: let z
+        box b9b: assume n9: z in union(x)
+          n10: exists y: y in x and z in y                    by apply prop_union_general_elementos(x, z), n9
+          box b11a: let y; assume n11: y in x and z in y
+            n12: y in x                                       by part n11
+            n13: z in y                                       by part n11
+            n14a: bien_fundado(x) and y in x                  by both n8, n12
+            n14: bien_fundado(y)                              by apply prop_elemento_bien_fundado(x, y), n14a
+            n15a: bien_fundado(y) and z in y                  by both n14, n13
+            n15: bien_fundado(z)                              by apply prop_elemento_bien_fundado(y, z), n15a
+          n16: bien_fundado(z)                                by obtain n10, b11a
+        n17: z in union(x) -> bien_fundado(z)                 by intro b9b
+      n18: forall z: z in union(x) -> bien_fundado(z)         by intro b9a
+      n19: bien_fundado(union(x))                             by apply teo_bien_fundado_por_elementos(union(x)), n18
+    n20: bien_fundado(union(x)) <-> bien_fundado(x)           by iff b1b, b8a
+qed by intro b1a

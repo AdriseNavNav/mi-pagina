@@ -1,0 +1,55 @@
+# lema:dedekind-omega-dominado
+# Lema
+theorem lema_dedekind_omega_dominado: forall A: ded_infinito(A) -> dominado(omega, A)
+proof
+  box b1a: let A
+    box b1b: assume n1: ded_infinito(A)
+      n2: exists X: (X subset A and X != A) and equip(A, X)   by apply def ded_infinito(A), n1
+      box b3a: let X; assume n3: (X subset A and X != A) and equip(A, X)
+        n4: X subset A                                        by part n3
+        n5: X != A                                            by part n3
+        n6: equip(A, X)                                       by part n3
+        n7: exists h: biy(h, A, X)                            by apply def equip(A, X), n6
+        n8a: X subset A and X != A                            by part n3
+        n8: exists b: b in A and not b in X                   by apply lema_subconjunto_propio_elemento(X, A), n8a
+        box b9a: let h; assume n9: biy(h, A, X)
+          n10: (app(h, A, X) and iny(h)) and im(h) = X        by apply lema_biyectiva_partes(h, A, X), n9
+          n11: app(h, A, X)                                   by part n10
+          n12: iny(h)                                         by part n10
+          n13: im(h) = X                                      by part n10
+          n14a: app(h, A, X) and X subset A                   by both n11, n4
+          n14: app(h, A, A)                                   by apply lema_aplicacion_codominio(h, A, X, A), n14a
+          box b15a: let a; assume n15: a in A and not a in X
+            n16: a in A                                       by part n15
+            n17: not a in X                                   by part n15
+            n18: not a in im(h)                               by rewrite n13, n17
+            n19a: app(h, A, A) and iny(h)                     by both n14, n12
+            n19b: (app(h, A, A) and iny(h)) and a in A        by both n19a, n16
+            n19: ((app(h, A, A) and iny(h)) and a in A) and not a in im(h)  by both n19b, n18
+            n20a: a in A and app(h, A, A)                     by both n16, n14
+            n20: exists! f: (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n)))
+                by apply teo_recursion(a, A, h), n20a
+            box b21a: let f; assume n21:
+                ((app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n))))
+                and (forall w: (app(w, omega, A) and val(w, 0) = a)
+                and (forall n: n in omega -> val(w, suc(n)) = val(h, val(w, n))) -> w = f)
+              n22: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n)))
+                  by part n21
+              n23: (((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+                  and ((app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n))))
+                  by both n19, n22
+              n24: iny(f)                                     by apply lema_recursion_inyectiva(h, A, a, f), n23
+              n25: app(f, omega, A)                           by part n21
+              n26: app(f, omega, A) and iny(f)                by both n25, n24
+              n27: exists g: app(g, omega, A) and iny(g)      by witness f for n26
+              n28: dominado(omega, A)                         by apply def dominado(omega, A), n27
+            n29: dominado(omega, A)                           by obtain n20, b21a
+          n30: dominado(omega, A)                             by obtain n8, b15a
+        n31: dominado(omega, A)                               by obtain n7, b9a
+      n32: dominado(omega, A)                                 by obtain n2, b3a
+    n33: ded_infinito(A) -> dominado(omega, A)                by intro b1b
+qed by intro b1a

@@ -1,0 +1,71 @@
+# cor:omega-bien-ordenado
+# Corolario
+theorem cor_omega_bien_ordenado:
+    buen_orden(sep{x => exists m, n: x = tuple(m, n) and m < n}(prod(omega, omega)), omega)
+proof
+  n1: ord_total(sep{x => exists m, n: x = tuple(m, n) and m < n}(prod(omega, omega)), omega)
+      by teo_orden_naturales
+  box b2a: let X
+    box b2b: assume n2: X subset omega and X != empty
+      n3: X subset omega                                      by part n2
+      n4: X != empty                                          by part n2
+      n5: exists n: n in X and (forall m: m in X -> n <= m)   by apply teo_buen_orden_omega(X), n2
+      n6: forall z: z in X -> z in omega                      by apply def subset(X, omega), n3
+      box b7a: let n; assume n7: n in X and (forall m: m in X -> n <= m)
+        n8: n in X                                            by part n7
+        n9: forall m: m in X -> n <= m                        by part n7
+        n10: n in X -> n in omega                             by n6(n)
+        n11: n in omega                                       by apply n10, n8
+        box b12a: let x
+          box b12b: assume n12: x in X
+            box b13a: assume n13:
+                tuple(x, n) in sep{x => exists m, n': x = tuple(m, n') and m < n'}(prod(omega, omega))
+              n14: (x in omega and n in omega) and x < n      by apply lema_orden_pares(x, n, omega), n13
+              n15: x < n                                      by part n14
+              n16: x in X -> n <= x                           by n9(x)
+              n17: n <= x                                     by apply n16, n12
+              n18: n < x or n = x                             by apply def <=(n, x), n17
+              n19a: n in omega and x < n                      by both n11, n15
+              n19: not n < x                                  by apply prop_orden_asimetrico(n, x), n19a
+              box b20a: assume n20a: n < x
+                n20b: false                                   by apply n19, n20a
+                n20c: n = x                                   by absurd n20b
+              box b20b: assume n20d: n = x
+              n20: n = x                                      by cases n18, b20a, b20b
+              n21: x < x                                      by rewrite n20, n15
+              n22: x in omega                                 by part n14
+              n23: not x < x                                  by apply teo_orden_irreflexivo(x), n22
+              n24: false                                      by apply n23, n21
+            n25: not tuple(x, n) in sep{x => exists m, n': x = tuple(m, n') and m < n'}(prod(omega, omega))
+                by intro b13a
+          n26: x in X -> not tuple(x, n) in sep{x => exists m, n': x = tuple(m, n')
+              and m < n'}(prod(omega, omega))
+              by intro b12b
+        n27: forall x: x in X
+            -> not tuple(x, n) in sep{x' => exists m, n': x' = tuple(m, n') and m < n'}(prod(omega, omega))
+            by intro b12a
+        n28: n in X and (forall x: x in X
+            -> not tuple(x, n) in sep{x' => exists m, n': x' = tuple(m, n') and m < n'}(prod(omega, omega)))
+            by both n8, n27
+        n29: exists m: m in X
+            and (forall x: x in X
+            -> not tuple(x, m) in sep{x' => exists m', n: x' = tuple(m', n) and m' < n}(prod(omega, omega)))
+            by witness n for n28
+      n30: exists m: m in X
+          and (forall x: x in X
+          -> not tuple(x, m) in sep{x' => exists m', n: x' = tuple(m', n) and m' < n}(prod(omega, omega)))
+          by obtain n5, b7a
+    n31: X subset omega and X != empty -> exists m: m in X
+        and (forall x: x in X
+        -> not tuple(x, m) in sep{x' => exists m', n: x' = tuple(m', n) and m' < n}(prod(omega, omega)))
+        by intro b2b
+  n32: forall X: X subset omega and X != empty -> exists m: m in X
+      and (forall x: x in X
+      -> not tuple(x, m) in sep{x' => exists m', n: x' = tuple(m', n) and m' < n}(prod(omega, omega)))
+      by intro b2a
+  n33a: ord_total(sep{x => exists m, n: x = tuple(m, n) and m < n}(prod(omega, omega)), omega)
+      and (forall X: X subset omega and X != empty -> exists m: m in X
+      and (forall x: x in X
+      -> not tuple(x, m) in sep{x' => exists m', n: x' = tuple(m', n) and m' < n}(prod(omega, omega))))
+      by both n1, n32
+qed by apply def buen_orden(sep{x => exists m, n: x = tuple(m, n) and m < n}(prod(omega, omega)), omega), n33a

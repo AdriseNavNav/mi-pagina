@@ -1,0 +1,39 @@
+# teo:rango-menor-igual
+# Teorema
+theorem teo_rango_menor_igual: forall x, beta: bien_fundado(x) and ordinal(beta)
+    -> (rango(x) <= beta <-> forall y: y in x -> rango(y) in beta)
+proof
+  box b1a: let x, beta
+    box b1b: assume n1: bien_fundado(x) and ordinal(beta)
+      n2: bien_fundado(x)                                     by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: ordinal(rango(x))                                   by prop_rango_ordinal(x)
+      box b5a: assume n5: rango(x) <= beta
+        box b6a: let y
+          box b6b: assume n6: y in x
+            n7a: bien_fundado(x) and y in x                   by both n2, n6
+            n7: rango(y) in rango(x)                          by apply prop_rango_de_elemento(x, y), n7a
+            n8: ordinal(rango(y))                             by prop_rango_ordinal(y)
+            n9a: rango(y) < rango(x)                          by apply def <(rango(y), rango(x)), n7
+            n9b: rango(y) < beta                              by apply aux_odn_tr_dm(beta, rango(y), rango(x)), n3, n9a, n5
+            n9: rango(y) in beta                              by apply def <(rango(y), beta), n9b
+          n10: y in x -> rango(y) in beta                     by intro b6b
+        n11: forall y: y in x -> rango(y) in beta             by intro b6a
+      box b12a: assume n12: forall y: y in x -> rango(y) in beta
+        box b13a: let y
+          box b13b: assume n13: y in x
+            n14a: bien_fundado(x) and y in x                  by both n2, n13
+            n14: bien_fundado(y)                              by apply prop_elemento_bien_fundado(x, y), n14a
+            n15: y in x -> rango(y) in beta                   by n12(y)
+            n16: rango(y) in beta                             by apply n15, n13
+            n17: bien_fundado(y) and rango(y) in beta         by both n14, n16
+          n18: y in x -> bien_fundado(y) and rango(y) in beta  by intro b13b
+        n19: forall y: y in x -> bien_fundado(y) and rango(y) in beta  by intro b13a
+        n20a: ordinal(beta) and (forall y: y in x -> bien_fundado(y) and rango(y) in beta)  by both n3, n19
+        n20: x subset niv(beta)                               by apply lema_elementos_de_rango_menor(beta, x), n20a
+        n21a: ordinal(beta) and x subset niv(beta)            by both n3, n20
+        n21: rango(x) <= beta                                 by apply prop_rango_minimo(beta, x), n21a
+      n22: rango(x) <= beta <-> forall y: y in x -> rango(y) in beta  by iff b5a, b12a
+    n23: bien_fundado(x) and ordinal(beta) -> (rango(x) <= beta <-> forall y: y in x -> rango(y) in beta)
+        by intro b1b
+qed by intro b1a

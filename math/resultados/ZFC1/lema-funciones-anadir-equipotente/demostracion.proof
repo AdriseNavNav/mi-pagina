@@ -1,0 +1,154 @@
+# lema:funciones-anadir-equipotente
+# Lema
+theorem lema_funciones_anadir_equipotente: forall b, Y, A: not b in Y
+    -> equip(funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))
+proof
+  box b1a: let b, Y, A
+    box b1b: assume n1: not b in Y
+      n2: b in pair(b, b)                                     by prop_unitario_pertenece(b)
+      n3: b in Y or b in pair(b, b)                           by either n2
+      n4: b in (Y cup pair(b, b))                             by apply prop_union_elementos(Y, pair(b, b), b), n3
+      n5: Y subset (Y cup pair(b, b))                         by prop_union_contiene(Y, pair(b, b))
+      box b6a: let x
+        box b6b: assume n6: x in funcs(Y cup pair(b, b), A)
+          n7: exists! y: y = tuple(restr(x, Y), val(x, b))
+              by lema_existe_unico_termino(tuple(restr(x, Y), val(x, b)))
+        n8: x in funcs(Y cup pair(b, b), A) -> exists! y: y = tuple(restr(x, Y), val(x, b))  by intro b6b
+      n9: forall x: x in funcs(Y cup pair(b, b), A) -> exists! y: y = tuple(restr(x, Y), val(x, b))
+          by intro b6a
+      box b10a: let x, y
+        box b10b: assume n10: x in funcs(Y cup pair(b, b), A) and y = tuple(restr(x, Y), val(x, b))
+          n11: x in funcs(Y cup pair(b, b), A)                by part n10
+          n12: y = tuple(restr(x, Y), val(x, b))              by part n10
+          n13: app(x, Y cup pair(b, b), A)
+              by apply prop_conjunto_funciones_elementos(x, Y cup pair(b, b), A), n11
+          n14a: app(x, Y cup pair(b, b), A) and Y subset (Y cup pair(b, b))  by both n13, n5
+          n14: app(restr(x, Y), Y, A)                         by apply prop_restriccion_aplicacion(x, Y cup pair(b, b), A, Y), n14a
+          n15: restr(x, Y) in funcs(Y, A)
+              by apply prop_conjunto_funciones_elementos(restr(x, Y), Y, A), n14
+          n16a: app(x, Y cup pair(b, b), A) and b in (Y cup pair(b, b))  by both n13, n4
+          n16: val(x, b) in A                                 by apply prop_aplicacion_valor(x, Y cup pair(b, b), A, b), n16a
+          n17: restr(x, Y) in funcs(Y, A) and val(x, b) in A  by both n15, n16
+          n18: tuple(restr(x, Y), val(x, b)) in prod(funcs(Y, A), A)
+              by apply prop_par_en_producto(funcs(Y, A), A, restr(x, Y), val(x, b)), n17
+          n19: y in prod(funcs(Y, A), A)                      by rewrite n12, n18
+        n20: x in funcs(Y cup pair(b, b), A) and y = tuple(restr(x, Y), val(x, b))
+            -> y in prod(funcs(Y, A), A)
+            by intro b10b
+      n21: forall x, y: x in funcs(Y cup pair(b, b), A) and y = tuple(restr(x, Y), val(x, b))
+          -> y in prod(funcs(Y, A), A)
+          by intro b10a
+      n22a: (forall x: x in funcs(Y cup pair(b, b), A) -> exists! y: y = tuple(restr(x, Y), val(x, b)))
+          and (forall x, y: x in funcs(Y cup pair(b, b), A) and y = tuple(restr(x, Y), val(x, b))
+          -> y in prod(funcs(Y, A), A))
+          by both n9, n21
+      n22: exists! g: app(g, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))
+          and (forall x: x in funcs(Y cup pair(b, b), A) -> val(g, x) = tuple(restr(x, Y), val(x, b)))
+          by apply lem_funcion_termino{x,
+              y => y = tuple(restr(x, Y), val(x, b))}(funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A)),
+              n22a
+      box b23a: let g; assume n23:
+          (app(g, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))
+          and (forall x: x in funcs(Y cup pair(b, b), A) -> val(g, x) = tuple(restr(x, Y), val(x, b))))
+          and (forall w: app(w, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))
+          and (forall x: x in funcs(Y cup pair(b, b), A) -> val(w, x) = tuple(restr(x, Y), val(x, b)))
+          -> w = g)
+        n24: app(g, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))  by part n23
+        n25: forall x: x in funcs(Y cup pair(b, b), A) -> val(g, x) = tuple(restr(x, Y), val(x, b))
+            by part n23
+        n26: (fun(g) and dom(g) = funcs(Y cup pair(b, b), A)) and im(g) subset prod(funcs(Y, A), A)
+            by apply def app(g, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A)), n24
+        n27: fun(g)                                           by part n26
+        n28: dom(g) = funcs(Y cup pair(b, b), A)              by part n26
+        n29: im(g) subset prod(funcs(Y, A), A)                by part n26
+        box b30a: let u, v
+          box b30b: assume n30: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v)
+            n31: u in dom(g)                                  by part n30
+            n32: v in dom(g)                                  by part n30
+            n33: val(g, u) = val(g, v)                        by part n30
+            n34: u in funcs(Y cup pair(b, b), A)              by rewrite n28, n31
+            n35: v in funcs(Y cup pair(b, b), A)              by rewrite n28, n32
+            n36: u in funcs(Y cup pair(b, b), A) -> val(g, u) = tuple(restr(u, Y), val(u, b))  by n25(u)
+            n37: v in funcs(Y cup pair(b, b), A) -> val(g, v) = tuple(restr(v, Y), val(v, b))  by n25(v)
+            n38: val(g, u) = tuple(restr(u, Y), val(u, b))    by apply n36, n34
+            n39: val(g, v) = tuple(restr(v, Y), val(v, b))    by apply n37, n35
+            n40: tuple(restr(u, Y), val(u, b)) = val(g, v)    by rewrite n38, n33
+            n41: tuple(restr(u, Y), val(u, b)) = tuple(restr(v, Y), val(v, b))  by rewrite n40, n39
+            n42: restr(u, Y) = restr(v, Y) and val(u, b) = val(v, b)
+                by apply teo_par_ordenado(restr(u, Y), val(u, b), restr(v, Y), val(v, b)), n41
+            n43: app(u, Y cup pair(b, b), A)
+                by apply prop_conjunto_funciones_elementos(u, Y cup pair(b, b), A), n34
+            n44: app(v, Y cup pair(b, b), A)
+                by apply prop_conjunto_funciones_elementos(v, Y cup pair(b, b), A), n35
+            n45a: app(u, Y cup pair(b, b), A) and app(v, Y cup pair(b, b), A)  by both n43, n44
+            n45b: restr(u, Y) = restr(v, Y)                   by part n42
+            n45c: (app(u, Y cup pair(b, b), A) and app(v, Y cup pair(b, b), A))
+                and restr(u, Y) = restr(v, Y)
+                by both n45a, n45b
+            n45d: val(u, b) = val(v, b)                       by part n42
+            n45e: ((app(u, Y cup pair(b, b), A) and app(v, Y cup pair(b, b), A))
+                and restr(u, Y) = restr(v, Y)) and val(u, b) = val(v, b)
+                by both n45c, n45d
+            n45: u = v                                        by apply lema_aplicaciones_iguales_restriccion(u, Y, b, A, v), n45e
+          n46: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v  by intro b30b
+        n47: forall u, v: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v  by intro b30a
+        n48: iny(g) <-> forall u, v: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v
+            by apply prop_inyectiva_valores(g), n27
+        n49: iny(g)                                           by apply n48, n47
+        box b50a: let w
+          box b50b: assume n50: w in prod(funcs(Y, A), A)
+            n51: exists k, a: (k in funcs(Y, A) and a in A) and w = tuple(k, a)
+                by apply prop_producto_elementos(funcs(Y, A), A, w), n50
+            box b52a: let k, a; assume n52: (k in funcs(Y, A) and a in A) and w = tuple(k, a)
+              n53: k in funcs(Y, A)                           by part n52
+              n54: a in A                                     by part n52
+              n55: w = tuple(k, a)                            by part n52
+              n56: app(k, Y, A)                               by apply prop_conjunto_funciones_elementos(k, Y, A), n53
+              n57a: app(k, Y, A) and not b in Y               by both n56, n1
+              n57: (app(k, Y, A) and not b in Y) and a in A   by both n57a, n54
+              n58: app(k cup prod(pair(b, b), pair(a, a)), Y cup pair(b, b), A)
+                  by apply lema_extension_aplicacion(k, Y, A, b, a), n57
+              n59: restr(k cup prod(pair(b, b), pair(a, a)), Y) = k
+                  by apply lema_extension_restriccion(k, Y, A, b, a), n57
+              n60: val(k cup prod(pair(b, b), pair(a, a)), b) = a
+                  by apply lema_extension_valor_nuevo(k, Y, A, b, a), n57
+              n61: (k cup prod(pair(b, b), pair(a, a))) in funcs(Y cup pair(b, b), A)
+                  by apply prop_conjunto_funciones_elementos(k cup prod(pair(b, b), pair(a, a)),
+                      Y cup pair(b, b), A), n58
+              n62: (k cup prod(pair(b, b), pair(a, a))) in funcs(Y cup pair(b, b), A)
+                  -> val(g,
+                  k cup prod(pair(b, b), pair(a, a))) = tuple(restr(k cup prod(pair(b, b), pair(a, a)),
+                  Y), val(k cup prod(pair(b, b), pair(a, a)), b))
+                  by n25(k cup prod(pair(b, b), pair(a, a)))
+              n63: val(g, k cup prod(pair(b, b),
+                  pair(a, a))) = tuple(restr(k cup prod(pair(b, b), pair(a, a)), Y),
+                  val(k cup prod(pair(b, b), pair(a, a)), b))
+                  by apply n62, n61
+              n64: val(g, k cup prod(pair(b, b), pair(a, a))) = tuple(k,
+                  val(k cup prod(pair(b, b), pair(a, a)), b))
+                  by rewrite n59, n63
+              n65: val(g, k cup prod(pair(b, b), pair(a, a))) = tuple(k, a)  by rewrite n60, n64
+              n66: w = val(g, k cup prod(pair(b, b), pair(a, a)))  by rewrite n65, n55
+              n67: (k cup prod(pair(b, b), pair(a, a))) in dom(g)  by rewrite n28, n61
+              n68a: fun(g) and (k cup prod(pair(b, b), pair(a, a))) in dom(g)  by both n27, n67
+              n68: val(g, k cup prod(pair(b, b), pair(a, a))) in im(g)
+                  by apply prop_valor_en_imagen(g, k cup prod(pair(b, b), pair(a, a))), n68a
+              n69: w in im(g)                                 by rewrite n66, n68
+            n70: w in im(g)                                   by obtain n51, b52a
+          n71: w in prod(funcs(Y, A), A) -> w in im(g)        by intro b50b
+        n72: forall w: w in prod(funcs(Y, A), A) -> w in im(g)  by intro b50a
+        n73: prod(funcs(Y, A), A) subset im(g)                by apply def subset(prod(funcs(Y, A), A), im(g)), n72
+        n74a: im(g) subset prod(funcs(Y, A), A) and prod(funcs(Y, A), A) subset im(g)  by both n29, n73
+        n74: im(g) = prod(funcs(Y, A), A)                     by apply teo_doble_inclusion(im(g), prod(funcs(Y, A), A)), n74a
+        n75a: app(g, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A)) and iny(g)  by both n24, n49
+        n75b: (app(g, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A)) and iny(g))
+            and im(g) = prod(funcs(Y, A), A)
+            by both n75a, n74
+        n75: biy(g, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))
+            by apply lema_biyectiva_de_partes(g, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A)), n75b
+        n76: exists u: biy(u, funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))  by witness g for n75
+        n77: equip(funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))
+            by apply def equip(funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A)), n76
+      n78: equip(funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))  by obtain n22, b23a
+    n79: not b in Y -> equip(funcs(Y cup pair(b, b), A), prod(funcs(Y, A), A))  by intro b1b
+qed by intro b1a

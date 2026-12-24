@@ -1,0 +1,36 @@
+# prop:acotada-relacion
+# Proposición
+theorem prop_acotada_relacion: forall R: rel(R) <-> forall p: p in R -> exists u: u in p
+    and (exists a: a in u and (exists y: y in u and p = tuple(a, y)))
+proof
+  box b1a: let R
+    n1: rel(R) <-> forall p: p in R -> exists a, b: p = tuple(a, b)  by def rel(R)
+    box b2a: assume n2: rel(R)
+      n3: forall p: p in R -> exists a, b: p = tuple(a, b)    by apply n1, n2
+      box b4a: let p
+        box b4b: assume n4: p in R
+          n5: p in R -> exists a, b: p = tuple(a, b)          by n3(p)
+          n6: exists a, b: p = tuple(a, b)                    by apply n5, n4
+          n7: exists u: u in p and (exists a: a in u and (exists b: b in u and p = tuple(a, b)))
+              by apply prop_acotada_es_par(p), n6
+        n8: p in R -> exists u: u in p and (exists a: a in u and (exists b: b in u and p = tuple(a, b)))
+            by intro b4b
+      n9: forall p: p in R -> exists u: u in p
+          and (exists a: a in u and (exists y: y in u and p = tuple(a, y)))
+          by intro b4a
+    box b10a: assume n10: forall p: p in R -> exists u: u in p
+        and (exists a: a in u and (exists y: y in u and p = tuple(a, y)))
+      box b11a: let p
+        box b11b: assume n11: p in R
+          n12: p in R -> exists u: u in p and (exists a: a in u and (exists b: b in u and p = tuple(a, b)))
+              by n10(p)
+          n13: exists u: u in p and (exists a: a in u and (exists b: b in u and p = tuple(a, b)))
+              by apply n12, n11
+          n14: exists a, b: p = tuple(a, b)                   by apply prop_acotada_es_par(p), n13
+        n15: p in R -> exists a, b: p = tuple(a, b)           by intro b11b
+      n16: forall p: p in R -> exists a, b: p = tuple(a, b)   by intro b11a
+      n17: rel(R)                                             by apply n1, n16
+    n18: rel(R) <-> forall p: p in R -> exists u: u in p
+        and (exists a: a in u and (exists y: y in u and p = tuple(a, y)))
+        by iff b2a, b10a
+qed by intro b1a

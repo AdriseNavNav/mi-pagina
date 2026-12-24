@@ -1,0 +1,59 @@
+# prop:producto-ordinal-cero-izquierda
+# Proposición
+theorem prop_producto_ordinal_cero_izquierda: forall beta: ordinal(beta) -> prod_ord(0, beta) = 0
+proof
+  box b1a: let alpha
+    n1: prod_ord(0, 0) = 0                                    by prop_producto_ordinal_cero(0)
+    box b2a: let beta
+      box b2b: assume n2: ordinal(beta) and prod_ord(0, beta) = 0
+        n3: ordinal(beta)                                     by part n2
+        n4: prod_ord(0, beta) = 0                             by part n2
+        n5: prod_ord(0, suc(beta)) = suma_ord(prod_ord(0, beta), 0)
+            by apply prop_producto_ordinal_sucesor(beta, 0), n3
+        n6: prod_ord(0, suc(beta)) = prod_ord(0, beta)
+            by rewrite prop_suma_ordinal_cero(prod_ord(0, beta)), n5
+        n7: prod_ord(0, suc(beta)) = 0                        by rewrite n6, n4
+      n8: ordinal(beta) and prod_ord(0, beta) = 0 -> prod_ord(0, suc(beta)) = 0  by intro b2b
+    n9: forall beta: ordinal(beta) and prod_ord(0, beta) = 0 -> prod_ord(0, suc(beta)) = 0  by intro b2a
+    box b10a: let gamma
+      box b10b: assume n10: limite(gamma) and (forall beta: beta in gamma -> prod_ord(0, beta) = 0)
+        n11: limite(gamma)                                    by part n10
+        n12: forall beta: beta in gamma -> prod_ord(0, beta) = 0  by part n10
+        n13: forall y: y in prod_ord(0, gamma) <-> exists beta: beta in gamma and y in prod_ord(0, beta)
+            by apply prop_producto_ordinal_limite(gamma, 0), n11
+        box b14a: let y
+          box b14b: assume n14: y in prod_ord(0, gamma)
+            n15: y in prod_ord(0, gamma) <-> exists beta: beta in gamma and y in prod_ord(0, beta)
+                by n13(y)
+            n16: exists beta: beta in gamma and y in prod_ord(0, beta)  by apply n15, n14
+            box b17a: let beta; assume n17: beta in gamma and y in prod_ord(0, beta)
+              n18: y in prod_ord(0, beta)                     by part n17
+              n19: beta in gamma -> prod_ord(0, beta) = 0     by n12(beta)
+              n20a: beta in gamma                             by part n17
+              n20: prod_ord(0, beta) = 0                      by apply n19, n20a
+              n21: y in 0                                     by rewrite n20, n18
+              n22: not y in 0                                 by prop_cero_sin_elementos(y)
+              n23: false                                      by apply n22, n21
+            n24: false                                        by obtain n16, b17a
+          n25: not y in prod_ord(0, gamma)                    by intro b14b
+        n26: forall y: not y in prod_ord(0, gamma)            by intro b14a
+        n27: prod_ord(0, gamma) = empty                       by apply def empty(prod_ord(0, gamma)), n26
+        n28: 0 = empty                                        by def 0
+        n29: prod_ord(0, gamma) = 0                           by rewrite n28, n27
+      n30: limite(gamma) and (forall beta: beta in gamma -> prod_ord(0, beta) = 0) -> prod_ord(0, gamma) = 0
+          by intro b10b
+    n31: forall gamma: limite(gamma) and (forall beta: beta in gamma -> prod_ord(0, beta) = 0)
+        -> prod_ord(0, gamma) = 0
+        by intro b10a
+    n32a: prod_ord(0, 0) = 0
+        and (forall beta: ordinal(beta) and prod_ord(0, beta) = 0 -> prod_ord(0, suc(beta)) = 0)
+        by both n1, n9
+    n32: (prod_ord(0, 0) = 0
+        and (forall beta: ordinal(beta) and prod_ord(0, beta) = 0 -> prod_ord(0, suc(beta)) = 0))
+        and (forall gamma: limite(gamma) and (forall beta: beta in gamma -> prod_ord(0, beta) = 0)
+        -> prod_ord(0, gamma) = 0)
+        by both n32a, n31
+    n33: forall beta: ordinal(beta) -> prod_ord(0, beta) = 0
+        by apply cor_induccion_transfinita_casos{x => prod_ord(0, x) = 0}, n32
+    n34: ordinal(alpha) -> prod_ord(0, alpha) = 0             by n33(alpha)
+qed by intro b1a

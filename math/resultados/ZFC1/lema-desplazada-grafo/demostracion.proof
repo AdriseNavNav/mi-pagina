@@ -1,0 +1,130 @@
+# lema:desplazada-grafo
+# Lema
+theorem lema_desplazada_grafo: forall s, A: app(s, omega, A) -> app(desplazada(s), omega, im(s))
+    and (forall i: i in omega -> val(desplazada(s), i) = val(s, suc(i)))
+proof
+  box b1a: let s, A
+    box b1b: assume n1: app(s, omega, A)
+      n2: (fun(s) and dom(s) = omega) and im(s) subset A      by apply def app(s, omega, A), n1
+      n3: fun(s)                                              by part n2
+      n4: dom(s) = omega                                      by part n2
+      box b5a: let i
+        box b5b: assume n5: i in omega
+          n6: suc(i) in omega                                 by apply prop_sucesor_en_omega(i), n5
+          n7: suc(i) in dom(s)                                by rewrite n4, n6
+          n8a: fun(s) and suc(i) in dom(s)                    by both n3, n7
+          n8: val(s, suc(i)) in im(s)                         by apply prop_valor_en_imagen(s, suc(i)), n8a
+        n9: i in omega -> val(s, suc(i)) in im(s)             by intro b5b
+      n10: forall i: i in omega -> val(s, suc(i)) in im(s)    by intro b5a
+      n11: desplazada(s) = sep{p => exists i, y: p = tuple(i, y) and y = val(s, suc(i))}(prod(omega, im(s)))
+          by def desplazada(s)
+      box b12a: assume n12a: forall i: i in omega -> val(s, suc(i)) in im(s)
+        box b12b: let x
+          n12b: x in omega -> desc{x' => x' = val(s, suc(x))}(s) in im(s)
+              by rewrite aux_desc_termino(s, val(s, suc(x))), n12a(x)
+        n12c: forall x: x in omega -> desc{x' => x' = val(s, suc(x))}(s) in im(s)  by intro b12b
+        n12d: app(sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = val(s, suc(x'))}(s)}(prod(omega, im(s))), omega, im(s))
+            and (forall x: x in omega
+            -> val(sep{x' => exists x'', y: x' = tuple(x'', y)
+            and y = desc{x''' => x''' = val(s, suc(x''))}(s)}(prod(omega, im(s))),
+            x) = desc{x' => x' = val(s, suc(x))}(s))
+            by apply lema_grafo_termino{x, y => y = val(s, suc(x))}(s, omega, im(s)), n12c
+        n12e: app(sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = val(s, suc(x'))}(s)}(prod(omega, im(s))), omega, im(s))
+            by part n12d
+        box b12c: let x
+          box b12d: assume n12f: x in prod(omega, im(s))
+            box b12e: assume n12g: exists x', y: x = tuple(x', y) and y = desc{x => x = val(s, suc(x'))}(s)
+              box b12f: let i; assume n12h: exists y: x = tuple(i, y)
+                  and y = desc{x => x = val(s, suc(i))}(s)
+                n12i: exists y: x = tuple(i, y) and y = val(s, suc(i))
+                    by rewrite aux_desc_termino(s, val(s, suc(i))), n12h
+                n12j: exists i, y: x = tuple(i, y) and y = val(s, suc(i))  by witness i for n12i
+              n12k: exists i, y: x = tuple(i, y) and y = val(s, suc(i))  by obtain n12g, b12f
+            box b12g: assume n12l: exists i, y: x = tuple(i, y) and y = val(s, suc(i))
+              box b12h: let x'; assume n12m: exists y: x = tuple(x', y) and y = val(s, suc(x'))
+                n12n: exists y: x = tuple(x', y) and y = desc{x => x = val(s, suc(x'))}(s)
+                    by rewrite aux_desc_termino(s, val(s, suc(x'))), n12m
+                n12o: exists x', y: x = tuple(x', y) and y = desc{x => x = val(s, suc(x'))}(s)
+                    by witness x' for n12n
+              n12p: exists x', y: x = tuple(x', y) and y = desc{x => x = val(s, suc(x'))}(s)
+                  by obtain n12l, b12h
+            n12q: (exists x', y: x = tuple(x', y) and y = desc{x => x = val(s, suc(x'))}(s)) <-> exists i,
+                y: x = tuple(i, y) and y = val(s, suc(i))
+                by iff b12e, b12g
+          n12r: x in prod(omega, im(s))
+              -> ((exists x', y: x = tuple(x', y) and y = desc{x => x = val(s, suc(x'))}(s)) <-> exists i,
+              y: x = tuple(i, y) and y = val(s, suc(i)))
+              by intro b12d
+        n12s: forall x: x in prod(omega, im(s))
+            -> ((exists x', y: x = tuple(x', y) and y = desc{x'' => x'' = val(s, suc(x'))}(s))
+            <-> exists i, y: x = tuple(i, y) and y = val(s, suc(i)))
+            by intro b12c
+        n12t: sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = val(s, suc(x'))}(s)}(prod(omega, im(s))) = sep{p => exists i, y:
+            p = tuple(i, y) and y = val(s, suc(i))}(prod(omega, im(s)))
+            by apply aux_sep_igual{x => exists x', y: x = tuple(x', y)
+                and y = desc{x => x = val(s, suc(x'))}(s); x => exists i, y: x = tuple(i, y)
+                and y = val(s, suc(i))}(prod(omega, im(s))), n12s
+        n12u: app(sep{p => exists i, y: p = tuple(i, y) and y = val(s, suc(i))}(prod(omega, im(s))),
+            omega, im(s))
+            by rewrite n12t, n12e
+        n12v: forall x: x in omega
+            -> val(sep{x' => exists x'', y: x' = tuple(x'', y)
+            and y = desc{x''' => x''' = val(s, suc(x''))}(s)}(prod(omega, im(s))),
+            x) = desc{x' => x' = val(s, suc(x))}(s)
+            by part n12d
+        box b12i: let i
+          box b12j: assume n12w: i in omega
+            n12x: val(sep{x => exists x', y: x = tuple(x', y)
+                and y = desc{x'' => x'' = val(s, suc(x'))}(s)}(prod(omega, im(s))),
+                i) = desc{x => x = val(s, suc(i))}(s)
+                by apply n12v(i), n12w
+            n12y: val(sep{p => exists i', y: p = tuple(i', y)
+                and y = val(s, suc(i'))}(prod(omega, im(s))), i) = desc{x => x = val(s, suc(i))}(s)
+                by rewrite n12t, n12x
+            n12z: val(sep{p => exists i', y: p = tuple(i', y)
+                and y = val(s, suc(i'))}(prod(omega, im(s))), i) = val(s, suc(i))
+                by rewrite aux_desc_termino(s, val(s, suc(i))), n12y
+          n12aa: i in omega
+              -> val(sep{p => exists i', y: p = tuple(i', y) and y = val(s, suc(i'))}(prod(omega, im(s))),
+              i) = val(s, suc(i))
+              by intro b12j
+        n12ab: forall i: i in omega
+            -> val(sep{p => exists i', y: p = tuple(i', y) and y = val(s, suc(i'))}(prod(omega, im(s))),
+            i) = val(s, suc(i))
+            by intro b12i
+        n12ac: app(sep{p => exists i, y: p = tuple(i, y) and y = val(s, suc(i))}(prod(omega, im(s))),
+            omega, im(s))
+            and (forall i: i in omega
+            -> val(sep{p => exists i', y: p = tuple(i', y) and y = val(s, suc(i'))}(prod(omega, im(s))),
+            i) = val(s, suc(i)))
+            by both n12u, n12ab
+      n12ad: (forall i: i in omega -> val(s, suc(i)) in im(s))
+          -> app(sep{p => exists i, y: p = tuple(i, y) and y = val(s, suc(i))}(prod(omega, im(s))), omega,
+          im(s)) and (forall i: i in omega
+          -> val(sep{p => exists i', y: p = tuple(i', y) and y = val(s, suc(i'))}(prod(omega, im(s))),
+          i) = val(s, suc(i)))
+          by intro b12a
+      n12: app(sep{p => exists i, y: p = tuple(i, y) and y = val(s, suc(i))}(prod(omega, im(s))), omega,
+          im(s)) and (forall i: i in omega
+          -> val(sep{p => exists i', y: p = tuple(i', y) and y = val(s, suc(i'))}(prod(omega, im(s))),
+          i) = val(s, suc(i)))
+          by apply n12ad, n10
+      n13a: app(sep{p => exists i, y: p = tuple(i, y) and y = val(s, suc(i))}(prod(omega, im(s))), omega,
+          im(s))
+          by part n12
+      n13b: forall i: i in omega
+          -> val(sep{p => exists i', y: p = tuple(i', y) and y = val(s, suc(i'))}(prod(omega, im(s))),
+          i) = val(s, suc(i))
+          by part n12
+      n13c: app(desplazada(s), omega, im(s))                  by rewrite n11, n13a
+      n13d: forall i: i in omega -> val(desplazada(s), i) = val(s, suc(i))  by rewrite n11, n13b
+      n13: app(desplazada(s), omega, im(s))
+          and (forall i: i in omega -> val(desplazada(s), i) = val(s, suc(i)))
+          by both n13c, n13d
+    n14: app(s, omega, A) -> app(desplazada(s), omega, im(s))
+        and (forall i: i in omega -> val(desplazada(s), i) = val(s, suc(i)))
+        by intro b1b
+qed by intro b1a

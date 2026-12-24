@@ -1,0 +1,49 @@
+# lema:cadena-funciones-compatibles
+# Lema
+theorem lema_cadena_funciones_compatibles: forall F: (forall f: f in F -> fun(f)) and cadena_inc(F)
+    -> forall f, g, x: ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x)
+proof
+  box b1a: let F
+    box b1b: assume n1: (forall f: f in F -> fun(f)) and cadena_inc(F)
+      n2: forall f: f in F -> fun(f)                          by part n1
+      n3: cadena_inc(F)                                       by part n1
+      n4: forall x, y: x in F and y in F -> x subset y or y subset x  by apply def cadena_inc(F), n3
+      box b5a: let f, g, x
+        box b5b: assume n5: ((f in F and g in F) and x in dom(f)) and x in dom(g)
+          n6: f in F and g in F -> f subset g or g subset f   by n4(f, g)
+          n7a: f in F and g in F                              by part n5
+          n7: f subset g or g subset f                        by apply n6, n7a
+          n8: f in F -> fun(f)                                by n2(f)
+          n9: g in F -> fun(g)                                by n2(g)
+          n10a: f in F                                        by part n5
+          n10: fun(f)                                         by apply n8, n10a
+          n11a: g in F                                        by part n5
+          n11: fun(g)                                         by apply n9, n11a
+          n12: x in dom(f)                                    by part n5
+          n13: x in dom(g)                                    by part n5
+          n14a: fun(f) and x in dom(f)                        by both n10, n12
+          n14: tuple(x, val(f, x)) in f                       by apply prop_valor_par(f, x), n14a
+          n15a: fun(g) and x in dom(g)                        by both n11, n13
+          n15: tuple(x, val(g, x)) in g                       by apply prop_valor_par(g, x), n15a
+          box b16a: assume n16: f subset g
+            n17: forall z: z in f -> z in g                   by apply def subset(f, g), n16
+            n18: tuple(x, val(f, x)) in f -> tuple(x, val(f, x)) in g  by n17(tuple(x, val(f, x)))
+            n19: tuple(x, val(f, x)) in g                     by apply n18, n14
+            n20a: fun(g) and tuple(x, val(f, x)) in g         by both n11, n19
+            n20: val(g, x) = val(f, x)                        by apply prop_valor_caracterizacion(g, x, val(f, x)), n20a
+            n21a: val(f, x) = val(f, x)                       by refl
+            n21: val(f, x) = val(g, x)                        by rewrite n20, n21a
+          box b22a: assume n22: g subset f
+            n23: forall z: z in g -> z in f                   by apply def subset(g, f), n22
+            n24: tuple(x, val(g, x)) in g -> tuple(x, val(g, x)) in f  by n23(tuple(x, val(g, x)))
+            n25: tuple(x, val(g, x)) in f                     by apply n24, n15
+            n26a: fun(f) and tuple(x, val(g, x)) in f         by both n10, n25
+            n26: val(f, x) = val(g, x)                        by apply prop_valor_caracterizacion(f, x, val(g, x)), n26a
+          n27: val(f, x) = val(g, x)                          by cases n7, b16a, b22a
+        n28: ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x)  by intro b5b
+      n29: forall f, g, x: ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x)
+          by intro b5a
+    n30: (forall f: f in F -> fun(f)) and cadena_inc(F) -> forall f, g, x:
+        ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x)
+        by intro b1b
+qed by intro b1a

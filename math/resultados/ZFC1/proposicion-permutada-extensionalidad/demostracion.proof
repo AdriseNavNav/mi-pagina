@@ -1,0 +1,23 @@
+# prop:permutada-extensionalidad
+# Proposición
+theorem prop_permutada_extensionalidad[T(_, _)]: forall c:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall x, y:
+    (forall z: z in desc{x' => T(x, x')}(c) <-> z in desc{x' => T(y, x')}(c)) -> x = y
+proof
+  box b1a: let c
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      box b2a: let x, y
+        box b2b: assume n2: forall z: z in desc{x' => T(x, x')}(c) <-> z in desc{x => T(y, x)}(c)
+          n3: desc{x' => T(x, x')}(c) = desc{x => T(y, x)}(c)
+              by apply Ext(desc{x' => T(x, x')}(c), desc{x => T(y, x)}(c)), n2
+          n4a: (forall x': desc{x => T(desc{x'' => T(x', x'')}(c), x)}(c) = x')
+              and desc{x' => T(x, x')}(c) = desc{x => T(y, x)}(c)
+              by both n1, n3
+          n4: x = y                                           by apply lema_involucion_inyectiva{x, y => T(x, y)}(c, x, y), n4a
+        n5: (forall z: z in desc{x' => T(x, x')}(c) <-> z in desc{x => T(y, x)}(c)) -> x = y  by intro b2b
+      n6: forall x, y: (forall z: z in desc{x' => T(x, x')}(c) <-> z in desc{x' => T(y, x')}(c)) -> x = y
+          by intro b2a
+    n7: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall x, y:
+        (forall z: z in desc{x' => T(x, x')}(c) <-> z in desc{x' => T(y, x')}(c)) -> x = y
+        by intro b1b
+qed by intro b1a

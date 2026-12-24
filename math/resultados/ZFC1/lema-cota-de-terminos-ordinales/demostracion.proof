@@ -1,0 +1,61 @@
+# lema:cota-de-terminos-ordinales
+# Lema
+theorem lema_cota_de_terminos_ordinales[T(_, _)]: forall c, A:
+    (forall x: x in A -> ordinal(desc{x' => T(x, x')}(c))) -> exists beta: ordinal(beta)
+    and (forall x: x in A -> desc{x' => T(x, x')}(c) in beta)
+proof
+  box b1a: let c, A
+    box b1b: assume n1: forall x: x in A -> ordinal(desc{x' => T(x, x')}(c))
+      n2: exists f: (fun(f) and dom(f) = A) and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+          by lema_funcion_de_termino{x, y => T(x, y)}(c, A)
+      box b3a: let f; assume n3: (fun(f) and dom(f) = A)
+          and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+        n4: fun(f)                                            by part n3
+        n5: dom(f) = A                                        by part n3
+        n6: forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by part n3
+        box b7a: let z
+          box b7b: assume n7: z in im(f)
+            n8: exists x: x in dom(f) and z = val(f, x)
+                by apply prop_imagen_funcion_elementos(f, z), n4, n7
+            box b9a: let x; assume n9: x in dom(f) and z = val(f, x)
+              n10: x in dom(f)                                by part n9
+              n11: z = val(f, x)                              by part n9
+              n12: x in A                                     by rewrite n5, n10
+              n13: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by n6(x)
+              n14: val(f, x) = desc{x' => T(x, x')}(c)        by apply n13, n12
+              n15: x in A -> ordinal(desc{x' => T(x, x')}(c))  by n1(x)
+              n16: ordinal(desc{x' => T(x, x')}(c))           by apply n15, n12
+              n17a: ordinal(val(f, x))                        by rewrite n14, n16
+              n17: ordinal(z)                                 by rewrite n11, n17a
+            n18: ordinal(z)                                   by obtain n8, b9a
+          n19: z in im(f) -> ordinal(z)                       by intro b7b
+        n20: forall z: z in im(f) -> ordinal(z)               by intro b7a
+        n21: exists beta: ordinal(beta) and (forall alpha: alpha in im(f) -> alpha < beta)
+            by apply cor_conjunto_ordinales_acotado(im(f)), n20
+        box b22a: let beta; assume n22: ordinal(beta) and (forall alpha: alpha in im(f) -> alpha < beta)
+          n23: ordinal(beta)                                  by part n22
+          n24: forall alpha: alpha in im(f) -> alpha < beta   by part n22
+          box b25a: let x
+            box b25b: assume n25: x in A
+              n26: x in dom(f)                                by rewrite n5, n25
+              n27a: fun(f) and x in dom(f)                    by both n4, n26
+              n27: val(f, x) in im(f)                         by apply prop_valor_en_imagen(f, x), n27a
+              n28: val(f, x) in im(f) -> val(f, x) < beta     by n24(val(f, x))
+              n29: val(f, x) < beta                           by apply n28, n27
+              n30: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by n6(x)
+              n31: val(f, x) = desc{x' => T(x, x')}(c)        by apply n30, n25
+              n32: desc{x' => T(x, x')}(c) < beta             by rewrite n31, n29
+              n33: desc{x' => T(x, x')}(c) in beta            by apply def <(desc{x' => T(x, x')}(c), beta), n32
+            n34: x in A -> desc{x' => T(x, x')}(c) in beta    by intro b25b
+          n35: forall x: x in A -> desc{x' => T(x, x')}(c) in beta  by intro b25a
+          n36: ordinal(beta) and (forall x: x in A -> desc{x' => T(x, x')}(c) in beta)  by both n23, n35
+          n37: exists beta: ordinal(beta) and (forall x: x in A -> desc{x' => T(x, x')}(c) in beta)
+              by witness beta for n36
+        n38: exists beta: ordinal(beta) and (forall x: x in A -> desc{x' => T(x, x')}(c) in beta)
+            by obtain n21, b22a
+      n39: exists beta: ordinal(beta) and (forall x: x in A -> desc{x' => T(x, x')}(c) in beta)
+          by obtain n2, b3a
+    n40: (forall x: x in A -> ordinal(desc{x' => T(x, x')}(c))) -> exists beta: ordinal(beta)
+        and (forall x: x in A -> desc{x' => T(x, x')}(c) in beta)
+        by intro b1b
+qed by intro b1a

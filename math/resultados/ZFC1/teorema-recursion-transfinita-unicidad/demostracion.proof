@@ -1,0 +1,145 @@
+# teo:recursion-transfinita-unicidad
+# Teorema (Recursión transfinita: unicidad)
+theorem teo_recursion_transfinita_unicidad[P(_, _), Q1(_, _)]:
+    ((forall x: exists! y: P(x, y)) and (forall alpha: ordinal(alpha) -> exists! y: Q1(alpha, y)))
+    and (forall alpha, f: ordinal(alpha)
+    and ((fun(f) and dom(f) = alpha) and (forall beta: beta in alpha -> Q1(beta, val(f, beta))))
+    -> forall y: Q1(alpha, y) <-> P(f, y)) -> forall alpha: ordinal(alpha) -> forall y: Q1(alpha, y)
+    <-> exists k:
+    ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi)))) and P(k, y)
+proof
+  box b1a: assume n1:
+      ((forall x: exists! y: P(x, y)) and (forall alpha: ordinal(alpha) -> exists! y: Q1(alpha, y)))
+      and (forall alpha, f: ordinal(alpha)
+      and ((fun(f) and dom(f) = alpha) and (forall beta: beta in alpha -> Q1(beta, val(f, beta))))
+      -> forall y: Q1(alpha, y) <-> P(f, y))
+    n2: forall x: exists! y: P(x, y)                          by part n1
+    n3: forall alpha: ordinal(alpha) -> exists! y: Q1(alpha, y)  by part n1
+    n4: forall alpha, f: ordinal(alpha)
+        and ((fun(f) and dom(f) = alpha) and (forall beta: beta in alpha -> Q1(beta, val(f, beta))))
+        -> forall y: Q1(alpha, y) <-> P(f, y)
+        by part n1
+    box b5a: let alpha
+      box b5b: assume n5: ordinal(alpha)
+          and (forall beta: beta in alpha -> forall y: Q1(beta, y) <-> exists k:
+          ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+          and P(k, y))
+        n6: ordinal(alpha)                                    by part n5
+        n7: forall beta: beta in alpha -> forall y: Q1(beta, y) <-> exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)
+            by part n5
+        box b8a: let beta
+          n8: ordinal(alpha) and beta in alpha -> ordinal(beta)  by lem_elemento_ordinal(alpha, beta)
+          n9: ordinal(beta) -> exists! y: Q1(beta, y)         by n3(beta)
+          box b10a: assume n10a: beta in alpha
+            n10b: ordinal(alpha) and beta in alpha            by both n6, n10a
+            n10c: ordinal(beta)                               by apply n8, n10b
+            n10d: exists! y: Q1(beta, y)                      by apply n9, n10c
+          n10: beta in alpha -> exists! y: Q1(beta, y)        by intro b10a
+        n11: forall beta: beta in alpha -> exists! y: Q1(beta, y)  by intro b8a
+        n12: exists f: (fun(f) and dom(f) = alpha)
+            and (forall beta: beta in alpha -> Q1(beta, val(f, beta)))
+            by apply teo_reemplazo_funcion{x, y => Q1(x, y)}(alpha), n11
+        box b13a: let f; assume n13: (fun(f) and dom(f) = alpha)
+            and (forall beta: beta in alpha -> Q1(beta, val(f, beta)))
+          n14: forall beta: beta in alpha -> Q1(beta, val(f, beta))  by part n13
+          box b15a: let beta
+            box b15b: assume n15: beta in alpha
+              n16: beta in alpha -> Q1(beta, val(f, beta))    by n14(beta)
+              n17: Q1(beta, val(f, beta))                     by apply n16, n15
+              n18: beta in alpha -> forall y: Q1(beta, y) <-> exists k:
+                  ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                  and P(k, y)
+                  by n7(beta)
+              n19: forall y: Q1(beta, y) <-> exists k:
+                  ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                  and P(k, y)
+                  by apply n18, n15
+              n20: Q1(beta, val(f, beta)) <-> exists k:
+                  ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                  and P(k, val(f, beta))
+                  by n19(val(f, beta))
+              n21: exists k:
+                  ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                  and P(k, val(f, beta))
+                  by apply n20, n17
+            n22: beta in alpha -> exists k:
+                ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                and P(k, val(f, beta))
+                by intro b15b
+          n23: forall beta: beta in alpha -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(f, beta))
+              by intro b15a
+          n24a: (forall x: exists! y: P(x, y)) and ordinal(alpha)  by both n2, n6
+          n24b: fun(f) and dom(f) = alpha                     by part n13
+          n24c: (fun(f) and dom(f) = alpha)
+              and (forall beta: beta in alpha -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(f, beta)))
+              by both n24b, n23
+          n24: ((forall x: exists! y: P(x, y)) and ordinal(alpha))
+              and ((fun(f) and dom(f) = alpha)
+              and (forall beta: beta in alpha -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(f, beta))))
+              by both n24a, n24c
+          n25: ordinal(alpha)
+              and ((fun(f) and dom(f) = alpha) and (forall beta: beta in alpha -> Q1(beta, val(f, beta))))
+              -> forall y: Q1(alpha, y) <-> P(f, y)
+              by n4(alpha, f)
+          n26a: ordinal(alpha)
+              and ((fun(f) and dom(f) = alpha) and (forall beta: beta in alpha -> Q1(beta, val(f, beta))))
+              by both n6, n13
+          n26: forall y: Q1(alpha, y) <-> P(f, y)             by apply n25, n26a
+          box b27a: let y
+            n27: Q1(alpha, y) <-> P(f, y)                     by n26(y)
+            n28: (exists k:
+                ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi))))
+                and P(k, y)) <-> P(f, y)
+                by apply teo_recursion_transfinita_ecuacion{x, y => P(x, y)}(alpha, f, y), n24
+            box b29a: assume n29a: Q1(alpha, y)
+              n29b: P(f, y)                                   by apply n27, n29a
+              n29c: exists k:
+                  ((fun(k) and dom(k) = alpha)
+                  and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi)))) and P(k, y)
+                  by apply n28, n29b
+            box b29b: assume n29d: exists k:
+                ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi))))
+                and P(k, y)
+              n29e: P(f, y)                                   by apply n28, n29d
+              n29f: Q1(alpha, y)                              by apply n27, n29e
+            n29: Q1(alpha, y) <-> exists k:
+                ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi))))
+                and P(k, y)
+                by iff b29a, b29b
+          n30: forall y: Q1(alpha, y) <-> exists k:
+              ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi))))
+              and P(k, y)
+              by intro b27a
+        n31: forall y: Q1(alpha, y) <-> exists k:
+            ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)
+            by obtain n12, b13a
+      n32: ordinal(alpha)
+          and (forall beta: beta in alpha -> forall y: Q1(beta, y) <-> exists k:
+          ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)) -> forall y: Q1(alpha, y) <-> exists k:
+          ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)
+          by intro b5b
+    n33: forall alpha: ordinal(alpha)
+        and (forall beta: beta in alpha -> forall y: Q1(beta, y) <-> exists k:
+        ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+        and P(k, y)) -> forall y: Q1(alpha, y) <-> exists k:
+        ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi))))
+        and P(k, y)
+        by intro b5a
+    n34: forall alpha: ordinal(alpha) -> forall y: Q1(alpha, y) <-> exists k:
+        ((fun(k) and dom(k) = alpha) and (forall xi: xi in alpha -> P(restr(k, xi), val(k, xi))))
+        and P(k, y)
+        by apply teo_induccion_transfinita{x => forall y: Q1(x, y) <-> exists k:
+            ((fun(k) and dom(k) = x) and (forall xi: xi in x -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)}, n33
+qed by intro b1a

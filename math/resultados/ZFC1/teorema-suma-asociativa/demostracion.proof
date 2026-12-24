@@ -1,0 +1,41 @@
+# teo:suma-asociativa
+# Teorema (Asociatividad de la suma)
+theorem teo_suma_asociativa: forall m, n, k: (m in omega and n in omega) and k in omega
+    -> m + n + k = m + (n + k)
+proof
+  box b1a: let m, n, k
+    box b1b: assume n1: (m in omega and n in omega) and k in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: k in omega                                          by part n1
+      n5a: m in omega and n in omega                          by part n1
+      n5: m + n in omega                                      by apply prop_suma_en_omega(m, n), n5a
+      n6: m + n + 0 = m + n                                   by apply teo_suma_cero(m + n), n5
+      n7: n + 0 = n                                           by apply teo_suma_cero(n), n3
+      n8: m + n + 0 = m + (n + 0)                             by rewrite n7, n6
+      box b9a: let j
+        box b9b: assume n9: j in omega
+          box b10a: assume n10: m + n + j = m + (n + j)
+            n11a: m + n in omega and j in omega               by both n5, n9
+            n11: m + n + suc(j) = suc(m + n + j)              by apply teo_suma_sucesor(m + n, j), n11a
+            n12: m + n + suc(j) = suc(m + (n + j))            by rewrite n10, n11
+            n13a: n in omega and j in omega                   by both n3, n9
+            n13: n + j in omega                               by apply prop_suma_en_omega(n, j), n13a
+            n14a: m in omega and n + j in omega               by both n2, n13
+            n14: m + suc(n + j) = suc(m + (n + j))            by apply teo_suma_sucesor(m, n + j), n14a
+            n15: m + n + suc(j) = m + suc(n + j)              by rewrite n14, n12
+            n16: n + suc(j) = suc(n + j)                      by apply teo_suma_sucesor(n, j), n13a
+            n17: m + n + suc(j) = m + (n + suc(j))            by rewrite n16, n15
+          n18: m + n + j = m + (n + j) -> m + n + suc(j) = m + (n + suc(j))  by intro b10a
+        n19: j in omega -> m + n + j = m + (n + j) -> m + n + suc(j) = m + (n + suc(j))  by intro b9b
+      n20: forall j: j in omega -> m + n + j = m + (n + j) -> m + n + suc(j) = m + (n + suc(j))
+          by intro b9a
+      n21a: m + n + 0 = m + (n + 0)
+          and (forall j: j in omega -> m + n + j = m + (n + j) -> m + n + suc(j) = m + (n + suc(j)))
+          by both n8, n20
+      n21: forall j: j in omega -> m + n + j = m + (n + j)
+          by apply cor_induccion_esquema{x => m + n + x = m + (n + x)}, n21a
+      n22: k in omega -> m + n + k = m + (n + k)              by n21(k)
+      n23: m + n + k = m + (n + k)                            by apply n22, n4
+    n24: (m in omega and n in omega) and k in omega -> m + n + k = m + (n + k)  by intro b1b
+qed by intro b1a

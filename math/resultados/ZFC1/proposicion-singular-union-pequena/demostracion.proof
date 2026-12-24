@@ -1,0 +1,84 @@
+# prop:singular-union-pequena
+# Proposición
+theorem prop_singular_union_pequena: forall kappa: (cardinal(kappa) and omega <= kappa)
+    and not regular(kappa) -> exists F:
+    (dominado_est(F, kappa) and (forall x: x in F -> dominado_est(x, kappa))) and union(F) = kappa
+proof
+  box b1a: let kappa
+    box b1b: assume n1: (cardinal(kappa) and omega <= kappa) and not regular(kappa)
+      n2: cardinal(kappa)                                     by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: not regular(kappa)                                  by part n1
+      n5: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n6a: cardinal(kappa) and omega <= kappa                 by part n1
+      n6: limite(kappa)                                       by apply teo_cardinal_infinito_limite(kappa), n6a
+      n7: cofinalidad(kappa) <= kappa                         by apply cor_cofinalidad_menor_igual(kappa), n5
+      n8: ordinal(cofinalidad(kappa))                         by apply prop_cofinalidad_ordinal(kappa), n5
+      box b9a: assume n9: cofinalidad(kappa) = kappa
+        n10: (cardinal(kappa) and omega <= kappa) and cofinalidad(kappa) = kappa  by both n6a, n9
+        n11: regular(kappa)                                   by apply def regular(kappa), n10
+        n12: false                                            by apply n4, n11
+      n13: cofinalidad(kappa) != kappa                        by intro b9a
+      n14: cofinalidad(kappa) < kappa                         by apply aux_ord_dn(cofinalidad(kappa), kappa), n7, n13
+      n15: exists f: cofinal(f, cofinalidad(kappa), kappa)    by apply prop_cofinalidad_alcanzada(kappa), n5
+      box b16a: let f; assume n16: cofinal(f, cofinalidad(kappa), kappa)
+        n17: app(f, cofinalidad(kappa), kappa)
+            by apply lema_cofinal_aplicacion(f, cofinalidad(kappa), kappa), n16
+        n18: (fun(f) and dom(f) = cofinalidad(kappa)) and im(f) subset kappa
+            by apply def app(f, cofinalidad(kappa), kappa), n17
+        n19: im(f) subset kappa                               by part n18
+        n20: dominado(cofinalidad(kappa), cofinalidad(kappa))
+            by prop_dominacion_reflexiva(cofinalidad(kappa))
+        n21a: ordinal(cofinalidad(kappa)) and dominado(cofinalidad(kappa), cofinalidad(kappa))
+            by both n8, n20
+        n21b: (ordinal(cofinalidad(kappa)) and dominado(cofinalidad(kappa), cofinalidad(kappa)))
+            and app(f, cofinalidad(kappa), kappa)
+            by both n21a, n17
+        n21: dominado(im(f), cofinalidad(kappa))
+            by apply lema_imagen_de_ordinal_dominada(cofinalidad(kappa), cofinalidad(kappa), f, kappa), n21b
+        n22a: cardinal(kappa) and dominado(im(f), cofinalidad(kappa))  by both n2, n21
+        n22b: (cardinal(kappa) and dominado(im(f), cofinalidad(kappa))) and cofinalidad(kappa) < kappa
+            by both n22a, n14
+        n22: dominado_est(im(f), kappa)
+            by apply lema_dominado_por_menor(kappa, im(f), cofinalidad(kappa)), n22b
+        n23: forall x: x in im(f) -> x in kappa               by apply def subset(im(f), kappa), n19
+        box b24a: let x
+          n24: x in im(f) -> x in kappa                       by n23(x)
+          box b25a: assume n25: x in im(f)
+            n26: x in kappa                                   by apply n24, n25
+            n27: x < kappa                                    by apply def <(x, kappa), n26
+            n28: dominado(x, x)                               by prop_dominacion_reflexiva(x)
+            n29a: cardinal(kappa) and dominado(x, x)          by both n2, n28
+            n29b: (cardinal(kappa) and dominado(x, x)) and x < kappa  by both n29a, n27
+            n29: dominado_est(x, kappa)                       by apply lema_dominado_por_menor(kappa, x, x), n29b
+          n30: x in im(f) -> dominado_est(x, kappa)           by intro b25a
+        n31: forall x: x in im(f) -> dominado_est(x, kappa)   by intro b24a
+        box b32a: let x
+          n32: x in im(f) -> x in kappa                       by n23(x)
+          box b33a: assume n33: x in im(f)
+            n34: x in kappa                                   by apply n32, n33
+            n35a: ordinal(kappa) and x in kappa               by both n5, n34
+            n35: x subset kappa                               by apply lema_ordinal_contiene_elementos(kappa, x), n35a
+          n36: x in im(f) -> x subset kappa                   by intro b33a
+        n37: forall x: x in im(f) -> x subset kappa           by intro b32a
+        n38a: limite(kappa) and cofinal(f, cofinalidad(kappa), kappa)  by both n6, n16
+        n38: kappa subset union(im(f))
+            by apply lema_cubierto_por_cofinal(kappa, f, cofinalidad(kappa)), n38a
+        n39: union(im(f)) subset kappa                        by apply prop_union_minima_general(im(f), kappa), n37
+        n40a: union(im(f)) subset kappa and kappa subset union(im(f))  by both n39, n38
+        n40: union(im(f)) = kappa                             by apply teo_doble_inclusion(union(im(f)), kappa), n40a
+        n41a: dominado_est(im(f), kappa) and (forall x: x in im(f) -> dominado_est(x, kappa))
+            by both n22, n31
+        n41: (dominado_est(im(f), kappa) and (forall x: x in im(f) -> dominado_est(x, kappa)))
+            and union(im(f)) = kappa
+            by both n41a, n40
+        n42: exists F: (dominado_est(F, kappa) and (forall x: x in F -> dominado_est(x, kappa)))
+            and union(F) = kappa
+            by witness im(f) for n41
+      n43: exists F: (dominado_est(F, kappa) and (forall x: x in F -> dominado_est(x, kappa)))
+          and union(F) = kappa
+          by obtain n15, b16a
+    n44: (cardinal(kappa) and omega <= kappa) and not regular(kappa) -> exists F:
+        (dominado_est(F, kappa) and (forall x: x in F -> dominado_est(x, kappa))) and union(F) = kappa
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,42 @@
+# lema:suma-familia-par
+# Lema
+theorem lema_suma_familia_par: forall K, a, i: fun(K)
+    -> (tuple(a, i) in suma_fam(K) <-> i in dom(K) and a in val(K, i))
+proof
+  box b1a: let K, a, i
+    box b1b: assume n1: fun(K)
+      n2: suma_fam(K) = sep{p => pri(p) in val(K, seg(p))}(prod(union(im(K)), dom(K)))  by def suma_fam(K)
+      n3: pri(tuple(a, i)) = a                                by prop_primera_coordenada(a, i)
+      n4: seg(tuple(a, i)) = i                                by prop_segunda_coordenada(a, i)
+      box b5a: assume n5: tuple(a, i) in suma_fam(K)
+        n6: tuple(a, i) in sep{p => pri(p) in val(K, seg(p))}(prod(union(im(K)), dom(K)))  by rewrite n2, n5
+        n7: tuple(a, i) in prod(union(im(K)), dom(K)) and pri(tuple(a, i)) in val(K, seg(tuple(a, i)))
+            by apply prop_separacion_elementos{x => pri(x) in val(K, seg(x))}(prod(union(im(K)), dom(K)),
+                tuple(a, i)), n6
+        n8: tuple(a, i) in prod(union(im(K)), dom(K))         by part n7
+        n9: pri(tuple(a, i)) in val(K, seg(tuple(a, i)))      by part n7
+        n10a: a in val(K, seg(tuple(a, i)))                   by rewrite n3, n9
+        n10: a in val(K, i)                                   by rewrite n4, n10a
+        n11: a in union(im(K)) and i in dom(K)
+            by apply prop_par_en_producto(union(im(K)), dom(K), a, i), n8
+        n12: i in dom(K)                                      by part n11
+        n13: i in dom(K) and a in val(K, i)                   by both n12, n10
+      box b14a: assume n14: i in dom(K) and a in val(K, i)
+        n15: i in dom(K)                                      by part n14
+        n16: a in val(K, i)                                   by part n14
+        n17: exists i: i in dom(K) and a in val(K, i)         by witness i for n14
+        n18: a in union(im(K))                                by apply prop_union_familia_elementos(K, a), n1, n17
+        n19a: a in union(im(K)) and i in dom(K)               by both n18, n15
+        n19: tuple(a, i) in prod(union(im(K)), dom(K))
+            by apply prop_par_en_producto(union(im(K)), dom(K), a, i), n19a
+        n20a: pri(tuple(a, i)) in val(K, i)                   by rewrite n3, n16
+        n20: pri(tuple(a, i)) in val(K, seg(tuple(a, i)))     by rewrite n4, n20a
+        n21: tuple(a, i) in prod(union(im(K)), dom(K)) and pri(tuple(a, i)) in val(K, seg(tuple(a, i)))
+            by both n19, n20
+        n22: tuple(a, i) in sep{p => pri(p) in val(K, seg(p))}(prod(union(im(K)), dom(K)))
+            by apply prop_separacion_elementos{x => pri(x) in val(K, seg(x))}(prod(union(im(K)), dom(K)),
+                tuple(a, i)), n21
+        n23: tuple(a, i) in suma_fam(K)                       by rewrite n2, n22
+      n24: tuple(a, i) in suma_fam(K) <-> i in dom(K) and a in val(K, i)  by iff b5a, b14a
+    n25: fun(K) -> (tuple(a, i) in suma_fam(K) <-> i in dom(K) and a in val(K, i))  by intro b1b
+qed by intro b1a

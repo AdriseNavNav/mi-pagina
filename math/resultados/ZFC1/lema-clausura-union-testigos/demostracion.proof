@@ -1,0 +1,107 @@
+# lema:clausura-union-testigos
+# Lema
+theorem lema_clausura_union_testigos[P(_, _)]: forall k, epsilon, Y, x:
+    (((fun(k) and dom(k) = omega)
+    and (forall n: n in omega -> ordinal(val(k, n))
+    and ((epsilon in val(k, n)
+    and sep{x' => ordinal(x')}(im(restr(k, n)) cup union(im(restr(k, n)))) subset val(k, n))
+    and (forall x': x' in sep{x'' => ordinal(x'')}(im(restr(k, n)) cup union(im(restr(k, n))))
+    -> exists y: y in val(k, n) and P(x', y)))))
+    and (forall y: y in Y <-> exists n: n in omega and y in val(k, n))) and x in Y -> suc(x) in Y
+    and (exists y: y in Y and P(x, y))
+proof
+  box b1a: let k, epsilon, Y, x
+    box b1b: assume n1:
+        (((fun(k) and dom(k) = omega)
+        and (forall n: n in omega -> ordinal(val(k, n))
+        and ((epsilon in val(k, n)
+        and sep{x => ordinal(x)}(im(restr(k, n)) cup union(im(restr(k, n)))) subset val(k, n))
+        and (forall x': x' in sep{x => ordinal(x)}(im(restr(k, n)) cup union(im(restr(k, n))))
+        -> exists y: y in val(k, n) and P(x', y)))))
+        and (forall y: y in Y <-> exists n: n in omega and y in val(k, n))) and x in Y
+      n2: (fun(k) and dom(k) = omega)
+          and (forall n: n in omega -> ordinal(val(k, n))
+          and ((epsilon in val(k, n)
+          and sep{x => ordinal(x)}(im(restr(k, n)) cup union(im(restr(k, n)))) subset val(k, n))
+          and (forall x: x in sep{x' => ordinal(x')}(im(restr(k, n)) cup union(im(restr(k, n))))
+          -> exists y: y in val(k, n) and P(x, y))))
+          by part n1
+      n3: forall y: y in Y <-> exists n: n in omega and y in val(k, n)  by part n1
+      n4: x in Y                                              by part n1
+      n5: forall n: n in omega -> ordinal(val(k, n))
+          and ((epsilon in val(k, n)
+          and sep{x => ordinal(x)}(im(restr(k, n)) cup union(im(restr(k, n)))) subset val(k, n))
+          and (forall x: x in sep{x' => ordinal(x')}(im(restr(k, n)) cup union(im(restr(k, n))))
+          -> exists y: y in val(k, n) and P(x, y)))
+          by part n1
+      n6: x in Y <-> exists n: n in omega and x in val(k, n)  by n3(x)
+      n7: exists n: n in omega and x in val(k, n)             by apply n6, n4
+      box b8a: let n; assume n8: n in omega and x in val(k, n)
+        n9: n in omega                                        by part n8
+        n10: x in val(k, n)                                   by part n8
+        n11: suc(n) in omega                                  by apply prop_sucesor_en_omega(n), n9
+        n12a: ((fun(k) and dom(k) = omega)
+            and (forall n': n' in omega -> ordinal(val(k, n'))
+            and ((epsilon in val(k, n')
+            and sep{x => ordinal(x)}(im(restr(k, n')) cup union(im(restr(k, n')))) subset val(k, n'))
+            and (forall x: x in sep{x' => ordinal(x')}(im(restr(k, n')) cup union(im(restr(k, n'))))
+            -> exists y: y in val(k, n') and P(x, y))))) and n in omega
+            by both n2, n9
+        n12: val(k, n) in val(k, suc(n))
+            and (forall x: x in val(k, n) -> exists y: y in val(k, suc(n)) and P(x, y))
+            by apply lema_clausura_sucesion_crece{x, y => P(x, y)}(k, epsilon, n), n12a
+        n13: val(k, n) in val(k, suc(n))                      by part n12
+        n14: forall x: x in val(k, n) -> exists y: y in val(k, suc(n)) and P(x, y)  by part n12
+        n15: suc(n) in omega -> ordinal(val(k, suc(n)))
+            and ((epsilon in val(k, suc(n))
+            and sep{x => ordinal(x)}(im(restr(k, suc(n))) cup union(im(restr(k, suc(n))))) subset val(k,
+            suc(n))) and (forall x:
+            x in sep{x' => ordinal(x')}(im(restr(k, suc(n))) cup union(im(restr(k, suc(n))))) -> exists y:
+            y in val(k, suc(n)) and P(x, y)))
+            by n5(suc(n))
+        n16a: ordinal(val(k, suc(n)))
+            and ((epsilon in val(k, suc(n))
+            and sep{x => ordinal(x)}(im(restr(k, suc(n))) cup union(im(restr(k, suc(n))))) subset val(k,
+            suc(n))) and (forall x:
+            x in sep{x' => ordinal(x')}(im(restr(k, suc(n))) cup union(im(restr(k, suc(n))))) -> exists y:
+            y in val(k, suc(n)) and P(x, y)))
+            by apply n15, n11
+        n16: ordinal(val(k, suc(n)))                          by part n16a
+        n17a: ordinal(val(k, suc(n))) and val(k, n) in val(k, suc(n))  by both n16, n13
+        n17: ordinal(val(k, n))                               by apply lem_elemento_ordinal(val(k, suc(n)), val(k, n)), n17a
+        n18a: ordinal(val(k, n)) and x in val(k, n)           by both n17, n10
+        n18: ordinal(x)                                       by apply lem_elemento_ordinal(val(k, n), x), n18a
+        n19a: x < val(k, n)                                   by apply def <(x, val(k, n)), n10
+        n19b: val(k, n) < val(k, suc(n))                      by apply def <(val(k, n), val(k, suc(n))), n13
+        n19c: suc(x) <= val(k, n)                             by apply aux_odn_suc(val(k, n), x), n17, n19a
+        n19d: suc(x) < val(k, suc(n))
+            by apply aux_odn_tr_md(val(k, suc(n)), suc(x), val(k, n)), n16, n19c, n19b
+        n19: suc(x) in val(k, suc(n))                         by apply def <(suc(x), val(k, suc(n))), n19d
+        n20: suc(n) in omega and suc(x) in val(k, suc(n))     by both n11, n19
+        n21: exists n: n in omega and suc(x) in val(k, n)     by witness suc(n) for n20
+        n22: suc(x) in Y <-> exists n: n in omega and suc(x) in val(k, n)  by n3(suc(x))
+        n23: suc(x) in Y                                      by apply n22, n21
+        n24: x in val(k, n) -> exists u: u in val(k, suc(n)) and P(x, u)  by n14(x)
+        n25: exists u: u in val(k, suc(n)) and P(x, u)        by apply n24, n10
+        box b26a: let u; assume n26: u in val(k, suc(n)) and P(x, u)
+          n27: u in val(k, suc(n))                            by part n26
+          n28: suc(n) in omega and u in val(k, suc(n))        by both n11, n27
+          n29: exists n: n in omega and u in val(k, n)        by witness suc(n) for n28
+          n30: u in Y <-> exists n: n in omega and u in val(k, n)  by n3(u)
+          n31a: u in Y                                        by apply n30, n29
+          n31b: P(x, u)                                       by part n26
+          n31: u in Y and P(x, u)                             by both n31a, n31b
+          n32: exists y: y in Y and P(x, y)                   by witness u for n31
+        n33: exists y: y in Y and P(x, y)                     by obtain n25, b26a
+        n34: suc(x) in Y and (exists y: y in Y and P(x, y))   by both n23, n33
+      n35: suc(x) in Y and (exists y: y in Y and P(x, y))     by obtain n7, b8a
+    n36: (((fun(k) and dom(k) = omega)
+        and (forall n: n in omega -> ordinal(val(k, n))
+        and ((epsilon in val(k, n)
+        and sep{x => ordinal(x)}(im(restr(k, n)) cup union(im(restr(k, n)))) subset val(k, n))
+        and (forall x': x' in sep{x => ordinal(x)}(im(restr(k, n)) cup union(im(restr(k, n))))
+        -> exists y: y in val(k, n) and P(x', y)))))
+        and (forall y: y in Y <-> exists n: n in omega and y in val(k, n))) and x in Y -> suc(x) in Y
+        and (exists y: y in Y and P(x, y))
+        by intro b1b
+qed by intro b1a

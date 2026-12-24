@@ -1,0 +1,34 @@
+# lema:funcion-explicita-pares
+# Lema (Operación dada por un término)
+theorem lema_funcion_explicita_pares[T(_, _, _)]: forall c, A, B, C:
+    (forall a, b: a in A and b in B -> desc{x => T(a, b, x)}(c) in C) -> exists f: app(f, prod(A, B), C)
+    and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+proof
+  box b1a: let c, A, B, C
+    box b1b: assume n1: forall a, b: a in A and b in B -> desc{x => T(a, b, x)}(c) in C
+      box b2a: let a, b
+        box b2b: assume n2: a in A and b in B
+          n3: exists! y: y = desc{x => T(a, b, x)}(c)
+              by lema_existe_unico_termino(desc{x => T(a, b, x)}(c))
+        n4: a in A and b in B -> exists! y: y = desc{x => T(a, b, x)}(c)  by intro b2b
+      n5: forall a, b: a in A and b in B -> exists! y: y = desc{x => T(a, b, x)}(c)  by intro b2a
+      box b6a: let a, b, y
+        box b6b: assume n6: (a in A and b in B) and y = desc{x => T(a, b, x)}(c)
+          n7: a in A and b in B                               by part n6
+          n8: y = desc{x => T(a, b, x)}(c)                    by part n6
+          n9: a in A and b in B -> desc{x => T(a, b, x)}(c) in C  by n1(a, b)
+          n10: desc{x => T(a, b, x)}(c) in C                  by apply n9, n7
+          n11: y in C                                         by rewrite n8, n10
+        n12: (a in A and b in B) and y = desc{x => T(a, b, x)}(c) -> y in C  by intro b6b
+      n13: forall a, b, y: (a in A and b in B) and y = desc{x => T(a, b, x)}(c) -> y in C  by intro b6a
+      n14a: (forall a, b: a in A and b in B -> exists! y: y = desc{x => T(a, b, x)}(c))
+          and (forall a, b, y: (a in A and b in B) and y = desc{x => T(a, b, x)}(c) -> y in C)
+          by both n5, n13
+      n14: exists f: app(f, prod(A, B), C)
+          and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+          by apply lema_funcion_producto{x, y, z => z = desc{x' => T(x, y, x')}(c)}(A, B, C), n14a
+    n15: (forall a, b: a in A and b in B -> desc{x => T(a, b, x)}(c) in C) -> exists f:
+        app(f, prod(A, B), C)
+        and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+        by intro b1b
+qed by intro b1a

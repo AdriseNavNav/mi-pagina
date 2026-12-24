@@ -1,0 +1,72 @@
+# prop:limite-fuerte-es-alef-limite
+# Proposición
+theorem prop_limite_fuerte_es_alef_limite: forall kappa: lim_fuerte(kappa) and omega < kappa
+    -> exists delta: limite(delta) and kappa = alef(delta)
+proof
+  box b1a: let kappa
+    box b1b: assume n1: lim_fuerte(kappa) and omega < kappa
+      n2: lim_fuerte(kappa)                                   by part n1
+      n3: omega < kappa                                       by part n1
+      n4: (cardinal(kappa) and omega <= kappa)
+          and (forall lambda: cardinal(lambda) and lambda < kappa -> pot_card(2, lambda) < kappa)
+          by apply def lim_fuerte(kappa), n2
+      n5: cardinal(kappa)                                     by part n4
+      n6: omega <= kappa                                      by part n4
+      n7a: cardinal(kappa) and omega <= kappa                 by part n4
+      n7: exists alpha: ordinal(alpha) and kappa = alef(alpha)
+          by apply cor_cardinal_infinito_es_alef(kappa), n7a
+      box b8a: let alpha; assume n8: ordinal(alpha) and kappa = alef(alpha)
+        n9: ordinal(alpha)                                    by part n8
+        n10: kappa = alef(alpha)                              by part n8
+        n11: (alpha = 0 or (exists beta: ordinal(beta) and alpha = suc(beta))) or limite(alpha)
+            by apply prop_cero_sucesor_limite(alpha), n9
+        box b12a: assume n12: alpha = 0 or (exists beta: ordinal(beta) and alpha = suc(beta))
+          box b13a: assume n13: alpha = 0
+            n14: alef(0) = omega                              by prop_alef_cero
+            n15a: alef(alpha) = omega                         by rewrite n13, n14
+            n15: kappa = omega                                by rewrite n10, n15a
+            n16: ordinal(kappa)                               by apply prop_cardinal_es_ordinal(kappa), n5
+            n17a: omega < omega                               by rewrite n15, n3
+            n17: false                                        by apply aux_odn_irr(omega), prop_omega_ordinal, n17a
+            n18: limite(alpha)                                by absurd n17
+          box b19a: assume n19: exists beta: ordinal(beta) and alpha = suc(beta)
+            box b20a: let beta; assume n20: ordinal(beta) and alpha = suc(beta)
+              n21: ordinal(beta)                              by part n20
+              n22: alpha = suc(beta)                          by part n20
+              n23: alef(suc(beta)) = hartogs(alef(beta))      by apply prop_alef_sucesor(beta), n21
+              n24a: alef(alpha) = hartogs(alef(beta))         by rewrite n22, n23
+              n24: kappa = hartogs(alef(beta))                by rewrite n10, n24a
+              n25: cardinal(alef(beta))                       by apply teo_alef_es_cardinal(beta), n21
+              n26: ordinal(alef(beta))                        by apply prop_alef_es_ordinal(beta), n21
+              n27: alef(beta) < hartogs(alef(beta))           by apply prop_cardinal_siguiente_mayor(alef(beta)), n26
+              n28: alef(beta) < kappa                         by rewrite n24, n27
+              n29a: lim_fuerte(kappa) and cardinal(alef(beta))  by both n2, n25
+              n29b: (lim_fuerte(kappa) and cardinal(alef(beta))) and alef(beta) < kappa  by both n29a, n28
+              n29: pot_card(2, alef(beta)) < kappa
+                  by apply lema_limite_fuerte_potencia(kappa, alef(beta)), n29b
+              n30: alef(beta) < pot_card(2, alef(beta))       by apply teo_cantor_cardinales(alef(beta)), n25
+              n31: cardinal(pot_card(2, alef(beta)))          by prop_potencia_cardinal_es_cardinal(2, alef(beta))
+              n32a: cardinal(pot_card(2, alef(beta))) and alef(beta) < pot_card(2, alef(beta))
+                  by both n31, n30
+              n32: hartogs(alef(beta)) <= pot_card(2, alef(beta))
+                  by apply prop_cardinal_siguiente_minimo(pot_card(2, alef(beta)), alef(beta)), n32a
+              n33: kappa <= pot_card(2, alef(beta))           by rewrite n24, n32
+              n34: ordinal(kappa)                             by apply prop_cardinal_es_ordinal(kappa), n5
+              n35a: ordinal(pot_card(2, alef(beta)))
+                  by apply prop_cardinal_es_ordinal(pot_card(2, alef(beta))), n31
+              n35b: pot_card(2, alef(beta)) < pot_card(2, alef(beta))
+                  by apply aux_odn_tr_dm(pot_card(2, alef(beta)), pot_card(2, alef(beta)), kappa), n35a,
+                      n29, n33
+              n35: false                                      by apply aux_odn_irr(pot_card(2, alef(beta))), n35a, n35b
+              n36: limite(alpha)                              by absurd n35
+            n37: limite(alpha)                                by obtain n19, b20a
+          n38: limite(alpha)                                  by cases n12, b13a, b19a
+        box b39a: assume n39: limite(alpha)
+          n40: limite(alpha)                                  by n39
+        n41: limite(alpha)                                    by cases n11, b12a, b39a
+        n42: limite(alpha) and kappa = alef(alpha)            by both n41, n10
+        n43: exists delta: limite(delta) and kappa = alef(delta)  by witness alpha for n42
+      n44: exists delta: limite(delta) and kappa = alef(delta)  by obtain n7, b8a
+    n45: lim_fuerte(kappa) and omega < kappa -> exists delta: limite(delta) and kappa = alef(delta)
+        by intro b1b
+qed by intro b1a

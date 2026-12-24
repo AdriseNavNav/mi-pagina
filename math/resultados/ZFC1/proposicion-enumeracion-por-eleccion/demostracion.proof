@@ -1,0 +1,130 @@
+# prop:enumeracion-por-eleccion
+# Proposición
+theorem prop_enumeracion_por_eleccion: forall c, A: elec(c, dif(power(A), pair(empty, empty)))
+    -> exists beta: ordinal(beta) and equip(A, beta)
+proof
+  box b1a: let c, A
+    box b1b: assume n1: elec(c, dif(power(A), pair(empty, empty)))
+      n2: exists theta: ordinal(theta)
+          and (exists h:
+          ((fun(h) and dom(h) = theta)
+          and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+          and dif(A, im(h)) = empty)
+          by apply lema_enumeracion_termina(c, A), n1
+      n3: exists theta:
+          (ordinal(theta)
+          and (exists h:
+          ((fun(h) and dom(h) = theta)
+          and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+          and dif(A, im(h)) = empty))
+          and (forall xi: xi in theta
+          -> not (exists h:
+          ((fun(h) and dom(h) = xi)
+          and (forall zeta: zeta in xi -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+          and dif(A, im(h)) = empty))
+          by apply teo_minimo_ordinales{x => exists h:
+              ((fun(h) and dom(h) = x)
+              and (forall zeta: zeta in x -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+              and dif(A, im(h)) = empty}, n2
+      box b4a: let theta; assume n4:
+          (ordinal(theta)
+          and (exists h:
+          ((fun(h) and dom(h) = theta)
+          and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+          and dif(A, im(h)) = empty))
+          and (forall xi: xi in theta
+          -> not (exists h:
+          ((fun(h) and dom(h) = xi)
+          and (forall zeta: zeta in xi -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+          and dif(A, im(h)) = empty))
+        n5: ordinal(theta)                                    by part n4
+        n6: exists h:
+            ((fun(h) and dom(h) = theta)
+            and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+            and dif(A, im(h)) = empty
+            by part n4
+        n7: forall xi: xi in theta
+            -> not (exists h:
+            ((fun(h) and dom(h) = xi)
+            and (forall zeta: zeta in xi -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+            and dif(A, im(h)) = empty)
+            by part n4
+        box b8a: let h; assume n8:
+            ((fun(h) and dom(h) = theta)
+            and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+            and dif(A, im(h)) = empty
+          n9: (fun(h) and dom(h) = theta)
+              and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))
+              by part n8
+          n10: dif(A, im(h)) = empty                          by part n8
+          box b11a: let xi
+            box b11b: assume n11: xi in theta
+              n12a: ordinal(theta) and xi in theta            by both n5, n11
+              n12: ordinal(xi)                                by apply lem_elemento_ordinal(theta, xi), n12a
+              n13a: xi < theta                                by apply def <(xi, theta), n11
+              n13b: xi <= theta                               by apply aux_ord_md(xi, theta), n13a
+              n13: xi subset theta                            by apply aux_odn_dsub(theta, xi), n5, n13b
+              n14a: ordinal(xi)
+                  and ((fun(h) and dom(h) = theta)
+                  and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+                  by both n12, n9
+              n14b: (ordinal(xi)
+                  and ((fun(h) and dom(h) = theta)
+                  and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+                  and xi subset theta
+                  by both n14a, n13
+              n14: (fun(restr(h, xi)) and dom(restr(h, xi)) = xi)
+                  and (forall zeta: zeta in xi
+                  -> val(restr(h, xi), zeta) = val(c, dif(A, im(restr(restr(h, xi), zeta)))))
+                  by apply lema_aproximacion_restriccion{x, y => y = val(c, dif(A, im(x)))}(xi, h, theta),
+                      n14b
+              n15: xi in theta
+                  -> not (exists h:
+                  ((fun(h) and dom(h) = xi)
+                  and (forall zeta: zeta in xi -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+                  and dif(A, im(h)) = empty)
+                  by n7(xi)
+              box b16a: assume n16: dif(A, im(restr(h, xi))) = empty
+                n17: ((fun(restr(h, xi)) and dom(restr(h, xi)) = xi)
+                    and (forall zeta: zeta in xi
+                    -> val(restr(h, xi), zeta) = val(c, dif(A, im(restr(restr(h, xi), zeta))))))
+                    and dif(A, im(restr(h, xi))) = empty
+                    by both n14, n16
+                n18: exists h:
+                    ((fun(h) and dom(h) = xi)
+                    and (forall zeta: zeta in xi -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+                    and dif(A, im(h)) = empty
+                    by witness restr(h, xi) for n17
+                n19: false                                    by apply n15, n11, n18
+              n20: dif(A, im(restr(h, xi))) != empty          by intro b16a
+            n21: xi in theta -> dif(A, im(restr(h, xi))) != empty  by intro b11b
+          n22: forall zeta: zeta in theta -> dif(A, im(restr(h, zeta))) != empty  by intro b11a
+          n23a: elec(c, dif(power(A), pair(empty, empty))) and ordinal(theta)  by both n1, n5
+          n23b: (elec(c, dif(power(A), pair(empty, empty))) and ordinal(theta))
+              and ((fun(h) and dom(h) = theta)
+              and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+              by both n23a, n9
+          n23c: ((elec(c, dif(power(A), pair(empty, empty))) and ordinal(theta))
+              and ((fun(h) and dom(h) = theta)
+              and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+              and (forall zeta: zeta in theta -> dif(A, im(restr(h, zeta))) != empty)
+              by both n23b, n22
+          n23: app(h, theta, A) and iny(h)                    by apply lema_enumeracion_inyectiva(c, A, theta, h), n23c
+          n24: app(h, theta, A)                               by part n23
+          n25: (fun(h) and dom(h) = theta) and im(h) subset A  by apply def app(h, theta, A), n24
+          n26: im(h) subset A                                 by part n25
+          n27: A subset im(h)                                 by apply prop_inclusion_diferencia(A, im(h)), n10
+          n28a: im(h) subset A and A subset im(h)             by both n26, n27
+          n28: im(h) = A                                      by apply teo_doble_inclusion(im(h), A), n28a
+          n29: (app(h, theta, A) and iny(h)) and im(h) = A    by both n23, n28
+          n30: biy(h, theta, A)                               by apply lema_biyectiva_de_partes(h, theta, A), n29
+          n31: exists f: biy(f, theta, A)                     by witness h for n30
+          n32: equip(theta, A)                                by apply def equip(theta, A), n31
+          n33: equip(A, theta)                                by apply prop_equipotencia_simetrica(theta, A), n32
+          n34: ordinal(theta) and equip(A, theta)             by both n5, n33
+          n35: exists theta: ordinal(theta) and equip(A, theta)  by witness theta for n34
+        n36: exists theta: ordinal(theta) and equip(A, theta)  by obtain n6, b8a
+      n37: exists theta: ordinal(theta) and equip(A, theta)   by obtain n3, b4a
+    n38: elec(c, dif(power(A), pair(empty, empty))) -> exists theta: ordinal(theta) and equip(A, theta)
+        by intro b1b
+qed by intro b1a

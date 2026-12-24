@@ -1,0 +1,69 @@
+# lema:bien-fundada-por-isomorfismo
+# Lema
+theorem lema_bien_fundada_por_isomorfismo: forall h, A, R, B, Q: isomorfismo(h, A, R, B, Q)
+    and bien_fundada(Q, B) -> bien_fundada(R, A)
+proof
+  box b1a: let h, A, R, B, Q
+    box b1b: assume n1: isomorfismo(h, A, R, B, Q) and bien_fundada(Q, B)
+      n2: isomorfismo(h, A, R, B, Q)                          by part n1
+      n3: bien_fundada(Q, B)                                  by part n1
+      n4: forall X: X subset B and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in Q)
+          by apply def bien_fundada(Q, B), n3
+      n5: app(h, A, B)                                        by apply lema_iso_aplicacion(h, A, R, B, Q), n2
+      n6: (fun(h) and dom(h) = A) and im(h) subset B          by apply def app(h, A, B), n5
+      n7: fun(h)                                              by part n6
+      n8: dom(h) = A                                          by part n6
+      box b9a: let X
+        box b9b: assume n9: X subset A and X != empty
+          n10: X subset A                                     by part n9
+          n11: X != empty                                     by part n9
+          n12: exists x: x in X                               by apply prop_no_vacio(X), n11
+          box b13a: let x; assume n13: x in X
+            n14a: X subset A and x in X                       by both n10, n13
+            n14: x in A                                       by apply lema_elemento_de_contenido(X, A, x), n14a
+            n15: x in dom(h)                                  by rewrite n8, n14
+            n16: val(h, x) = val(h, x)                        by refl
+            n17a: x in X and x in dom(h)                      by both n13, n15
+            n17: (x in X and x in dom(h)) and val(h, x) = val(h, x)  by both n17a, n16
+            n18: exists u: (u in X and u in dom(h)) and val(h, x) = val(h, u)  by witness x for n17
+            n19: val(h, x) in imagen(h, X)                    by apply prop_imagen_funcion_conjunto(h, val(h, x), X), n7, n18
+            n20: exists y: y in imagen(h, X)                  by witness val(h, x) for n19
+          n21: exists y: y in imagen(h, X)                    by obtain n12, b13a
+          n22: imagen(h, X) != empty                          by apply prop_no_vacio(imagen(h, X)), n21
+          box b23a: let y
+            box b23b: assume n23: y in imagen(h, X)
+              n24: exists u: (u in X and u in dom(h)) and y = val(h, u)
+                  by apply prop_imagen_funcion_conjunto(h, y, X), n7, n23
+              box b25a: let u; assume n25: (u in X and u in dom(h)) and y = val(h, u)
+                n26: u in X                                   by part n25
+                n27: y = val(h, u)                            by part n25
+                n28a: X subset A and u in X                   by both n10, n26
+                n28: u in A                                   by apply lema_elemento_de_contenido(X, A, u), n28a
+                n29a: app(h, A, B) and u in A                 by both n5, n28
+                n29: val(h, u) in B                           by apply prop_aplicacion_valor(h, A, B, u), n29a
+                n30: y in B                                   by rewrite n27, n29
+              n31: y in B                                     by obtain n24, b25a
+            n32: y in imagen(h, X) -> y in B                  by intro b23b
+          n33: forall y: y in imagen(h, X) -> y in B          by intro b23a
+          n34: imagen(h, X) subset B                          by apply def subset(imagen(h, X), B), n33
+          n35: imagen(h, X) subset B and imagen(h, X) != empty -> exists m: m in imagen(h, X)
+              and (forall x: x in imagen(h, X) -> not tuple(x, m) in Q)
+              by n4(imagen(h, X))
+          n36a: imagen(h, X) subset B and imagen(h, X) != empty  by both n34, n22
+          n36: exists m: m in imagen(h, X) and (forall x: x in imagen(h, X) -> not tuple(x, m) in Q)
+              by apply n35, n36a
+          n37a: isomorfismo(h, A, R, B, Q) and X subset A     by both n2, n10
+          n37b: (isomorfismo(h, A, R, B, Q) and X subset A)
+              and (exists m: m in imagen(h, X) and (forall x: x in imagen(h, X) -> not tuple(x, m) in Q))
+              by both n37a, n36
+          n37: exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)
+              by apply lema_minimo_por_isomorfismo(h, A, R, B, Q, X), n37b
+        n38: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)
+            by intro b9b
+      n39: forall X: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in R)
+          by intro b9a
+      n40: bien_fundada(R, A)                                 by apply def bien_fundada(R, A), n39
+    n41: isomorfismo(h, A, R, B, Q) and bien_fundada(Q, B) -> bien_fundada(R, A)  by intro b1b
+qed by intro b1a

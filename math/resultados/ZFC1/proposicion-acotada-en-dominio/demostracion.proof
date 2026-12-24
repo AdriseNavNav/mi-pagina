@@ -1,0 +1,35 @@
+# prop:acotada-en-dominio
+# Proposición
+theorem prop_acotada_en_dominio: forall R, a: a in dom(R) <-> exists p: p in R
+    and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+proof
+  box b1a: let R, a
+    n1: a in dom(R) <-> exists b: tuple(a, b) in R            by prop_dominio_elementos(R, a)
+    box b2a: assume n2: a in dom(R)
+      n3: exists b: tuple(a, b) in R                          by apply n1, n2
+      box b4a: let b; assume n4: tuple(a, b) in R
+        n5: tuple(a, b) = tuple(a, b)                         by refl
+        n6: exists z: tuple(a, b) = tuple(a, z)               by witness b for n5
+        n7: exists u: u in tuple(a, b) and (exists y: y in u and tuple(a, b) = tuple(a, y))
+            by apply lema_primera_componente_acotada(tuple(a, b), a), n6
+        n8: tuple(a, b) in R
+            and (exists u: u in tuple(a, b) and (exists y: y in u and tuple(a, b) = tuple(a, y)))
+            by both n4, n7
+        n9: exists p: p in R and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+            by witness tuple(a, b) for n8
+      n10: exists p: p in R and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+          by obtain n3, b4a
+    box b11a: assume n11: exists p: p in R and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+      box b12a: let p; assume n12: p in R and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+        n13: p in R                                           by part n12
+        n14: exists u: u in p and (exists y: y in u and p = tuple(a, y))  by part n12
+        n15: exists b: p = tuple(a, b)                        by apply lema_primera_componente_acotada(p, a), n14
+        box b16a: let b; assume n16: p = tuple(a, b)
+          n17: tuple(a, b) in R                               by rewrite n16, n13
+          n18: exists b: tuple(a, b) in R                     by witness b for n17
+        n19: exists b: tuple(a, b) in R                       by obtain n15, b16a
+      n20: exists b: tuple(a, b) in R                         by obtain n11, b12a
+      n21: a in dom(R)                                        by apply n1, n20
+    n22: a in dom(R) <-> exists p: p in R and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+        by iff b2a, b11a
+qed by intro b1a

@@ -1,0 +1,35 @@
+# teo:palomar
+# Teorema (Principio del palomar)
+theorem teo_palomar: forall m, n: (m in omega and n in omega) and dominado(m, n) -> m <= n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: (m in omega and n in omega) and dominado(m, n)
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: dominado(m, n)                                      by part n1
+      n5a: m in omega and n in omega                          by part n1
+      n5: (m < n or m = n) or n < m                           by apply teo_tricotomia(m, n), n5a
+      box b6a: assume n6: n < m
+        n7a: m in omega and n < m                             by both n2, n6
+        n7: suc(n) <= m                                       by apply lem_menor_sucesor_menor_igual(m, n), n7a
+        n8: suc(n) in omega                                   by apply prop_sucesor_en_omega(n), n3
+        n9a: suc(n) in omega and m in omega                   by both n8, n2
+        n9: suc(n) <= m <-> suc(n) subset m                   by apply cor_menor_igual_inclusion(suc(n), m), n9a
+        n10: suc(n) subset m                                  by apply n9, n7
+        n11: dominado(suc(n), m)                              by apply prop_inclusion_dominacion(suc(n), m), n10
+        n12a: dominado(suc(n), m) and dominado(m, n)          by both n11, n4
+        n12: dominado(suc(n), n)                              by apply prop_dominacion_transitiva(suc(n), m, n), n12a
+        n13: not dominado(suc(n), n)                          by apply lema_palomar_sucesor(n), n3
+        n14: false                                            by apply n13, n12
+      n15: not n < m                                          by intro b6a
+      box b16a: assume n16a: m < n
+        n16b: m < n or m = n                                  by either n16a
+      box b16b: assume n16c: m = n
+        n16d: m < n or m = n                                  by either n16c
+      box b16c: assume n16e: n < m
+        n16f: false                                           by apply n15, n16e
+        n16g: m < n or m = n                                  by absurd n16f
+      n16: m < n or m = n                                     by cases n5, b16a, b16b, b16c
+      n17: m <= n                                             by apply def <=(m, n), n16
+    n18: (m in omega and n in omega) and dominado(m, n) -> m <= n  by intro b1b
+qed by intro b1a

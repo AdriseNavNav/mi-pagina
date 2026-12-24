@@ -1,0 +1,104 @@
+# teo:polinomio-suma-monomios
+# Teorema (Todo polinomio es suma de monomios)
+theorem teo_polinomio_suma_monomios: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+    uno_P, p, t, n:
+    (((((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and app(t, omega, P)) and (forall i: i in omega -> val(t, i) = monomio(A, cero_A, val(p, i), i)))
+    and n in omega) and grado_men(cero_A, p, n) -> p = suma_fin(P, mas_P, cero_P, t, n)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p, t, n
+    box b1b: assume n1:
+        (((((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and app(t, omega, P)) and (forall i: i in omega -> val(t, i) = monomio(A, cero_A, val(p, i), i)))
+        and n in omega) and grado_men(cero_A, p, n)
+      n2: forall i: i in omega -> val(t, i) = monomio(A, cero_A, val(p, i), i)  by part n1
+      n3: n in omega                                          by part n1
+      n4: grado_men(cero_A, p, n)                             by part n1
+      box b5a: let k
+        box b5b: assume n5: k in omega
+          n6a: anillo(A, mas_A, por_A, cero_A, uno_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+              by part n1
+          n6b: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+          n6c: p in P                                         by part n1
+          n6d: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+              by both n6b, n6c
+          n6e: app(p, omega, A)
+              by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                  uno_A, p), n6d
+          n6f: (anillo(A, mas_A, por_A, cero_A, uno_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+              and app(p, omega, A)
+              by both n6a, n6e
+          n6g: app(t, omega, P)                               by part n1
+          n6h: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+              and app(p, omega, A)) and app(t, omega, P)
+              by both n6f, n6g
+          n6i: (((anillo(A, mas_A, por_A, cero_A, uno_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+              and app(p, omega, A)) and app(t, omega, P))
+              and (forall i: i in omega -> val(t, i) = monomio(A, cero_A, val(p, i), i))
+              by both n6h, n2
+          n6j: ((((anillo(A, mas_A, por_A, cero_A, uno_A)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+              and app(p, omega, A)) and app(t, omega, P))
+              and (forall i: i in omega -> val(t, i) = monomio(A, cero_A, val(p, i), i))) and k in omega
+              by both n6i, n5
+          n6k: forall n: n in omega -> (k < n -> val(suma_fin(P, mas_P, cero_P, t, n), k) = val(p, k))
+              and (n <= k -> val(suma_fin(P, mas_P, cero_P, t, n), k) = cero_A)
+              by apply lema_suma_monomios_valor(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+                  uno_P, p, t, k), n6j
+          n6: (k < n -> val(suma_fin(P, mas_P, cero_P, t, n), k) = val(p, k))
+              and (n <= k -> val(suma_fin(P, mas_P, cero_P, t, n), k) = cero_A)
+              by apply n6k(n), n3
+          n7: k < n or not k < n                              by ej_tercio_excluso{k < n}
+          box b8a: assume n8: k < n
+            n9a: k < n -> val(suma_fin(P, mas_P, cero_P, t, n), k) = val(p, k)  by part n6
+            n9: val(suma_fin(P, mas_P, cero_P, t, n), k) = val(p, k)  by apply n9a, n8
+            n10a: val(p, k) = val(p, k)                       by refl
+            n10: val(p, k) = val(suma_fin(P, mas_P, cero_P, t, n), k)  by rewrite n9, n10a
+          box b11a: assume n11: not k < n
+            n12: n <= k                                       by apply aux_nat_nm(k, n), n5, n3, n11
+            n13a: n <= k -> val(suma_fin(P, mas_P, cero_P, t, n), k) = cero_A  by part n6
+            n13: val(suma_fin(P, mas_P, cero_P, t, n), k) = cero_A  by apply n13a, n12
+            n14a: grado_men(cero_A, p, n) and k in omega      by both n4, n5
+            n14b: (grado_men(cero_A, p, n) and k in omega) and n <= k  by both n14a, n12
+            n14: val(p, k) = cero_A                           by apply prop_grado_menor_valor(cero_A, p, n, k), n14b
+            n15: val(p, k) = val(suma_fin(P, mas_P, cero_P, t, n), k)  by rewrite n13, n14
+          n16: val(p, k) = val(suma_fin(P, mas_P, cero_P, t, n), k)  by cases n7, b8a, b11a
+        n17: k in omega -> val(p, k) = val(suma_fin(P, mas_P, cero_P, t, n), k)  by intro b5b
+      n18: forall k: k in omega -> val(p, k) = val(suma_fin(P, mas_P, cero_P, t, n), k)  by intro b5a
+      n19a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n19b: grupo(P, mas_P, cero_P)
+          by apply lema_polinomios_grupo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n19a
+      n19c: app(t, omega, P)                                  by part n1
+      n19d: grupo(P, mas_P, cero_P) and app(t, omega, P)      by both n19b, n19c
+      n19e: (grupo(P, mas_P, cero_P) and app(t, omega, P)) and n in omega  by both n19d, n3
+      n19: suma_fin(P, mas_P, cero_P, t, n) in P
+          by apply prop_suma_finita_cerrada(P, mas_P, cero_P, t, n), n19e
+      n20a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n20b: p in P                                            by part n1
+      n20c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n20a, n20b
+      n20d: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+          and suma_fin(P, mas_P, cero_P, t, n) in P
+          by both n20c, n19
+      n20e: ((polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+          and suma_fin(P, mas_P, cero_P, t, n) in P)
+          and (forall k: k in omega -> val(p, k) = val(suma_fin(P, mas_P, cero_P, t, n), k))
+          by both n20d, n18
+      n20: p = suma_fin(P, mas_P, cero_P, t, n)
+          by apply prop_polinomios_iguales(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p, suma_fin(P, mas_P, cero_P, t, n)), n20e
+    n21: (((((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and app(t, omega, P)) and (forall i: i in omega -> val(t, i) = monomio(A, cero_A, val(p, i), i)))
+        and n in omega) and grado_men(cero_A, p, n) -> p = suma_fin(P, mas_P, cero_P, t, n)
+        by intro b1b
+qed by intro b1a

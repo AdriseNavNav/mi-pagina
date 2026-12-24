@@ -1,0 +1,51 @@
+# prop:limite-escala
+# Proposición
+theorem prop_limite_escala: forall x, a, c, z: ((converge(x, a) and c in RR) and app(z, omega, RR))
+    and (forall n: n in omega -> val(z, n) = val(por_RR, tuple(c, val(x, n))))
+    -> converge(z, val(por_RR, tuple(c, a)))
+proof
+  box b1a: let x, a, c, z
+    box b1b: assume n1: ((converge(x, a) and c in RR) and app(z, omega, RR))
+        and (forall n: n in omega -> val(z, n) = val(por_RR, tuple(c, val(x, n))))
+      n2: converge(x, a)                                      by part n1
+      n3: c in RR                                             by part n1
+      n4: app(z, omega, RR)                                   by part n1
+      n5: forall n: n in omega -> val(z, n) = val(por_RR, tuple(c, val(x, n)))  by part n1
+      n6: app(prod(omega, pair(c, c)), omega, RR)             by apply lema_constante_aplicacion(c, RR, omega), n3
+      box b7a: let n
+        box b7b: assume n7: n in omega
+          n8: val(prod(omega, pair(c, c)), n) = c             by apply lema_constante_valor(n, omega, c), n7
+        n9: n in omega -> val(prod(omega, pair(c, c)), n) = c  by intro b7b
+      n10: forall n: n in omega -> val(prod(omega, pair(c, c)), n) = c  by intro b7a
+      n11a: app(prod(omega, pair(c, c)), omega, RR) and c in RR  by both n6, n3
+      n11b: (app(prod(omega, pair(c, c)), omega, RR) and c in RR)
+          and (forall n: n in omega -> val(prod(omega, pair(c, c)), n) = c)
+          by both n11a, n10
+      n11: converge(prod(omega, pair(c, c)), c)
+          by apply prop_limite_constante(prod(omega, pair(c, c)), c), n11b
+      box b12a: let n
+        box b12b: assume n12: n in omega
+          n13: n in omega -> val(z, n) = val(por_RR, tuple(c, val(x, n)))  by n5(n)
+          n14: val(z, n) = val(por_RR, tuple(c, val(x, n)))   by apply n13, n12
+          n15: val(prod(omega, pair(c, c)), n) = c            by apply lema_constante_valor(n, omega, c), n12
+          n16: val(z, n) = val(por_RR, tuple(val(prod(omega, pair(c, c)), n), val(x, n)))
+              by rewrite n15, n14
+        n17: n in omega -> val(z, n) = val(por_RR, tuple(val(prod(omega, pair(c, c)), n), val(x, n)))
+            by intro b12b
+      n18: forall n: n in omega
+          -> val(z, n) = val(por_RR, tuple(val(prod(omega, pair(c, c)), n), val(x, n)))
+          by intro b12a
+      n19a: converge(prod(omega, pair(c, c)), c) and converge(x, a)  by both n11, n2
+      n19b: (converge(prod(omega, pair(c, c)), c) and converge(x, a)) and app(z, omega, RR)
+          by both n19a, n4
+      n19c: ((converge(prod(omega, pair(c, c)), c) and converge(x, a)) and app(z, omega, RR))
+          and (forall n: n in omega
+          -> val(z, n) = val(por_RR, tuple(val(prod(omega, pair(c, c)), n), val(x, n))))
+          by both n19b, n18
+      n19: converge(z, val(por_RR, tuple(c, a)))
+          by apply prop_limite_producto(prod(omega, pair(c, c)), c, x, a, z), n19c
+    n20: ((converge(x, a) and c in RR) and app(z, omega, RR))
+        and (forall n: n in omega -> val(z, n) = val(por_RR, tuple(c, val(x, n))))
+        -> converge(z, val(por_RR, tuple(c, a)))
+        by intro b1b
+qed by intro b1a

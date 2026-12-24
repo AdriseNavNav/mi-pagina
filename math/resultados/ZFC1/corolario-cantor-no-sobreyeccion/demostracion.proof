@@ -1,0 +1,34 @@
+# cor:cantor-no-sobreyeccion
+# Corolario
+theorem cor_cantor_no_sobreyeccion: forall f, A: not sobre(f, A, power(A))
+proof
+  box b0: let f, A
+    box b1_25: assume n1: sobre(f, A, power(A))
+      n2: app(f, A, power(A)) and im(f) = power(A)            by apply def sobre(f, A, power(A)), n1
+      n3: app(f, A, power(A))                                 by part n2
+      n4: im(f) = power(A)                                    by part n2
+      n5: (fun(f) and dom(f) = A) and im(f) subset power(A)   by apply def app(f, A, power(A)), n3
+      n6: fun(f)                                              by part n5
+      n7: dom(f) = A                                          by part n5
+      n8: exists D: D subset A and (forall a: a in A -> val(f, a) != D)    by teo_cantor(A, f)
+      box b9_24: let D; assume n9: D subset A and (forall a: a in A -> val(f, a) != D)
+        n10: D subset A                                       by part n9
+        n11: forall a: a in A -> val(f, a) != D               by part n9
+        n12: D in power(A)                                    by apply prop_potencia_elementos(A, D), n10
+        n13: D in im(f)                                       by rewrite n4, n12
+        n14: D in im(f) <-> exists a: a in dom(f) and D = val(f, a)
+            by apply prop_imagen_funcion_elementos(f, D), n6
+        n15: exists a: a in dom(f) and D = val(f, a)          by apply n14, n13
+        box b16_23: let a; assume n16: a in dom(f) and D = val(f, a)
+          n17: a in dom(f)                                    by part n16
+          n18: D = val(f, a)                                  by part n16
+          n19: a in A                                         by rewrite n7, n17
+          n20: a in A -> val(f, a) != D                       by n11(a)
+          n21: a in A -> val(f, a) != val(f, a)               by rewrite n18, n20
+          n22: val(f, a) = val(f, a)                          by refl
+          n23a: val(f, a) != val(f, a)                        by apply n21, n19
+          n23: false                                          by apply n23a, n22
+        n24: false                                            by obtain n15, b16_23
+      n25: false                                              by obtain n8, b9_24
+    n26: not sobre(f, A, power(A))                            by intro b1_25
+qed by intro b0

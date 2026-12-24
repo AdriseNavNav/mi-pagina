@@ -1,0 +1,56 @@
+# prop:normal-creciente-debil
+# Proposición
+theorem prop_normal_creciente_debil[U(_, _)]: forall c, beta, alpha:
+    ((((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+    and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+    and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+    xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(beta)) and alpha <= beta
+    -> desc{x => U(alpha, x)}(c) <= desc{x => U(beta, x)}(c)
+proof
+  box b1a: let c, beta, alpha
+    box b1b: assume n1:
+        ((((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+        and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+        and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+        xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(beta)) and alpha <= beta
+      n2: ((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+          and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+          and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c))
+          by part n1
+      n3: alpha <= beta                                       by part n1
+      n4: forall beta: ordinal(beta) -> forall xi: xi in beta
+          -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+          by apply teo_normal_creciente{x, y => U(x, y)}(c), n2
+      n5: ordinal(beta) -> forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+          by n4(beta)
+      n6a: ordinal(beta)                                      by part n1
+      n6: forall xi: xi in beta -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)  by apply n5, n6a
+      n7: alpha < beta or alpha = beta                        by apply def <=(alpha, beta), n3
+      n8: desc{x => U(alpha, x)}(c) <= desc{x => U(beta, x)}(c)
+          <-> desc{x => U(alpha, x)}(c) < desc{x => U(beta, x)}(c)
+          or desc{x => U(alpha, x)}(c) = desc{x => U(beta, x)}(c)
+          by def <=(desc{x => U(alpha, x)}(c), desc{x => U(beta, x)}(c))
+      box b9a: assume n9: alpha < beta
+        n10: alpha in beta                                    by apply def <(alpha, beta), n9
+        n11: alpha in beta -> desc{x => U(alpha, x)}(c) < desc{x => U(beta, x)}(c)  by n6(alpha)
+        n12a: desc{x => U(alpha, x)}(c) < desc{x => U(beta, x)}(c)  by apply n11, n10
+        n12b: desc{x => U(alpha, x)}(c) < desc{x => U(beta, x)}(c)
+            or desc{x => U(alpha, x)}(c) = desc{x => U(beta, x)}(c)
+            by either n12a
+        n12: desc{x => U(alpha, x)}(c) <= desc{x => U(beta, x)}(c)  by apply n8, n12b
+      box b13a: assume n13: alpha = beta
+        n14: desc{x => U(alpha, x)}(c) = desc{x => U(alpha, x)}(c)  by refl
+        n15: desc{x => U(alpha, x)}(c) = desc{x => U(beta, x)}(c)  by rewrite n13, n14
+        n16a: desc{x => U(alpha, x)}(c) < desc{x => U(beta, x)}(c)
+            or desc{x => U(alpha, x)}(c) = desc{x => U(beta, x)}(c)
+            by either n15
+        n16: desc{x => U(alpha, x)}(c) <= desc{x => U(beta, x)}(c)  by apply n8, n16a
+      n17: desc{x => U(alpha, x)}(c) <= desc{x => U(beta, x)}(c)  by cases n7, b9a, b13a
+    n18: ((((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+        and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+        and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+        xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(beta)) and alpha <= beta
+        -> desc{x => U(alpha, x)}(c) <= desc{x => U(beta, x)}(c)
+        by intro b1b
+qed by intro b1a

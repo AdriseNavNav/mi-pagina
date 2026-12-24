@@ -1,0 +1,51 @@
+# prop:factorial-positivo
+# Proposición
+theorem prop_factorial_positivo: forall n: n in omega -> 0 < fact(n)
+proof
+  n1: fact(0) = 1                                             by prop_factorial_cero
+  n2a: 0 < 1                                                  by rewrite def 1, prop_menor_que_sucesor(0)
+  n2: 0 < fact(0)                                             by rewrite n1, n2a
+  box b3a: let n
+    box b3b: assume n3: n in omega and 0 < fact(n)
+      n4: n in omega                                          by part n3
+      n5: 0 < fact(n)                                         by part n3
+      n6: fact(suc(n)) = fact(n) * suc(n)                     by apply prop_factorial_sucesor(n), n4
+      n7a: suc(n) in omega                                    by apply prop_sucesor_en_omega(n), n4
+      n7b: fact(suc(n)) in omega                              by apply prop_factorial_natural(suc(n)), n7a
+      n7c: fact(n) in omega                                   by apply prop_factorial_natural(n), n4
+      n7d: fact(n) * n in omega                               by apply aux_op_cl(fact(n), n), n7c, n4
+      n7e: 0 <= fact(n) * n                                   by apply aux_nat_cero(fact(n) * n), n7d
+      n7f: 0 + 0 < fact(n) + fact(n) * n
+          by apply aux_os_md(0, fact(n), 0, fact(n) * n), prop_cero_en_omega, n7c, prop_cero_en_omega,
+              n7d, n5, n7e
+      n7g: suc(n) = n + 1                                     by apply aux_om_su(n), n4
+      n7h: fact(n) + fact(n) * n in omega                     by apply aux_om_cl(fact(n), fact(n) * n), n7c, n7d
+      n7i: 0 + (fact(n) + fact(n) * n) = fact(n) + fact(n) * n
+          by apply aux_om_ni(fact(n) + fact(n) * n), n7h
+      n7j: fact(n) + fact(n) * n + 0 = fact(n) + fact(n) * n  by apply aux_om_nd(fact(n) + fact(n) * n), n7h
+      n7k: 0 + 0 = 0                                          by apply aux_om_nd(0), prop_cero_en_omega
+      n7l: fact(n) * n + fact(n) = fact(n) + fact(n) * n      by apply aux_om_co(fact(n) * n, fact(n)), n7d, n7c
+      n7m: fact(n) * 1 = fact(n)                              by apply aux_op_ud(fact(n)), n7c
+      n7n: fact(n) * (n + 1) = fact(n) * n + fact(n) * 1
+          by apply aux_op_di(fact(n), n, 1), n7c, n4, prop_uno_en_omega
+      n7o: 0 + (fact(n) + fact(n) * n) = fact(n) + fact(n) * n + 0  by rewrite n7j, n7i
+      n7p: 0 + (fact(n) + fact(n) * n) = fact(n) + fact(n) * n + (0 + 0)  by rewrite n7k, n7o
+      n7q: 0 + (fact(n) + fact(n) * n) = fact(n) * n + fact(n) + (0 + 0)  by rewrite n7l, n7p
+      n7r: 0 + (fact(n) + fact(n) * n) = fact(n) * n + fact(n) * 1 + (0 + 0)  by rewrite n7m, n7q
+      n7s: 0 + (fact(n) + fact(n) * n) = fact(n) * (n + 1) + (0 + 0)  by rewrite n7n, n7r
+      n7t: 0 + (fact(n) + fact(n) * n) = fact(n) * suc(n) + (0 + 0)  by rewrite n7g, n7s
+      n7u: 0 + (fact(n) + fact(n) * n) = fact(suc(n)) + (0 + 0)  by rewrite n6, n7t
+      n7v: 0 + 0 in omega                                     by apply aux_om_cl(0, 0), prop_cero_en_omega, prop_cero_en_omega
+      n7: 0 < fact(suc(n))
+          by apply aux_os_fm(0, fact(suc(n)), 0 + 0, fact(n) + fact(n) * n), prop_cero_en_omega, n7b, n7v,
+              n7h, n7f, n7u
+    n8: n in omega and 0 < fact(n) -> 0 < fact(suc(n))        by intro b3b
+    box b9a: assume n9a: n in omega
+      box b9b: assume n9b: 0 < fact(n)
+        n9c: n in omega and 0 < fact(n)                       by both n9a, n9b
+        n9d: 0 < fact(suc(n))                                 by apply n8, n9c
+      n9e: 0 < fact(n) -> 0 < fact(suc(n))                    by intro b9b
+    n9: n in omega -> 0 < fact(n) -> 0 < fact(suc(n))         by intro b9a
+  n10: forall n: n in omega -> 0 < fact(n) -> 0 < fact(suc(n))  by intro b3a
+  n11a: 0 < fact(0) and (forall n: n in omega -> 0 < fact(n) -> 0 < fact(suc(n)))  by both n2, n10
+qed by apply cor_induccion_esquema{x => 0 < fact(x)}, n11a

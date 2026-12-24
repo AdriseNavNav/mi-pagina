@@ -1,0 +1,39 @@
+# prop:restriccion-aplicacion
+# Proposición
+theorem prop_restriccion_aplicacion: forall f, A, B, X: app(f, A, B) and X subset A
+    -> app(restr(f, X), X, B)
+proof
+  box b1a: let f, A, B, X
+    box b1b: assume n1: app(f, A, B) and X subset A
+      n2: app(f, A, B)                                        by part n1
+      n3: X subset A                                          by part n1
+      n4: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n5: fun(f)                                              by part n4
+      n6: dom(f) = A                                          by part n4
+      n7: im(f) subset B                                      by part n4
+      n8: fun(restr(f, X))                                    by apply prop_restriccion_funcion(f, X), n5
+      n9: dom(restr(f, X)) = cap(dom(f), X)                   by prop_restriccion_dominio(f, X)
+      n10: dom(restr(f, X)) = cap(A, X)                       by rewrite n6, n9
+      n11: cap(A, X) = cap(X, A)                              by prop_interseccion_conmutativa(A, X)
+      n12: cap(X, A) = X                                      by apply prop_inclusion_interseccion(X, A), n3
+      n13: dom(restr(f, X)) = cap(X, A)                       by rewrite n10, n11
+      n14: dom(restr(f, X)) = X                               by rewrite n13, n12
+      box b15a: let y
+        box b15b: assume n15: y in im(restr(f, X))
+          n16: exists x: tuple(x, y) in restr(f, X)           by apply prop_imagen_elementos(restr(f, X), y), n15
+          box b17a: let x; assume n17: tuple(x, y) in restr(f, X)
+            n18: tuple(x, y) in f and x in X                  by apply prop_restriccion_par(f, X, x, y), n17
+            n19: tuple(x, y) in f                             by part n18
+            n20: x in dom(f) and y in im(f)                   by apply prop_componentes_dominio_imagen(f, x, y), n19
+            n21: y in im(f)                                   by part n20
+          n22: y in im(f)                                     by obtain n16, b17a
+        n23: y in im(restr(f, X)) -> y in im(f)               by intro b15b
+      n24: forall y: y in im(restr(f, X)) -> y in im(f)       by intro b15a
+      n25: im(restr(f, X)) subset im(f)                       by apply def subset(im(restr(f, X)), im(f)), n24
+      n26a: im(restr(f, X)) subset im(f) and im(f) subset B   by both n25, n7
+      n26: im(restr(f, X)) subset B                           by apply prop_inclusion_transitiva(im(restr(f, X)), im(f), B), n26a
+      n27a: fun(restr(f, X)) and dom(restr(f, X)) = X         by both n8, n14
+      n27b: (fun(restr(f, X)) and dom(restr(f, X)) = X) and im(restr(f, X)) subset B  by both n27a, n26
+      n27: app(restr(f, X), X, B)                             by apply def app(restr(f, X), X, B), n27b
+    n28: app(f, A, B) and X subset A -> app(restr(f, X), X, B)  by intro b1b
+qed by intro b1a

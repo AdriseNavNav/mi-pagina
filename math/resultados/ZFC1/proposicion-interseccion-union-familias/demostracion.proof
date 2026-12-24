@@ -1,0 +1,88 @@
+# prop:interseccion-union-familias
+# Proposición
+theorem prop_interseccion_union_familias: forall x, y: x != empty and y != empty
+    -> inter(x cup y) = cap(inter(x), inter(y))
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x != empty and y != empty
+      n2: x != empty                                          by part n1
+      n3: y != empty                                          by part n1
+      n4: exists v: v in x                                    by apply prop_no_vacio(x), n2
+      box b5a: let v; assume n5: v in x
+        n6: v in x or v in y                                  by either n5
+        n7: v in (x cup y)                                    by apply prop_union_elementos(x, y, v), n6
+        n8: exists v: v in (x cup y)                          by witness v for n7
+      n9: exists v: v in (x cup y)                            by obtain n4, b5a
+      n10: (x cup y) != empty                                 by apply prop_no_vacio(x cup y), n9
+      n11: forall z: z in inter(x cup y) <-> forall w: w in (x cup y) -> z in w
+          by apply prop_interseccion_general_elementos(x cup y), n10
+      n12: forall z: z in inter(x) <-> forall w: w in x -> z in w
+          by apply prop_interseccion_general_elementos(x), n2
+      n13: forall z: z in inter(y) <-> forall w: w in y -> z in w
+          by apply prop_interseccion_general_elementos(y), n3
+      box b14a: let z
+        n14: z in inter(x cup y) <-> forall w: w in (x cup y) -> z in w  by n11(z)
+        n15: z in inter(x) <-> forall w: w in x -> z in w     by n12(z)
+        n16: z in inter(y) <-> forall w: w in y -> z in w     by n13(z)
+        n17: z in cap(inter(x), inter(y)) <-> z in inter(x) and z in inter(y)
+            by prop_interseccion_elementos(inter(x), inter(y), z)
+        box b18a: assume n18: forall w: w in (x cup y) -> z in w
+          box b19a: let w
+            box b19b: assume n19: w in x
+              n20: w in x or w in y                           by either n19
+              n21: w in (x cup y)                             by apply prop_union_elementos(x, y, w), n20
+              n22: w in (x cup y) -> z in w                   by n18(w)
+              n23: z in w                                     by apply n22, n21
+            n24: w in x -> z in w                             by intro b19b
+          n25: forall w: w in x -> z in w                     by intro b19a
+          box b26a: let w
+            box b26b: assume n26: w in y
+              n27: w in x or w in y                           by either n26
+              n28: w in (x cup y)                             by apply prop_union_elementos(x, y, w), n27
+              n29: w in (x cup y) -> z in w                   by n18(w)
+              n30: z in w                                     by apply n29, n28
+            n31: w in y -> z in w                             by intro b26b
+          n32: forall w: w in y -> z in w                     by intro b26a
+          n33: (forall w: w in x -> z in w) and (forall w: w in y -> z in w)  by both n25, n32
+        box b34a: assume n34: (forall w: w in x -> z in w) and (forall w: w in y -> z in w)
+          n35: forall w: w in x -> z in w                     by part n34
+          n36: forall w: w in y -> z in w                     by part n34
+          box b37a: let w
+            box b37b: assume n37: w in (x cup y)
+              n38: w in x or w in y                           by apply prop_union_elementos(x, y, w), n37
+              n39: w in x -> z in w                           by n35(w)
+              n40: w in y -> z in w                           by n36(w)
+              box b41a: assume n41a: w in x
+                n41b: z in w                                  by apply n39, n41a
+              box b41b: assume n41c: w in y
+                n41d: z in w                                  by apply n40, n41c
+              n41: z in w                                     by cases n38, b41a, b41b
+            n42: w in (x cup y) -> z in w                     by intro b37b
+          n43: forall w: w in (x cup y) -> z in w             by intro b37a
+        n44: (forall w: w in (x cup y) -> z in w) <-> (forall w: w in x -> z in w)
+            and (forall w: w in y -> z in w)
+            by iff b18a, b34a
+        box b45a: assume n45a: z in inter(x cup y)
+          n45b: forall w: w in (x cup y) -> z in w            by apply n14, n45a
+          n45c: (forall w: w in x -> z in w) and (forall w: w in y -> z in w)  by apply n44, n45b
+          n45d: forall w: w in x -> z in w                    by part n45c
+          n45e: z in inter(x)                                 by apply n15, n45d
+          n45f: forall w: w in y -> z in w                    by part n45c
+          n45g: z in inter(y)                                 by apply n16, n45f
+          n45h: z in inter(x) and z in inter(y)               by both n45e, n45g
+          n45i: z in cap(inter(x), inter(y))                  by apply n17, n45h
+        box b45b: assume n45j: z in cap(inter(x), inter(y))
+          n45k: z in inter(x) and z in inter(y)               by apply n17, n45j
+          n45l: z in inter(x)                                 by part n45k
+          n45m: forall w: w in x -> z in w                    by apply n15, n45l
+          n45n: z in inter(y)                                 by part n45k
+          n45o: forall w: w in y -> z in w                    by apply n16, n45n
+          n45p: (forall w: w in x -> z in w) and (forall w: w in y -> z in w)  by both n45m, n45o
+          n45q: forall w: w in (x cup y) -> z in w            by apply n44, n45p
+          n45r: z in inter(x cup y)                           by apply n14, n45q
+        n45: z in inter(x cup y) <-> z in cap(inter(x), inter(y))  by iff b45a, b45b
+      n46: forall z: z in inter(x cup y) <-> z in cap(inter(x), inter(y))  by intro b14a
+      n47: inter(x cup y) = cap(inter(x), inter(y))
+          by apply Ext(inter(x cup y), cap(inter(x), inter(y))), n46
+    n48: x != empty and y != empty -> inter(x cup y) = cap(inter(x), inter(y))  by intro b1b
+qed by intro b1a

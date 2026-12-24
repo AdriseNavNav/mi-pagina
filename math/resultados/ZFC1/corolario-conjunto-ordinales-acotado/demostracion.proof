@@ -1,0 +1,27 @@
+# cor:conjunto-ordinales-acotado
+# Corolario
+theorem cor_conjunto_ordinales_acotado: forall X: (forall x: x in X -> ordinal(x)) -> exists beta:
+    ordinal(beta) and (forall alpha: alpha in X -> alpha < beta)
+proof
+  box b1a: let X
+    box b1b: assume n1: forall x: x in X -> ordinal(x)
+      n2: ordinal(union(X))                                   by apply teo_union_ordinales(X), n1
+      n3: ordinal(suc(union(X)))                              by apply prop_sucesor_ordinal(union(X)), n2
+      box b4a: let alpha
+        box b4b: assume n4: alpha in X
+          n5: alpha in X -> ordinal(alpha)                    by n1(alpha)
+          n6: ordinal(alpha)                                  by apply n5, n4
+          n7: (forall x: x in X -> ordinal(x)) and alpha in X  by both n1, n4
+          n8: alpha <= union(X)                               by apply prop_union_ordinales_cota(X, alpha), n7
+          n9: alpha < suc(union(X))
+              by apply aux_odn_tr_md(suc(union(X)), alpha, union(X)), n3, n8,
+                  prop_menor_que_sucesor(union(X))
+        n10: alpha in X -> alpha < suc(union(X))              by intro b4b
+      n11: forall alpha: alpha in X -> alpha < suc(union(X))  by intro b4a
+      n12: ordinal(suc(union(X))) and (forall alpha: alpha in X -> alpha < suc(union(X)))  by both n3, n11
+      n13: exists beta: ordinal(beta) and (forall alpha: alpha in X -> alpha < beta)
+          by witness suc(union(X)) for n12
+    n14: (forall x: x in X -> ordinal(x)) -> exists beta: ordinal(beta)
+        and (forall alpha: alpha in X -> alpha < beta)
+        by intro b1b
+qed by intro b1a

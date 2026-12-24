@@ -1,0 +1,74 @@
+# prop:potencia-producto
+# Proposición
+theorem prop_potencia_producto: forall m, n, k: (m in omega and n in omega) and k in omega
+    -> ((m * n) ^ k) = (m ^ k) * (n ^ k)
+proof
+  box b1a: let m, n, k
+    box b1b: assume n1: (m in omega and n in omega) and k in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: k in omega                                          by part n1
+      n5a: m in omega and n in omega                          by part n1
+      n5: m * n in omega                                      by apply prop_producto_en_omega(m, n), n5a
+      n6: 1 in omega                                          by prop_uno_en_omega
+      n7: ((m * n) ^ 0) = 1                                   by apply teo_potencia_cero(m * n), n5
+      n8: 1 * 1 = 1                                           by apply prop_producto_uno(1), n6
+      n9: ((m * n) ^ 0) = 1 * 1                               by rewrite n8, n7
+      n10: (m ^ 0) = 1                                        by apply teo_potencia_cero(m), n2
+      n11: (n ^ 0) = 1                                        by apply teo_potencia_cero(n), n3
+      n12: ((m * n) ^ 0) = (m ^ 0) * 1                        by rewrite n10, n9
+      n13: ((m * n) ^ 0) = (m ^ 0) * (n ^ 0)                  by rewrite n11, n12
+      box b14a: let j
+        box b14b: assume n14: j in omega
+          box b15a: assume n15: ((m * n) ^ j) = (m ^ j) * (n ^ j)
+            n16a: m * n in omega and j in omega               by both n5, n14
+            n16: ((m * n) ^ suc(j)) = ((m * n) ^ j) * (m * n)  by apply teo_potencia_sucesor(m * n, j), n16a
+            n17: ((m * n) ^ suc(j)) = (m ^ j) * (n ^ j) * (m * n)  by rewrite n15, n16
+            n18a: m in omega and j in omega                   by both n2, n14
+            n18: (m ^ j) in omega                             by apply prop_potencia_en_omega(m, j), n18a
+            n19a: n in omega and j in omega                   by both n3, n14
+            n19: (n ^ j) in omega                             by apply prop_potencia_en_omega(n, j), n19a
+            n20a: (m ^ j) in omega and (n ^ j) in omega       by both n18, n19
+            n20b: ((m ^ j) in omega and (n ^ j) in omega) and m * n in omega  by both n20a, n5
+            n20: (m ^ j) * (n ^ j) * (m * n) = (m ^ j) * ((n ^ j) * (m * n))
+                by apply teo_producto_asociativo((m ^ j), (n ^ j), m * n), n20b
+            n21a: (n ^ j) in omega and m in omega             by both n19, n2
+            n21b: ((n ^ j) in omega and m in omega) and n in omega  by both n21a, n3
+            n21: (n ^ j) * m * n = (n ^ j) * (m * n)          by apply teo_producto_asociativo((n ^ j), m, n), n21b
+            n22: (n ^ j) * m = m * (n ^ j)                    by apply teo_producto_conmutativo((n ^ j), m), n21a
+            n23a: m in omega and (n ^ j) in omega             by both n2, n19
+            n23b: (m in omega and (n ^ j) in omega) and n in omega  by both n23a, n3
+            n23: m * (n ^ j) * n = m * ((n ^ j) * n)          by apply teo_producto_asociativo(m, (n ^ j), n), n23b
+            n24a: (n ^ j) in omega and n in omega             by both n19, n3
+            n24: (n ^ j) * n in omega                         by apply prop_producto_en_omega((n ^ j), n), n24a
+            n25a: (m ^ j) in omega and m in omega             by both n18, n2
+            n25b: ((m ^ j) in omega and m in omega) and (n ^ j) * n in omega  by both n25a, n24
+            n25: (m ^ j) * m * ((n ^ j) * n) = (m ^ j) * (m * ((n ^ j) * n))
+                by apply teo_producto_asociativo((m ^ j), m, (n ^ j) * n), n25b
+            n26: ((m * n) ^ suc(j)) = (m ^ j) * ((n ^ j) * (m * n))  by rewrite n17, n20
+            n27: ((m * n) ^ suc(j)) = (m ^ j) * ((n ^ j) * m * n)  by rewrite n21, n26
+            n28: ((m * n) ^ suc(j)) = (m ^ j) * (m * (n ^ j) * n)  by rewrite n22, n27
+            n29: ((m * n) ^ suc(j)) = (m ^ j) * (m * ((n ^ j) * n))  by rewrite n23, n28
+            n30: ((m * n) ^ suc(j)) = (m ^ j) * m * ((n ^ j) * n)  by rewrite n25, n29
+            n31: (m ^ suc(j)) = (m ^ j) * m                   by apply teo_potencia_sucesor(m, j), n18a
+            n32: (n ^ suc(j)) = (n ^ j) * n                   by apply teo_potencia_sucesor(n, j), n19a
+            n33: ((m * n) ^ suc(j)) = (m ^ suc(j)) * ((n ^ j) * n)  by rewrite n31, n30
+            n34: ((m * n) ^ suc(j)) = (m ^ suc(j)) * (n ^ suc(j))  by rewrite n32, n33
+          n35: ((m * n) ^ j) = (m ^ j) * (n ^ j) -> ((m * n) ^ suc(j)) = (m ^ suc(j)) * (n ^ suc(j))
+              by intro b15a
+        n36: j in omega -> ((m * n) ^ j) = (m ^ j) * (n ^ j)
+            -> ((m * n) ^ suc(j)) = (m ^ suc(j)) * (n ^ suc(j))
+            by intro b14b
+      n37: forall j: j in omega -> ((m * n) ^ j) = (m ^ j) * (n ^ j)
+          -> ((m * n) ^ suc(j)) = (m ^ suc(j)) * (n ^ suc(j))
+          by intro b14a
+      n38a: ((m * n) ^ 0) = (m ^ 0) * (n ^ 0)
+          and (forall j: j in omega -> ((m * n) ^ j) = (m ^ j) * (n ^ j)
+          -> ((m * n) ^ suc(j)) = (m ^ suc(j)) * (n ^ suc(j)))
+          by both n13, n37
+      n38: forall j: j in omega -> ((m * n) ^ j) = (m ^ j) * (n ^ j)
+          by apply cor_induccion_esquema{x => ((m * n) ^ x) = (m ^ x) * (n ^ x)}, n38a
+      n39: k in omega -> ((m * n) ^ k) = (m ^ k) * (n ^ k)    by n38(k)
+      n40: ((m * n) ^ k) = (m ^ k) * (n ^ k)                  by apply n39, n4
+    n41: (m in omega and n in omega) and k in omega -> ((m * n) ^ k) = (m ^ k) * (n ^ k)  by intro b1b
+qed by intro b1a

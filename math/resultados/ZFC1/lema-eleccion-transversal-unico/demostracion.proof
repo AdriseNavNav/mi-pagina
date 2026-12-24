@@ -1,0 +1,39 @@
+# lema:eleccion-transversal-unico
+# Lema
+theorem lema_eleccion_transversal_unico: forall c, x, y, u:
+    (((elec(c, x) and (forall y', w, z: ((y' in x and w in x) and z in y') and z in w -> y' = w))
+    and y in x) and u in y) and u in im(c) -> u = val(c, y)
+proof
+  box b1a: let c, x, y, u
+    box b1b: assume n1:
+        (((elec(c, x) and (forall y', w, z: ((y' in x and w in x) and z in y') and z in w -> y' = w))
+        and y in x) and u in y) and u in im(c)
+      n2: elec(c, x)                                          by part n1
+      n3: forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w  by part n1
+      n4: y in x                                              by part n1
+      n5: u in y                                              by part n1
+      n6: u in im(c)                                          by part n1
+      n7: fun(c) and dom(c) = x                               by apply lema_eleccion_funcion(c, x), n2
+      n8: fun(c)                                              by part n7
+      n9: dom(c) = x                                          by part n7
+      n10: u in im(c) <-> exists a: a in dom(c) and u = val(c, a)
+          by apply prop_imagen_funcion_elementos(c, u), n8
+      n11: exists a: a in dom(c) and u = val(c, a)            by apply n10, n6
+      box b12a: let v; assume n12: v in dom(c) and u = val(c, v)
+        n13: v in dom(c)                                      by part n12
+        n14: u = val(c, v)                                    by part n12
+        n15: v in x                                           by rewrite n9, n13
+        n16a: elec(c, x) and v in x                           by both n2, n15
+        n16: val(c, v) in v                                   by apply lema_eleccion_valor(c, x, v), n16a
+        n17: u in v                                           by rewrite n14, n16
+        n18: ((y in x and v in x) and u in y) and u in v -> y = v  by n3(y, v, u)
+        n19: y in x and v in x                                by both n4, n15
+        n20: (y in x and v in x) and u in y                   by both n19, n5
+        n21: ((y in x and v in x) and u in y) and u in v      by both n20, n17
+        n22: y = v                                            by apply n18, n21
+        n23: u = val(c, y)                                    by rewrite n22, n14
+      n24: u = val(c, y)                                      by obtain n11, b12a
+    n25: (((elec(c, x) and (forall y', w, z: ((y' in x and w in x) and z in y') and z in w -> y' = w))
+        and y in x) and u in y) and u in im(c) -> u = val(c, y)
+        by intro b1b
+qed by intro b1a

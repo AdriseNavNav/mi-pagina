@@ -1,0 +1,81 @@
+# teo:konig-cofinalidad
+# Teorema
+theorem teo_konig_cofinalidad: forall kappa: cardinal(kappa) and omega <= kappa
+    -> dominado_est(kappa, funcs(cofinalidad(kappa), kappa))
+proof
+  box b1a: let kappa
+    box b1b: assume n1: cardinal(kappa) and omega <= kappa
+      n2: cardinal(kappa)                                     by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n5: limite(kappa)                                       by apply teo_cardinal_infinito_limite(kappa), n1
+      n6: ordinal(cofinalidad(kappa))                         by apply prop_cofinalidad_ordinal(kappa), n4
+      n7: exists f: cofinal(f, cofinalidad(kappa), kappa)     by apply prop_cofinalidad_alcanzada(kappa), n4
+      n8: exists C: (fun(C) and dom(C) = cofinalidad(kappa))
+          and (forall i: i in cofinalidad(kappa) -> val(C, i) = kappa)
+          by rewrite aux_desc_termino(kappa, kappa),
+              lema_funcion_de_termino{x, y => y = kappa}(kappa, cofinalidad(kappa))
+      box b9a: let f; assume n9: cofinal(f, cofinalidad(kappa), kappa)
+        n10: app(f, cofinalidad(kappa), kappa)
+            by apply lema_cofinal_aplicacion(f, cofinalidad(kappa), kappa), n9
+        n11: (fun(f) and dom(f) = cofinalidad(kappa)) and im(f) subset kappa
+            by apply def app(f, cofinalidad(kappa), kappa), n10
+        n12: fun(f)                                           by part n11
+        n13: dom(f) = cofinalidad(kappa)                      by part n11
+        n14a: limite(kappa) and cofinal(f, cofinalidad(kappa), kappa)  by both n5, n9
+        n14: kappa subset union(im(f))
+            by apply lema_cubierto_por_cofinal(kappa, f, cofinalidad(kappa)), n14a
+        n15: dominado(kappa, union(im(f)))                    by apply prop_inclusion_dominacion(kappa, union(im(f))), n14
+        n16: ordinal(dom(f))                                  by rewrite n13, n6
+        n17a: fun(f) and ordinal(dom(f))                      by both n12, n16
+        n17: dominado(union(im(f)), suma_fam(f))              by apply prop_union_dominada_por_suma_ordinal(f), n17a
+        n18a: dominado(kappa, union(im(f))) and dominado(union(im(f)), suma_fam(f))  by both n15, n17
+        n18: dominado(kappa, suma_fam(f))
+            by apply prop_dominacion_transitiva(kappa, union(im(f)), suma_fam(f)), n18a
+        box b19a: let C; assume n19: (fun(C) and dom(C) = cofinalidad(kappa))
+            and (forall i: i in cofinalidad(kappa) -> val(C, i) = kappa)
+          n20: fun(C)                                         by part n19
+          n21: dom(C) = cofinalidad(kappa)                    by part n19
+          n22: forall i: i in cofinalidad(kappa) -> val(C, i) = kappa  by part n19
+          n23: dom(f) = dom(C)                                by rewrite n21, n13
+          box b24a: let i
+            n24: i in cofinalidad(kappa) -> val(C, i) = kappa  by n22(i)
+            box b25a: assume n25: i in dom(f)
+              n26: i in cofinalidad(kappa)                    by rewrite n13, n25
+              n27: val(C, i) = kappa                          by apply n24, n26
+              n28a: app(f, cofinalidad(kappa), kappa) and i in cofinalidad(kappa)  by both n10, n26
+              n28: val(f, i) in kappa                         by apply prop_aplicacion_valor(f, cofinalidad(kappa), kappa, i), n28a
+              n29a: ordinal(kappa) and val(f, i) in kappa     by both n4, n28
+              n29: ordinal(val(f, i))                         by apply lem_elemento_ordinal(kappa, val(f, i)), n29a
+              n30: cardinal(val(C, i))                        by rewrite n27, n2
+              n31: val(f, i) < kappa                          by apply def <(val(f, i), kappa), n28
+              n32: val(f, i) < val(C, i)                      by rewrite n27, n31
+              n33a: ordinal(val(f, i)) and cardinal(val(C, i))  by both n29, n30
+              n33: (ordinal(val(f, i)) and cardinal(val(C, i))) and val(f, i) < val(C, i)  by both n33a, n32
+            n34: i in dom(f) -> (ordinal(val(f, i)) and cardinal(val(C, i))) and val(f, i) < val(C, i)
+                by intro b25a
+          n35: forall i: i in dom(f) -> (ordinal(val(f, i)) and cardinal(val(C, i)))
+              and val(f, i) < val(C, i)
+              by intro b24a
+          n36a: fun(f) and fun(C)                             by both n12, n20
+          n36b: (fun(f) and fun(C)) and dom(f) = dom(C)       by both n36a, n23
+          n36: ((fun(f) and fun(C)) and dom(f) = dom(C))
+              and (forall i: i in dom(f) -> (ordinal(val(f, i)) and cardinal(val(C, i)))
+              and val(f, i) < val(C, i))
+              by both n36b, n35
+          n37: dominado_est(suma_fam(f), prod_gen(C))         by apply teo_konig_ordinales(f, C), n36
+          n38: forall i: i in dom(C) -> val(C, i) = kappa     by rewrite n21, n22
+          n39a: fun(C) and (forall i: i in dom(C) -> val(C, i) = kappa)  by both n20, n38
+          n39: prod_gen(C) = funcs(dom(C), kappa)             by apply prop_producto_constante(C, kappa), n39a
+          n40a: dominado_est(suma_fam(f), funcs(dom(C), kappa))  by rewrite n39, n37
+          n40: dominado_est(suma_fam(f), funcs(cofinalidad(kappa), kappa))  by rewrite n21, n40a
+          n41a: dominado(kappa, suma_fam(f)) and dominado_est(suma_fam(f), funcs(cofinalidad(kappa), kappa))
+              by both n18, n40
+          n41: dominado_est(kappa, funcs(cofinalidad(kappa), kappa))
+              by apply lema_dominacion_seguida_de_estricta(kappa, suma_fam(f),
+                  funcs(cofinalidad(kappa), kappa)), n41a
+        n42: dominado_est(kappa, funcs(cofinalidad(kappa), kappa))  by obtain n8, b19a
+      n43: dominado_est(kappa, funcs(cofinalidad(kappa), kappa))  by obtain n7, b9a
+    n44: cardinal(kappa) and omega <= kappa -> dominado_est(kappa, funcs(cofinalidad(kappa), kappa))
+        by intro b1b
+qed by intro b1a

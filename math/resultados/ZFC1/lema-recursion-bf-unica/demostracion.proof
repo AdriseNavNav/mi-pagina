@@ -1,0 +1,75 @@
+# lema:recursion-bf-unica
+# Lema
+theorem lema_recursion_bf_unica[T(_, _, _)]: forall c, R, A, h, k:
+    (bien_fundada(R, A)
+    and ((fun(h) and dom(h) = A)
+    and (forall a: a in A -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))))
+    and ((fun(k) and dom(k) = A)
+    and (forall a: a in A -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c))) -> h = k
+proof
+  box b1a: let c, R, A, h, k
+    box b1b: assume n1:
+        (bien_fundada(R, A)
+        and ((fun(h) and dom(h) = A)
+        and (forall a: a in A -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))))
+        and ((fun(k) and dom(k) = A)
+        and (forall a: a in A -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c)))
+      n2: bien_fundada(R, A)                                  by part n1
+      n3: fun(h)                                              by part n1
+      n4: dom(h) = A                                          by part n1
+      n5: fun(k)                                              by part n1
+      n6: dom(k) = A                                          by part n1
+      n7: A subset A                                          by prop_inclusion_reflexiva(A)
+      box b8a: let a
+        box b8b: assume n8: a in A
+          n9: pred(A, a, R) subset A                          by lema_segmento_contenido(A, a, R)
+        n10: a in A -> pred(A, a, R) subset A                 by intro b8b
+      n11: forall a: a in A -> pred(A, a, R) subset A         by intro b8a
+      n12a: A subset A and (forall a: a in A -> pred(A, a, R) subset A)  by both n7, n11
+      n12b: bien_fundada(R, A) and (A subset A and (forall a: a in A -> pred(A, a, R) subset A))
+          by both n2, n12a
+      n12c: (fun(h) and dom(h) = A)
+          and (forall a: a in A -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))
+          by part n1
+      n12d: (bien_fundada(R, A) and (A subset A and (forall a: a in A -> pred(A, a, R) subset A)))
+          and ((fun(h) and dom(h) = A)
+          and (forall a: a in A -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c)))
+          by both n12b, n12c
+      n12e: ((bien_fundada(R, A) and (A subset A and (forall a: a in A -> pred(A, a, R) subset A)))
+          and ((fun(h) and dom(h) = A)
+          and (forall a: a in A -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))))
+          and (A subset A and (forall a: a in A -> pred(A, a, R) subset A))
+          by both n12d, n12a
+      n12f: (fun(k) and dom(k) = A)
+          and (forall a: a in A -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c))
+          by part n1
+      n12: (((bien_fundada(R, A) and (A subset A and (forall a: a in A -> pred(A, a, R) subset A)))
+          and ((fun(h) and dom(h) = A)
+          and (forall a: a in A -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))))
+          and (A subset A and (forall a: a in A -> pred(A, a, R) subset A)))
+          and ((fun(k) and dom(k) = A)
+          and (forall a: a in A -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c)))
+          by both n12e, n12f
+      n13: forall x: x in A -> x in A and x in A -> val(h, x) = val(k, x)
+          by apply lema_recursion_bf_coinciden{x, y, z => T(x, y, z)}(c, R, A, A, h, A, k), n12
+      box b14a: let x
+        n14: x in A -> x in A and x in A -> val(h, x) = val(k, x)  by n13(x)
+        box b15a: assume n15a: x in A
+          n15b: x in A and x in A                             by both n15a, n15a
+          n15c: val(h, x) = val(k, x)                         by apply n14, n15a, n15b
+        n15: x in A -> val(h, x) = val(k, x)                  by intro b15a
+      n16: forall x: x in A -> val(h, x) = val(k, x)          by intro b14a
+      n17: forall x: x in dom(h) -> val(h, x) = val(k, x)     by rewrite n4, n16
+      n18: dom(h) = dom(k)                                    by rewrite n6, n4
+      n19a: fun(h) and fun(k)                                 by both n3, n5
+      n19b: (fun(h) and fun(k)) and dom(h) = dom(k)           by both n19a, n18
+      n19: ((fun(h) and fun(k)) and dom(h) = dom(k)) and (forall x: x in dom(h) -> val(h, x) = val(k, x))
+          by both n19b, n17
+      n20: h = k                                              by apply teo_ext_funciones(h, k), n19
+    n21: (bien_fundada(R, A)
+        and ((fun(h) and dom(h) = A)
+        and (forall a: a in A -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))))
+        and ((fun(k) and dom(k) = A)
+        and (forall a: a in A -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c))) -> h = k
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,28 @@
+# prop:iterada-cero
+# Proposición
+theorem prop_iterada_cero: forall g, A, e, s: (app(g, prod(A, A), A) and e in A) and app(s, omega, A)
+    -> iterada(A, g, e, s, 0) = e
+proof
+  box b1a: let g, A, e, s
+    box b1b: assume n1: (app(g, prod(A, A), A) and e in A) and app(s, omega, A)
+      n2: exists! P: (app(P, omega, A) and val(P, 0) = e)
+          and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+          by apply teo_operacion_iterada(g, A, e, s), n1
+      box b3a: let P; assume n3:
+          ((app(P, omega, A) and val(P, 0) = e)
+          and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k)))))
+          and (forall Q: (app(Q, omega, A) and val(Q, 0) = e)
+          and (forall k: k in omega -> val(Q, suc(k)) = val(g, tuple(val(Q, k), val(s, k)))) -> Q = P)
+        n4: (app(P, omega, A) and val(P, 0) = e)
+            and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+            by part n3
+        n5a: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A))
+            and ((app(P, omega, A) and val(P, 0) = e)
+            and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k)))))
+            by both n1, n4
+        n5: iterada(A, g, e, s, 0) = val(P, 0)                by apply lema_iterada_valor(g, A, e, s, P, 0), n5a
+        n6: val(P, 0) = e                                     by part n3
+        n7: iterada(A, g, e, s, 0) = e                        by rewrite n6, n5
+      n8: iterada(A, g, e, s, 0) = e                          by obtain n2, b3a
+    n9: (app(g, prod(A, A), A) and e in A) and app(s, omega, A) -> iterada(A, g, e, s, 0) = e  by intro b1b
+qed by intro b1a

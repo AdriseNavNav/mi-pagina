@@ -1,0 +1,34 @@
+# prop:acotada-omega
+# Proposición
+theorem prop_acotada_omega: forall x: x = omega <-> limite(x) and (forall y: y in x -> not limite(y))
+proof
+  box b1a: let x
+    box b1b: assume n1: x = omega
+      n2: limite(omega)                                       by prop_omega_limite
+      n3: limite(x)                                           by rewrite n1, n2
+      box b4a: let y
+        box b4b: assume n4: y in x
+          n5: y in omega                                      by rewrite n1, n4
+          n6: not limite(y)                                   by apply prop_natural_no_limite(y), n5
+        n7: y in x -> not limite(y)                           by intro b4b
+      n8: forall y: y in x -> not limite(y)                   by intro b4a
+      n9: limite(x) and (forall y: y in x -> not limite(y))   by both n3, n8
+    box b10a: assume n10: limite(x) and (forall y: y in x -> not limite(y))
+      n11: limite(x)                                          by part n10
+      n12: forall y: y in x -> not limite(y)                  by part n10
+      n13: ordinal(x)                                         by apply prop_limite_ordinal(x), n11
+      n14: omega <= x                                         by apply teo_omega_menor_limite(x), n11
+      n15: omega < x or omega = x                             by apply def <=(omega, x), n14
+      box b16a: assume n16: omega < x
+        n17: omega in x                                       by apply def <(omega, x), n16
+        n18: omega in x -> not limite(omega)                  by n12(omega)
+        n19: not limite(omega)                                by apply n18, n17
+        n20: limite(omega)                                    by prop_omega_limite
+        n21: false                                            by apply n19, n20
+        n22: x = omega                                        by absurd n21
+      box b23a: assume n23: omega = x
+        n24a: x = x                                           by refl
+        n24: x = omega                                        by rewrite n23, n24a
+      n25: x = omega                                          by cases n15, b16a, b23a
+    n26: x = omega <-> limite(x) and (forall y: y in x -> not limite(y))  by iff b1b, b10a
+qed by intro b1a

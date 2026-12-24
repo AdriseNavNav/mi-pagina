@@ -1,0 +1,40 @@
+# lema:cociente-disjuntos
+# Lema
+theorem lema_cociente_disjuntos: forall R, A: equivalencia(R, A) -> forall X, Y:
+    (X in cociente(A, R) and Y in cociente(A, R)) and X != Y -> cap(X, Y) = empty
+proof
+  box b1a: let R, A
+    box b1b: assume n1: equivalencia(R, A)
+      n2: ((R subset prod(A, A) and reflexiva(R, A)) and simetrica(R)) and transitiva(R)
+          by apply def equivalencia(R, A), n1
+      n3: R subset prod(A, A)                                 by part n2
+      box b4a: let X, Y
+        box b4b: assume n4: (X in cociente(A, R) and Y in cociente(A, R)) and X != Y
+          n5: X in cociente(A, R)                             by part n4
+          n6: Y in cociente(A, R)                             by part n4
+          n7: X != Y                                          by part n4
+          n8: X in cociente(A, R) <-> exists a: a in A and X = clase(a, R)
+              by apply prop_cociente_elementos(A, R, X), n3
+          n9: Y in cociente(A, R) <-> exists b: b in A and Y = clase(b, R)
+              by apply prop_cociente_elementos(A, R, Y), n3
+          n10: exists a: a in A and X = clase(a, R)           by apply n8, n5
+          n11: exists b: b in A and Y = clase(b, R)           by apply n9, n6
+          box b12a: let a; assume n12: a in A and X = clase(a, R)
+            n13: X = clase(a, R)                              by part n12
+            box b14a: let b; assume n14: b in A and Y = clase(b, R)
+              n15: Y = clase(b, R)                            by part n14
+              n16: clase(a, R) != Y                           by rewrite n13, n7
+              n17: clase(a, R) != clase(b, R)                 by rewrite n15, n16
+              n18a: equivalencia(R, A) and clase(a, R) != clase(b, R)  by both n1, n17
+              n18: cap(clase(a, R), clase(b, R)) = empty      by apply prop_clases_disjuntas(R, A, a, b), n18a
+              n19: cap(X, clase(b, R)) = empty                by rewrite n13, n18
+              n20: cap(X, Y) = empty                          by rewrite n15, n19
+            n21: cap(X, Y) = empty                            by obtain n11, b14a
+          n22: cap(X, Y) = empty                              by obtain n10, b12a
+        n23: (X in cociente(A, R) and Y in cociente(A, R)) and X != Y -> cap(X, Y) = empty  by intro b4b
+      n24: forall X, Y: (X in cociente(A, R) and Y in cociente(A, R)) and X != Y -> cap(X, Y) = empty
+          by intro b4a
+    n25: equivalencia(R, A) -> forall X, Y: (X in cociente(A, R) and Y in cociente(A, R)) and X != Y
+        -> cap(X, Y) = empty
+        by intro b1b
+qed by intro b1a

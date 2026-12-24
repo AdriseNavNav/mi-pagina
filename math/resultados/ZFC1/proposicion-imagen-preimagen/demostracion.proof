@@ -1,0 +1,53 @@
+# prop:imagen-preimagen
+# Proposición
+theorem prop_imagen_preimagen: forall f, U: fun(f) -> imagen(f, imagen(inversa(f), U)) = cap(U, im(f))
+proof
+  box b1a: let f, U
+    box b1b: assume n1: fun(f)
+      box b2a: let y
+        n2: y in imagen(f, imagen(inversa(f), U)) <-> exists x: x in imagen(inversa(f), U)
+            and tuple(x, y) in f
+            by prop_imagen_conjunto_elementos(f, imagen(inversa(f), U), y)
+        n3: y in cap(U, im(f)) <-> y in U and y in im(f)      by prop_interseccion_elementos(U, im(f), y)
+        box b4a: assume n4: y in imagen(f, imagen(inversa(f), U))
+          n5: exists x: x in imagen(inversa(f), U) and tuple(x, y) in f  by apply n2, n4
+          box b6a: let x; assume n6: x in imagen(inversa(f), U) and tuple(x, y) in f
+            n7: x in imagen(inversa(f), U)                    by part n6
+            n8: tuple(x, y) in f                              by part n6
+            n9: x in imagen(inversa(f), U) <-> x in dom(f) and val(f, x) in U
+                by apply prop_preimagen_elementos(f, x, U), n1
+            n10a: x in dom(f) and val(f, x) in U              by apply n9, n7
+            n10: val(f, x) in U                               by part n10a
+            n11a: fun(f) and tuple(x, y) in f                 by both n1, n8
+            n11: val(f, x) = y                                by apply prop_valor_caracterizacion(f, x, y), n11a
+            n12: y in U                                       by rewrite n11, n10
+            n13: x in dom(f) and y in im(f)                   by apply prop_componentes_dominio_imagen(f, x, y), n8
+            n14: y in im(f)                                   by part n13
+            n15a: y in U and y in im(f)                       by both n12, n14
+            n15: y in cap(U, im(f))                           by apply n3, n15a
+          n16: y in cap(U, im(f))                             by obtain n5, b6a
+        box b17a: assume n17: y in cap(U, im(f))
+          n18a: y in U and y in im(f)                         by apply n3, n17
+          n18: y in U                                         by part n18a
+          n19: y in im(f)                                     by part n18a
+          n20: exists x: tuple(x, y) in f                     by apply prop_imagen_elementos(f, y), n19
+          box b21a: let x; assume n21: tuple(x, y) in f
+            n22a: fun(f) and tuple(x, y) in f                 by both n1, n21
+            n22: val(f, x) = y                                by apply prop_valor_caracterizacion(f, x, y), n22a
+            n23: x in dom(f) and y in im(f)                   by apply prop_componentes_dominio_imagen(f, x, y), n21
+            n24: x in dom(f)                                  by part n23
+            n25: val(f, x) in U                               by rewrite n22, n18
+            n26: x in imagen(inversa(f), U) <-> x in dom(f) and val(f, x) in U
+                by apply prop_preimagen_elementos(f, x, U), n1
+            n27a: x in dom(f) and val(f, x) in U              by both n24, n25
+            n27: x in imagen(inversa(f), U)                   by apply n26, n27a
+            n28: x in imagen(inversa(f), U) and tuple(x, y) in f  by both n27, n21
+            n29: exists x: x in imagen(inversa(f), U) and tuple(x, y) in f  by witness x for n28
+            n30: y in imagen(f, imagen(inversa(f), U))        by apply n2, n29
+          n31: y in imagen(f, imagen(inversa(f), U))          by obtain n20, b21a
+        n32: y in imagen(f, imagen(inversa(f), U)) <-> y in cap(U, im(f))  by iff b4a, b17a
+      n33: forall y: y in imagen(f, imagen(inversa(f), U)) <-> y in cap(U, im(f))  by intro b2a
+      n34: imagen(f, imagen(inversa(f), U)) = cap(U, im(f))
+          by apply Ext(imagen(f, imagen(inversa(f), U)), cap(U, im(f))), n33
+    n35: fun(f) -> imagen(f, imagen(inversa(f), U)) = cap(U, im(f))  by intro b1b
+qed by intro b1a

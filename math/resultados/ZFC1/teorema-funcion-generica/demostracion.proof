@@ -1,0 +1,44 @@
+# teo:funcion-generica
+# Teorema
+theorem teo_funcion_generica: forall G, I: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I)))
+    and (forall i: i in I -> exists p: p in G and i in dom(p)) -> app(union(G), I, 2)
+proof
+  box b1a: let G, I
+    box b1b: assume n1: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I)))
+        and (forall i: i in I -> exists p: p in G and i in dom(p))
+      n2: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I)))     by part n1
+      n3: forall i: i in I -> exists p: p in G and i in dom(p)  by part n1
+      n4: fun(union(G)) and union(G) subset prod(I, 2)        by apply teo_union_del_filtro_es_funcion(G, I), n2
+      n5: fun(union(G))                                       by part n4
+      n6: union(G) subset prod(I, 2)                          by part n4
+      n7: dom(union(G)) subset I                              by apply lema_dominio_en_producto(union(G), I, 2), n6
+      n8: im(union(G)) subset 2                               by apply lema_imagen_en_producto(union(G), I, 2), n6
+      box b9a: let i
+        box b9b: assume n9: i in I
+          n10: i in I -> exists p: p in G and i in dom(p)     by n3(i)
+          n11: exists p: p in G and i in dom(p)               by apply n10, n9
+          box b12a: let p; assume n12: p in G and i in dom(p)
+            n13: p in G                                       by part n12
+            n14: i in dom(p)                                  by part n12
+            n15: exists k: tuple(i, k) in p                   by apply prop_dominio_elementos(p, i), n14
+            box b16a: let k; assume n16: tuple(i, k) in p
+              n17: p in G and tuple(i, k) in p                by both n13, n16
+              n18: exists p: p in G and tuple(i, k) in p      by witness p for n17
+              n19: tuple(i, k) in union(G)                    by apply prop_union_general_elementos(G, tuple(i, k)), n18
+              n20: i in dom(union(G)) and k in im(union(G))
+                  by apply prop_componentes_dominio_imagen(union(G), i, k), n19
+              n21: i in dom(union(G))                         by part n20
+            n22: i in dom(union(G))                           by obtain n15, b16a
+          n23: i in dom(union(G))                             by obtain n11, b12a
+        n24: i in I -> i in dom(union(G))                     by intro b9b
+      n25: forall i: i in I -> i in dom(union(G))             by intro b9a
+      n26: I subset dom(union(G))                             by apply def subset(I, dom(union(G))), n25
+      n27a: dom(union(G)) subset I and I subset dom(union(G))  by both n7, n26
+      n27: dom(union(G)) = I                                  by apply teo_doble_inclusion(dom(union(G)), I), n27a
+      n28a: fun(union(G)) and dom(union(G)) = I               by both n5, n27
+      n28: (fun(union(G)) and dom(union(G)) = I) and im(union(G)) subset 2  by both n28a, n8
+      n29: app(union(G), I, 2)                                by apply def app(union(G), I, 2), n28
+    n30: filtro_cond(G, fun_fin(I), ord_inv(fun_fin(I)))
+        and (forall i: i in I -> exists p: p in G and i in dom(p)) -> app(union(G), I, 2)
+        by intro b1b
+qed by intro b1a

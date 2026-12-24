@@ -1,0 +1,77 @@
+# prop:producto-conmuta
+# Proposición
+theorem prop_producto_conmuta: forall A, B: equip(prod(A, B), prod(B, A))
+proof
+  box b1a: let A, B
+    box b1b: let p
+      n1: p in prod(A, B) -> tuple(seg(p), pri(p)) in prod(B, A)
+          and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p
+          by lema_intercambio_coordenadas(p, A, B)
+    n2: forall p: p in prod(A, B) -> tuple(seg(p), pri(p)) in prod(B, A)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p
+        by intro b1b
+    box b3a: let p
+      n3: p in prod(B, A) -> tuple(seg(p), pri(p)) in prod(A, B)
+          and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p
+          by lema_intercambio_coordenadas(p, B, A)
+    n4: forall p: p in prod(B, A) -> tuple(seg(p), pri(p)) in prod(A, B)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p
+        by intro b3a
+    box b5a: assume n5a:
+        (forall p: p in prod(A, B) -> tuple(seg(p), pri(p)) in prod(B, A)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p)
+        and (forall p: p in prod(B, A) -> tuple(seg(p), pri(p)) in prod(A, B)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p)
+      box b5b: let x
+        n5b: x in prod(A, B) -> desc{x' => x' = tuple(seg(x), pri(x))}(A) in prod(B, A)
+            and tuple(seg(desc{x' => x' = tuple(seg(x), pri(x))}(A)),
+            pri(desc{x' => x' = tuple(seg(x), pri(x))}(A))) = x
+            by rewrite aux_desc_termino(A, tuple(seg(x), pri(x))), n2(x)
+        n5c: x in prod(A, B) -> desc{x' => x' = tuple(seg(x), pri(x))}(A) in prod(B, A)
+            and desc{x' => x' = tuple(seg(desc{x'' => x'' = tuple(seg(x), pri(x))}(A)),
+            pri(desc{x'' => x'' = tuple(seg(x), pri(x))}(A)))}(A) = x
+            by rewrite aux_desc_termino(A,
+                tuple(seg(desc{x' => x' = tuple(seg(x), pri(x))}(A)),
+                pri(desc{x' => x' = tuple(seg(x), pri(x))}(A)))), n5b
+      n5d: forall x: x in prod(A, B) -> desc{x' => x' = tuple(seg(x), pri(x))}(A) in prod(B, A)
+          and desc{x' => x' = tuple(seg(desc{x'' => x'' = tuple(seg(x), pri(x))}(A)),
+          pri(desc{x'' => x'' = tuple(seg(x), pri(x))}(A)))}(A) = x
+          by intro b5b
+      box b5c: let y
+        n5e: y in prod(B, A) -> desc{x => x = tuple(seg(y), pri(y))}(A) in prod(A, B)
+            and tuple(seg(desc{x => x = tuple(seg(y), pri(y))}(A)),
+            pri(desc{x => x = tuple(seg(y), pri(y))}(A))) = y
+            by rewrite aux_desc_termino(A, tuple(seg(y), pri(y))), n4(y)
+        n5f: y in prod(B, A) -> desc{x => x = tuple(seg(y), pri(y))}(A) in prod(A, B)
+            and desc{x => x = tuple(seg(desc{x' => x' = tuple(seg(y), pri(y))}(A)),
+            pri(desc{x' => x' = tuple(seg(y), pri(y))}(A)))}(A) = y
+            by rewrite aux_desc_termino(A,
+                tuple(seg(desc{x => x = tuple(seg(y), pri(y))}(A)),
+                pri(desc{x => x = tuple(seg(y), pri(y))}(A)))), n5e
+      n5g: forall y: y in prod(B, A) -> desc{x => x = tuple(seg(y), pri(y))}(A) in prod(A, B)
+          and desc{x => x = tuple(seg(desc{x' => x' = tuple(seg(y), pri(y))}(A)),
+          pri(desc{x' => x' = tuple(seg(y), pri(y))}(A)))}(A) = y
+          by intro b5c
+      n5h: (forall x: x in prod(A, B) -> desc{x' => x' = tuple(seg(x), pri(x))}(A) in prod(B, A)
+          and desc{x' => x' = tuple(seg(desc{x'' => x'' = tuple(seg(x), pri(x))}(A)),
+          pri(desc{x'' => x'' = tuple(seg(x), pri(x))}(A)))}(A) = x)
+          and (forall y: y in prod(B, A) -> desc{x => x = tuple(seg(y), pri(y))}(A) in prod(A, B)
+          and desc{x => x = tuple(seg(desc{x' => x' = tuple(seg(y), pri(y))}(A)),
+          pri(desc{x' => x' = tuple(seg(y), pri(y))}(A)))}(A) = y)
+          by both n5d, n5g
+      n5i: equip(prod(A, B), prod(B, A))
+          by apply lema_biyeccion_explicita{x, y => y = tuple(seg(x), pri(x)); x,
+              y => y = tuple(seg(x), pri(x))}(A, prod(A, B), prod(B, A)), n5h
+    n5j: (forall p: p in prod(A, B) -> tuple(seg(p), pri(p)) in prod(B, A)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p)
+        and (forall p: p in prod(B, A) -> tuple(seg(p), pri(p)) in prod(A, B)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p)
+        -> equip(prod(A, B), prod(B, A))
+        by intro b5a
+    n5k: (forall p: p in prod(A, B) -> tuple(seg(p), pri(p)) in prod(B, A)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p)
+        and (forall p: p in prod(B, A) -> tuple(seg(p), pri(p)) in prod(A, B)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p)
+        by both n2, n4
+    n5: equip(prod(A, B), prod(B, A))                         by apply n5j, n5k
+qed by intro b1a

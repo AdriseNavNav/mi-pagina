@@ -1,0 +1,68 @@
+# prop:hom-cero
+# Proposición
+theorem prop_hom_cero: forall A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B, h:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and anillo(B, mas_B, por_B, cero_B, uno_B))
+    and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)
+    -> val(h, cero_A) = cero_B
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B, h
+    box b1b: assume n1:
+        (anillo(A, mas_A, por_A, cero_A, uno_A) and anillo(B, mas_B, por_B, cero_B, uno_B))
+        and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)
+      n2a: homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)  by part n1
+      n2b: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2c: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n2b
+      n2d: ((((app(mas_A, prod(A, A), A) and cero_A in A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(mas_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(x, val(mas_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))))
+          and (forall x: x in A -> val(mas_A, tuple(x, cero_A)) = x))
+          and (forall x: x in A -> exists y: y in A and val(mas_A, tuple(x, y)) = cero_A)
+          by apply def grupo(A, mas_A, cero_A), n2c
+      n2e: cero_A in A                                        by part n2d
+      n2f: homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B) and cero_A in A
+          by both n2a, n2e
+      n2g: (homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)
+          and cero_A in A) and cero_A in A
+          by both n2f, n2e
+      n2: val(h, val(mas_A, tuple(cero_A, cero_A))) = val(mas_B, tuple(val(h, cero_A), val(h, cero_A)))
+          by apply prop_hom_suma(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B,
+              cero_A, cero_A), n2g
+      n3: val(mas_A, tuple(cero_A, cero_A)) = cero_A          by apply aux_gr_nd(A, mas_A, cero_A, cero_A), n2c, n2e
+      n4: val(h, cero_A) = val(mas_B, tuple(val(h, cero_A), val(h, cero_A)))  by rewrite n3, n2
+      n5a: anillo(B, mas_B, por_B, cero_B, uno_B)             by part n1
+      n5b: grupo(B, mas_B, cero_B)                            by apply prop_anillo_grupo(B, mas_B, por_B, cero_B, uno_B), n5a
+      n5c: val(h, cero_A) in B
+          by apply lema_hom_valor(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B,
+              cero_A), n2f
+      n5d: val(mas_B, tuple(val(h, cero_A), val(h, cero_A))) in B
+          by apply aux_gr_cl(B, mas_B, cero_B, val(h, cero_A), val(h, cero_A)), n5b, n5c, n5c
+      n5e: val(mas_B, tuple(cero_B, val(mas_B, tuple(val(h, cero_A), val(h, cero_A))))) = val(mas_B,
+          tuple(val(h, cero_A), val(h, cero_A)))
+          by apply aux_gr_ni(B, mas_B, cero_B, val(mas_B, tuple(val(h, cero_A), val(h, cero_A)))), n5b, n5d
+      n5f: val(mas_B, tuple(cero_B, val(mas_B, tuple(val(h, cero_A), val(h, cero_A))))) = val(mas_B,
+          tuple(cero_B, val(mas_B, tuple(val(h, cero_A), val(h, cero_A)))))
+          by refl
+      n5g: val(mas_B, tuple(val(h, cero_A), val(h, cero_A))) = val(mas_B,
+          tuple(cero_B, val(mas_B, tuple(val(h, cero_A), val(h, cero_A)))))
+          by rewrite n5e, n5f
+      n5h: val(mas_B, tuple(val(h, cero_A), val(h, cero_A))) = val(mas_B, tuple(cero_B, val(h, cero_A)))
+          by rewrite n4, n5g
+      n5i: ((((app(mas_B, prod(B, B), B) and cero_B in B)
+          and (forall x, y, z: (x in B and y in B) and z in B
+          -> val(mas_B, tuple(val(mas_B, tuple(x, y)), z)) = val(mas_B,
+          tuple(x, val(mas_B, tuple(y, z))))))
+          and (forall x, y: x in B and y in B -> val(mas_B, tuple(x, y)) = val(mas_B, tuple(y, x))))
+          and (forall x: x in B -> val(mas_B, tuple(x, cero_B)) = x))
+          and (forall x: x in B -> exists y: y in B and val(mas_B, tuple(x, y)) = cero_B)
+          by apply def grupo(B, mas_B, cero_B), n5b
+      n5j: cero_B in B                                        by part n5i
+      n5: val(h, cero_A) = cero_B
+          by apply aux_gr_ca(B, mas_B, cero_B, val(h, cero_A), cero_B, val(h, cero_A)), n5b, n5c, n5j,
+              n5c, n5h
+    n6: (anillo(A, mas_A, por_A, cero_A, uno_A) and anillo(B, mas_B, por_B, cero_B, uno_B))
+        and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)
+        -> val(h, cero_A) = cero_B
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,77 @@
+# lema:cardinal-no-recubierto
+# Lema
+theorem lema_cardinal_no_recubierto[T(_, _)]: forall c, kappa, alpha:
+    ((cardinal(kappa) and omega in kappa) and alpha in kappa)
+    and (forall u: u in alpha -> dominado(desc{x => T(u, x)}(c), omega))
+    -> not (forall v: v in kappa -> exists u: u in alpha and v in desc{x => T(u, x)}(c))
+proof
+  box b1a: let c, kappa, alpha
+    box b1b: assume n1: ((cardinal(kappa) and omega in kappa) and alpha in kappa)
+        and (forall u: u in alpha -> dominado(desc{x => T(u, x)}(c), omega))
+      n2: cardinal(kappa)                                     by part n1
+      n3: omega in kappa                                      by part n1
+      n4: alpha in kappa                                      by part n1
+      n5: forall u: u in alpha -> dominado(desc{x => T(u, x)}(c), omega)  by part n1
+      n6: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n7a: ordinal(kappa) and alpha in kappa                  by both n6, n4
+      n7: ordinal(alpha)                                      by apply lem_elemento_ordinal(kappa, alpha), n7a
+      n8: ordinal(omega)                                      by prop_omega_ordinal
+      n9a: ordinal(alpha) and ordinal(omega)                  by both n7, n8
+      n9: ordinal(alpha cup omega)                            by apply prop_union_dos_ordinales(alpha, omega), n9a
+      n10: alpha <= (alpha cup omega) and omega <= (alpha cup omega)
+          by apply prop_union_dos_ordinales_cotas(alpha, omega), n9a
+      n11: alpha <= (alpha cup omega)                         by part n10
+      n12: omega <= (alpha cup omega)                         by part n10
+      n13a: ordinal(alpha cup omega) and alpha <= (alpha cup omega)  by both n9, n11
+      n13: dominado(alpha, alpha cup omega)
+          by apply lema_menor_igual_dominado(alpha cup omega, alpha), n13a
+      n14a: ordinal(alpha cup omega) and omega <= (alpha cup omega)  by both n9, n12
+      n14: dominado(omega, alpha cup omega)
+          by apply lema_menor_igual_dominado(alpha cup omega, omega), n14a
+      box b15a: let u
+        box b15b: assume n15: u in alpha
+          n16: u in alpha -> dominado(desc{x => T(u, x)}(c), omega)  by n5(u)
+          n17: dominado(desc{x => T(u, x)}(c), omega)         by apply n16, n15
+          n18a: dominado(desc{x => T(u, x)}(c), omega) and dominado(omega, alpha cup omega)
+              by both n17, n14
+          n18: dominado(desc{x => T(u, x)}(c), alpha cup omega)
+              by apply prop_dominacion_transitiva(desc{x => T(u, x)}(c), omega, alpha cup omega), n18a
+        n19: u in alpha -> dominado(desc{x => T(u, x)}(c), alpha cup omega)  by intro b15b
+      n20: forall u: u in alpha -> dominado(desc{x => T(u, x)}(c), alpha cup omega)  by intro b15a
+      box b21a: assume n21: forall v: v in kappa -> exists u: u in alpha and v in desc{x => T(u, x)}(c)
+        n22a: (ordinal(alpha cup omega) and omega <= (alpha cup omega)) and dominado(alpha, alpha cup omega)
+            by both n14a, n13
+        n22b: ((ordinal(alpha cup omega) and omega <= (alpha cup omega))
+            and dominado(alpha, alpha cup omega))
+            and (forall u: u in alpha -> dominado(desc{x => T(u, x)}(c), alpha cup omega))
+            by both n22a, n20
+        n22: (((ordinal(alpha cup omega) and omega <= (alpha cup omega))
+            and dominado(alpha, alpha cup omega))
+            and (forall u: u in alpha -> dominado(desc{x => T(u, x)}(c), alpha cup omega)))
+            and (forall v: v in kappa -> exists u: u in alpha and v in desc{x => T(u, x)}(c))
+            by both n22b, n21
+        n23: dominado(kappa, alpha cup omega)
+            by apply lema_union_dominada_por_termino{x, y => T(x, y)}(c, alpha cup omega, alpha, kappa), n22
+        n24a: cardinal(kappa) and ordinal(alpha cup omega)    by both n2, n9
+        n24: (cardinal(kappa) and ordinal(alpha cup omega)) and dominado(kappa, alpha cup omega)
+            by both n24a, n23
+        n25: kappa <= (alpha cup omega)                       by apply prop_cardinal_minimo(kappa, alpha cup omega), n24
+        n26: (alpha cup omega) = alpha or (alpha cup omega) = omega
+            by apply prop_union_dos_ordinales_es_uno(alpha, omega), n9a
+        box b27a: assume n27: (alpha cup omega) = alpha
+          n28: kappa <= alpha                                 by rewrite n27, n25
+          n29a: alpha < kappa                                 by apply def <(alpha, kappa), n4
+          n29b: kappa < kappa                                 by apply aux_odn_tr_md(kappa, kappa, alpha), n6, n28, n29a
+          n29: false                                          by apply aux_odn_irr(kappa), n6, n29b
+        box b30a: assume n30: (alpha cup omega) = omega
+          n31: kappa <= omega                                 by rewrite n30, n25
+          n32a: omega < kappa                                 by apply def <(omega, kappa), n3
+          n32b: kappa < kappa                                 by apply aux_odn_tr_md(kappa, kappa, omega), n6, n31, n32a
+          n32: false                                          by apply aux_odn_irr(kappa), n6, n32b
+        n33: false                                            by cases n26, b27a, b30a
+      n34: not (forall v: v in kappa -> exists u: u in alpha and v in desc{x => T(u, x)}(c))  by intro b21a
+    n35: ((cardinal(kappa) and omega in kappa) and alpha in kappa)
+        and (forall u: u in alpha -> dominado(desc{x => T(u, x)}(c), omega))
+        -> not (forall v: v in kappa -> exists u: u in alpha and v in desc{x => T(u, x)}(c))
+        by intro b1b
+qed by intro b1a

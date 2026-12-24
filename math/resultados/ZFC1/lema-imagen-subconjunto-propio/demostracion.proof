@@ -1,0 +1,50 @@
+# lema:imagen-subconjunto-propio
+# Lema
+theorem lema_imagen_subconjunto_propio: forall k, B, C, X: (biy(k, B, C) and X subset B) and X != B
+    -> imagen(k, X) != C
+proof
+  box b1a: let k, B, C, X
+    box b1b: assume n1: (biy(k, B, C) and X subset B) and X != B
+      n2: biy(k, B, C)                                        by part n1
+      n3: X subset B                                          by part n1
+      n4: X != B                                              by part n1
+      n5: (app(k, B, C) and iny(k)) and im(k) = C             by apply lema_biyectiva_partes(k, B, C), n2
+      n6: app(k, B, C)                                        by part n5
+      n7: iny(k)                                              by part n5
+      n8: (fun(k) and dom(k) = B) and im(k) subset C          by apply def app(k, B, C), n6
+      n9: fun(k)                                              by part n8
+      n10: dom(k) = B                                         by part n8
+      n11: iny(k) <-> forall u, v: (u in dom(k) and v in dom(k)) and val(k, u) = val(k, v) -> u = v
+          by apply prop_inyectiva_valores(k), n9
+      n12: forall u, v: (u in dom(k) and v in dom(k)) and val(k, u) = val(k, v) -> u = v  by apply n11, n7
+      n13a: X subset B and X != B                             by both n3, n4
+      n13: exists b: b in B and not b in X                    by apply lema_subconjunto_propio_elemento(X, B), n13a
+      box b14a: let b; assume n14: b in B and not b in X
+        n15: b in B                                           by part n14
+        n16: not b in X                                       by part n14
+        n17a: app(k, B, C) and b in B                         by both n6, n15
+        n17: val(k, b) in C                                   by apply prop_aplicacion_valor(k, B, C, b), n17a
+        n18: b in dom(k)                                      by rewrite n10, n15
+        n19: val(k, b) in imagen(k, X) <-> exists x: (x in X and x in dom(k)) and val(k, b) = val(k, x)
+            by apply prop_imagen_funcion_conjunto(k, val(k, b), X), n9
+        box b20a: assume n20: val(k, b) in imagen(k, X)
+          n21: exists x: (x in X and x in dom(k)) and val(k, b) = val(k, x)  by apply n19, n20
+          box b22a: let x; assume n22: (x in X and x in dom(k)) and val(k, b) = val(k, x)
+            n23: x in X                                       by part n22
+            n24: (b in dom(k) and x in dom(k)) and val(k, b) = val(k, x) -> b = x  by n12(b, x)
+            n25a: x in dom(k)                                 by part n22
+            n25b: b in dom(k) and x in dom(k)                 by both n18, n25a
+            n25c: val(k, b) = val(k, x)                       by part n22
+            n25: (b in dom(k) and x in dom(k)) and val(k, b) = val(k, x)  by both n25b, n25c
+            n26: b = x                                        by apply n24, n25
+            n27: b in X                                       by rewrite n26, n23
+            n28: false                                        by apply n16, n27
+          n29: false                                          by obtain n21, b22a
+        n30: not val(k, b) in imagen(k, X)                    by intro b20a
+        box b31a: assume n31: imagen(k, X) = C
+          n32: val(k, b) in imagen(k, X)                      by rewrite n31, n17
+          n33: false                                          by apply n30, n32
+        n34: imagen(k, X) != C                                by intro b31a
+      n35: imagen(k, X) != C                                  by obtain n13, b14a
+    n36: (biy(k, B, C) and X subset B) and X != B -> imagen(k, X) != C  by intro b1b
+qed by intro b1a

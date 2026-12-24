@@ -1,0 +1,75 @@
+# prop:union-disjunta-elementos
+# Proposición
+theorem prop_union_disjunta_elementos: forall p, A, B: p in uniondis(A, B)
+    <-> (exists a: a in A and p = tuple(a, 0)) or (exists b: b in B and p = tuple(b, 1))
+proof
+  box b1a: let p, A, B
+    n1: uniondis(A, B) = (prod(A, pair(0, 0)) cup prod(B, pair(1, 1)))  by def uniondis(A, B)
+    n2: p in (prod(A, pair(0, 0)) cup prod(B, pair(1, 1))) <-> p in prod(A, pair(0, 0))
+        or p in prod(B, pair(1, 1))
+        by prop_union_elementos(prod(A, pair(0, 0)), prod(B, pair(1, 1)), p)
+    n3: p in uniondis(A, B) <-> p in prod(A, pair(0, 0)) or p in prod(B, pair(1, 1))  by rewrite n1, n2
+    box b4a: assume n4: p in prod(A, pair(0, 0))
+      n5: exists a, i: (a in A and i in pair(0, 0)) and p = tuple(a, i)
+          by apply prop_producto_elementos(A, pair(0, 0), p), n4
+      box b6a: let a, i; assume n6: (a in A and i in pair(0, 0)) and p = tuple(a, i)
+        n7: i in pair(0, 0)                                   by part n6
+        n8: i = 0                                             by apply prop_unitario_elementos(0, i), n7
+        n9: p = tuple(a, i)                                   by part n6
+        n10: p = tuple(a, 0)                                  by rewrite n8, n9
+        n11a: a in A                                          by part n6
+        n11: a in A and p = tuple(a, 0)                       by both n11a, n10
+        n12: exists a: a in A and p = tuple(a, 0)             by witness a for n11
+      n13: exists a: a in A and p = tuple(a, 0)               by obtain n5, b6a
+    n14: p in prod(A, pair(0, 0)) -> exists a: a in A and p = tuple(a, 0)  by intro b4a
+    box b15a: assume n15: p in prod(B, pair(1, 1))
+      n16: exists b, i: (b in B and i in pair(1, 1)) and p = tuple(b, i)
+          by apply prop_producto_elementos(B, pair(1, 1), p), n15
+      box b17a: let b, i; assume n17: (b in B and i in pair(1, 1)) and p = tuple(b, i)
+        n18: i in pair(1, 1)                                  by part n17
+        n19: i = 1                                            by apply prop_unitario_elementos(1, i), n18
+        n20: p = tuple(b, i)                                  by part n17
+        n21: p = tuple(b, 1)                                  by rewrite n19, n20
+        n22a: b in B                                          by part n17
+        n22: b in B and p = tuple(b, 1)                       by both n22a, n21
+        n23: exists b: b in B and p = tuple(b, 1)             by witness b for n22
+      n24: exists b: b in B and p = tuple(b, 1)               by obtain n16, b17a
+    n25: p in prod(B, pair(1, 1)) -> exists b: b in B and p = tuple(b, 1)  by intro b15a
+    box b26a: assume n26: exists a: a in A and p = tuple(a, 0)
+      box b27a: let a; assume n27: a in A and p = tuple(a, 0)
+        n28: a in A                                           by part n27
+        n29: p = tuple(a, 0)                                  by part n27
+        n30: tuple(a, 0) in uniondis(A, B)                    by apply lema_union_disjunta_izquierda(a, A, B), n28
+        n31: p in uniondis(A, B)                              by rewrite n29, n30
+      n32: p in uniondis(A, B)                                by obtain n26, b27a
+    n33: (exists a: a in A and p = tuple(a, 0)) -> p in uniondis(A, B)  by intro b26a
+    box b34a: assume n34: exists b: b in B and p = tuple(b, 1)
+      box b35a: let b; assume n35: b in B and p = tuple(b, 1)
+        n36: b in B                                           by part n35
+        n37: p = tuple(b, 1)                                  by part n35
+        n38: tuple(b, 1) in uniondis(A, B)                    by apply lema_union_disjunta_derecha(b, A, B), n36
+        n39: p in uniondis(A, B)                              by rewrite n37, n38
+      n40: p in uniondis(A, B)                                by obtain n34, b35a
+    n41: (exists b: b in B and p = tuple(b, 1)) -> p in uniondis(A, B)  by intro b34a
+    box b42a: assume n42a: p in uniondis(A, B)
+      n42b: p in prod(A, pair(0, 0)) or p in prod(B, pair(1, 1))  by apply n3, n42a
+      box b42b: assume n42c: p in prod(A, pair(0, 0))
+        n42d: exists a: a in A and p = tuple(a, 0)            by apply n14, n42c
+        n42e: (exists a: a in A and p = tuple(a, 0)) or (exists b: b in B and p = tuple(b, 1))
+            by either n42d
+      box b42c: assume n42f: p in prod(B, pair(1, 1))
+        n42g: exists b: b in B and p = tuple(b, 1)            by apply n25, n42f
+        n42h: (exists a: a in A and p = tuple(a, 0)) or (exists b: b in B and p = tuple(b, 1))
+            by either n42g
+      n42i: (exists a: a in A and p = tuple(a, 0)) or (exists b: b in B and p = tuple(b, 1))
+          by cases n42b, b42b, b42c
+    box b42d: assume n42j: (exists a: a in A and p = tuple(a, 0)) or (exists b: b in B and p = tuple(b, 1))
+      box b42e: assume n42k: exists a: a in A and p = tuple(a, 0)
+        n42l: p in uniondis(A, B)                             by apply n33, n42k
+      box b42f: assume n42m: exists b: b in B and p = tuple(b, 1)
+        n42n: p in uniondis(A, B)                             by apply n41, n42m
+      n42o: p in uniondis(A, B)                               by cases n42j, b42e, b42f
+    n42: p in uniondis(A, B) <-> (exists a: a in A and p = tuple(a, 0))
+        or (exists b: b in B and p = tuple(b, 1))
+        by iff b42a, b42d
+qed by intro b1a

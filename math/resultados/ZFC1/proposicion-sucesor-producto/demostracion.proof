@@ -1,0 +1,57 @@
+# prop:sucesor-producto
+# Proposición
+theorem prop_sucesor_producto: forall m, n: m in omega and n in omega -> suc(m) * n = m * n + n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m in omega and n in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: suc(m) in omega                                     by apply prop_sucesor_en_omega(m), n2
+      n5: 0 in omega                                          by prop_cero_en_omega
+      n6: suc(m) * 0 = 0                                      by apply teo_producto_cero(suc(m)), n4
+      n7: m * 0 = 0                                           by apply teo_producto_cero(m), n2
+      n8: 0 + 0 = 0                                           by apply teo_suma_cero(0), n5
+      n9: suc(m) * 0 = 0 + 0                                  by rewrite n8, n6
+      n10: suc(m) * 0 = m * 0 + 0                             by rewrite n7, n9
+      box b11a: let k
+        box b11b: assume n11: k in omega
+          box b12a: assume n12: suc(m) * k = m * k + k
+            n13a: suc(m) in omega and k in omega              by both n4, n11
+            n13: suc(m) * suc(k) = suc(m) * k + suc(m)        by apply teo_producto_sucesor(suc(m), k), n13a
+            n14: suc(m) * suc(k) = m * k + k + suc(m)         by rewrite n12, n13
+            n15a: m in omega and k in omega                   by both n2, n11
+            n15: m * k in omega                               by apply prop_producto_en_omega(m, k), n15a
+            n16a: m * k in omega and k in omega               by both n15, n11
+            n16: m * k + k in omega                           by apply prop_suma_en_omega(m * k, k), n16a
+            n17a: m * k + k in omega and m in omega           by both n16, n2
+            n17: m * k + k + suc(m) = suc(m * k + k + m)      by apply teo_suma_sucesor(m * k + k, m), n17a
+            n18a: (m * k in omega and k in omega) and m in omega  by both n16a, n2
+            n18: m * k + k + m = m * k + (k + m)              by apply teo_suma_asociativa(m * k, k, m), n18a
+            n19a: k in omega and m in omega                   by both n11, n2
+            n19: k + m = m + k                                by apply teo_suma_conmutativa(k, m), n19a
+            n20a: m * k in omega and m in omega               by both n15, n2
+            n20b: (m * k in omega and m in omega) and k in omega  by both n20a, n11
+            n20: m * k + m + k = m * k + (m + k)              by apply teo_suma_asociativa(m * k, m, k), n20b
+            n21: m * k + k + m = m * k + (m + k)              by rewrite n19, n18
+            n22: m * k + k + m = m * k + m + k                by rewrite n20, n21
+            n23: suc(m) * suc(k) = suc(m * k + k + m)         by rewrite n14, n17
+            n24: suc(m) * suc(k) = suc(m * k + m + k)         by rewrite n22, n23
+            n25: m * suc(k) = m * k + m                       by apply teo_producto_sucesor(m, k), n15a
+            n26: m * k + m in omega                           by apply prop_suma_en_omega(m * k, m), n20a
+            n27a: m * k + m in omega and k in omega           by both n26, n11
+            n27: m * k + m + suc(k) = suc(m * k + m + k)      by apply teo_suma_sucesor(m * k + m, k), n27a
+            n28: suc(m) * suc(k) = m * k + m + suc(k)         by rewrite n27, n24
+            n29: suc(m) * suc(k) = m * suc(k) + suc(k)        by rewrite n25, n28
+          n30: suc(m) * k = m * k + k -> suc(m) * suc(k) = m * suc(k) + suc(k)  by intro b12a
+        n31: k in omega -> suc(m) * k = m * k + k -> suc(m) * suc(k) = m * suc(k) + suc(k)  by intro b11b
+      n32: forall k: k in omega -> suc(m) * k = m * k + k -> suc(m) * suc(k) = m * suc(k) + suc(k)
+          by intro b11a
+      n33a: suc(m) * 0 = m * 0 + 0
+          and (forall k: k in omega -> suc(m) * k = m * k + k -> suc(m) * suc(k) = m * suc(k) + suc(k))
+          by both n10, n32
+      n33: forall k: k in omega -> suc(m) * k = m * k + k
+          by apply cor_induccion_esquema{x => suc(m) * x = m * x + x}, n33a
+      n34: n in omega -> suc(m) * n = m * n + n               by n33(n)
+      n35: suc(m) * n = m * n + n                             by apply n34, n3
+    n36: m in omega and n in omega -> suc(m) * n = m * n + n  by intro b1b
+qed by intro b1a

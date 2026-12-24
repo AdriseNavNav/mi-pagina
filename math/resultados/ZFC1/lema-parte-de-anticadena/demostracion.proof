@@ -1,0 +1,35 @@
+# lema:parte-de-anticadena
+# Lema
+theorem lema_parte_de_anticadena: forall A, P, R, B: anticadena(A, P, R) and B subset A
+    -> anticadena(B, P, R)
+proof
+  box b1a: let A, P, R, B
+    box b1b: assume n1: anticadena(A, P, R) and B subset A
+      n2: anticadena(A, P, R)                                 by part n1
+      n3: B subset A                                          by part n1
+      n4: A subset P and (forall p, q: (p in A and q in A) and p != q -> not compatibles(p, q, R))
+          by apply def anticadena(A, P, R), n2
+      n5: A subset P                                          by part n4
+      n6: forall p, q: (p in A and q in A) and p != q -> not compatibles(p, q, R)  by part n4
+      n7a: B subset A and A subset P                          by both n3, n5
+      n7: B subset P                                          by apply prop_inclusion_transitiva(B, A, P), n7a
+      box b8a: let p, q
+        box b8b: assume n8: (p in B and q in B) and p != q
+          n9: p in B                                          by part n8
+          n10: q in B                                         by part n8
+          n11a: B subset A and p in B                         by both n3, n9
+          n11: p in A                                         by apply lema_elemento_de_contenido(B, A, p), n11a
+          n12a: B subset A and q in B                         by both n3, n10
+          n12: q in A                                         by apply lema_elemento_de_contenido(B, A, q), n12a
+          n13: (p in A and q in A) and p != q -> not compatibles(p, q, R)  by n6(p, q)
+          n14a: p in A and q in A                             by both n11, n12
+          n14b: p != q                                        by part n8
+          n14c: (p in A and q in A) and p != q                by both n14a, n14b
+          n14: not compatibles(p, q, R)                       by apply n13, n14c
+        n15: (p in B and q in B) and p != q -> not compatibles(p, q, R)  by intro b8b
+      n16: forall p, q: (p in B and q in B) and p != q -> not compatibles(p, q, R)  by intro b8a
+      n17: B subset P and (forall p, q: (p in B and q in B) and p != q -> not compatibles(p, q, R))
+          by both n7, n16
+      n18: anticadena(B, P, R)                                by apply def anticadena(B, P, R), n17
+    n19: anticadena(A, P, R) and B subset A -> anticadena(B, P, R)  by intro b1b
+qed by intro b1a

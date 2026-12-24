@@ -1,0 +1,25 @@
+# lema:particion-reflexiva
+# Lema
+theorem lema_particion_reflexiva: forall Pi, A: particion(Pi, A) -> reflexiva(rel_part(Pi), A)
+proof
+  box b1a: let Pi, A
+    box b1b: assume n1: particion(Pi, A)
+      n2: (not empty in Pi and union(Pi) = A)
+          and (forall X, Y: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty)
+          by apply def particion(Pi, A), n1
+      n3: union(Pi) = A                                       by part n2
+      box b4a: let a
+        box b4b: assume n4: a in A
+          n5: a in union(Pi)                                  by rewrite n3, n4
+          n6: exists X: X in Pi and a in X                    by apply prop_union_general_elementos(Pi, a), n5
+          box b7a: let X; assume n7: X in Pi and a in X
+            n8a: a in X                                       by part n7
+            n8: (X in Pi and a in X) and a in X               by both n7, n8a
+            n9: exists Y: (Y in Pi and a in Y) and a in Y     by witness X for n8
+            n10: tuple(a, a) in rel_part(Pi)                  by apply prop_relacion_particion_par(Pi, a, a), n9
+          n11: tuple(a, a) in rel_part(Pi)                    by obtain n6, b7a
+        n12: a in A -> tuple(a, a) in rel_part(Pi)            by intro b4b
+      n13: forall a: a in A -> tuple(a, a) in rel_part(Pi)    by intro b4a
+      n14: reflexiva(rel_part(Pi), A)                         by apply def reflexiva(rel_part(Pi), A), n13
+    n15: particion(Pi, A) -> reflexiva(rel_part(Pi), A)       by intro b1b
+qed by intro b1a

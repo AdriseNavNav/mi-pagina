@@ -1,0 +1,118 @@
+# lema:testigos-en-un-nivel
+# Lema
+theorem lema_testigos_en_un_nivel[P(_, _)]: forall A: (forall x: x in A -> exists y: P(x, y))
+    -> exists gamma: ordinal(gamma) and (forall x: x in A -> exists y: y in niv(gamma) and P(x, y))
+proof
+  box b1a: let A
+    box b1b: assume n1: forall x: x in A -> exists y: P(x, y)
+      box b2a: let x
+        box b2b: assume n2: x in A
+          n3: x in A -> exists y: P(x, y)                     by n1(x)
+          n4: exists y: P(x, y)                               by apply n3, n2
+          n5: exists! alpha: (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+              and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+              by apply lema_primer_nivel_con_testigo{x, y => P(x, y)}(x), n4
+        n6: x in A -> exists! alpha: (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+            and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+            by intro b2b
+      n7: forall x: x in A -> exists! alpha: (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+          and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+          by intro b2a
+      n8: exists! B: forall alpha: alpha in B <-> exists x: x in A
+          and ((ordinal(alpha) and (exists y: y in niv(alpha) and P(x, y)))
+          and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+          by apply teo_reemplazo_exacto{x, y => (ordinal(y) and (exists u: u in niv(y) and P(x, u)))
+              and (forall beta: beta in y -> not (exists u: u in niv(beta) and P(x, u)))}(A), n7
+      box b9a: let B; assume n9:
+          (forall alpha: alpha in B <-> exists x: x in A
+          and ((ordinal(alpha) and (exists y: y in niv(alpha) and P(x, y)))
+          and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))))
+          and (forall z:
+          (forall alpha: alpha in z <-> exists x: x in A
+          and ((ordinal(alpha) and (exists y: y in niv(alpha) and P(x, y)))
+          and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))) -> z = B)
+        n10: forall alpha: alpha in B <-> exists x: x in A
+            and ((ordinal(alpha) and (exists y: y in niv(alpha) and P(x, y)))
+            and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+            by part n9
+        box b11a: let alpha
+          box b11b: assume n11: alpha in B
+            n12: alpha in B <-> exists x: x in A
+                and ((ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+                by n10(alpha)
+            n13: exists x: x in A
+                and ((ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+                by apply n12, n11
+            box b14a: let x; assume n14: x in A
+                and ((ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+              n15: ordinal(alpha)                             by part n14
+            n16: ordinal(alpha)                               by obtain n13, b14a
+          n17: alpha in B -> ordinal(alpha)                   by intro b11b
+        n18: forall alpha: alpha in B -> ordinal(alpha)       by intro b11a
+        n19: exists gamma: ordinal(gamma) and (forall alpha: alpha in B -> alpha < gamma)
+            by apply cor_conjunto_ordinales_acotado(B), n18
+        box b20a: let gamma; assume n20: ordinal(gamma) and (forall alpha: alpha in B -> alpha < gamma)
+          n21: ordinal(gamma)                                 by part n20
+          n22: forall alpha: alpha in B -> alpha < gamma      by part n20
+          box b23a: let x
+            box b23b: assume n23: x in A
+              n24: x in A -> exists! alpha: (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                  and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+                  by n7(x)
+              n25: exists! alpha: (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                  and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+                  by apply n24, n23
+              box b26a: let alpha; assume n26:
+                  ((ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                  and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+                  and (forall z: (ordinal(z) and (exists u: u in niv(z) and P(x, u)))
+                  and (forall beta: beta in z -> not (exists u: u in niv(beta) and P(x, u))) -> z = alpha)
+                n27: (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                    and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+                    by part n26
+                n28: x in A and ((ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                    and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+                    by both n23, n27
+                n29: exists x: x in A
+                    and ((ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                    and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+                    by witness x for n28
+                n30: alpha in B <-> exists x: x in A
+                    and ((ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+                    and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u))))
+                    by n10(alpha)
+                n31: alpha in B                               by apply n30, n29
+                n32: alpha in B -> alpha < gamma              by n22(alpha)
+                n33: alpha < gamma                            by apply n32, n31
+                n34: ordinal(alpha)                           by part n26
+                n35: exists u: u in niv(alpha) and P(x, u)    by part n26
+                n36: alpha <= gamma                           by apply aux_ord_md(alpha, gamma), n33
+                box b37a: let y; assume n37: y in niv(alpha) and P(x, y)
+                  n38: y in niv(alpha)                        by part n37
+                  n39: P(x, y)                                by part n37
+                  n40a: ordinal(alpha) and ordinal(gamma)     by both n34, n21
+                  n40b: (ordinal(alpha) and ordinal(gamma)) and alpha <= gamma  by both n40a, n36
+                  n40: niv(alpha) subset niv(gamma)           by apply teo_niveles_crecientes(alpha, gamma), n40b
+                  n41a: niv(alpha) subset niv(gamma) and y in niv(alpha)  by both n40, n38
+                  n41: y in niv(gamma)                        by apply lema_elemento_de_contenido(niv(alpha), niv(gamma), y), n41a
+                  n42: y in niv(gamma) and P(x, y)            by both n41, n39
+                  n43: exists u: u in niv(gamma) and P(x, u)  by witness y for n42
+                n44: exists u: u in niv(gamma) and P(x, u)    by obtain n35, b37a
+              n45: exists u: u in niv(gamma) and P(x, u)      by obtain n25, b26a
+            n46: x in A -> exists u: u in niv(gamma) and P(x, u)  by intro b23b
+          n47: forall x: x in A -> exists u: u in niv(gamma) and P(x, u)  by intro b23a
+          n48: ordinal(gamma) and (forall x: x in A -> exists u: u in niv(gamma) and P(x, u))
+              by both n21, n47
+          n49: exists gamma: ordinal(gamma) and (forall x: x in A -> exists y: y in niv(gamma) and P(x, y))
+              by witness gamma for n48
+        n50: exists gamma: ordinal(gamma) and (forall x: x in A -> exists y: y in niv(gamma) and P(x, y))
+            by obtain n19, b20a
+      n51: exists gamma: ordinal(gamma) and (forall x: x in A -> exists y: y in niv(gamma) and P(x, y))
+          by obtain n8, b9a
+    n52: (forall x: x in A -> exists y: P(x, y)) -> exists gamma: ordinal(gamma)
+        and (forall x: x in A -> exists y: y in niv(gamma) and P(x, y))
+        by intro b1b
+qed by intro b1a

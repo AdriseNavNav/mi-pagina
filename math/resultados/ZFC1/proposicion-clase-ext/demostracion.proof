@@ -1,0 +1,34 @@
+# prop:clase-ext
+# Proposición
+theorem prop_clase_ext[M(_)]: (forall x: M(x) -> forall y: y in x -> M(y)) -> forall x: M(x) -> forall y:
+    M(y) -> (forall z: M(z) -> (z in x <-> z in y)) -> x = y
+proof
+  box b1a: assume n1: forall x: M(x) -> forall y: y in x -> M(y)
+    box b2a: let x
+      box b2b: assume n2: M(x)
+        box b3a: let y
+          box b3b: assume n3: M(y)
+            box b4a: assume n4: forall z: M(z) -> (z in x <-> z in y)
+              box b5a: let z
+                n5: M(z) -> (z in x <-> z in y)               by n4(z)
+                n6: M(x) -> forall y: y in x -> M(y)          by n1(x)
+                n7: forall y: y in x -> M(y)                  by apply n6, n2
+                n8: z in x -> M(z)                            by n7(z)
+                n9: M(y) -> forall z: z in y -> M(z)          by n1(y)
+                n10: forall z: z in y -> M(z)                 by apply n9, n3
+                n11: z in y -> M(z)                           by n10(z)
+                box b12a: assume n12a: z in x
+                  n12b: M(z)                                  by apply n8, n12a
+                  n12c: z in y                                by apply n5, n12b, n12a
+                box b12b: assume n12d: z in y
+                  n12e: M(z)                                  by apply n11, n12d
+                  n12f: z in x                                by apply n5, n12e, n12d
+                n12: z in x <-> z in y                        by iff b12a, b12b
+              n13: forall z: z in x <-> z in y                by intro b5a
+              n14: x = y                                      by apply Ext(x, y), n13
+            n15: (forall z: M(z) -> (z in x <-> z in y)) -> x = y  by intro b4a
+          n16: M(y) -> (forall z: M(z) -> (z in x <-> z in y)) -> x = y  by intro b3b
+        n17: forall y: M(y) -> (forall z: M(z) -> (z in x <-> z in y)) -> x = y  by intro b3a
+      n18: M(x) -> forall y: M(y) -> (forall z: M(z) -> (z in x <-> z in y)) -> x = y  by intro b2b
+    n19: forall x: M(x) -> forall y: M(y) -> (forall z: M(z) -> (z in x <-> z in y)) -> x = y  by intro b2a
+qed by intro b1a

@@ -1,0 +1,172 @@
+# prop:producto-ordinal-debil-derecha
+# Proposición
+theorem prop_producto_ordinal_debil_derecha: forall alpha, gamma, beta:
+    (ordinal(alpha) and ordinal(gamma)) and beta <= gamma -> prod_ord(alpha, beta) <= prod_ord(alpha, gamma)
+proof
+  box b1a: let alpha, gamma, beta
+    box b1b: assume n1: (ordinal(alpha) and ordinal(gamma)) and beta <= gamma
+      n2: ordinal(alpha)                                      by part n1
+      n3: ordinal(gamma)                                      by part n1
+      n4: beta <= gamma                                       by part n1
+      n5a: ordinal(gamma) and beta <= gamma                   by both n3, n4
+      n5: ordinal(beta)                                       by apply lema_menor_igual_ordinal(gamma, beta), n5a
+      box b6a: assume n6a: not (alpha = 0 or 0 < alpha)
+        box b6b: assume n6b: alpha = 0
+          n6c: alpha = 0 or 0 < alpha                         by either n6b
+          n6d: false                                          by apply n6a, n6c
+        n6e: alpha != 0                                       by intro b6b
+        box b6c: assume n6f: 0 < alpha
+          n6g: alpha = 0 or 0 < alpha                         by either n6f
+          n6h: false                                          by apply n6a, n6g
+        n6i: not 0 < alpha                                    by intro b6c
+        n6j: 0 < alpha                                        by apply aux_odn_pos(alpha), n2, n6e
+        n6k: false                                            by apply n6i, n6j
+      n6: alpha = 0 or 0 < alpha                              by contradiction b6a
+      box b7a: assume n7: alpha = 0
+        n8: prod_ord(0, beta) = 0                             by apply prop_producto_ordinal_cero_izquierda(beta), n5
+        n9: prod_ord(alpha, beta) = 0                         by rewrite n7, n8
+        n10a: ordinal(alpha) and ordinal(gamma)               by part n1
+        n10: ordinal(prod_ord(alpha, gamma))                  by apply prop_producto_ordinal_cerrado(alpha, gamma), n10a
+        n11a: 0 <= prod_ord(alpha, gamma)                     by apply aux_odn_cero(prod_ord(alpha, gamma)), n10
+        n11: prod_ord(alpha, beta) <= prod_ord(alpha, gamma)  by rewrite n9, n11a
+      box b12a: assume n12: 0 < alpha
+        n13a: ordinal(alpha) and 0 < alpha                    by both n2, n12
+        n13: ((forall xi: ordinal(xi) -> ordinal(prod_ord(alpha, xi)))
+            and (forall xi: ordinal(xi) -> prod_ord(alpha, xi) < prod_ord(alpha, suc(xi))))
+            and (forall delta: limite(delta) -> forall y: y in prod_ord(alpha, delta) <-> exists xi:
+            xi in delta and y in prod_ord(alpha, xi))
+            by apply lema_producto_ordinal_normal(alpha), n13a
+        n14a: (((forall xi: ordinal(xi) -> ordinal(prod_ord(alpha, xi)))
+            and (forall xi: ordinal(xi) -> prod_ord(alpha, xi) < prod_ord(alpha, suc(xi))))
+            and (forall delta: limite(delta) -> forall y: y in prod_ord(alpha, delta) <-> exists xi:
+            xi in delta and y in prod_ord(alpha, xi))) and ordinal(gamma)
+            by both n13, n3
+        n14: ((((forall xi: ordinal(xi) -> ordinal(prod_ord(alpha, xi)))
+            and (forall xi: ordinal(xi) -> prod_ord(alpha, xi) < prod_ord(alpha, suc(xi))))
+            and (forall delta: limite(delta) -> forall y: y in prod_ord(alpha, delta) <-> exists xi:
+            xi in delta and y in prod_ord(alpha, xi))) and ordinal(gamma)) and beta <= gamma
+            by both n14a, n4
+        box b15a: assume n15a:
+            ((((forall xi: ordinal(xi) -> ordinal(prod_ord(alpha, xi)))
+            and (forall xi: ordinal(xi) -> prod_ord(alpha, xi) < prod_ord(alpha, suc(xi))))
+            and (forall delta: limite(delta) -> forall y: y in prod_ord(alpha, delta) <-> exists xi:
+            xi in delta and y in prod_ord(alpha, xi))) and ordinal(gamma)) and beta <= gamma
+          n15b: forall xi: ordinal(xi) -> ordinal(prod_ord(alpha, xi))  by part n13
+          box b15b: let beta'
+            n15c: ordinal(beta') -> ordinal(desc{x => x = prod_ord(alpha, beta')}(alpha))
+                by rewrite aux_desc_termino(alpha, prod_ord(alpha, beta')), n15b(beta')
+          n15d: forall beta: ordinal(beta) -> ordinal(desc{x => x = prod_ord(alpha, beta)}(alpha))
+              by intro b15b
+          n15e: forall xi: ordinal(xi) -> prod_ord(alpha, xi) < prod_ord(alpha, suc(xi))  by part n13
+          box b15c: let beta'
+            n15f: ordinal(beta')
+                -> desc{x => x = prod_ord(alpha, beta')}(alpha) < prod_ord(alpha, suc(beta'))
+                by rewrite aux_desc_termino(alpha, prod_ord(alpha, beta')), n15e(beta')
+            n15g: ordinal(beta')
+                -> desc{x => x = prod_ord(alpha, beta')}(alpha) < desc{x => x = prod_ord(alpha,
+                suc(beta'))}(alpha)
+                by rewrite aux_desc_termino(alpha, prod_ord(alpha, suc(beta'))), n15f
+          n15h: forall beta: ordinal(beta)
+              -> desc{x => x = prod_ord(alpha, beta)}(alpha) < desc{x => x = prod_ord(alpha,
+              suc(beta))}(alpha)
+              by intro b15c
+          n15i: (forall beta: ordinal(beta) -> ordinal(desc{x => x = prod_ord(alpha, beta)}(alpha)))
+              and (forall beta: ordinal(beta)
+              -> desc{x => x = prod_ord(alpha, beta)}(alpha) < desc{x => x = prod_ord(alpha,
+              suc(beta))}(alpha))
+              by both n15d, n15h
+          n15j: forall delta: limite(delta) -> forall y: y in prod_ord(alpha, delta) <-> exists xi:
+              xi in delta and y in prod_ord(alpha, xi)
+              by part n13
+          box b15d: let gamma'
+            box b15e: assume n15k: limite(gamma')
+              n15l: forall y: y in prod_ord(alpha, gamma') <-> exists xi: xi in gamma'
+                  and y in prod_ord(alpha, xi)
+                  by apply n15j(gamma'), n15k
+              box b15f: let y
+                box b15g: assume n15m: y in desc{x => x = prod_ord(alpha, gamma')}(alpha)
+                  n15n: y in prod_ord(alpha, gamma')
+                      by rewrite aux_desc_termino(alpha, prod_ord(alpha, gamma')), n15m
+                  n15o: exists xi: xi in gamma' and y in prod_ord(alpha, xi)  by apply n15l(y), n15n
+                  box b15h: let beta'; assume n15p: beta' in gamma' and y in prod_ord(alpha, beta')
+                    n15q: beta' in gamma'                     by part n15p
+                    n15r: y in prod_ord(alpha, beta')         by part n15p
+                    n15s: y in desc{x => x = prod_ord(alpha, beta')}(alpha)
+                        by rewrite aux_desc_termino(alpha, prod_ord(alpha, beta')), n15r
+                    n15t: beta' in gamma' and y in desc{x => x = prod_ord(alpha, beta')}(alpha)
+                        by both n15q, n15s
+                    n15u: exists beta: beta in gamma' and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                        by witness beta' for n15t
+                  n15v: exists beta: beta in gamma' and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                      by obtain n15o, b15h
+                box b15i: assume n15w: exists beta: beta in gamma'
+                    and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                  box b15j: let xi; assume n15x: xi in gamma'
+                      and y in desc{x => x = prod_ord(alpha, xi)}(alpha)
+                    n15y: xi in gamma'                        by part n15x
+                    n15z: y in desc{x => x = prod_ord(alpha, xi)}(alpha)  by part n15x
+                    n15aa: y in prod_ord(alpha, xi)
+                        by rewrite aux_desc_termino(alpha, prod_ord(alpha, xi)), n15z
+                    n15ab: xi in gamma' and y in prod_ord(alpha, xi)  by both n15y, n15aa
+                    n15ac: exists xi: xi in gamma' and y in prod_ord(alpha, xi)  by witness xi for n15ab
+                  n15ad: exists xi: xi in gamma' and y in prod_ord(alpha, xi)  by obtain n15w, b15j
+                  n15ae: y in prod_ord(alpha, gamma')         by apply n15l(y), n15ad
+                  n15af: y in desc{x => x = prod_ord(alpha, gamma')}(alpha)
+                      by rewrite aux_desc_termino(alpha, prod_ord(alpha, gamma')), n15ae
+                n15ag: y in desc{x => x = prod_ord(alpha, gamma')}(alpha) <-> exists beta: beta in gamma'
+                    and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                    by iff b15g, b15i
+              n15ah: forall y: y in desc{x => x = prod_ord(alpha, gamma')}(alpha) <-> exists beta:
+                  beta in gamma' and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                  by intro b15f
+            n15ai: limite(gamma') -> forall y: y in desc{x => x = prod_ord(alpha, gamma')}(alpha)
+                <-> exists beta: beta in gamma' and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+                by intro b15e
+          n15aj: forall gamma: limite(gamma) -> forall y:
+              y in desc{x => x = prod_ord(alpha, gamma)}(alpha) <-> exists beta: beta in gamma
+              and y in desc{x => x = prod_ord(alpha, beta)}(alpha)
+              by intro b15d
+          n15ak: ((forall beta: ordinal(beta) -> ordinal(desc{x => x = prod_ord(alpha, beta)}(alpha)))
+              and (forall beta: ordinal(beta)
+              -> desc{x => x = prod_ord(alpha, beta)}(alpha) < desc{x => x = prod_ord(alpha,
+              suc(beta))}(alpha)))
+              and (forall gamma: limite(gamma) -> forall y:
+              y in desc{x => x = prod_ord(alpha, gamma)}(alpha) <-> exists beta: beta in gamma
+              and y in desc{x => x = prod_ord(alpha, beta)}(alpha))
+              by both n15i, n15aj
+          n15al: (((forall beta: ordinal(beta) -> ordinal(desc{x => x = prod_ord(alpha, beta)}(alpha)))
+              and (forall beta: ordinal(beta)
+              -> desc{x => x = prod_ord(alpha, beta)}(alpha) < desc{x => x = prod_ord(alpha,
+              suc(beta))}(alpha)))
+              and (forall gamma': limite(gamma') -> forall y:
+              y in desc{x => x = prod_ord(alpha, gamma')}(alpha) <-> exists beta: beta in gamma'
+              and y in desc{x => x = prod_ord(alpha, beta)}(alpha))) and ordinal(gamma)
+              by both n15ak, n3
+          n15am: ((((forall beta': ordinal(beta')
+              -> ordinal(desc{x => x = prod_ord(alpha, beta')}(alpha)))
+              and (forall beta': ordinal(beta')
+              -> desc{x => x = prod_ord(alpha, beta')}(alpha) < desc{x => x = prod_ord(alpha,
+              suc(beta'))}(alpha)))
+              and (forall gamma': limite(gamma') -> forall y:
+              y in desc{x => x = prod_ord(alpha, gamma')}(alpha) <-> exists beta': beta' in gamma'
+              and y in desc{x => x = prod_ord(alpha, beta')}(alpha))) and ordinal(gamma)) and beta <= gamma
+              by both n15al, n4
+          n15an: desc{x => x = prod_ord(alpha, beta)}(alpha) <= desc{x => x = prod_ord(alpha, gamma)}(alpha)
+              by apply prop_normal_creciente_debil{x, y => y = prod_ord(alpha, x)}(alpha, gamma, beta),
+                  n15am
+          n15ao: prod_ord(alpha, beta) <= desc{x => x = prod_ord(alpha, gamma)}(alpha)
+              by rewrite aux_desc_termino(alpha, prod_ord(alpha, beta)), n15an
+          n15ap: prod_ord(alpha, beta) <= prod_ord(alpha, gamma)
+              by rewrite aux_desc_termino(alpha, prod_ord(alpha, gamma)), n15ao
+        n15aq: ((((forall xi: ordinal(xi) -> ordinal(prod_ord(alpha, xi)))
+            and (forall xi: ordinal(xi) -> prod_ord(alpha, xi) < prod_ord(alpha, suc(xi))))
+            and (forall delta: limite(delta) -> forall y: y in prod_ord(alpha, delta) <-> exists xi:
+            xi in delta and y in prod_ord(alpha, xi))) and ordinal(gamma)) and beta <= gamma
+            -> prod_ord(alpha, beta) <= prod_ord(alpha, gamma)
+            by intro b15a
+        n15: prod_ord(alpha, beta) <= prod_ord(alpha, gamma)  by apply n15aq, n14
+      n16: prod_ord(alpha, beta) <= prod_ord(alpha, gamma)    by cases n6, b7a, b12a
+    n17: (ordinal(alpha) and ordinal(gamma)) and beta <= gamma
+        -> prod_ord(alpha, beta) <= prod_ord(alpha, gamma)
+        by intro b1b
+qed by intro b1a

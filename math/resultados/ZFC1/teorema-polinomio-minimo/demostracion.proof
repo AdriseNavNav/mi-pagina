@@ -1,0 +1,275 @@
+# teo:polinomio-minimo
+# Teorema (El módulo de un polinomio alcanza un mínimo)
+theorem teo_polinomio_minimo: forall P, mas_P, por_P, cero_P, uno_P, p, n:
+    ((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+    and n in omega) and grado(cero_CC, p, suc(n)) -> exists w: w in CC
+    and (forall z: z in CC
+    -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+    or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC, por_CC,
+    cero_CC, uno_CC, p, z)))
+proof
+  box b1a: let P, mas_P, por_P, cero_P, uno_P, p, n
+    box b1b: assume n1:
+        ((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+        and n in omega) and grado(cero_CC, p, suc(n))
+      n2: p in P                                              by part n1
+      n3: cero_CC in CC                                       by lema_cero_en_C
+      n4a: polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)  by part n1
+      n4b: anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)
+          by both teo_C_anillo, n4a
+      n4c: (anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)) and p in P
+          by both n4b, n2
+      n4d: ((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)) and p in P)
+          and cero_CC in CC
+          by both n4c, n3
+      n4: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC) in CC
+          by apply lema_valor_en_anillo(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P, cero_P,
+              uno_P, p, cero_CC), n4d
+      n5: modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)) in RR
+          by apply prop_modulo_en_R(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)), n4
+      n6a: (((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+          and n in omega) and grado(cero_CC, p, suc(n)))
+          and modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)) in RR
+          by both n1, n5
+      n6: exists m: m in RR
+          and (forall z: z in CC and (tuple(m, modulo(z)) in menor_RR or m = modulo(z))
+          -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)),
+          modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+          or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)) = modulo(val_pol(CC, mas_CC,
+          por_CC, cero_CC, uno_CC, p, z)))
+          by apply teo_polinomio_crece(P, mas_P, por_P, cero_P, uno_P, p, n,
+              modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC))), n6a
+      box b7a: let m; assume n7: m in RR
+          and (forall z: z in CC and (tuple(m, modulo(z)) in menor_RR or m = modulo(z))
+          -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)),
+          modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+          or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)) = modulo(val_pol(CC, mas_CC,
+          por_CC, cero_CC, uno_CC, p, z)))
+        n8: m in RR                                           by part n7
+        n9: forall z: z in CC and (tuple(m, modulo(z)) in menor_RR or m = modulo(z))
+            -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)),
+            modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+            or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)) = modulo(val_pol(CC,
+            mas_CC, por_CC, cero_CC, uno_CC, p, z))
+            by part n7
+        n10a: grupo_ord(RR, mas_RR, cero_RR, menor_RR) and m in RR  by both teo_R_grupo_ordenado, n8
+        n10: abs(RR, mas_RR, cero_RR, menor_RR, m) in RR
+            by apply prop_absoluto_en_grupo(RR, mas_RR, cero_RR, menor_RR, m), n10a
+        n11: tuple(cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+            or cero_RR = abs(RR, mas_RR, cero_RR, menor_RR, m)
+            by apply prop_absoluto_mayor_cero(RR, mas_RR, cero_RR, menor_RR, m), n10a
+        n12: tuple(m, abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+            or m = abs(RR, mas_RR, cero_RR, menor_RR, m)
+            by apply prop_absoluto_mayor(RR, mas_RR, cero_RR, menor_RR, m), n10a
+        n13a: polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P
+            by part n1
+        n13b: (polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+            and abs(RR, mas_RR, cero_RR, menor_RR, m) in RR
+            by both n13a, n10
+        n13c: ((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)
+            and p in P) and abs(RR, mas_RR, cero_RR, menor_RR, m) in RR)
+            and (tuple(cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+            or cero_RR = abs(RR, mas_RR, cero_RR, menor_RR, m))
+            by both n13b, n11
+        n13: exists w: w in CC
+            and (forall z:
+            z in sep{x => Re(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+            abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))
+            and Im(x) in intervalo(opuesto(RR, mas_RR, cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, m)),
+            abs(RR, mas_RR, cero_RR, menor_RR, m))}(CC)
+            -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+            modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+            or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+            por_CC, cero_CC, uno_CC, p, z)))
+            by apply lema_polinomio_minimo_cuadrado(P, mas_P, por_P, cero_P, uno_P, p,
+                abs(RR, mas_RR, cero_RR, menor_RR, m)), n13c
+        n14: modulo(cero_CC) = cero_RR                        by lema_modulo_de_cero
+        n15: tuple(modulo(cero_CC), abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+            or modulo(cero_CC) = abs(RR, mas_RR, cero_RR, menor_RR, m)
+            by rewrite n14, n11
+        n16a: abs(RR, mas_RR, cero_RR, menor_RR, m) in RR and cero_CC in CC  by both n10, n3
+        n16b: (abs(RR, mas_RR, cero_RR, menor_RR, m) in RR and cero_CC in CC)
+            and (tuple(modulo(cero_CC), abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+            or modulo(cero_CC) = abs(RR, mas_RR, cero_RR, menor_RR, m))
+            by both n16a, n15
+        n16: cero_CC in sep{x => Re(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+            abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))
+            and Im(x) in intervalo(opuesto(RR, mas_RR, cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, m)),
+            abs(RR, mas_RR, cero_RR, menor_RR, m))}(CC)
+            by apply lema_disco_en_cuadrado(abs(RR, mas_RR, cero_RR, menor_RR, m), cero_CC), n16b
+        box b17a: let w; assume n17: w in CC
+            and (forall z:
+            z in sep{x => Re(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+            abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))
+            and Im(x) in intervalo(opuesto(RR, mas_RR, cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, m)),
+            abs(RR, mas_RR, cero_RR, menor_RR, m))}(CC)
+            -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+            modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+            or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+            por_CC, cero_CC, uno_CC, p, z)))
+          n18: w in CC                                        by part n17
+          n19: forall z:
+              z in sep{x => Re(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+              abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))
+              and Im(x) in intervalo(opuesto(RR, mas_RR, cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, m)),
+              abs(RR, mas_RR, cero_RR, menor_RR, m))}(CC)
+              -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+              modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+              or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+              por_CC, cero_CC, uno_CC, p, z))
+              by part n17
+          n20: cero_CC in sep{x => Re(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+              abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))
+              and Im(x) in intervalo(opuesto(RR, mas_RR, cero_RR, abs(RR, mas_RR, cero_RR, menor_RR, m)),
+              abs(RR, mas_RR, cero_RR, menor_RR, m))}(CC)
+              -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+              modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC))) in menor_RR
+              or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+              por_CC, cero_CC, uno_CC, p, cero_CC))
+              by n19(cero_CC)
+          n21: tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+              modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC))) in menor_RR
+              or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+              por_CC, cero_CC, uno_CC, p, cero_CC))
+              by apply n20, n16
+          n22a: ((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+              and p in P) and w in CC
+              by both n4c, n18
+          n22: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w) in CC
+              by apply lema_valor_en_anillo(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P, cero_P,
+                  uno_P, p, w), n22a
+          box b23a: let z
+            box b23b: assume n23: z in CC
+              n24a: grupo_ord(RR, mas_RR, cero_RR, menor_RR)  by part n10a
+              n24b: modulo(z) in RR                           by apply prop_modulo_en_R(z), n23
+              n24c: grupo_ord(RR, mas_RR, cero_RR, menor_RR) and modulo(z) in RR  by both n24a, n24b
+              n24d: (grupo_ord(RR, mas_RR, cero_RR, menor_RR) and modulo(z) in RR)
+                  and abs(RR, mas_RR, cero_RR, menor_RR, m) in RR
+                  by both n24c, n10
+              n24: tuple(modulo(z), abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+                  or (tuple(abs(RR, mas_RR, cero_RR, menor_RR, m), modulo(z)) in menor_RR
+                  or abs(RR, mas_RR, cero_RR, menor_RR, m) = modulo(z))
+                  by apply prop_grupoord_comparacion(RR, mas_RR, cero_RR, menor_RR, modulo(z),
+                      abs(RR, mas_RR, cero_RR, menor_RR, m)), n24d
+              n25a: ((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+                  and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+                  and p in P) and z in CC
+                  by both n4c, n23
+              n25: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z) in CC
+                  by apply lema_valor_en_anillo(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P,
+                      cero_P, uno_P, p, z), n25a
+              box b26a: assume n26: tuple(modulo(z), abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+                n27: tuple(modulo(z), abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+                    or modulo(z) = abs(RR, mas_RR, cero_RR, menor_RR, m)
+                    by either n26
+                n28a: abs(RR, mas_RR, cero_RR, menor_RR, m) in RR and z in CC  by both n10, n23
+                n28b: (abs(RR, mas_RR, cero_RR, menor_RR, m) in RR and z in CC)
+                    and (tuple(modulo(z), abs(RR, mas_RR, cero_RR, menor_RR, m)) in menor_RR
+                    or modulo(z) = abs(RR, mas_RR, cero_RR, menor_RR, m))
+                    by both n28a, n27
+                n28: z in sep{x => Re(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+                    abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))
+                    and Im(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+                    abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))}(CC)
+                    by apply lema_disco_en_cuadrado(abs(RR, mas_RR, cero_RR, menor_RR, m), z), n28b
+                n29: z in sep{x => Re(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+                    abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))
+                    and Im(x) in intervalo(opuesto(RR, mas_RR, cero_RR,
+                    abs(RR, mas_RR, cero_RR, menor_RR, m)), abs(RR, mas_RR, cero_RR, menor_RR, m))}(CC)
+                    -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+                    or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC,
+                    mas_CC, por_CC, cero_CC, uno_CC, p, z))
+                    by n19(z)
+                n30: tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+                    or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC,
+                    mas_CC, por_CC, cero_CC, uno_CC, p, z))
+                    by apply n29, n28
+              box b31a: assume n31: tuple(abs(RR, mas_RR, cero_RR, menor_RR, m), modulo(z)) in menor_RR
+                  or abs(RR, mas_RR, cero_RR, menor_RR, m) = modulo(z)
+                n32a: (grupo(RR, mas_RR, cero_RR) and ord_total(menor_RR, RR))
+                    and (forall x, y, z: ((x in RR and y in RR) and z in RR) and tuple(x, y) in menor_RR
+                    -> tuple(val(mas_RR, tuple(x, z)), val(mas_RR, tuple(y, z))) in menor_RR)
+                    by apply def grupo_ord(RR, mas_RR, cero_RR, menor_RR), n24a
+                n32b: ord_total(menor_RR, RR)                 by part n32a
+                n32: tuple(m, modulo(z)) in menor_RR or m = modulo(z)
+                    by apply aux_tot_tr_d(menor_RR, RR, m, abs(RR, mas_RR, cero_RR, menor_RR, m),
+                        modulo(z)), n32b, n12, n31
+                n33: z in CC and (tuple(m, modulo(z)) in menor_RR or m = modulo(z))
+                    -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+                    or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p,
+                    cero_CC)) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))
+                    by n9(z)
+                n34a: z in CC and (tuple(m, modulo(z)) in menor_RR or m = modulo(z))  by both n23, n32
+                n34: tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+                    or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p,
+                    cero_CC)) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))
+                    by apply n33, n34a
+                n35: tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+                    or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC,
+                    mas_CC, por_CC, cero_CC, uno_CC, p, z))
+                    by apply aux_tot_tr_d(menor_RR, RR,
+                        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+                        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, cero_CC)),
+                        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))), n32b, n21, n34
+              n36: tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+                  modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+                  or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC,
+                  mas_CC, por_CC, cero_CC, uno_CC, p, z))
+                  by cases n24, b26a, b31a
+            n37: z in CC -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+                modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+                or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+                por_CC, cero_CC, uno_CC, p, z))
+                by intro b23b
+          n38: forall z: z in CC
+              -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+              modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+              or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+              por_CC, cero_CC, uno_CC, p, z))
+              by intro b23a
+          n39: w in CC and (forall z: z in CC
+              -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+              modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+              or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+              por_CC, cero_CC, uno_CC, p, z)))
+              by both n18, n38
+          n40: exists w: w in CC
+              and (forall z: z in CC
+              -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+              modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+              or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+              por_CC, cero_CC, uno_CC, p, z)))
+              by witness w for n39
+        n41: exists w: w in CC
+            and (forall z: z in CC
+            -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+            modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+            or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+            por_CC, cero_CC, uno_CC, p, z)))
+            by obtain n13, b17a
+      n42: exists w: w in CC
+          and (forall z: z in CC
+          -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+          modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+          or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC,
+          por_CC, cero_CC, uno_CC, p, z)))
+          by obtain n6, b7a
+    n43: ((polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+        and n in omega) and grado(cero_CC, p, suc(n)) -> exists w: w in CC
+        and (forall z: z in CC
+        -> tuple(modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)),
+        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) in menor_RR
+        or modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, w)) = modulo(val_pol(CC, mas_CC, por_CC,
+        cero_CC, uno_CC, p, z)))
+        by intro b1b
+qed by intro b1a

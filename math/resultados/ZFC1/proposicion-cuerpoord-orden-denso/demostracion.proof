@@ -1,0 +1,178 @@
+# prop:cuerpoord-orden-denso
+# Proposición
+theorem prop_cuerpoord_orden_denso: forall A, mas_A, por_A, cero_A, uno_A, menor_A:
+    cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> ord_denso(menor_A, A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A
+    box b1b: assume n1: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+      n2a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n1
+      n2b: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n2a
+      n2: ord_total(menor_A, A)                               by apply prop_grupoord_orden(A, mas_A, cero_A, menor_A), n2b
+      n3a: grupo(A, mas_A, cero_A)                            by apply prop_grupoord_grupo(A, mas_A, cero_A, menor_A), n2b
+      n3b: ((((app(mas_A, prod(A, A), A) and cero_A in A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(mas_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(x, val(mas_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))))
+          and (forall x: x in A -> val(mas_A, tuple(x, cero_A)) = x))
+          and (forall x: x in A -> exists y: y in A and val(mas_A, tuple(x, y)) = cero_A)
+          by apply def grupo(A, mas_A, cero_A), n3a
+      n3: cero_A in A                                         by part n3b
+      n4: exists x: x in A                                    by witness cero_A for n3
+      n5: A != empty                                          by apply prop_no_vacio(A), n4
+      box b6a: let x, y
+        box b6b: assume n6: (x in A and y in A) and tuple(x, y) in menor_A
+          n7: tuple(x, y) in menor_A                          by part n6
+          n8a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_A
+              by both n1, n7
+          n8: tuple(x, val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2))))) in menor_A
+              by apply prop_punto_medio_mayor(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n8a
+          n9: tuple(val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))), y) in menor_A
+              by apply prop_punto_medio_menor(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n8a
+          n10a: grupo_ord(A, mas_A, cero_A, menor_A)
+              and tuple(val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))), y) in menor_A
+              by both n2b, n9
+          n10b: val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))) in A and y in A
+              by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A,
+                  val(por_A,
+                  tuple(val(mas_A, tuple(x, y)),
+                  inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))), y), n10a
+          n10: val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))) in A
+              by part n10b
+          n11a: val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))) in A
+              and tuple(x,
+              val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2))))) in menor_A
+              by both n10, n8
+          n11: (val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))) in A
+              and tuple(x,
+              val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2))))) in menor_A)
+              and tuple(val(por_A,
+              tuple(val(mas_A, tuple(x, y)),
+              inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))), y) in menor_A
+              by both n11a, n9
+          n12: exists z: (z in A and tuple(x, z) in menor_A) and tuple(z, y) in menor_A
+              by witness val(por_A,
+                  tuple(val(mas_A, tuple(x, y)),
+                  inverso(A, por_A, uno_A, nat_en(A, mas_A, cero_A, uno_A, 2)))) for n11
+        n13: (x in A and y in A) and tuple(x, y) in menor_A -> exists z:
+            (z in A and tuple(x, z) in menor_A) and tuple(z, y) in menor_A
+            by intro b6b
+      n14: forall x, y: (x in A and y in A) and tuple(x, y) in menor_A -> exists z:
+          (z in A and tuple(x, z) in menor_A) and tuple(z, y) in menor_A
+          by intro b6a
+      box b15a: let x
+        box b15b: assume n15: x in A
+          n16a: anillo(A, mas_A, por_A, cero_A, uno_A)
+              by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n2a
+          n16b: tuple(cero_A, uno_A) in menor_A
+              by apply prop_cero_menor_uno(A, mas_A, por_A, cero_A, uno_A, menor_A), n2a
+          n16c: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+              and uno_A != cero_A)
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+              tuple(x, val(por_A, tuple(y, z))))))
+              and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+              and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+              tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+              by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n16a
+          n16d: uno_A in A                                    by part n16c
+          n16e: val(mas_A, tuple(x, uno_A)) in A
+              by apply aux_gr_cl(A, mas_A, cero_A, x, uno_A), n3a, n15, n16d
+          n16f: val(mas_A, tuple(val(mas_A, tuple(x, uno_A)), cero_A)) = val(mas_A, tuple(x, uno_A))
+              by apply aux_gr_nd(A, mas_A, cero_A, val(mas_A, tuple(x, uno_A))), n3a, n16e
+          n16g: val(mas_A, tuple(val(mas_A, tuple(x, uno_A)), cero_A)) = val(mas_A,
+              tuple(val(mas_A, tuple(x, uno_A)), cero_A))
+              by refl
+          n16h: val(mas_A, tuple(x, uno_A)) = val(mas_A, tuple(val(mas_A, tuple(x, uno_A)), cero_A))
+              by rewrite n16f, n16g
+          n16: tuple(x, val(mas_A, tuple(x, uno_A))) in menor_A
+              by apply aux_go_fm(A, mas_A, cero_A, menor_A, x, val(mas_A, tuple(x, uno_A)), cero_A,
+                  uno_A), n2b, n15, n16e, n16b, n16h
+          n17: val(mas_A, tuple(x, uno_A)) in A               by n16e
+          n18: val(mas_A, tuple(x, uno_A)) in A and tuple(x, val(mas_A, tuple(x, uno_A))) in menor_A
+              by both n16e, n16
+          n19: exists y: y in A and tuple(x, y) in menor_A    by witness val(mas_A, tuple(x, uno_A)) for n18
+        n20: x in A -> exists y: y in A and tuple(x, y) in menor_A  by intro b15b
+      n21: forall a: a in A -> exists b: b in A and tuple(a, b) in menor_A  by intro b15a
+      box b22a: let x
+        box b22b: assume n22: x in A
+          n23a: anillo(A, mas_A, por_A, cero_A, uno_A)
+              by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n2a
+          n23b: tuple(cero_A, uno_A) in menor_A
+              by apply prop_cero_menor_uno(A, mas_A, por_A, cero_A, uno_A, menor_A), n2a
+          n23c: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+              and uno_A != cero_A)
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+              tuple(x, val(por_A, tuple(y, z))))))
+              and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+              and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+              tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+              by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n23a
+          n23d: uno_A in A                                    by part n23c
+          n23e: val(mas_A, tuple(val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))), uno_A)) = x
+              by apply aux_gr_ce(A, mas_A, cero_A, x, uno_A), n3a, n22, n23d
+          n23f: val(mas_A, tuple(x, cero_A)) = x              by apply aux_gr_nd(A, mas_A, cero_A, x), n3a, n22
+          n23g: val(mas_A,
+              tuple(val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))), uno_A)) = val(mas_A,
+              tuple(x, cero_A))
+              by rewrite n23f, n23e
+          n23h: opuesto(A, mas_A, cero_A, uno_A) in A
+              by apply aux_gr_op(A, mas_A, cero_A, uno_A), n3a, n23d
+          n23i: val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))) in A
+              by apply aux_gr_cl(A, mas_A, cero_A, x, opuesto(A, mas_A, cero_A, uno_A)), n3a, n22, n23h
+          n23: tuple(val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))), x) in menor_A
+              by apply aux_go_fm(A, mas_A, cero_A, menor_A,
+                  val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))), x, cero_A, uno_A), n2b, n23i,
+                  n22, n23b, n23g
+          n24: val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))) in A  by n23i
+          n25: val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))) in A
+              and tuple(val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))), x) in menor_A
+              by both n23i, n23
+          n26: exists y: y in A and tuple(y, x) in menor_A
+              by witness val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, uno_A))) for n25
+        n27: x in A -> exists y: y in A and tuple(y, x) in menor_A  by intro b22b
+      n28: forall x: x in A -> exists a: a in A and tuple(a, x) in menor_A  by intro b22a
+      n29a: ord_total(menor_A, A) and A != empty              by both n2, n5
+      n29b: (ord_total(menor_A, A) and A != empty)
+          and (forall x, y: (x in A and y in A) and tuple(x, y) in menor_A -> exists z:
+          (z in A and tuple(x, z) in menor_A) and tuple(z, y) in menor_A)
+          by both n29a, n14
+      n29c: ((ord_total(menor_A, A) and A != empty)
+          and (forall x, y: (x in A and y in A) and tuple(x, y) in menor_A -> exists z:
+          (z in A and tuple(x, z) in menor_A) and tuple(z, y) in menor_A))
+          and (forall a: a in A -> exists b: b in A and tuple(a, b) in menor_A)
+          by both n29b, n21
+      n29: (((ord_total(menor_A, A) and A != empty)
+          and (forall x, y: (x in A and y in A) and tuple(x, y) in menor_A -> exists z:
+          (z in A and tuple(x, z) in menor_A) and tuple(z, y) in menor_A))
+          and (forall a: a in A -> exists b: b in A and tuple(a, b) in menor_A))
+          and (forall x: x in A -> exists a: a in A and tuple(a, x) in menor_A)
+          by both n29c, n28
+      n30: ord_denso(menor_A, A)                              by apply def ord_denso(menor_A, A), n29
+    n31: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) -> ord_denso(menor_A, A)  by intro b1b
+qed by intro b1a

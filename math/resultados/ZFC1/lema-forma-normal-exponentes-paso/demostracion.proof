@@ -1,0 +1,104 @@
+# lema:forma-normal-exponentes-paso
+# Lema
+theorem lema_forma_normal_exponentes_paso: forall gamma, n, alpha, b, k, rho:
+    ((((ordinal(gamma) and 1 < gamma) and n in omega)
+    and (forall alpha', b', k': for_nor(gamma, alpha', n, b', k') -> forall i: i in n
+    -> pot_ord(gamma, val(b', i)) <= alpha')) and for_nor(gamma, alpha, suc(n), b, k))
+    and ((for_nor(gamma, rho, n, restr(b, n), restr(k, n))
+    and alpha = suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho))
+    and rho < pot_ord(gamma, val(b, n))) -> forall i: i in suc(n) -> pot_ord(gamma, val(b, i)) <= alpha
+proof
+  box b1a: let gamma, n, alpha, b, k, rho
+    box b1b: assume n1:
+        ((((ordinal(gamma) and 1 < gamma) and n in omega)
+        and (forall alpha', b', k': for_nor(gamma, alpha', n, b', k') -> forall i: i in n
+        -> pot_ord(gamma, val(b', i)) <= alpha')) and for_nor(gamma, alpha, suc(n), b, k))
+        and ((for_nor(gamma, rho, n, restr(b, n), restr(k, n))
+        and alpha = suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho))
+        and rho < pot_ord(gamma, val(b, n)))
+      n2: ordinal(gamma)                                      by part n1
+      n3: 1 < gamma                                           by part n1
+      n4: forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> forall i: i in n
+          -> pot_ord(gamma, val(b, i)) <= alpha
+          by part n1
+      n5: for_nor(gamma, alpha, suc(n), b, k)                 by part n1
+      n6: for_nor(gamma, rho, n, restr(b, n), restr(k, n))    by part n1
+      n7: alpha = suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho)  by part n1
+      n8: rho < pot_ord(gamma, val(b, n))                     by part n1
+      n9: (ordinal(val(b, n)) and 0 < val(k, n)) and val(k, n) < gamma
+          by apply lema_forma_normal_ultimo(gamma, alpha, n, b, k), n5
+      n10: ordinal(val(b, n))                                 by part n9
+      n11: 0 < val(k, n)                                      by part n9
+      n12: val(k, n) < gamma                                  by part n9
+      n13a: ordinal(gamma) and val(k, n) < gamma              by both n2, n12
+      n13: ordinal(val(k, n))                                 by apply lema_menor_ordinal(gamma, val(k, n)), n13a
+      n14a: ordinal(gamma) and ordinal(val(b, n))             by both n2, n10
+      n14: ordinal(pot_ord(gamma, val(b, n)))
+          by apply prop_potencia_ordinal_cerrada(gamma, val(b, n)), n14a
+      n15a: ordinal(pot_ord(gamma, val(b, n))) and rho < pot_ord(gamma, val(b, n))  by both n14, n8
+      n15: ordinal(rho)                                       by apply lema_menor_ordinal(pot_ord(gamma, val(b, n)), rho), n15a
+      n16a: ordinal(pot_ord(gamma, val(b, n))) and ordinal(val(k, n))  by both n14, n13
+      n16: ordinal(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)))
+          by apply prop_producto_ordinal_cerrado(pot_ord(gamma, val(b, n)), val(k, n)), n16a
+      n17a: (ordinal(pot_ord(gamma, val(b, n))) and ordinal(val(k, n))) and 0 < val(k, n)  by both n16a, n11
+      n17: pot_ord(gamma, val(b, n)) <= prod_ord(pot_ord(gamma, val(b, n)), val(k, n))
+          by apply prop_producto_ordinal_mayor_izquierdo(pot_ord(gamma, val(b, n)), val(k, n)), n17a
+      n18a: ordinal(prod_ord(pot_ord(gamma, val(b, n)), val(k, n))) and ordinal(rho)  by both n16, n15
+      n18: prod_ord(pot_ord(gamma, val(b, n)),
+          val(k, n)) <= suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho)
+          by apply prop_suma_ordinal_mayor_izquierdo(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho),
+              n18a
+      n19: rho <= suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho)
+          by apply prop_suma_ordinal_mayor_derecho(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho),
+              n18a
+      n20: ordinal(suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho))
+          by apply prop_suma_ordinal_cerrada(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho), n18a
+      n21: ordinal(alpha)                                     by rewrite n7, n20
+      n22: for_nor(gamma, rho, n, restr(b, n), restr(k, n)) -> forall i: i in n
+          -> pot_ord(gamma, val(restr(b, n), i)) <= rho
+          by n4(rho, restr(b, n), restr(k, n))
+      n23: forall i: i in n -> pot_ord(gamma, val(restr(b, n), i)) <= rho  by apply n22, n6
+      n24: ((((((suc(n) in omega and fun(b)) and dom(b) = suc(n)) and fun(k)) and dom(k) = suc(n))
+          and (forall i: i in suc(n) -> (ordinal(val(b, i)) and 0 < val(k, i)) and val(k, i) < gamma))
+          and (forall i, j: i in j and j in suc(n) -> val(b, i) < val(b, j)))
+          and (exists p:
+          (((fun(p) and dom(p) = suc(suc(n))) and val(p, 0) = 0)
+          and (forall i: i in suc(n)
+          -> val(p, suc(i)) = suma_ord(prod_ord(pot_ord(gamma, val(b, i)), val(k, i)), val(p, i))))
+          and val(p, suc(n)) = alpha)
+          by apply def for_nor(gamma, alpha, suc(n), b, k), n5
+      n25a: fun(b)                                            by part n24
+      n25b: dom(b) = suc(n)                                   by part n24
+      n25: fun(b) and dom(b) = suc(n)                         by both n25a, n25b
+      box b26a: let i
+        box b26b: assume n26: i in suc(n)
+          n27: i in suc(n) <-> i in n or i = n                by prop_sucesor_elementos(n, i)
+          n28: i in n or i = n                                by apply n27, n26
+          box b29a: assume n29: i in n
+            n30: (fun(b) and dom(b) = suc(n)) and i in n      by both n25, n29
+            n31: val(restr(b, n), i) = val(b, i)              by apply lema_valor_restringido_sucesor(b, n, i), n30
+            n32: i in n -> pot_ord(gamma, val(restr(b, n), i)) <= rho  by n23(i)
+            n33: pot_ord(gamma, val(restr(b, n), i)) <= rho   by apply n32, n29
+            n34: pot_ord(gamma, val(b, i)) <= rho             by rewrite n31, n33
+            n35a: pot_ord(gamma, val(b, i)) <= suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho)
+                by apply aux_odn_tr_d(suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho),
+                    pot_ord(gamma, val(b, i)), rho), n20, n34, n19
+            n35: pot_ord(gamma, val(b, i)) <= alpha           by rewrite n7, n35a
+          box b36a: assume n36: i = n
+            n37a: pot_ord(gamma, val(b, n)) <= suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho)
+                by apply aux_odn_tr_d(suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho),
+                    pot_ord(gamma, val(b, n)), prod_ord(pot_ord(gamma, val(b, n)), val(k, n))), n20, n17,
+                    n18
+            n37: pot_ord(gamma, val(b, n)) <= alpha           by rewrite n7, n37a
+            n38: pot_ord(gamma, val(b, i)) <= alpha           by rewrite n36, n37
+          n39: pot_ord(gamma, val(b, i)) <= alpha             by cases n28, b29a, b36a
+        n40: i in suc(n) -> pot_ord(gamma, val(b, i)) <= alpha  by intro b26b
+      n41: forall i: i in suc(n) -> pot_ord(gamma, val(b, i)) <= alpha  by intro b26a
+    n42: ((((ordinal(gamma) and 1 < gamma) and n in omega)
+        and (forall alpha', b', k': for_nor(gamma, alpha', n, b', k') -> forall i: i in n
+        -> pot_ord(gamma, val(b', i)) <= alpha')) and for_nor(gamma, alpha, suc(n), b, k))
+        and ((for_nor(gamma, rho, n, restr(b, n), restr(k, n))
+        and alpha = suma_ord(prod_ord(pot_ord(gamma, val(b, n)), val(k, n)), rho))
+        and rho < pot_ord(gamma, val(b, n))) -> forall i: i in suc(n) -> pot_ord(gamma, val(b, i)) <= alpha
+        by intro b1b
+qed by intro b1a

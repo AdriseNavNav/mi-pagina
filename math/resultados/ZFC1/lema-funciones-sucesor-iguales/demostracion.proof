@@ -1,0 +1,46 @@
+# lema:funciones-sucesor-iguales
+# Lema
+theorem lema_funciones_sucesor_iguales: forall f, m, g:
+    ((((fun(f) and dom(f) = suc(m)) and fun(g)) and dom(g) = suc(m)) and restr(f, m) = restr(g, m))
+    and val(f, m) = val(g, m) -> f = g
+proof
+  box b1a: let f, m, g
+    box b1b: assume n1:
+        ((((fun(f) and dom(f) = suc(m)) and fun(g)) and dom(g) = suc(m)) and restr(f, m) = restr(g, m))
+        and val(f, m) = val(g, m)
+      n2: fun(f) and dom(f) = suc(m)                          by part n1
+      n3a: fun(g)                                             by part n1
+      n3b: dom(g) = suc(m)                                    by part n1
+      n3: fun(g) and dom(g) = suc(m)                          by both n3a, n3b
+      n4: restr(f, m) = restr(g, m)                           by part n1
+      n5: val(f, m) = val(g, m)                               by part n1
+      n6: dom(f) = suc(m)                                     by part n1
+      n7: dom(g) = suc(m)                                     by n3b
+      n8: dom(f) = dom(g)                                     by rewrite n3b, n6
+      box b9a: let x
+        box b9b: assume n9: x in dom(f)
+          n10: x in suc(m)                                    by rewrite n6, n9
+          n11: x in suc(m) <-> x in m or x = m                by prop_sucesor_elementos(m, x)
+          n12: x in m or x = m                                by apply n11, n10
+          box b13a: assume n13: x in m
+            n14a: (fun(f) and dom(f) = suc(m)) and x in m     by both n2, n13
+            n14: val(restr(f, m), x) = val(f, x)              by apply lema_valor_restringido_sucesor(f, m, x), n14a
+            n15a: (fun(g) and dom(g) = suc(m)) and x in m     by both n3, n13
+            n15: val(restr(g, m), x) = val(g, x)              by apply lema_valor_restringido_sucesor(g, m, x), n15a
+            n16a: val(restr(f, m), x) = val(g, x)             by rewrite n4, n15
+            n16: val(f, x) = val(g, x)                        by rewrite n14, n16a
+          box b17a: assume n17: x = m
+            n18: val(f, x) = val(g, x)                        by rewrite n17, n5
+          n19: val(f, x) = val(g, x)                          by cases n12, b13a, b17a
+        n20: x in dom(f) -> val(f, x) = val(g, x)             by intro b9b
+      n21: forall x: x in dom(f) -> val(f, x) = val(g, x)     by intro b9a
+      n22a: fun(f)                                            by part n1
+      n22b: fun(f) and fun(g)                                 by both n22a, n3a
+      n22c: (fun(f) and fun(g)) and dom(f) = dom(g)           by both n22b, n8
+      n22: ((fun(f) and fun(g)) and dom(f) = dom(g)) and (forall x: x in dom(f) -> val(f, x) = val(g, x))
+          by both n22c, n21
+      n23: f = g                                              by apply teo_ext_funciones(f, g), n22
+    n24: ((((fun(f) and dom(f) = suc(m)) and fun(g)) and dom(g) = suc(m)) and restr(f, m) = restr(g, m))
+        and val(f, m) = val(g, m) -> f = g
+        by intro b1b
+qed by intro b1a

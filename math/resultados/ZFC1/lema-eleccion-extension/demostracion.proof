@@ -1,0 +1,72 @@
+# lema:eleccion-extension
+# Lema
+theorem lema_eleccion_extension: forall f, Y, b, c: (elec(f, Y) and not b in Y) and c in b
+    -> elec(f cup prod(pair(b, b), pair(c, c)), Y cup pair(b, b))
+proof
+  box b1a: let f, Y, b, c
+    box b1b: assume n1: (elec(f, Y) and not b in Y) and c in b
+      n2: elec(f, Y)                                          by part n1
+      n3: not b in Y                                          by part n1
+      n4: c in b                                              by part n1
+      n5: fun(f) and dom(f) = Y                               by apply lema_eleccion_funcion(f, Y), n2
+      n6: fun(f)                                              by part n5
+      n7: dom(f) = Y                                          by part n5
+      n8: im(f) subset (im(f) cup pair(c, c))                 by prop_union_contiene(im(f), pair(c, c))
+      n9a: (fun(f) and dom(f) = Y) and im(f) subset (im(f) cup pair(c, c))  by both n5, n8
+      n9: app(f, Y, im(f) cup pair(c, c))                     by apply def app(f, Y, im(f) cup pair(c, c)), n9a
+      n10: c in pair(c, c)                                    by prop_unitario_pertenece(c)
+      n11: c in im(f) or c in pair(c, c)                      by either n10
+      n12: c in (im(f) cup pair(c, c))                        by apply prop_union_elementos(im(f), pair(c, c), c), n11
+      n13a: app(f, Y, im(f) cup pair(c, c)) and not b in Y    by both n9, n3
+      n13: (app(f, Y, im(f) cup pair(c, c)) and not b in Y) and c in (im(f) cup pair(c, c))
+          by both n13a, n12
+      n14: app(f cup prod(pair(b, b), pair(c, c)), Y cup pair(b, b), im(f) cup pair(c, c))
+          by apply lema_extension_aplicacion(f, Y, im(f) cup pair(c, c), b, c), n13
+      n15: val(f cup prod(pair(b, b), pair(c, c)), b) = c
+          by apply lema_extension_valor_nuevo(f, Y, im(f) cup pair(c, c), b, c), n13
+      n16: (fun(f cup prod(pair(b, b), pair(c, c)))
+          and dom(f cup prod(pair(b, b), pair(c, c))) = (Y cup pair(b, b)))
+          and im(f cup prod(pair(b, b), pair(c, c))) subset (im(f) cup pair(c, c))
+          by apply def app(f cup prod(pair(b, b), pair(c, c)), Y cup pair(b, b), im(f) cup pair(c, c)), n14
+      n17: fun(f cup prod(pair(b, b), pair(c, c)))            by part n16
+      n18: dom(f cup prod(pair(b, b), pair(c, c))) = (Y cup pair(b, b))  by part n16
+      n19: f subset (f cup prod(pair(b, b), pair(c, c)))
+          by prop_union_contiene(f, prod(pair(b, b), pair(c, c)))
+      n20: val(f cup prod(pair(b, b), pair(c, c)), b) in b    by rewrite n15, n4
+      box b21a: let y
+        box b21b: assume n21: y in (Y cup pair(b, b))
+          n22: y in Y or y in pair(b, b)                      by apply prop_union_elementos(Y, pair(b, b), y), n21
+          box b23a: assume n23: y in Y
+            n24a: elec(f, Y) and y in Y                       by both n2, n23
+            n24: val(f, y) in y                               by apply lema_eleccion_valor(f, Y, y), n24a
+            n25: y in dom(f)                                  by rewrite n7, n23
+            n26a: fun(f cup prod(pair(b, b), pair(c, c))) and fun(f)  by both n17, n6
+            n26b: (fun(f cup prod(pair(b, b), pair(c, c))) and fun(f))
+                and f subset (f cup prod(pair(b, b), pair(c, c)))
+                by both n26a, n19
+            n26c: ((fun(f cup prod(pair(b, b), pair(c, c))) and fun(f))
+                and f subset (f cup prod(pair(b, b), pair(c, c)))) and y in dom(f)
+                by both n26b, n25
+            n26: val(f cup prod(pair(b, b), pair(c, c)), y) = val(f, y)
+                by apply lema_subfuncion_valor(f cup prod(pair(b, b), pair(c, c)), f, y), n26c
+            n27: val(f cup prod(pair(b, b), pair(c, c)), y) in y  by rewrite n26, n24
+          box b28a: assume n28: y in pair(b, b)
+            n29: y = b                                        by apply prop_unitario_elementos(b, y), n28
+            n30: val(f cup prod(pair(b, b), pair(c, c)), y) in y  by rewrite n29, n20
+          n31: val(f cup prod(pair(b, b), pair(c, c)), y) in y  by cases n22, b23a, b28a
+        n32: y in (Y cup pair(b, b)) -> val(f cup prod(pair(b, b), pair(c, c)), y) in y  by intro b21b
+      n33: forall y: y in (Y cup pair(b, b)) -> val(f cup prod(pair(b, b), pair(c, c)), y) in y
+          by intro b21a
+      n34a: fun(f cup prod(pair(b, b), pair(c, c)))
+          and dom(f cup prod(pair(b, b), pair(c, c))) = (Y cup pair(b, b))
+          by part n16
+      n34b: (fun(f cup prod(pair(b, b), pair(c, c)))
+          and dom(f cup prod(pair(b, b), pair(c, c))) = (Y cup pair(b, b)))
+          and (forall y: y in (Y cup pair(b, b)) -> val(f cup prod(pair(b, b), pair(c, c)), y) in y)
+          by both n34a, n33
+      n34: elec(f cup prod(pair(b, b), pair(c, c)), Y cup pair(b, b))
+          by apply def elec(f cup prod(pair(b, b), pair(c, c)), Y cup pair(b, b)), n34b
+    n35: (elec(f, Y) and not b in Y) and c in b
+        -> elec(f cup prod(pair(b, b), pair(c, c)), Y cup pair(b, b))
+        by intro b1b
+qed by intro b1a

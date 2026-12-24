@@ -1,0 +1,48 @@
+# cor:diferencia-absorbe
+# Corolario
+theorem cor_diferencia_absorbe: forall A, B: (not finito(A) and B subset A) and dominado_est(B, A)
+    -> equip(dif(A, B), A)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: (not finito(A) and B subset A) and dominado_est(B, A)
+      n2: not finito(A)                                       by part n1
+      n3: B subset A                                          by part n1
+      n4: dominado_est(B, A)                                  by part n1
+      n5: dominado(B, A) and not equip(B, A)                  by apply def dominado_est(B, A), n4
+      n6: not equip(B, A)                                     by part n5
+      n7: (B cup dif(A, B)) = A                               by apply lema_union_diferencia(B, A), n3
+      n8: (B cup dif(A, B)) = (dif(A, B) cup B)               by prop_union_conmutativa(B, dif(A, B))
+      n9: (dif(A, B) cup B) = A                               by rewrite n8, n7
+      box b10a: assume n10: finito(B) and finito(dif(A, B))
+        n11: finito(B cup dif(A, B))                          by apply prop_union_finita(B, dif(A, B)), n10
+        n12: finito(A)                                        by rewrite n7, n11
+        n13: false                                            by apply n2, n12
+      n14: not (finito(B) and finito(dif(A, B)))              by intro b10a
+      n15: dominado(B, dif(A, B)) or dominado(dif(A, B), B)   by teo_comparabilidad(B, dif(A, B))
+      box b16a: assume n16: dominado(B, dif(A, B))
+        box b17a: assume n17: finito(dif(A, B))
+          n18a: finito(dif(A, B)) and dominado(B, dif(A, B))  by both n17, n16
+          n18: finito(B)                                      by apply prop_dominado_finito(dif(A, B), B), n18a
+          n19a: finito(B) and finito(dif(A, B))               by both n18, n17
+          n19: false                                          by apply n14, n19a
+        n20: not finito(dif(A, B))                            by intro b17a
+        n21a: not finito(dif(A, B)) and dominado(B, dif(A, B))  by both n20, n16
+        n21: equip(dif(A, B) cup B, dif(A, B))                by apply cor_union_absorbe(dif(A, B), B), n21a
+        n22: equip(A, dif(A, B))                              by rewrite n9, n21
+        n23: equip(dif(A, B), A)                              by apply prop_equipotencia_simetrica(A, dif(A, B)), n22
+      box b24a: assume n24: dominado(dif(A, B), B)
+        box b25a: assume n25: finito(B)
+          n26a: finito(B) and dominado(dif(A, B), B)          by both n25, n24
+          n26: finito(dif(A, B))                              by apply prop_dominado_finito(B, dif(A, B)), n26a
+          n27a: finito(B) and finito(dif(A, B))               by both n25, n26
+          n27: false                                          by apply n14, n27a
+        n28: not finito(B)                                    by intro b25a
+        n29a: not finito(B) and dominado(dif(A, B), B)        by both n28, n24
+        n29: equip(B cup dif(A, B), B)                        by apply cor_union_absorbe(B, dif(A, B)), n29a
+        n30: equip(A, B)                                      by rewrite n7, n29
+        n31: equip(B, A)                                      by apply prop_equipotencia_simetrica(A, B), n30
+        n32a: false                                           by apply n6, n31
+        n32: equip(dif(A, B), A)                              by absurd n32a
+      n33: equip(dif(A, B), A)                                by cases n15, b16a, b24a
+    n34: (not finito(A) and B subset A) and dominado_est(B, A) -> equip(dif(A, B), A)  by intro b1b
+qed by intro b1a

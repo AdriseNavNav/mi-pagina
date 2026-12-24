@@ -1,0 +1,347 @@
+# lema:producto-sucesiones-grafo
+# Lema
+theorem lema_producto_sucesiones_grafo: forall A, mas_A, por_A, cero_A, uno_A, p, q:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)
+    -> app(prod_suc(A, mas_A, por_A, cero_A, p, q), omega, A)
+    and (forall n: n in omega
+    -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = suma_fin(A, mas_A, cero_A,
+    sep{x => exists i, y: x = tuple(i, y)
+    and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, p, q
+    box b1b: assume n1: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)
+      box b2a: let n
+        box b2b: assume n2: n in omega
+          n3: app(sep{v => exists i, y: v = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A)
+              and (forall i: i in omega
+              -> val(sep{v => exists i', y: v = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = val(por_A,
+              tuple(val(p, i), val(q, n - i))))
+              by apply lema_producto_sucesiones_terminos(A, mas_A, por_A, cero_A, uno_A, p, q, n), n1
+          n4: app(sep{v => exists i, y: v = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A)
+              by part n3
+          n5: suc(n) in omega                                 by apply prop_sucesor_en_omega(n), n2
+          n6a: anillo(A, mas_A, por_A, cero_A, uno_A)         by part n1
+          n6b: grupo(A, mas_A, cero_A)                        by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n6a
+          n6c: grupo(A, mas_A, cero_A)
+              and app(sep{v => exists i, y: v = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A)
+              by both n6b, n4
+          n6d: (grupo(A, mas_A, cero_A)
+              and app(sep{v => exists i, y: v = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A))
+              and suc(n) in omega
+              by both n6c, n5
+          n6: suma_fin(A, mas_A, cero_A,
+              sep{v => exists i, y: v = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)) in A
+              by apply prop_suma_finita_cerrada(A, mas_A, cero_A,
+                  sep{v => exists i, y: v = tuple(i, y)
+                  and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)), n6d
+        n7: n in omega
+            -> suma_fin(A, mas_A, cero_A,
+            sep{v => exists i, y: v = tuple(i, y)
+            and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)) in A
+            by intro b2b
+      n8: forall n: n in omega
+          -> suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)) in A
+          by intro b2a
+      box b9a: assume n9a: forall n: n in omega
+          -> suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)) in A
+        box b9b: let x
+          n9b: x in omega
+              -> desc{x' => x' = suma_fin(A, mas_A, cero_A,
+              sep{x'' => exists i, y: x'' = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, x - i)))}(prod(omega, A)), suc(x))}(A) in A
+              by rewrite aux_desc_termino(A,
+                  suma_fin(A, mas_A, cero_A,
+                  sep{x' => exists i, y: x' = tuple(i, y)
+                  and y = val(por_A, tuple(val(p, i), val(q, x - i)))}(prod(omega, A)), suc(x))), n9a(x)
+        n9c: forall x: x in omega
+            -> desc{x' => x' = suma_fin(A, mas_A, cero_A,
+            sep{x'' => exists i, y: x'' = tuple(i, y)
+            and y = val(por_A, tuple(val(p, i), val(q, x - i)))}(prod(omega, A)), suc(x))}(A) in A
+            by intro b9b
+        n9d: app(sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = suma_fin(A, mas_A, cero_A,
+            sep{x''' => exists i, y': x''' = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)),
+            suc(x'))}(A)}(prod(omega, A)), omega, A)
+            and (forall x: x in omega
+            -> val(sep{x' => exists x'', y: x' = tuple(x'', y)
+            and y = desc{x''' => x''' = suma_fin(A, mas_A, cero_A,
+            sep{x'''' => exists i, y': x'''' = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, x'' - i)))}(prod(omega, A)),
+            suc(x''))}(A)}(prod(omega, A)),
+            x) = desc{x' => x' = suma_fin(A, mas_A, cero_A,
+            sep{x'' => exists i, y: x'' = tuple(i, y)
+            and y = val(por_A, tuple(val(p, i), val(q, x - i)))}(prod(omega, A)), suc(x))}(A))
+            by apply lema_grafo_termino{x,
+                y => y = suma_fin(A, mas_A, cero_A,
+                sep{x' => exists i, y': x' = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, x - i)))}(prod(omega, A)), suc(x))}(A, omega,
+                A), n9c
+        n9e: app(sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = suma_fin(A, mas_A, cero_A,
+            sep{x''' => exists i, y': x''' = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)),
+            suc(x'))}(A)}(prod(omega, A)), omega, A)
+            by part n9d
+        box b9c: let x
+          box b9d: assume n9f: x in prod(omega, A)
+            box b9e: assume n9g: exists x', y: x = tuple(x', y)
+                and y = desc{x => x = suma_fin(A, mas_A, cero_A,
+                sep{x'' => exists i, y': x'' = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))}(A)
+              box b9f: let n; assume n9h: exists y: x = tuple(n, y)
+                  and y = desc{x => x = suma_fin(A, mas_A, cero_A,
+                  sep{v => exists i, y': v = tuple(i, y')
+                  and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(A)
+                n9i: exists y: x = tuple(n, y)
+                    and y = suma_fin(A, mas_A, cero_A,
+                    sep{v => exists i, y': v = tuple(i, y')
+                    and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+                    by rewrite aux_desc_termino(A,
+                        suma_fin(A, mas_A, cero_A,
+                        sep{v => exists i, y: v = tuple(i, y)
+                        and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))), n9h
+                n9j: exists n, y: x = tuple(n, y)
+                    and y = suma_fin(A, mas_A, cero_A,
+                    sep{x => exists i, y': x = tuple(i, y')
+                    and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+                    by witness n for n9i
+              n9k: exists n, y: x = tuple(n, y)
+                  and y = suma_fin(A, mas_A, cero_A,
+                  sep{x => exists i, y': x = tuple(i, y')
+                  and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+                  by obtain n9g, b9f
+            box b9g: assume n9l: exists n, y: x = tuple(n, y)
+                and y = suma_fin(A, mas_A, cero_A,
+                sep{x => exists i, y': x = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+              box b9h: let x'; assume n9m: exists y: x = tuple(x', y)
+                  and y = suma_fin(A, mas_A, cero_A,
+                  sep{x => exists i, y': x = tuple(i, y')
+                  and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))
+                n9n: exists y: x = tuple(x', y)
+                    and y = desc{x => x = suma_fin(A, mas_A, cero_A,
+                    sep{x'' => exists i, y': x'' = tuple(i, y')
+                    and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))}(A)
+                    by rewrite aux_desc_termino(A,
+                        suma_fin(A, mas_A, cero_A,
+                        sep{x => exists i, y: x = tuple(i, y)
+                        and y = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))),
+                        n9m
+                n9o: exists x', y: x = tuple(x', y)
+                    and y = desc{x => x = suma_fin(A, mas_A, cero_A,
+                    sep{x'' => exists i, y': x'' = tuple(i, y')
+                    and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))}(A)
+                    by witness x' for n9n
+              n9p: exists x', y: x = tuple(x', y)
+                  and y = desc{x => x = suma_fin(A, mas_A, cero_A,
+                  sep{x'' => exists i, y': x'' = tuple(i, y')
+                  and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))}(A)
+                  by obtain n9l, b9h
+            n9q: (exists x', y: x = tuple(x', y)
+                and y = desc{x => x = suma_fin(A, mas_A, cero_A,
+                sep{x'' => exists i, y': x'' = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))}(A))
+                <-> exists n, y: x = tuple(n, y)
+                and y = suma_fin(A, mas_A, cero_A,
+                sep{x => exists i, y': x = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+                by iff b9e, b9g
+          n9r: x in prod(omega, A)
+              -> ((exists x', y: x = tuple(x', y)
+              and y = desc{x => x = suma_fin(A, mas_A, cero_A,
+              sep{x'' => exists i, y': x'' = tuple(i, y')
+              and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))}(A))
+              <-> exists n, y: x = tuple(n, y)
+              and y = suma_fin(A, mas_A, cero_A,
+              sep{x => exists i, y': x = tuple(i, y')
+              and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)))
+              by intro b9d
+        n9s: forall x: x in prod(omega, A)
+            -> ((exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = suma_fin(A, mas_A, cero_A,
+            sep{x''' => exists i, y': x''' = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))}(A))
+            <-> exists n, y: x = tuple(n, y)
+            and y = suma_fin(A, mas_A, cero_A,
+            sep{x' => exists i, y': x' = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)))
+            by intro b9c
+        n9t: sep{x => exists x', y: x = tuple(x', y)
+            and y = desc{x'' => x'' = suma_fin(A, mas_A, cero_A,
+            sep{x''' => exists i, y': x''' = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)),
+            suc(x'))}(A)}(prod(omega, A)) = sep{u => exists n, y: u = tuple(n, y)
+            and y = suma_fin(A, mas_A, cero_A,
+            sep{x => exists i, y': x = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(prod(omega, A))
+            by apply aux_sep_igual{x => exists x', y: x = tuple(x', y)
+                and y = desc{x => x = suma_fin(A, mas_A, cero_A,
+                sep{x'' => exists i, y': x'' = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)), suc(x'))}(A);
+                x => exists n, y: x = tuple(n, y)
+                and y = suma_fin(A, mas_A, cero_A,
+                sep{x => exists i, y': x = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)),
+                suc(n))}(prod(omega, A)), n9s
+        n9u: app(sep{u => exists n, y: u = tuple(n, y)
+            and y = suma_fin(A, mas_A, cero_A,
+            sep{x => exists i, y': x = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(prod(omega,
+            A)), omega, A)
+            by rewrite n9t, n9e
+        n9v: forall x: x in omega
+            -> val(sep{x' => exists x'', y: x' = tuple(x'', y)
+            and y = desc{x''' => x''' = suma_fin(A, mas_A, cero_A,
+            sep{x'''' => exists i, y': x'''' = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, x'' - i)))}(prod(omega, A)),
+            suc(x''))}(A)}(prod(omega, A)),
+            x) = desc{x' => x' = suma_fin(A, mas_A, cero_A,
+            sep{x'' => exists i, y: x'' = tuple(i, y)
+            and y = val(por_A, tuple(val(p, i), val(q, x - i)))}(prod(omega, A)), suc(x))}(A)
+            by part n9d
+        box b9i: let n
+          box b9j: assume n9w: n in omega
+            n9x: val(sep{x => exists x', y: x = tuple(x', y)
+                and y = desc{x'' => x'' = suma_fin(A, mas_A, cero_A,
+                sep{x''' => exists i, y': x''' = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, x' - i)))}(prod(omega, A)),
+                suc(x'))}(A)}(prod(omega, A)),
+                n) = desc{x => x = suma_fin(A, mas_A, cero_A,
+                sep{v => exists i, y: v = tuple(i, y)
+                and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(A)
+                by apply n9v(n), n9w
+            n9y: val(sep{u => exists n', y: u = tuple(n', y)
+                and y = suma_fin(A, mas_A, cero_A,
+                sep{x => exists i, y': x = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, n' - i)))}(prod(omega, A)),
+                suc(n'))}(prod(omega, A)),
+                n) = desc{x => x = suma_fin(A, mas_A, cero_A,
+                sep{v => exists i, y: v = tuple(i, y)
+                and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(A)
+                by rewrite n9t, n9x
+            n9z: val(sep{u => exists n', y: u = tuple(n', y)
+                and y = suma_fin(A, mas_A, cero_A,
+                sep{x => exists i, y': x = tuple(i, y')
+                and y' = val(por_A, tuple(val(p, i), val(q, n' - i)))}(prod(omega, A)),
+                suc(n'))}(prod(omega, A)), n) = suma_fin(A, mas_A, cero_A,
+                sep{v => exists i, y: v = tuple(i, y)
+                and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+                by rewrite aux_desc_termino(A,
+                    suma_fin(A, mas_A, cero_A,
+                    sep{v => exists i, y: v = tuple(i, y)
+                    and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))), n9y
+          n9aa: n in omega
+              -> val(sep{u => exists n', y: u = tuple(n', y)
+              and y = suma_fin(A, mas_A, cero_A,
+              sep{x => exists i, y': x = tuple(i, y')
+              and y' = val(por_A, tuple(val(p, i), val(q, n' - i)))}(prod(omega, A)),
+              suc(n'))}(prod(omega, A)), n) = suma_fin(A, mas_A, cero_A,
+              sep{v => exists i, y: v = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+              by intro b9j
+        n9ab: forall n: n in omega
+            -> val(sep{u => exists n', y: u = tuple(n', y)
+            and y = suma_fin(A, mas_A, cero_A,
+            sep{x => exists i, y': x = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, n' - i)))}(prod(omega, A)), suc(n'))}(prod(omega,
+            A)), n) = suma_fin(A, mas_A, cero_A,
+            sep{x => exists i, y: x = tuple(i, y)
+            and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+            by intro b9i
+        n9ac: app(sep{u => exists n, y: u = tuple(n, y)
+            and y = suma_fin(A, mas_A, cero_A,
+            sep{x => exists i, y': x = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(prod(omega,
+            A)), omega, A)
+            and (forall n: n in omega
+            -> val(sep{u => exists n', y: u = tuple(n', y)
+            and y = suma_fin(A, mas_A, cero_A,
+            sep{x => exists i, y': x = tuple(i, y')
+            and y' = val(por_A, tuple(val(p, i), val(q, n' - i)))}(prod(omega, A)), suc(n'))}(prod(omega,
+            A)), n) = suma_fin(A, mas_A, cero_A,
+            sep{x => exists i, y: x = tuple(i, y)
+            and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)))
+            by both n9u, n9ab
+      n9ad: (forall n: n in omega
+          -> suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)) in A)
+          -> app(sep{u => exists n, y: u = tuple(n, y)
+          and y = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y': x = tuple(i, y')
+          and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(prod(omega, A)),
+          omega, A)
+          and (forall n: n in omega
+          -> val(sep{u => exists n', y: u = tuple(n', y)
+          and y = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y': x = tuple(i, y')
+          and y' = val(por_A, tuple(val(p, i), val(q, n' - i)))}(prod(omega, A)), suc(n'))}(prod(omega,
+          A)), n) = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)))
+          by intro b9a
+      n9: app(sep{u => exists n, y: u = tuple(n, y)
+          and y = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y': x = tuple(i, y')
+          and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(prod(omega, A)),
+          omega, A)
+          and (forall n: n in omega
+          -> val(sep{u => exists n', y: u = tuple(n', y)
+          and y = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y': x = tuple(i, y')
+          and y' = val(por_A, tuple(val(p, i), val(q, n' - i)))}(prod(omega, A)), suc(n'))}(prod(omega,
+          A)), n) = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)))
+          by apply n9ad, n8
+      n10: prod_suc(A, mas_A, por_A, cero_A, p, q) = sep{u => exists n, y: u = tuple(n, y)
+          and y = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y': x = tuple(i, y')
+          and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(prod(omega, A))
+          by def prod_suc(A, mas_A, por_A, cero_A, p, q)
+      n11a: app(sep{u => exists n, y: u = tuple(n, y)
+          and y = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y': x = tuple(i, y')
+          and y' = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))}(prod(omega, A)),
+          omega, A)
+          by part n9
+      n11b: forall n: n in omega
+          -> val(sep{u => exists n', y: u = tuple(n', y)
+          and y = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y': x = tuple(i, y')
+          and y' = val(por_A, tuple(val(p, i), val(q, n' - i)))}(prod(omega, A)), suc(n'))}(prod(omega,
+          A)), n) = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+          by part n9
+      n11c: app(prod_suc(A, mas_A, por_A, cero_A, p, q), omega, A)  by rewrite n10, n11a
+      n11d: forall n: n in omega
+          -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+          by rewrite n10, n11b
+      n11: app(prod_suc(A, mas_A, por_A, cero_A, p, q), omega, A)
+          and (forall n: n in omega
+          -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = suma_fin(A, mas_A, cero_A,
+          sep{x => exists i, y: x = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)))
+          by both n11c, n11d
+    n12: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)
+        -> app(prod_suc(A, mas_A, por_A, cero_A, p, q), omega, A)
+        and (forall n: n in omega
+        -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = suma_fin(A, mas_A, cero_A,
+        sep{x => exists i, y: x = tuple(i, y)
+        and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n)))
+        by intro b1b
+qed by intro b1a

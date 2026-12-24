@@ -1,0 +1,122 @@
+# prop:suma-finita-escala
+# Proposición
+theorem prop_suma_finita_escala: forall A, mas_A, por_A, cero_A, uno_A, c, s, t:
+    (((anillo(A, mas_A, por_A, cero_A, uno_A) and c in A) and app(s, omega, A)) and app(t, omega, A))
+    and (forall i: i in omega -> val(t, i) = val(por_A, tuple(c, val(s, i)))) -> forall n: n in omega
+    -> suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, c, s, t
+    box b1b: assume n1:
+        (((anillo(A, mas_A, por_A, cero_A, uno_A) and c in A) and app(s, omega, A)) and app(t, omega, A))
+        and (forall i: i in omega -> val(t, i) = val(por_A, tuple(c, val(s, i))))
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2c: app(t, omega, A)                                   by part n1
+      n2d: grupo(A, mas_A, cero_A) and app(t, omega, A)       by both n2b, n2c
+      n2: suma_fin(A, mas_A, cero_A, t, 0) = cero_A
+          by apply prop_suma_finita_cero(A, mas_A, cero_A, t), n2d
+      n3a: app(s, omega, A)                                   by part n1
+      n3b: grupo(A, mas_A, cero_A) and app(s, omega, A)       by both n2b, n3a
+      n3: suma_fin(A, mas_A, cero_A, s, 0) = cero_A
+          by apply prop_suma_finita_cero(A, mas_A, cero_A, s), n3b
+      n4a: c in A                                             by part n1
+      n4b: val(por_A, tuple(c, cero_A)) = cero_A
+          by apply aux_an_cd(A, mas_A, por_A, cero_A, uno_A, c), n2a, n4a
+      n4c: val(por_A, tuple(c, cero_A)) = val(por_A, tuple(c, cero_A))  by refl
+      n4d: cero_A = val(por_A, tuple(c, cero_A))              by rewrite n4b, n4c
+      n4e: cero_A = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, 0)))  by rewrite n3, n4d
+      n4: suma_fin(A, mas_A, cero_A, t, 0) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, 0)))
+          by rewrite n2, n4e
+      n5: forall i: i in omega -> val(t, i) = val(por_A, tuple(c, val(s, i)))  by part n1
+      box b6a: let n
+        box b6b: assume n6: n in omega
+            and suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+          n7: n in omega                                      by part n6
+          n8: suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+              by part n6
+          n9: n in omega -> val(t, n) = val(por_A, tuple(c, val(s, n)))  by n5(n)
+          n10: val(t, n) = val(por_A, tuple(c, val(s, n)))    by apply n9, n7
+          n11a: (grupo(A, mas_A, cero_A) and app(t, omega, A)) and n in omega  by both n2d, n7
+          n11: suma_fin(A, mas_A, cero_A, t, suc(n)) = val(mas_A,
+              tuple(suma_fin(A, mas_A, cero_A, t, n), val(t, n)))
+              by apply prop_suma_finita_sucesor(A, mas_A, cero_A, t, n), n11a
+          n12a: (grupo(A, mas_A, cero_A) and app(s, omega, A)) and n in omega  by both n3b, n7
+          n12: suma_fin(A, mas_A, cero_A, s, suc(n)) = val(mas_A,
+              tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n)))
+              by apply prop_suma_finita_sucesor(A, mas_A, cero_A, s, n), n12a
+          n13a: suma_fin(A, mas_A, cero_A, s, n) in A
+              by apply prop_suma_finita_cerrada(A, mas_A, cero_A, s, n), n12a
+          n13b: app(s, omega, A) and n in omega               by both n3a, n7
+          n13c: val(s, n) in A                                by apply prop_aplicacion_valor(s, omega, A, n), n13b
+          n13d: val(por_A,
+              tuple(c, val(mas_A, tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n))))) = val(mas_A,
+              tuple(val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n))),
+              val(por_A, tuple(c, val(s, n)))))
+              by apply aux_an_di(A, mas_A, por_A, cero_A, uno_A, c, suma_fin(A, mas_A, cero_A, s, n),
+                  val(s, n)), n2a, n4a, n13a, n13c
+          n13e: val(por_A,
+              tuple(c, val(mas_A, tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n))))) = val(por_A,
+              tuple(c, val(mas_A, tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n)))))
+              by refl
+          n13f: val(mas_A,
+              tuple(val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n))),
+              val(por_A, tuple(c, val(s, n))))) = val(por_A,
+              tuple(c, val(mas_A, tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n)))))
+              by rewrite n13d, n13e
+          n13g: val(mas_A,
+              tuple(val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n))), val(t, n))) = val(por_A,
+              tuple(c, val(mas_A, tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n)))))
+              by rewrite n10, n13f
+          n13h: val(mas_A, tuple(suma_fin(A, mas_A, cero_A, t, n), val(t, n))) = val(por_A,
+              tuple(c, val(mas_A, tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n)))))
+              by rewrite n8, n13g
+          n13i: val(mas_A, tuple(suma_fin(A, mas_A, cero_A, t, n), val(t, n))) = val(por_A,
+              tuple(c, suma_fin(A, mas_A, cero_A, s, suc(n))))
+              by rewrite n12, n13h
+          n13: suma_fin(A, mas_A, cero_A, t, suc(n)) = val(por_A,
+              tuple(c, suma_fin(A, mas_A, cero_A, s, suc(n))))
+              by rewrite n11, n13i
+        n14: n in omega
+            and suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+            -> suma_fin(A, mas_A, cero_A, t, suc(n)) = val(por_A,
+            tuple(c, suma_fin(A, mas_A, cero_A, s, suc(n))))
+            by intro b6b
+        box b15a: assume n15a: n in omega
+          box b15b: assume n15b:
+              suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+            n15c: n in omega
+                and suma_fin(A, mas_A, cero_A, t, n) = val(por_A,
+                tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+                by both n15a, n15b
+            n15d: suma_fin(A, mas_A, cero_A, t, suc(n)) = val(por_A,
+                tuple(c, suma_fin(A, mas_A, cero_A, s, suc(n))))
+                by apply n14, n15c
+          n15e: suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+              -> suma_fin(A, mas_A, cero_A, t, suc(n)) = val(por_A,
+              tuple(c, suma_fin(A, mas_A, cero_A, s, suc(n))))
+              by intro b15b
+        n15: n in omega
+            -> suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+            -> suma_fin(A, mas_A, cero_A, t, suc(n)) = val(por_A,
+            tuple(c, suma_fin(A, mas_A, cero_A, s, suc(n))))
+            by intro b15a
+      n16: forall n: n in omega
+          -> suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+          -> suma_fin(A, mas_A, cero_A, t, suc(n)) = val(por_A,
+          tuple(c, suma_fin(A, mas_A, cero_A, s, suc(n))))
+          by intro b6a
+      n17a: suma_fin(A, mas_A, cero_A, t, 0) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, 0)))
+          and (forall n: n in omega
+          -> suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+          -> suma_fin(A, mas_A, cero_A, t, suc(n)) = val(por_A,
+          tuple(c, suma_fin(A, mas_A, cero_A, s, suc(n)))))
+          by both n4, n16
+      n17: forall n: n in omega
+          -> suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+          by apply cor_induccion_esquema{x => suma_fin(A, mas_A, cero_A, t, x) = val(por_A,
+              tuple(c, suma_fin(A, mas_A, cero_A, s, x)))}, n17a
+    n18: (((anillo(A, mas_A, por_A, cero_A, uno_A) and c in A) and app(s, omega, A)) and app(t, omega, A))
+        and (forall i: i in omega -> val(t, i) = val(por_A, tuple(c, val(s, i)))) -> forall n: n in omega
+        -> suma_fin(A, mas_A, cero_A, t, n) = val(por_A, tuple(c, suma_fin(A, mas_A, cero_A, s, n)))
+        by intro b1b
+qed by intro b1a

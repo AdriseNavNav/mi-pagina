@@ -1,0 +1,248 @@
+# lema:densos-de-filas-distintas
+# Lema
+theorem lema_densos_de_filas_distintas: forall alpha, kappa, beta: (alpha in kappa and beta in kappa)
+    and alpha != beta
+    -> conj_denso(sep{x => exists m: (m in omega and tuple(tuple(alpha, m), 0) in x)
+    and tuple(tuple(beta, m), 1) in x}(fun_fin(prod(kappa, omega))), fun_fin(prod(kappa, omega)),
+    ord_inv(fun_fin(prod(kappa, omega))))
+proof
+  box b1a: let alpha, kappa, beta
+    box b1b: assume n1: (alpha in kappa and beta in kappa) and alpha != beta
+      n2: alpha in kappa                                      by part n1
+      n3: beta in kappa                                       by part n1
+      n4: alpha != beta                                       by part n1
+      n5: sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+          and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega))) subset fun_fin(prod(kappa, omega))
+          by lema_separacion_contenida{x, y => exists m: (m in omega and tuple(tuple(alpha, m), 0) in x)
+              and tuple(tuple(beta, m), 1) in x}(fun_fin(prod(kappa, omega)))
+      box b6a: let p
+        box b6b: assume n6: p in fun_fin(prod(kappa, omega))
+          n7: (p subset prod(prod(kappa, omega), 2) and finito(p)) and fun(p)
+              by apply prop_funciones_finitas_elementos(p, prod(kappa, omega)), n6
+          n8a: finito(p)                                      by part n7
+          n8b: p subset prod(prod(kappa, omega), 2)           by part n7
+          n8: finito(p) and p subset prod(prod(kappa, omega), 2)  by both n8a, n8b
+          n9: finito(dom(p))                                  by apply lema_dominio_relacion_finita(p, prod(kappa, omega), 2), n8
+          n10: exists n: n in omega and (forall a: not tuple(a, n) in dom(p))
+              by apply lema_columna_libre(dom(p)), n9
+          box b11a: let n; assume n11: n in omega and (forall a: not tuple(a, n) in dom(p))
+            n12: n in omega                                   by part n11
+            n13: forall a: not tuple(a, n) in dom(p)          by part n11
+            n14: not tuple(alpha, n) in dom(p)                by n13(alpha)
+            n15: not tuple(beta, n) in dom(p)                 by n13(beta)
+            n16: alpha in kappa and n in omega                by both n2, n12
+            n17: beta in kappa and n in omega                 by both n3, n12
+            n18: tuple(alpha, n) in prod(kappa, omega)
+                by apply prop_par_en_producto(kappa, omega, alpha, n), n16
+            n19: tuple(beta, n) in prod(kappa, omega)
+                by apply prop_par_en_producto(kappa, omega, beta, n), n17
+            n20: 0 in 2                                       by lema_cero_en_dos
+            n21: 1 in 2                                       by lema_uno_en_dos
+            n22a: p in fun_fin(prod(kappa, omega)) and tuple(alpha, n) in prod(kappa, omega)
+                by both n6, n18
+            n22b: (p in fun_fin(prod(kappa, omega)) and tuple(alpha, n) in prod(kappa, omega))
+                and not tuple(alpha, n) in dom(p)
+                by both n22a, n14
+            n22: ((p in fun_fin(prod(kappa, omega)) and tuple(alpha, n) in prod(kappa, omega))
+                and not tuple(alpha, n) in dom(p)) and 0 in 2
+                by both n22b, n20
+            n23: (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0))) in fun_fin(prod(kappa,
+                omega))
+                by apply lema_condicion_con_un_par_mas(p, prod(kappa, omega), tuple(alpha, n), 0), n22
+            box b24a: assume n24:
+                tuple(beta, n) in dom(p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+              n25: exists k:
+                  tuple(tuple(beta, n),
+                  k) in (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+                  by apply prop_dominio_elementos(p cup pair(tuple(tuple(alpha, n), 0),
+                      tuple(tuple(alpha, n), 0)), tuple(beta, n)), n24
+              box b26a: let k; assume n26:
+                  tuple(tuple(beta, n),
+                  k) in (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+                n27: tuple(tuple(beta, n), k) in p
+                    or tuple(tuple(beta, n), k) in pair(tuple(tuple(alpha, n), 0),
+                    tuple(tuple(alpha, n), 0))
+                    by apply prop_union_elementos(p,
+                        pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)),
+                        tuple(tuple(beta, n), k)), n26
+                box b28a: assume n28: tuple(tuple(beta, n), k) in p
+                  n29: tuple(beta, n) in dom(p) and k in im(p)
+                      by apply prop_componentes_dominio_imagen(p, tuple(beta, n), k), n28
+                  n30a: tuple(beta, n) in dom(p)              by part n29
+                  n30: false                                  by apply n15, n30a
+                box b31a: assume n31:
+                    tuple(tuple(beta, n), k) in pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0))
+                  n32: tuple(tuple(beta, n), k) = tuple(tuple(alpha, n), 0)
+                      by apply prop_unitario_elementos(tuple(tuple(alpha, n), 0),
+                          tuple(tuple(beta, n), k)), n31
+                  n33: tuple(beta, n) = tuple(alpha, n) and k = 0
+                      by apply teo_par_ordenado(tuple(beta, n), k, tuple(alpha, n), 0), n32
+                  n34: tuple(beta, n) = tuple(alpha, n)       by part n33
+                  n35: beta = alpha and n = n                 by apply teo_par_ordenado(beta, n, alpha, n), n34
+                  n36: beta = alpha                           by part n35
+                  n37a: alpha = alpha                         by refl
+                  n37: alpha = beta                           by rewrite n36, n37a
+                  n38: false                                  by apply n4, n37
+                n39: false                                    by cases n27, b28a, b31a
+              n40: false                                      by obtain n25, b26a
+            n41: not tuple(beta, n) in dom(p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+                by intro b24a
+            n42a: (p cup pair(tuple(tuple(alpha, n), 0),
+                tuple(tuple(alpha, n), 0))) in fun_fin(prod(kappa, omega))
+                and tuple(beta, n) in prod(kappa, omega)
+                by both n23, n19
+            n42b: ((p cup pair(tuple(tuple(alpha, n), 0),
+                tuple(tuple(alpha, n), 0))) in fun_fin(prod(kappa, omega))
+                and tuple(beta, n) in prod(kappa, omega))
+                and not tuple(beta,
+                n) in dom(p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+                by both n42a, n41
+            n42: (((p cup pair(tuple(tuple(alpha, n), 0),
+                tuple(tuple(alpha, n), 0))) in fun_fin(prod(kappa, omega))
+                and tuple(beta, n) in prod(kappa, omega))
+                and not tuple(beta,
+                n) in dom(p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))) and 1 in 2
+                by both n42b, n21
+            n43: ((p cup pair(tuple(tuple(alpha, n), 0),
+                tuple(tuple(alpha, n), 0))) cup pair(tuple(tuple(beta, n), 1),
+                tuple(tuple(beta, n), 1))) in fun_fin(prod(kappa, omega))
+                by apply lema_condicion_con_un_par_mas(p cup pair(tuple(tuple(alpha, n), 0),
+                    tuple(tuple(alpha, n), 0)), prod(kappa, omega), tuple(beta, n), 1), n42
+            box b44a: let q; assume n44:
+                q = ((p cup pair(tuple(tuple(alpha, n), 0),
+                tuple(tuple(alpha, n), 0))) cup pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)))
+              n45: q in fun_fin(prod(kappa, omega))           by rewrite n44, n43
+              n46: p subset (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+                  by prop_union_contiene(p, pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+              n47: (p cup pair(tuple(tuple(alpha, n), 0),
+                  tuple(tuple(alpha, n), 0))) subset ((p cup pair(tuple(tuple(alpha, n), 0),
+                  tuple(tuple(alpha, n), 0))) cup pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)))
+                  by prop_union_contiene(p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)),
+                      pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)))
+              n48: (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0))) subset q
+                  by rewrite n44, n47
+              n49a: p subset (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+                  and (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0))) subset q
+                  by both n46, n48
+              n49: p subset q
+                  by apply prop_inclusion_transitiva(p,
+                      p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)), q), n49a
+              n50: pair(tuple(tuple(beta, n), 1),
+                  tuple(tuple(beta, n),
+                  1)) subset ((p cup pair(tuple(tuple(alpha, n), 0),
+                  tuple(tuple(alpha, n), 0))) cup pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)))
+                  by cor_union_contiene_der(p cup pair(tuple(tuple(alpha, n), 0),
+                      tuple(tuple(alpha, n), 0)), pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)))
+              n51: pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)) subset q  by rewrite n44, n50
+              n52: tuple(tuple(beta, n), 1) in pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1))
+                  by prop_unitario_pertenece(tuple(tuple(beta, n), 1))
+              n53a: pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)) subset q
+                  and tuple(tuple(beta, n), 1) in pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1))
+                  by both n51, n52
+              n53: tuple(tuple(beta, n), 1) in q
+                  by apply lema_elemento_de_contenido(pair(tuple(tuple(beta, n), 1),
+                      tuple(tuple(beta, n), 1)), q, tuple(tuple(beta, n), 1)), n53a
+              n54: pair(tuple(tuple(alpha, n), 0),
+                  tuple(tuple(alpha, n), 0)) subset (p cup pair(tuple(tuple(alpha, n), 0),
+                  tuple(tuple(alpha, n), 0)))
+                  by cor_union_contiene_der(p, pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+              n55: tuple(tuple(alpha, n), 0) in pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0))
+                  by prop_unitario_pertenece(tuple(tuple(alpha, n), 0))
+              n56a: pair(tuple(tuple(alpha, n), 0),
+                  tuple(tuple(alpha, n), 0)) subset (p cup pair(tuple(tuple(alpha, n), 0),
+                  tuple(tuple(alpha, n), 0)))
+                  and tuple(tuple(alpha, n), 0) in pair(tuple(tuple(alpha, n), 0),
+                  tuple(tuple(alpha, n), 0))
+                  by both n54, n55
+              n56: tuple(tuple(alpha, n),
+                  0) in (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+                  by apply lema_elemento_de_contenido(pair(tuple(tuple(alpha, n), 0),
+                      tuple(tuple(alpha, n), 0)),
+                      p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)),
+                      tuple(tuple(alpha, n), 0)), n56a
+              n57a: (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0))) subset q
+                  and tuple(tuple(alpha, n),
+                  0) in (p cup pair(tuple(tuple(alpha, n), 0), tuple(tuple(alpha, n), 0)))
+                  by both n48, n56
+              n57: tuple(tuple(alpha, n), 0) in q
+                  by apply lema_elemento_de_contenido(p cup pair(tuple(tuple(alpha, n), 0),
+                      tuple(tuple(alpha, n), 0)), q, tuple(tuple(alpha, n), 0)), n57a
+              n58a: n in omega and tuple(tuple(alpha, n), 0) in q  by both n12, n57
+              n58: (n in omega and tuple(tuple(alpha, n), 0) in q) and tuple(tuple(beta, n), 1) in q
+                  by both n58a, n53
+              n59: exists m: (m in omega and tuple(tuple(alpha, m), 0) in q)
+                  and tuple(tuple(beta, m), 1) in q
+                  by witness n for n58
+              n60: q in fun_fin(prod(kappa, omega))
+                  and (exists m: (m in omega and tuple(tuple(alpha, m), 0) in q)
+                  and tuple(tuple(beta, m), 1) in q)
+                  by both n45, n59
+              n61: q in sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+                  and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega)))
+                  by apply prop_separacion_elementos{x => exists m:
+                      (m in omega and tuple(tuple(alpha, m), 0) in x)
+                      and tuple(tuple(beta, m), 1) in x}(fun_fin(prod(kappa, omega)), q), n60
+              n62a: q in fun_fin(prod(kappa, omega)) and p in fun_fin(prod(kappa, omega))  by both n45, n6
+              n62: (q in fun_fin(prod(kappa, omega)) and p in fun_fin(prod(kappa, omega))) and p subset q
+                  by both n62a, n49
+              n63: tuple(q, p) in ord_inv(fun_fin(prod(kappa, omega)))
+                  by apply prop_orden_inverso_par(q, p, fun_fin(prod(kappa, omega))), n62
+              n64: q in sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+                  and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega)))
+                  and tuple(q, p) in ord_inv(fun_fin(prod(kappa, omega)))
+                  by both n61, n63
+              n65: exists d:
+                  d in sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+                  and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega)))
+                  and tuple(d, p) in ord_inv(fun_fin(prod(kappa, omega)))
+                  by witness q for n64
+            n66: ((p cup pair(tuple(tuple(alpha, n), 0),
+                tuple(tuple(alpha, n), 0))) cup pair(tuple(tuple(beta, n), 1),
+                tuple(tuple(beta, n), 1))) = ((p cup pair(tuple(tuple(alpha, n), 0),
+                tuple(tuple(alpha, n), 0))) cup pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)))
+                by refl
+            n67: exists q:
+                q = ((p cup pair(tuple(tuple(alpha, n), 0),
+                tuple(tuple(alpha, n), 0))) cup pair(tuple(tuple(beta, n), 1), tuple(tuple(beta, n), 1)))
+                by witness (p cup pair(tuple(tuple(alpha, n), 0),
+                    tuple(tuple(alpha, n), 0))) cup pair(tuple(tuple(beta, n), 1),
+                    tuple(tuple(beta, n), 1)) for n66
+            n68: exists d:
+                d in sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+                and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega)))
+                and tuple(d, p) in ord_inv(fun_fin(prod(kappa, omega)))
+                by obtain n67, b44a
+          n69: exists d:
+              d in sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+              and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega)))
+              and tuple(d, p) in ord_inv(fun_fin(prod(kappa, omega)))
+              by obtain n10, b11a
+        n70: p in fun_fin(prod(kappa, omega)) -> exists d:
+            d in sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+            and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega)))
+            and tuple(d, p) in ord_inv(fun_fin(prod(kappa, omega)))
+            by intro b6b
+      n71: forall p: p in fun_fin(prod(kappa, omega)) -> exists d:
+          d in sep{p' => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p')
+          and tuple(tuple(beta, m), 1) in p'}(fun_fin(prod(kappa, omega)))
+          and tuple(d, p) in ord_inv(fun_fin(prod(kappa, omega)))
+          by intro b6a
+      n72: sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+          and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega))) subset fun_fin(prod(kappa,
+          omega)) and (forall p: p in fun_fin(prod(kappa, omega)) -> exists d:
+          d in sep{p' => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p')
+          and tuple(tuple(beta, m), 1) in p'}(fun_fin(prod(kappa, omega)))
+          and tuple(d, p) in ord_inv(fun_fin(prod(kappa, omega))))
+          by both n5, n71
+      n73: conj_denso(sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+          and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega))), fun_fin(prod(kappa, omega)),
+          ord_inv(fun_fin(prod(kappa, omega))))
+          by apply def conj_denso(sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+              and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega))),
+              fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega)))), n72
+    n74: (alpha in kappa and beta in kappa) and alpha != beta
+        -> conj_denso(sep{p => exists m: (m in omega and tuple(tuple(alpha, m), 0) in p)
+        and tuple(tuple(beta, m), 1) in p}(fun_fin(prod(kappa, omega))), fun_fin(prod(kappa, omega)),
+        ord_inv(fun_fin(prod(kappa, omega))))
+        by intro b1b
+qed by intro b1a

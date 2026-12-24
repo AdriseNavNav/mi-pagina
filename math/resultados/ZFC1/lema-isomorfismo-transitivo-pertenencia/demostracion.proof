@@ -1,0 +1,37 @@
+# lema:isomorfismo-transitivo-pertenencia
+# Lema
+theorem lema_isomorfismo_transitivo_pertenencia: forall h, A, R, M, a, b:
+    (isomorfismo(h, A, R, M, pert(M)) and a in A) and b in A
+    -> (tuple(b, a) in R <-> val(h, b) in val(h, a))
+proof
+  box b1a: let h, A, R, M, a, b
+    box b1b: assume n1: (isomorfismo(h, A, R, M, pert(M)) and a in A) and b in A
+      n2: isomorfismo(h, A, R, M, pert(M))                    by part n1
+      n3: a in A                                              by part n1
+      n4: b in A                                              by part n1
+      n5: app(h, A, M)                                        by apply lema_iso_aplicacion(h, A, R, M, pert(M)), n2
+      n6a: app(h, A, M) and a in A                            by both n5, n3
+      n6: val(h, a) in M                                      by apply prop_aplicacion_valor(h, A, M, a), n6a
+      n7a: app(h, A, M) and b in A                            by both n5, n4
+      n7: val(h, b) in M                                      by apply prop_aplicacion_valor(h, A, M, b), n7a
+      n8a: isomorfismo(h, A, R, M, pert(M)) and b in A        by both n2, n4
+      n8b: (isomorfismo(h, A, R, M, pert(M)) and b in A) and a in A  by both n8a, n3
+      n8: tuple(b, a) in R <-> tuple(val(h, b), val(h, a)) in pert(M)
+          by apply lema_iso_orden(h, A, R, M, pert(M), b, a), n8b
+      n9: tuple(val(h, b), val(h, a)) in pert(M) <-> (val(h, b) in M and val(h, a) in M)
+          and val(h, b) in val(h, a)
+          by prop_pertenencia_par(val(h, b), val(h, a), M)
+      box b10a: assume n10a: tuple(b, a) in R
+        n10b: tuple(val(h, b), val(h, a)) in pert(M)          by apply n8, n10a
+        n10c: (val(h, b) in M and val(h, a) in M) and val(h, b) in val(h, a)  by apply n9, n10b
+        n10d: val(h, b) in val(h, a)                          by part n10c
+      box b10b: assume n10e: val(h, b) in val(h, a)
+        n10f: val(h, b) in M and val(h, a) in M               by both n7, n6
+        n10g: (val(h, b) in M and val(h, a) in M) and val(h, b) in val(h, a)  by both n10f, n10e
+        n10h: tuple(val(h, b), val(h, a)) in pert(M)          by apply n9, n10g
+        n10i: tuple(b, a) in R                                by apply n8, n10h
+      n10: tuple(b, a) in R <-> val(h, b) in val(h, a)        by iff b10a, b10b
+    n11: (isomorfismo(h, A, R, M, pert(M)) and a in A) and b in A
+        -> (tuple(b, a) in R <-> val(h, b) in val(h, a))
+        by intro b1b
+qed by intro b1a

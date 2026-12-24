@@ -1,0 +1,31 @@
+# teo:recursion-transfinita
+# Teorema (Recursión transfinita: existencia)
+theorem teo_recursion_transfinita[P(_, _)]: forall delta: (forall x: exists! y: P(x, y))
+    and ordinal(delta) -> exists! y: exists k:
+    ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))) and P(k, y)
+proof
+  box b1a: let delta
+    box b1b: assume n1: (forall x: exists! y: P(x, y)) and ordinal(delta)
+      n2: forall x: exists! y: P(x, y)                        by part n1
+      n3: forall delta: ordinal(delta) -> exists h: (fun(h) and dom(h) = delta)
+          and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+          by apply lema_aproximacion_existe{x, y => P(x, y)}, n2
+      n4: ordinal(delta) -> exists h: (fun(h) and dom(h) = delta)
+          and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+          by n3(delta)
+      n5a: ordinal(delta)                                     by part n1
+      n5b: exists h: (fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+          by apply n4, n5a
+      n5: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+          and (exists h: (fun(h) and dom(h) = delta)
+          and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi))))
+          by both n1, n5b
+      n6: exists! y: exists k:
+          ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)
+          by apply lema_recursion_valor_unico{x, y => P(x, y)}(delta), n5
+    n7: (forall x: exists! y: P(x, y)) and ordinal(delta) -> exists! y: exists k:
+        ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+        and P(k, y)
+        by intro b1b
+qed by intro b1a

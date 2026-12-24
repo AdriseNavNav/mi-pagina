@@ -1,0 +1,54 @@
+# prop:hausdorff-implica-zorn
+# Proposición
+theorem prop_hausdorff_implica_zorn:
+    (forall P, R: ord_parcial(R, P) -> exists M: (M subset P and cadena(M, R))
+    and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M)) -> forall P, R:
+    ord_inductivo(P, R) -> exists m: maximal(m, P, R)
+proof
+  box b1a: assume n1: forall P, R: ord_parcial(R, P) -> exists M: (M subset P and cadena(M, R))
+      and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M)
+    box b2a: let P, R
+      box b2b: assume n2: ord_inductivo(P, R)
+        n3: ord_parcial(R, P)
+            and (forall C: C subset P and cadena(C, R) -> exists c: c in P
+            and (forall x: x in C -> tuple(x, c) in R))
+            by apply def ord_inductivo(P, R), n2
+        n4: ord_parcial(R, P)                                 by part n3
+        n5: forall C: C subset P and cadena(C, R) -> exists c: c in P
+            and (forall x: x in C -> tuple(x, c) in R)
+            by part n3
+        n6: ord_parcial(R, P) -> exists M: (M subset P and cadena(M, R))
+            and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M)
+            by n1(P, R)
+        n7: exists M: (M subset P and cadena(M, R))
+            and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M)
+            by apply n6, n4
+        box b8a: let M; assume n8: (M subset P and cadena(M, R))
+            and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M)
+          n9: M subset P and cadena(M, R) -> exists c: c in P and (forall x: x in M -> tuple(x, c) in R)
+              by n5(M)
+          n10a: M subset P and cadena(M, R)                   by part n8
+          n10: exists c: c in P and (forall x: x in M -> tuple(x, c) in R)  by apply n9, n10a
+          box b11a: let c; assume n11: c in P and (forall x: x in M -> tuple(x, c) in R)
+            n12a: ord_parcial(R, P)
+                and ((M subset P and cadena(M, R))
+                and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))
+                by both n4, n8
+            n12b: c in P                                      by part n11
+            n12c: (ord_parcial(R, P)
+                and ((M subset P and cadena(M, R))
+                and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))) and c in P
+                by both n12a, n12b
+            n12d: forall x: x in M -> tuple(x, c) in R        by part n11
+            n12e: ((ord_parcial(R, P)
+                and ((M subset P and cadena(M, R))
+                and (forall X: (X subset P and cadena(X, R)) and M subset X -> X = M))) and c in P)
+                and (forall x: x in M -> tuple(x, c) in R)
+                by both n12c, n12d
+            n12: maximal(c, P, R)                             by apply lema_cota_de_cadena_maximal(R, P, M, c), n12e
+            n13: exists m: maximal(m, P, R)                   by witness c for n12
+          n14: exists m: maximal(m, P, R)                     by obtain n10, b11a
+        n15: exists m: maximal(m, P, R)                       by obtain n7, b8a
+      n16: ord_inductivo(P, R) -> exists m: maximal(m, P, R)  by intro b2b
+    n17: forall P, R: ord_inductivo(P, R) -> exists m: maximal(m, P, R)  by intro b2a
+qed by intro b1a

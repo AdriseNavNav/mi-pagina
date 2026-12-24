@@ -1,0 +1,85 @@
+# lema:operacion-cociente-pares-unica
+# Lema (Unicidad de la operación)
+theorem lema_operacion_cociente_pares_unica: forall R, M, N, f, U, g, V:
+    ((R subset prod(prod(M, N), prod(M, N))
+    and app(f, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), U))
+    and app(g, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), V))
+    and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+    -> val(f, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))) = val(g,
+    tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))) -> f = g
+proof
+  box b1a: let R, M, N, f, U, g, V
+    box b1b: assume n1:
+        ((R subset prod(prod(M, N), prod(M, N))
+        and app(f, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), U))
+        and app(g, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), V))
+        and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+        -> val(f, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))) = val(g,
+        tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))))
+      n2: R subset prod(prod(M, N), prod(M, N))               by part n1
+      n3a: app(f, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), U)  by part n1
+      n3b: app(g, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), V)  by part n1
+      n3: app(f, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), U)
+          and app(g, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), V)
+          by both n3a, n3b
+      n4: forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+          -> val(f, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))) = val(g,
+          tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))
+          by part n1
+      box b5a: let x, y
+        box b5b: assume n5: x in cociente(prod(M, N), R) and y in cociente(prod(M, N), R)
+          n6: x in cociente(prod(M, N), R)                    by part n5
+          n7: y in cociente(prod(M, N), R)                    by part n5
+          n8a: R subset prod(prod(M, N), prod(M, N)) and x in cociente(prod(M, N), R)  by both n2, n6
+          n8: exists a, b: (a in M and b in N) and x = clase(tuple(a, b), R)
+              by apply lema_cociente_pares_representantes(R, M, N, x), n8a
+          n9a: R subset prod(prod(M, N), prod(M, N)) and y in cociente(prod(M, N), R)  by both n2, n7
+          n9: exists c, d: (c in M and d in N) and y = clase(tuple(c, d), R)
+              by apply lema_cociente_pares_representantes(R, M, N, y), n9a
+          box b10a: let a, b; assume n10: (a in M and b in N) and x = clase(tuple(a, b), R)
+            n11: x = clase(tuple(a, b), R)                    by part n10
+            box b12a: let c, d; assume n12: (c in M and d in N) and y = clase(tuple(c, d), R)
+              n13: y = clase(tuple(c, d), R)                  by part n12
+              n14: ((a in M and b in N) and c in M) and d in N
+                  -> val(f, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))) = val(g,
+                  tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))
+                  by n4(a, b, c, d)
+              n15a: a in M and b in N                         by part n10
+              n15b: c in M                                    by part n12
+              n15c: (a in M and b in N) and c in M            by both n15a, n15b
+              n15d: d in N                                    by part n12
+              n15e: ((a in M and b in N) and c in M) and d in N  by both n15c, n15d
+              n15: val(f, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))) = val(g,
+                  tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))
+                  by apply n14, n15e
+              n16a: val(f, tuple(x, clase(tuple(c, d), R))) = val(g,
+                  tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))
+                  by rewrite n11, n15
+              n16b: val(f, tuple(x, y)) = val(g, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))
+                  by rewrite n13, n16a
+              n16c: val(f, tuple(x, y)) = val(g, tuple(x, clase(tuple(c, d), R)))  by rewrite n11, n16b
+              n16: val(f, tuple(x, y)) = val(g, tuple(x, y))  by rewrite n13, n16c
+            n17: val(f, tuple(x, y)) = val(g, tuple(x, y))    by obtain n9, b12a
+          n18: val(f, tuple(x, y)) = val(g, tuple(x, y))      by obtain n8, b10a
+        n19: x in cociente(prod(M, N), R) and y in cociente(prod(M, N), R)
+            -> val(f, tuple(x, y)) = val(g, tuple(x, y))
+            by intro b5b
+      n20: forall x, y: x in cociente(prod(M, N), R) and y in cociente(prod(M, N), R)
+          -> val(f, tuple(x, y)) = val(g, tuple(x, y))
+          by intro b5a
+      n21a: (app(f, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), U)
+          and app(g, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), V))
+          and (forall x, y: x in cociente(prod(M, N), R) and y in cociente(prod(M, N), R)
+          -> val(f, tuple(x, y)) = val(g, tuple(x, y)))
+          by both n3, n20
+      n21: f = g
+          by apply lema_operacion_extensional(f, cociente(prod(M, N), R), cociente(prod(M, N), R), U, g,
+              V), n21a
+    n22: ((R subset prod(prod(M, N), prod(M, N))
+        and app(f, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), U))
+        and app(g, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), V))
+        and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+        -> val(f, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))) = val(g,
+        tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))) -> f = g
+        by intro b1b
+qed by intro b1a

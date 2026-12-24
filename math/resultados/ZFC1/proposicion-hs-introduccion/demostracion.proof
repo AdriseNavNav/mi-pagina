@@ -1,0 +1,94 @@
+# prop:hs-introduccion
+# Proposición
+theorem prop_hs_introduccion: forall F, x: nom_sim(F, x)
+    and (forall y, p: tuple(y, p) in x -> her_sim(F, y)) -> her_sim(F, x)
+proof
+  box b1a: let F, x
+    box b1b: assume n1: nom_sim(F, x) and (forall y, p: tuple(y, p) in x -> her_sim(F, y))
+      n2: nom_sim(F, x)                                       by part n1
+      n3: forall y, p: tuple(y, p) in x -> her_sim(F, y)      by part n1
+      n4: trans(clt(pair(x, x)))                              by prop_clausura_transitiva_transitiva(pair(x, x))
+      n5: cerr_nom(clt(pair(x, x)))                           by apply prop_transitivo_cerrado_por_nombres(clt(pair(x, x))), n4
+      n6: forall u, v, p: u in clt(pair(x, x)) and tuple(v, p) in u -> v in clt(pair(x, x))
+          by apply def cerr_nom(clt(pair(x, x))), n5
+      n7: x in clt(pair(x, x))                                by cor_elemento_de_clausura_de_unitario(x)
+      box b8a: let u
+        box b8b: assume n8: u in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x))))
+          n9: u in pair(x, x) or u in sep{y => her_sim(F, y)}(clt(pair(x, x)))
+              by apply prop_union_elementos(pair(x, x), sep{y => her_sim(F, y)}(clt(pair(x, x))), u), n8
+          box b10a: assume n10: u in pair(x, x)
+            n11: u = x                                        by apply prop_unitario_elementos(x, u), n10
+            n12: nom_sim(F, u)                                by rewrite n11, n2
+            n13: forall y, p: tuple(y, p) in u -> her_sim(F, y)  by rewrite n11, n3
+            n14: u in clt(pair(x, x))                         by rewrite n11, n7
+            n15a: nom_sim(F, u) and (forall y, p: tuple(y, p) in u -> her_sim(F, y))  by both n12, n13
+            n15: (nom_sim(F, u) and (forall y, p: tuple(y, p) in u -> her_sim(F, y)))
+                and u in clt(pair(x, x))
+                by both n15a, n14
+          box b16a: assume n16: u in sep{y => her_sim(F, y)}(clt(pair(x, x)))
+            n17: u in clt(pair(x, x)) and her_sim(F, u)
+                by apply prop_separacion_elementos{x => her_sim(F, x)}(clt(pair(x, x)), u), n16
+            n18: u in clt(pair(x, x))                         by part n17
+            n19: her_sim(F, u)                                by part n17
+            n20: nom_sim(F, u)                                by apply prop_hs_simetrico(F, u), n19
+            box b21a: let y, p
+              box b21b: assume n21: tuple(y, p) in u
+                n22: her_sim(F, u) and tuple(y, p) in u       by both n19, n21
+                n23: her_sim(F, y)                            by apply prop_hs_coordenada(F, u, y, p), n22
+              n24: tuple(y, p) in u -> her_sim(F, y)          by intro b21b
+            n25: forall y, p: tuple(y, p) in u -> her_sim(F, y)  by intro b21a
+            n26a: nom_sim(F, u) and (forall y, p: tuple(y, p) in u -> her_sim(F, y))  by both n20, n25
+            n26: (nom_sim(F, u) and (forall y, p: tuple(y, p) in u -> her_sim(F, y)))
+                and u in clt(pair(x, x))
+                by both n26a, n18
+          n27: (nom_sim(F, u) and (forall y, p: tuple(y, p) in u -> her_sim(F, y))) and u in clt(pair(x, x))
+              by cases n9, b10a, b16a
+          n28: forall y, p: tuple(y, p) in u -> her_sim(F, y)  by part n27
+          box b29a: let z, p
+            box b29b: assume n29: tuple(z, p) in u
+              n30: tuple(z, p) in u -> her_sim(F, z)          by n28(z, p)
+              n31: u in clt(pair(x, x)) and tuple(z, p) in u -> z in clt(pair(x, x))  by n6(u, z, p)
+              n32a: u in clt(pair(x, x))                      by part n27
+              n32b: u in clt(pair(x, x)) and tuple(z, p) in u  by both n32a, n29
+              n32c: z in clt(pair(x, x))                      by apply n31, n32b
+              n32d: her_sim(F, z)                             by apply n30, n29
+              n32: z in clt(pair(x, x)) and her_sim(F, z)     by both n32c, n32d
+              n33: z in sep{y => her_sim(F, y)}(clt(pair(x, x)))
+                  by apply prop_separacion_elementos{x => her_sim(F, x)}(clt(pair(x, x)), z), n32
+              n34: z in pair(x, x) or z in sep{y => her_sim(F, y)}(clt(pair(x, x)))  by either n33
+              n35: z in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x))))
+                  by apply prop_union_elementos(pair(x, x), sep{y => her_sim(F, y)}(clt(pair(x, x))), z),
+                      n34
+            n36: tuple(z, p) in u -> z in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x))))
+                by intro b29b
+          n37: forall z, p: tuple(z, p) in u
+              -> z in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x))))
+              by intro b29a
+          n38a: nom_sim(F, u)                                 by part n27
+          n38: nom_sim(F, u)
+              and (forall z, p: tuple(z, p) in u
+              -> z in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x)))))
+              by both n38a, n37
+        n39: u in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x)))) -> nom_sim(F, u)
+            and (forall z, p: tuple(z, p) in u
+            -> z in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x)))))
+            by intro b8b
+      n40: forall y: y in (pair(x, x) cup sep{y' => her_sim(F, y')}(clt(pair(x, x)))) -> nom_sim(F, y)
+          and (forall z, p: tuple(z, p) in y
+          -> z in (pair(x, x) cup sep{y' => her_sim(F, y')}(clt(pair(x, x)))))
+          by intro b8a
+      n41: x in pair(x, x)                                    by prop_unitario_pertenece(x)
+      n42: x in pair(x, x) or x in sep{y => her_sim(F, y)}(clt(pair(x, x)))  by either n41
+      n43: x in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x))))
+          by apply prop_union_elementos(pair(x, x), sep{y => her_sim(F, y)}(clt(pair(x, x))), x), n42
+      n44: x in (pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x))))
+          and (forall y: y in (pair(x, x) cup sep{y' => her_sim(F, y')}(clt(pair(x, x)))) -> nom_sim(F, y)
+          and (forall z, p: tuple(z, p) in y
+          -> z in (pair(x, x) cup sep{y' => her_sim(F, y')}(clt(pair(x, x))))))
+          by both n43, n40
+      n45: exists A: x in A
+          and (forall y: y in A -> nom_sim(F, y) and (forall z, p: tuple(z, p) in y -> z in A))
+          by witness pair(x, x) cup sep{y => her_sim(F, y)}(clt(pair(x, x))) for n44
+      n46: her_sim(F, x)                                      by apply def her_sim(F, x), n45
+    n47: nom_sim(F, x) and (forall y, p: tuple(y, p) in x -> her_sim(F, y)) -> her_sim(F, x)  by intro b1b
+qed by intro b1a

@@ -1,0 +1,72 @@
+# lema:enumeraciones-parciales
+# Lema
+theorem lema_enumeraciones_parciales: forall X, U: dominado(X, omega) and X subset U -> exists g:
+    (g in power(prod(omega, U)) and fun(g))
+    and (forall b: b in X -> exists i: i in omega and tuple(i, b) in g)
+proof
+  box b1a: let X, U
+    box b1b: assume n1: dominado(X, omega) and X subset U
+      n2: dominado(X, omega)                                  by part n1
+      n3: X subset U                                          by part n1
+      n4: exists f: app(f, X, omega) and iny(f)               by apply def dominado(X, omega), n2
+      box b5a: let f; assume n5: app(f, X, omega) and iny(f)
+        n6: app(f, X, omega)                                  by part n5
+        n7: iny(f)                                            by part n5
+        n8: (fun(f) and dom(f) = X) and im(f) subset omega    by apply def app(f, X, omega), n6
+        n9: fun(f)                                            by part n8
+        n10: fun(inversa(f))                                  by apply prop_inversa_funcion(f), n9, n7
+        n11: f subset prod(X, omega)                          by apply prop_aplicacion_producto(f, X, omega), n6
+        n12: forall z: z in f -> z in prod(X, omega)          by apply def subset(f, prod(X, omega)), n11
+        n13: forall z: z in X -> z in U                       by apply def subset(X, U), n3
+        n14: rel(inversa(f))                                  by prop_inversa_relacion(f)
+        box b15a: let i, b
+          box b15b: assume n15: tuple(i, b) in inversa(f)
+            n16: tuple(b, i) in f                             by apply prop_inversa_par(f, b, i), n15
+            n17: tuple(b, i) in f -> tuple(b, i) in prod(X, omega)  by n12(tuple(b, i))
+            n18: tuple(b, i) in prod(X, omega) <-> b in X and i in omega
+                by prop_par_en_producto(X, omega, b, i)
+            n19: b in X -> b in U                             by n13(b)
+            n20: tuple(i, b) in prod(omega, U) <-> i in omega and b in U
+                by prop_par_en_producto(omega, U, i, b)
+            n21a: tuple(b, i) in prod(X, omega)               by apply n17, n16
+            n21b: b in X and i in omega                       by apply n18, n21a
+            n21c: i in omega                                  by part n21b
+            n21d: b in X                                      by part n21b
+            n21e: b in U                                      by apply n19, n21d
+            n21f: i in omega and b in U                       by both n21c, n21e
+            n21: tuple(i, b) in prod(omega, U)                by apply n20, n21f
+          n22: tuple(i, b) in inversa(f) -> tuple(i, b) in prod(omega, U)  by intro b15b
+        n23: forall i, b: tuple(i, b) in inversa(f) -> tuple(i, b) in prod(omega, U)  by intro b15a
+        n24a: rel(inversa(f)) and (forall i, b: tuple(i, b) in inversa(f) -> tuple(i, b) in prod(omega, U))
+            by both n14, n23
+        n24: inversa(f) subset prod(omega, U)
+            by apply lema_relacion_inclusion(inversa(f), prod(omega, U)), n24a
+        n25: inversa(f) in power(prod(omega, U))
+            by apply prop_potencia_elementos(prod(omega, U), inversa(f)), n24
+        box b26a: let b
+          box b26b: assume n26: b in X
+            n27: dom(f) = X                                   by part n8
+            n28: b in dom(f)                                  by rewrite n27, n26
+            n29a: fun(f) and b in dom(f)                      by both n9, n28
+            n29: tuple(b, val(f, b)) in f                     by apply prop_valor_par(f, b), n29a
+            n30: tuple(val(f, b), b) in inversa(f)            by apply prop_inversa_par(f, b, val(f, b)), n29
+            n31a: app(f, X, omega) and b in X                 by both n6, n26
+            n31: val(f, b) in omega                           by apply prop_aplicacion_valor(f, X, omega, b), n31a
+            n32: val(f, b) in omega and tuple(val(f, b), b) in inversa(f)  by both n31, n30
+            n33: exists i: i in omega and tuple(i, b) in inversa(f)  by witness val(f, b) for n32
+          n34: b in X -> exists i: i in omega and tuple(i, b) in inversa(f)  by intro b26b
+        n35: forall b: b in X -> exists i: i in omega and tuple(i, b) in inversa(f)  by intro b26a
+        n36a: inversa(f) in power(prod(omega, U)) and fun(inversa(f))  by both n25, n10
+        n36: (inversa(f) in power(prod(omega, U)) and fun(inversa(f)))
+            and (forall b: b in X -> exists i: i in omega and tuple(i, b) in inversa(f))
+            by both n36a, n35
+        n37: exists g: (g in power(prod(omega, U)) and fun(g))
+            and (forall b: b in X -> exists i: i in omega and tuple(i, b) in g)
+            by witness inversa(f) for n36
+      n38: exists g: (g in power(prod(omega, U)) and fun(g))
+          and (forall b: b in X -> exists i: i in omega and tuple(i, b) in g)
+          by obtain n4, b5a
+    n39: dominado(X, omega) and X subset U -> exists g: (g in power(prod(omega, U)) and fun(g))
+        and (forall b: b in X -> exists i: i in omega and tuple(i, b) in g)
+        by intro b1b
+qed by intro b1a

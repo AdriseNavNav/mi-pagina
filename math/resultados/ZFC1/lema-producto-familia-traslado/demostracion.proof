@@ -1,0 +1,76 @@
+# lema:producto-familia-traslado
+# Lema
+theorem lema_producto_familia_traslado: forall K, L, G, f:
+    (((fun(K) and fun(L)) and dom(K) = dom(L))
+    and (forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))))
+    and f in prod_gen(K) -> exists h: h in prod_gen(L)
+    and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+proof
+  box b1a: let K, L, G, f
+    box b1b: assume n1:
+        (((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))))
+        and f in prod_gen(K)
+      n2: fun(K)                                              by part n1
+      n3: fun(L)                                              by part n1
+      n4: dom(K) = dom(L)                                     by part n1
+      n5: forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))  by part n1
+      n6: f in prod_gen(K)                                    by part n1
+      n7: (fun(f) and dom(f) = dom(K)) and (forall i: i in dom(K) -> val(f, i) in val(K, i))
+          by apply prop_producto_general_elementos(K, f), n2, n6
+      n8: forall i: i in dom(K) -> val(f, i) in val(K, i)     by part n7
+      box b9a: let h; assume n9a: (fun(h) and dom(h) = dom(K))
+          and (forall x: x in dom(K) -> val(h, x) = desc{x' => x' = val(val(G, x), val(f, x))}(K))
+        n9b: fun(h) and dom(h) = dom(K)                       by part n9a
+        n9c: forall x: x in dom(K) -> val(h, x) = desc{x' => x' = val(val(G, x), val(f, x))}(K)  by part n9a
+        box b9b: let i
+          n9d: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i))
+              by rewrite aux_desc_termino(K, val(val(G, i), val(f, i))), n9c(i)
+        n9e: forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i))  by intro b9b
+        n9f: (fun(h) and dom(h) = dom(K))
+            and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+            by both n9b, n9e
+        n9g: exists h: (fun(h) and dom(h) = dom(K))
+            and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+            by witness h for n9f
+      n9: exists h: (fun(h) and dom(h) = dom(K))
+          and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+          by obtain lema_funcion_de_termino{x, y => y = val(val(G, x), val(f, x))}(K, dom(K)), b9a
+      box b10a: let h; assume n10: (fun(h) and dom(h) = dom(K))
+          and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+        n11: fun(h)                                           by part n10
+        n12: dom(h) = dom(K)                                  by part n10
+        n13: forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i))  by part n10
+        n14: dom(h) = dom(L)                                  by rewrite n12, n4
+        box b15a: let i
+          box b15b: assume n15: i in dom(L)
+            n16: i in dom(K)                                  by rewrite n4, n15
+            n17: i in dom(K) -> val(f, i) in val(K, i)        by n8(i)
+            n18: val(f, i) in val(K, i)                       by apply n17, n16
+            n19: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))  by n5(i)
+            n20a: app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))  by apply n19, n16
+            n20: app(val(G, i), val(K, i), val(L, i))         by part n20a
+            n21a: app(val(G, i), val(K, i), val(L, i)) and val(f, i) in val(K, i)  by both n20, n18
+            n21: val(val(G, i), val(f, i)) in val(L, i)
+                by apply prop_aplicacion_valor(val(G, i), val(K, i), val(L, i), val(f, i)), n21a
+            n22: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i))  by n13(i)
+            n23: val(h, i) = val(val(G, i), val(f, i))        by apply n22, n16
+            n24: val(h, i) in val(L, i)                       by rewrite n23, n21
+          n25: i in dom(L) -> val(h, i) in val(L, i)          by intro b15b
+        n26: forall i: i in dom(L) -> val(h, i) in val(L, i)  by intro b15a
+        n27a: fun(h) and dom(h) = dom(L)                      by both n11, n14
+        n27: (fun(h) and dom(h) = dom(L)) and (forall i: i in dom(L) -> val(h, i) in val(L, i))
+            by both n27a, n26
+        n28: h in prod_gen(L)                                 by apply prop_producto_general_elementos(L, h), n3, n27
+        n29: h in prod_gen(L) and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+            by both n28, n13
+        n30: exists h: h in prod_gen(L) and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+            by witness h for n29
+      n31: exists h: h in prod_gen(L) and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+          by obtain n9, b10a
+    n32: (((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))))
+        and f in prod_gen(K) -> exists h: h in prod_gen(L)
+        and (forall i: i in dom(K) -> val(h, i) = val(val(G, i), val(f, i)))
+        by intro b1b
+qed by intro b1a

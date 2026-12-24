@@ -1,0 +1,60 @@
+# prop:producto-constante
+# Proposición
+theorem prop_producto_constante: forall A, C: fun(A) and (forall i: i in dom(A) -> val(A, i) = C)
+    -> prod_gen(A) = funcs(dom(A), C)
+proof
+  box b1a: let A, C
+    box b1b: assume n1: fun(A) and (forall i: i in dom(A) -> val(A, i) = C)
+      n2: fun(A)                                              by part n1
+      n3: forall i: i in dom(A) -> val(A, i) = C              by part n1
+      box b4a: let f
+        n4: f in prod_gen(A) <-> (fun(f) and dom(f) = dom(A))
+            and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+            by apply prop_producto_general_elementos(A, f), n2
+        n5: f in funcs(dom(A), C) <-> app(f, dom(A), C)       by prop_conjunto_funciones_elementos(f, dom(A), C)
+        box b6a: assume n6: f in prod_gen(A)
+          n7a: (fun(f) and dom(f) = dom(A)) and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+              by apply n4, n6
+          n7: fun(f)                                          by part n7a
+          n8: dom(f) = dom(A)                                 by part n7a
+          n9: forall i: i in dom(A) -> val(f, i) in val(A, i)  by part n7a
+          n10: im(f) subset C <-> forall i: i in dom(f) -> val(f, i) in C
+              by apply prop_imagen_contenida(f, C), n7
+          box b11a: let i
+            box b11b: assume n11: i in dom(f)
+              n12: i in dom(A)                                by rewrite n8, n11
+              n13: i in dom(A) -> val(f, i) in val(A, i)      by n9(i)
+              n14: val(f, i) in val(A, i)                     by apply n13, n12
+              n15: i in dom(A) -> val(A, i) = C               by n3(i)
+              n16: val(A, i) = C                              by apply n15, n12
+              n17: val(f, i) in C                             by rewrite n16, n14
+            n18: i in dom(f) -> val(f, i) in C                by intro b11b
+          n19: forall i: i in dom(f) -> val(f, i) in C        by intro b11a
+          n20: im(f) subset C                                 by apply n10, n19
+          n21a: fun(f) and dom(f) = dom(A)                    by part n7a
+          n21b: (fun(f) and dom(f) = dom(A)) and im(f) subset C  by both n21a, n20
+          n21: app(f, dom(A), C)                              by apply def app(f, dom(A), C), n21b
+          n22: f in funcs(dom(A), C)                          by apply n5, n21
+        box b23a: assume n23: f in funcs(dom(A), C)
+          n24: app(f, dom(A), C)                              by apply n5, n23
+          n25: (fun(f) and dom(f) = dom(A)) and im(f) subset C  by apply def app(f, dom(A), C), n24
+          n26: fun(f)                                         by part n25
+          n27: dom(f) = dom(A)                                by part n25
+          box b28a: let i
+            box b28b: assume n28: i in dom(A)
+              n29a: app(f, dom(A), C) and i in dom(A)         by both n24, n28
+              n29: val(f, i) in C                             by apply prop_aplicacion_valor(f, dom(A), C, i), n29a
+              n30: i in dom(A) -> val(A, i) = C               by n3(i)
+              n31: val(A, i) = C                              by apply n30, n28
+              n32: val(f, i) in val(A, i)                     by rewrite n31, n29
+            n33: i in dom(A) -> val(f, i) in val(A, i)        by intro b28b
+          n34: forall i: i in dom(A) -> val(f, i) in val(A, i)  by intro b28a
+          n35a: fun(f) and dom(f) = dom(A)                    by part n25
+          n35b: (fun(f) and dom(f) = dom(A)) and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+              by both n35a, n34
+          n35: f in prod_gen(A)                               by apply n4, n35b
+        n36: f in prod_gen(A) <-> f in funcs(dom(A), C)       by iff b6a, b23a
+      n37: forall f: f in prod_gen(A) <-> f in funcs(dom(A), C)  by intro b4a
+      n38: prod_gen(A) = funcs(dom(A), C)                     by apply Ext(prod_gen(A), funcs(dom(A), C)), n37
+    n39: fun(A) and (forall i: i in dom(A) -> val(A, i) = C) -> prod_gen(A) = funcs(dom(A), C)  by intro b1b
+qed by intro b1a

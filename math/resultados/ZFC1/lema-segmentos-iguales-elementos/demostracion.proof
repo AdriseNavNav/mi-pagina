@@ -1,0 +1,55 @@
+# lema:segmentos-iguales-elementos
+# Lema
+theorem lema_segmentos_iguales_elementos: forall A, a, R, b: pred(A, a, R) = pred(A, b, R) <-> forall x:
+    x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)
+proof
+  box b1a: let A, a, R, b
+    box b1b: assume n1: pred(A, a, R) = pred(A, b, R)
+      box b2a: let x
+        box b2b: assume n2: x in A
+          n3: x in pred(A, a, R) <-> x in A and tuple(x, a) in R
+              by prop_segmento_inicial_elementos(A, a, R, x)
+          n4: x in pred(A, b, R) <-> x in A and tuple(x, b) in R
+              by prop_segmento_inicial_elementos(A, b, R, x)
+          n5: x in pred(A, b, R) <-> x in A and tuple(x, a) in R  by rewrite n1, n3
+          box b6a: assume n6a: tuple(x, a) in R
+            n6b: x in A and tuple(x, a) in R                  by both n2, n6a
+            n6c: x in pred(A, b, R)                           by apply n5, n6b
+            n6d: x in A and tuple(x, b) in R                  by apply n4, n6c
+            n6e: tuple(x, b) in R                             by part n6d
+          box b6b: assume n6f: tuple(x, b) in R
+            n6g: x in A and tuple(x, b) in R                  by both n2, n6f
+            n6h: x in pred(A, b, R)                           by apply n4, n6g
+            n6i: x in A and tuple(x, a) in R                  by apply n5, n6h
+            n6j: tuple(x, a) in R                             by part n6i
+          n6: tuple(x, a) in R <-> tuple(x, b) in R           by iff b6a, b6b
+        n7: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)  by intro b2b
+      n8: forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)  by intro b2a
+    box b9a: assume n9: forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)
+      box b10a: let x
+        n10: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)  by n9(x)
+        n11: x in pred(A, a, R) <-> x in A and tuple(x, a) in R
+            by prop_segmento_inicial_elementos(A, a, R, x)
+        n12: x in pred(A, b, R) <-> x in A and tuple(x, b) in R
+            by prop_segmento_inicial_elementos(A, b, R, x)
+        box b13a: assume n13a: x in pred(A, a, R)
+          n13b: x in A and tuple(x, a) in R                   by apply n11, n13a
+          n13c: x in A                                        by part n13b
+          n13d: tuple(x, a) in R                              by part n13b
+          n13e: tuple(x, b) in R                              by apply n10, n13c, n13d
+          n13f: x in A and tuple(x, b) in R                   by both n13c, n13e
+          n13g: x in pred(A, b, R)                            by apply n12, n13f
+        box b13b: assume n13h: x in pred(A, b, R)
+          n13i: x in A and tuple(x, b) in R                   by apply n12, n13h
+          n13j: x in A                                        by part n13i
+          n13k: tuple(x, b) in R                              by part n13i
+          n13l: tuple(x, a) in R                              by apply n10, n13j, n13k
+          n13m: x in A and tuple(x, a) in R                   by both n13j, n13l
+          n13n: x in pred(A, a, R)                            by apply n11, n13m
+        n13: x in pred(A, a, R) <-> x in pred(A, b, R)        by iff b13a, b13b
+      n14: forall x: x in pred(A, a, R) <-> x in pred(A, b, R)  by intro b10a
+      n15: pred(A, a, R) = pred(A, b, R)
+          by apply cor_igualdad_extensional(pred(A, a, R), pred(A, b, R)), n14
+    n16: pred(A, a, R) = pred(A, b, R) <-> forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)
+        by iff b1b, b9a
+qed by intro b1a

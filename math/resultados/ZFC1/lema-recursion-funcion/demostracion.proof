@@ -1,0 +1,55 @@
+# lema:recursion-funcion
+# Lema
+theorem lema_recursion_funcion: forall F, A, a, g:
+    (F subset prod(omega, A)
+    and (tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+    and (forall R: R subset prod(omega, A)
+    and (tuple(0, a) in R and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+    -> F subset R) -> fun(F)
+proof
+  box b1a: let F, A, a, g
+    box b1b: assume n1:
+        (F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+      n2: F subset prod(omega, A)                             by part n1
+      n3: forall n: n in omega -> exists! x: tuple(n, x) in F
+          by apply lema_recursion_valores(F, A, a, g), n1
+      n4: rel(prod(omega, A))                                 by prop_producto_relacion(omega, A)
+      n5a: rel(prod(omega, A)) and F subset prod(omega, A)    by both n4, n2
+      n5: rel(F)                                              by apply prop_subconjunto_relacion(prod(omega, A), F), n5a
+      n6: forall z: z in F -> z in prod(omega, A)             by apply def subset(F, prod(omega, A)), n2
+      box b7a: let u, v, w
+        box b7b: assume n7: tuple(u, v) in F and tuple(u, w) in F
+          n8: tuple(u, v) in F                                by part n7
+          n9: tuple(u, w) in F                                by part n7
+          n10: tuple(u, v) in F -> tuple(u, v) in prod(omega, A)  by n6(tuple(u, v))
+          n11: tuple(u, v) in prod(omega, A)                  by apply n10, n8
+          n12: u in omega and v in A                          by apply prop_par_en_producto(omega, A, u, v), n11
+          n13: u in omega                                     by part n12
+          n14: u in omega -> exists! x: tuple(u, x) in F      by n3(u)
+          n15: exists! x: tuple(u, x) in F                    by apply n14, n13
+          box b16a: let x; assume n16: tuple(u, x) in F and (forall y: tuple(u, y) in F -> y = x)
+            n17: forall y: tuple(u, y) in F -> y = x          by part n16
+            n18: tuple(u, v) in F -> v = x                    by n17(v)
+            n19: tuple(u, w) in F -> w = x                    by n17(w)
+            n20: v = x                                        by apply n18, n8
+            n21: w = x                                        by apply n19, n9
+            n22: v = w                                        by rewrite n21, n20
+          n23: v = w                                          by obtain n15, b16a
+        n24: tuple(u, v) in F and tuple(u, w) in F -> v = w   by intro b7b
+      n25: forall u, v, w: tuple(u, v) in F and tuple(u, w) in F -> v = w  by intro b7a
+      n26a: rel(F) and (forall u, v, w: tuple(u, v) in F and tuple(u, w) in F -> v = w)  by both n5, n25
+      n26: fun(F)                                             by apply def fun(F), n26a
+    n27: (F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+        -> fun(F)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,70 @@
+# prop:sucesiones-dominadas
+# Proposición
+theorem prop_sucesiones_dominadas: forall A: dominado(A, omega) -> dominado(finseq(A), omega)
+proof
+  box b1a: let A
+    box b1b: assume n1: dominado(A, omega)
+      n2: exists r: app(r, A, omega) and iny(r)               by apply def dominado(A, omega), n1
+      n3: equip(prod(omega, omega), omega)                    by teo_omega_por_omega
+      n4: exists J: biy(J, prod(omega, omega), omega)         by apply def equip(prod(omega, omega), omega), n3
+      box b5a: let r; assume n5: app(r, A, omega) and iny(r)
+        n6: app(r, A, omega)                                  by part n5
+        box b7a: let J; assume n7: biy(J, prod(omega, omega), omega)
+          n8: (app(J, prod(omega, omega), omega) and iny(J)) and im(J) = omega
+              by apply lema_biyectiva_partes(J, prod(omega, omega), omega), n7
+          n9: app(J, prod(omega, omega), omega)               by part n8
+          n10a: (app(r, A, omega) and iny(r)) and app(J, prod(omega, omega), omega)  by both n5, n9
+          n10b: iny(J)                                        by part n8
+          n10: ((app(r, A, omega) and iny(r)) and app(J, prod(omega, omega), omega)) and iny(J)
+              by both n10a, n10b
+          n11a: app(r, A, omega) and app(J, prod(omega, omega), omega)  by both n6, n9
+          n11: exists! c: app(c, finseq(A), omega)
+              and (forall a: a in finseq(A) -> exists P:
+              ((app(P, omega, omega) and val(P, 0) = 0)
+              and (forall k: k in omega
+              -> val(P, suc(k)) = val(J,
+              tuple(val(P, k), val(comp(r, a) cup prod(dif(omega, dom(a)), pair(0, 0)), k)))))
+              and val(c, a) = val(J, tuple(dom(a), val(P, dom(a)))))
+              by apply lema_codigo_funcion(r, A, J), n11a
+          box b12a: let c; assume n12:
+              (app(c, finseq(A), omega)
+              and (forall a: a in finseq(A) -> exists P:
+              ((app(P, omega, omega) and val(P, 0) = 0)
+              and (forall k: k in omega
+              -> val(P, suc(k)) = val(J,
+              tuple(val(P, k), val(comp(r, a) cup prod(dif(omega, dom(a)), pair(0, 0)), k)))))
+              and val(c, a) = val(J, tuple(dom(a), val(P, dom(a))))))
+              and (forall w: app(w, finseq(A), omega)
+              and (forall a: a in finseq(A) -> exists P:
+              ((app(P, omega, omega) and val(P, 0) = 0)
+              and (forall k: k in omega
+              -> val(P, suc(k)) = val(J,
+              tuple(val(P, k), val(comp(r, a) cup prod(dif(omega, dom(a)), pair(0, 0)), k)))))
+              and val(w, a) = val(J, tuple(dom(a), val(P, dom(a))))) -> w = c)
+            n13: app(c, finseq(A), omega)
+                and (forall a: a in finseq(A) -> exists P:
+                ((app(P, omega, omega) and val(P, 0) = 0)
+                and (forall k: k in omega
+                -> val(P, suc(k)) = val(J,
+                tuple(val(P, k), val(comp(r, a) cup prod(dif(omega, dom(a)), pair(0, 0)), k)))))
+                and val(c, a) = val(J, tuple(dom(a), val(P, dom(a)))))
+                by part n12
+            n14: app(c, finseq(A), omega)                     by part n12
+            n15a: (((app(r, A, omega) and iny(r)) and app(J, prod(omega, omega), omega)) and iny(J))
+                and (app(c, finseq(A), omega)
+                and (forall a: a in finseq(A) -> exists P:
+                ((app(P, omega, omega) and val(P, 0) = 0)
+                and (forall k: k in omega
+                -> val(P, suc(k)) = val(J,
+                tuple(val(P, k), val(comp(r, a) cup prod(dif(omega, dom(a)), pair(0, 0)), k)))))
+                and val(c, a) = val(J, tuple(dom(a), val(P, dom(a))))))
+                by both n10, n13
+            n15: iny(c)                                       by apply lema_codigo_inyectiva(r, A, J, c), n15a
+            n16: app(c, finseq(A), omega) and iny(c)          by both n14, n15
+            n17: exists c: app(c, finseq(A), omega) and iny(c)  by witness c for n16
+            n18: dominado(finseq(A), omega)                   by apply def dominado(finseq(A), omega), n17
+          n19: dominado(finseq(A), omega)                     by obtain n11, b12a
+        n20: dominado(finseq(A), omega)                       by obtain n4, b7a
+      n21: dominado(finseq(A), omega)                         by obtain n2, b5a
+    n22: dominado(A, omega) -> dominado(finseq(A), omega)     by intro b1b
+qed by intro b1a

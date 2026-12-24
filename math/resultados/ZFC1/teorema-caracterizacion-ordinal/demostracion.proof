@@ -1,0 +1,70 @@
+# teo:caracterizacion-ordinal
+# Teorema (Caracterización de los ordinales)
+theorem teo_caracterizacion_ordinal: forall A: ordinal(A)
+    <-> (((trans(A) and (forall x: x in A -> not x in x)) and (forall x: x in A -> trans(x)))
+    and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x))
+    and (forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+proof
+  box b1a: let A
+    box b1b: assume n1: ordinal(A)
+      n2: trans(A)                                            by apply prop_ordinal_transitivo(A), n1
+      box b3a: let x
+        n3: ordinal(A) and x in A -> not x in x               by prop_ordinal_irreflexivo(A, x)
+        box b4a: assume n4a: x in A
+          n4b: ordinal(A) and x in A                          by both n1, n4a
+          n4c: not x in x                                     by apply n3, n4b
+        n4: x in A -> not x in x                              by intro b4a
+      n5: forall x: x in A -> not x in x                      by intro b3a
+      box b6a: let x
+        n6: ordinal(A) and x in A -> trans(x)                 by prop_elemento_ordinal_transitivo(A, x)
+        box b7a: assume n7a: x in A
+          n7b: ordinal(A) and x in A                          by both n1, n7a
+          n7c: trans(x)                                       by apply n6, n7b
+        n7: x in A -> trans(x)                                by intro b7a
+      n8: forall x: x in A -> trans(x)                        by intro b6a
+      box b9a: let x, y
+        n9: (ordinal(A) and x in A) and y in A -> (x in y or x = y) or y in x
+            by prop_ordinal_comparables(A, x, y)
+        box b10a: assume n10a: x in A and y in A
+          n10b: x in A                                        by part n10a
+          n10c: ordinal(A) and x in A                         by both n1, n10b
+          n10d: y in A                                        by part n10a
+          n10e: (ordinal(A) and x in A) and y in A            by both n10c, n10d
+          n10f: (x in y or x = y) or y in x                   by apply n9, n10e
+        n10: x in A and y in A -> (x in y or x = y) or y in x  by intro b10a
+      n11: forall x, y: x in A and y in A -> (x in y or x = y) or y in x  by intro b9a
+      box b12a: let X
+        n12: (ordinal(A) and X subset A) and X != empty -> exists m: m in X
+            and (forall x: x in X -> not x in m)
+            by prop_ordinal_minimo(A, X)
+        box b13a: assume n13a: X subset A and X != empty
+          n13b: X subset A                                    by part n13a
+          n13c: ordinal(A) and X subset A                     by both n1, n13b
+          n13d: X != empty                                    by part n13a
+          n13e: (ordinal(A) and X subset A) and X != empty    by both n13c, n13d
+          n13f: exists m: m in X and (forall x: x in X -> not x in m)  by apply n12, n13e
+        n13: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+            by intro b13a
+      n14: forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+          by intro b12a
+      n15a: trans(A) and (forall x: x in A -> not x in x)     by both n2, n5
+      n15b: (trans(A) and (forall x: x in A -> not x in x)) and (forall x: x in A -> trans(x))
+          by both n15a, n8
+      n15c: ((trans(A) and (forall x: x in A -> not x in x)) and (forall x: x in A -> trans(x)))
+          and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x)
+          by both n15b, n11
+      n15: (((trans(A) and (forall x: x in A -> not x in x)) and (forall x: x in A -> trans(x)))
+          and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x))
+          and (forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+          by both n15c, n14
+    box b16a: assume n16:
+        (((trans(A) and (forall x: x in A -> not x in x)) and (forall x: x in A -> trans(x)))
+        and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x))
+        and (forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+      n17: ordinal(A)                                         by apply lema_criterio_ordinal(A), n16
+    n18: ordinal(A)
+        <-> (((trans(A) and (forall x: x in A -> not x in x)) and (forall x: x in A -> trans(x)))
+        and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x))
+        and (forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+        by iff b1b, b16a
+qed by intro b1a

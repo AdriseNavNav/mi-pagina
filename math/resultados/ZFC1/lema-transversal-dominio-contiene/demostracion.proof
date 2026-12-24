@@ -1,0 +1,54 @@
+# lema:transversal-dominio-contiene
+# Lema
+theorem lema_transversal_dominio_contiene: forall R, t, u:
+    (forall y:
+    y in sep{x => exists y': y' in dom(R) and x = sep{x' => exists b: x' = tuple(y', b)}(R)}(power(R))
+    -> exists! z: z in y and z in t) and u in dom(R) -> u in dom(cap(t, R))
+proof
+  box b1a: let R, t, u
+    box b1b: assume n1:
+        (forall y:
+        y in sep{Z => exists y': y' in dom(R) and Z = sep{x => exists b: x = tuple(y', b)}(R)}(power(R))
+        -> exists! z: z in y and z in t) and u in dom(R)
+      n2: forall y:
+          y in sep{Z => exists y': y' in dom(R) and Z = sep{x => exists b: x = tuple(y', b)}(R)}(power(R))
+          -> exists! z: z in y and z in t
+          by part n1
+      n3: u in dom(R)                                         by part n1
+      n4: sep{x => exists b: x = tuple(u, b)}(R) = sep{x => exists b: x = tuple(u, b)}(R)  by refl
+      n5: u in dom(R) and sep{x => exists b: x = tuple(u, b)}(R) = sep{x => exists b: x = tuple(u, b)}(R)
+          by both n3, n4
+      n6: exists y: y in dom(R)
+          and sep{x => exists b: x = tuple(u, b)}(R) = sep{x => exists b: x = tuple(y, b)}(R)
+          by witness u for n5
+      n7: sep{x => exists b: x = tuple(u, b)}(R) in sep{Z => exists y: y in dom(R)
+          and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+          by apply lema_rebanadas_miembros(sep{x => exists b: x = tuple(u, b)}(R), R), n6
+      n8: sep{x => exists b: x = tuple(u, b)}(R) in sep{Z => exists y: y in dom(R)
+          and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R)) -> exists! z:
+          z in sep{x => exists b: x = tuple(u, b)}(R) and z in t
+          by n2(sep{x => exists b: x = tuple(u, b)}(R))
+      n9: exists! z: z in sep{x => exists b: x = tuple(u, b)}(R) and z in t  by apply n8, n7
+      box b10a: let z; assume n10: (z in sep{x => exists b: x = tuple(u, b)}(R) and z in t)
+          and (forall v: v in sep{x => exists b: x = tuple(u, b)}(R) and v in t -> v = z)
+        n11: z in sep{x => exists b: x = tuple(u, b)}(R)      by part n10
+        n12: z in t                                           by part n10
+        n13: z in sep{x => exists b: x = tuple(u, b)}(R) <-> z in R and (exists a: z = tuple(u, a))
+            by prop_separacion_elementos{x => exists b: x = tuple(u, b)}(R, z)
+        n14a: z in R and (exists a: z = tuple(u, a))          by apply n13, n11
+        n14: z in R                                           by part n14a
+        n15: exists a: z = tuple(u, a)                        by part n14a
+        n16: z in t and z in R                                by both n12, n14
+        n17: z in cap(t, R)                                   by apply prop_interseccion_elementos(t, R, z), n16
+        box b18a: let a; assume n18: z = tuple(u, a)
+          n19: tuple(u, a) in cap(t, R)                       by rewrite n18, n17
+          n20: u in dom(cap(t, R)) and a in im(cap(t, R))
+              by apply prop_componentes_dominio_imagen(cap(t, R), u, a), n19
+          n21: u in dom(cap(t, R))                            by part n20
+        n22: u in dom(cap(t, R))                              by obtain n15, b18a
+      n23: u in dom(cap(t, R))                                by obtain n9, b10a
+    n24: (forall y:
+        y in sep{Z => exists y': y' in dom(R) and Z = sep{x => exists b: x = tuple(y', b)}(R)}(power(R))
+        -> exists! z: z in y and z in t) and u in dom(R) -> u in dom(cap(t, R))
+        by intro b1b
+qed by intro b1a

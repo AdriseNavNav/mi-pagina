@@ -1,0 +1,32 @@
+# prop:union-dos-bien-fundada
+# Proposición
+theorem prop_union_dos_bien_fundada: forall x, y: bien_fundado(x cup y) <-> bien_fundado(x)
+    and bien_fundado(y)
+proof
+  box b1a: let x, y
+    box b1b: assume n1: bien_fundado(x cup y)
+      n2: x subset (x cup y)                                  by prop_union_contiene(x, y)
+      n3: y subset (x cup y)                                  by cor_union_contiene_der(x, y)
+      n4a: bien_fundado(x cup y) and x subset (x cup y)       by both n1, n2
+      n4: bien_fundado(x)                                     by apply prop_subconjunto_bien_fundado(x cup y, x), n4a
+      n5a: bien_fundado(x cup y) and y subset (x cup y)       by both n1, n3
+      n5: bien_fundado(y)                                     by apply prop_subconjunto_bien_fundado(x cup y, y), n5a
+      n6: bien_fundado(x) and bien_fundado(y)                 by both n4, n5
+    box b7a: assume n7: bien_fundado(x) and bien_fundado(y)
+      n8: bien_fundado(x)                                     by part n7
+      n9: bien_fundado(y)                                     by part n7
+      box b10a: let z
+        box b10b: assume n10: z in (x cup y)
+          n11: z in x or z in y                               by apply prop_union_elementos(x, y, z), n10
+          box b12a: assume n12: z in x
+            n13a: bien_fundado(x) and z in x                  by both n8, n12
+            n13: bien_fundado(z)                              by apply prop_elemento_bien_fundado(x, z), n13a
+          box b14a: assume n14: z in y
+            n15a: bien_fundado(y) and z in y                  by both n9, n14
+            n15: bien_fundado(z)                              by apply prop_elemento_bien_fundado(y, z), n15a
+          n16: bien_fundado(z)                                by cases n11, b12a, b14a
+        n17: z in (x cup y) -> bien_fundado(z)                by intro b10b
+      n18: forall z: z in (x cup y) -> bien_fundado(z)        by intro b10a
+      n19: bien_fundado(x cup y)                              by apply teo_bien_fundado_por_elementos(x cup y), n18
+    n20: bien_fundado(x cup y) <-> bien_fundado(x) and bien_fundado(y)  by iff b1b, b7a
+qed by intro b1a

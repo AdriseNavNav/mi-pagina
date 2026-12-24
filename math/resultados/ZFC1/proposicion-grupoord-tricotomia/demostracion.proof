@@ -1,0 +1,324 @@
+# prop:grupoord-tricotomia
+# Proposición (Tricotomía)
+theorem prop_grupoord_tricotomia: forall A, mas_A, cero_A, menor_A, x, y:
+    (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A -> (tuple(x, y) in menor_A or x = y)
+    or tuple(y, x) in menor_A
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, x, y
+    box b1b: assume n1: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A
+      n2: grupo_ord(A, mas_A, cero_A, menor_A)                by part n1
+      n3: ((menor_A subset prod(A, A) and irreflexiva(menor_A, A)) and transitiva(menor_A))
+          and conexa(menor_A, A)
+          by apply lema_grupoord_partes(A, mas_A, cero_A, menor_A), n2
+      n4: conexa(menor_A, A)                                  by part n3
+      n5: forall x, y: x in A and y in A -> (tuple(x, y) in menor_A or x = y) or tuple(y, x) in menor_A
+          by apply def conexa(menor_A, A), n4
+      n6: x in A and y in A -> (tuple(x, y) in menor_A or x = y) or tuple(y, x) in menor_A  by n5(x, y)
+      n7a: x in A                                             by part n1
+      n7b: y in A                                             by part n1
+      n7c: x in A and y in A                                  by both n7a, n7b
+      n7: (tuple(x, y) in menor_A or x = y) or tuple(y, x) in menor_A  by apply n6, n7c
+    n8: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A -> (tuple(x, y) in menor_A or x = y)
+        or tuple(y, x) in menor_A
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_go_ot: forall A, mas_A, cero_A, menor_A: grupo_ord(A, mas_A, cero_A, menor_A)
+    -> ord_total(menor_A, A)
+proof
+  box b1a: let A, mas_A, cero_A, menor_A
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A)
+      n2: ord_total(menor_A, A)                               by apply prop_grupoord_orden(A, mas_A, cero_A, menor_A), n1
+    n3: grupo_ord(A, mas_A, cero_A, menor_A) -> ord_total(menor_A, A)  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_go_gr: forall A, mas_A, cero_A, menor_A: grupo_ord(A, mas_A, cero_A, menor_A)
+    -> grupo(A, mas_A, cero_A)
+proof
+  box b1a: let A, mas_A, cero_A, menor_A
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A)
+      n2: grupo(A, mas_A, cero_A)                             by apply prop_grupoord_grupo(A, mas_A, cero_A, menor_A), n1
+    n3: grupo_ord(A, mas_A, cero_A, menor_A) -> grupo(A, mas_A, cero_A)  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_go_mm: forall A, mas_A, cero_A, menor_A, x, y, z, w: grupo_ord(A, mas_A, cero_A, menor_A)
+    -> tuple(x, y) in menor_A -> tuple(z, w) in menor_A
+    -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, x, y, z, w
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A)
+      box b2a: assume n2: tuple(x, y) in menor_A
+        box b3a: assume n3: tuple(z, w) in menor_A
+          n4: ord_total(menor_A, A)                           by apply prop_grupoord_orden(A, mas_A, cero_A, menor_A), n1
+          n5: grupo(A, mas_A, cero_A)                         by apply prop_grupoord_grupo(A, mas_A, cero_A, menor_A), n1
+          n6: x in A                                          by apply aux_tot_x(menor_A, A, x, y), n4, n2
+          n7: y in A                                          by apply aux_tot_y(menor_A, A, x, y), n4, n2
+          n8: z in A                                          by apply aux_tot_x(menor_A, A, z, w), n4, n3
+          n9: w in A                                          by apply aux_tot_y(menor_A, A, z, w), n4, n3
+          n10a: grupo_ord(A, mas_A, cero_A, menor_A) and x in A  by both n1, n6
+          n10b: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A  by both n10a, n7
+          n10c: ((grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A) and z in A  by both n10b, n8
+          n10d: (((grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A) and z in A)
+              and tuple(x, y) in menor_A
+              by both n10c, n2
+          n10: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A
+              by apply prop_grupoord_suma(A, mas_A, cero_A, menor_A, x, y, z), n10d
+          n11a: grupo_ord(A, mas_A, cero_A, menor_A) and z in A  by both n1, n8
+          n11b: (grupo_ord(A, mas_A, cero_A, menor_A) and z in A) and w in A  by both n11a, n9
+          n11c: ((grupo_ord(A, mas_A, cero_A, menor_A) and z in A) and w in A) and y in A  by both n11b, n7
+          n11d: (((grupo_ord(A, mas_A, cero_A, menor_A) and z in A) and w in A) and y in A)
+              and tuple(z, w) in menor_A
+              by both n11c, n3
+          n11: tuple(val(mas_A, tuple(z, y)), val(mas_A, tuple(w, y))) in menor_A
+              by apply prop_grupoord_suma(A, mas_A, cero_A, menor_A, z, w, y), n11d
+          n12: val(mas_A, tuple(z, y)) = val(mas_A, tuple(y, z))
+              by apply aux_gr_co(A, mas_A, cero_A, z, y), n5, n8, n7
+          n13: val(mas_A, tuple(w, y)) = val(mas_A, tuple(y, w))
+              by apply aux_gr_co(A, mas_A, cero_A, w, y), n5, n9, n7
+          n14a: tuple(val(mas_A, tuple(y, z)), val(mas_A, tuple(w, y))) in menor_A  by rewrite n12, n11
+          n14: tuple(val(mas_A, tuple(y, z)), val(mas_A, tuple(y, w))) in menor_A  by rewrite n13, n14a
+          n15: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+              by apply aux_tot_tr(menor_A, A, val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z)),
+                  val(mas_A, tuple(y, w))), n4, n10, n14
+        n16: tuple(z, w) in menor_A -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+            by intro b3a
+      n17: tuple(x, y) in menor_A -> tuple(z, w) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+          by intro b2a
+    n18: grupo_ord(A, mas_A, cero_A, menor_A) -> tuple(x, y) in menor_A -> tuple(z, w) in menor_A
+        -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_go_dm: forall A, mas_A, cero_A, menor_A, x, y, z, w: grupo_ord(A, mas_A, cero_A, menor_A)
+    -> x in A -> tuple(x, y) in menor_A or x = y -> tuple(z, w) in menor_A
+    -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, x, y, z, w
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: tuple(x, y) in menor_A or x = y
+          box b4a: assume n4: tuple(z, w) in menor_A
+            n5: ord_total(menor_A, A)                         by apply prop_grupoord_orden(A, mas_A, cero_A, menor_A), n1
+            n6: grupo(A, mas_A, cero_A)                       by apply prop_grupoord_grupo(A, mas_A, cero_A, menor_A), n1
+            n7: z in A                                        by apply aux_tot_x(menor_A, A, z, w), n5, n4
+            n8: w in A                                        by apply aux_tot_y(menor_A, A, z, w), n5, n4
+            box b9a: assume n9: tuple(x, y) in menor_A
+              n10: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                  by apply aux_go_mm(A, mas_A, cero_A, menor_A, x, y, z, w), n1, n9, n4
+            box b11a: assume n11: x = y
+              n12a: grupo_ord(A, mas_A, cero_A, menor_A) and z in A  by both n1, n7
+              n12b: (grupo_ord(A, mas_A, cero_A, menor_A) and z in A) and w in A  by both n12a, n8
+              n12c: ((grupo_ord(A, mas_A, cero_A, menor_A) and z in A) and w in A) and x in A
+                  by both n12b, n2
+              n12d: (((grupo_ord(A, mas_A, cero_A, menor_A) and z in A) and w in A) and x in A)
+                  and tuple(z, w) in menor_A
+                  by both n12c, n4
+              n12: tuple(val(mas_A, tuple(z, x)), val(mas_A, tuple(w, x))) in menor_A
+                  by apply prop_grupoord_suma(A, mas_A, cero_A, menor_A, z, w, x), n12d
+              n13: val(mas_A, tuple(z, x)) = val(mas_A, tuple(x, z))
+                  by apply aux_gr_co(A, mas_A, cero_A, z, x), n6, n7, n2
+              n14: val(mas_A, tuple(w, x)) = val(mas_A, tuple(x, w))
+                  by apply aux_gr_co(A, mas_A, cero_A, w, x), n6, n8, n2
+              n15a: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(w, x))) in menor_A  by rewrite n13, n12
+              n15: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(x, w))) in menor_A  by rewrite n14, n15a
+              n16: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A  by rewrite n11, n15
+            n17: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A  by cases n3, b9a, b11a
+          n18: tuple(z, w) in menor_A -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+              by intro b4a
+        n19: tuple(x, y) in menor_A or x = y -> tuple(z, w) in menor_A
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+            by intro b3a
+      n20: x in A -> tuple(x, y) in menor_A or x = y -> tuple(z, w) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+          by intro b2a
+    n21: grupo_ord(A, mas_A, cero_A, menor_A) -> x in A -> tuple(x, y) in menor_A or x = y
+        -> tuple(z, w) in menor_A -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_go_md: forall A, mas_A, cero_A, menor_A, z, x, y, w: grupo_ord(A, mas_A, cero_A, menor_A)
+    -> z in A -> tuple(x, y) in menor_A -> tuple(z, w) in menor_A or z = w
+    -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, z, x, y, w
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A)
+      box b2a: assume n2: z in A
+        box b3a: assume n3: tuple(x, y) in menor_A
+          box b4a: assume n4: tuple(z, w) in menor_A or z = w
+            n5: ord_total(menor_A, A)                         by apply prop_grupoord_orden(A, mas_A, cero_A, menor_A), n1
+            n6: x in A                                        by apply aux_tot_x(menor_A, A, x, y), n5, n3
+            n7: y in A                                        by apply aux_tot_y(menor_A, A, x, y), n5, n3
+            box b8a: assume n8: tuple(z, w) in menor_A
+              n9: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                  by apply aux_go_mm(A, mas_A, cero_A, menor_A, x, y, z, w), n1, n3, n8
+            box b10a: assume n10: z = w
+              n11a: grupo_ord(A, mas_A, cero_A, menor_A) and x in A  by both n1, n6
+              n11b: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A  by both n11a, n7
+              n11c: ((grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A) and z in A
+                  by both n11b, n2
+              n11d: (((grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and y in A) and z in A)
+                  and tuple(x, y) in menor_A
+                  by both n11c, n3
+              n11: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A
+                  by apply prop_grupoord_suma(A, mas_A, cero_A, menor_A, x, y, z), n11d
+              n12: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A  by rewrite n10, n11
+            n13: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A  by cases n4, b8a, b10a
+          n14: tuple(z, w) in menor_A or z = w
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+              by intro b4a
+        n15: tuple(x, y) in menor_A -> tuple(z, w) in menor_A or z = w
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+            by intro b3a
+      n16: z in A -> tuple(x, y) in menor_A -> tuple(z, w) in menor_A or z = w
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+          by intro b2a
+    n17: grupo_ord(A, mas_A, cero_A, menor_A) -> z in A -> tuple(x, y) in menor_A
+        -> tuple(z, w) in menor_A or z = w
+        -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_go_dd: forall A, mas_A, cero_A, menor_A, x, z, y, w: grupo_ord(A, mas_A, cero_A, menor_A)
+    -> x in A -> z in A -> tuple(x, y) in menor_A or x = y -> tuple(z, w) in menor_A or z = w
+    -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+    or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, x, z, y, w
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: z in A
+          box b4a: assume n4: tuple(x, y) in menor_A or x = y
+            box b5a: assume n5: tuple(z, w) in menor_A or z = w
+              box b6a: assume n6: tuple(z, w) in menor_A
+                n7: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                    by apply aux_go_dm(A, mas_A, cero_A, menor_A, x, y, z, w), n1, n2, n4, n6
+                n8: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                    or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+                    by either n7
+              box b9a: assume n9: z = w
+                box b10a: assume n10: tuple(x, y) in menor_A
+                  n11: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                      by apply aux_go_md(A, mas_A, cero_A, menor_A, z, x, y, w), n1, n3, n10, n5
+                  n12: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                      or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+                      by either n11
+                box b13a: assume n13: x = y
+                  n14: val(mas_A, tuple(x, z)) = val(mas_A, tuple(x, z))  by refl
+                  n15a: val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, z))  by rewrite n13, n14
+                  n15: val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))  by rewrite n9, n15a
+                  n16: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                      or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+                      by either n15
+                n17: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                    or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+                    by cases n4, b10a, b13a
+              n18: tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                  or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+                  by cases n5, b6a, b9a
+            n19: tuple(z, w) in menor_A or z = w
+                -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+                or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+                by intro b5a
+          n20: tuple(x, y) in menor_A or x = y -> tuple(z, w) in menor_A or z = w
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+              or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+              by intro b4a
+        n21: z in A -> tuple(x, y) in menor_A or x = y -> tuple(z, w) in menor_A or z = w
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+            or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+            by intro b3a
+      n22: x in A -> z in A -> tuple(x, y) in menor_A or x = y -> tuple(z, w) in menor_A or z = w
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+          or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+          by intro b2a
+    n23: grupo_ord(A, mas_A, cero_A, menor_A) -> x in A -> z in A -> tuple(x, y) in menor_A or x = y
+        -> tuple(z, w) in menor_A or z = w
+        -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, w))) in menor_A
+        or val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, w))
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_go_fm: forall A, mas_A, cero_A, menor_A, a, b, x, y: grupo_ord(A, mas_A, cero_A, menor_A)
+    -> a in A -> b in A -> tuple(x, y) in menor_A -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x))
+    -> tuple(a, b) in menor_A
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, a, b, x, y
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A)
+      box b2a: assume n2: a in A
+        box b3a: assume n3: b in A
+          box b4a: assume n4: tuple(x, y) in menor_A
+            box b5a: assume n5: val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x))
+              n6: ord_total(menor_A, A)                       by apply prop_grupoord_orden(A, mas_A, cero_A, menor_A), n1
+              box b7a: assume n7: not tuple(a, b) in menor_A
+                n8: tuple(b, a) in menor_A or b = a           by apply aux_tot_nm(menor_A, A, a, b), n6, n2, n3, n7
+                n9: tuple(val(mas_A, tuple(b, x)), val(mas_A, tuple(a, y))) in menor_A
+                    by apply aux_go_dm(A, mas_A, cero_A, menor_A, b, a, x, y), n1, n3, n8, n4
+                n10: tuple(val(mas_A, tuple(a, y)), val(mas_A, tuple(a, y))) in menor_A  by rewrite n5, n9
+                n11: not tuple(val(mas_A, tuple(a, y)), val(mas_A, tuple(a, y))) in menor_A
+                    by apply aux_tot_irr(menor_A, A, val(mas_A, tuple(a, y))), n6
+                n12: false                                    by apply n11, n10
+              n13: tuple(a, b) in menor_A                     by contradiction b7a
+            n14: val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x)) -> tuple(a, b) in menor_A  by intro b5a
+          n15: tuple(x, y) in menor_A -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x))
+              -> tuple(a, b) in menor_A
+              by intro b4a
+        n16: b in A -> tuple(x, y) in menor_A -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x))
+            -> tuple(a, b) in menor_A
+            by intro b3a
+      n17: a in A -> b in A -> tuple(x, y) in menor_A -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x))
+          -> tuple(a, b) in menor_A
+          by intro b2a
+    n18: grupo_ord(A, mas_A, cero_A, menor_A) -> a in A -> b in A -> tuple(x, y) in menor_A
+        -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x)) -> tuple(a, b) in menor_A
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_go_fd: forall A, mas_A, cero_A, menor_A, a, b, x, y: grupo_ord(A, mas_A, cero_A, menor_A)
+    -> a in A -> b in A -> x in A -> tuple(x, y) in menor_A or x = y
+    -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x)) -> tuple(a, b) in menor_A or a = b
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, a, b, x, y
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A)
+      box b2a: assume n2: a in A
+        box b3a: assume n3: b in A
+          box b4a: assume n4: x in A
+            box b5a: assume n5: tuple(x, y) in menor_A or x = y
+              box b6a: assume n6: val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x))
+                n7: ord_total(menor_A, A)                     by apply prop_grupoord_orden(A, mas_A, cero_A, menor_A), n1
+                box b8a: assume n8: not (tuple(a, b) in menor_A or a = b)
+                  n9: tuple(b, a) in menor_A                  by apply aux_tot_nd(menor_A, A, a, b), n7, n2, n3, n8
+                  n10: tuple(val(mas_A, tuple(b, x)), val(mas_A, tuple(a, y))) in menor_A
+                      by apply aux_go_md(A, mas_A, cero_A, menor_A, x, b, a, y), n1, n4, n9, n5
+                  n11: tuple(val(mas_A, tuple(a, y)), val(mas_A, tuple(a, y))) in menor_A
+                      by rewrite n6, n10
+                  n12: not tuple(val(mas_A, tuple(a, y)), val(mas_A, tuple(a, y))) in menor_A
+                      by apply aux_tot_irr(menor_A, A, val(mas_A, tuple(a, y))), n7
+                  n13: false                                  by apply n12, n11
+                n14: tuple(a, b) in menor_A or a = b          by contradiction b8a
+              n15: val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x)) -> tuple(a, b) in menor_A or a = b
+                  by intro b6a
+            n16: tuple(x, y) in menor_A or x = y -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x))
+                -> tuple(a, b) in menor_A or a = b
+                by intro b5a
+          n17: x in A -> tuple(x, y) in menor_A or x = y
+              -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x)) -> tuple(a, b) in menor_A or a = b
+              by intro b4a
+        n18: b in A -> x in A -> tuple(x, y) in menor_A or x = y
+            -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x)) -> tuple(a, b) in menor_A or a = b
+            by intro b3a
+      n19: a in A -> b in A -> x in A -> tuple(x, y) in menor_A or x = y
+          -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x)) -> tuple(a, b) in menor_A or a = b
+          by intro b2a
+    n20: grupo_ord(A, mas_A, cero_A, menor_A) -> a in A -> b in A -> x in A -> tuple(x, y) in menor_A
+        or x = y -> val(mas_A, tuple(a, y)) = val(mas_A, tuple(b, x)) -> tuple(a, b) in menor_A or a = b
+        by intro b1b
+qed by intro b1a

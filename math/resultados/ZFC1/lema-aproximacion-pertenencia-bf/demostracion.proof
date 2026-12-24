@@ -1,0 +1,77 @@
+# lema:aproximacion-pertenencia-bf
+# Lema
+theorem lema_aproximacion_pertenencia_bf[T(_, _)]: forall c, D, F: trans(D)
+    -> ((fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+    <-> (fun(F) and dom(F) = D)
+    and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)))
+proof
+  box b1a: let c, D, F
+    box b1b: assume n1: trans(D)
+      box b2a: let y
+        box b2b: assume n2: y in D
+          n3a: trans(D) and y in D                            by both n1, n2
+          n3: pred(D, y, pert(D)) = y                         by apply lema_segmento_de_transitivo(D, y), n3a
+          n4: val(F, y) = val(F, y)                           by refl
+          n5: desc{x => T(restr(F, pred(D, y, pert(D))),
+              x)}(c) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)
+              by refl
+          n6: desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c) = desc{x => T(restr(F, y), x)}(c)
+              by rewrite n3, n5
+          box b7a: assume n7: val(F, y) = desc{x => T(restr(F, y), x)}(c)
+            n8: val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)  by rewrite n6, n7
+          box b9a: assume n9: val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)
+            n10: val(F, y) = desc{x => T(restr(F, y), x)}(c)  by rewrite n9, n6
+          n11: val(F, y) = desc{x => T(restr(F, y), x)}(c)
+              <-> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)
+              by iff b7a, b9a
+        n12: y in D -> (val(F, y) = desc{x => T(restr(F, y), x)}(c)
+            <-> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+            by intro b2b
+      n13: forall y: y in D
+          -> (val(F, y) = desc{x => T(restr(F, y), x)}(c)
+          <-> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+          by intro b2a
+      box b14a: assume n14: (fun(F) and dom(F) = D)
+          and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+        n15: forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c)  by part n14
+        box b16a: let y
+          n16: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c)  by n15(y)
+          n17: y in D -> (val(F, y) = desc{x => T(restr(F, y), x)}(c)
+              <-> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+              by n13(y)
+          box b18a: assume n18a: y in D
+            n18b: val(F, y) = desc{x => T(restr(F, y), x)}(c)  by apply n16, n18a
+            n18c: val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)  by apply n17, n18a, n18b
+          n18: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)  by intro b18a
+        n19: forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)
+            by intro b16a
+        n20a: fun(F) and dom(F) = D                           by part n14
+        n20: (fun(F) and dom(F) = D)
+            and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+            by both n20a, n19
+      box b21a: assume n21: (fun(F) and dom(F) = D)
+          and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+        n22: forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)  by part n21
+        box b23a: let y
+          n23: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)  by n22(y)
+          n24: y in D -> (val(F, y) = desc{x => T(restr(F, y), x)}(c)
+              <-> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+              by n13(y)
+          box b25a: assume n25a: y in D
+            n25b: val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)  by apply n23, n25a
+            n25c: val(F, y) = desc{x => T(restr(F, y), x)}(c)  by apply n24, n25a, n25b
+          n25: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c)  by intro b25a
+        n26: forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c)  by intro b23a
+        n27a: fun(F) and dom(F) = D                           by part n21
+        n27: (fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+            by both n27a, n26
+      n28: (fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+          <-> (fun(F) and dom(F) = D)
+          and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c))
+          by iff b14a, b21a
+    n29: trans(D)
+        -> ((fun(F) and dom(F) = D) and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+        <-> (fun(F) and dom(F) = D)
+        and (forall y: y in D -> val(F, y) = desc{x => T(restr(F, pred(D, y, pert(D))), x)}(c)))
+        by intro b1b
+qed by intro b1a

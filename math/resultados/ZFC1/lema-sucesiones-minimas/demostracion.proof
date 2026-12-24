@@ -1,0 +1,64 @@
+# lema:sucesiones-minimas
+# Lema
+theorem lema_sucesiones_minimas: forall z, A: empty in z
+    and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z) -> finseq(A) subset z
+proof
+  box b1a: let z, A
+    box b1b: assume n1: empty in z and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z)
+      n2: empty in z                                          by part n1
+      n3: forall s: s in z -> forall x: x in A -> anadir(s, x) in z  by part n1
+      box b4a: let s
+        box b4b: assume n4: app(s, 0, A)
+          n5: s = empty                                       by apply lema_sucesion_de_longitud_cero(s, A), n4
+          n6: s in z                                          by rewrite n5, n2
+        n7: app(s, 0, A) -> s in z                            by intro b4b
+      n8: forall s: app(s, 0, A) -> s in z                    by intro b4a
+      box b9a: let n
+        box b9b: assume n9: n in omega
+          box b10a: assume n10: forall s: app(s, n, A) -> s in z
+            box b11a: let s
+              box b11b: assume n11: app(s, suc(n), A)
+                n12a: n in omega and app(s, suc(n), A)        by both n9, n11
+                n12: (app(restr(s, n), n, A) and val(s, n) in A) and s = anadir(restr(s, n), val(s, n))
+                    by apply lema_sucesion_descompuesta(n, s, A), n12a
+                n13: app(restr(s, n), n, A) -> restr(s, n) in z  by n10(restr(s, n))
+                n14a: app(restr(s, n), n, A)                  by part n12
+                n14: restr(s, n) in z                         by apply n13, n14a
+                n15: val(s, n) in A                           by part n12
+                n16: s = anadir(restr(s, n), val(s, n))       by part n12
+                n17: restr(s, n) in z -> forall x: x in A -> anadir(restr(s, n), x) in z  by n3(restr(s, n))
+                n18: forall x: x in A -> anadir(restr(s, n), x) in z  by apply n17, n14
+                n19: val(s, n) in A -> anadir(restr(s, n), val(s, n)) in z  by n18(val(s, n))
+                n20: anadir(restr(s, n), val(s, n)) in z      by apply n19, n15
+                n21: s in z                                   by rewrite n16, n20
+              n22: app(s, suc(n), A) -> s in z                by intro b11b
+            n23: forall s: app(s, suc(n), A) -> s in z        by intro b11a
+          n24: (forall s: app(s, n, A) -> s in z) -> forall s: app(s, suc(n), A) -> s in z  by intro b10a
+        n25: n in omega -> (forall s: app(s, n, A) -> s in z) -> forall s: app(s, suc(n), A) -> s in z
+            by intro b9b
+      n26: forall n: n in omega -> (forall s: app(s, n, A) -> s in z) -> forall s: app(s, suc(n), A)
+          -> s in z
+          by intro b9a
+      n27a: (forall s: app(s, 0, A) -> s in z)
+          and (forall n: n in omega -> (forall s: app(s, n, A) -> s in z) -> forall s: app(s, suc(n), A)
+          -> s in z)
+          by both n8, n26
+      n27: forall n: n in omega -> forall s: app(s, n, A) -> s in z
+          by apply cor_induccion_esquema{x => forall s: app(s, x, A) -> s in z}, n27a
+      box b28a: let s
+        box b28b: assume n28: s in finseq(A)
+          n29: exists n: n in omega and app(s, n, A)          by apply prop_sucesiones_finitas_elementos(s, A), n28
+          box b30a: let n; assume n30: n in omega and app(s, n, A)
+            n31: n in omega -> forall s: app(s, n, A) -> s in z  by n27(n)
+            n32a: n in omega                                  by part n30
+            n32: forall s: app(s, n, A) -> s in z             by apply n31, n32a
+            n33: app(s, n, A) -> s in z                       by n32(s)
+            n34a: app(s, n, A)                                by part n30
+            n34: s in z                                       by apply n33, n34a
+          n35: s in z                                         by obtain n29, b30a
+        n36: s in finseq(A) -> s in z                         by intro b28b
+      n37: forall s: s in finseq(A) -> s in z                 by intro b28a
+      n38: finseq(A) subset z                                 by apply def subset(finseq(A), z), n37
+    n39: empty in z and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z) -> finseq(A) subset z
+        by intro b1b
+qed by intro b1a

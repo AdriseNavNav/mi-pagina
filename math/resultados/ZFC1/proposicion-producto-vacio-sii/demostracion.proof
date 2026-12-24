@@ -1,0 +1,37 @@
+# prop:producto-vacio-sii
+# Proposición
+theorem prop_producto_vacio_sii: forall A, B: prod(A, B) = empty <-> A = empty or B = empty
+proof
+  box b1a: let A, B
+    box b1b: assume n1: prod(A, B) = empty
+      box b2a: assume n2: not (A = empty or B = empty)
+        box b3a: assume n3a: A = empty
+          n3b: A = empty or B = empty                         by either n3a
+          n3c: false                                          by apply n2, n3b
+        n3: A != empty                                        by intro b3a
+        box b4a: assume n4a: B = empty
+          n4b: A = empty or B = empty                         by either n4a
+          n4c: false                                          by apply n2, n4b
+        n4: B != empty                                        by intro b4a
+        n5: exists z: z in A                                  by apply prop_no_vacio(A), n3
+        n6: exists z: z in B                                  by apply prop_no_vacio(B), n4
+        box b7a: let a; assume n7: a in A
+          box b8a: let b; assume n8: b in B
+            n9a: a in A and b in B                            by both n7, n8
+            n9: tuple(a, b) in prod(A, B)                     by apply prop_par_en_producto(A, B, a, b), n9a
+            n10: tuple(a, b) in empty                         by rewrite n1, n9
+            n11: not tuple(a, b) in empty                     by prop_vacio_sin_elementos(tuple(a, b))
+            n12: false                                        by apply n11, n10
+          n13: false                                          by obtain n6, b8a
+        n14: false                                            by obtain n5, b7a
+      n15: A = empty or B = empty                             by contradiction b2a
+    box b16a: assume n16: A = empty or B = empty
+      box b17a: assume n17: A = empty
+        n18: prod(empty, B) = empty                           by prop_producto_vacio_izq(B)
+        n19: prod(A, B) = empty                               by rewrite n17, n18
+      box b20a: assume n20: B = empty
+        n21: prod(A, empty) = empty                           by prop_producto_vacio_der(A)
+        n22: prod(A, B) = empty                               by rewrite n20, n21
+      n23: prod(A, B) = empty                                 by cases n16, b17a, b20a
+    n24: prod(A, B) = empty <-> A = empty or B = empty        by iff b1b, b16a
+qed by intro b1a

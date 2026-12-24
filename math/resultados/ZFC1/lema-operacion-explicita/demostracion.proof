@@ -1,0 +1,57 @@
+# lema:operacion-explicita
+# Lema (Operaciones definidas por un término)
+theorem lema_operacion_explicita[T(_, _, _)]: forall c, A, B, C:
+    (forall a, b: a in A and b in B -> desc{x => T(a, b, x)}(c) in C) -> exists! f: app(f, prod(A, B), C)
+    and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+proof
+  box b1a: let c, A, B, C
+    box b1b: assume n1: forall a, b: a in A and b in B -> desc{x => T(a, b, x)}(c) in C
+      n2: exists f: app(f, prod(A, B), C)
+          and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+          by apply lema_funcion_explicita_pares{x, y, z => T(x, y, z)}(c, A, B, C), n1
+      box b3a: let f; assume n3: app(f, prod(A, B), C)
+          and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+        n4: app(f, prod(A, B), C)                             by part n3
+        n5: forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c)  by part n3
+        box b6a: let g
+          box b6b: assume n6: app(g, prod(A, B), C)
+              and (forall a, b: a in A and b in B -> val(g, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+            n7: app(g, prod(A, B), C)                         by part n6
+            n8: forall a, b: a in A and b in B -> val(g, tuple(a, b)) = desc{x => T(a, b, x)}(c)  by part n6
+            box b9a: let a, b
+              box b9b: assume n9: a in A and b in B
+                n10: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c)  by n5(a, b)
+                n11: a in A and b in B -> val(g, tuple(a, b)) = desc{x => T(a, b, x)}(c)  by n8(a, b)
+                n12: val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c)  by apply n10, n9
+                n13: val(g, tuple(a, b)) = desc{x => T(a, b, x)}(c)  by apply n11, n9
+                n14: val(g, tuple(a, b)) = val(f, tuple(a, b))  by rewrite n12, n13
+              n15: a in A and b in B -> val(g, tuple(a, b)) = val(f, tuple(a, b))  by intro b9b
+            n16: forall a, b: a in A and b in B -> val(g, tuple(a, b)) = val(f, tuple(a, b))  by intro b9a
+            n17a: app(g, prod(A, B), C) and app(f, prod(A, B), C)  by both n7, n4
+            n17b: (app(g, prod(A, B), C) and app(f, prod(A, B), C))
+                and (forall a, b: a in A and b in B -> val(g, tuple(a, b)) = val(f, tuple(a, b)))
+                by both n17a, n16
+            n17: g = f                                        by apply lema_operacion_extensional(g, A, B, C, f, C), n17b
+          n18: app(g, prod(A, B), C)
+              and (forall a, b: a in A and b in B -> val(g, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+              -> g = f
+              by intro b6b
+        n19: forall g: app(g, prod(A, B), C)
+            and (forall a, b: a in A and b in B -> val(g, tuple(a, b)) = desc{x => T(a, b, x)}(c)) -> g = f
+            by intro b6a
+        n20: (app(f, prod(A, B), C)
+            and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c)))
+            and (forall g: app(g, prod(A, B), C)
+            and (forall a, b: a in A and b in B -> val(g, tuple(a, b)) = desc{x => T(a, b, x)}(c)) -> g = f)
+            by both n3, n19
+        n21: exists! f: app(f, prod(A, B), C)
+            and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+            by witness f for n20
+      n22: exists! f: app(f, prod(A, B), C)
+          and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+          by obtain n2, b3a
+    n23: (forall a, b: a in A and b in B -> desc{x => T(a, b, x)}(c) in C) -> exists! f:
+        app(f, prod(A, B), C)
+        and (forall a, b: a in A and b in B -> val(f, tuple(a, b)) = desc{x => T(a, b, x)}(c))
+        by intro b1b
+qed by intro b1a

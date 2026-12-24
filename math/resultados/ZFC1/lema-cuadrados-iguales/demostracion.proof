@@ -1,0 +1,62 @@
+# lema:cuadrados-iguales
+# Lema
+theorem lema_cuadrados_iguales: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y:
+    ((((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+    and (tuple(cero_A, x) in menor_A or cero_A = x)) and (tuple(cero_A, y) in menor_A or cero_A = y))
+    and val(por_A, tuple(x, x)) = val(por_A, tuple(y, y)) -> x = y
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y
+    box b1b: assume n1:
+        ((((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and (tuple(cero_A, x) in menor_A or cero_A = x)) and (tuple(cero_A, y) in menor_A or cero_A = y))
+        and val(por_A, tuple(x, x)) = val(por_A, tuple(y, y))
+      n2: tuple(cero_A, x) in menor_A or cero_A = x           by part n1
+      n3: tuple(cero_A, y) in menor_A or cero_A = y           by part n1
+      n4: val(por_A, tuple(x, x)) = val(por_A, tuple(y, y))   by part n1
+      n5: tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y))) in menor_A
+          or val(por_A, tuple(x, x)) = val(por_A, tuple(y, y))
+          by either n4
+      n6a: val(por_A, tuple(y, y)) = val(por_A, tuple(y, y))  by refl
+      n6b: val(por_A, tuple(y, y)) = val(por_A, tuple(x, x))  by rewrite n4, n6a
+      n6: tuple(val(por_A, tuple(y, y)), val(por_A, tuple(x, x))) in menor_A
+          or val(por_A, tuple(y, y)) = val(por_A, tuple(x, x))
+          by either n6b
+      n7a: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A  by part n1
+      n7b: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+          and (tuple(cero_A, y) in menor_A or cero_A = y)
+          by both n7a, n3
+      n7c: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+          and (tuple(cero_A, y) in menor_A or cero_A = y))
+          and (tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y))) in menor_A
+          or val(por_A, tuple(x, x)) = val(por_A, tuple(y, y)))
+          by both n7b, n5
+      n7: tuple(x, y) in menor_A or x = y
+          by apply lema_comparar_cuadrados(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n7c
+      n8a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n8b: y in A                                             by part n1
+      n8c: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A  by both n8a, n8b
+      n8d: x in A                                             by part n1
+      n8e: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A) and x in A  by both n8c, n8d
+      n8f: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A) and x in A)
+          and (tuple(cero_A, x) in menor_A or cero_A = x)
+          by both n8e, n2
+      n8g: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in A) and x in A)
+          and (tuple(cero_A, x) in menor_A or cero_A = x))
+          and (tuple(val(por_A, tuple(y, y)), val(por_A, tuple(x, x))) in menor_A
+          or val(por_A, tuple(y, y)) = val(por_A, tuple(x, x)))
+          by both n8f, n6
+      n8: tuple(y, x) in menor_A or y = x
+          by apply lema_comparar_cuadrados(A, mas_A, por_A, cero_A, uno_A, menor_A, y, x), n8g
+      n9a: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n8a
+      n9b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+          and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+          by apply def grupo_ord(A, mas_A, cero_A, menor_A), n9a
+      n9c: ord_total(menor_A, A)                              by part n9b
+      n9: x = y                                               by apply aux_tot_anti(menor_A, A, x, y), n9c, n7, n8
+    n10: ((((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and (tuple(cero_A, x) in menor_A or cero_A = x)) and (tuple(cero_A, y) in menor_A or cero_A = y))
+        and val(por_A, tuple(x, x)) = val(por_A, tuple(y, y)) -> x = y
+        by intro b1b
+qed by intro b1a

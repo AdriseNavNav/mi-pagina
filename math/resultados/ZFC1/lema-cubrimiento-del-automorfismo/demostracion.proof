@@ -1,0 +1,137 @@
+# lema:cubrimiento-del-automorfismo
+# Lema
+theorem lema_cubrimiento_del_automorfismo: forall P, R, h, x, p, y:
+    (ord_cond(P, R) and isomorfismo(h, P, R, P, R))
+    and (forall c, r, q: (tuple(c, r) in accion(h, x) and tuple(q, val(h, p)) in R) and tuple(q, r) in R
+    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in accion(h, y)) and tuple(s, t) in R)
+    and s in fuer_ig(R, c, d)) -> forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R)
+    and tuple(q, r) in R -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+    and s in sep{x' => val(h, x') in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+proof
+  box b1a: let P, R, h, x, p, y
+    box b1b: assume n1: (ord_cond(P, R) and isomorfismo(h, P, R, P, R))
+        and (forall c, r, q: (tuple(c, r) in accion(h, x) and tuple(q, val(h, p)) in R)
+        and tuple(q, r) in R -> exists s, d, t:
+        ((tuple(s, q) in R and tuple(d, t) in accion(h, y)) and tuple(s, t) in R) and s in fuer_ig(R, c, d))
+      n2: ord_cond(P, R)                                      by part n1
+      n3: isomorfismo(h, P, R, P, R)                          by part n1
+      n4: forall c, r, q: (tuple(c, r) in accion(h, x) and tuple(q, val(h, p)) in R) and tuple(q, r) in R
+          -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in accion(h, y)) and tuple(s, t) in R)
+          and s in fuer_ig(R, c, d)
+          by part n1
+      n5: (app(h, P, P) and fun(h)) and dom(h) = P            by apply lema_automorfismo_aplicacion(h, P, R), n3
+      n6: app(h, P, P)                                        by part n5
+      n7: fun(h)                                              by part n5
+      n8: dom(h) = P                                          by part n5
+      box b9a: let c, r, q
+        box b9b: assume n9: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+          n10: tuple(q, p) in R                               by part n9
+          n11: tuple(q, r) in R                               by part n9
+          n12: ord_cond(P, R) and tuple(q, r) in R            by both n2, n11
+          n13: q in P and r in P                              by apply lema_condiciones_relacionadas(P, R, q, r), n12
+          n14: r in P                                         by part n13
+          n15: r in dom(h)                                    by rewrite n8, n14
+          n16a: tuple(c, r) in x                              by part n9
+          n16b: fun(h) and tuple(c, r) in x                   by both n7, n16a
+          n16: (fun(h) and tuple(c, r) in x) and r in dom(h)  by both n16b, n15
+          n17: tuple(accion(h, c), val(h, r)) in accion(h, x)  by apply lema_par_en_accion(h, c, r, x), n16
+          n18a: ord_cond(P, R) and isomorfismo(h, P, R, P, R)  by part n1
+          n18: (ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and tuple(q, p) in R  by both n18a, n10
+          n19: tuple(val(h, q), val(h, p)) in R               by apply lema_automorfismo_orden(P, R, h, q, p), n18
+          n20: (ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and tuple(q, r) in R  by both n18a, n11
+          n21: tuple(val(h, q), val(h, r)) in R               by apply lema_automorfismo_orden(P, R, h, q, r), n20
+          n22: (tuple(accion(h, c), val(h, r)) in accion(h, x) and tuple(val(h, q), val(h, p)) in R)
+              and tuple(val(h, q), val(h, r)) in R -> exists s, d, t:
+              ((tuple(s, val(h, q)) in R and tuple(d, t) in accion(h, y)) and tuple(s, t) in R)
+              and s in fuer_ig(R, accion(h, c), d)
+              by n4(accion(h, c), val(h, r), val(h, q))
+          n23a: tuple(accion(h, c), val(h, r)) in accion(h, x) and tuple(val(h, q), val(h, p)) in R
+              by both n17, n19
+          n23b: (tuple(accion(h, c), val(h, r)) in accion(h, x) and tuple(val(h, q), val(h, p)) in R)
+              and tuple(val(h, q), val(h, r)) in R
+              by both n23a, n21
+          n23: exists s, d, t:
+              ((tuple(s, val(h, q)) in R and tuple(d, t) in accion(h, y)) and tuple(s, t) in R)
+              and s in fuer_ig(R, accion(h, c), d)
+              by apply n22, n23b
+          box b24a: let s, d, t; assume n24:
+              ((tuple(s, val(h, q)) in R and tuple(d, t) in accion(h, y)) and tuple(s, t) in R)
+              and s in fuer_ig(R, accion(h, c), d)
+            n25: tuple(s, val(h, q)) in R                     by part n24
+            n26: tuple(d, t) in accion(h, y)                  by part n24
+            n27: tuple(s, t) in R                             by part n24
+            n28: s in fuer_ig(R, accion(h, c), d)             by part n24
+            n29: fun(h) and tuple(d, t) in accion(h, y)       by both n7, n26
+            n30: exists e, m: ((tuple(e, m) in y and m in dom(h)) and d = accion(h, e)) and t = val(h, m)
+                by apply lema_pares_de_la_accion(h, d, t, y), n29
+            n31: ord_cond(P, R) and tuple(s, t) in R          by both n2, n27
+            n32: s in P and t in P                            by apply lema_condiciones_relacionadas(P, R, s, t), n31
+            n33a: s in P                                      by part n32
+            n33: isomorfismo(h, P, R, P, R) and s in P        by both n3, n33a
+            n34: exists n: n in P and s = val(h, n)           by apply lema_automorfismo_sobre(h, P, R, s), n33
+            box b35a: let n; assume n35: n in P and s = val(h, n)
+              n36: n in P                                     by part n35
+              n37: s = val(h, n)                              by part n35
+              box b38a: let e, m; assume n38: ((tuple(e, m) in y and m in dom(h)) and d = accion(h, e))
+                  and t = val(h, m)
+                n39: tuple(e, m) in y                         by part n38
+                n40: m in dom(h)                              by part n38
+                n41: d = accion(h, e)                         by part n38
+                n42: t = val(h, m)                            by part n38
+                n43: m in P                                   by rewrite n8, n40
+                n44: tuple(val(h, n), val(h, q)) in R         by rewrite n37, n25
+                n45a: tuple(val(h, n), t) in R                by rewrite n37, n27
+                n45: tuple(val(h, n), val(h, m)) in R         by rewrite n42, n45a
+                n46a: isomorfismo(h, P, R, P, R) and n in P   by both n3, n36
+                n46b: q in P                                  by part n13
+                n46c: (isomorfismo(h, P, R, P, R) and n in P) and q in P  by both n46a, n46b
+                n46: ((isomorfismo(h, P, R, P, R) and n in P) and q in P)
+                    and tuple(val(h, n), val(h, q)) in R
+                    by both n46c, n44
+                n47: tuple(n, q) in R                         by apply lema_automorfismo_orden_inverso(h, P, R, n, q), n46
+                n48a: (isomorfismo(h, P, R, P, R) and n in P) and m in P  by both n46a, n43
+                n48: ((isomorfismo(h, P, R, P, R) and n in P) and m in P)
+                    and tuple(val(h, n), val(h, m)) in R
+                    by both n48a, n45
+                n49: tuple(n, m) in R                         by apply lema_automorfismo_orden_inverso(h, P, R, n, m), n48
+                n50a: val(h, n) in fuer_ig(R, accion(h, c), d)  by rewrite n37, n28
+                n50: val(h, n) in fuer_ig(R, accion(h, c), accion(h, e))  by rewrite n41, n50a
+                n51: n in P and val(h, n) in fuer_ig(R, accion(h, c), accion(h, e))  by both n36, n50
+                n52: n in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, e))}(P)
+                    by apply prop_separacion_elementos{x => val(h, x) in fuer_ig(R, accion(h, c),
+                        accion(h, e))}(P, n), n51
+                n53a: tuple(n, q) in R and tuple(e, m) in y   by both n47, n39
+                n53b: (tuple(n, q) in R and tuple(e, m) in y) and tuple(n, m) in R  by both n53a, n49
+                n53: ((tuple(n, q) in R and tuple(e, m) in y) and tuple(n, m) in R)
+                    and n in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, e))}(P)
+                    by both n53b, n52
+                n54: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                    and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                    by witness n, e, m for n53
+              n55: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                  and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                  by obtain n30, b38a
+            n56: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+                by obtain n34, b35a
+          n57: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+              and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+              by obtain n23, b24a
+        n58: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+            ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+            and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+            by intro b9b
+      n59: forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+          and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+          by intro b9a
+    n60: (ord_cond(P, R) and isomorfismo(h, P, R, P, R))
+        and (forall c, r, q: (tuple(c, r) in accion(h, x) and tuple(q, val(h, p)) in R)
+        and tuple(q, r) in R -> exists s, d, t:
+        ((tuple(s, q) in R and tuple(d, t) in accion(h, y)) and tuple(s, t) in R)
+        and s in fuer_ig(R, c, d)) -> forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R)
+        and tuple(q, r) in R -> exists s, d, t:
+        ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+        and s in sep{x => val(h, x) in fuer_ig(R, accion(h, c), accion(h, d))}(P)
+        by intro b1b
+qed by intro b1a

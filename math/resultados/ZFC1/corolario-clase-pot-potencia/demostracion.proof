@@ -1,0 +1,31 @@
+# cor:clase-pot-potencia
+# Corolario
+theorem cor_clase_pot_potencia[M(_)]: (forall x: M(x) -> forall y: y in x -> M(y))
+    and (forall x: M(x) -> M(power(x))) -> forall x: M(x) -> exists y: M(y)
+    and (forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y)
+proof
+  box b1a: assume n1: (forall x: M(x) -> forall y: y in x -> M(y)) and (forall x: M(x) -> M(power(x)))
+    n2: forall x: M(x) -> forall y: y in x -> M(y)            by part n1
+    n3: forall x: M(x) -> M(power(x))                         by part n1
+    box b4a: let x
+      box b4b: assume n4: M(x)
+        n5: M(x) -> M(power(x))                               by n3(x)
+        n6: M(power(x))                                       by apply n5, n4
+        box b7a: let z
+          box b7b: assume n7: M(z)
+            box b8a: assume n8: z subset x
+              n9: z in power(x)                               by apply prop_potencia_elementos(x, z), n8
+            n10: z subset x -> z in power(x)                  by intro b8a
+          n11: M(z) -> z subset x -> z in power(x)            by intro b7b
+        n12: forall z: M(z) -> z subset x -> z in power(x)    by intro b7a
+        n13: M(power(x)) and (forall z: M(z) -> z subset x -> z in power(x))  by both n6, n12
+        n14: exists y: M(y) and (forall z: M(z) -> z subset x -> z in y)  by witness power(x) for n13
+      n15: M(x) -> exists y: M(y) and (forall z: M(z) -> z subset x -> z in y)  by intro b4b
+    n16: forall x: M(x) -> exists y: M(y) and (forall z: M(z) -> z subset x -> z in y)  by intro b4a
+    n17: (forall x: M(x) -> forall y: y in x -> M(y))
+        and (forall x: M(x) -> exists y: M(y) and (forall z: M(z) -> z subset x -> z in y))
+        by both n2, n16
+    n18: forall x: M(x) -> exists y: M(y)
+        and (forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y)
+        by apply prop_clase_pot{x => M(x)}, n17
+qed by intro b1a

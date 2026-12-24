@@ -1,0 +1,29 @@
+# teo:WF-reemplazo
+# Teorema
+theorem teo_WF_reemplazo[P(_, _, _)]: forall A: bien_fundado(A)
+    -> (forall x: bien_fundado(x) -> x in A -> exists y: bien_fundado(y)
+    and (P(x, y, A) and (forall z: bien_fundado(z) -> P(x, z, A) -> z = y))) -> exists b: bien_fundado(b)
+    and (forall x: bien_fundado(x) -> x in A -> exists y: bien_fundado(y) and (y in b and P(x, y, A)))
+proof
+  box b1a: let A
+    box b1b: assume n1: bien_fundado(A)
+      box b2a: let f
+        box b2b: assume n2: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> bien_fundado(y))
+          n3: forall y: y in im(f) -> bien_fundado(y)         by part n2
+          n4: bien_fundado(im(f))                             by apply teo_bien_fundado_por_elementos(im(f)), n3
+          n5: im(f) subset im(f)                              by prop_inclusion_reflexiva(im(f))
+          n6: bien_fundado(im(f)) and im(f) subset im(f)      by both n4, n5
+          n7: exists b: bien_fundado(b) and im(f) subset b    by witness im(f) for n6
+        n8: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> bien_fundado(y)) -> exists b:
+            bien_fundado(b) and im(f) subset b
+            by intro b2b
+      n9: forall f: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> bien_fundado(y))
+          -> exists b: bien_fundado(b) and im(f) subset b
+          by intro b2a
+    n10: bien_fundado(A) -> forall f: (fun(f) and dom(f) subset A)
+        and (forall y: y in im(f) -> bien_fundado(y)) -> exists b: bien_fundado(b) and im(f) subset b
+        by intro b1b
+  n11: forall A: bien_fundado(A) -> forall f: (fun(f) and dom(f) subset A)
+      and (forall y: y in im(f) -> bien_fundado(y)) -> exists b: bien_fundado(b) and im(f) subset b
+      by intro b1a
+qed by apply prop_clase_reem{x, y, z => P(x, y, z); x => bien_fundado(x)}, n11

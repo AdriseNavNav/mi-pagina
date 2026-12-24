@@ -1,0 +1,49 @@
+# prop:composicion-sobreyectiva
+# Proposición
+theorem prop_composicion_sobreyectiva: forall f, A, B, g, C: sobre(f, A, B) and sobre(g, B, C)
+    -> sobre(comp(g, f), A, C)
+proof
+  box b1a: let f, A, B, g, C
+    box b1b: assume n1: sobre(f, A, B) and sobre(g, B, C)
+      n2: sobre(f, A, B)                                      by part n1
+      n3: sobre(g, B, C)                                      by part n1
+      n4: app(f, A, B) and im(f) = B                          by apply def sobre(f, A, B), n2
+      n5: app(g, B, C) and im(g) = C                          by apply def sobre(g, B, C), n3
+      n6: app(f, A, B)                                        by part n4
+      n7: im(f) = B                                           by part n4
+      n8: app(g, B, C)                                        by part n5
+      n9: im(g) = C                                           by part n5
+      n10a: app(f, A, B) and app(g, B, C)                     by both n6, n8
+      n10: app(comp(g, f), A, C)                              by apply prop_composicion_aplicacion(f, A, B, g, C), n10a
+      n11: (fun(comp(g, f)) and dom(comp(g, f)) = A) and im(comp(g, f)) subset C
+          by apply def app(comp(g, f), A, C), n10
+      n12: im(comp(g, f)) subset C                            by part n11
+      n13: (fun(g) and dom(g) = B) and im(g) subset C         by apply def app(g, B, C), n8
+      n14: dom(g) = B                                         by part n13
+      box b15a: let z
+        box b15b: assume n15: z in C
+          n16: z in im(g)                                     by rewrite n9, n15
+          n17: exists y: tuple(y, z) in g                     by apply prop_imagen_elementos(g, z), n16
+          box b18a: let y; assume n18: tuple(y, z) in g
+            n19: y in dom(g) and z in im(g)                   by apply prop_componentes_dominio_imagen(g, y, z), n18
+            n20: y in dom(g)                                  by part n19
+            n21: y in B                                       by rewrite n14, n20
+            n22: y in im(f)                                   by rewrite n7, n21
+            n23: exists x: tuple(x, y) in f                   by apply prop_imagen_elementos(f, y), n22
+            box b24a: let x; assume n24: tuple(x, y) in f
+              n25: tuple(x, y) in f and tuple(y, z) in g      by both n24, n18
+              n26: exists u: tuple(x, u) in f and tuple(u, z) in g  by witness y for n25
+              n27: tuple(x, z) in comp(g, f)                  by apply prop_composicion_par(g, f, x, z), n26
+              n28: exists v: tuple(v, z) in comp(g, f)        by witness x for n27
+              n29: z in im(comp(g, f))                        by apply prop_imagen_elementos(comp(g, f), z), n28
+            n30: z in im(comp(g, f))                          by obtain n23, b24a
+          n31: z in im(comp(g, f))                            by obtain n17, b18a
+        n32: z in C -> z in im(comp(g, f))                    by intro b15b
+      n33: forall z: z in C -> z in im(comp(g, f))            by intro b15a
+      n34: C subset im(comp(g, f))                            by apply def subset(C, im(comp(g, f))), n33
+      n35a: im(comp(g, f)) subset C and C subset im(comp(g, f))  by both n12, n34
+      n35: im(comp(g, f)) = C                                 by apply teo_doble_inclusion(im(comp(g, f)), C), n35a
+      n36a: app(comp(g, f), A, C) and im(comp(g, f)) = C      by both n10, n35
+      n36: sobre(comp(g, f), A, C)                            by apply def sobre(comp(g, f), A, C), n36a
+    n37: sobre(f, A, B) and sobre(g, B, C) -> sobre(comp(g, f), A, C)  by intro b1b
+qed by intro b1a

@@ -1,0 +1,32 @@
+# teo:no-ciclos-2
+# Teorema
+theorem teo_no_ciclos_2: forall x, y: not (x in y and y in x)
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x in y and y in x
+      n2: x in y                                              by part n1
+      n3: y in x                                              by part n1
+      n4: x in pair(x, y) and y in pair(x, y)                 by prop_par_pertenece(x, y)
+      n5: x in pair(x, y)                                     by part n4
+      n6: y in pair(x, y)                                     by part n4
+      n7: exists u: u in pair(x, y)                           by witness x for n5
+      n8: exists u: u in pair(x, y) and not (exists z: z in u and z in pair(x, y))
+          by apply Fund(pair(x, y)), n7
+      box b9a: let u; assume n9: u in pair(x, y) and not (exists z: z in u and z in pair(x, y))
+        n10: u in pair(x, y)                                  by part n9
+        n11: not (exists z: z in u and z in pair(x, y))       by part n9
+        n12: u = x or u = y                                   by apply prop_par_elementos(x, y, u), n10
+        box b13a: assume n13: u = x
+          n14: y in u                                         by rewrite n13, n3
+          n15: y in u and y in pair(x, y)                     by both n14, n6
+          n16: exists z: z in u and z in pair(x, y)           by witness y for n15
+          n17: false                                          by apply n11, n16
+        box b18a: assume n18: u = y
+          n19: x in u                                         by rewrite n18, n2
+          n20: x in u and x in pair(x, y)                     by both n19, n5
+          n21: exists z: z in u and z in pair(x, y)           by witness x for n20
+          n22: false                                          by apply n11, n21
+        n23: false                                            by cases n12, b13a, b18a
+      n24: false                                              by obtain n8, b9a
+    n25: not (x in y and y in x)                              by intro b1b
+qed by intro b1a

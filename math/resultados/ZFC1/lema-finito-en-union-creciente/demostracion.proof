@@ -1,0 +1,98 @@
+# lema:finito-en-union-creciente
+# Lema
+theorem lema_finito_en_union_creciente: forall k: (fun(k) and dom(k) = omega)
+    and (forall n: n in omega -> val(k, n) subset val(k, suc(n))) -> forall X: finito(X)
+    -> X subset union(im(k)) -> exists m: m in omega and X subset val(k, m)
+proof
+  box b1a: let k
+    box b1b: assume n1: (fun(k) and dom(k) = omega)
+        and (forall n: n in omega -> val(k, n) subset val(k, suc(n)))
+      n2: fun(k) and dom(k) = omega                           by part n1
+      n3: forall n: n in omega -> val(k, n) subset val(k, suc(n))  by part n1
+      n4: forall m, n: m in omega and n in omega -> exists p: (p in omega and val(k, m) subset val(k, p))
+          and val(k, n) subset val(k, p)
+          by apply lema_sucesion_creciente_dirigida(k), n3
+      n5: forall y: y in union(im(k)) <-> exists x: x in omega and y in val(k, x)
+          by apply lema_union_de_los_valores(k, omega), n2
+      box b6a: assume n6: empty subset union(im(k))
+        n7: 0 in omega                                        by prop_cero_en_omega
+        n8: empty subset val(k, 0)                            by prop_vacio_subconjunto(val(k, 0))
+        n9: 0 in omega and empty subset val(k, 0)             by both n7, n8
+        n10: exists m: m in omega and empty subset val(k, m)  by witness 0 for n9
+      n11: empty subset union(im(k)) -> exists m: m in omega and empty subset val(k, m)  by intro b6a
+      box b12a: let Y, a
+        box b12b: assume n12: (finito(Y) and not a in Y)
+            and (Y subset union(im(k)) -> exists m: m in omega and Y subset val(k, m))
+          n13: Y subset union(im(k)) -> exists m: m in omega and Y subset val(k, m)  by part n12
+          box b14a: assume n14: (Y cup pair(a, a)) subset union(im(k))
+            n15: Y subset (Y cup pair(a, a))                  by prop_union_contiene(Y, pair(a, a))
+            n16a: Y subset (Y cup pair(a, a)) and (Y cup pair(a, a)) subset union(im(k))  by both n15, n14
+            n16: Y subset union(im(k))
+                by apply prop_inclusion_transitiva(Y, Y cup pair(a, a), union(im(k))), n16a
+            n17: exists m: m in omega and Y subset val(k, m)  by apply n13, n16
+            n18: pair(a, a) subset (Y cup pair(a, a))         by cor_union_contiene_der(Y, pair(a, a))
+            n19: a in pair(a, a)                              by prop_unitario_pertenece(a)
+            n20a: pair(a, a) subset (Y cup pair(a, a)) and a in pair(a, a)  by both n18, n19
+            n20: a in (Y cup pair(a, a))
+                by apply lema_elemento_de_contenido(pair(a, a), Y cup pair(a, a), a), n20a
+            n21a: (Y cup pair(a, a)) subset union(im(k)) and a in (Y cup pair(a, a))  by both n14, n20
+            n21: a in union(im(k))
+                by apply lema_elemento_de_contenido(Y cup pair(a, a), union(im(k)), a), n21a
+            n22: a in union(im(k)) <-> exists x: x in omega and a in val(k, x)  by n5(a)
+            n23: exists x: x in omega and a in val(k, x)      by apply n22, n21
+            box b24a: let m; assume n24: m in omega and Y subset val(k, m)
+              n25: m in omega                                 by part n24
+              n26: Y subset val(k, m)                         by part n24
+              box b27a: let n; assume n27: n in omega and a in val(k, n)
+                n28: n in omega                               by part n27
+                n29: a in val(k, n)                           by part n27
+                n30: m in omega and n in omega -> exists p: (p in omega and val(k, m) subset val(k, p))
+                    and val(k, n) subset val(k, p)
+                    by n4(m, n)
+                n31a: m in omega and n in omega               by both n25, n28
+                n31: exists p: (p in omega and val(k, m) subset val(k, p)) and val(k, n) subset val(k, p)
+                    by apply n30, n31a
+                box b32a: let p; assume n32: (p in omega and val(k, m) subset val(k, p))
+                    and val(k, n) subset val(k, p)
+                  n33: p in omega                             by part n32
+                  n34: val(k, m) subset val(k, p)             by part n32
+                  n35: val(k, n) subset val(k, p)             by part n32
+                  n36a: Y subset val(k, m) and val(k, m) subset val(k, p)  by both n26, n34
+                  n36: Y subset val(k, p)                     by apply prop_inclusion_transitiva(Y, val(k, m), val(k, p)), n36a
+                  n37a: val(k, n) subset val(k, p) and a in val(k, n)  by both n35, n29
+                  n37: a in val(k, p)                         by apply lema_elemento_de_contenido(val(k, n), val(k, p), a), n37a
+                  n38: pair(a, a) subset val(k, p)            by apply lema_unitario_contenido(a, val(k, p)), n37
+                  n39a: Y subset val(k, p) and pair(a, a) subset val(k, p)  by both n36, n38
+                  n39: (Y cup pair(a, a)) subset val(k, p)
+                      by apply prop_union_minima(Y, pair(a, a), val(k, p)), n39a
+                  n40: p in omega and (Y cup pair(a, a)) subset val(k, p)  by both n33, n39
+                  n41: exists m: m in omega and (Y cup pair(a, a)) subset val(k, m)  by witness p for n40
+                n42: exists m: m in omega and (Y cup pair(a, a)) subset val(k, m)  by obtain n31, b32a
+              n43: exists m: m in omega and (Y cup pair(a, a)) subset val(k, m)  by obtain n23, b27a
+            n44: exists m: m in omega and (Y cup pair(a, a)) subset val(k, m)  by obtain n17, b24a
+          n45: (Y cup pair(a, a)) subset union(im(k)) -> exists m: m in omega
+              and (Y cup pair(a, a)) subset val(k, m)
+              by intro b14a
+        n46: (finito(Y) and not a in Y)
+            and (Y subset union(im(k)) -> exists m: m in omega and Y subset val(k, m))
+            -> (Y cup pair(a, a)) subset union(im(k)) -> exists m: m in omega
+            and (Y cup pair(a, a)) subset val(k, m)
+            by intro b12b
+      n47: forall Y, a: (finito(Y) and not a in Y)
+          and (Y subset union(im(k)) -> exists m: m in omega and Y subset val(k, m))
+          -> (Y cup pair(a, a)) subset union(im(k)) -> exists m: m in omega
+          and (Y cup pair(a, a)) subset val(k, m)
+          by intro b12a
+      n48: (empty subset union(im(k)) -> exists m: m in omega and empty subset val(k, m))
+          and (forall Y, a: (finito(Y) and not a in Y)
+          and (Y subset union(im(k)) -> exists m: m in omega and Y subset val(k, m))
+          -> (Y cup pair(a, a)) subset union(im(k)) -> exists m: m in omega
+          and (Y cup pair(a, a)) subset val(k, m))
+          by both n11, n47
+      n49: forall X: finito(X) -> X subset union(im(k)) -> exists m: m in omega and X subset val(k, m)
+          by apply lem_induccion_finitos{x => x subset union(im(k)) -> exists m: m in omega
+              and x subset val(k, m)}, n48
+    n50: (fun(k) and dom(k) = omega) and (forall n: n in omega -> val(k, n) subset val(k, suc(n)))
+        -> forall X: finito(X) -> X subset union(im(k)) -> exists m: m in omega and X subset val(k, m)
+        by intro b1b
+qed by intro b1a

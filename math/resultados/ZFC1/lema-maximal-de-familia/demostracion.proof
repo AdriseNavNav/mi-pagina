@@ -1,0 +1,49 @@
+# lema:maximal-de-familia
+# Lema
+theorem lema_maximal_de_familia: forall M, A, F:
+    maximal(M, sep{x => A subset x}(F), rel_inc(sep{x => A subset x}(F))) -> A subset M
+    and (M in F and (forall X: X in F and M subset X -> X = M))
+proof
+  box b1a: let M, A, F
+    box b1b: assume n1: maximal(M, sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F)))
+      n2: M in sep{X => A subset X}(F)
+          and (forall x: x in sep{X => A subset X}(F) and tuple(M, x) in rel_inc(sep{X => A subset X}(F))
+          -> x = M)
+          by apply def maximal(M, sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F))), n1
+      n3: M in sep{X => A subset X}(F)                        by part n2
+      n4: forall x: x in sep{X => A subset X}(F) and tuple(M, x) in rel_inc(sep{X => A subset X}(F))
+          -> x = M
+          by part n2
+      n5: M in F and A subset M                               by apply prop_separacion_elementos{x => A subset x}(F, M), n3
+      n6: A subset M                                          by part n5
+      box b7a: let X
+        box b7b: assume n7: X in F and M subset X
+          n8: M subset X                                      by part n7
+          n9a: A subset M and M subset X                      by both n6, n8
+          n9: A subset X                                      by apply prop_inclusion_transitiva(A, M, X), n9a
+          n10: X in sep{X => A subset X}(F) <-> X in F and A subset X
+              by prop_separacion_elementos{x => A subset x}(F, X)
+          n11a: X in F                                        by part n7
+          n11b: X in F and A subset X                         by both n11a, n9
+          n11: X in sep{X => A subset X}(F)                   by apply n10, n11b
+          n12: tuple(M, X) in rel_inc(sep{X => A subset X}(F))
+              <-> (M in sep{X => A subset X}(F) and X in sep{X => A subset X}(F)) and M subset X
+              by prop_relacion_inclusion_par(M, X, sep{X => A subset X}(F))
+          n13: X in sep{X => A subset X}(F) and tuple(M, X) in rel_inc(sep{X => A subset X}(F)) -> X = M
+              by n4(X)
+          n14a: M in sep{X => A subset X}(F) and X in sep{X => A subset X}(F)  by both n3, n11
+          n14b: (M in sep{X => A subset X}(F) and X in sep{X => A subset X}(F)) and M subset X
+              by both n14a, n8
+          n14c: tuple(M, X) in rel_inc(sep{X => A subset X}(F))  by apply n12, n14b
+          n14d: X in sep{X => A subset X}(F) and tuple(M, X) in rel_inc(sep{X => A subset X}(F))
+              by both n11, n14c
+          n14: X = M                                          by apply n13, n14d
+        n15: X in F and M subset X -> X = M                   by intro b7b
+      n16: forall X: X in F and M subset X -> X = M           by intro b7a
+      n17a: M in F                                            by part n5
+      n17b: M in F and (forall X: X in F and M subset X -> X = M)  by both n17a, n16
+      n17: A subset M and (M in F and (forall X: X in F and M subset X -> X = M))  by both n6, n17b
+    n18: maximal(M, sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F))) -> A subset M
+        and (M in F and (forall X: X in F and M subset X -> X = M))
+        by intro b1b
+qed by intro b1a

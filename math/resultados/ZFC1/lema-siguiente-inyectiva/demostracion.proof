@@ -1,0 +1,95 @@
+# lema:siguiente-inyectiva
+# Lema
+theorem lema_siguiente_inyectiva: forall X, g: (X subset omega and app(g, X, X))
+    and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+    and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k)) -> iny(g)
+proof
+  box b1a: let X, g
+    box b1b: assume n1: (X subset omega and app(g, X, X))
+        and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+        and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))
+      n2: X subset omega                                      by part n1
+      n3: app(g, X, X)                                        by part n1
+      n4: forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+          and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k)
+          by part n1
+      n5: (fun(g) and dom(g) = X) and im(g) subset X          by apply def app(g, X, X), n3
+      n6: fun(g)                                              by part n5
+      n7: dom(g) = X                                          by part n5
+      n8: forall z: z in X -> z in omega                      by apply def subset(X, omega), n2
+      n9: X subset omega
+          and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+          and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))
+          by both n2, n4
+      box b10a: let u, v
+        box b10b: assume n10: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v)
+          n11: u in dom(g)                                    by part n10
+          n12: v in dom(g)                                    by part n10
+          n13: val(g, u) = val(g, v)                          by part n10
+          n14: u in X                                         by rewrite n7, n11
+          n15: v in X                                         by rewrite n7, n12
+          n16: u in X -> u in omega                           by n8(u)
+          n17: v in X -> v in omega                           by n8(v)
+          n18: u in omega                                     by apply n16, n14
+          n19: v in omega                                     by apply n17, n15
+          n20a: u in omega and v in omega                     by both n18, n19
+          n20: (u < v or u = v) or v < u                      by apply teo_tricotomia(u, v), n20a
+          n21a: app(g, X, X) and v in X                       by both n3, n15
+          n21: val(g, v) in X                                 by apply prop_aplicacion_valor(g, X, X, v), n21a
+          n22: val(g, v) in X -> val(g, v) in omega           by n8(val(g, v))
+          n23: val(g, v) in omega                             by apply n22, n21
+          n24: not val(g, v) < val(g, v)                      by apply teo_orden_irreflexivo(val(g, v)), n23
+          box b25a: assume n25: u < v
+            n26a: (X subset omega
+                and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+                and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))) and u in X
+                by both n9, n14
+            n26b: ((X subset omega
+                and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+                and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))) and u in X) and v in X
+                by both n26a, n15
+            n26c: (((X subset omega
+                and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+                and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))) and u in X) and v in X)
+                and u < v
+                by both n26b, n25
+            n26: val(g, u) < val(g, v)                        by apply lema_siguiente_crece(X, g, u, v), n26c
+            n27: val(g, v) < val(g, v)                        by rewrite n13, n26
+            n28: false                                        by apply n24, n27
+          n29: not u < v                                      by intro b25a
+          box b30a: assume n30: v < u
+            n31a: (X subset omega
+                and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+                and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))) and v in X
+                by both n9, n15
+            n31b: ((X subset omega
+                and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+                and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))) and v in X) and u in X
+                by both n31a, n14
+            n31c: (((X subset omega
+                and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+                and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k))) and v in X) and u in X)
+                and v < u
+                by both n31b, n30
+            n31: val(g, v) < val(g, u)                        by apply lema_siguiente_crece(X, g, v, u), n31c
+            n32: val(g, v) < val(g, v)                        by rewrite n13, n31
+            n33: false                                        by apply n24, n32
+          n34: not v < u                                      by intro b30a
+          box b35a: assume n35a: u < v
+            n35b: false                                       by apply n29, n35a
+            n35c: u = v                                       by absurd n35b
+          box b35b: assume n35d: u = v
+          box b35c: assume n35e: v < u
+            n35f: false                                       by apply n34, n35e
+            n35g: u = v                                       by absurd n35f
+          n35: u = v                                          by cases n20, b35a, b35b, b35c
+        n36: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v  by intro b10b
+      n37: forall u, v: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v  by intro b10a
+      n38: iny(g) <-> forall u, v: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v
+          by apply prop_inyectiva_valores(g), n6
+      n39: iny(g)                                             by apply n38, n37
+    n40: (X subset omega and app(g, X, X))
+        and (forall a: a in X -> (val(g, a) in omega and (val(g, a) in X and a < val(g, a)))
+        and (forall k: k in omega -> k in X and a < k -> val(g, a) <= k)) -> iny(g)
+        by intro b1b
+qed by intro b1a

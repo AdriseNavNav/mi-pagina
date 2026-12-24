@@ -1,0 +1,101 @@
+# prop:accion-elementos
+# Proposición
+theorem prop_accion_elementos: forall h, z, x: fun(h)
+    -> (z in accion(h, x) <-> exists y, p: (tuple(y, p) in x and p in dom(h))
+    and z = tuple(accion(h, y), val(h, p)))
+proof
+  box b1a: let h, z, x
+    box b1b: assume n1: fun(h)
+      box b2a: let f; assume n2a: (fun(f) and dom(f) = niv(rango(x)))
+          and (forall x': x' in niv(rango(x)) -> val(f, x') = desc{x => x = accion(h, x')}(h))
+        n2b: fun(f) and dom(f) = niv(rango(x))                by part n2a
+        n2c: forall x': x' in niv(rango(x)) -> val(f, x') = desc{x => x = accion(h, x')}(h)  by part n2a
+        box b2b: let y
+          n2d: y in niv(rango(x)) -> val(f, y) = accion(h, y)
+              by rewrite aux_desc_termino(h, accion(h, y)), n2c(y)
+        n2e: forall y: y in niv(rango(x)) -> val(f, y) = accion(h, y)  by intro b2b
+        n2f: (fun(f) and dom(f) = niv(rango(x)))
+            and (forall y: y in niv(rango(x)) -> val(f, y) = accion(h, y))
+            by both n2b, n2e
+        n2g: exists f: (fun(f) and dom(f) = niv(rango(x)))
+            and (forall y: y in niv(rango(x)) -> val(f, y) = accion(h, y))
+            by witness f for n2f
+      n2: exists f: (fun(f) and dom(f) = niv(rango(x)))
+          and (forall y: y in niv(rango(x)) -> val(f, y) = accion(h, y))
+          by obtain lema_funcion_de_termino{x, y => y = accion(h, x)}(h, niv(rango(x))), b2a
+      box b3a: let F; assume n3: (fun(F) and dom(F) = niv(rango(x)))
+          and (forall y: y in niv(rango(x)) -> val(F, y) = accion(h, y))
+        n4: fun(F)                                            by part n3
+        n5: dom(F) = niv(rango(x))                            by part n3
+        n6: forall y: y in niv(rango(x)) -> val(F, y) = accion(h, y)  by part n3
+        n7: accion(h, x) = sep{w => exists c, r: (tuple(c, r) in x and r in dom(h))
+            and w = tuple(val(F, c), val(h, r))}(prod(im(F), im(h)))
+            by apply lema_accion_ecuacion(F, x, h), n3
+        box b8a: assume n8: z in accion(h, x)
+          n9: z in sep{w => exists c, r: (tuple(c, r) in x and r in dom(h))
+              and w = tuple(val(F, c), val(h, r))}(prod(im(F), im(h)))
+              by rewrite n7, n8
+          n10: z in prod(im(F), im(h))
+              and (exists c, r: (tuple(c, r) in x and r in dom(h)) and z = tuple(val(F, c), val(h, r)))
+              by apply prop_separacion_elementos{x' => exists c, r: (tuple(c, r) in x and r in dom(h))
+                  and x' = tuple(val(F, c), val(h, r))}(prod(im(F), im(h)), z), n9
+          n11: exists c, r: (tuple(c, r) in x and r in dom(h)) and z = tuple(val(F, c), val(h, r))
+              by part n10
+          box b12a: let y, p; assume n12: (tuple(y, p) in x and p in dom(h))
+              and z = tuple(val(F, y), val(h, p))
+            n13: tuple(y, p) in x                             by part n12
+            n14: z = tuple(val(F, y), val(h, p))              by part n12
+            n15: y in niv(rango(x))                           by apply lema_coordenada_en_nivel(y, p, x), n13
+            n16: y in niv(rango(x)) -> val(F, y) = accion(h, y)  by n6(y)
+            n17: val(F, y) = accion(h, y)                     by apply n16, n15
+            n18: z = tuple(accion(h, y), val(h, p))           by rewrite n17, n14
+            n19a: tuple(y, p) in x and p in dom(h)            by part n12
+            n19: (tuple(y, p) in x and p in dom(h)) and z = tuple(accion(h, y), val(h, p))
+                by both n19a, n18
+            n20: exists y, p: (tuple(y, p) in x and p in dom(h)) and z = tuple(accion(h, y), val(h, p))
+                by witness y, p for n19
+          n21: exists y, p: (tuple(y, p) in x and p in dom(h)) and z = tuple(accion(h, y), val(h, p))
+              by obtain n11, b12a
+        box b22a: assume n22: exists y, p: (tuple(y, p) in x and p in dom(h))
+            and z = tuple(accion(h, y), val(h, p))
+          box b23a: let y, p; assume n23: (tuple(y, p) in x and p in dom(h))
+              and z = tuple(accion(h, y), val(h, p))
+            n24: tuple(y, p) in x                             by part n23
+            n25: p in dom(h)                                  by part n23
+            n26: z = tuple(accion(h, y), val(h, p))           by part n23
+            n27: y in niv(rango(x))                           by apply lema_coordenada_en_nivel(y, p, x), n24
+            n28: y in niv(rango(x)) -> val(F, y) = accion(h, y)  by n6(y)
+            n29: val(F, y) = accion(h, y)                     by apply n28, n27
+            n30: z = tuple(val(F, y), val(h, p))              by rewrite n29, n26
+            n31: y in dom(F)                                  by rewrite n5, n27
+            n32a: fun(F) and y in dom(F)                      by both n4, n31
+            n32: val(F, y) in im(F)                           by apply prop_valor_en_imagen(F, y), n32a
+            n33a: fun(h) and p in dom(h)                      by both n1, n25
+            n33: val(h, p) in im(h)                           by apply prop_valor_en_imagen(h, p), n33a
+            n34: val(F, y) in im(F) and val(h, p) in im(h)    by both n32, n33
+            n35: tuple(val(F, y), val(h, p)) in prod(im(F), im(h))
+                by apply prop_par_en_producto(im(F), im(h), val(F, y), val(h, p)), n34
+            n36: z in prod(im(F), im(h))                      by rewrite n30, n35
+            n37a: tuple(y, p) in x and p in dom(h)            by part n23
+            n37: (tuple(y, p) in x and p in dom(h)) and z = tuple(val(F, y), val(h, p))  by both n37a, n30
+            n38: exists c, r: (tuple(c, r) in x and r in dom(h)) and z = tuple(val(F, c), val(h, r))
+                by witness y, p for n37
+            n39: z in prod(im(F), im(h))
+                and (exists c, r: (tuple(c, r) in x and r in dom(h)) and z = tuple(val(F, c), val(h, r)))
+                by both n36, n38
+            n40: z in sep{w => exists c, r: (tuple(c, r) in x and r in dom(h))
+                and w = tuple(val(F, c), val(h, r))}(prod(im(F), im(h)))
+                by apply prop_separacion_elementos{x' => exists c, r: (tuple(c, r) in x and r in dom(h))
+                    and x' = tuple(val(F, c), val(h, r))}(prod(im(F), im(h)), z), n39
+            n41: z in accion(h, x)                            by rewrite n7, n40
+          n42: z in accion(h, x)                              by obtain n22, b23a
+        n43: z in accion(h, x) <-> exists y, p: (tuple(y, p) in x and p in dom(h))
+            and z = tuple(accion(h, y), val(h, p))
+            by iff b8a, b22a
+      n44: z in accion(h, x) <-> exists y, p: (tuple(y, p) in x and p in dom(h))
+          and z = tuple(accion(h, y), val(h, p))
+          by obtain n2, b3a
+    n45: fun(h) -> (z in accion(h, x) <-> exists y, p: (tuple(y, p) in x and p in dom(h))
+        and z = tuple(accion(h, y), val(h, p)))
+        by intro b1b
+qed by intro b1a

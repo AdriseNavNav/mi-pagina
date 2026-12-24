@@ -1,0 +1,68 @@
+# lema:polinomios-grupo
+# Lema
+theorem lema_polinomios_grupo: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P:
+    anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+    -> grupo(P, mas_P, cero_P)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+      n2a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n2: app(mas_P, prod(P, P), P) and app(por_P, prod(P, P), P)
+          by apply lema_polinomios_operaciones(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A), n2a
+      n3a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n3b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n3a
+      n3c: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n3b, n2a
+      n3: cero_P in P
+          by apply lema_polinomio_cero_en(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A),
+              n3c
+      n4: forall p, q, r: (p in P and q in P) and r in P
+          -> val(mas_P, tuple(val(mas_P, tuple(p, q)), r)) = val(mas_P, tuple(p, val(mas_P, tuple(q, r))))
+          by apply lema_polinomio_suma_asociativa(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+              uno_A), n3c
+      n5: forall p, q: p in P and q in P -> val(mas_P, tuple(p, q)) = val(mas_P, tuple(q, p))
+          by apply lema_polinomio_suma_conmutativa(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P,
+              por_A, uno_A), n3c
+      n6: forall p: p in P -> val(mas_P, tuple(p, cero_P)) = p
+          by apply lema_polinomio_suma_neutro(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+              uno_A), n3c
+      n7: forall p: p in P -> exists q: q in P and val(mas_P, tuple(p, q)) = cero_P
+          by apply lema_polinomio_opuesto_existe(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+              uno_P), n1
+      n8a: app(mas_P, prod(P, P), P)                          by part n2
+      n8b: app(mas_P, prod(P, P), P) and cero_P in P          by both n8a, n3
+      n8c: (app(mas_P, prod(P, P), P) and cero_P in P)
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(mas_P, tuple(val(mas_P, tuple(p, q)), r)) = val(mas_P, tuple(p, val(mas_P, tuple(q, r)))))
+          by both n8b, n4
+      n8d: ((app(mas_P, prod(P, P), P) and cero_P in P)
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(mas_P, tuple(val(mas_P, tuple(p, q)), r)) = val(mas_P,
+          tuple(p, val(mas_P, tuple(q, r))))))
+          and (forall p, q: p in P and q in P -> val(mas_P, tuple(p, q)) = val(mas_P, tuple(q, p)))
+          by both n8c, n5
+      n8e: (((app(mas_P, prod(P, P), P) and cero_P in P)
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(mas_P, tuple(val(mas_P, tuple(p, q)), r)) = val(mas_P,
+          tuple(p, val(mas_P, tuple(q, r))))))
+          and (forall p, q: p in P and q in P -> val(mas_P, tuple(p, q)) = val(mas_P, tuple(q, p))))
+          and (forall p: p in P -> val(mas_P, tuple(p, cero_P)) = p)
+          by both n8d, n6
+      n8: ((((app(mas_P, prod(P, P), P) and cero_P in P)
+          and (forall p, q, r: (p in P and q in P) and r in P
+          -> val(mas_P, tuple(val(mas_P, tuple(p, q)), r)) = val(mas_P,
+          tuple(p, val(mas_P, tuple(q, r))))))
+          and (forall p, q: p in P and q in P -> val(mas_P, tuple(p, q)) = val(mas_P, tuple(q, p))))
+          and (forall p: p in P -> val(mas_P, tuple(p, cero_P)) = p))
+          and (forall p: p in P -> exists q: q in P and val(mas_P, tuple(p, q)) = cero_P)
+          by both n8e, n7
+      n9: grupo(P, mas_P, cero_P)                             by apply def grupo(P, mas_P, cero_P), n8
+    n10: anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+        -> grupo(P, mas_P, cero_P)
+        by intro b1b
+qed by intro b1a

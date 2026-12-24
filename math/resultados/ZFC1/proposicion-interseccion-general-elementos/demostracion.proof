@@ -1,0 +1,54 @@
+# prop:interseccion-general-elementos
+# Proposición
+theorem prop_interseccion_general_elementos: forall x: x != empty -> forall z: z in inter(x) <-> forall w:
+    w in x -> z in w
+proof
+  n1: forall x, y: y = inter(x) <-> (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w)
+      and (forall z: z in y <-> forall w: w in x -> z in w)
+      or not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) and y = empty
+      by def inter
+  box b2a: assume n2a: forall x, y: y = inter(x)
+      <-> (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w)
+      and (forall z: z in y <-> forall w: w in x -> z in w)
+      or not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) and y = empty
+    box b2b: let xbar
+      n2b: forall y: y = desc{x => x = inter(xbar)}(empty)
+          <-> (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w)
+          and (forall z: z in y <-> forall w: w in xbar -> z in w)
+          or not (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w) and y = empty
+          by rewrite aux_desc_termino(empty, inter(xbar)), n2a(xbar)
+    n2c: forall xbar, y: y = desc{x => x = inter(xbar)}(empty)
+        <-> (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w)
+        and (forall z: z in y <-> forall w: w in xbar -> z in w)
+        or not (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w) and y = empty
+        by intro b2b
+    n2d: forall xbar: (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w) -> forall z:
+        z in desc{x => x = inter(xbar)}(empty) <-> forall w: w in xbar -> z in w
+        by apply prop_descripcion_valor{x, y => forall u: u in y <-> forall w: w in x -> u in w; x,
+            y => y = inter(x)}(empty, empty), n2c
+    box b2c: let x
+      n2e: (exists! y: forall z: z in y <-> forall w: w in x -> z in w) -> forall z: z in inter(x)
+          <-> forall w: w in x -> z in w
+          by rewrite aux_desc_termino(empty, inter(x)), n2d(x)
+    n2f: forall x: (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) -> forall z:
+        z in inter(x) <-> forall w: w in x -> z in w
+        by intro b2c
+  n2g: (forall x, y: y = inter(x) <-> (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w)
+      and (forall z: z in y <-> forall w: w in x -> z in w)
+      or not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) and y = empty) -> forall x:
+      (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) -> forall z: z in inter(x)
+      <-> forall w: w in x -> z in w
+      by intro b2a
+  n2: forall x: (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) -> forall z: z in inter(x)
+      <-> forall w: w in x -> z in w
+      by apply n2g, n1
+  box b3a: let x
+    box b3b: assume n3: x != empty
+      n4: exists! y: forall z: z in y <-> forall w: w in x -> z in w
+          by apply teo_interseccion_general(x), n3
+      n5: (exists! y: forall z: z in y <-> forall w: w in x -> z in w) -> forall z: z in inter(x)
+          <-> forall w: w in x -> z in w
+          by n2(x)
+      n6: forall z: z in inter(x) <-> forall w: w in x -> z in w  by apply n5, n4
+    n7: x != empty -> forall z: z in inter(x) <-> forall w: w in x -> z in w  by intro b3b
+qed by intro b3a

@@ -1,0 +1,31 @@
+# prop:union-numerables
+# Proposición
+theorem prop_union_numerables: forall A, B: equip(A, omega) and equip(B, omega) -> equip(A cup B, omega)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: equip(A, omega) and equip(B, omega)
+      n2: equip(A, omega)                                     by part n1
+      n3: equip(B, omega)                                     by part n1
+      n4: cap(prod(omega, pair(1, 1)), prod(omega, pair(0, 0))) = empty  by lema_omega_copias_disjuntas
+      n5: dominado(prod(omega, pair(1, 1)) cup prod(omega, pair(0, 0)), omega)
+          by lema_omega_copias_dominada
+      n6: dominado(A, prod(omega, pair(1, 1)))                by apply lema_numerable_copia(A, 1), n2
+      n7: dominado(B, prod(omega, pair(0, 0)))                by apply lema_numerable_copia(B, 0), n3
+      n8a: dominado(A, prod(omega, pair(1, 1))) and dominado(B, prod(omega, pair(0, 0)))  by both n6, n7
+      n8b: (dominado(A, prod(omega, pair(1, 1))) and dominado(B, prod(omega, pair(0, 0))))
+          and cap(prod(omega, pair(1, 1)), prod(omega, pair(0, 0))) = empty
+          by both n8a, n4
+      n8: dominado(A cup B, prod(omega, pair(1, 1)) cup prod(omega, pair(0, 0)))
+          by apply prop_union_dominada(A, prod(omega, pair(1, 1)), B, prod(omega, pair(0, 0))), n8b
+      n9a: dominado(A cup B, prod(omega, pair(1, 1)) cup prod(omega, pair(0, 0)))
+          and dominado(prod(omega, pair(1, 1)) cup prod(omega, pair(0, 0)), omega)
+          by both n8, n5
+      n9: dominado(A cup B, omega)
+          by apply prop_dominacion_transitiva(A cup B,
+              prod(omega, pair(1, 1)) cup prod(omega, pair(0, 0)), omega), n9a
+      n10: A subset (A cup B)                                 by prop_union_contiene(A, B)
+      n11a: equip(A, omega) and A subset (A cup B)            by both n2, n10
+      n11b: (equip(A, omega) and A subset (A cup B)) and dominado(A cup B, omega)  by both n11a, n9
+      n11: equip(A cup B, omega)                              by apply lema_numerable_contenido(A, A cup B), n11b
+    n12: equip(A, omega) and equip(B, omega) -> equip(A cup B, omega)  by intro b1b
+qed by intro b1a

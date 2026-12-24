@@ -1,0 +1,62 @@
+# lema:corte-inducido-uno
+# Lema
+theorem lema_corte_inducido_uno: forall A, mas_A, por_A, cero_A, uno_A, menor_A:
+    cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A)
+    -> sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), uno_A) in menor_A}(QQ) = uno_RR
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A
+    box b1b: assume n1: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A)
+      n2a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply prop_arquimediano_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n1
+      n2: rac_en(A, mas_A, por_A, cero_A, uno_A, uno_QQ) = uno_A
+          by apply prop_racional_cuerpo_uno(A, mas_A, por_A, cero_A, uno_A, menor_A), n2a
+      box b3a: let q
+        n3: q in sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), uno_A) in menor_A}(QQ)
+            <-> q in QQ and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), uno_A) in menor_A
+            by prop_separacion_elementos{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+                uno_A) in menor_A}(QQ, q)
+        n4: q in uno_RR <-> tuple(q, uno_QQ) in menor_QQ      by lema_uno_R_elementos(q)
+        box b5a: assume n5:
+            q in sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), uno_A) in menor_A}(QQ)
+          n6a: q in QQ and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), uno_A) in menor_A
+              by apply n3, n5
+          n6: q in QQ                                         by part n6a
+          n7: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), uno_A) in menor_A  by part n6a
+          n8: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q),
+              rac_en(A, mas_A, por_A, cero_A, uno_A, uno_QQ)) in menor_A
+              by rewrite n2, n7
+          n9a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and q in QQ  by both n2a, n6
+          n9b: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and q in QQ) and uno_QQ in QQ
+              by both n9a, prop_uno_en_Q
+          n9: tuple(q, uno_QQ) in menor_QQ
+              by apply prop_racional_cuerpo_orden(A, mas_A, por_A, cero_A, uno_A, menor_A, q, uno_QQ),
+                  n9b, n8
+          n10: q in uno_RR                                    by apply n4, n9
+        box b11a: assume n11: q in uno_RR
+          n12: tuple(q, uno_QQ) in menor_QQ                   by apply n4, n11
+          n13a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(q, uno_QQ) in menor_QQ
+              by both n2a, n12
+          n13: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q),
+              rac_en(A, mas_A, por_A, cero_A, uno_A, uno_QQ)) in menor_A
+              by apply prop_racional_cuerpo_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, q, uno_QQ),
+                  n13a
+          n14: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), uno_A) in menor_A  by rewrite n2, n13
+          n15a: q in uno_RR and uno_RR in RR                  by both n11, prop_uno_en_R
+          n15: q in QQ                                        by apply lema_real_contenido(q, uno_RR), n15a
+          n16a: q in QQ and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), uno_A) in menor_A
+              by both n15, n14
+          n16: q in sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), uno_A) in menor_A}(QQ)
+              by apply n3, n16a
+        n17: q in sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), uno_A) in menor_A}(QQ)
+            <-> q in uno_RR
+            by iff b5a, b11a
+      n18: forall q: q in sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), uno_A) in menor_A}(QQ)
+          <-> q in uno_RR
+          by intro b3a
+      n19: sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), uno_A) in menor_A}(QQ) = uno_RR
+          by apply cor_igualdad_extensional(sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+              uno_A) in menor_A}(QQ), uno_RR), n18
+    n20: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A)
+        -> sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), uno_A) in menor_A}(QQ) = uno_RR
+        by intro b1b
+qed by intro b1a

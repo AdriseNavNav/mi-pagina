@@ -1,0 +1,26 @@
+# prop:satisface-contradiccion
+# Proposición
+theorem prop_satisface_contradiccion: forall s, M, E: s in finseq(M) -> not satisface(M, E, cod_falso, s)
+proof
+  box b1a: let s, M, E
+    box b1b: assume n1: s in finseq(M)
+      n2: 0 in omega                                          by prop_cero_en_omega
+      n3: 0 in niv(omega)                                     by apply prop_natural_hereditario(0), n2
+      n4: 0 = empty                                           by def 0
+      n5: empty in niv(omega)                                 by rewrite n4, n3
+      n6a: empty in niv(omega) and s in finseq(M)             by both n5, n1
+      n6: satisface(M, E, cod_inc(empty), s) <-> exists a: a in empty and not satisface(M, E, a, s)
+          by apply prop_satisface_incompatibilidad(empty, s, M, E), n6a
+      n7: cod_falso = cod_inc(empty)                          by def cod_falso
+      n8: satisface(M, E, cod_falso, s) <-> exists a: a in empty and not satisface(M, E, a, s)
+          by rewrite n7, n6
+      box b9a: assume n9: satisface(M, E, cod_falso, s)
+        n10: exists a: a in empty and not satisface(M, E, a, s)  by apply n8, n9
+        box b11a: let a; assume n11: a in empty and not satisface(M, E, a, s)
+          n12: a in empty                                     by part n11
+          n13: not a in empty                                 by prop_vacio_sin_elementos(a)
+          n14: false                                          by apply n13, n12
+        n15: false                                            by obtain n10, b11a
+      n16: not satisface(M, E, cod_falso, s)                  by intro b9a
+    n17: s in finseq(M) -> not satisface(M, E, cod_falso, s)  by intro b1b
+qed by intro b1a

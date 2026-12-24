@@ -1,0 +1,58 @@
+# lema:recursion-sucesores-distintos
+# Lema
+theorem lema_recursion_sucesores_distintos: forall h, A, a, f, k, n:
+    ((((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+    and ((app(f, omega, A) and val(f, 0) = a)
+    and (forall n': n' in omega -> val(f, suc(n')) = val(h, val(f, n')))))
+    and ((k in omega and n in omega) and val(f, k) != val(f, n)) -> val(f, suc(k)) != val(f, suc(n))
+proof
+  box b1a: let h, A, a, f, k, n
+    box b1b: assume n1:
+        ((((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+        and ((app(f, omega, A) and val(f, 0) = a)
+        and (forall n': n' in omega -> val(f, suc(n')) = val(h, val(f, n')))))
+        and ((k in omega and n in omega) and val(f, k) != val(f, n))
+      n2: app(h, A, A)                                        by part n1
+      n3: iny(h)                                              by part n1
+      n4: app(f, omega, A)                                    by part n1
+      n5: forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n))  by part n1
+      n6: k in omega                                          by part n1
+      n7: n in omega                                          by part n1
+      n8: val(f, k) != val(f, n)                              by part n1
+      n9: k in omega -> val(f, suc(k)) = val(h, val(f, k))    by n5(k)
+      n10: n in omega -> val(f, suc(n)) = val(h, val(f, n))   by n5(n)
+      n11: val(f, suc(k)) = val(h, val(f, k))                 by apply n9, n6
+      n12: val(f, suc(n)) = val(h, val(f, n))                 by apply n10, n7
+      n13: (fun(h) and dom(h) = A) and im(h) subset A         by apply def app(h, A, A), n2
+      n14: fun(h)                                             by part n13
+      n15: dom(h) = A                                         by part n13
+      n16: iny(h) <-> forall u, v: (u in dom(h) and v in dom(h)) and val(h, u) = val(h, v) -> u = v
+          by apply prop_inyectiva_valores(h), n14
+      n17: forall u, v: (u in dom(h) and v in dom(h)) and val(h, u) = val(h, v) -> u = v  by apply n16, n3
+      n18a: app(f, omega, A) and k in omega                   by both n4, n6
+      n18: val(f, k) in A                                     by apply prop_aplicacion_valor(f, omega, A, k), n18a
+      n19a: app(f, omega, A) and n in omega                   by both n4, n7
+      n19: val(f, n) in A                                     by apply prop_aplicacion_valor(f, omega, A, n), n19a
+      n20: val(f, k) in dom(h)                                by rewrite n15, n18
+      n21: val(f, n) in dom(h)                                by rewrite n15, n19
+      n22: (val(f, k) in dom(h) and val(f, n) in dom(h)) and val(h, val(f, k)) = val(h, val(f, n))
+          -> val(f, k) = val(f, n)
+          by n17(val(f, k), val(f, n))
+      box b23a: assume n23a: val(h, val(f, k)) = val(h, val(f, n))
+        n23b: val(f, k) in dom(h) and val(f, n) in dom(h)     by both n20, n21
+        n23c: (val(f, k) in dom(h) and val(f, n) in dom(h)) and val(h, val(f, k)) = val(h, val(f, n))
+            by both n23b, n23a
+        n23d: val(f, k) = val(f, n)                           by apply n22, n23c
+      n23: val(h, val(f, k)) = val(h, val(f, n)) -> val(f, k) = val(f, n)  by intro b23a
+      box b24a: assume n24: val(f, suc(k)) = val(f, suc(n))
+        n25: val(h, val(f, k)) = val(f, suc(n))               by rewrite n11, n24
+        n26: val(h, val(f, k)) = val(h, val(f, n))            by rewrite n25, n12
+        n27: val(f, k) = val(f, n)                            by apply n23, n26
+        n28: false                                            by apply n8, n27
+      n29: val(f, suc(k)) != val(f, suc(n))                   by intro b24a
+    n30: ((((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+        and ((app(f, omega, A) and val(f, 0) = a)
+        and (forall n': n' in omega -> val(f, suc(n')) = val(h, val(f, n')))))
+        and ((k in omega and n in omega) and val(f, k) != val(f, n)) -> val(f, suc(k)) != val(f, suc(n))
+        by intro b1b
+qed by intro b1a

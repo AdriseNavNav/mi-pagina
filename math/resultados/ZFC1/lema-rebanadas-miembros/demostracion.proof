@@ -1,0 +1,41 @@
+# lema:rebanadas-miembros
+# Lema
+theorem lema_rebanadas_miembros: forall Z, R:
+    Z in sep{x => exists y: y in dom(R) and x = sep{x' => exists b: x' = tuple(y, b)}(R)}(power(R))
+    <-> exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)
+proof
+  box b1a: let Z, R
+    n1: Z in sep{Z => exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+        <-> Z in power(R) and (exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R))
+        by prop_separacion_elementos{x => exists y: y in dom(R)
+            and x = sep{x => exists b: x = tuple(y, b)}(R)}(power(R), Z)
+    box b2a: assume n2:
+        Z in sep{Z => exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+      n3a: Z in power(R) and (exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R))
+          by apply n1, n2
+      n3: exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)  by part n3a
+    box b4a: assume n4: exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)
+      box b5a: let y; assume n5: y in dom(R) and Z = sep{p => exists b: p = tuple(y, b)}(R)
+        n6: Z = sep{p => exists b: p = tuple(y, b)}(R)        by part n5
+        box b7a: let p
+          box b7b: assume n7: p in sep{p => exists b: p = tuple(y, b)}(R)
+            n8: p in sep{p => exists b: p = tuple(y, b)}(R) <-> p in R and (exists a: p = tuple(y, a))
+                by prop_separacion_elementos{x => exists b: x = tuple(y, b)}(R, p)
+            n9a: p in R and (exists a: p = tuple(y, a))       by apply n8, n7
+            n9: p in R                                        by part n9a
+          n10: p in sep{p => exists b: p = tuple(y, b)}(R) -> p in R  by intro b7b
+        n11: forall p: p in sep{p' => exists b: p' = tuple(y, b)}(R) -> p in R  by intro b7a
+        n12: sep{p => exists b: p = tuple(y, b)}(R) subset R
+            by apply def subset(sep{p => exists b: p = tuple(y, b)}(R), R), n11
+        n13: sep{p => exists b: p = tuple(y, b)}(R) in power(R)
+            by apply prop_potencia_elementos(R, sep{p => exists b: p = tuple(y, b)}(R)), n12
+        n14: Z in power(R)                                    by rewrite n6, n13
+      n15: Z in power(R)                                      by obtain n4, b5a
+      n16a: Z in power(R) and (exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R))
+          by both n15, n4
+      n16: Z in sep{Z => exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+          by apply n1, n16a
+    n17: Z in sep{Z => exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+        <-> exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)
+        by iff b2a, b4a
+qed by intro b1a

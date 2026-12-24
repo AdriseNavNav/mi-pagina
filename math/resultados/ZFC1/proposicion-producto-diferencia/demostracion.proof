@@ -1,0 +1,77 @@
+# prop:producto-diferencia
+# Proposición
+theorem prop_producto_diferencia: forall A, B, C: prod(A, dif(B, C)) = dif(prod(A, B), prod(A, C))
+proof
+  box b1a: let A, B, C
+    n1: rel(prod(A, dif(B, C)))                               by prop_producto_relacion(A, dif(B, C))
+    n2: rel(prod(A, B))                                       by prop_producto_relacion(A, B)
+    box b3a: let p
+      box b3b: assume n3: p in dif(prod(A, B), prod(A, C))
+        n4: p in prod(A, B) and not p in prod(A, C)
+            by apply prop_diferencia_elementos(prod(A, B), prod(A, C), p), n3
+        n5: p in prod(A, B)                                   by part n4
+      n6: p in dif(prod(A, B), prod(A, C)) -> p in prod(A, B)  by intro b3b
+    n7: forall p: p in dif(prod(A, B), prod(A, C)) -> p in prod(A, B)  by intro b3a
+    n8: dif(prod(A, B), prod(A, C)) subset prod(A, B)
+        by apply def subset(dif(prod(A, B), prod(A, C)), prod(A, B)), n7
+    n9a: rel(prod(A, B)) and dif(prod(A, B), prod(A, C)) subset prod(A, B)  by both n2, n8
+    n9: rel(dif(prod(A, B), prod(A, C)))
+        by apply prop_subconjunto_relacion(prod(A, B), dif(prod(A, B), prod(A, C))), n9a
+    box b10a: let a, b
+      box b10b: assume n10: tuple(a, b) in prod(A, dif(B, C))
+        n11: a in A and b in dif(B, C)                        by apply prop_par_en_producto(A, dif(B, C), a, b), n10
+        n12: a in A                                           by part n11
+        n13: b in dif(B, C)                                   by part n11
+        n14: b in B and not b in C                            by apply prop_diferencia_elementos(B, C, b), n13
+        n15: b in B                                           by part n14
+        n16: not b in C                                       by part n14
+        n17a: a in A and b in B                               by both n12, n15
+        n17: tuple(a, b) in prod(A, B)                        by apply prop_par_en_producto(A, B, a, b), n17a
+        box b18a: assume n18: tuple(a, b) in prod(A, C)
+          n19: a in A and b in C                              by apply prop_par_en_producto(A, C, a, b), n18
+          n20: b in C                                         by part n19
+          n21: false                                          by apply n16, n20
+        n22: not tuple(a, b) in prod(A, C)                    by intro b18a
+        n23a: tuple(a, b) in prod(A, B) and not tuple(a, b) in prod(A, C)  by both n17, n22
+        n23: tuple(a, b) in dif(prod(A, B), prod(A, C))
+            by apply prop_diferencia_elementos(prod(A, B), prod(A, C), tuple(a, b)), n23a
+      n24: tuple(a, b) in prod(A, dif(B, C)) -> tuple(a, b) in dif(prod(A, B), prod(A, C))  by intro b10b
+    n25: forall a, b: tuple(a, b) in prod(A, dif(B, C)) -> tuple(a, b) in dif(prod(A, B), prod(A, C))
+        by intro b10a
+    box b26a: let a, b
+      box b26b: assume n26: tuple(a, b) in dif(prod(A, B), prod(A, C))
+        n27: tuple(a, b) in prod(A, B) and not tuple(a, b) in prod(A, C)
+            by apply prop_diferencia_elementos(prod(A, B), prod(A, C), tuple(a, b)), n26
+        n28: tuple(a, b) in prod(A, B)                        by part n27
+        n29: not tuple(a, b) in prod(A, C)                    by part n27
+        n30: a in A and b in B                                by apply prop_par_en_producto(A, B, a, b), n28
+        n31: a in A                                           by part n30
+        n32: b in B                                           by part n30
+        box b33a: assume n33: b in C
+          n34a: a in A and b in C                             by both n31, n33
+          n34: tuple(a, b) in prod(A, C)                      by apply prop_par_en_producto(A, C, a, b), n34a
+          n35: false                                          by apply n29, n34
+        n36: not b in C                                       by intro b33a
+        n37a: b in B and not b in C                           by both n32, n36
+        n37: b in dif(B, C)                                   by apply prop_diferencia_elementos(B, C, b), n37a
+        n38a: a in A and b in dif(B, C)                       by both n31, n37
+        n38: tuple(a, b) in prod(A, dif(B, C))                by apply prop_par_en_producto(A, dif(B, C), a, b), n38a
+      n39: tuple(a, b) in dif(prod(A, B), prod(A, C)) -> tuple(a, b) in prod(A, dif(B, C))  by intro b26b
+    n40: forall a, b: tuple(a, b) in dif(prod(A, B), prod(A, C)) -> tuple(a, b) in prod(A, dif(B, C))
+        by intro b26a
+    n41a: rel(prod(A, dif(B, C)))
+        and (forall a, b: tuple(a, b) in prod(A, dif(B, C)) -> tuple(a, b) in dif(prod(A, B), prod(A, C)))
+        by both n1, n25
+    n41: prod(A, dif(B, C)) subset dif(prod(A, B), prod(A, C))
+        by apply lema_relacion_inclusion(prod(A, dif(B, C)), dif(prod(A, B), prod(A, C))), n41a
+    n42a: rel(dif(prod(A, B), prod(A, C)))
+        and (forall a, b: tuple(a, b) in dif(prod(A, B), prod(A, C)) -> tuple(a, b) in prod(A, dif(B, C)))
+        by both n9, n40
+    n42: dif(prod(A, B), prod(A, C)) subset prod(A, dif(B, C))
+        by apply lema_relacion_inclusion(dif(prod(A, B), prod(A, C)), prod(A, dif(B, C))), n42a
+    n43a: prod(A, dif(B, C)) subset dif(prod(A, B), prod(A, C))
+        and dif(prod(A, B), prod(A, C)) subset prod(A, dif(B, C))
+        by both n41, n42
+    n43: prod(A, dif(B, C)) = dif(prod(A, B), prod(A, C))
+        by apply teo_doble_inclusion(prod(A, dif(B, C)), dif(prod(A, B), prod(A, C))), n43a
+qed by intro b1a

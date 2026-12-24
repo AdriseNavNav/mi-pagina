@@ -1,0 +1,69 @@
+# lema:creciente-inyectiva
+# Lema
+theorem lema_creciente_inyectiva: forall A, mas_A, cero_A, menor_A, B, mas_B, cero_B, menor_B, h:
+    ((grupo_ord(A, mas_A, cero_A, menor_A) and grupo_ord(B, mas_B, cero_B, menor_B)) and app(h, A, B))
+    and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_B) -> iny(h)
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, B, mas_B, cero_B, menor_B, h
+    box b1b: assume n1:
+        ((grupo_ord(A, mas_A, cero_A, menor_A) and grupo_ord(B, mas_B, cero_B, menor_B)) and app(h, A, B))
+        and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_B)
+      n2: forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_B  by part n1
+      n3: app(h, A, B)                                        by part n1
+      box b4a: let a, c
+        box b4b: assume n4: (a in A and c in A) and val(h, a) = val(h, c)
+          n5: val(h, a) = val(h, c)                           by part n4
+          n6a: a in A                                         by part n4
+          n6b: app(h, A, B) and a in A                        by both n3, n6a
+          n6: val(h, a) in B                                  by apply prop_aplicacion_valor(h, A, B, a), n6b
+          n7a: c in A                                         by part n4
+          n7b: app(h, A, B) and c in A                        by both n3, n7a
+          n7: val(h, c) in B                                  by apply prop_aplicacion_valor(h, A, B, c), n7b
+          box b8a: assume n8: a != c
+            n9a: grupo_ord(A, mas_A, cero_A, menor_A)         by part n1
+            n9b: grupo_ord(A, mas_A, cero_A, menor_A) and a in A  by both n9a, n6a
+            n9c: (grupo_ord(A, mas_A, cero_A, menor_A) and a in A) and c in A  by both n9b, n7a
+            n9: (tuple(a, c) in menor_A or a = c) or tuple(c, a) in menor_A
+                by apply prop_grupoord_tricotomia(A, mas_A, cero_A, menor_A, a, c), n9c
+            box b10a: assume n10a: tuple(a, c) in menor_A
+              n10b: tuple(a, c) in menor_A or tuple(c, a) in menor_A  by either n10a
+            box b10b: assume n10c: a = c
+              n10d: false                                     by apply n8, n10c
+              n10e: tuple(a, c) in menor_A or tuple(c, a) in menor_A  by absurd n10d
+            box b10c: assume n10f: tuple(c, a) in menor_A
+              n10g: tuple(a, c) in menor_A or tuple(c, a) in menor_A  by either n10f
+            n10: tuple(a, c) in menor_A or tuple(c, a) in menor_A  by cases n9, b10a, b10b, b10c
+            box b11a: assume n11: tuple(a, c) in menor_A
+              n12: tuple(a, c) in menor_A -> tuple(val(h, a), val(h, c)) in menor_B  by n2(a, c)
+              n13: tuple(val(h, a), val(h, c)) in menor_B     by apply n12, n11
+              n14a: tuple(val(h, a), val(h, a)) in menor_B    by rewrite n5, n13
+              n14b: grupo_ord(B, mas_B, cero_B, menor_B)      by part n1
+              n14c: (grupo(B, mas_B, cero_B) and ord_total(menor_B, B))
+                  and (forall x, y, z: ((x in B and y in B) and z in B) and tuple(x, y) in menor_B
+                  -> tuple(val(mas_B, tuple(x, z)), val(mas_B, tuple(y, z))) in menor_B)
+                  by apply def grupo_ord(B, mas_B, cero_B, menor_B), n14b
+              n14d: ord_total(menor_B, B)                     by part n14c
+              n14: false                                      by apply aux_tot_irr(menor_B, B, val(h, a)), n14d, n14a
+            box b15a: assume n15: tuple(c, a) in menor_A
+              n16: tuple(c, a) in menor_A -> tuple(val(h, c), val(h, a)) in menor_B  by n2(c, a)
+              n17: tuple(val(h, c), val(h, a)) in menor_B     by apply n16, n15
+              n18a: tuple(val(h, c), val(h, c)) in menor_B    by rewrite n5, n17
+              n18b: grupo_ord(B, mas_B, cero_B, menor_B)      by part n1
+              n18c: (grupo(B, mas_B, cero_B) and ord_total(menor_B, B))
+                  and (forall x, y, z: ((x in B and y in B) and z in B) and tuple(x, y) in menor_B
+                  -> tuple(val(mas_B, tuple(x, z)), val(mas_B, tuple(y, z))) in menor_B)
+                  by apply def grupo_ord(B, mas_B, cero_B, menor_B), n18b
+              n18d: ord_total(menor_B, B)                     by part n18c
+              n18: false                                      by apply aux_tot_irr(menor_B, B, val(h, c)), n18d, n18a
+            n19: false                                        by cases n10, b11a, b15a
+          n20: a = c                                          by contradiction b8a
+        n21: (a in A and c in A) and val(h, a) = val(h, c) -> a = c  by intro b4b
+      n22: forall a, c: (a in A and c in A) and val(h, a) = val(h, c) -> a = c  by intro b4a
+      n23a: app(h, A, B) and (forall a, c: (a in A and c in A) and val(h, a) = val(h, c) -> a = c)
+          by both n3, n22
+      n23: iny(h)                                             by apply lema_inyectiva_de_valores(h, A, B), n23a
+    n24: ((grupo_ord(A, mas_A, cero_A, menor_A) and grupo_ord(B, mas_B, cero_B, menor_B))
+        and app(h, A, B))
+        and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_B) -> iny(h)
+        by intro b1b
+qed by intro b1a

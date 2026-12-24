@@ -1,0 +1,35 @@
+# prop:rango-de-potencia
+# Proposición
+theorem prop_rango_de_potencia: forall x: bien_fundado(x) -> rango(power(x)) = suc(rango(x))
+proof
+  box b1a: let x
+    box b1b: assume n1: bien_fundado(x)
+      n2: x subset x                                          by prop_inclusion_reflexiva(x)
+      n3: x in power(x)                                       by apply prop_potencia_elementos(x, x), n2
+      n4: bien_fundado(power(x))                              by apply prop_potencia_bien_fundada(x), n1
+      n5a: bien_fundado(power(x)) and x in power(x)           by both n4, n3
+      n5: rango(x) in rango(power(x))                         by apply prop_rango_de_elemento(power(x), x), n5a
+      n6: ordinal(rango(x))                                   by prop_rango_ordinal(x)
+      n7: ordinal(rango(power(x)))                            by prop_rango_ordinal(power(x))
+      n8: ordinal(suc(rango(x)))                              by apply prop_sucesor_ordinal(rango(x)), n6
+      box b9a: let y
+        box b9b: assume n9: y in power(x)
+          n10: y subset x                                     by apply prop_potencia_elementos(x, y), n9
+          n11a: bien_fundado(x) and y subset x                by both n1, n10
+          n11: rango(y) <= rango(x)                           by apply prop_rango_de_subconjunto(x, y), n11a
+          n12: ordinal(rango(y))                              by prop_rango_ordinal(y)
+          n13a: rango(y) < suc(rango(x))
+              by apply aux_odn_tr_md(suc(rango(x)), rango(y), rango(x)), n8, n11,
+                  prop_menor_que_sucesor(rango(x))
+          n13: rango(y) in suc(rango(x))                      by apply def <(rango(y), suc(rango(x))), n13a
+        n14: y in power(x) -> rango(y) in suc(rango(x))       by intro b9b
+      n15: forall y: y in power(x) -> rango(y) in suc(rango(x))  by intro b9a
+      n16a: bien_fundado(power(x)) and ordinal(suc(rango(x)))  by both n4, n8
+      n16: rango(power(x)) <= suc(rango(x))
+          by apply teo_rango_menor_igual(power(x), suc(rango(x))), n16a, n15
+      n17a: rango(x) < rango(power(x))                        by apply def <(rango(x), rango(power(x))), n5
+      n17b: suc(rango(x)) <= rango(power(x))                  by apply aux_odn_suc(rango(power(x)), rango(x)), n7, n17a
+      n17: rango(power(x)) = suc(rango(x))
+          by apply aux_odn_anti(suc(rango(x)), rango(power(x))), n8, n16, n17b
+    n18: bien_fundado(x) -> rango(power(x)) = suc(rango(x))   by intro b1b
+qed by intro b1a

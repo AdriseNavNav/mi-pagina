@@ -1,0 +1,44 @@
+# teo:L-fundacion
+# Teorema
+theorem teo_L_fundacion: forall x: construible(x) -> (exists y: construible(y) and y in x) -> exists y:
+    construible(y) and (y in x and not (exists z: construible(z) and (z in y and z in x)))
+proof
+  box b1a: let x
+    box b1b: assume n1: construible(x)
+      n2: bien_fundado(x)                                     by apply prop_construible_bien_fundado(x), n1
+      box b3a: assume n3: exists y: construible(y) and y in x
+        box b4a: let y; assume n4: construible(y) and y in x
+          n5: y in x                                          by part n4
+          n6: exists y: y in x                                by witness y for n5
+        n7: exists y: y in x                                  by obtain n3, b4a
+        n8a: bien_fundado(x) and (exists y: y in x)           by both n2, n7
+        n8: exists y: y in x and not (exists z: z in y and z in x)
+            by apply teo_bien_fundado_minimal(x), n8a
+        box b9a: let y; assume n9: y in x and not (exists z: z in y and z in x)
+          n10: y in x                                         by part n9
+          n11: not (exists z: z in y and z in x)              by part n9
+          n12a: construible(x) and y in x                     by both n1, n10
+          n12: construible(y)                                 by apply prop_elemento_de_construible(x, y), n12a
+          box b13a: assume n13: exists z: construible(z) and (z in y and z in x)
+            box b14a: let z; assume n14: construible(z) and (z in y and z in x)
+              n15: z in y and z in x                          by part n14
+              n16: exists z: z in y and z in x                by witness z for n15
+            n17: exists z: z in y and z in x                  by obtain n13, b14a
+            n18: false                                        by apply n11, n17
+          n19: not (exists z: construible(z) and (z in y and z in x))  by intro b13a
+          n20a: y in x and not (exists z: construible(z) and (z in y and z in x))  by both n10, n19
+          n20: construible(y) and (y in x and not (exists z: construible(z) and (z in y and z in x)))
+              by both n12, n20a
+          n21: exists y: construible(y)
+              and (y in x and not (exists z: construible(z) and (z in y and z in x)))
+              by witness y for n20
+        n22: exists y: construible(y)
+            and (y in x and not (exists z: construible(z) and (z in y and z in x)))
+            by obtain n8, b9a
+      n23: (exists y: construible(y) and y in x) -> exists y: construible(y)
+          and (y in x and not (exists z: construible(z) and (z in y and z in x)))
+          by intro b3a
+    n24: construible(x) -> (exists y: construible(y) and y in x) -> exists y: construible(y)
+        and (y in x and not (exists z: construible(z) and (z in y and z in x)))
+        by intro b1b
+qed by intro b1a

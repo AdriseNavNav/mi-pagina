@@ -1,0 +1,53 @@
+# prop:ordinal-minimo
+# Proposición
+theorem prop_ordinal_minimo: forall alpha, X: (ordinal(alpha) and X subset alpha) and X != empty
+    -> exists m: m in X and (forall x: x in X -> not x in m)
+proof
+  box b1a: let alpha, X
+    box b1b: assume n1: (ordinal(alpha) and X subset alpha) and X != empty
+      n2: ordinal(alpha)                                      by part n1
+      n3a: X subset alpha                                     by part n1
+      n3b: X != empty                                         by part n1
+      n3: X subset alpha and X != empty                       by both n3a, n3b
+      n4: buen_orden(pert(alpha), alpha)                      by apply prop_ordinal_buen_orden(alpha), n2
+      n5: ord_total(pert(alpha), alpha)
+          and (forall X: X subset alpha and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in pert(alpha)))
+          by apply def buen_orden(pert(alpha), alpha), n4
+      n6: forall X: X subset alpha and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in pert(alpha))
+          by part n5
+      n7: X subset alpha and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in pert(alpha))
+          by n6(X)
+      n8: exists m: m in X and (forall x: x in X -> not tuple(x, m) in pert(alpha))  by apply n7, n3
+      n9: X subset alpha                                      by n3a
+      n10: forall z: z in X -> z in alpha                     by apply def subset(X, alpha), n3a
+      box b11a: let m; assume n11: m in X and (forall x: x in X -> not tuple(x, m) in pert(alpha))
+        n12: forall x: x in X -> not tuple(x, m) in pert(alpha)  by part n11
+        box b13a: let x
+          n13: x in X -> not tuple(x, m) in pert(alpha)       by n12(x)
+          n14: tuple(x, m) in pert(alpha) <-> (x in alpha and m in alpha) and x in m
+              by prop_pertenencia_par(x, m, alpha)
+          n15: x in X -> x in alpha                           by n10(x)
+          n16: m in X -> m in alpha                           by n10(m)
+          box b17a: assume n17a: x in X
+            box b17b: assume n17b: x in m
+              n17c: x in alpha                                by apply n15, n17a
+              n17d: m in X                                    by part n11
+              n17e: m in alpha                                by apply n16, n17d
+              n17f: x in alpha and m in alpha                 by both n17c, n17e
+              n17g: (x in alpha and m in alpha) and x in m    by both n17f, n17b
+              n17h: tuple(x, m) in pert(alpha)                by apply n14, n17g
+              n17i: false                                     by apply n13, n17a, n17h
+            n17j: not x in m                                  by intro b17b
+          n17: x in X -> not x in m                           by intro b17a
+        n18: forall x: x in X -> not x in m                   by intro b13a
+        n19a: m in X                                          by part n11
+        n19: m in X and (forall x: x in X -> not x in m)      by both n19a, n18
+        n20: exists m: m in X and (forall x: x in X -> not x in m)  by witness m for n19
+      n21: exists m: m in X and (forall x: x in X -> not x in m)  by obtain n8, b11a
+    n22: (ordinal(alpha) and X subset alpha) and X != empty -> exists m: m in X
+        and (forall x: x in X -> not x in m)
+        by intro b1b
+qed by intro b1a

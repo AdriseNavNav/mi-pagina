@@ -1,0 +1,57 @@
+# teo:particion-cociente
+# Teorema
+theorem teo_particion_cociente: forall Pi, A: particion(Pi, A) -> cociente(A, rel_part(Pi)) = Pi
+proof
+  box b1a: let Pi, A
+    box b1b: assume n1: particion(Pi, A)
+      n2: (not empty in Pi and union(Pi) = A)
+          and (forall X, Y: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty)
+          by apply def particion(Pi, A), n1
+      n3: not empty in Pi                                     by part n2
+      n4: union(Pi) = A                                       by part n2
+      n5: rel_part(Pi) subset prod(A, A)                      by apply lema_particion_contenida(Pi, A), n1
+      box b6a: let Y
+        n6: Y in cociente(A, rel_part(Pi)) <-> exists a: a in A and Y = clase(a, rel_part(Pi))
+            by apply prop_cociente_elementos(A, rel_part(Pi), Y), n5
+        box b7a: assume n7: Y in cociente(A, rel_part(Pi))
+          n8: exists a: a in A and Y = clase(a, rel_part(Pi))  by apply n6, n7
+          box b9a: let a; assume n9: a in A and Y = clase(a, rel_part(Pi))
+            n10: a in A                                       by part n9
+            n11: Y = clase(a, rel_part(Pi))                   by part n9
+            n12: a in union(Pi)                               by rewrite n4, n10
+            n13: exists X: X in Pi and a in X                 by apply prop_union_general_elementos(Pi, a), n12
+            box b14a: let X; assume n14: X in Pi and a in X
+              n15: X in Pi                                    by part n14
+              n16: a in X                                     by part n14
+              n17a: particion(Pi, A) and X in Pi              by both n1, n15
+              n17b: (particion(Pi, A) and X in Pi) and a in X  by both n17a, n16
+              n17: clase(a, rel_part(Pi)) = X                 by apply lema_particion_clase(Pi, A, X, a), n17b
+              n18: Y = X                                      by rewrite n11, n17
+              n19: Y in Pi                                    by rewrite n18, n15
+            n20: Y in Pi                                      by obtain n13, b14a
+          n21: Y in Pi                                        by obtain n8, b9a
+        box b22a: assume n22: Y in Pi
+          box b23a: assume n23: Y = empty
+            n24: empty in Pi                                  by rewrite n23, n22
+            n25: false                                        by apply n3, n24
+          n26: Y != empty                                     by intro b23a
+          n27: exists z: z in Y                               by apply prop_no_vacio(Y), n26
+          box b28a: let a; assume n28: a in Y
+            n29: Y in Pi and a in Y                           by both n22, n28
+            n30: exists X: X in Pi and a in X                 by witness Y for n29
+            n31: a in union(Pi)                               by apply prop_union_general_elementos(Pi, a), n30
+            n32: a in A                                       by rewrite n4, n31
+            n33a: particion(Pi, A) and Y in Pi                by both n1, n22
+            n33b: (particion(Pi, A) and Y in Pi) and a in Y   by both n33a, n28
+            n33: clase(a, rel_part(Pi)) = Y                   by apply lema_particion_clase(Pi, A, Y, a), n33b
+            n34: Y = Y                                        by refl
+            n35: Y = clase(a, rel_part(Pi))                   by rewrite n33, n34
+            n36: a in A and Y = clase(a, rel_part(Pi))        by both n32, n35
+            n37: exists a: a in A and Y = clase(a, rel_part(Pi))  by witness a for n36
+            n38: Y in cociente(A, rel_part(Pi))               by apply n6, n37
+          n39: Y in cociente(A, rel_part(Pi))                 by obtain n27, b28a
+        n40: Y in cociente(A, rel_part(Pi)) <-> Y in Pi       by iff b7a, b22a
+      n41: forall Y: Y in cociente(A, rel_part(Pi)) <-> Y in Pi  by intro b6a
+      n42: cociente(A, rel_part(Pi)) = Pi                     by apply Ext(cociente(A, rel_part(Pi)), Pi), n41
+    n43: particion(Pi, A) -> cociente(A, rel_part(Pi)) = Pi   by intro b1b
+qed by intro b1a

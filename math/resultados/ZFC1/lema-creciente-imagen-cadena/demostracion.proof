@@ -1,0 +1,120 @@
+# lema:creciente-imagen-cadena
+# Lema
+theorem lema_creciente_imagen_cadena: forall R, P, xi, h:
+    (((reflexiva(R, P) and ordinal(xi)) and fun(h)) and (forall zeta: zeta in xi -> val(h, zeta) in P))
+    and (forall zeta, eta: zeta in eta and eta in xi -> tuple(val(h, zeta), val(h, eta)) in R)
+    -> im(restr(h, xi)) subset P and cadena(im(restr(h, xi)), R)
+proof
+  box b1a: let R, P, xi, h
+    box b1b: assume n1:
+        (((reflexiva(R, P) and ordinal(xi)) and fun(h))
+        and (forall zeta: zeta in xi -> val(h, zeta) in P))
+        and (forall zeta, eta: zeta in eta and eta in xi -> tuple(val(h, zeta), val(h, eta)) in R)
+      n2: reflexiva(R, P)                                     by part n1
+      n3: ordinal(xi)                                         by part n1
+      n4: fun(h)                                              by part n1
+      n5: forall zeta: zeta in xi -> val(h, zeta) in P        by part n1
+      n6: forall zeta, eta: zeta in eta and eta in xi -> tuple(val(h, zeta), val(h, eta)) in R  by part n1
+      n7: forall a: a in P -> tuple(a, a) in R                by apply def reflexiva(R, P), n2
+      box b8a: let y
+        box b8b: assume n8: y in im(restr(h, xi))
+          n9a: fun(h) and y in im(restr(h, xi))               by both n4, n8
+          n9: exists zeta: (zeta in xi and zeta in dom(h)) and y = val(h, zeta)
+              by apply lema_imagen_anteriores(h, y, xi), n9a
+          box b10a: let zeta; assume n10: (zeta in xi and zeta in dom(h)) and y = val(h, zeta)
+            n11: zeta in xi -> val(h, zeta) in P              by n5(zeta)
+            n12a: zeta in xi                                  by part n10
+            n12: val(h, zeta) in P                            by apply n11, n12a
+            n13: y = val(h, zeta)                             by part n10
+            n14: y in P                                       by rewrite n13, n12
+          n15: y in P                                         by obtain n9, b10a
+        n16: y in im(restr(h, xi)) -> y in P                  by intro b8b
+      n17: forall y: y in im(restr(h, xi)) -> y in P          by intro b8a
+      n18: im(restr(h, xi)) subset P                          by apply def subset(im(restr(h, xi)), P), n17
+      box b19a: let y, z
+        box b19b: assume n19: y in im(restr(h, xi)) and z in im(restr(h, xi))
+          n20: y in im(restr(h, xi))                          by part n19
+          n21: z in im(restr(h, xi))                          by part n19
+          n22a: fun(h) and y in im(restr(h, xi))              by both n4, n20
+          n22: exists zeta: (zeta in xi and zeta in dom(h)) and y = val(h, zeta)
+              by apply lema_imagen_anteriores(h, y, xi), n22a
+          n23a: fun(h) and z in im(restr(h, xi))              by both n4, n21
+          n23: exists zeta: (zeta in xi and zeta in dom(h)) and z = val(h, zeta)
+              by apply lema_imagen_anteriores(h, z, xi), n23a
+          box b24a: let zeta; assume n24: (zeta in xi and zeta in dom(h)) and y = val(h, zeta)
+            box b25a: let eta; assume n25: (eta in xi and eta in dom(h)) and z = val(h, eta)
+              n26: zeta in xi                                 by part n24
+              n27: eta in xi                                  by part n25
+              n28: y = val(h, zeta)                           by part n24
+              n29: z = val(h, eta)                            by part n25
+              box b30a: assume n30a: not ((zeta in eta or zeta = eta) or eta in zeta)
+                box b30b: assume n30b: zeta in eta
+                  n30c: zeta in eta or zeta = eta             by either n30b
+                  n30d: (zeta in eta or zeta = eta) or eta in zeta  by either n30c
+                  n30e: false                                 by apply n30a, n30d
+                n30f: not zeta in eta                         by intro b30b
+                box b30c: assume n30g: zeta = eta
+                  n30h: zeta in eta or zeta = eta             by either n30g
+                  n30i: (zeta in eta or zeta = eta) or eta in zeta  by either n30h
+                  n30j: false                                 by apply n30a, n30i
+                n30k: zeta != eta                             by intro b30c
+                box b30d: assume n30l: eta in zeta
+                  n30m: (zeta in eta or zeta = eta) or eta in zeta  by either n30l
+                  n30n: false                                 by apply n30a, n30m
+                n30o: not eta in zeta                         by intro b30d
+                box b30e: assume n30p: eta < zeta
+                  n30q: eta in zeta                           by apply def <(eta, zeta), n30p
+                  n30r: false                                 by apply n30o, n30q
+                n30s: not eta < zeta                          by intro b30e
+                n30t: ordinal(xi) and eta in xi               by both n3, n27
+                n30u: ordinal(eta)                            by apply lem_elemento_ordinal(xi, eta), n30t
+                n30v: ordinal(xi) and zeta in xi              by both n3, n26
+                n30w: ordinal(zeta)                           by apply lem_elemento_ordinal(xi, zeta), n30v
+                n30x: zeta <= eta                             by apply aux_odn_nm(eta, zeta), n30u, n30w, n30s
+                n30y: zeta < eta                              by apply aux_ord_dn(zeta, eta), n30x, n30k
+                n30z: zeta in eta                             by apply def <(zeta, eta), n30y
+                n30aa: false                                  by apply n30f, n30z
+              n30: (zeta in eta or zeta = eta) or eta in zeta  by contradiction b30a
+              n31: zeta in eta and eta in xi -> tuple(val(h, zeta), val(h, eta)) in R  by n6(zeta, eta)
+              n32: eta in zeta and zeta in xi -> tuple(val(h, eta), val(h, zeta)) in R  by n6(eta, zeta)
+              n33: zeta in xi -> val(h, zeta) in P            by n5(zeta)
+              n34: val(h, zeta) in P -> tuple(val(h, zeta), val(h, zeta)) in R  by n7(val(h, zeta))
+              n35a: val(h, zeta) in P                         by apply n33, n26
+              n35: tuple(val(h, zeta), val(h, zeta)) in R     by apply n34, n35a
+              box b36a: assume n36: zeta = eta
+                n37: tuple(val(h, zeta), val(h, eta)) in R    by rewrite n36, n35
+              n38: zeta = eta -> tuple(val(h, zeta), val(h, eta)) in R  by intro b36a
+              box b39a: assume n39a: zeta in eta
+                n39b: zeta in eta and eta in xi               by both n39a, n27
+                n39c: tuple(val(h, zeta), val(h, eta)) in R   by apply n31, n39b
+                n39d: tuple(val(h, zeta), val(h, eta)) in R or tuple(val(h, eta), val(h, zeta)) in R
+                    by either n39c
+              box b39b: assume n39e: zeta = eta
+                n39f: tuple(val(h, zeta), val(h, eta)) in R   by apply n38, n39e
+                n39g: tuple(val(h, zeta), val(h, eta)) in R or tuple(val(h, eta), val(h, zeta)) in R
+                    by either n39f
+              box b39c: assume n39h: eta in zeta
+                n39i: eta in zeta and zeta in xi              by both n39h, n26
+                n39j: tuple(val(h, eta), val(h, zeta)) in R   by apply n32, n39i
+                n39k: tuple(val(h, zeta), val(h, eta)) in R or tuple(val(h, eta), val(h, zeta)) in R
+                    by either n39j
+              n39: tuple(val(h, zeta), val(h, eta)) in R or tuple(val(h, eta), val(h, zeta)) in R
+                  by cases n30, b39a, b39b, b39c
+              n40a: tuple(y, val(h, eta)) in R or tuple(val(h, eta), val(h, zeta)) in R  by rewrite n28, n39
+              n40b: tuple(y, z) in R or tuple(z, val(h, zeta)) in R  by rewrite n29, n40a
+              n40: tuple(y, z) in R or tuple(z, y) in R       by rewrite n28, n40b
+            n41: tuple(y, z) in R or tuple(z, y) in R         by obtain n23, b25a
+          n42: tuple(y, z) in R or tuple(z, y) in R           by obtain n22, b24a
+        n43: y in im(restr(h, xi)) and z in im(restr(h, xi)) -> tuple(y, z) in R or tuple(z, y) in R
+            by intro b19b
+      n44: forall y, z: y in im(restr(h, xi)) and z in im(restr(h, xi)) -> tuple(y, z) in R
+          or tuple(z, y) in R
+          by intro b19a
+      n45: cadena(im(restr(h, xi)), R)                        by apply def cadena(im(restr(h, xi)), R), n44
+      n46: im(restr(h, xi)) subset P and cadena(im(restr(h, xi)), R)  by both n18, n45
+    n47: (((reflexiva(R, P) and ordinal(xi)) and fun(h))
+        and (forall zeta: zeta in xi -> val(h, zeta) in P))
+        and (forall zeta, eta: zeta in eta and eta in xi -> tuple(val(h, zeta), val(h, eta)) in R)
+        -> im(restr(h, xi)) subset P and cadena(im(restr(h, xi)), R)
+        by intro b1b
+qed by intro b1a

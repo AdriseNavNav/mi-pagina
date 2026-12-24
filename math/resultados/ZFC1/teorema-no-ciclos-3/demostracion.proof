@@ -1,0 +1,53 @@
+# teo:no-ciclos-3
+# Teorema
+theorem teo_no_ciclos_3: forall x, y, z: not ((x in y and y in z) and z in x)
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: (x in y and y in z) and z in x
+      n2: x in y                                              by part n1
+      n3: y in z                                              by part n1
+      n4: z in x                                              by part n1
+      n5: x in (pair(x, y) cup pair(z, z)) <-> (x = x or x = y) or x = z  by prop_trio_elementos(x, y, z, x)
+      n6: y in (pair(x, y) cup pair(z, z)) <-> (y = x or y = y) or y = z  by prop_trio_elementos(x, y, z, y)
+      n7: z in (pair(x, y) cup pair(z, z)) <-> (z = x or z = y) or z = z  by prop_trio_elementos(x, y, z, z)
+      n8: x = x                                               by refl
+      n9: y = y                                               by refl
+      n10: z = z                                              by refl
+      n11a: x = x or x = y                                    by either n8
+      n11b: (x = x or x = y) or x = z                         by either n11a
+      n11: x in (pair(x, y) cup pair(z, z))                   by apply n5, n11b
+      n12a: y = x or y = y                                    by either n9
+      n12b: (y = x or y = y) or y = z                         by either n12a
+      n12: y in (pair(x, y) cup pair(z, z))                   by apply n6, n12b
+      n13a: (z = x or z = y) or z = z                         by either n10
+      n13: z in (pair(x, y) cup pair(z, z))                   by apply n7, n13a
+      n14: exists u: u in (pair(x, y) cup pair(z, z))         by witness x for n11
+      n15: exists u: u in (pair(x, y) cup pair(z, z))
+          and not (exists w: w in u and w in (pair(x, y) cup pair(z, z)))
+          by apply Fund(pair(x, y) cup pair(z, z)), n14
+      box b16a: let u; assume n16: u in (pair(x, y) cup pair(z, z))
+          and not (exists w: w in u and w in (pair(x, y) cup pair(z, z)))
+        n17: u in (pair(x, y) cup pair(z, z))                 by part n16
+        n18: not (exists w: w in u and w in (pair(x, y) cup pair(z, z)))  by part n16
+        n19: (u = x or u = y) or u = z                        by apply prop_trio_elementos(x, y, z, u), n17
+        box b20a: assume n20: u = x or u = y
+          box b21a: assume n21: u = x
+            n22: z in u                                       by rewrite n21, n4
+            n23: z in u and z in (pair(x, y) cup pair(z, z))  by both n22, n13
+            n24: exists w: w in u and w in (pair(x, y) cup pair(z, z))  by witness z for n23
+            n25: false                                        by apply n18, n24
+          box b26a: assume n26: u = y
+            n27: x in u                                       by rewrite n26, n2
+            n28: x in u and x in (pair(x, y) cup pair(z, z))  by both n27, n11
+            n29: exists w: w in u and w in (pair(x, y) cup pair(z, z))  by witness x for n28
+            n30: false                                        by apply n18, n29
+          n31: false                                          by cases n20, b21a, b26a
+        box b32a: assume n32: u = z
+          n33: y in u                                         by rewrite n32, n3
+          n34: y in u and y in (pair(x, y) cup pair(z, z))    by both n33, n12
+          n35: exists w: w in u and w in (pair(x, y) cup pair(z, z))  by witness y for n34
+          n36: false                                          by apply n18, n35
+        n37: false                                            by cases n19, b20a, b32a
+      n38: false                                              by obtain n15, b16a
+    n39: not ((x in y and y in z) and z in x)                 by intro b1b
+qed by intro b1a

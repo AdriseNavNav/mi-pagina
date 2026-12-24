@@ -1,0 +1,51 @@
+# prop:alef-menor-igual-bet
+# Proposición
+theorem prop_alef_menor_igual_bet: forall alpha: ordinal(alpha) -> alef(alpha) <= bet(alpha)
+proof
+  box b1a: let alpha
+    n1: alef(0) = omega                                       by prop_alef_cero
+    n2: bet(0) = omega                                        by prop_bet_cero
+    n3: omega <= omega                                        by aux_ord_refl(omega)
+    n4a: alef(0) <= omega                                     by rewrite n1, n3
+    n4: alef(0) <= bet(0)                                     by rewrite n2, n4a
+    box b5a: let xi
+      box b5b: assume n5: ordinal(xi) and alef(xi) <= bet(xi)
+        n6: ordinal(xi)                                       by part n5
+        n7: alef(xi) <= bet(xi)                               by part n5
+        n8: cardinal(alef(xi))                                by apply teo_alef_es_cardinal(xi), n6
+        n9: cardinal(bet(xi))                                 by apply teo_bet_es_cardinal(xi), n6
+        n10: bet(xi) < pot_card(2, bet(xi))                   by apply teo_cantor_cardinales(bet(xi)), n9
+        n11: cardinal(pot_card(2, bet(xi)))                   by prop_potencia_cardinal_es_cardinal(2, bet(xi))
+        n12a: ordinal(pot_card(2, bet(xi)))                   by apply prop_cardinal_es_ordinal(pot_card(2, bet(xi))), n11
+        n12: alef(xi) < pot_card(2, bet(xi))
+            by apply aux_odn_tr_md(pot_card(2, bet(xi)), alef(xi), bet(xi)), n12a, n7, n10
+        n13a: cardinal(pot_card(2, bet(xi))) and alef(xi) < pot_card(2, bet(xi))  by both n11, n12
+        n13: hartogs(alef(xi)) <= pot_card(2, bet(xi))
+            by apply prop_cardinal_siguiente_minimo(pot_card(2, bet(xi)), alef(xi)), n13a
+        n14: alef(suc(xi)) = hartogs(alef(xi))                by apply prop_alef_sucesor(xi), n6
+        n15: bet(suc(xi)) = pot_card(2, bet(xi))              by apply prop_bet_sucesor(xi), n6
+        n16a: alef(suc(xi)) <= pot_card(2, bet(xi))           by rewrite n14, n13
+        n16: alef(suc(xi)) <= bet(suc(xi))                    by rewrite n15, n16a
+      n17: ordinal(xi) and alef(xi) <= bet(xi) -> alef(suc(xi)) <= bet(suc(xi))  by intro b5b
+    n18: forall alpha: ordinal(alpha) and alef(alpha) <= bet(alpha) -> alef(suc(alpha)) <= bet(suc(alpha))
+        by intro b5a
+    box b19a: let xi
+      n19: limite(xi) and (forall beta: beta in xi -> alef(beta) <= bet(beta)) -> alef(xi) <= bet(xi)
+          by lema_alef_bet_limite(xi)
+    n20: forall alpha: limite(alpha) and (forall beta: beta in alpha -> alef(beta) <= bet(beta))
+        -> alef(alpha) <= bet(alpha)
+        by intro b19a
+    n21a: alef(0) <= bet(0)
+        and (forall alpha: ordinal(alpha) and alef(alpha) <= bet(alpha)
+        -> alef(suc(alpha)) <= bet(suc(alpha)))
+        by both n4, n18
+    n21: (alef(0) <= bet(0)
+        and (forall alpha: ordinal(alpha) and alef(alpha) <= bet(alpha)
+        -> alef(suc(alpha)) <= bet(suc(alpha))))
+        and (forall alpha: limite(alpha) and (forall beta: beta in alpha -> alef(beta) <= bet(beta))
+        -> alef(alpha) <= bet(alpha))
+        by both n21a, n20
+    n22: forall alpha: ordinal(alpha) -> alef(alpha) <= bet(alpha)
+        by apply cor_induccion_transfinita_casos{x => alef(x) <= bet(x)}, n21
+    n23: ordinal(alpha) -> alef(alpha) <= bet(alpha)          by n22(alpha)
+qed by intro b1a

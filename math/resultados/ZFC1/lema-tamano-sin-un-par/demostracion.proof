@@ -1,0 +1,34 @@
+# lema:tamano-sin-un-par
+# Lema
+theorem lema_tamano_sin_un_par: forall A, n, w, I: (forall p: p in A -> dominado(p, suc(n))) -> forall r:
+    r in sep{x => not w in x and (x cup pair(w, w)) in A}(fun_fin(I)) -> dominado(r, n)
+proof
+  box b1a: let A, n, w, I
+    box b1b: assume n1: forall p: p in A -> dominado(p, suc(n))
+      box b2a: let r
+        box b2b: assume n2: r in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+          n3: r in fun_fin(I) and (not w in r and (r cup pair(w, w)) in A)
+              by apply prop_separacion_elementos{x => not w in x and (x cup pair(w, w)) in A}(fun_fin(I),
+                  r), n2
+          n4: not w in r                                      by part n3
+          n5: (r cup pair(w, w)) in A                         by part n3
+          n6: (r cup pair(w, w)) in A -> dominado(r cup pair(w, w), suc(n))  by n1(r cup pair(w, w))
+          n7: dominado(r cup pair(w, w), suc(n))              by apply n6, n5
+          n8: w in pair(w, w)                                 by prop_unitario_pertenece(w)
+          n9: pair(w, w) subset (r cup pair(w, w))            by cor_union_contiene_der(r, pair(w, w))
+          n10a: pair(w, w) subset (r cup pair(w, w)) and w in pair(w, w)  by both n9, n8
+          n10: w in (r cup pair(w, w))
+              by apply lema_elemento_de_contenido(pair(w, w), r cup pair(w, w), w), n10a
+          n11: dominado(r cup pair(w, w), suc(n)) and w in (r cup pair(w, w))  by both n7, n10
+          n12: dominado(dif(r cup pair(w, w), pair(w, w)), n)
+              by apply prop_quitar_elemento_dominacion(r cup pair(w, w), n, w), n11
+          n13: dif(r cup pair(w, w), pair(w, w)) = r          by apply lema_quitar_lo_anadido(w, r), n4
+          n14: dominado(r, n)                                 by rewrite n13, n12
+        n15: r in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) -> dominado(r, n)
+            by intro b2b
+      n16: forall r: r in sep{r' => not w in r' and (r' cup pair(w, w)) in A}(fun_fin(I)) -> dominado(r, n)
+          by intro b2a
+    n17: (forall p: p in A -> dominado(p, suc(n))) -> forall r:
+        r in sep{r' => not w in r' and (r' cup pair(w, w)) in A}(fun_fin(I)) -> dominado(r, n)
+        by intro b1b
+qed by intro b1a

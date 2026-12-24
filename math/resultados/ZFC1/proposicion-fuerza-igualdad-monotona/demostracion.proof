@@ -1,0 +1,72 @@
+# prop:fuerza-igualdad-monotona
+# Proposición
+theorem prop_fuerza_igualdad_monotona: forall P, R, p, x, y, u: (ord_cond(P, R) and p in fuer_ig(R, x, y))
+    and tuple(u, p) in R -> u in fuer_ig(R, x, y)
+proof
+  box b1a: let P, R, p, x, y, u
+    box b1b: assume n1: (ord_cond(P, R) and p in fuer_ig(R, x, y)) and tuple(u, p) in R
+      n2: ord_cond(P, R)                                      by part n1
+      n3: p in fuer_ig(R, x, y)                               by part n1
+      n4: tuple(u, p) in R                                    by part n1
+      n5: (p in P and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, y)))
+          and (forall c, r, q: (tuple(c, r) in y and tuple(q, p) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, x))
+          by apply teo_fuerza_igualdad_por_pertenencia(P, R, p, x, y), n2, n3
+      n6: forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, y)
+          by part n5
+      n7: forall c, r, q: (tuple(c, r) in y and tuple(q, p) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, x)
+          by part n5
+      n8a: ord_cond(P, R) and tuple(u, p) in R                by both n2, n4
+      n8: u in P and p in P                                   by apply lema_condiciones_relacionadas(P, R, u, p), n8a
+      box b9a: let c, r, q
+        box b9b: assume n9: (tuple(c, r) in x and tuple(q, u) in R) and tuple(q, r) in R
+          n10: tuple(q, u) in R                               by part n9
+          n11a: ord_cond(P, R) and tuple(q, u) in R           by both n2, n10
+          n11b: (ord_cond(P, R) and tuple(q, u) in R) and tuple(u, p) in R  by both n11a, n4
+          n11: tuple(q, p) in R                               by apply prop_condicion_transitiva(P, R, q, u, p), n11b
+          n12: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> q in fuer_per(R, c, y)
+              by n6(c, r, q)
+          n13a: tuple(c, r) in x                              by part n9
+          n13b: tuple(c, r) in x and tuple(q, p) in R         by both n13a, n11
+          n13c: tuple(q, r) in R                              by part n9
+          n13d: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R  by both n13b, n13c
+          n13: q in fuer_per(R, c, y)                         by apply n12, n13d
+        n14: (tuple(c, r) in x and tuple(q, u) in R) and tuple(q, r) in R -> q in fuer_per(R, c, y)
+            by intro b9b
+      n15: forall c, r, q: (tuple(c, r) in x and tuple(q, u) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, y)
+          by intro b9a
+      box b16a: let c, r, q
+        box b16b: assume n16: (tuple(c, r) in y and tuple(q, u) in R) and tuple(q, r) in R
+          n17: tuple(q, u) in R                               by part n16
+          n18a: ord_cond(P, R) and tuple(q, u) in R           by both n2, n17
+          n18b: (ord_cond(P, R) and tuple(q, u) in R) and tuple(u, p) in R  by both n18a, n4
+          n18: tuple(q, p) in R                               by apply prop_condicion_transitiva(P, R, q, u, p), n18b
+          n19: (tuple(c, r) in y and tuple(q, p) in R) and tuple(q, r) in R -> q in fuer_per(R, c, x)
+              by n7(c, r, q)
+          n20a: tuple(c, r) in y                              by part n16
+          n20b: tuple(c, r) in y and tuple(q, p) in R         by both n20a, n18
+          n20c: tuple(q, r) in R                              by part n16
+          n20d: (tuple(c, r) in y and tuple(q, p) in R) and tuple(q, r) in R  by both n20b, n20c
+          n20: q in fuer_per(R, c, x)                         by apply n19, n20d
+        n21: (tuple(c, r) in y and tuple(q, u) in R) and tuple(q, r) in R -> q in fuer_per(R, c, x)
+            by intro b16b
+      n22: forall c, r, q: (tuple(c, r) in y and tuple(q, u) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, x)
+          by intro b16a
+      n23a: u in P                                            by part n8
+      n23b: u in P and (forall c, r, q: (tuple(c, r) in x and tuple(q, u) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, y))
+          by both n23a, n15
+      n23: (u in P and (forall c, r, q: (tuple(c, r) in x and tuple(q, u) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, y)))
+          and (forall c, r, q: (tuple(c, r) in y and tuple(q, u) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, x))
+          by both n23b, n22
+      n24: u in fuer_ig(R, x, y)                              by apply teo_fuerza_igualdad_por_pertenencia(P, R, u, x, y), n2, n23
+    n25: (ord_cond(P, R) and p in fuer_ig(R, x, y)) and tuple(u, p) in R -> u in fuer_ig(R, x, y)
+        by intro b1b
+qed by intro b1a

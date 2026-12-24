@@ -1,0 +1,109 @@
+# lema:cierre-cerrado
+# Lema
+theorem lema_cierre_cerrado: forall H, A, X, k, s:
+    ((app(H, finseq(A), A) and X subset A)
+    and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+    and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))))
+    and s in finseq(union(im(k))) -> val(H, s) in union(im(k))
+proof
+  box b1a: let H, A, X, k, s
+    box b1b: assume n1:
+        ((app(H, finseq(A), A) and X subset A)
+        and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+        and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))))
+        and s in finseq(union(im(k)))
+      n2: app(H, finseq(A), A)                                by part n1
+      n3: X subset A                                          by part n1
+      n4: ((fun(k) and dom(k) = omega) and val(k, 0) = X)
+          and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))
+          by part n1
+      n5: s in finseq(union(im(k)))                           by part n1
+      n6: fun(k)                                              by part n1
+      n7: dom(k) = omega                                      by part n1
+      n8: forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))  by part n1
+      box b9a: let n
+        box b9b: assume n9: n in omega
+          n10: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))  by n8(n)
+          n11: val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))  by apply n10, n9
+          n12: val(k, n) subset (val(k, n) cup imagen(H, finseq(val(k, n))))
+              by prop_union_contiene(val(k, n), imagen(H, finseq(val(k, n))))
+          n13: val(k, n) subset val(k, suc(n))                by rewrite n11, n12
+        n14: n in omega -> val(k, n) subset val(k, suc(n))    by intro b9b
+      n15: forall n: n in omega -> val(k, n) subset val(k, suc(n))  by intro b9a
+      n16a: fun(k) and dom(k) = omega                         by part n1
+      n16b: (fun(k) and dom(k) = omega) and (forall n: n in omega -> val(k, n) subset val(k, suc(n)))
+          by both n16a, n15
+      n16: forall Y: finito(Y) -> Y subset union(im(k)) -> exists m: m in omega and Y subset val(k, m)
+          by apply lema_finito_en_union_creciente(k), n16b
+      n17: dom(s) in omega and app(s, dom(s), union(im(k)))
+          by apply lema_sucesion_dominio(s, union(im(k))), n5
+      n18: dom(s) in omega                                    by part n17
+      n19: app(s, dom(s), union(im(k)))                       by part n17
+      n20: (fun(s) and dom(s) = dom(s)) and im(s) subset union(im(k))
+          by apply def app(s, dom(s), union(im(k))), n19
+      n21: fun(s)                                             by part n20
+      n22: im(s) subset union(im(k))                          by part n20
+      n23: finito(dom(s))                                     by apply prop_natural_finito(dom(s)), n18
+      n24: dom(s) subset dom(s)                               by prop_inclusion_reflexiva(dom(s))
+      n25a: fun(s) and dom(s) subset dom(s)                   by both n21, n24
+      n25b: (fun(s) and dom(s) subset dom(s)) and finito(dom(s))  by both n25a, n23
+      n25: finito(im(s))                                      by apply lema_imagen_finita(s, dom(s)), n25b
+      n26: finito(im(s)) -> im(s) subset union(im(k)) -> exists m: m in omega and im(s) subset val(k, m)
+          by n16(im(s))
+      n27: exists m: m in omega and im(s) subset val(k, m)    by apply n26, n25, n22
+      n28: forall y: y in union(im(k)) <-> exists x: x in omega and y in val(k, x)
+          by apply lema_union_de_los_valores(k, omega), n16a
+      n29a: (app(H, finseq(A), A) and X subset A)
+          and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+          and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))))
+          by part n1
+      n29: forall n: n in omega -> val(k, n) subset A         by apply lema_cierre_contenido(H, A, X, k), n29a
+      box b30a: let m; assume n30: m in omega and im(s) subset val(k, m)
+        n31: m in omega                                       by part n30
+        n32: im(s) subset val(k, m)                           by part n30
+        n33: dom(s) = dom(s)                                  by part n20
+        n34a: fun(s) and dom(s) = dom(s)                      by part n20
+        n34: (fun(s) and dom(s) = dom(s)) and im(s) subset val(k, m)  by both n34a, n32
+        n35: app(s, dom(s), val(k, m))                        by apply def app(s, dom(s), val(k, m)), n34
+        n36: dom(s) in omega and app(s, dom(s), val(k, m))    by both n18, n35
+        n37: exists n: n in omega and app(s, n, val(k, m))    by witness dom(s) for n36
+        n38: s in finseq(val(k, m))                           by apply prop_sucesiones_finitas_elementos(s, val(k, m)), n37
+        n39: m in omega -> val(k, m) subset A                 by n29(m)
+        n40: val(k, m) subset A                               by apply n39, n31
+        n41: finseq(val(k, m)) subset finseq(A)               by apply lema_sucesiones_monotonas(val(k, m), A), n40
+        n42a: finseq(val(k, m)) subset finseq(A) and s in finseq(val(k, m))  by both n41, n38
+        n42: s in finseq(A)                                   by apply lema_elemento_de_contenido(finseq(val(k, m)), finseq(A), s), n42a
+        n43: (fun(H) and dom(H) = finseq(A)) and im(H) subset A  by apply def app(H, finseq(A), A), n2
+        n44: fun(H)                                           by part n43
+        n45: dom(H) = finseq(A)                               by part n43
+        n46: s in dom(H)                                      by rewrite n45, n42
+        n47a: fun(H) and s in dom(H)                          by both n44, n46
+        n47: tuple(s, val(H, s)) in H                         by apply prop_valor_par(H, s), n47a
+        n48: s in finseq(val(k, m)) and tuple(s, val(H, s)) in H  by both n38, n47
+        n49: exists x: x in finseq(val(k, m)) and tuple(x, val(H, s)) in H  by witness s for n48
+        n50: val(H, s) in imagen(H, finseq(val(k, m)))
+            by apply prop_imagen_conjunto_elementos(H, finseq(val(k, m)), val(H, s)), n49
+        n51: imagen(H, finseq(val(k, m))) subset (val(k, m) cup imagen(H, finseq(val(k, m))))
+            by cor_union_contiene_der(val(k, m), imagen(H, finseq(val(k, m))))
+        n52a: imagen(H, finseq(val(k, m))) subset (val(k, m) cup imagen(H, finseq(val(k, m))))
+            and val(H, s) in imagen(H, finseq(val(k, m)))
+            by both n51, n50
+        n52: val(H, s) in (val(k, m) cup imagen(H, finseq(val(k, m))))
+            by apply lema_elemento_de_contenido(imagen(H, finseq(val(k, m))),
+                val(k, m) cup imagen(H, finseq(val(k, m))), val(H, s)), n52a
+        n53: m in omega -> val(k, suc(m)) = (val(k, m) cup imagen(H, finseq(val(k, m))))  by n8(m)
+        n54: val(k, suc(m)) = (val(k, m) cup imagen(H, finseq(val(k, m))))  by apply n53, n31
+        n55: val(H, s) in val(k, suc(m))                      by rewrite n54, n52
+        n56: suc(m) in omega                                  by apply prop_sucesor_en_omega(m), n31
+        n57: suc(m) in omega and val(H, s) in val(k, suc(m))  by both n56, n55
+        n58: exists x: x in omega and val(H, s) in val(k, x)  by witness suc(m) for n57
+        n59: val(H, s) in union(im(k)) <-> exists x: x in omega and val(H, s) in val(k, x)
+            by n28(val(H, s))
+        n60: val(H, s) in union(im(k))                        by apply n59, n58
+      n61: val(H, s) in union(im(k))                          by obtain n27, b30a
+    n62: ((app(H, finseq(A), A) and X subset A)
+        and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+        and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))))
+        and s in finseq(union(im(k))) -> val(H, s) in union(im(k))
+        by intro b1b
+qed by intro b1a

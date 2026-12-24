@@ -1,0 +1,234 @@
+# teo:reflexion-bien-fundados
+# Teorema
+theorem teo_reflexion_bien_fundados[P(_, _)]: forall epsilon: ordinal(epsilon) -> exists lambda:
+    (limite(lambda) and epsilon in lambda)
+    and (forall x: x in niv(lambda) -> (exists y: bien_fundado(y) and P(x, y)) -> exists y:
+    y in niv(lambda) and P(x, y))
+proof
+  box b1a: let epsilon
+    box b1b: assume n1: ordinal(epsilon)
+      box b2a: let alpha, beta
+        box b2b: assume n2: ordinal(beta) and alpha <= beta
+          n3: ordinal(beta)                                   by part n2
+          n4: alpha <= beta                                   by part n2
+          n5a: ordinal(alpha)                                 by apply lema_menor_igual_ordinal(beta, alpha), n2
+          n5b: ordinal(alpha) and ordinal(beta)               by both n5a, n3
+          n5c: (ordinal(alpha) and ordinal(beta)) and alpha <= beta  by both n5b, n4
+          n5: niv(alpha) subset niv(beta)                     by apply teo_niveles_crecientes(alpha, beta), n5c
+        n6: ordinal(beta) and alpha <= beta -> niv(alpha) subset niv(beta)  by intro b2b
+      n7: forall alpha, beta: ordinal(beta) and alpha <= beta -> niv(alpha) subset niv(beta)  by intro b2a
+      box b8a: let lambda
+        box b8b: assume n8: limite(lambda)
+          box b9a: let x
+            box b9b: assume n9: x in niv(lambda)
+              n10: forall x: x in niv(lambda) <-> exists beta: beta in lambda and x in niv(beta)
+                  by apply prop_jerarquia_limite(lambda), n8
+              n11: x in niv(lambda) <-> exists beta: beta in lambda and x in niv(beta)  by n10(x)
+              n12: exists beta: beta in lambda and x in niv(beta)  by apply n11, n9
+            n13: x in niv(lambda) -> exists beta: beta in lambda and x in niv(beta)  by intro b9b
+          n14: forall x: x in niv(lambda) -> exists beta: beta in lambda and x in niv(beta)  by intro b9a
+        n15: limite(lambda) -> forall x: x in niv(lambda) -> exists beta: beta in lambda and x in niv(beta)
+            by intro b8b
+      n16: forall lambda: limite(lambda) -> forall x: x in niv(lambda) -> exists beta: beta in lambda
+          and x in niv(beta)
+          by intro b8a
+      box b17a: assume n17a:
+          ((forall alpha, beta: ordinal(beta) and alpha <= beta -> niv(alpha) subset niv(beta))
+          and (forall lambda: limite(lambda) -> forall x: x in niv(lambda) -> exists beta: beta in lambda
+          and x in niv(beta))) and ordinal(epsilon)
+        box b17b: let alpha
+          box b17c: let beta
+            n17b: ordinal(beta) and alpha <= beta -> desc{x => x = niv(alpha)}(epsilon) subset niv(beta)
+                by rewrite aux_desc_termino(epsilon, niv(alpha)), n7(alpha, beta)
+            n17c: ordinal(beta) and alpha <= beta
+                -> desc{x => x = niv(alpha)}(epsilon) subset desc{x => x = niv(beta)}(epsilon)
+                by rewrite aux_desc_termino(epsilon, niv(beta)), n17b
+          n17d: forall beta: ordinal(beta) and alpha <= beta
+              -> desc{x => x = niv(alpha)}(epsilon) subset desc{x => x = niv(beta)}(epsilon)
+              by intro b17c
+        n17e: forall alpha, beta: ordinal(beta) and alpha <= beta
+            -> desc{x => x = niv(alpha)}(epsilon) subset desc{x => x = niv(beta)}(epsilon)
+            by intro b17b
+        box b17d: let lambda
+          box b17e: assume n17f: limite(lambda)
+            n17g: forall x: x in niv(lambda) -> exists beta: beta in lambda and x in niv(beta)
+                by apply n16(lambda), n17f
+            box b17f: let x
+              box b17g: assume n17h: x in desc{x => x = niv(lambda)}(epsilon)
+                n17i: x in niv(lambda)                        by rewrite aux_desc_termino(epsilon, niv(lambda)), n17h
+                n17j: exists beta: beta in lambda and x in niv(beta)  by apply n17g(x), n17i
+                box b17h: let u; assume n17k: u in lambda and x in niv(u)
+                  n17l: u in lambda                           by part n17k
+                  n17m: x in niv(u)                           by part n17k
+                  n17n: x in desc{x => x = niv(u)}(epsilon)
+                      by rewrite aux_desc_termino(epsilon, niv(u)), n17m
+                  n17o: u in lambda and x in desc{x => x = niv(u)}(epsilon)  by both n17l, n17n
+                  n17p: exists u: u in lambda and x in desc{x => x = niv(u)}(epsilon)  by witness u for n17o
+                n17q: exists u: u in lambda and x in desc{x => x = niv(u)}(epsilon)  by obtain n17j, b17h
+              n17r: x in desc{x => x = niv(lambda)}(epsilon) -> exists u: u in lambda
+                  and x in desc{x => x = niv(u)}(epsilon)
+                  by intro b17g
+            n17s: forall x: x in desc{x' => x' = niv(lambda)}(epsilon) -> exists u: u in lambda
+                and x in desc{x' => x' = niv(u)}(epsilon)
+                by intro b17f
+          n17t: limite(lambda) -> forall x: x in desc{x' => x' = niv(lambda)}(epsilon) -> exists u:
+              u in lambda and x in desc{x' => x' = niv(u)}(epsilon)
+              by intro b17e
+        n17u: forall lambda: limite(lambda) -> forall x: x in desc{x' => x' = niv(lambda)}(epsilon)
+            -> exists u: u in lambda and x in desc{x' => x' = niv(u)}(epsilon)
+            by intro b17d
+        n17v: (forall alpha, beta: ordinal(beta) and alpha <= beta
+            -> desc{x => x = niv(alpha)}(epsilon) subset desc{x => x = niv(beta)}(epsilon))
+            and (forall lambda: limite(lambda) -> forall x: x in desc{x' => x' = niv(lambda)}(epsilon)
+            -> exists u: u in lambda and x in desc{x' => x' = niv(u)}(epsilon))
+            by both n17e, n17u
+        n17w: ((forall alpha, beta: ordinal(beta) and alpha <= beta
+            -> desc{x => x = niv(alpha)}(epsilon) subset desc{x => x = niv(beta)}(epsilon))
+            and (forall lambda: limite(lambda) -> forall x: x in desc{x' => x' = niv(lambda)}(epsilon)
+            -> exists u: u in lambda and x in desc{x' => x' = niv(u)}(epsilon))) and ordinal(epsilon)
+            by both n17v, n1
+        n17x: exists lambda: (limite(lambda) and epsilon in lambda)
+            and (forall x: x in desc{x' => x' = niv(lambda)}(epsilon)
+            -> (exists y: (exists alpha: ordinal(alpha) and y in desc{x' => x' = niv(alpha)}(epsilon))
+            and P(x, y)) -> exists y: y in desc{x' => x' = niv(lambda)}(epsilon) and P(x, y))
+            by apply teo_reflexion_de_testigos{x, y => P(x, y); x, y => y = niv(x)}(epsilon, epsilon), n17w
+        box b17i: let lambda; assume n17y: (limite(lambda) and epsilon in lambda)
+            and (forall x: x in desc{x' => x' = niv(lambda)}(epsilon)
+            -> (exists y: (exists alpha: ordinal(alpha) and y in desc{x' => x' = niv(alpha)}(epsilon))
+            and P(x, y)) -> exists y: y in desc{x' => x' = niv(lambda)}(epsilon) and P(x, y))
+          n17z: limite(lambda) and epsilon in lambda          by part n17y
+          n17aa: forall x: x in desc{x' => x' = niv(lambda)}(epsilon)
+              -> (exists y: (exists alpha: ordinal(alpha) and y in desc{x' => x' = niv(alpha)}(epsilon))
+              and P(x, y)) -> exists y: y in desc{x' => x' = niv(lambda)}(epsilon) and P(x, y)
+              by part n17y
+          box b17j: let x
+            box b17k: assume n17ab: x in niv(lambda)
+              n17ac: desc{x => x = niv(lambda)}(epsilon) = niv(lambda)
+                  by aux_desc_termino(epsilon, niv(lambda))
+              n17ad: x in desc{x => x = niv(lambda)}(epsilon)  by rewrite n17ac, n17ab
+              box b17l: assume n17ae: exists y: (exists alpha: ordinal(alpha) and y in niv(alpha))
+                  and P(x, y)
+                box b17m: let y; assume n17af: (exists alpha: ordinal(alpha) and y in niv(alpha))
+                    and P(x, y)
+                  n17ag: exists alpha: ordinal(alpha) and y in niv(alpha)  by part n17af
+                  box b17n: let alpha; assume n17ah: ordinal(alpha) and y in niv(alpha)
+                    n17ai: ordinal(alpha)                     by part n17ah
+                    n17aj: y in niv(alpha)                    by part n17ah
+                    n17ak: y in desc{x => x = niv(alpha)}(epsilon)
+                        by rewrite aux_desc_termino(epsilon, niv(alpha)), n17aj
+                    n17al: ordinal(alpha) and y in desc{x => x = niv(alpha)}(epsilon)  by both n17ai, n17ak
+                    n17am: exists alpha: ordinal(alpha) and y in desc{x => x = niv(alpha)}(epsilon)
+                        by witness alpha for n17al
+                  n17an: exists alpha: ordinal(alpha) and y in desc{x => x = niv(alpha)}(epsilon)
+                      by obtain n17ag, b17n
+                  n17ao: P(x, y)                              by part n17af
+                  n17ap: (exists alpha: ordinal(alpha) and y in desc{x => x = niv(alpha)}(epsilon))
+                      and P(x, y)
+                      by both n17an, n17ao
+                  n17aq: exists y:
+                      (exists alpha: ordinal(alpha) and y in desc{x => x = niv(alpha)}(epsilon)) and P(x, y)
+                      by witness y for n17ap
+                n17ar: exists y:
+                    (exists alpha: ordinal(alpha) and y in desc{x => x = niv(alpha)}(epsilon)) and P(x, y)
+                    by obtain n17ae, b17m
+                n17as: exists y: y in desc{x => x = niv(lambda)}(epsilon) and P(x, y)
+                    by apply n17aa(x), n17ad, n17ar
+                n17at: exists y: y in niv(lambda) and P(x, y)  by rewrite n17ac, n17as
+              n17au: (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y))
+                  -> exists y: y in niv(lambda) and P(x, y)
+                  by intro b17l
+            n17av: x in niv(lambda)
+                -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+                y in niv(lambda) and P(x, y)
+                by intro b17k
+          n17aw: forall x: x in niv(lambda)
+              -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+              y in niv(lambda) and P(x, y)
+              by intro b17j
+          n17ax: (limite(lambda) and epsilon in lambda)
+              and (forall x: x in niv(lambda)
+              -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+              y in niv(lambda) and P(x, y))
+              by both n17z, n17aw
+          n17ay: exists lambda: (limite(lambda) and epsilon in lambda)
+              and (forall x: x in niv(lambda)
+              -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+              y in niv(lambda) and P(x, y))
+              by witness lambda for n17ax
+        n17az: exists lambda: (limite(lambda) and epsilon in lambda)
+            and (forall x: x in niv(lambda)
+            -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+            y in niv(lambda) and P(x, y))
+            by obtain n17x, b17i
+      n17ba: ((forall alpha, beta: ordinal(beta) and alpha <= beta -> niv(alpha) subset niv(beta))
+          and (forall lambda: limite(lambda) -> forall x: x in niv(lambda) -> exists beta: beta in lambda
+          and x in niv(beta))) and ordinal(epsilon) -> exists lambda:
+          (limite(lambda) and epsilon in lambda)
+          and (forall x: x in niv(lambda)
+          -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+          y in niv(lambda) and P(x, y))
+          by intro b17a
+      n17bb: (forall alpha, beta: ordinal(beta) and alpha <= beta -> niv(alpha) subset niv(beta))
+          and (forall lambda: limite(lambda) -> forall x: x in niv(lambda) -> exists beta: beta in lambda
+          and x in niv(beta))
+          by both n7, n16
+      n17bc: ((forall alpha, beta: ordinal(beta) and alpha <= beta -> niv(alpha) subset niv(beta))
+          and (forall lambda: limite(lambda) -> forall x: x in niv(lambda) -> exists beta: beta in lambda
+          and x in niv(beta))) and ordinal(epsilon)
+          by both n17bb, n1
+      n17: exists lambda: (limite(lambda) and epsilon in lambda)
+          and (forall x: x in niv(lambda)
+          -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+          y in niv(lambda) and P(x, y))
+          by apply n17ba, n17bc
+      box b18a: let lambda; assume n18: (limite(lambda) and epsilon in lambda)
+          and (forall x: x in niv(lambda)
+          -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+          y in niv(lambda) and P(x, y))
+        n19: limite(lambda) and epsilon in lambda             by part n18
+        n20: forall x: x in niv(lambda)
+            -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+            y in niv(lambda) and P(x, y)
+            by part n18
+        box b21a: let x
+          box b21b: assume n21: x in niv(lambda)
+            n22: x in niv(lambda)
+                -> (exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)) -> exists y:
+                y in niv(lambda) and P(x, y)
+                by n20(x)
+            box b23a: assume n23: exists y: bien_fundado(y) and P(x, y)
+              box b24a: let y; assume n24: bien_fundado(y) and P(x, y)
+                n25: bien_fundado(y)                          by part n24
+                n26: exists alpha: ordinal(alpha) and y in niv(alpha)  by apply def bien_fundado(y), n25
+                n27a: P(x, y)                                 by part n24
+                n27: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)  by both n26, n27a
+                n28: exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)
+                    by witness y for n27
+              n29: exists y: (exists alpha: ordinal(alpha) and y in niv(alpha)) and P(x, y)
+                  by obtain n23, b24a
+              n30: exists y: y in niv(lambda) and P(x, y)     by apply n22, n21, n29
+            n31: (exists y: bien_fundado(y) and P(x, y)) -> exists y: y in niv(lambda) and P(x, y)
+                by intro b23a
+          n32: x in niv(lambda) -> (exists y: bien_fundado(y) and P(x, y)) -> exists y: y in niv(lambda)
+              and P(x, y)
+              by intro b21b
+        n33: forall x: x in niv(lambda) -> (exists y: bien_fundado(y) and P(x, y)) -> exists y:
+            y in niv(lambda) and P(x, y)
+            by intro b21a
+        n34: (limite(lambda) and epsilon in lambda)
+            and (forall x: x in niv(lambda) -> (exists y: bien_fundado(y) and P(x, y)) -> exists y:
+            y in niv(lambda) and P(x, y))
+            by both n19, n33
+        n35: exists lambda: (limite(lambda) and epsilon in lambda)
+            and (forall x: x in niv(lambda) -> (exists y: bien_fundado(y) and P(x, y)) -> exists y:
+            y in niv(lambda) and P(x, y))
+            by witness lambda for n34
+      n36: exists lambda: (limite(lambda) and epsilon in lambda)
+          and (forall x: x in niv(lambda) -> (exists y: bien_fundado(y) and P(x, y)) -> exists y:
+          y in niv(lambda) and P(x, y))
+          by obtain n17, b18a
+    n37: ordinal(epsilon) -> exists lambda: (limite(lambda) and epsilon in lambda)
+        and (forall x: x in niv(lambda) -> (exists y: bien_fundado(y) and P(x, y)) -> exists y:
+        y in niv(lambda) and P(x, y))
+        by intro b1b
+qed by intro b1a

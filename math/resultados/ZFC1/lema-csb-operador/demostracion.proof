@@ -1,0 +1,44 @@
+# lema:csb-operador
+# Lema
+theorem lema_csb_operador: forall M, g, N, f: exists H: app(H, power(M), power(M))
+    and (forall X: X in power(M) -> val(H, X) = dif(M, imagen(g, dif(N, imagen(f, X)))))
+proof
+  box b1a: let M, g, N, f
+    box b1b: let x
+      box b1c: assume n1: x in power(M)
+        n2: exists! y: y = dif(M, imagen(g, dif(N, imagen(f, x))))
+            by lema_existe_unico_termino(dif(M, imagen(g, dif(N, imagen(f, x)))))
+      n3: x in power(M) -> exists! y: y = dif(M, imagen(g, dif(N, imagen(f, x))))  by intro b1c
+    n4: forall x: x in power(M) -> exists! y: y = dif(M, imagen(g, dif(N, imagen(f, x))))  by intro b1b
+    box b5a: let x, y
+      box b5b: assume n5: x in power(M) and y = dif(M, imagen(g, dif(N, imagen(f, x))))
+        n6: y = dif(M, imagen(g, dif(N, imagen(f, x))))       by part n5
+        n7: dif(M, imagen(g, dif(N, imagen(f, x)))) subset M
+            by lema_diferencia_contenida(M, imagen(g, dif(N, imagen(f, x))))
+        n8: y subset M                                        by rewrite n6, n7
+        n9: y in power(M)                                     by apply prop_potencia_elementos(M, y), n8
+      n10: x in power(M) and y = dif(M, imagen(g, dif(N, imagen(f, x)))) -> y in power(M)  by intro b5b
+    n11: forall x, y: x in power(M) and y = dif(M, imagen(g, dif(N, imagen(f, x)))) -> y in power(M)
+        by intro b5a
+    n12a: (forall x: x in power(M) -> exists! y: y = dif(M, imagen(g, dif(N, imagen(f, x)))))
+        and (forall x, y: x in power(M) and y = dif(M, imagen(g, dif(N, imagen(f, x)))) -> y in power(M))
+        by both n4, n11
+    n12: exists! H: app(H, power(M), power(M))
+        and (forall X: X in power(M) -> val(H, X) = dif(M, imagen(g, dif(N, imagen(f, X)))))
+        by apply lem_funcion_termino{x, y => y = dif(M, imagen(g, dif(N, imagen(f, x))))}(power(M),
+            power(M)), n12a
+    box b13a: let H; assume n13:
+        (app(H, power(M), power(M))
+        and (forall X: X in power(M) -> val(H, X) = dif(M, imagen(g, dif(N, imagen(f, X))))))
+        and (forall v: app(v, power(M), power(M))
+        and (forall X: X in power(M) -> val(v, X) = dif(M, imagen(g, dif(N, imagen(f, X))))) -> v = H)
+      n14: app(H, power(M), power(M))
+          and (forall X: X in power(M) -> val(H, X) = dif(M, imagen(g, dif(N, imagen(f, X)))))
+          by part n13
+      n15: exists H: app(H, power(M), power(M))
+          and (forall X: X in power(M) -> val(H, X) = dif(M, imagen(g, dif(N, imagen(f, X)))))
+          by witness H for n14
+    n16: exists H: app(H, power(M), power(M))
+        and (forall X: X in power(M) -> val(H, X) = dif(M, imagen(g, dif(N, imagen(f, X)))))
+        by obtain n12, b13a
+qed by intro b1a

@@ -1,0 +1,118 @@
+# prop:union-cadena-ideales
+# Proposición
+theorem prop_union_cadena_ideales: forall C, A, mas_A, por_A, cero_A, uno_A:
+    (C != empty and cadena_inc(C)) and (forall J: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A))
+    -> ideal(union(C), A, mas_A, por_A, cero_A, uno_A)
+proof
+  box b1a: let C, A, mas_A, por_A, cero_A, uno_A
+    box b1b: assume n1: (C != empty and cadena_inc(C))
+        and (forall J: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A))
+      n2: C != empty                                          by part n1
+      n3: cadena_inc(C)                                       by part n1
+      n4: forall J: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n5: exists J: J in C                                    by apply prop_no_vacio(C), n2
+      box b6a: let J
+        box b6b: assume n6: J in C
+          n7: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A)  by n4(J)
+          n8: ideal(J, A, mas_A, por_A, cero_A, uno_A)        by apply n7, n6
+          n9: J subset A                                      by apply lema_ideal_contenido(J, A, mas_A, por_A, cero_A, uno_A), n8
+        n10: J in C -> J subset A                             by intro b6b
+      n11: forall J: J in C -> J subset A                     by intro b6a
+      n12: union(C) subset A                                  by apply prop_union_minima_general(C, A), n11
+      box b13a: let J; assume n13: J in C
+        n14: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A)  by n4(J)
+        n15: ideal(J, A, mas_A, por_A, cero_A, uno_A)         by apply n14, n13
+        n16: ((J subset A and cero_A in J)
+            and (forall x, y: x in J and y in J -> val(mas_A, tuple(x, y)) in J))
+            and (forall a, x: a in A and x in J -> val(por_A, tuple(a, x)) in J)
+            by apply def ideal(J, A, mas_A, por_A, cero_A, uno_A), n15
+        n17a: cero_A in J                                     by part n16
+        n17: J in C and cero_A in J                           by both n13, n17a
+        n18: exists w: w in C and cero_A in w                 by witness J for n17
+        n19: cero_A in union(C)                               by apply prop_union_general_elementos(C, cero_A), n18
+      n20: cero_A in union(C)                                 by obtain n5, b13a
+      box b21a: let x, y
+        box b21b: assume n21: x in union(C) and y in union(C)
+          n22: x in union(C)                                  by part n21
+          n23: y in union(C)                                  by part n21
+          n24: exists w: w in C and x in w                    by apply prop_union_general_elementos(C, x), n22
+          n25: exists w: w in C and y in w                    by apply prop_union_general_elementos(C, y), n23
+          box b26a: let X; assume n26: X in C and x in X
+            box b27a: let Y; assume n27: Y in C and y in Y
+              n28: X in C                                     by part n26
+              n29: Y in C                                     by part n27
+              n30a: cadena_inc(C) and X in C                  by both n3, n28
+              n30b: (cadena_inc(C) and X in C) and Y in C     by both n30a, n29
+              n30: exists Z: (Z in C and X subset Z) and Y subset Z
+                  by apply lema_cadena_mayor(C, X, Y), n30b
+              box b31a: let Z; assume n31: (Z in C and X subset Z) and Y subset Z
+                n32: Z in C                                   by part n31
+                n33: X subset Z                               by part n31
+                n34: Y subset Z                               by part n31
+                n35: forall z: z in X -> z in Z               by apply def subset(X, Z), n33
+                n36: forall z: z in Y -> z in Z               by apply def subset(Y, Z), n34
+                n37: x in X -> x in Z                         by n35(x)
+                n38: y in Y -> y in Z                         by n36(y)
+                n39: Z in C -> ideal(Z, A, mas_A, por_A, cero_A, uno_A)  by n4(Z)
+                n40: ideal(Z, A, mas_A, por_A, cero_A, uno_A)  by apply n39, n32
+                n41: ((Z subset A and cero_A in Z)
+                    and (forall x, y: x in Z and y in Z -> val(mas_A, tuple(x, y)) in Z))
+                    and (forall a, x: a in A and x in Z -> val(por_A, tuple(a, x)) in Z)
+                    by apply def ideal(Z, A, mas_A, por_A, cero_A, uno_A), n40
+                n42: forall x, y: x in Z and y in Z -> val(mas_A, tuple(x, y)) in Z  by part n41
+                n43: x in Z and y in Z -> val(mas_A, tuple(x, y)) in Z  by n42(x, y)
+                n44a: x in X                                  by part n26
+                n44b: x in Z                                  by apply n37, n44a
+                n44c: y in Y                                  by part n27
+                n44d: y in Z                                  by apply n38, n44c
+                n44e: x in Z and y in Z                       by both n44b, n44d
+                n44f: val(mas_A, tuple(x, y)) in Z            by apply n43, n44e
+                n44: Z in C and val(mas_A, tuple(x, y)) in Z  by both n32, n44f
+                n45: exists w: w in C and val(mas_A, tuple(x, y)) in w  by witness Z for n44
+                n46: val(mas_A, tuple(x, y)) in union(C)
+                    by apply prop_union_general_elementos(C, val(mas_A, tuple(x, y))), n45
+              n47: val(mas_A, tuple(x, y)) in union(C)        by obtain n30, b31a
+            n48: val(mas_A, tuple(x, y)) in union(C)          by obtain n25, b27a
+          n49: val(mas_A, tuple(x, y)) in union(C)            by obtain n24, b26a
+        n50: x in union(C) and y in union(C) -> val(mas_A, tuple(x, y)) in union(C)  by intro b21b
+      n51: forall x, y: x in union(C) and y in union(C) -> val(mas_A, tuple(x, y)) in union(C)
+          by intro b21a
+      box b52a: let a, x
+        box b52b: assume n52: a in A and x in union(C)
+          n53: x in union(C)                                  by part n52
+          n54: exists w: w in C and x in w                    by apply prop_union_general_elementos(C, x), n53
+          box b55a: let X; assume n55: X in C and x in X
+            n56: X in C -> ideal(X, A, mas_A, por_A, cero_A, uno_A)  by n4(X)
+            n57a: X in C                                      by part n55
+            n57: ideal(X, A, mas_A, por_A, cero_A, uno_A)     by apply n56, n57a
+            n58: ((X subset A and cero_A in X)
+                and (forall x, y: x in X and y in X -> val(mas_A, tuple(x, y)) in X))
+                and (forall a, x: a in A and x in X -> val(por_A, tuple(a, x)) in X)
+                by apply def ideal(X, A, mas_A, por_A, cero_A, uno_A), n57
+            n59: forall a, x: a in A and x in X -> val(por_A, tuple(a, x)) in X  by part n58
+            n60: a in A and x in X -> val(por_A, tuple(a, x)) in X  by n59(a, x)
+            n61a: a in A                                      by part n52
+            n61b: x in X                                      by part n55
+            n61c: a in A and x in X                           by both n61a, n61b
+            n61d: val(por_A, tuple(a, x)) in X                by apply n60, n61c
+            n61: X in C and val(por_A, tuple(a, x)) in X      by both n57a, n61d
+            n62: exists w: w in C and val(por_A, tuple(a, x)) in w  by witness X for n61
+            n63: val(por_A, tuple(a, x)) in union(C)
+                by apply prop_union_general_elementos(C, val(por_A, tuple(a, x))), n62
+          n64: val(por_A, tuple(a, x)) in union(C)            by obtain n54, b55a
+        n65: a in A and x in union(C) -> val(por_A, tuple(a, x)) in union(C)  by intro b52b
+      n66: forall a, x: a in A and x in union(C) -> val(por_A, tuple(a, x)) in union(C)  by intro b52a
+      n67a: union(C) subset A and cero_A in union(C)          by both n12, n20
+      n67b: (union(C) subset A and cero_A in union(C))
+          and (forall x, y: x in union(C) and y in union(C) -> val(mas_A, tuple(x, y)) in union(C))
+          by both n67a, n51
+      n67: ((union(C) subset A and cero_A in union(C))
+          and (forall x, y: x in union(C) and y in union(C) -> val(mas_A, tuple(x, y)) in union(C)))
+          and (forall a, x: a in A and x in union(C) -> val(por_A, tuple(a, x)) in union(C))
+          by both n67b, n66
+      n68: ideal(union(C), A, mas_A, por_A, cero_A, uno_A)
+          by apply def ideal(union(C), A, mas_A, por_A, cero_A, uno_A), n67
+    n69: (C != empty and cadena_inc(C)) and (forall J: J in C -> ideal(J, A, mas_A, por_A, cero_A, uno_A))
+        -> ideal(union(C), A, mas_A, por_A, cero_A, uno_A)
+        by intro b1b
+qed by intro b1a

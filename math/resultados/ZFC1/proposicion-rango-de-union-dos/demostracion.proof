@@ -1,0 +1,58 @@
+# prop:rango-de-union-dos
+# Proposición
+theorem prop_rango_de_union_dos: forall x, y: bien_fundado(x) and bien_fundado(y)
+    -> rango(x cup y) = (rango(x) cup rango(y))
+proof
+  box b1a: let x, y
+    box b1b: assume n1: bien_fundado(x) and bien_fundado(y)
+      n2: bien_fundado(x)                                     by part n1
+      n3: bien_fundado(y)                                     by part n1
+      n4: bien_fundado(x cup y)                               by apply prop_union_dos_bien_fundada(x, y), n1
+      n5: ordinal(rango(x))                                   by prop_rango_ordinal(x)
+      n6: ordinal(rango(y))                                   by prop_rango_ordinal(y)
+      n7: ordinal(rango(x cup y))                             by prop_rango_ordinal(x cup y)
+      n8a: ordinal(rango(x)) and ordinal(rango(y))            by both n5, n6
+      n8: ordinal(rango(x) cup rango(y))                      by apply prop_union_dos_ordinales(rango(x), rango(y)), n8a
+      box b9a: let z
+        box b9b: assume n9: z in (x cup y)
+          n10: z in x or z in y                               by apply prop_union_elementos(x, y, z), n9
+          box b11a: assume n11: z in x
+            n12a: bien_fundado(x) and z in x                  by both n2, n11
+            n12: rango(z) in rango(x)                         by apply prop_rango_de_elemento(x, z), n12a
+            n13: rango(z) in rango(x) or rango(z) in rango(y)  by either n12
+          box b14a: assume n14: z in y
+            n15a: bien_fundado(y) and z in y                  by both n3, n14
+            n15: rango(z) in rango(y)                         by apply prop_rango_de_elemento(y, z), n15a
+            n16: rango(z) in rango(x) or rango(z) in rango(y)  by either n15
+          n17: rango(z) in rango(x) or rango(z) in rango(y)   by cases n10, b11a, b14a
+          n18: rango(z) in (rango(x) cup rango(y))
+              by apply prop_union_elementos(rango(x), rango(y), rango(z)), n17
+        n19: z in (x cup y) -> rango(z) in (rango(x) cup rango(y))  by intro b9b
+      n20: forall z: z in (x cup y) -> rango(z) in (rango(x) cup rango(y))  by intro b9a
+      n21a: bien_fundado(x cup y) and ordinal(rango(x) cup rango(y))  by both n4, n8
+      n21: rango(x cup y) <= (rango(x) cup rango(y))
+          by apply teo_rango_menor_igual(x cup y, rango(x) cup rango(y)), n21a, n20
+      n22a: ordinal(rango(x cup y)) and ordinal(rango(x) cup rango(y))  by both n7, n8
+      n22: rango(x cup y) subset (rango(x) cup rango(y))
+          by apply prop_ordinal_menor_igual_inclusion(rango(x cup y), rango(x) cup rango(y)), n22a, n21
+      n23: x subset (x cup y)                                 by prop_union_contiene(x, y)
+      n24: y subset (x cup y)                                 by cor_union_contiene_der(x, y)
+      n25a: bien_fundado(x cup y) and x subset (x cup y)      by both n4, n23
+      n25: rango(x) <= rango(x cup y)                         by apply prop_rango_de_subconjunto(x cup y, x), n25a
+      n26a: bien_fundado(x cup y) and y subset (x cup y)      by both n4, n24
+      n26: rango(y) <= rango(x cup y)                         by apply prop_rango_de_subconjunto(x cup y, y), n26a
+      n27a: ordinal(rango(x)) and ordinal(rango(x cup y))     by both n5, n7
+      n27: rango(x) subset rango(x cup y)
+          by apply prop_ordinal_menor_igual_inclusion(rango(x), rango(x cup y)), n27a, n25
+      n28a: ordinal(rango(y)) and ordinal(rango(x cup y))     by both n6, n7
+      n28: rango(y) subset rango(x cup y)
+          by apply prop_ordinal_menor_igual_inclusion(rango(y), rango(x cup y)), n28a, n26
+      n29a: rango(x) subset rango(x cup y) and rango(y) subset rango(x cup y)  by both n27, n28
+      n29: (rango(x) cup rango(y)) subset rango(x cup y)
+          by apply prop_union_minima(rango(x), rango(y), rango(x cup y)), n29a
+      n30a: rango(x cup y) subset (rango(x) cup rango(y)) and (rango(x) cup rango(y)) subset rango(x cup y)
+          by both n22, n29
+      n30: rango(x cup y) = (rango(x) cup rango(y))
+          by apply teo_doble_inclusion(rango(x cup y), rango(x) cup rango(y)), n30a
+    n31: bien_fundado(x) and bien_fundado(y) -> rango(x cup y) = (rango(x) cup rango(y))  by intro b1b
+qed by intro b1a

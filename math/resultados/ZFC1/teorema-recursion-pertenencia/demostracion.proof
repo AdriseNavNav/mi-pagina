@@ -1,0 +1,83 @@
+# teo:recursion-pertenencia
+# Teorema (Recursión sobre la pertenencia)
+theorem teo_recursion_pertenencia[T(_, _)]: forall c, x: exists! v: exists H:
+    ((fun(H) and dom(H) = clt(pair(x, x)))
+    and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x' => T(restr(H, y), x')}(c))) and v = val(H, x)
+proof
+  box b1a: let c, x
+    n1: trans(clt(pair(x, x)))                                by prop_clausura_transitiva_transitiva(pair(x, x))
+    n2: exists! F: (fun(F) and dom(F) = clt(pair(x, x)))
+        and (forall y: y in clt(pair(x, x)) -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+        by apply lema_aproximacion_pertenencia{x, y => T(x, y)}(c, clt(pair(x, x))), n1
+    box b3a: let F; assume n3:
+        ((fun(F) and dom(F) = clt(pair(x, x)))
+        and (forall y: y in clt(pair(x, x)) -> val(F, y) = desc{x => T(restr(F, y), x)}(c)))
+        and (forall G: (fun(G) and dom(G) = clt(pair(x, x)))
+        and (forall y: y in clt(pair(x, x)) -> val(G, y) = desc{x => T(restr(G, y), x)}(c)) -> G = F)
+      n4: (fun(F) and dom(F) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(F, y) = desc{x => T(restr(F, y), x)}(c))
+          by part n3
+      n5: forall G: (fun(G) and dom(G) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(G, y) = desc{x => T(restr(G, y), x)}(c)) -> G = F
+          by part n3
+      n6: val(F, x) = val(F, x)                               by refl
+      n7: ((fun(F) and dom(F) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(F, y) = desc{x => T(restr(F, y), x)}(c)))
+          and val(F, x) = val(F, x)
+          by both n4, n6
+      n8: exists H:
+          ((fun(H) and dom(H) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+          and val(F, x) = val(H, x)
+          by witness F for n7
+      box b9a: let w
+        box b9b: assume n9: exists H:
+            ((fun(H) and dom(H) = clt(pair(x, x)))
+            and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+            and w = val(H, x)
+          box b10a: let G; assume n10:
+              ((fun(G) and dom(G) = clt(pair(x, x)))
+              and (forall y: y in clt(pair(x, x)) -> val(G, y) = desc{x => T(restr(G, y), x)}(c)))
+              and w = val(G, x)
+            n11: (fun(G) and dom(G) = clt(pair(x, x)))
+                and (forall y: y in clt(pair(x, x)) -> val(G, y) = desc{x => T(restr(G, y), x)}(c)) -> G = F
+                by n5(G)
+            n12a: (fun(G) and dom(G) = clt(pair(x, x)))
+                and (forall y: y in clt(pair(x, x)) -> val(G, y) = desc{x => T(restr(G, y), x)}(c))
+                by part n10
+            n12: G = F                                        by apply n11, n12a
+            n13: w = val(G, x)                                by part n10
+            n14: w = val(F, x)                                by rewrite n12, n13
+          n15: w = val(F, x)                                  by obtain n9, b10a
+        n16: (exists H:
+            ((fun(H) and dom(H) = clt(pair(x, x)))
+            and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+            and w = val(H, x)) -> w = val(F, x)
+            by intro b9b
+      n17: forall w:
+          (exists H:
+          ((fun(H) and dom(H) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+          and w = val(H, x)) -> w = val(F, x)
+          by intro b9a
+      n18: (exists H:
+          ((fun(H) and dom(H) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+          and val(F, x) = val(H, x))
+          and (forall w:
+          (exists H:
+          ((fun(H) and dom(H) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+          and w = val(H, x)) -> w = val(F, x))
+          by both n8, n17
+      n19: exists! v: exists H:
+          ((fun(H) and dom(H) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+          and v = val(H, x)
+          by witness val(F, x) for n18
+    n20: exists! v: exists H:
+        ((fun(H) and dom(H) = clt(pair(x, x)))
+        and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+        and v = val(H, x)
+        by obtain n2, b3a
+qed by intro b1a

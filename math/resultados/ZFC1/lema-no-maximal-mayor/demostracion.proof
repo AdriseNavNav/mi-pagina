@@ -1,0 +1,29 @@
+# lema:no-maximal-mayor
+# Lema
+theorem lema_no_maximal_mayor: forall P, R, c: not (exists m: maximal(m, P, R)) and c in P -> exists d:
+    (d in P and tuple(c, d) in R) and d != c
+proof
+  box b1a: let P, R, c
+    box b1b: assume n1: not (exists m: maximal(m, P, R)) and c in P
+      box b2a: assume n2: not (exists d: (d in P and tuple(c, d) in R) and d != c)
+        n3: forall d: not ((d in P and tuple(c, d) in R) and d != c)
+            by apply prop_der_neg_exists{x => (x in P and tuple(c, x) in R) and x != c}, n2
+        box b4a: let x
+          box b4b: assume n4: x in P and tuple(c, x) in R
+            n5: not ((x in P and tuple(c, x) in R) and x != c)  by n3(x)
+            box b6a: assume n6a: x != c
+              n6b: (x in P and tuple(c, x) in R) and x != c   by both n4, n6a
+              n6c: false                                      by apply n5, n6b
+            n6: x = c                                         by contradiction b6a
+          n7: x in P and tuple(c, x) in R -> x = c            by intro b4b
+        n8: forall x: x in P and tuple(c, x) in R -> x = c    by intro b4a
+        n9: c in P                                            by part n1
+        n10: c in P and (forall x: x in P and tuple(c, x) in R -> x = c)  by both n9, n8
+        n11: maximal(c, P, R)                                 by apply def maximal(c, P, R), n10
+        n12: exists m: maximal(m, P, R)                       by witness c for n11
+        n13a: not (exists m: maximal(m, P, R))                by part n1
+        n13: false                                            by apply n13a, n12
+      n14: exists d: (d in P and tuple(c, d) in R) and d != c  by contradiction b2a
+    n15: not (exists m: maximal(m, P, R)) and c in P -> exists d: (d in P and tuple(c, d) in R) and d != c
+        by intro b1b
+qed by intro b1a

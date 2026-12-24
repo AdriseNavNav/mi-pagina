@@ -1,0 +1,95 @@
+# cor:zorn-propiedad
+# Corolario
+theorem cor_zorn_propiedad[P1(_)]: forall A, P: (P1(A) and (forall X: P1(X) -> X subset P))
+    and (forall C: (C != empty and cadena_inc(C)) and (forall X: X in C -> P1(X)) -> P1(union(C)))
+    -> exists M: A subset M and (P1(M) and (forall X: P1(X) and M subset X -> X = M))
+proof
+  box b1a: let A, P
+    box b1b: assume n1: (P1(A) and (forall X: P1(X) -> X subset P))
+        and (forall C: (C != empty and cadena_inc(C)) and (forall X: X in C -> P1(X)) -> P1(union(C)))
+      n2: P1(A)                                               by part n1
+      n3: forall X: P1(X) -> X subset P                       by part n1
+      n4: forall C: (C != empty and cadena_inc(C)) and (forall X: X in C -> P1(X)) -> P1(union(C))
+          by part n1
+      box b5a: let X
+        n5: X in sep{X => P1(X)}(power(P)) <-> X in power(P) and P1(X)
+            by prop_separacion_elementos{x => P1(x)}(power(P), X)
+        n6: P1(X) -> X subset P                               by n3(X)
+        n7: X in power(P) <-> X subset P                      by prop_potencia_elementos(P, X)
+        box b8a: assume n8a: X in sep{X => P1(X)}(power(P))
+          n8b: X in power(P) and P1(X)                        by apply n5, n8a
+          n8c: P1(X)                                          by part n8b
+        box b8b: assume n8d: P1(X)
+          n8e: X subset P                                     by apply n6, n8d
+          n8f: X in power(P)                                  by apply n7, n8e
+          n8g: X in power(P) and P1(X)                        by both n8f, n8d
+          n8h: X in sep{X => P1(X)}(power(P))                 by apply n5, n8g
+        n8: X in sep{X => P1(X)}(power(P)) <-> P1(X)          by iff b8a, b8b
+      n9: forall X: X in sep{X' => P1(X')}(power(P)) <-> P1(X)  by intro b5a
+      n10: A in sep{X => P1(X)}(power(P)) <-> P1(A)           by n9(A)
+      n11: A in sep{X => P1(X)}(power(P))                     by apply n10, n2
+      box b12a: let C
+        box b12b: assume n12: (C subset sep{X => P1(X)}(power(P)) and C != empty) and cadena_inc(C)
+          n13: C subset sep{X => P1(X)}(power(P))             by part n12
+          n14: forall z: z in C -> z in sep{X => P1(X)}(power(P))
+              by apply def subset(C, sep{X => P1(X)}(power(P))), n13
+          box b15a: let X
+            box b15b: assume n15: X in C
+              n16: X in C -> X in sep{X => P1(X)}(power(P))   by n14(X)
+              n17: X in sep{X => P1(X)}(power(P)) <-> P1(X)   by n9(X)
+              n18a: X in sep{X => P1(X)}(power(P))            by apply n16, n15
+              n18: P1(X)                                      by apply n17, n18a
+            n19: X in C -> P1(X)                              by intro b15b
+          n20: forall X: X in C -> P1(X)                      by intro b15a
+          n21: (C != empty and cadena_inc(C)) and (forall X: X in C -> P1(X)) -> P1(union(C))  by n4(C)
+          n22: union(C) in sep{X => P1(X)}(power(P)) <-> P1(union(C))  by n9(union(C))
+          n23a: C != empty                                    by part n12
+          n23b: cadena_inc(C)                                 by part n12
+          n23c: C != empty and cadena_inc(C)                  by both n23a, n23b
+          n23d: (C != empty and cadena_inc(C)) and (forall X: X in C -> P1(X))  by both n23c, n20
+          n23e: P1(union(C))                                  by apply n21, n23d
+          n23: union(C) in sep{X => P1(X)}(power(P))          by apply n22, n23e
+        n24: (C subset sep{X => P1(X)}(power(P)) and C != empty) and cadena_inc(C)
+            -> union(C) in sep{X => P1(X)}(power(P))
+            by intro b12b
+      n25: forall C: (C subset sep{X => P1(X)}(power(P)) and C != empty) and cadena_inc(C)
+          -> union(C) in sep{X => P1(X)}(power(P))
+          by intro b12a
+      n26a: A in sep{X => P1(X)}(power(P))
+          and (forall C: (C subset sep{X => P1(X)}(power(P)) and C != empty) and cadena_inc(C)
+          -> union(C) in sep{X => P1(X)}(power(P)))
+          by both n11, n25
+      n26: exists M: A subset M
+          and (M in sep{X => P1(X)}(power(P))
+          and (forall X: X in sep{X' => P1(X')}(power(P)) and M subset X -> X = M))
+          by apply teo_zorn_familias(A, sep{X => P1(X)}(power(P))), n26a
+      box b27a: let M; assume n27: A subset M
+          and (M in sep{X => P1(X)}(power(P))
+          and (forall X: X in sep{X' => P1(X')}(power(P)) and M subset X -> X = M))
+        n28: A subset M                                       by part n27
+        n29: M in sep{X => P1(X)}(power(P))                   by part n27
+        n30: forall X: X in sep{X' => P1(X')}(power(P)) and M subset X -> X = M  by part n27
+        n31: M in sep{X => P1(X)}(power(P)) <-> P1(M)         by n9(M)
+        n32: P1(M)                                            by apply n31, n29
+        box b33a: let X
+          box b33b: assume n33: P1(X) and M subset X
+            n34: X in sep{X => P1(X)}(power(P)) <-> P1(X)     by n9(X)
+            n35: X in sep{X => P1(X)}(power(P)) and M subset X -> X = M  by n30(X)
+            n36a: P1(X)                                       by part n33
+            n36b: X in sep{X => P1(X)}(power(P))              by apply n34, n36a
+            n36c: M subset X                                  by part n33
+            n36d: X in sep{X => P1(X)}(power(P)) and M subset X  by both n36b, n36c
+            n36: X = M                                        by apply n35, n36d
+          n37: P1(X) and M subset X -> X = M                  by intro b33b
+        n38: forall X: P1(X) and M subset X -> X = M          by intro b33a
+        n39a: P1(M) and (forall X: P1(X) and M subset X -> X = M)  by both n32, n38
+        n39: A subset M and (P1(M) and (forall X: P1(X) and M subset X -> X = M))  by both n28, n39a
+        n40: exists M: A subset M and (P1(M) and (forall X: P1(X) and M subset X -> X = M))
+            by witness M for n39
+      n41: exists M: A subset M and (P1(M) and (forall X: P1(X) and M subset X -> X = M))
+          by obtain n26, b27a
+    n42: (P1(A) and (forall X: P1(X) -> X subset P))
+        and (forall C: (C != empty and cadena_inc(C)) and (forall X: X in C -> P1(X)) -> P1(union(C)))
+        -> exists M: A subset M and (P1(M) and (forall X: P1(X) and M subset X -> X = M))
+        by intro b1b
+qed by intro b1a

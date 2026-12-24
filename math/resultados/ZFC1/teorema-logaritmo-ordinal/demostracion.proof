@@ -1,0 +1,183 @@
+# teo:logaritmo-ordinal
+# Teorema (Logaritmo)
+theorem teo_logaritmo_ordinal: forall alpha, beta: ((ordinal(alpha) and 1 < alpha) and ordinal(beta))
+    and 0 < beta -> exists! delta: (ordinal(delta) and pot_ord(alpha, delta) <= beta)
+    and beta < pot_ord(alpha, suc(delta))
+proof
+  box b1a: let alpha, beta
+    box b1b: assume n1: ((ordinal(alpha) and 1 < alpha) and ordinal(beta)) and 0 < beta
+      n2: ordinal(alpha) and 1 < alpha                        by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: 0 < beta                                            by part n1
+      n5: ((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall gamma: limite(gamma) -> forall y: y in pot_ord(alpha, gamma) <-> exists xi:
+          xi in gamma and y in pot_ord(alpha, xi))
+          by apply lema_potencia_ordinal_normal(alpha), n2
+      n6: pot_ord(alpha, 0) = 1                               by prop_potencia_ordinal_cero(alpha)
+      n7a: suc(0) <= beta                                     by apply aux_odn_suc(beta, 0), n3, n4
+      n7b: 1 <= beta                                          by rewrite def 1, n7a
+      n7: pot_ord(alpha, 0) <= beta                           by rewrite n6, n7b
+      box b8a: assume n8a:
+          ((((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall gamma: limite(gamma) -> forall y: y in pot_ord(alpha, gamma) <-> exists xi:
+          xi in gamma and y in pot_ord(alpha, xi))) and ordinal(beta)) and pot_ord(alpha, 0) <= beta
+        n8b: forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi))  by part n5
+        box b8b: let beta'
+          n8c: ordinal(beta') -> ordinal(desc{x => x = pot_ord(alpha, beta')}(alpha))
+              by rewrite aux_desc_termino(alpha, pot_ord(alpha, beta')), n8b(beta')
+        n8d: forall beta: ordinal(beta) -> ordinal(desc{x => x = pot_ord(alpha, beta)}(alpha))  by intro b8b
+        n8e: forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))  by part n5
+        box b8c: let beta'
+          n8f: ordinal(beta') -> desc{x => x = pot_ord(alpha, beta')}(alpha) < pot_ord(alpha, suc(beta'))
+              by rewrite aux_desc_termino(alpha, pot_ord(alpha, beta')), n8e(beta')
+          n8g: ordinal(beta')
+              -> desc{x => x = pot_ord(alpha, beta')}(alpha) < desc{x => x = pot_ord(alpha,
+              suc(beta'))}(alpha)
+              by rewrite aux_desc_termino(alpha, pot_ord(alpha, suc(beta'))), n8f
+        n8h: forall beta: ordinal(beta)
+            -> desc{x => x = pot_ord(alpha, beta)}(alpha) < desc{x => x = pot_ord(alpha, suc(beta))}(alpha)
+            by intro b8c
+        n8i: (forall beta: ordinal(beta) -> ordinal(desc{x => x = pot_ord(alpha, beta)}(alpha)))
+            and (forall beta: ordinal(beta)
+            -> desc{x => x = pot_ord(alpha, beta)}(alpha) < desc{x => x = pot_ord(alpha, suc(beta))}(alpha))
+            by both n8d, n8h
+        n8j: forall gamma: limite(gamma) -> forall y: y in pot_ord(alpha, gamma) <-> exists xi:
+            xi in gamma and y in pot_ord(alpha, xi)
+            by part n5
+        box b8d: let gamma
+          box b8e: assume n8k: limite(gamma)
+            n8l: forall y: y in pot_ord(alpha, gamma) <-> exists eta: eta in gamma
+                and y in pot_ord(alpha, eta)
+                by apply n8j(gamma), n8k
+            box b8f: let y
+              box b8g: assume n8m: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+                n8n: y in pot_ord(alpha, gamma)
+                    by rewrite aux_desc_termino(alpha, pot_ord(alpha, gamma)), n8m
+                n8o: exists xi: xi in gamma and y in pot_ord(alpha, xi)  by apply n8l(y), n8n
+                box b8h: let beta'; assume n8p: beta' in gamma and y in pot_ord(alpha, beta')
+                  n8q: beta' in gamma                         by part n8p
+                  n8r: y in pot_ord(alpha, beta')             by part n8p
+                  n8s: y in desc{x => x = pot_ord(alpha, beta')}(alpha)
+                      by rewrite aux_desc_termino(alpha, pot_ord(alpha, beta')), n8r
+                  n8t: beta' in gamma and y in desc{x => x = pot_ord(alpha, beta')}(alpha)  by both n8q, n8s
+                  n8u: exists beta: beta in gamma and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                      by witness beta' for n8t
+                n8v: exists beta: beta in gamma and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                    by obtain n8o, b8h
+              box b8i: assume n8w: exists beta: beta in gamma
+                  and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                box b8j: let eta; assume n8x: eta in gamma
+                    and y in desc{x => x = pot_ord(alpha, eta)}(alpha)
+                  n8y: eta in gamma                           by part n8x
+                  n8z: y in desc{x => x = pot_ord(alpha, eta)}(alpha)  by part n8x
+                  n8aa: y in pot_ord(alpha, eta)
+                      by rewrite aux_desc_termino(alpha, pot_ord(alpha, eta)), n8z
+                  n8ab: eta in gamma and y in pot_ord(alpha, eta)  by both n8y, n8aa
+                  n8ac: exists xi: xi in gamma and y in pot_ord(alpha, xi)  by witness eta for n8ab
+                n8ad: exists xi: xi in gamma and y in pot_ord(alpha, xi)  by obtain n8w, b8j
+                n8ae: y in pot_ord(alpha, gamma)              by apply n8l(y), n8ad
+                n8af: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+                    by rewrite aux_desc_termino(alpha, pot_ord(alpha, gamma)), n8ae
+              n8ag: y in desc{x => x = pot_ord(alpha, gamma)}(alpha) <-> exists beta: beta in gamma
+                  and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                  by iff b8g, b8i
+            n8ah: forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha) <-> exists beta:
+                beta in gamma and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+                by intro b8f
+          n8ai: limite(gamma) -> forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+              <-> exists beta: beta in gamma and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+              by intro b8e
+        n8aj: forall gamma: limite(gamma) -> forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            <-> exists beta: beta in gamma and y in desc{x => x = pot_ord(alpha, beta)}(alpha)
+            by intro b8d
+        n8ak: ((forall beta: ordinal(beta) -> ordinal(desc{x => x = pot_ord(alpha, beta)}(alpha)))
+            and (forall beta: ordinal(beta)
+            -> desc{x => x = pot_ord(alpha, beta)}(alpha) < desc{x => x = pot_ord(alpha,
+            suc(beta))}(alpha)))
+            and (forall gamma: limite(gamma) -> forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            <-> exists beta: beta in gamma and y in desc{x => x = pot_ord(alpha, beta)}(alpha))
+            by both n8i, n8aj
+        n8al: (((forall beta': ordinal(beta') -> ordinal(desc{x => x = pot_ord(alpha, beta')}(alpha)))
+            and (forall beta': ordinal(beta')
+            -> desc{x => x = pot_ord(alpha, beta')}(alpha) < desc{x => x = pot_ord(alpha,
+            suc(beta'))}(alpha)))
+            and (forall gamma: limite(gamma) -> forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            <-> exists beta': beta' in gamma and y in desc{x => x = pot_ord(alpha, beta')}(alpha)))
+            and ordinal(beta)
+            by both n8ak, n3
+        n8am: desc{x => x = pot_ord(alpha, 0)}(alpha) <= beta
+            by rewrite aux_desc_termino(alpha, pot_ord(alpha, 0)), n7
+        n8an: ((((forall beta': ordinal(beta') -> ordinal(desc{x => x = pot_ord(alpha, beta')}(alpha)))
+            and (forall beta': ordinal(beta')
+            -> desc{x => x = pot_ord(alpha, beta')}(alpha) < desc{x => x = pot_ord(alpha,
+            suc(beta'))}(alpha)))
+            and (forall gamma: limite(gamma) -> forall y: y in desc{x => x = pot_ord(alpha, gamma)}(alpha)
+            <-> exists beta': beta' in gamma and y in desc{x => x = pot_ord(alpha, beta')}(alpha)))
+            and ordinal(beta)) and desc{x => x = pot_ord(alpha, 0)}(alpha) <= beta
+            by both n8al, n8am
+        n8ao: exists! delta: (ordinal(delta) and desc{x => x = pot_ord(alpha, delta)}(alpha) <= beta)
+            and beta < desc{x => x = pot_ord(alpha, suc(delta))}(alpha)
+            by apply teo_normal_division{x, y => y = pot_ord(alpha, x)}(alpha, beta), n8an
+        box b8k: let delta; assume n8ap:
+            ((ordinal(delta) and desc{x => x = pot_ord(alpha, delta)}(alpha) <= beta)
+            and beta < desc{x => x = pot_ord(alpha, suc(delta))}(alpha))
+            and (forall y: (ordinal(y) and desc{x => x = pot_ord(alpha, y)}(alpha) <= beta)
+            and beta < desc{x => x = pot_ord(alpha, suc(y))}(alpha) -> y = delta)
+          n8aq: ordinal(delta)                                by part n8ap
+          n8ar: desc{x => x = pot_ord(alpha, delta)}(alpha) <= beta  by part n8ap
+          n8as: beta < desc{x => x = pot_ord(alpha, suc(delta))}(alpha)  by part n8ap
+          n8at: pot_ord(alpha, delta) <= beta
+              by rewrite aux_desc_termino(alpha, pot_ord(alpha, delta)), n8ar
+          n8au: ordinal(delta) and pot_ord(alpha, delta) <= beta  by both n8aq, n8at
+          n8av: beta < pot_ord(alpha, suc(delta))
+              by rewrite aux_desc_termino(alpha, pot_ord(alpha, suc(delta))), n8as
+          n8aw: (ordinal(delta) and pot_ord(alpha, delta) <= beta) and beta < pot_ord(alpha, suc(delta))
+              by both n8au, n8av
+          n8ax: forall y: (ordinal(y) and desc{x => x = pot_ord(alpha, y)}(alpha) <= beta)
+              and beta < desc{x => x = pot_ord(alpha, suc(y))}(alpha) -> y = delta
+              by part n8ap
+          box b8l: let y
+            n8ay: (ordinal(y) and pot_ord(alpha, y) <= beta)
+                and beta < desc{x => x = pot_ord(alpha, suc(y))}(alpha) -> y = delta
+                by rewrite aux_desc_termino(alpha, pot_ord(alpha, y)), n8ax(y)
+            n8az: (ordinal(y) and pot_ord(alpha, y) <= beta) and beta < pot_ord(alpha, suc(y)) -> y = delta
+                by rewrite aux_desc_termino(alpha, pot_ord(alpha, suc(y))), n8ay
+          n8ba: forall y: (ordinal(y) and pot_ord(alpha, y) <= beta) and beta < pot_ord(alpha, suc(y))
+              -> y = delta
+              by intro b8l
+          n8bb: ((ordinal(delta) and pot_ord(alpha, delta) <= beta) and beta < pot_ord(alpha, suc(delta)))
+              and (forall y: (ordinal(y) and pot_ord(alpha, y) <= beta) and beta < pot_ord(alpha, suc(y))
+              -> y = delta)
+              by both n8aw, n8ba
+          n8bc: exists! delta: (ordinal(delta) and pot_ord(alpha, delta) <= beta)
+              and beta < pot_ord(alpha, suc(delta))
+              by witness delta for n8bb
+        n8bd: exists! delta: (ordinal(delta) and pot_ord(alpha, delta) <= beta)
+            and beta < pot_ord(alpha, suc(delta))
+            by obtain n8ao, b8k
+      n8be: ((((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall gamma: limite(gamma) -> forall y: y in pot_ord(alpha, gamma) <-> exists xi:
+          xi in gamma and y in pot_ord(alpha, xi))) and ordinal(beta)) and pot_ord(alpha, 0) <= beta
+          -> exists! delta: (ordinal(delta) and pot_ord(alpha, delta) <= beta)
+          and beta < pot_ord(alpha, suc(delta))
+          by intro b8a
+      n8bf: (((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall gamma: limite(gamma) -> forall y: y in pot_ord(alpha, gamma) <-> exists xi:
+          xi in gamma and y in pot_ord(alpha, xi))) and ordinal(beta)
+          by both n5, n3
+      n8bg: ((((forall xi: ordinal(xi) -> ordinal(pot_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> pot_ord(alpha, xi) < pot_ord(alpha, suc(xi))))
+          and (forall gamma: limite(gamma) -> forall y: y in pot_ord(alpha, gamma) <-> exists xi:
+          xi in gamma and y in pot_ord(alpha, xi))) and ordinal(beta)) and pot_ord(alpha, 0) <= beta
+          by both n8bf, n7
+      n8: exists! delta: (ordinal(delta) and pot_ord(alpha, delta) <= beta)
+          and beta < pot_ord(alpha, suc(delta))
+          by apply n8be, n8bg
+    n9: ((ordinal(alpha) and 1 < alpha) and ordinal(beta)) and 0 < beta -> exists! delta:
+        (ordinal(delta) and pot_ord(alpha, delta) <= beta) and beta < pot_ord(alpha, suc(delta))
+        by intro b1b
+qed by intro b1a

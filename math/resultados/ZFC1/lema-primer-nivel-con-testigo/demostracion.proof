@@ -1,0 +1,30 @@
+# lema:primer-nivel-con-testigo
+# Lema
+theorem lema_primer_nivel_con_testigo[P(_, _)]: forall x: (exists y: P(x, y)) -> exists! alpha:
+    (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+    and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+proof
+  box b1a: let x
+    box b1b: assume n1: exists y: P(x, y)
+      box b2a: let y; assume n2: P(x, y)
+        n3: forall x: bien_fundado(x)                         by teo_todo_bien_fundado
+        n4: bien_fundado(y)                                   by n3(y)
+        n5: ordinal(rango(y))                                 by prop_rango_ordinal(y)
+        n6: ordinal(suc(rango(y)))                            by apply prop_sucesor_ordinal(rango(y)), n5
+        n7: rango(y) in suc(rango(y))                         by prop_pertenece_sucesor(rango(y))
+        n8: bien_fundado(y) and rango(y) in suc(rango(y))     by both n4, n7
+        n9: y in niv(suc(rango(y)))                           by apply teo_nivel_por_rango(suc(rango(y)), y), n6, n8
+        n10: y in niv(suc(rango(y))) and P(x, y)              by both n9, n2
+        n11: exists u: u in niv(suc(rango(y))) and P(x, u)    by witness y for n10
+        n12: ordinal(suc(rango(y))) and (exists u: u in niv(suc(rango(y))) and P(x, u))  by both n6, n11
+        n13: exists alpha: ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u))
+            by witness suc(rango(y)) for n12
+      n14: exists alpha: ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u))  by obtain n1, b2a
+      n15: exists! alpha: (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+          and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+          by apply cor_minimo_ordinal_unico{x' => exists u: u in niv(x') and P(x, u)}, n14
+    n16: (exists y: P(x, y)) -> exists! alpha:
+        (ordinal(alpha) and (exists u: u in niv(alpha) and P(x, u)))
+        and (forall beta: beta in alpha -> not (exists u: u in niv(beta) and P(x, u)))
+        by intro b1b
+qed by intro b1a

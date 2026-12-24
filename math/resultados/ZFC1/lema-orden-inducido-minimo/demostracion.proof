@@ -1,0 +1,93 @@
+# lema:orden-inducido-minimo
+# Lema
+theorem lema_orden_inducido_minimo: forall g, B, A, R: app(g, B, A)
+    and (forall X: X subset A and X != empty -> exists m: m in X
+    and (forall x: x in X -> not tuple(x, m) in R)) -> forall X: X subset B and X != empty -> exists m:
+    m in X and (forall x: x in X -> not tuple(x, m) in ord_ind(R, g, B))
+proof
+  box b1a: let g, B, A, R
+    box b1b: assume n1: app(g, B, A)
+        and (forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R))
+      n2: app(g, B, A)                                        by part n1
+      n3: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by part n1
+      n4: (fun(g) and dom(g) = B) and im(g) subset A          by apply def app(g, B, A), n2
+      n5: fun(g)                                              by part n4
+      n6: dom(g) = B                                          by part n4
+      n7: im(g) subset A                                      by part n4
+      box b8a: let Y
+        box b8b: assume n8: Y subset B and Y != empty
+          n9: Y subset B                                      by part n8
+          n10: Y != empty                                     by part n8
+          n11: forall z: z in Y -> z in B                     by apply def subset(Y, B), n9
+          n12: exists z: z in Y                               by apply prop_no_vacio(Y), n10
+          n13: imagen(g, Y) subset im(g)                      by lema_imagen_conjunto_contenida(g, Y)
+          n14a: imagen(g, Y) subset im(g) and im(g) subset A  by both n13, n7
+          n14: imagen(g, Y) subset A                          by apply prop_inclusion_transitiva(imagen(g, Y), im(g), A), n14a
+          box b15a: let z; assume n15: z in Y
+            n16: z in Y -> z in B                             by n11(z)
+            n17: z in B                                       by apply n16, n15
+            n18: z in dom(g)                                  by rewrite n6, n17
+            n19a: fun(g) and z in dom(g)                      by both n5, n18
+            n19b: (fun(g) and z in dom(g)) and z in Y         by both n19a, n15
+            n19: val(g, z) in imagen(g, Y)                    by apply prop_valor_en_imagen_conjunto(g, z, Y), n19b
+            n20: exists z: z in imagen(g, Y)                  by witness val(g, z) for n19
+          n21: exists z: z in imagen(g, Y)                    by obtain n12, b15a
+          n22: imagen(g, Y) != empty                          by apply prop_no_vacio(imagen(g, Y)), n21
+          n23: imagen(g, Y) subset A and imagen(g, Y) != empty -> exists m: m in imagen(g, Y)
+              and (forall x: x in imagen(g, Y) -> not tuple(x, m) in R)
+              by n3(imagen(g, Y))
+          n24a: imagen(g, Y) subset A and imagen(g, Y) != empty  by both n14, n22
+          n24: exists m: m in imagen(g, Y) and (forall x: x in imagen(g, Y) -> not tuple(x, m) in R)
+              by apply n23, n24a
+          box b25a: let m; assume n25: m in imagen(g, Y)
+              and (forall x: x in imagen(g, Y) -> not tuple(x, m) in R)
+            n26: m in imagen(g, Y)                            by part n25
+            n27: forall x: x in imagen(g, Y) -> not tuple(x, m) in R  by part n25
+            n28: exists x: (x in Y and x in dom(g)) and m = val(g, x)
+                by apply prop_imagen_funcion_conjunto(g, m, Y), n5, n26
+            box b29a: let u; assume n29: (u in Y and u in dom(g)) and m = val(g, u)
+              n30: u in Y                                     by part n29
+              n31: m = val(g, u)                              by part n29
+              box b32a: let x
+                box b32b: assume n32: x in Y
+                  n33: x in Y -> x in B                       by n11(x)
+                  n34: x in B                                 by apply n33, n32
+                  n35: x in dom(g)                            by rewrite n6, n34
+                  n36a: fun(g) and x in dom(g)                by both n5, n35
+                  n36b: (fun(g) and x in dom(g)) and x in Y   by both n36a, n32
+                  n36: val(g, x) in imagen(g, Y)              by apply prop_valor_en_imagen_conjunto(g, x, Y), n36b
+                  n37: val(g, x) in imagen(g, Y) -> not tuple(val(g, x), m) in R  by n27(val(g, x))
+                  n38: not tuple(val(g, x), m) in R           by apply n37, n36
+                  n39: not tuple(val(g, x), val(g, u)) in R   by rewrite n31, n38
+                  n40: tuple(x, u) in ord_ind(R, g, B) <-> (x in B and u in B)
+                      and tuple(val(g, x), val(g, u)) in R
+                      by prop_orden_inducido_par(x, u, R, g, B)
+                  box b41a: assume n41a: tuple(x, u) in ord_ind(R, g, B)
+                    n41b: (x in B and u in B) and tuple(val(g, x), val(g, u)) in R  by apply n40, n41a
+                    n41c: tuple(val(g, x), val(g, u)) in R    by part n41b
+                    n41d: false                               by apply n39, n41c
+                  n41: not tuple(x, u) in ord_ind(R, g, B)    by intro b41a
+                n42: x in Y -> not tuple(x, u) in ord_ind(R, g, B)  by intro b32b
+              n43: forall x: x in Y -> not tuple(x, u) in ord_ind(R, g, B)  by intro b32a
+              n44: u in Y and (forall x: x in Y -> not tuple(x, u) in ord_ind(R, g, B))  by both n30, n43
+              n45: exists m: m in Y and (forall x: x in Y -> not tuple(x, m) in ord_ind(R, g, B))
+                  by witness u for n44
+            n46: exists m: m in Y and (forall x: x in Y -> not tuple(x, m) in ord_ind(R, g, B))
+                by obtain n28, b29a
+          n47: exists m: m in Y and (forall x: x in Y -> not tuple(x, m) in ord_ind(R, g, B))
+              by obtain n24, b25a
+        n48: Y subset B and Y != empty -> exists m: m in Y
+            and (forall x: x in Y -> not tuple(x, m) in ord_ind(R, g, B))
+            by intro b8b
+      n49: forall X: X subset B and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in ord_ind(R, g, B))
+          by intro b8a
+    n50: app(g, B, A)
+        and (forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) -> forall X: X subset B and X != empty
+        -> exists m: m in X and (forall x: x in X -> not tuple(x, m) in ord_ind(R, g, B))
+        by intro b1b
+qed by intro b1a

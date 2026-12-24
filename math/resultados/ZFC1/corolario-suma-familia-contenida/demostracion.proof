@@ -1,0 +1,28 @@
+# cor:suma-familia-contenida
+# Corolario
+theorem cor_suma_familia_contenida: forall K, A: (forall i: i in dom(K) -> val(K, i) subset A)
+    -> suma_fam(K) subset prod(A, dom(K))
+proof
+  box b1a: let K, A
+    box b1b: assume n1: forall i: i in dom(K) -> val(K, i) subset A
+      box b2a: let p
+        box b2b: assume n2: p in suma_fam(K)
+          n3: (p = tuple(pri(p), seg(p)) and seg(p) in dom(K)) and pri(p) in val(K, seg(p))
+              by apply lema_suma_familia_elemento(p, K), n2
+          n4: p = tuple(pri(p), seg(p))                       by part n3
+          n5: seg(p) in dom(K)                                by part n3
+          n6: pri(p) in val(K, seg(p))                        by part n3
+          n7: seg(p) in dom(K) -> val(K, seg(p)) subset A     by n1(seg(p))
+          n8: val(K, seg(p)) subset A                         by apply n7, n5
+          n9: forall a: a in val(K, seg(p)) -> a in A         by apply def subset(val(K, seg(p)), A), n8
+          n10: pri(p) in val(K, seg(p)) -> pri(p) in A        by n9(pri(p))
+          n11: pri(p) in A                                    by apply n10, n6
+          n12a: pri(p) in A and seg(p) in dom(K)              by both n11, n5
+          n12: tuple(pri(p), seg(p)) in prod(A, dom(K))
+              by apply prop_par_en_producto(A, dom(K), pri(p), seg(p)), n12a
+          n13: p in prod(A, dom(K))                           by rewrite n4, n12
+        n14: p in suma_fam(K) -> p in prod(A, dom(K))         by intro b2b
+      n15: forall p: p in suma_fam(K) -> p in prod(A, dom(K))  by intro b2a
+      n16: suma_fam(K) subset prod(A, dom(K))                 by apply def subset(suma_fam(K), prod(A, dom(K))), n15
+    n17: (forall i: i in dom(K) -> val(K, i) subset A) -> suma_fam(K) subset prod(A, dom(K))  by intro b1b
+qed by intro b1a

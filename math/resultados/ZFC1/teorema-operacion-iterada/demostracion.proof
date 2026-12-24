@@ -1,0 +1,47 @@
+# teo:operacion-iterada
+# Teorema
+theorem teo_operacion_iterada: forall g, A, e, s: (app(g, prod(A, A), A) and e in A) and app(s, omega, A)
+    -> exists! P: (app(P, omega, A) and val(P, 0) = e)
+    and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+proof
+  box b1a: let g, A, e, s
+    box b1b: assume n1: (app(g, prod(A, A), A) and e in A) and app(s, omega, A)
+      n2: app(g, prod(A, A), A)                               by part n1
+      n3: e in A                                              by part n1
+      n4: app(s, omega, A)                                    by part n1
+      box b5a: let n, x
+        box b5b: assume n5: n in omega and x in A
+          n6: exists! y: y = val(g, tuple(x, val(s, n)))
+              by lema_existe_unico_termino(val(g, tuple(x, val(s, n))))
+        n7: n in omega and x in A -> exists! y: y = val(g, tuple(x, val(s, n)))  by intro b5b
+      n8: forall n, x: n in omega and x in A -> exists! y: y = val(g, tuple(x, val(s, n)))  by intro b5a
+      box b9a: let n, x, y
+        box b9b: assume n9: (n in omega and x in A) and y = val(g, tuple(x, val(s, n)))
+          n10: n in omega                                     by part n9
+          n11: x in A                                         by part n9
+          n12: y = val(g, tuple(x, val(s, n)))                by part n9
+          n13a: app(s, omega, A) and n in omega               by both n4, n10
+          n13: val(s, n) in A                                 by apply prop_aplicacion_valor(s, omega, A, n), n13a
+          n14a: x in A and val(s, n) in A                     by both n11, n13
+          n14: tuple(x, val(s, n)) in prod(A, A)              by apply prop_par_en_producto(A, A, x, val(s, n)), n14a
+          n15a: app(g, prod(A, A), A) and tuple(x, val(s, n)) in prod(A, A)  by both n2, n14
+          n15: val(g, tuple(x, val(s, n))) in A
+              by apply prop_aplicacion_valor(g, prod(A, A), A, tuple(x, val(s, n))), n15a
+          n16: y in A                                         by rewrite n12, n15
+        n17: (n in omega and x in A) and y = val(g, tuple(x, val(s, n))) -> y in A  by intro b9b
+      n18: forall n, x, y: (n in omega and x in A) and y = val(g, tuple(x, val(s, n))) -> y in A
+          by intro b9a
+      n19a: e in A and (forall n, x: n in omega and x in A -> exists! y: y = val(g, tuple(x, val(s, n))))
+          by both n3, n8
+      n19b: (e in A
+          and (forall n, x: n in omega and x in A -> exists! y: y = val(g, tuple(x, val(s, n)))))
+          and (forall n, x, y: (n in omega and x in A) and y = val(g, tuple(x, val(s, n))) -> y in A)
+          by both n19a, n18
+      n19: exists! P: (app(P, omega, A) and val(P, 0) = e)
+          and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+          by apply teo_recursion_formula_indice{x, y, z => z = val(g, tuple(y, val(s, x)))}(e, A), n19b
+    n20: (app(g, prod(A, A), A) and e in A) and app(s, omega, A) -> exists! P:
+        (app(P, omega, A) and val(P, 0) = e)
+        and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+        by intro b1b
+qed by intro b1a

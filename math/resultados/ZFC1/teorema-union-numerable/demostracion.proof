@@ -1,0 +1,53 @@
+# teo:union-numerable
+# Teorema
+theorem teo_union_numerable: forall F: dominado(F, omega) and (forall x: x in F -> dominado(x, omega))
+    -> dominado(union(F), omega)
+proof
+  box b1a: let F
+    box b1b: assume n1: dominado(F, omega) and (forall x: x in F -> dominado(x, omega))
+      n2: dominado(F, omega)                                  by part n1
+      n3: forall x: x in F -> dominado(x, omega)              by part n1
+      n4: dif(F, pair(empty, empty)) subset F                 by lema_diferencia_contenida(F, pair(empty, empty))
+      n5: dominado(dif(F, pair(empty, empty)), F)
+          by apply prop_inclusion_dominacion(dif(F, pair(empty, empty)), F), n4
+      n6a: dominado(dif(F, pair(empty, empty)), F) and dominado(F, omega)  by both n5, n2
+      n6: dominado(dif(F, pair(empty, empty)), omega)
+          by apply prop_dominacion_transitiva(dif(F, pair(empty, empty)), F, omega), n6a
+      n7: not empty in dif(F, pair(empty, empty))             by lema_no_en_quitado(empty, F)
+      n8: forall z: z in dif(F, pair(empty, empty)) -> z in F
+          by apply def subset(dif(F, pair(empty, empty)), F), n4
+      box b9a: let x
+        box b9b: assume n9: x in dif(F, pair(empty, empty))
+          n10: x in dif(F, pair(empty, empty)) -> x in F      by n8(x)
+          n11: x in F                                         by apply n10, n9
+          n12: x in F -> dominado(x, omega)                   by n3(x)
+          n13: dominado(x, omega)                             by apply n12, n11
+        n14: x in dif(F, pair(empty, empty)) -> dominado(x, omega)  by intro b9b
+      n15: forall x: x in dif(F, pair(empty, empty)) -> dominado(x, omega)  by intro b9a
+      n16: not empty in dif(F, pair(empty, empty))
+          and (forall x: x in dif(F, pair(empty, empty)) -> dominado(x, omega))
+          by both n7, n15
+      n17: union(dif(F, pair(empty, empty))) = union(F)       by lema_union_sin_vacio(F)
+      n18: dif(F, pair(empty, empty)) = empty or dif(F, pair(empty, empty)) != empty
+          by ej_tercio_excluso{dif(F, pair(empty, empty)) = empty}
+      box b19a: assume n19: dif(F, pair(empty, empty)) = empty
+        n20: union(empty) = union(F)                          by rewrite n19, n17
+        n21: union(empty) = empty                             by prop_union_vacia
+        n22: empty = union(F)                                 by rewrite n21, n20
+        n23: empty subset omega                               by prop_vacio_subconjunto(omega)
+        n24: dominado(empty, omega)                           by apply prop_inclusion_dominacion(empty, omega), n23
+        n25: dominado(union(F), omega)                        by rewrite n22, n24
+      box b26a: assume n26: dif(F, pair(empty, empty)) != empty
+        n27a: dif(F, pair(empty, empty)) != empty and dominado(dif(F, pair(empty, empty)), omega)
+            by both n26, n6
+        n27b: (dif(F, pair(empty, empty)) != empty and dominado(dif(F, pair(empty, empty)), omega))
+            and (not empty in dif(F, pair(empty, empty))
+            and (forall x: x in dif(F, pair(empty, empty)) -> dominado(x, omega)))
+            by both n27a, n16
+        n27: dominado(union(dif(F, pair(empty, empty))), omega)
+            by apply lema_union_numerable_sin_vacio(dif(F, pair(empty, empty))), n27b
+        n28: dominado(union(F), omega)                        by rewrite n17, n27
+      n29: dominado(union(F), omega)                          by cases n18, b19a, b26a
+    n30: dominado(F, omega) and (forall x: x in F -> dominado(x, omega)) -> dominado(union(F), omega)
+        by intro b1b
+qed by intro b1a

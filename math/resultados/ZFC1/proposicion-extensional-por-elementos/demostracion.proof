@@ -1,0 +1,46 @@
+# prop:extensional-por-elementos
+# Proposición
+theorem prop_extensional_por_elementos: forall R, A: extensional(R, A) <-> forall a, b:
+    (a in A and b in A) and (forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)) -> a = b
+proof
+  box b1a: let R, A
+    box b1b: assume n1: extensional(R, A)
+      n2: forall a, b: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b
+          by apply def extensional(R, A), n1
+      box b3a: let a, b
+        n3: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b  by n2(a, b)
+        n4: pred(A, a, R) = pred(A, b, R) <-> forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)
+            by lema_segmentos_iguales_elementos(A, a, R, b)
+        box b5a: assume n5a: (a in A and b in A)
+            and (forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R))
+          n5b: a in A and b in A                              by part n5a
+          n5c: forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)  by part n5a
+          n5d: pred(A, a, R) = pred(A, b, R)                  by apply n4, n5c
+          n5e: (a in A and b in A) and pred(A, a, R) = pred(A, b, R)  by both n5b, n5d
+          n5f: a = b                                          by apply n3, n5e
+        n5: (a in A and b in A) and (forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)) -> a = b
+            by intro b5a
+      n6: forall a, b: (a in A and b in A)
+          and (forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)) -> a = b
+          by intro b3a
+    box b7a: assume n7: forall a, b: (a in A and b in A)
+        and (forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)) -> a = b
+      box b8a: let a, b
+        n8: (a in A and b in A) and (forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)) -> a = b
+            by n7(a, b)
+        n9: pred(A, a, R) = pred(A, b, R) <-> forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)
+            by lema_segmentos_iguales_elementos(A, a, R, b)
+        box b10a: assume n10a: (a in A and b in A) and pred(A, a, R) = pred(A, b, R)
+          n10b: a in A and b in A                             by part n10a
+          n10c: pred(A, a, R) = pred(A, b, R)                 by part n10a
+          n10d: forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)  by apply n9, n10c
+          n10e: (a in A and b in A) and (forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R))
+              by both n10b, n10d
+          n10f: a = b                                         by apply n8, n10e
+        n10: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b  by intro b10a
+      n11: forall a, b: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b  by intro b8a
+      n12: extensional(R, A)                                  by apply def extensional(R, A), n11
+    n13: extensional(R, A) <-> forall a, b: (a in A and b in A)
+        and (forall x: x in A -> (tuple(x, a) in R <-> tuple(x, b) in R)) -> a = b
+        by iff b1b, b7a
+qed by intro b1a

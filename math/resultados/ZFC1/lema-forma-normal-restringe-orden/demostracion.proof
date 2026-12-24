@@ -1,0 +1,46 @@
+# lema:forma-normal-restringe-orden
+# Lema
+theorem lema_forma_normal_restringe_orden: forall m, b, k:
+    (m in omega and ((((suc(m) in omega and fun(b)) and dom(b) = suc(m)) and fun(k)) and dom(k) = suc(m)))
+    and (forall i, j: i in j and j in suc(m) -> val(b, i) < val(b, j)) -> forall i, j: i in j and j in m
+    -> val(restr(b, m), i) < val(restr(b, m), j)
+proof
+  box b1a: let m, b, k
+    box b1b: assume n1:
+        (m in omega
+        and ((((suc(m) in omega and fun(b)) and dom(b) = suc(m)) and fun(k)) and dom(k) = suc(m)))
+        and (forall i, j: i in j and j in suc(m) -> val(b, i) < val(b, j))
+      n2a: fun(b)                                             by part n1
+      n2b: dom(b) = suc(m)                                    by part n1
+      n2: fun(b) and dom(b) = suc(m)                          by both n2a, n2b
+      n3: m in omega                                          by part n1
+      n4: forall i, j: i in j and j in suc(m) -> val(b, i) < val(b, j)  by part n1
+      n5: ordinal(m)                                          by apply prop_natural_ordinal(m), n3
+      box b6a: let i, j
+        box b6b: assume n6: i in j and j in m
+          n7: i in j                                          by part n6
+          n8: j in m                                          by part n6
+          n9a: i < j                                          by apply def <(i, j), n7
+          n9b: j < m                                          by apply def <(j, m), n8
+          n9c: i < m                                          by apply aux_nat_tr(m, i, j), n3, n9a, n9b
+          n9: i in m                                          by apply def <(i, m), n9c
+          n10a: suc(m) in omega                               by part n1
+          n10b: j < suc(m)                                    by apply aux_nat_tr(suc(m), j, m), n10a, n9b, prop_menor_que_sucesor(m)
+          n10: j in suc(m)                                    by apply def <(j, suc(m)), n10b
+          n11: (fun(b) and dom(b) = suc(m)) and i in m        by both n2, n9
+          n12: (fun(b) and dom(b) = suc(m)) and j in m        by both n2, n8
+          n13: val(restr(b, m), i) = val(b, i)                by apply lema_valor_restringido_sucesor(b, m, i), n11
+          n14: val(restr(b, m), j) = val(b, j)                by apply lema_valor_restringido_sucesor(b, m, j), n12
+          n15: i in j and j in suc(m) -> val(b, i) < val(b, j)  by n4(i, j)
+          n16a: i in j and j in suc(m)                        by both n7, n10
+          n16: val(b, i) < val(b, j)                          by apply n15, n16a
+          n17a: val(restr(b, m), i) < val(b, j)               by rewrite n13, n16
+          n17: val(restr(b, m), i) < val(restr(b, m), j)      by rewrite n14, n17a
+        n18: i in j and j in m -> val(restr(b, m), i) < val(restr(b, m), j)  by intro b6b
+      n19: forall i, j: i in j and j in m -> val(restr(b, m), i) < val(restr(b, m), j)  by intro b6a
+    n20: (m in omega
+        and ((((suc(m) in omega and fun(b)) and dom(b) = suc(m)) and fun(k)) and dom(k) = suc(m)))
+        and (forall i, j: i in j and j in suc(m) -> val(b, i) < val(b, j)) -> forall i, j: i in j
+        and j in m -> val(restr(b, m), i) < val(restr(b, m), j)
+        by intro b1b
+qed by intro b1a

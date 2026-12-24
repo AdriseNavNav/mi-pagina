@@ -1,0 +1,49 @@
+# cor:minimo-ordinal-unico
+# Corolario
+theorem cor_minimo_ordinal_unico[P(_)]: (exists alpha: ordinal(alpha) and P(alpha)) -> exists! alpha:
+    (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+proof
+  box b1a: assume n1: exists alpha: ordinal(alpha) and P(alpha)
+    n2: exists alpha: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+        by apply teo_minimo_ordinales{x => P(x)}, n1
+    box b3a: let alpha; assume n3: (ordinal(alpha) and P(alpha))
+        and (forall beta: beta in alpha -> not P(beta))
+      n4: forall beta: beta in alpha -> not P(beta)           by part n3
+      box b5a: let gamma
+        box b5b: assume n5: (ordinal(gamma) and P(gamma)) and (forall beta: beta in gamma -> not P(beta))
+          n6: forall beta: beta in gamma -> not P(beta)       by part n5
+          n7: ordinal(gamma) and ordinal(alpha) -> (gamma in alpha or gamma = alpha) or alpha in gamma
+              by teo_tricotomia_ordinales(gamma, alpha)
+          n8: gamma in alpha -> not P(gamma)                  by n4(gamma)
+          n9: alpha in gamma -> not P(alpha)                  by n6(alpha)
+          n10a: ordinal(gamma)                                by part n5
+          n10b: ordinal(alpha)                                by part n3
+          n10c: ordinal(gamma) and ordinal(alpha)             by both n10a, n10b
+          n10d: (gamma in alpha or gamma = alpha) or alpha in gamma  by apply n7, n10c
+          n10e: P(alpha)                                      by part n3
+          n10f: P(gamma)                                      by part n5
+          box b10a: assume n10g: gamma in alpha
+            n10h: false                                       by apply n8, n10g, n10f
+            n10i: gamma = alpha                               by absurd n10h
+          box b10b: assume n10j: gamma = alpha
+          box b10c: assume n10k: alpha in gamma
+            n10l: false                                       by apply n9, n10k, n10e
+            n10m: gamma = alpha                               by absurd n10l
+          n10: gamma = alpha                                  by cases n10d, b10a, b10b, b10c
+        n11: (ordinal(gamma) and P(gamma)) and (forall beta: beta in gamma -> not P(beta)) -> gamma = alpha
+            by intro b5b
+      n12: forall gamma: (ordinal(gamma) and P(gamma)) and (forall beta: beta in gamma -> not P(beta))
+          -> gamma = alpha
+          by intro b5a
+      n13: ((ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta)))
+          and (forall gamma: (ordinal(gamma) and P(gamma)) and (forall beta: beta in gamma -> not P(beta))
+          -> gamma = alpha)
+          by both n3, n12
+      n14: exists! alpha: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+          by witness alpha for n13
+    n15: exists! alpha: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+        by obtain n2, b3a
+  n16: (exists alpha: ordinal(alpha) and P(alpha)) -> exists! alpha: (ordinal(alpha) and P(alpha))
+      and (forall beta: beta in alpha -> not P(beta))
+      by intro b1a
+qed by n16

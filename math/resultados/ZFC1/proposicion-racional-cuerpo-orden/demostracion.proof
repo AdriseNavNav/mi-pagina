@@ -1,0 +1,79 @@
+# prop:racional-cuerpo-orden
+# Proposición
+theorem prop_racional_cuerpo_orden: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y:
+    (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in QQ) and y in QQ
+    -> (tuple(x, y) in menor_QQ
+    <-> tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+    rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y
+    box b1b: assume n1: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in QQ) and y in QQ
+      box b2a: assume n2: tuple(x, y) in menor_QQ
+        n3a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+        n3b: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_QQ
+            by both n3a, n2
+        n3: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+            rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+            by apply prop_racional_cuerpo_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n3b
+      box b4a: assume n4:
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+        box b5a: assume n5: not tuple(x, y) in menor_QQ
+          n6a: (grupo(QQ, mas_QQ, cero_QQ) and ord_total(menor_QQ, QQ))
+              and (forall x, y, z: ((x in QQ and y in QQ) and z in QQ) and tuple(x, y) in menor_QQ
+              -> tuple(val(mas_QQ, tuple(x, z)), val(mas_QQ, tuple(y, z))) in menor_QQ)
+              by apply def grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ), teo_Q_grupo_ordenado
+          n6b: ord_total(menor_QQ, QQ)                        by part n6a
+          n6c: x in QQ                                        by part n1
+          n6d: y in QQ                                        by part n1
+          n6: tuple(y, x) in menor_QQ or y = x                by apply aux_tot_nm(menor_QQ, QQ, x, y), n6b, n6c, n6d, n5
+          box b7a: assume n7: tuple(y, x) in menor_QQ
+            n8a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+            n8b: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(y, x) in menor_QQ
+                by both n8a, n7
+            n8: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+                rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+                by apply prop_racional_cuerpo_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, y, x), n8b
+            n9a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+                by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n8a
+            n9b: grupo_ord(A, mas_A, cero_A, menor_A)
+                by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n9a
+            n9c: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+                and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+                -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+                by apply def grupo_ord(A, mas_A, cero_A, menor_A), n9b
+            n9d: ord_total(menor_A, A)                        by part n9c
+            n9e: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+                rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+                by apply aux_tot_tr(menor_A, A, rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+                    rac_en(A, mas_A, por_A, cero_A, uno_A, y), rac_en(A, mas_A, por_A, cero_A, uno_A, x)),
+                    n9d, n4, n8
+            n9: false                                         by apply aux_tot_irr(menor_A, A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)), n9d, n9e
+          box b10a: assume n10: y = x
+            n11: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+                rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+                by rewrite n10, n4
+            n12a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+            n12b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+                by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n12a
+            n12c: grupo_ord(A, mas_A, cero_A, menor_A)
+                by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n12b
+            n12d: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+                and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+                -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+                by apply def grupo_ord(A, mas_A, cero_A, menor_A), n12c
+            n12e: ord_total(menor_A, A)                       by part n12d
+            n12: false
+                by apply aux_tot_irr(menor_A, A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)), n12e, n11
+          n13: false                                          by cases n6, b7a, b10a
+        n14: tuple(x, y) in menor_QQ                          by contradiction b5a
+      n15: tuple(x, y) in menor_QQ
+          <-> tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+          by iff b2a, b4a
+    n16: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in QQ) and y in QQ
+        -> (tuple(x, y) in menor_QQ
+        <-> tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+        rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A)
+        by intro b1b
+qed by intro b1a

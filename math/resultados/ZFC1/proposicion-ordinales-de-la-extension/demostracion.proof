@@ -1,0 +1,38 @@
+# prop:ordinales-de-la-extension
+# Proposición (Ordinales de la extensión)
+theorem prop_ordinales_de_la_extension: forall M, alpha, G:
+    ((trans(M) and (forall x: x in M -> rango(x) in M)) and ordinal(alpha)) and alpha in extg(M, G)
+    -> alpha in M
+proof
+  box b1a: let M, alpha, G
+    box b1b: assume n1: ((trans(M) and (forall x: x in M -> rango(x) in M)) and ordinal(alpha))
+        and alpha in extg(M, G)
+      n2: trans(M)                                            by part n1
+      n3: forall x: x in M -> rango(x) in M                   by part n1
+      n4: ordinal(alpha)                                      by part n1
+      n5: alpha in extg(M, G)                                 by part n1
+      n6: exists x: x in M and alpha = valn(G, x)             by apply prop_extension_elementos(alpha, M, G), n5
+      box b7a: let x; assume n7: x in M and alpha = valn(G, x)
+        n8: x in M                                            by part n7
+        n9: alpha = valn(G, x)                                by part n7
+        n10: x in M -> rango(x) in M                          by n3(x)
+        n11: rango(x) in M                                    by apply n10, n8
+        n12: rango(valn(G, x)) <= rango(x)                    by prop_rango_valor_nombre(G, x)
+        n13: rango(alpha) <= rango(x)                         by rewrite n9, n12
+        n14: rango(alpha) = alpha                             by apply teo_rango_de_ordinal(alpha), n4
+        n15: alpha <= rango(x)                                by rewrite n14, n13
+        n16: ordinal(rango(x))                                by prop_rango_ordinal(x)
+        n17: alpha < rango(x) or alpha = rango(x)             by apply def <=(alpha, rango(x)), n15
+        box b18a: assume n18: alpha < rango(x)
+          n19: alpha in rango(x)                              by apply def <(alpha, rango(x)), n18
+          n20a: trans(M) and rango(x) in M                    by both n2, n11
+          n20b: (trans(M) and rango(x) in M) and alpha in rango(x)  by both n20a, n19
+          n20: alpha in M                                     by apply lema_transitivo_elemento(M, rango(x), alpha), n20b
+        box b21a: assume n21: alpha = rango(x)
+          n22: alpha in M                                     by rewrite n21, n11
+        n23: alpha in M                                       by cases n17, b18a, b21a
+      n24: alpha in M                                         by obtain n6, b7a
+    n25: ((trans(M) and (forall x: x in M -> rango(x) in M)) and ordinal(alpha)) and alpha in extg(M, G)
+        -> alpha in M
+        by intro b1b
+qed by intro b1a

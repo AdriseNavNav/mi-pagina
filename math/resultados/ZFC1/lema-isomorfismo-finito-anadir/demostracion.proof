@@ -1,0 +1,140 @@
+# lema:isomorfismo-finito-anadir
+# Lema
+theorem lema_isomorfismo_finito_anadir: forall R, A, Q, B, p, a, b:
+    ((ord_total(R, A) and ord_total(Q, B))
+    and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+    and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+    and (tuple(a, x) in R <-> tuple(b, y) in Q)) -> forall x, y, u, v:
+    tuple(x, y) in (p cup pair(tuple(a, b), tuple(a, b)))
+    and tuple(u, v) in (p cup pair(tuple(a, b), tuple(a, b))) -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+proof
+  box b1a: let R, A, Q, B, p, a, b
+    box b1b: assume n1:
+        ((ord_total(R, A) and ord_total(Q, B))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+        and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+        and (tuple(a, x) in R <-> tuple(b, y) in Q))
+      n2: ord_total(R, A)                                     by part n1
+      n3: ord_total(Q, B)                                     by part n1
+      n4: forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by part n1
+      n5: forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+          and (tuple(a, x) in R <-> tuple(b, y) in Q)
+          by part n1
+      n6: not tuple(a, a) in R                                by apply lema_orden_total_irreflexivo(R, A, a), n2
+      n7: not tuple(b, b) in Q                                by apply lema_orden_total_irreflexivo(Q, B, b), n3
+      box b8a: let x, y, u, v
+        box b8b: assume n8: tuple(x, y) in (p cup pair(tuple(a, b), tuple(a, b)))
+            and tuple(u, v) in (p cup pair(tuple(a, b), tuple(a, b)))
+          n9: tuple(x, y) in (p cup pair(tuple(a, b), tuple(a, b))) <-> tuple(x, y) in p
+              or tuple(x, y) in pair(tuple(a, b), tuple(a, b))
+              by prop_union_elementos(p, pair(tuple(a, b), tuple(a, b)), tuple(x, y))
+          n10: tuple(x, y) in pair(tuple(a, b), tuple(a, b)) <-> tuple(x, y) = tuple(a, b)
+              by prop_unitario_elementos(tuple(a, b), tuple(x, y))
+          n11: tuple(x, y) = tuple(a, b) <-> x = a and y = b  by teo_par_ordenado(x, y, a, b)
+          n12: tuple(u, v) in (p cup pair(tuple(a, b), tuple(a, b))) <-> tuple(u, v) in p
+              or tuple(u, v) in pair(tuple(a, b), tuple(a, b))
+              by prop_union_elementos(p, pair(tuple(a, b), tuple(a, b)), tuple(u, v))
+          n13: tuple(u, v) in pair(tuple(a, b), tuple(a, b)) <-> tuple(u, v) = tuple(a, b)
+              by prop_unitario_elementos(tuple(a, b), tuple(u, v))
+          n14: tuple(u, v) = tuple(a, b) <-> u = a and v = b  by teo_par_ordenado(u, v, a, b)
+          n15a: tuple(x, y) in (p cup pair(tuple(a, b), tuple(a, b)))  by part n8
+          n15b: tuple(u, v) in (p cup pair(tuple(a, b), tuple(a, b)))  by part n8
+          n15c: tuple(x, y) in p or tuple(x, y) in pair(tuple(a, b), tuple(a, b))  by apply n9, n15a
+          box b15a: assume n15d: tuple(x, y) in p
+            n15e: tuple(x, y) in p or x = a and y = b         by either n15d
+          box b15b: assume n15f: tuple(x, y) in pair(tuple(a, b), tuple(a, b))
+            n15g: tuple(x, y) = tuple(a, b)                   by apply n10, n15f
+            n15h: x = a and y = b                             by apply n11, n15g
+            n15i: tuple(x, y) in p or x = a and y = b         by either n15h
+          n15: tuple(x, y) in p or x = a and y = b            by cases n15c, b15a, b15b
+          n16a: tuple(u, v) in p or tuple(u, v) in pair(tuple(a, b), tuple(a, b))  by apply n12, n15b
+          box b16a: assume n16b: tuple(u, v) in p
+            n16c: tuple(u, v) in p or u = a and v = b         by either n16b
+          box b16b: assume n16d: tuple(u, v) in pair(tuple(a, b), tuple(a, b))
+            n16e: tuple(u, v) = tuple(a, b)                   by apply n13, n16d
+            n16f: u = a and v = b                             by apply n14, n16e
+            n16g: tuple(u, v) in p or u = a and v = b         by either n16f
+          n16: tuple(u, v) in p or u = a and v = b            by cases n16a, b16a, b16b
+          box b17a: assume n17: tuple(x, y) in p
+            box b18a: assume n18: tuple(u, v) in p
+              n19: tuple(x, y) in p and tuple(u, v) in p -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                  by n4(x, y, u, v)
+              n20a: tuple(x, y) in p and tuple(u, v) in p     by both n17, n18
+              n20: tuple(x, u) in R <-> tuple(y, v) in Q      by apply n19, n20a
+            box b21a: assume n21: u = a and v = b
+              n22: u = a                                      by part n21
+              n23: v = b                                      by part n21
+              n24: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+                  and (tuple(a, x) in R <-> tuple(b, y) in Q)
+                  by n5(x, y)
+              box b25a: assume n25a: tuple(x, a) in R
+                n25b: (tuple(x, a) in R <-> tuple(y, b) in Q) and (tuple(a, x) in R <-> tuple(b, y) in Q)
+                    by apply n24, n17
+                n25c: tuple(x, a) in R <-> tuple(y, b) in Q   by part n25b
+                n25d: tuple(y, b) in Q                        by apply n25c, n25a
+              box b25b: assume n25e: tuple(y, b) in Q
+                n25f: (tuple(x, a) in R <-> tuple(y, b) in Q) and (tuple(a, x) in R <-> tuple(b, y) in Q)
+                    by apply n24, n17
+                n25g: tuple(x, a) in R <-> tuple(y, b) in Q   by part n25f
+                n25h: tuple(x, a) in R                        by apply n25g, n25e
+              n25: tuple(x, a) in R <-> tuple(y, b) in Q      by iff b25a, b25b
+              n26a: tuple(x, u) in R <-> tuple(y, b) in Q     by rewrite n22, n25
+              n26: tuple(x, u) in R <-> tuple(y, v) in Q      by rewrite n23, n26a
+            n27: tuple(x, u) in R <-> tuple(y, v) in Q        by cases n16, b18a, b21a
+          box b28a: assume n28: x = a and y = b
+            n29: x = a                                        by part n28
+            n30: y = b                                        by part n28
+            box b31a: assume n31: tuple(u, v) in p
+              n32: tuple(u, v) in p -> (tuple(u, a) in R <-> tuple(v, b) in Q)
+                  and (tuple(a, u) in R <-> tuple(b, v) in Q)
+                  by n5(u, v)
+              box b33a: assume n33a: tuple(a, u) in R
+                n33b: (tuple(u, a) in R <-> tuple(v, b) in Q) and (tuple(a, u) in R <-> tuple(b, v) in Q)
+                    by apply n32, n31
+                n33c: tuple(a, u) in R <-> tuple(b, v) in Q   by part n33b
+                n33d: tuple(b, v) in Q                        by apply n33c, n33a
+              box b33b: assume n33e: tuple(b, v) in Q
+                n33f: (tuple(u, a) in R <-> tuple(v, b) in Q) and (tuple(a, u) in R <-> tuple(b, v) in Q)
+                    by apply n32, n31
+                n33g: tuple(a, u) in R <-> tuple(b, v) in Q   by part n33f
+                n33h: tuple(a, u) in R                        by apply n33g, n33e
+              n33: tuple(a, u) in R <-> tuple(b, v) in Q      by iff b33a, b33b
+              n34a: tuple(x, u) in R <-> tuple(b, v) in Q     by rewrite n29, n33
+              n34: tuple(x, u) in R <-> tuple(y, v) in Q      by rewrite n30, n34a
+            box b35a: assume n35: u = a and v = b
+              n36: u = a                                      by part n35
+              n37: v = b                                      by part n35
+              box b38a: assume n38a: tuple(a, a) in R
+                n38b: false                                   by apply n6, n38a
+                n38c: tuple(b, b) in Q                        by absurd n38b
+              box b38b: assume n38d: tuple(b, b) in Q
+                n38e: false                                   by apply n7, n38d
+                n38f: tuple(a, a) in R                        by absurd n38e
+              n38: tuple(a, a) in R <-> tuple(b, b) in Q      by iff b38a, b38b
+              n39a: tuple(x, a) in R <-> tuple(b, b) in Q     by rewrite n29, n38
+              n39b: tuple(x, u) in R <-> tuple(b, b) in Q     by rewrite n36, n39a
+              n39c: tuple(x, u) in R <-> tuple(y, b) in Q     by rewrite n30, n39b
+              n39: tuple(x, u) in R <-> tuple(y, v) in Q      by rewrite n37, n39c
+            n40: tuple(x, u) in R <-> tuple(y, v) in Q        by cases n16, b31a, b35a
+          n41: tuple(x, u) in R <-> tuple(y, v) in Q          by cases n15, b17a, b28a
+        n42: tuple(x, y) in (p cup pair(tuple(a, b), tuple(a, b)))
+            and tuple(u, v) in (p cup pair(tuple(a, b), tuple(a, b)))
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+            by intro b8b
+      n43: forall x, y, u, v: tuple(x, y) in (p cup pair(tuple(a, b), tuple(a, b)))
+          and tuple(u, v) in (p cup pair(tuple(a, b), tuple(a, b)))
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by intro b8a
+    n44: ((ord_total(R, A) and ord_total(Q, B))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+        and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+        and (tuple(a, x) in R <-> tuple(b, y) in Q)) -> forall x, y, u, v:
+        tuple(x, y) in (p cup pair(tuple(a, b), tuple(a, b)))
+        and tuple(u, v) in (p cup pair(tuple(a, b), tuple(a, b))) -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+        by intro b1b
+qed by intro b1a

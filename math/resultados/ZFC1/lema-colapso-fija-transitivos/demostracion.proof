@@ -1,0 +1,62 @@
+# lema:colapso-fija-transitivos
+# Lema
+theorem lema_colapso_fija_transitivos: forall F, N, T: (colapso(F, N, pert(N)) and T subset N)
+    and trans(T) -> forall x: x in T -> val(F, x) = x
+proof
+  box b1a: let F, N, T
+    box b1b: assume n1: (colapso(F, N, pert(N)) and T subset N) and trans(T)
+      n2: colapso(F, N, pert(N))                              by part n1
+      n3: T subset N                                          by part n1
+      n4: trans(T)                                            by part n1
+      box b5a: let x
+        box b5b: assume n5: forall y: y in x -> y in T -> val(F, y) = y
+          box b6a: assume n6: x in T
+            n7a: T subset N and x in T                        by both n3, n6
+            n7: x in N                                        by apply lema_elemento_de_contenido(T, N, x), n7a
+            box b8a: let z
+              n8a: colapso(F, N, pert(N)) and x in N          by both n2, n7
+              n8: z in val(F, x) <-> exists y: (y in N and tuple(y, x) in pert(N)) and z = val(F, y)
+                  by apply prop_colapso_elementos(F, N, pert(N), x, z), n8a
+              box b9a: assume n9: z in val(F, x)
+                n10: exists y: (y in N and tuple(y, x) in pert(N)) and z = val(F, y)  by apply n8, n9
+                box b11a: let y; assume n11: (y in N and tuple(y, x) in pert(N)) and z = val(F, y)
+                  n12: tuple(y, x) in pert(N)                 by part n11
+                  n13: z = val(F, y)                          by part n11
+                  n14: (y in N and x in N) and y in x         by apply prop_pertenencia_par(y, x, N), n12
+                  n15: y in x                                 by part n14
+                  n16a: trans(T) and x in T                   by both n4, n6
+                  n16b: (trans(T) and x in T) and y in x      by both n16a, n15
+                  n16: y in T                                 by apply lema_transitivo_elemento(T, x, y), n16b
+                  n17: y in x -> y in T -> val(F, y) = y      by n5(y)
+                  n18: val(F, y) = y                          by apply n17, n15, n16
+                  n19: z = y                                  by rewrite n13, n18
+                  n20: z in x                                 by rewrite n19, n15
+                n21: z in x                                   by obtain n10, b11a
+              box b22a: assume n22: z in x
+                n23a: trans(T) and x in T                     by both n4, n6
+                n23b: (trans(T) and x in T) and z in x        by both n23a, n22
+                n23: z in T                                   by apply lema_transitivo_elemento(T, x, z), n23b
+                n24a: T subset N and z in T                   by both n3, n23
+                n24: z in N                                   by apply lema_elemento_de_contenido(T, N, z), n24a
+                n25a: z in N and x in N                       by both n24, n7
+                n25: (z in N and x in N) and z in x           by both n25a, n22
+                n26: tuple(z, x) in pert(N)                   by apply prop_pertenencia_par(z, x, N), n25
+                n27: z in x -> z in T -> val(F, z) = z        by n5(z)
+                n28: val(F, z) = z                            by apply n27, n22, n23
+                n29a: z = z                                   by refl
+                n29: z = val(F, z)                            by rewrite n28, n29a
+                n30a: z in N and tuple(z, x) in pert(N)       by both n24, n26
+                n30: (z in N and tuple(z, x) in pert(N)) and z = val(F, z)  by both n30a, n29
+                n31: exists y: (y in N and tuple(y, x) in pert(N)) and z = val(F, y)  by witness z for n30
+                n32: z in val(F, x)                           by apply n8, n31
+              n33: z in val(F, x) <-> z in x                  by iff b9a, b22a
+            n34: forall z: z in val(F, x) <-> z in x          by intro b8a
+            n35: val(F, x) = x                                by apply Ext(val(F, x), x), n34
+          n36: x in T -> val(F, x) = x                        by intro b6a
+        n37: (forall y: y in x -> y in T -> val(F, y) = y) -> x in T -> val(F, x) = x  by intro b5b
+      n38: forall x: (forall y: y in x -> y in T -> val(F, y) = y) -> x in T -> val(F, x) = x  by intro b5a
+      n39: forall x: x in T -> val(F, x) = x
+          by apply teo_induccion_pertenencia{x => x in T -> val(F, x) = x}, n38
+    n40: (colapso(F, N, pert(N)) and T subset N) and trans(T) -> forall x: x in T -> val(F, x) = x
+        by intro b1b
+qed by intro b1a

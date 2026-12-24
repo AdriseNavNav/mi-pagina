@@ -1,0 +1,41 @@
+# lema:cociente-union
+# Lema
+theorem lema_cociente_union: forall R, A: equivalencia(R, A) -> union(cociente(A, R)) = A
+proof
+  box b1a: let R, A
+    box b1b: assume n1: equivalencia(R, A)
+      n2: ((R subset prod(A, A) and reflexiva(R, A)) and simetrica(R)) and transitiva(R)
+          by apply def equivalencia(R, A), n1
+      n3: R subset prod(A, A)                                 by part n2
+      box b4a: let x
+        box b4b: assume n4: x in union(cociente(A, R))
+          n5: exists X: X in cociente(A, R) and x in X
+              by apply prop_union_general_elementos(cociente(A, R), x), n4
+          box b6a: let X; assume n6: X in cociente(A, R) and x in X
+            n7: X in cociente(A, R)                           by part n6
+            n8: x in X                                        by part n6
+            n9: X in cociente(A, R) <-> exists a: a in A and X = clase(a, R)
+                by apply prop_cociente_elementos(A, R, X), n3
+            n10: exists a: a in A and X = clase(a, R)         by apply n9, n7
+            box b11a: let a; assume n11: a in A and X = clase(a, R)
+              n12: X = clase(a, R)                            by part n11
+              n13: x in clase(a, R)                           by rewrite n12, n8
+              n14: clase(a, R) subset A                       by apply prop_clase_contenida(R, A, a), n3
+              n15: forall y: y in clase(a, R) -> y in A       by apply def subset(clase(a, R), A), n14
+              n16: x in clase(a, R) -> x in A                 by n15(x)
+              n17: x in A                                     by apply n16, n13
+            n18: x in A                                       by obtain n10, b11a
+          n19: x in A                                         by obtain n5, b6a
+        box b20a: assume n20: x in A
+          n21a: equivalencia(R, A) and x in A                 by both n1, n20
+          n21: x in clase(x, R)                               by apply prop_clase_contiene(R, A, x), n21a
+          n22a: R subset prod(A, A) and x in A                by both n3, n20
+          n22: clase(x, R) in cociente(A, R)                  by apply prop_clase_en_cociente(R, A, x), n22a
+          n23: clase(x, R) in cociente(A, R) and x in clase(x, R)  by both n22, n21
+          n24: exists X: X in cociente(A, R) and x in X       by witness clase(x, R) for n23
+          n25: x in union(cociente(A, R))                     by apply prop_union_general_elementos(cociente(A, R), x), n24
+        n26: x in union(cociente(A, R)) <-> x in A            by iff b4b, b20a
+      n27: forall x: x in union(cociente(A, R)) <-> x in A    by intro b4a
+      n28: union(cociente(A, R)) = A                          by apply Ext(union(cociente(A, R)), A), n27
+    n29: equivalencia(R, A) -> union(cociente(A, R)) = A      by intro b1b
+qed by intro b1a

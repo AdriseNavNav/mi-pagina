@@ -1,0 +1,65 @@
+# prop:composicion-identidad-izq
+# Proposición
+theorem prop_composicion_identidad_izq: forall R, B: comp(id(B), R) = cap(R, prod(dom(R), B))
+proof
+  box b1a: let R, B
+    n1: rel(comp(id(B), R))                                   by prop_composicion_relacion(id(B), R)
+    n2: rel(prod(dom(R), B))                                  by prop_producto_relacion(dom(R), B)
+    n3: cap(R, prod(dom(R), B)) subset prod(dom(R), B)
+        by cor_interseccion_contenida_der(R, prod(dom(R), B))
+    n4a: rel(prod(dom(R), B)) and cap(R, prod(dom(R), B)) subset prod(dom(R), B)  by both n2, n3
+    n4: rel(cap(R, prod(dom(R), B)))
+        by apply prop_subconjunto_relacion(prod(dom(R), B), cap(R, prod(dom(R), B))), n4a
+    box b5a: let a, c
+      box b5b: assume n5: tuple(a, c) in comp(id(B), R)
+        n6: exists b: tuple(a, b) in R and tuple(b, c) in id(B)
+            by apply prop_composicion_par(id(B), R, a, c), n5
+        box b7a: let b; assume n7: tuple(a, b) in R and tuple(b, c) in id(B)
+          n8: tuple(a, b) in R                                by part n7
+          n9: tuple(b, c) in id(B)                            by part n7
+          n10: b in B and b = c                               by apply prop_identidad_par(B, b, c), n9
+          n11: b in B                                         by part n10
+          n12: b = c                                          by part n10
+          n13: tuple(a, c) in R                               by rewrite n12, n8
+          n14: c in B                                         by rewrite n12, n11
+          n15: a in dom(R) and c in im(R)                     by apply prop_componentes_dominio_imagen(R, a, c), n13
+          n16: a in dom(R)                                    by part n15
+          n17a: a in dom(R) and c in B                        by both n16, n14
+          n17: tuple(a, c) in prod(dom(R), B)                 by apply prop_par_en_producto(dom(R), B, a, c), n17a
+          n18a: tuple(a, c) in R and tuple(a, c) in prod(dom(R), B)  by both n13, n17
+          n18: tuple(a, c) in cap(R, prod(dom(R), B))
+              by apply prop_interseccion_elementos(R, prod(dom(R), B), tuple(a, c)), n18a
+        n19: tuple(a, c) in cap(R, prod(dom(R), B))           by obtain n6, b7a
+      n20: tuple(a, c) in comp(id(B), R) -> tuple(a, c) in cap(R, prod(dom(R), B))  by intro b5b
+    n21: forall a, c: tuple(a, c) in comp(id(B), R) -> tuple(a, c) in cap(R, prod(dom(R), B))  by intro b5a
+    box b22a: let a, c
+      box b22b: assume n22: tuple(a, c) in cap(R, prod(dom(R), B))
+        n23: tuple(a, c) in R and tuple(a, c) in prod(dom(R), B)
+            by apply prop_interseccion_elementos(R, prod(dom(R), B), tuple(a, c)), n22
+        n24: tuple(a, c) in R                                 by part n23
+        n25: tuple(a, c) in prod(dom(R), B)                   by part n23
+        n26: a in dom(R) and c in B                           by apply prop_par_en_producto(dom(R), B, a, c), n25
+        n27: c in B                                           by part n26
+        n28: c = c                                            by refl
+        n29a: c in B and c = c                                by both n27, n28
+        n29: tuple(c, c) in id(B)                             by apply prop_identidad_par(B, c, c), n29a
+        n30: tuple(a, c) in R and tuple(c, c) in id(B)        by both n24, n29
+        n31: exists b: tuple(a, b) in R and tuple(b, c) in id(B)  by witness c for n30
+        n32: tuple(a, c) in comp(id(B), R)                    by apply prop_composicion_par(id(B), R, a, c), n31
+      n33: tuple(a, c) in cap(R, prod(dom(R), B)) -> tuple(a, c) in comp(id(B), R)  by intro b22b
+    n34: forall a, c: tuple(a, c) in cap(R, prod(dom(R), B)) -> tuple(a, c) in comp(id(B), R)  by intro b22a
+    n35a: rel(comp(id(B), R))
+        and (forall a, c: tuple(a, c) in comp(id(B), R) -> tuple(a, c) in cap(R, prod(dom(R), B)))
+        by both n1, n21
+    n35: comp(id(B), R) subset cap(R, prod(dom(R), B))
+        by apply lema_relacion_inclusion(comp(id(B), R), cap(R, prod(dom(R), B))), n35a
+    n36a: rel(cap(R, prod(dom(R), B)))
+        and (forall a, c: tuple(a, c) in cap(R, prod(dom(R), B)) -> tuple(a, c) in comp(id(B), R))
+        by both n4, n34
+    n36: cap(R, prod(dom(R), B)) subset comp(id(B), R)
+        by apply lema_relacion_inclusion(cap(R, prod(dom(R), B)), comp(id(B), R)), n36a
+    n37a: comp(id(B), R) subset cap(R, prod(dom(R), B)) and cap(R, prod(dom(R), B)) subset comp(id(B), R)
+        by both n35, n36
+    n37: comp(id(B), R) = cap(R, prod(dom(R), B))
+        by apply teo_doble_inclusion(comp(id(B), R), cap(R, prod(dom(R), B))), n37a
+qed by intro b1a

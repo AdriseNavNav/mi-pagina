@@ -1,0 +1,101 @@
+# prop:multiplicidad
+# Proposición (Multiplicidad)
+theorem prop_multiplicidad: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, c, q:
+    (((cuerpo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and c in A)
+    and q in P) and q != cero_P -> exists k, g:
+    ((k in omega and g in P) and val_pol(A, mas_A, por_A, cero_A, uno_A, g, c) != cero_A)
+    and q = val(por_P,
+    tuple(pot(P, por_P, uno_P,
+    val(mas_P, tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, c, 0)))),
+    k), g))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, c, q
+    box b1b: assume n1:
+        (((cuerpo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and c in A)
+        and q in P) and q != cero_P
+      n2a: cuerpo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2b: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_cuerpo_anillo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2c: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n2b
+      n2d: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n2e: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n2c, n2d
+      n2f: q in P                                             by part n1
+      n2g: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and q in P
+          by both n2e, n2f
+      n2h: q != cero_P                                        by part n1
+      n2i: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and q in P)
+          and q != cero_P
+          by both n2g, n2h
+      n2: exists n: n in omega and grado(cero_A, q, n)
+          by apply prop_polinomio_grado_existe(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+              uno_A, q), n2i
+      n3a: (cuerpo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and c in A
+          by part n1
+      n3: forall n: n in omega -> forall q: q in P and grado(cero_A, q, n) -> exists k, g:
+          ((k in omega and g in P) and val_pol(A, mas_A, por_A, cero_A, uno_A, g, c) != cero_A)
+          and q = val(por_P,
+          tuple(pot(P, por_P, uno_P,
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, c, 0)))), k), g))
+          by apply lema_multiplicidad_grado(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+              uno_P, c), n3a
+      box b4a: let n; assume n4: n in omega and grado(cero_A, q, n)
+        n5: n in omega -> forall q: q in P and grado(cero_A, q, n) -> exists k, g:
+            ((k in omega and g in P) and val_pol(A, mas_A, por_A, cero_A, uno_A, g, c) != cero_A)
+            and q = val(por_P,
+            tuple(pot(P, por_P, uno_P,
+            val(mas_P,
+            tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, c, 0)))), k),
+            g))
+            by n3(n)
+        n6a: n in omega                                       by part n4
+        n6: forall q: q in P and grado(cero_A, q, n) -> exists k, g:
+            ((k in omega and g in P) and val_pol(A, mas_A, por_A, cero_A, uno_A, g, c) != cero_A)
+            and q = val(por_P,
+            tuple(pot(P, por_P, uno_P,
+            val(mas_P,
+            tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, c, 0)))), k),
+            g))
+            by apply n5, n6a
+        n7: q in P and grado(cero_A, q, n) -> exists k, g:
+            ((k in omega and g in P) and val_pol(A, mas_A, por_A, cero_A, uno_A, g, c) != cero_A)
+            and q = val(por_P,
+            tuple(pot(P, por_P, uno_P,
+            val(mas_P,
+            tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, c, 0)))), k),
+            g))
+            by n6(q)
+        n8a: grado(cero_A, q, n)                              by part n4
+        n8b: q in P and grado(cero_A, q, n)                   by both n2f, n8a
+        n8: exists k, g:
+            ((k in omega and g in P) and val_pol(A, mas_A, por_A, cero_A, uno_A, g, c) != cero_A)
+            and q = val(por_P,
+            tuple(pot(P, por_P, uno_P,
+            val(mas_P,
+            tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, c, 0)))), k),
+            g))
+            by apply n7, n8b
+      n9: exists k, g:
+          ((k in omega and g in P) and val_pol(A, mas_A, por_A, cero_A, uno_A, g, c) != cero_A)
+          and q = val(por_P,
+          tuple(pot(P, por_P, uno_P,
+          val(mas_P,
+          tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, c, 0)))), k), g))
+          by obtain n2, b4a
+    n10: (((cuerpo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and c in A)
+        and q in P) and q != cero_P -> exists k, g:
+        ((k in omega and g in P) and val_pol(A, mas_A, por_A, cero_A, uno_A, g, c) != cero_A)
+        and q = val(por_P,
+        tuple(pot(P, por_P, uno_P,
+        val(mas_P,
+        tuple(monomio(A, cero_A, uno_A, 1), opuesto(P, mas_P, cero_P, monomio(A, cero_A, c, 0)))), k), g))
+        by intro b1b
+qed by intro b1a

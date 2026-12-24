@@ -1,0 +1,49 @@
+# prop:funcion-formula-unica
+# Proposición
+theorem prop_funcion_formula_unica[P(_, _)]: forall A, f, g:
+    ((forall x: x in A -> exists! y: P(x, y))
+    and ((fun(f) and dom(f) = A) and (forall x: x in A -> P(x, val(f, x)))))
+    and ((fun(g) and dom(g) = A) and (forall x: x in A -> P(x, val(g, x)))) -> f = g
+proof
+  box b1a: let A, f, g
+    box b1b: assume n1:
+        ((forall x: x in A -> exists! y: P(x, y))
+        and ((fun(f) and dom(f) = A) and (forall a: a in A -> P(a, val(f, a)))))
+        and ((fun(g) and dom(g) = A) and (forall a: a in A -> P(a, val(g, a))))
+      n2: forall x: x in A -> exists! y: P(x, y)              by part n1
+      n3: fun(f)                                              by part n1
+      n4: dom(f) = A                                          by part n1
+      n5: forall a: a in A -> P(a, val(f, a))                 by part n1
+      n6: fun(g)                                              by part n1
+      n7: dom(g) = A                                          by part n1
+      n8: forall a: a in A -> P(a, val(g, a))                 by part n1
+      n9: dom(f) = dom(g)                                     by rewrite n7, n4
+      box b10a: let a
+        box b10b: assume n10: a in dom(f)
+          n11: a in A                                         by rewrite n4, n10
+          n12: a in A -> P(a, val(f, a))                      by n5(a)
+          n13: a in A -> P(a, val(g, a))                      by n8(a)
+          n14: P(a, val(f, a))                                by apply n12, n11
+          n15: P(a, val(g, a))                                by apply n13, n11
+          n16: a in A -> exists! y: P(a, y)                   by n2(a)
+          n17: exists! y: P(a, y)                             by apply n16, n11
+          box b18a: let z; assume n18: P(a, z) and (forall q: P(a, q) -> q = z)
+            n19: forall q: P(a, q) -> q = z                   by part n18
+            n20: P(a, val(f, a)) -> val(f, a) = z             by n19(val(f, a))
+            n21: P(a, val(g, a)) -> val(g, a) = z             by n19(val(g, a))
+            n22: val(f, a) = z                                by apply n20, n14
+            n23: val(g, a) = z                                by apply n21, n15
+            n24: val(f, a) = val(g, a)                        by rewrite n23, n22
+          n25: val(f, a) = val(g, a)                          by obtain n17, b18a
+        n26: a in dom(f) -> val(f, a) = val(g, a)             by intro b10b
+      n27: forall a: a in dom(f) -> val(f, a) = val(g, a)     by intro b10a
+      n28a: fun(f) and fun(g)                                 by both n3, n6
+      n28b: (fun(f) and fun(g)) and dom(f) = dom(g)           by both n28a, n9
+      n28c: ((fun(f) and fun(g)) and dom(f) = dom(g)) and (forall a: a in dom(f) -> val(f, a) = val(g, a))
+          by both n28b, n27
+      n28: f = g                                              by apply teo_ext_funciones(f, g), n28c
+    n29: ((forall x: x in A -> exists! y: P(x, y))
+        and ((fun(f) and dom(f) = A) and (forall a: a in A -> P(a, val(f, a)))))
+        and ((fun(g) and dom(g) = A) and (forall a: a in A -> P(a, val(g, a)))) -> f = g
+        by intro b1b
+qed by intro b1a

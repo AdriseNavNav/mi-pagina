@@ -1,0 +1,54 @@
+# lema:union-de-dominados
+# Lema
+theorem lema_union_de_dominados: forall F, G, kappa:
+    (forall x: x in F -> app(val(G, x), x, kappa) and iny(val(G, x))) -> forall y: y in union(F)
+    -> exists p: p in prod(F, kappa) and (y in pri(p) and val(val(G, pri(p)), y) = seg(p))
+proof
+  box b1a: let F, G, kappa
+    box b1b: assume n1: forall x: x in F -> app(val(G, x), x, kappa) and iny(val(G, x))
+      box b2a: let y
+        box b2b: assume n2: y in union(F)
+          n3: exists x: x in F and y in x                     by apply prop_union_general_elementos(F, y), n2
+          box b4a: let x; assume n4: x in F and y in x
+            n5: x in F                                        by part n4
+            n6: y in x                                        by part n4
+            n7: x in F -> app(val(G, x), x, kappa) and iny(val(G, x))  by n1(x)
+            n8a: app(val(G, x), x, kappa) and iny(val(G, x))  by apply n7, n5
+            n8: app(val(G, x), x, kappa)                      by part n8a
+            n9a: app(val(G, x), x, kappa) and y in x          by both n8, n6
+            n9: val(val(G, x), y) in kappa                    by apply prop_aplicacion_valor(val(G, x), x, kappa, y), n9a
+            n10a: x in F and val(val(G, x), y) in kappa       by both n5, n9
+            n10: tuple(x, val(val(G, x), y)) in prod(F, kappa)
+                by apply prop_par_en_producto(F, kappa, x, val(val(G, x), y)), n10a
+            n11: pri(tuple(x, val(val(G, x), y))) = x         by prop_primera_coordenada(x, val(val(G, x), y))
+            n12: seg(tuple(x, val(val(G, x), y))) = val(val(G, x), y)
+                by prop_segunda_coordenada(x, val(val(G, x), y))
+            n13: val(val(G, x), y) = val(val(G, x), y)        by refl
+            n14: y in x and val(val(G, x), y) = val(val(G, x), y)  by both n6, n13
+            n15: val(val(G, x), y) = seg(tuple(x, val(val(G, x), y)))  by rewrite n12, n13
+            n16a: x = x                                       by refl
+            n16: x = pri(tuple(x, val(val(G, x), y)))         by rewrite n11, n16a
+            n17: y in pri(tuple(x, val(val(G, x), y)))        by rewrite n16, n6
+            n18: val(val(G, pri(tuple(x, val(val(G, x), y)))), y) = seg(tuple(x, val(val(G, x), y)))
+                by rewrite n11, n15
+            n19: y in pri(tuple(x, val(val(G, x), y)))
+                and val(val(G, pri(tuple(x, val(val(G, x), y)))), y) = seg(tuple(x, val(val(G, x), y)))
+                by both n17, n18
+            n20: tuple(x, val(val(G, x), y)) in prod(F, kappa)
+                and (y in pri(tuple(x, val(val(G, x), y)))
+                and val(val(G, pri(tuple(x, val(val(G, x), y)))), y) = seg(tuple(x, val(val(G, x), y))))
+                by both n10, n19
+            n21: exists p: p in prod(F, kappa) and (y in pri(p) and val(val(G, pri(p)), y) = seg(p))
+                by witness tuple(x, val(val(G, x), y)) for n20
+          n22: exists p: p in prod(F, kappa) and (y in pri(p) and val(val(G, pri(p)), y) = seg(p))
+              by obtain n3, b4a
+        n23: y in union(F) -> exists p: p in prod(F, kappa)
+            and (y in pri(p) and val(val(G, pri(p)), y) = seg(p))
+            by intro b2b
+      n24: forall y: y in union(F) -> exists p: p in prod(F, kappa)
+          and (y in pri(p) and val(val(G, pri(p)), y) = seg(p))
+          by intro b2a
+    n25: (forall x: x in F -> app(val(G, x), x, kappa) and iny(val(G, x))) -> forall y: y in union(F)
+        -> exists p: p in prod(F, kappa) and (y in pri(p) and val(val(G, pri(p)), y) = seg(p))
+        by intro b1b
+qed by intro b1a

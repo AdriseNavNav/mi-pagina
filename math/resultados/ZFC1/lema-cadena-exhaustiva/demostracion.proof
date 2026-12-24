@@ -1,0 +1,433 @@
+# lema:cadena-exhaustiva
+# Lema (Ida y vuelta)
+theorem lema_cadena_exhaustiva: forall R, A, Q, B, s, t:
+    ((ord_denso(R, A) and ord_denso(Q, B)) and sobre(s, omega, A)) and sobre(t, omega, B) -> exists f:
+    (fun(f) and dom(f) = omega)
+    and (forall n: n in omega
+    -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+    and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+    and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+    and val(t, n) in im(val(f, suc(n)))))
+proof
+  box b1a: let R, A, Q, B, s, t
+    box b1b: assume n1: ((ord_denso(R, A) and ord_denso(Q, B)) and sobre(s, omega, A))
+        and sobre(t, omega, B)
+      n2: ord_denso(R, A) and ord_denso(Q, B)                 by part n1
+      n3: sobre(s, omega, A)                                  by part n1
+      n4: sobre(t, omega, B)                                  by part n1
+      n5: dominado(A, omega)                                  by apply prop_sobreyeccion_omega_dominado(s, A), n3
+      n6: dominado(B, omega)                                  by apply prop_sobreyeccion_omega_dominado(t, B), n4
+      n7a: dominado(A, omega) and dominado(B, omega)          by both n5, n6
+      n7: dominado(prod(A, B), omega)                         by apply lema_producto_dominado_omega(A, B), n7a
+      n8: dominado(sep{x => finito(x)}(power(prod(A, B))), omega)
+          by apply prop_partes_finitas_numerables(prod(A, B)), n7
+      box b9a: let p
+        n9: p in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))) <-> p in power(prod(A, B))
+            and (finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+            by prop_separacion_elementos{x => finito(x)
+                and (forall x', y, u, v: tuple(x', y) in x and tuple(u, v) in x
+                -> (tuple(x', u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)), p)
+        n10: p in power(prod(A, B)) <-> p subset prod(A, B)   by prop_potencia_elementos(prod(A, B), p)
+        box b11a: assume n11a:
+            p in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          n11b: p in power(prod(A, B))
+              and (finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              by apply n9, n11a
+          n11c: p in power(prod(A, B))                        by part n11b
+          n11d: p subset prod(A, B)                           by apply n10, n11c
+          n11e: finito(p)                                     by part n11b
+          n11f: p subset prod(A, B) and finito(p)             by both n11d, n11e
+          n11g: forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+              by part n11b
+          n11h: (p subset prod(A, B) and finito(p))
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+              by both n11f, n11g
+        box b11b: assume n11i: (p subset prod(A, B) and finito(p))
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+          n11j: p subset prod(A, B)                           by part n11i
+          n11k: p in power(prod(A, B))                        by apply n10, n11j
+          n11l: finito(p)                                     by part n11i
+          n11m: forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+              by part n11i
+          n11n: finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+              by both n11l, n11m
+          n11o: p in power(prod(A, B))
+              and (finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              by both n11k, n11n
+          n11p: p in sep{p => finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+              by apply n9, n11o
+        n11: p in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+            <-> (p subset prod(A, B) and finito(p))
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+            by iff b11a, b11b
+      n12: forall p:
+          p in sep{p' => finito(p')
+          and (forall x, y, u, v: tuple(x, y) in p' and tuple(u, v) in p'
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          <-> (p subset prod(A, B) and finito(p))
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+          by intro b9a
+      box b13a: let p
+        n13: p in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))) <-> p in power(prod(A, B))
+            and (finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+            by prop_separacion_elementos{x => finito(x)
+                and (forall x', y, u, v: tuple(x', y) in x and tuple(u, v) in x
+                -> (tuple(x', u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)), p)
+        n14: p in sep{x => finito(x)}(power(prod(A, B))) <-> p in power(prod(A, B)) and finito(p)
+            by prop_separacion_elementos{x => finito(x)}(power(prod(A, B)), p)
+        box b15a: assume n15a:
+            p in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          n15b: p in power(prod(A, B))
+              and (finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              by apply n13, n15a
+          n15c: p in power(prod(A, B))                        by part n15b
+          n15d: finito(p)                                     by part n15b
+          n15e: p in power(prod(A, B)) and finito(p)          by both n15c, n15d
+          n15f: p in sep{x => finito(x)}(power(prod(A, B)))   by apply n14, n15e
+        n15: p in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+            -> p in sep{x => finito(x)}(power(prod(A, B)))
+            by intro b15a
+      n16: forall p:
+          p in sep{p' => finito(p')
+          and (forall x, y, u, v: tuple(x, y) in p' and tuple(u, v) in p'
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          -> p in sep{x => finito(x)}(power(prod(A, B)))
+          by intro b13a
+      n17: sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A,
+          B))) subset sep{x => finito(x)}(power(prod(A, B)))
+          by apply def subset(sep{p => finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))),
+              sep{x => finito(x)}(power(prod(A, B)))), n16
+      n18: dominado(sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))),
+          sep{x => finito(x)}(power(prod(A, B))))
+          by apply prop_inclusion_dominacion(sep{p => finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))),
+              sep{x => finito(x)}(power(prod(A, B)))), n17
+      n19a: dominado(sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))),
+          sep{x => finito(x)}(power(prod(A, B))))
+          and dominado(sep{x => finito(x)}(power(prod(A, B))), omega)
+          by both n18, n8
+      n19: dominado(sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))), omega)
+          by apply prop_dominacion_transitiva(sep{p => finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))),
+              sep{x => finito(x)}(power(prod(A, B))), omega), n19a
+      n20: empty subset prod(A, B)                            by prop_vacio_subconjunto(prod(A, B))
+      n21: finito(empty)                                      by prop_vacio_finito
+      box b22a: let x, y, u, v
+        n22: not tuple(x, y) in empty                         by prop_vacio_sin_elementos(tuple(x, y))
+        box b23a: assume n23a: tuple(x, y) in empty and tuple(u, v) in empty
+          n23b: tuple(x, y) in empty                          by part n23a
+          n23c: false                                         by apply n22, n23b
+          n23d: tuple(x, u) in R <-> tuple(y, v) in Q         by absurd n23c
+        n23: tuple(x, y) in empty and tuple(u, v) in empty -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+            by intro b23a
+      n24: forall x, y, u, v: tuple(x, y) in empty and tuple(u, v) in empty
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by intro b22a
+      n25: empty in sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          <-> (empty subset prod(A, B) and finito(empty))
+          and (forall x, y, u, v: tuple(x, y) in empty and tuple(u, v) in empty
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+          by n12(empty)
+      n26a: empty subset prod(A, B) and finito(empty)         by both n20, n21
+      n26b: (empty subset prod(A, B) and finito(empty))
+          and (forall x, y, u, v: tuple(x, y) in empty and tuple(u, v) in empty
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+          by both n26a, n24
+      n26: empty in sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          by apply n25, n26b
+      box b27a: let n, p
+        box b27b: assume n27: n in omega
+            and p in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          n28: n in omega                                     by part n27
+          n29: p in sep{p => finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+              <-> (p subset prod(A, B) and finito(p))
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+              by n12(p)
+          n30a: p in sep{p => finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+              by part n27
+          n30: (p subset prod(A, B) and finito(p))
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+              by apply n29, n30a
+          n31: app(s, omega, A) and im(s) = A                 by apply def sobre(s, omega, A), n3
+          n32: app(s, omega, A)                               by part n31
+          n33: app(t, omega, B) and im(t) = B                 by apply def sobre(t, omega, B), n4
+          n34: app(t, omega, B)                               by part n33
+          n35a: app(s, omega, A) and n in omega               by both n32, n28
+          n35: val(s, n) in A                                 by apply prop_aplicacion_valor(s, omega, A, n), n35a
+          n36a: app(t, omega, B) and n in omega               by both n34, n28
+          n36: val(t, n) in B                                 by apply prop_aplicacion_valor(t, omega, B, n), n36a
+          n37a: (ord_denso(R, A) and ord_denso(Q, B))
+              and ((p subset prod(A, B) and finito(p))
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              by both n2, n30
+          n37b: val(s, n) in A and val(t, n) in B             by both n35, n36
+          n37c: ((ord_denso(R, A) and ord_denso(Q, B))
+              and ((p subset prod(A, B) and finito(p))
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and (val(s, n) in A and val(t, n) in B)
+              by both n37a, n37b
+          n37: exists q:
+              ((q subset prod(A, B) and finito(q))
+              and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              and ((p subset q and val(s, n) in dom(q)) and val(t, n) in im(q))
+              by apply lema_isomorfismo_finito_paso(R, A, Q, B, p, val(s, n), val(t, n)), n37c
+          box b38a: let q; assume n38:
+              ((q subset prod(A, B) and finito(q))
+              and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              and ((p subset q and val(s, n) in dom(q)) and val(t, n) in im(q))
+            n39: (q subset prod(A, B) and finito(q))
+                and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+                by part n38
+            n40: (p subset q and val(s, n) in dom(q)) and val(t, n) in im(q)  by part n38
+            n41: q in sep{p => finito(p)
+                and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+                <-> (q subset prod(A, B) and finito(q))
+                and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+                by n12(q)
+            n42a: q in sep{p => finito(p)
+                and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+                by apply n41, n39
+            n42: q in sep{p => finito(p)
+                and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+                and ((p subset q and val(s, n) in dom(q)) and val(t, n) in im(q))
+                by both n42a, n40
+            n43: exists q:
+                q in sep{p => finito(p)
+                and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+                and ((p subset q and val(s, n) in dom(q)) and val(t, n) in im(q))
+                by witness q for n42
+          n44: exists q:
+              q in sep{p => finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+              and ((p subset q and val(s, n) in dom(q)) and val(t, n) in im(q))
+              by obtain n37, b38a
+        n45: n in omega
+            and p in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))) -> exists q:
+            q in sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+            and ((p subset q and val(s, n) in dom(q)) and val(t, n) in im(q))
+            by intro b27b
+      n46: forall n, p: n in omega
+          and p in sep{p' => finito(p')
+          and (forall x, y, u, v: tuple(x, y) in p' and tuple(u, v) in p'
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))) -> exists q:
+          q in sep{p' => finito(p')
+          and (forall x, y, u, v: tuple(x, y) in p' and tuple(u, v) in p'
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          and ((p subset q and val(s, n) in dom(q)) and val(t, n) in im(q))
+          by intro b27a
+      n47a: dominado(sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))), omega)
+          and empty in sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          by both n19, n26
+      n47b: (dominado(sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))), omega)
+          and empty in sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))))
+          and (forall n, p: n in omega
+          and p in sep{p' => finito(p')
+          and (forall x, y, u, v: tuple(x, y) in p' and tuple(u, v) in p'
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))) -> exists q:
+          q in sep{p' => finito(p')
+          and (forall x, y, u, v: tuple(x, y) in p' and tuple(u, v) in p'
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+          and ((p subset q and val(s, n) in dom(q)) and val(t, n) in im(q)))
+          by both n47a, n46
+      n47: exists f:
+          (app(f, omega,
+          sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))) and val(f, 0) = empty)
+          and (forall n: n in omega
+          -> (val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+          and val(t, n) in im(val(f, suc(n))))
+          by apply lema_elecciones_sucesivas{x, y, z => (y subset z and val(s, x) in dom(z))
+              and val(t, x) in im(z)}(sep{p => finito(p)
+              and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))), empty), n47b
+      box b48a: let f; assume n48:
+          (app(f, omega,
+          sep{p => finito(p)
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))) and val(f, 0) = empty)
+          and (forall n: n in omega
+          -> (val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+          and val(t, n) in im(val(f, suc(n))))
+        n49: app(f, omega,
+            sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))))
+            by part n48
+        n50: forall n: n in omega
+            -> (val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+            and val(t, n) in im(val(f, suc(n)))
+            by part n48
+        n51: (fun(f) and dom(f) = omega)
+            and im(f) subset sep{p => finito(p)
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+            by apply def app(f, omega,
+                sep{p => finito(p)
+                and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))), n49
+        n52: fun(f) and dom(f) = omega                        by part n51
+        box b53a: let n
+          box b53b: assume n53: n in omega
+            n54: n in omega -> (val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                and val(t, n) in im(val(f, suc(n)))
+                by n50(n)
+            n55: (val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                and val(t, n) in im(val(f, suc(n)))
+                by apply n54, n53
+            n56a: app(f, omega,
+                sep{p => finito(p)
+                and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))) and n in omega
+                by both n49, n53
+            n56: val(f, n) in sep{p => finito(p)
+                and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+                by apply prop_aplicacion_valor(f, omega,
+                    sep{p => finito(p)
+                    and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B))), n), n56a
+            n57: val(f, n) in sep{p => finito(p)
+                and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))}(power(prod(A, B)))
+                <-> (val(f, n) subset prod(A, B) and finito(val(f, n)))
+                and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+                by n12(val(f, n))
+            n58a: (val(f, n) subset prod(A, B) and finito(val(f, n)))
+                and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+                by apply n57, n56
+            n58: ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+                and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+                -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+                and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+                and val(t, n) in im(val(f, suc(n))))
+                by both n58a, n55
+          n59: n in omega
+              -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+              and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+              and val(t, n) in im(val(f, suc(n))))
+              by intro b53b
+        n60: forall n: n in omega
+            -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+            and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+            and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+            and val(t, n) in im(val(f, suc(n))))
+            by intro b53a
+        n61: (fun(f) and dom(f) = omega)
+            and (forall n: n in omega
+            -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+            and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+            and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+            and val(t, n) in im(val(f, suc(n)))))
+            by both n52, n60
+        n62: exists f: (fun(f) and dom(f) = omega)
+            and (forall n: n in omega
+            -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+            and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+            and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+            and val(t, n) in im(val(f, suc(n)))))
+            by witness f for n61
+      n63: exists f: (fun(f) and dom(f) = omega)
+          and (forall n: n in omega
+          -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+          and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+          and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+          and val(t, n) in im(val(f, suc(n)))))
+          by obtain n47, b48a
+    n64: ((ord_denso(R, A) and ord_denso(Q, B)) and sobre(s, omega, A)) and sobre(t, omega, B)
+        -> exists f: (fun(f) and dom(f) = omega)
+        and (forall n: n in omega
+        -> ((val(f, n) subset prod(A, B) and finito(val(f, n)))
+        and (forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+        and ((val(f, n) subset val(f, suc(n)) and val(s, n) in dom(val(f, suc(n))))
+        and val(t, n) in im(val(f, suc(n)))))
+        by intro b1b
+qed by intro b1a
