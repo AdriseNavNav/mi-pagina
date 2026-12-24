@@ -38,7 +38,7 @@ export default function IndiceLateral({ ruta, indice, alElegir }: Props) {
   );
 
   return (
-    <nav ref={raiz} className="indice" aria-label="Índice del libro">
+    <nav ref={raiz} className="indice indice-lateral" aria-label="Índice del libro">
       {indice.map((g, i) => {
         const capitulos = (
           <ol>
@@ -59,10 +59,9 @@ export default function IndiceLateral({ ruta, indice, alElegir }: Props) {
         if (!g.titulo) return <div key={i}>{capitulos}</div>;
         const abierta = g.id === capituloActual || g.capitulos.some((c) => c.id === capituloActual);
         return (
-          <details key={i} open={abierta}>
+          <details key={i} open={abierta} className="indice-parte">
             <summary>
-              {g.numero && <span className="indice-parte">Parte {g.numero}</span>}
-              <Html>{g.titulo}</Html>
+              <Html>{g.numero ? `Parte ${g.numero} · ${g.titulo}` : g.titulo}</Html>
             </summary>
             {g.id && enlace(g.id, undefined, "Portada de la parte", "indice-capitulo indice-lamina")}
             {capitulos}

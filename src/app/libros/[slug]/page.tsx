@@ -37,7 +37,7 @@ export default async function PaginaLibro({ params }: PageProps<"/libros/[slug]"
 
   const ruta = `/libros/${libro.slug}`;
   const contenido = libro.contenido();
-  const primera = contenido.capitulos.has("prologo") ? "prologo" : contenido.enOrden()[0].slug;
+  const primera = contenido.enOrden()[0].slug;
   const capitulos = contenido.partes.reduce((n, p) => n + p.capitulos.length, 0);
   const hayPdf = existeEnPublic(libro.pdf.ruta);
   const anexos = libro.anexos.map((a) => ({ ...a, disponible: a.pdf ? existeEnPublic(a.pdf) : false }));
@@ -109,7 +109,8 @@ export default async function PaginaLibro({ params }: PageProps<"/libros/[slug]"
           <h2 className="mt-10 font-titulo text-3xl text-white">Cómo se lee en la web</h2>
           <ul className="prosa mt-3">
             <li>
-              Cada resultado tiene un botón <strong>Lenguaje</strong> para verlo en palabras, en fórmulas o en código.
+              Cada resultado tiene un botón <strong>Lenguaje</strong> para verlo en palabras, en fórmulas o en código. Con{" "}
+              <strong>Lenguaje por defecto</strong>, arriba, se cambian todos los que no tengan uno elegido.
             </li>
             <li>Las referencias llevan al resultado citado, y un botón regresa al punto de donde se salió.</li>
             <li>
