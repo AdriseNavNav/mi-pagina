@@ -1,0 +1,57 @@
+# lema:recursion-valores
+# Lema
+theorem lema_recursion_valores: forall F, A, a, g:
+    (F subset prod(omega, A)
+    and (tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+    and (forall R: R subset prod(omega, A)
+    and (tuple(0, a) in R and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+    -> F subset R) -> forall n: n in omega -> exists! x: tuple(n, x) in F
+proof
+  box b1a: let F, A, a, g
+    box b1b: assume n1:
+        (F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+      n2: exists! x: tuple(0, x) in F                         by apply lema_recursion_valores_cero(F, A, a, g), n1
+      box b3a: let k
+        box b3b: assume n3: k in omega
+          box b4a: assume n4: exists! x: tuple(k, x) in F
+            n5a: ((F subset prod(omega, A)
+                and (tuple(0, a) in F
+                and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+                and (forall R: R subset prod(omega, A)
+                and (tuple(0, a) in R
+                and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+                -> F subset R)) and k in omega
+                by both n1, n3
+            n5b: (((F subset prod(omega, A)
+                and (tuple(0, a) in F
+                and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+                and (forall R: R subset prod(omega, A)
+                and (tuple(0, a) in R
+                and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+                -> F subset R)) and k in omega) and (exists! x: tuple(k, x) in F)
+                by both n5a, n4
+            n5: exists! x: tuple(suc(k), x) in F
+                by apply lema_recursion_valores_sucesor(F, A, a, g, k), n5b
+          n6: (exists! x: tuple(k, x) in F) -> exists! x: tuple(suc(k), x) in F  by intro b4a
+        n7: k in omega -> (exists! x: tuple(k, x) in F) -> exists! x: tuple(suc(k), x) in F  by intro b3b
+      n8: forall k: k in omega -> (exists! x: tuple(k, x) in F) -> exists! x: tuple(suc(k), x) in F
+          by intro b3a
+      n9a: (exists! x: tuple(0, x) in F)
+          and (forall k: k in omega -> (exists! x: tuple(k, x) in F) -> exists! x: tuple(suc(k), x) in F)
+          by both n2, n8
+      n9: forall n: n in omega -> exists! x: tuple(n, x) in F
+          by apply cor_induccion_esquema{x => exists! x': tuple(x, x') in F}, n9a
+    n10: (F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+        -> forall n: n in omega -> exists! x: tuple(n, x) in F
+        by intro b1b
+qed by intro b1a

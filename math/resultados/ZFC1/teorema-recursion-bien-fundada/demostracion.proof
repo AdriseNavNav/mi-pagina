@@ -1,0 +1,48 @@
+# teo:recursion-bien-fundada
+# Teorema (Recursión sobre una relación bien fundada)
+theorem teo_recursion_bien_fundada[T(_, _, _)]: forall c, R, A: bien_fundada(R, A) -> exists! F:
+    (fun(F) and dom(F) = A)
+    and (forall a: a in A -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c))
+proof
+  box b1a: let c, R, A
+    box b1b: assume n1: bien_fundada(R, A)
+      n2: exists F: (fun(F) and dom(F) = A)
+          and (forall a: a in A -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c))
+          by apply lema_recursion_bf_existe{x, y, z => T(x, y, z)}(c, R, A), n1
+      box b3a: let F; assume n3: (fun(F) and dom(F) = A)
+          and (forall a: a in A -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c))
+        box b4a: let G
+          box b4b: assume n4: (fun(G) and dom(G) = A)
+              and (forall a: a in A -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c))
+            n5a: bien_fundada(R, A)
+                and ((fun(G) and dom(G) = A)
+                and (forall a: a in A -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)))
+                by both n1, n4
+            n5b: (bien_fundada(R, A)
+                and ((fun(G) and dom(G) = A)
+                and (forall a: a in A -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c))))
+                and ((fun(F) and dom(F) = A)
+                and (forall a: a in A -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c)))
+                by both n5a, n3
+            n5: G = F                                         by apply lema_recursion_bf_unica{x, y, z => T(x, y, z)}(c, R, A, G, F), n5b
+          n6: (fun(G) and dom(G) = A)
+              and (forall a: a in A -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)) -> G = F
+              by intro b4b
+        n7: forall G: (fun(G) and dom(G) = A)
+            and (forall a: a in A -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)) -> G = F
+            by intro b4a
+        n8: ((fun(F) and dom(F) = A)
+            and (forall a: a in A -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c)))
+            and (forall G: (fun(G) and dom(G) = A)
+            and (forall a: a in A -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)) -> G = F)
+            by both n3, n7
+        n9: exists! F: (fun(F) and dom(F) = A)
+            and (forall a: a in A -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c))
+            by witness F for n8
+      n10: exists! F: (fun(F) and dom(F) = A)
+          and (forall a: a in A -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c))
+          by obtain n2, b3a
+    n11: bien_fundada(R, A) -> exists! F: (fun(F) and dom(F) = A)
+        and (forall a: a in A -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c))
+        by intro b1b
+qed by intro b1a

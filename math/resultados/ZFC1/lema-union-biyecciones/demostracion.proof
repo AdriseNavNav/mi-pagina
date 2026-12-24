@@ -1,0 +1,57 @@
+# lema:union-biyecciones
+# Lema
+theorem lema_union_biyecciones: forall f, A, C, g, B, D:
+    ((biy(f, A, C) and biy(g, B, D)) and cap(A, B) = empty) and cap(C, D) = empty
+    -> biy(f cup g, A cup B, C cup D)
+proof
+  box b1a: let f, A, C, g, B, D
+    box b1b: assume n1: ((biy(f, A, C) and biy(g, B, D)) and cap(A, B) = empty) and cap(C, D) = empty
+      n2: biy(f, A, C)                                        by part n1
+      n3: biy(g, B, D)                                        by part n1
+      n4: cap(A, B) = empty                                   by part n1
+      n5: cap(C, D) = empty                                   by part n1
+      n6: (app(f, A, C) and iny(f)) and im(f) = C             by apply lema_biyectiva_partes(f, A, C), n2
+      n7: (app(g, B, D) and iny(g)) and im(g) = D             by apply lema_biyectiva_partes(g, B, D), n3
+      n8: app(f, A, C)                                        by part n6
+      n9: app(g, B, D)                                        by part n7
+      n10: (fun(f) and dom(f) = A) and im(f) subset C         by apply def app(f, A, C), n8
+      n11: (fun(g) and dom(g) = B) and im(g) subset D         by apply def app(g, B, D), n9
+      n12: dom(f) = A                                         by part n10
+      n13: dom(g) = B                                         by part n11
+      n14: im(f) = C                                          by part n6
+      n15: im(g) = D                                          by part n7
+      n16: cap(dom(f), B) = empty                             by rewrite n12, n4
+      n17: cap(dom(f), dom(g)) = empty                        by rewrite n13, n16
+      n18: cap(im(f), D) = empty                              by rewrite n14, n5
+      n19: cap(im(f), im(g)) = empty                          by rewrite n15, n18
+      n20: fun(f)                                             by part n10
+      n21: fun(g)                                             by part n11
+      n22a: fun(f) and fun(g)                                 by both n20, n21
+      n22b: (fun(f) and fun(g)) and cap(dom(f), dom(g)) = empty  by both n22a, n17
+      n22: fun(f cup g)                                       by apply lema_union_funciones(f, g), n22b
+      n23: iny(f)                                             by part n6
+      n24: iny(g)                                             by part n7
+      n25a: iny(f) and iny(g)                                 by both n23, n24
+      n25b: (iny(f) and iny(g)) and cap(dom(f), dom(g)) = empty  by both n25a, n17
+      n25c: ((iny(f) and iny(g)) and cap(dom(f), dom(g)) = empty) and cap(im(f), im(g)) = empty
+          by both n25b, n19
+      n25: iny(f cup g)                                       by apply lema_union_inyectivas(f, g), n25c
+      n26: dom(f cup g) = (dom(f) cup dom(g))                 by prop_dominio_union(f, g)
+      n27: dom(f cup g) = (A cup dom(g))                      by rewrite n12, n26
+      n28: dom(f cup g) = (A cup B)                           by rewrite n13, n27
+      n29: im(f cup g) = (im(f) cup im(g))                    by prop_imagen_union_relaciones(f, g)
+      n30: im(f cup g) = (C cup im(g))                        by rewrite n14, n29
+      n31: im(f cup g) = (C cup D)                            by rewrite n15, n30
+      n32: (C cup D) subset (C cup D)                         by prop_inclusion_reflexiva(C cup D)
+      n33: im(f cup g) subset (C cup D)                       by rewrite n31, n32
+      n34a: fun(f cup g) and dom(f cup g) = (A cup B)         by both n22, n28
+      n34b: (fun(f cup g) and dom(f cup g) = (A cup B)) and im(f cup g) subset (C cup D)  by both n34a, n33
+      n34: app(f cup g, A cup B, C cup D)                     by apply def app(f cup g, A cup B, C cup D), n34b
+      n35a: app(f cup g, A cup B, C cup D) and iny(f cup g)   by both n34, n25
+      n35b: (app(f cup g, A cup B, C cup D) and iny(f cup g)) and im(f cup g) = (C cup D)  by both n35a, n31
+      n35: biy(f cup g, A cup B, C cup D)
+          by apply lema_biyectiva_de_partes(f cup g, A cup B, C cup D), n35b
+    n36: ((biy(f, A, C) and biy(g, B, D)) and cap(A, B) = empty) and cap(C, D) = empty
+        -> biy(f cup g, A cup B, C cup D)
+        by intro b1b
+qed by intro b1a

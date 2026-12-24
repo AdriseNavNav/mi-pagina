@@ -1,0 +1,44 @@
+# teo:minimal-de-clase
+# Teorema (Elementos minimales de una clase)
+theorem teo_minimal_de_clase[P(_)]: (exists x: P(x)) -> exists x: P(x)
+    and (forall beta: beta in x -> not P(beta))
+proof
+  box b1a: assume n1: exists x: P(x)
+    box b2a: let x; assume n2: P(x)
+      n3: exists c: forall z: z in c <-> z in clt(pair(x, x)) and P(z)  by Sep{x => P(x)}(clt(pair(x, x)))
+      box b4a: let c; assume n4: forall z: z in c <-> z in clt(pair(x, x)) and P(z)
+        n5: x in clt(pair(x, x))                              by cor_elemento_de_clausura_de_unitario(x)
+        n6: x in c <-> x in clt(pair(x, x)) and P(x)          by n4(x)
+        n7a: x in clt(pair(x, x)) and P(x)                    by both n5, n2
+        n7: x in c                                            by apply n6, n7a
+        n8: exists z: z in c                                  by witness x for n7
+        n9: exists m: m in c and not (exists z: z in m and z in c)  by apply Fund(c), n8
+        box b10a: let m; assume n10: m in c and not (exists z: z in m and z in c)
+          n11: m in c                                         by part n10
+          n12: not (exists z: z in m and z in c)              by part n10
+          n13: m in c <-> m in clt(pair(x, x)) and P(m)       by n4(m)
+          n14a: m in clt(pair(x, x)) and P(m)                 by apply n13, n11
+          n14: m in clt(pair(x, x))                           by part n14a
+          n15: P(m)                                           by part n14a
+          n16: trans(clt(pair(x, x)))                         by prop_clausura_transitiva_transitiva(pair(x, x))
+          box b17a: let y
+            box b17b: assume n17: y in m
+              n18a: trans(clt(pair(x, x))) and m in clt(pair(x, x))  by both n16, n14
+              n18b: (trans(clt(pair(x, x))) and m in clt(pair(x, x))) and y in m  by both n18a, n17
+              n18: y in clt(pair(x, x))                       by apply lema_transitivo_elemento(clt(pair(x, x)), m, y), n18b
+              box b19a: assume n19: P(y)
+                n20: y in c <-> y in clt(pair(x, x)) and P(y)  by n4(y)
+                n21a: y in clt(pair(x, x)) and P(y)           by both n18, n19
+                n21: y in c                                   by apply n20, n21a
+                n22: y in m and y in c                        by both n17, n21
+                n23: exists z: z in m and z in c              by witness y for n22
+                n24: false                                    by apply n12, n23
+              n25: not P(y)                                   by intro b19a
+            n26: y in m -> not P(y)                           by intro b17b
+          n27: forall y: y in m -> not P(y)                   by intro b17a
+          n28: P(m) and (forall y: y in m -> not P(y))        by both n15, n27
+          n29: exists x: P(x) and (forall beta: beta in x -> not P(beta))  by witness m for n28
+        n30: exists x: P(x) and (forall beta: beta in x -> not P(beta))  by obtain n9, b10a
+      n31: exists x: P(x) and (forall beta: beta in x -> not P(beta))  by obtain n3, b4a
+    n32: exists x: P(x) and (forall beta: beta in x -> not P(beta))  by obtain n1, b2a
+qed by intro b1a

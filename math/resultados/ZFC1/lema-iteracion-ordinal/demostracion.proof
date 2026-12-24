@@ -1,0 +1,95 @@
+# lema:iteracion-ordinal
+# Lema
+theorem lema_iteracion_ordinal[U(_, _)]: forall c, alpha:
+    (forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))) and ordinal(alpha) -> exists f:
+    (((fun(f) and dom(f) = omega) and val(f, 0) = alpha)
+    and (forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)))
+    and (forall n: n in omega -> ordinal(val(f, n)))
+proof
+  box b1a: let c, alpha
+    box b1b: assume n1: (forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))) and ordinal(alpha)
+      n2: forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))  by part n1
+      n3: ordinal(alpha)                                      by part n1
+      n4: ordinal(omega)                                      by prop_omega_ordinal
+      n5: exists! f:
+          (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = alpha))
+          and (forall gamma: suc(gamma) in omega
+          -> val(f, suc(gamma)) = desc{x => U(val(f, gamma), x)}(c)))
+          and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta))))
+          by apply teo_recursion_tres_casos{x, y, z => U(y, z)}(c, omega, alpha), n4
+      box b6a: let f; assume n6:
+          ((((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = alpha))
+          and (forall gamma: suc(gamma) in omega
+          -> val(f, suc(gamma)) = desc{x => U(val(f, gamma), x)}(c)))
+          and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))))
+          and (forall g:
+          (((fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = alpha))
+          and (forall gamma: suc(gamma) in omega
+          -> val(g, suc(gamma)) = desc{x => U(val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in omega and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta))))
+          -> g = f)
+        n7: (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = alpha))
+            and (forall gamma: suc(gamma) in omega
+            -> val(f, suc(gamma)) = desc{x => U(val(f, gamma), x)}(c)))
+            and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta))))
+            by part n6
+        n8: forall gamma: suc(gamma) in omega -> val(f, suc(gamma)) = desc{x => U(val(f, gamma), x)}(c)
+            by part n6
+        n9: 0 in omega                                        by prop_cero_en_omega
+        n10a: fun(f) and dom(f) = omega                       by part n6
+        n10b: 0 in omega -> val(f, 0) = alpha                 by part n6
+        n10: val(f, 0) = alpha                                by apply n10b, n9
+        box b11a: let n
+          n11: suc(n) in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by n8(n)
+          n12: n in omega -> suc(n) in omega                  by prop_sucesor_en_omega(n)
+          box b13a: assume n13a: n in omega
+            n13b: suc(n) in omega                             by apply n12, n13a
+            n13c: val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by apply n11, n13b
+          n13: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by intro b13a
+        n14: forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by intro b11a
+        n15: ordinal(val(f, 0))                               by rewrite n10, n3
+        box b16a: let n
+          box b16b: assume n16: n in omega and ordinal(val(f, n))
+            n17: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by n14(n)
+            n18a: n in omega                                  by part n16
+            n18: val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)  by apply n17, n18a
+            n19: ordinal(val(f, n)) -> ordinal(desc{x => U(val(f, n), x)}(c))  by n2(val(f, n))
+            n20a: ordinal(val(f, n))                          by part n16
+            n20: ordinal(desc{x => U(val(f, n), x)}(c))       by apply n19, n20a
+            n21: ordinal(val(f, suc(n)))                      by rewrite n18, n20
+          n22: n in omega and ordinal(val(f, n)) -> ordinal(val(f, suc(n)))  by intro b16b
+          box b23a: assume n23a: n in omega
+            box b23b: assume n23b: ordinal(val(f, n))
+              n23c: n in omega and ordinal(val(f, n))         by both n23a, n23b
+              n23d: ordinal(val(f, suc(n)))                   by apply n22, n23c
+            n23e: ordinal(val(f, n)) -> ordinal(val(f, suc(n)))  by intro b23b
+          n23: n in omega -> ordinal(val(f, n)) -> ordinal(val(f, suc(n)))  by intro b23a
+        n24: forall n: n in omega -> ordinal(val(f, n)) -> ordinal(val(f, suc(n)))  by intro b16a
+        n25a: ordinal(val(f, 0)) and (forall n: n in omega -> ordinal(val(f, n)) -> ordinal(val(f, suc(n))))
+            by both n15, n24
+        n25: forall n: n in omega -> ordinal(val(f, n))
+            by apply cor_induccion_esquema{x => ordinal(val(f, x))}, n25a
+        n26a: (fun(f) and dom(f) = omega) and val(f, 0) = alpha  by both n10a, n10
+        n26b: ((fun(f) and dom(f) = omega) and val(f, 0) = alpha)
+            and (forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c))
+            by both n26a, n14
+        n26: (((fun(f) and dom(f) = omega) and val(f, 0) = alpha)
+            and (forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)))
+            and (forall n: n in omega -> ordinal(val(f, n)))
+            by both n26b, n25
+        n27: exists f:
+            (((fun(f) and dom(f) = omega) and val(f, 0) = alpha)
+            and (forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)))
+            and (forall n: n in omega -> ordinal(val(f, n)))
+            by witness f for n26
+      n28: exists f:
+          (((fun(f) and dom(f) = omega) and val(f, 0) = alpha)
+          and (forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)))
+          and (forall n: n in omega -> ordinal(val(f, n)))
+          by obtain n5, b6a
+    n29: (forall beta: ordinal(beta) -> ordinal(desc{x => U(beta, x)}(c))) and ordinal(alpha) -> exists f:
+        (((fun(f) and dom(f) = omega) and val(f, 0) = alpha)
+        and (forall n: n in omega -> val(f, suc(n)) = desc{x => U(val(f, n), x)}(c)))
+        and (forall n: n in omega -> ordinal(val(f, n)))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,75 @@
+# teo:induccion-bien-fundada
+# Teorema (Inducción sobre una relación bien fundada)
+theorem teo_induccion_bien_fundada[P(_)]: forall R, A: bien_fundada(R, A)
+    and (forall x: x in A and (forall y: y in A and tuple(y, x) in R -> P(y)) -> P(x)) -> forall beta:
+    beta in A -> P(beta)
+proof
+  box b1a: let R, A
+    box b1b: assume n1: bien_fundada(R, A)
+        and (forall x: x in A and (forall y: y in A and tuple(y, x) in R -> P(y)) -> P(x))
+      n2: bien_fundada(R, A)                                  by part n1
+      n3: forall x: x in A and (forall y: y in A and tuple(y, x) in R -> P(y)) -> P(x)  by part n1
+      box b4a: let a
+        n4: a in sep{x => not P(x)}(A) <-> a in A and not P(a)
+            by prop_separacion_elementos{x => not P(x)}(A, a)
+      n5: forall a: a in sep{x => not P(x)}(A) <-> a in A and not P(a)  by intro b4a
+      box b6a: assume n6: sep{x => not P(x)}(A) != empty
+        box b7a: let a
+          box b7b: assume n7: a in sep{x => not P(x)}(A)
+            n8: a in sep{x => not P(x)}(A) <-> a in A and not P(a)  by n5(a)
+            n9a: a in A and not P(a)                          by apply n8, n7
+            n9: a in A                                        by part n9a
+          n10: a in sep{x => not P(x)}(A) -> a in A           by intro b7b
+        n11: forall a: a in sep{x => not P(x)}(A) -> a in A   by intro b7a
+        n12: sep{x => not P(x)}(A) subset A                   by apply def subset(sep{x => not P(x)}(A), A), n11
+        n13a: bien_fundada(R, A) and sep{x => not P(x)}(A) subset A  by both n2, n12
+        n13b: (bien_fundada(R, A) and sep{x => not P(x)}(A) subset A) and sep{x => not P(x)}(A) != empty
+            by both n13a, n6
+        n13: exists m: m in sep{x => not P(x)}(A)
+            and (forall y: y in sep{x => not P(x)}(A) -> not tuple(y, m) in R)
+            by apply prop_bien_fundada_minimal(R, A, sep{x => not P(x)}(A)), n13b
+        box b14a: let m; assume n14: m in sep{x => not P(x)}(A)
+            and (forall y: y in sep{x => not P(x)}(A) -> not tuple(y, m) in R)
+          n15: m in sep{x => not P(x)}(A) <-> m in A and not P(m)  by n5(m)
+          n16: forall y: y in sep{x => not P(x)}(A) -> not tuple(y, m) in R  by part n14
+          box b17a: let y
+            box b17b: assume n17: y in A and tuple(y, m) in R
+              n18: y in sep{x => not P(x)}(A) -> not tuple(y, m) in R  by n16(y)
+              n19: y in sep{x => not P(x)}(A) <-> y in A and not P(y)  by n5(y)
+              n20a: y in A                                    by part n17
+              n20b: tuple(y, m) in R                          by part n17
+              box b20a: assume n20c: not P(y)
+                n20d: y in A and not P(y)                     by both n20a, n20c
+                n20e: y in sep{x => not P(x)}(A)              by apply n19, n20d
+                n20f: false                                   by apply n18, n20e, n20b
+                n20g: false                                   by n20f
+              n20: P(y)                                       by contradiction b20a
+            n21: y in A and tuple(y, m) in R -> P(y)          by intro b17b
+          n22: forall y: y in A and tuple(y, m) in R -> P(y)  by intro b17a
+          n23: m in A and (forall y: y in A and tuple(y, m) in R -> P(y)) -> P(m)  by n3(m)
+          n24a: m in sep{x => not P(x)}(A)                    by part n14
+          n24b: m in A and not P(m)                           by apply n15, n24a
+          n24c: m in A                                        by part n24b
+          n24d: m in A and (forall y: y in A and tuple(y, m) in R -> P(y))  by both n24c, n22
+          n24e: P(m)                                          by apply n23, n24d
+          n24f: not P(m)                                      by part n24b
+          n24: false                                          by apply n24f, n24e
+        n25: false                                            by obtain n13, b14a
+      n26: sep{x => not P(x)}(A) = empty                      by contradiction b6a
+      box b27a: let x
+        box b27b: assume n27: x in A
+          n28: x in sep{x => not P(x)}(A) <-> x in A and not P(x)  by n5(x)
+          n29: not x in empty                                 by prop_vacio_sin_elementos(x)
+          n30: not x in sep{x => not P(x)}(A)                 by rewrite n26, n29
+          box b31a: assume n31a: not P(x)
+            n31b: x in A and not P(x)                         by both n27, n31a
+            n31c: x in sep{x => not P(x)}(A)                  by apply n28, n31b
+            n31d: false                                       by apply n30, n31c
+          n31: P(x)                                           by contradiction b31a
+        n32: x in A -> P(x)                                   by intro b27b
+      n33: forall x: x in A -> P(x)                           by intro b27a
+    n34: bien_fundada(R, A)
+        and (forall x: x in A and (forall y: y in A and tuple(y, x) in R -> P(y)) -> P(x)) -> forall x:
+        x in A -> P(x)
+        by intro b1b
+qed by intro b1a

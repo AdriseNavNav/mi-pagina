@@ -1,0 +1,98 @@
+# lema:enumeracion-inyectiva
+# Lema
+theorem lema_enumeracion_inyectiva: forall c, A, theta, h:
+    ((elec(c, dif(power(A), pair(empty, empty))) and ordinal(theta))
+    and ((fun(h) and dom(h) = theta)
+    and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+    and (forall zeta: zeta in theta -> dif(A, im(restr(h, zeta))) != empty) -> app(h, theta, A) and iny(h)
+proof
+  box b1a: let c, A, theta, h
+    box b1b: assume n1:
+        ((elec(c, dif(power(A), pair(empty, empty))) and ordinal(theta))
+        and ((fun(h) and dom(h) = theta)
+        and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+        and (forall zeta: zeta in theta -> dif(A, im(restr(h, zeta))) != empty)
+      n2: elec(c, dif(power(A), pair(empty, empty)))          by part n1
+      n3: ordinal(theta)                                      by part n1
+      n4: (fun(h) and dom(h) = theta)
+          and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))
+          by part n1
+      n5: forall zeta: zeta in theta -> dif(A, im(restr(h, zeta))) != empty  by part n1
+      n6: fun(h)                                              by part n1
+      n7: dom(h) = theta                                      by part n1
+      box b8a: let xi
+        box b8b: assume n8: xi in theta
+          n9: xi in theta -> dif(A, im(restr(h, xi))) != empty  by n5(xi)
+          n10: dif(A, im(restr(h, xi))) != empty              by apply n9, n8
+          n11a: elec(c, dif(power(A), pair(empty, empty)))
+              and ((fun(h) and dom(h) = theta)
+              and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta))))))
+              by both n2, n4
+          n11b: (elec(c, dif(power(A), pair(empty, empty)))
+              and ((fun(h) and dom(h) = theta)
+              and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+              and xi in theta
+              by both n11a, n8
+          n11c: ((elec(c, dif(power(A), pair(empty, empty)))
+              and ((fun(h) and dom(h) = theta)
+              and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+              and xi in theta) and dif(A, im(restr(h, xi))) != empty
+              by both n11b, n10
+          n11: val(h, xi) in A and not val(h, xi) in im(restr(h, xi))
+              by apply lema_enumeracion_valor(c, A, h, theta, xi), n11c
+        n12: xi in theta -> val(h, xi) in A and not val(h, xi) in im(restr(h, xi))  by intro b8b
+      n13: forall xi: xi in theta -> val(h, xi) in A and not val(h, xi) in im(restr(h, xi))  by intro b8a
+      box b14a: let xi, zeta
+        box b14b: assume n14: xi in zeta and zeta in theta
+          n15: xi in zeta                                     by part n14
+          n16: zeta in theta                                  by part n14
+          n17: zeta in theta -> val(h, zeta) in A and not val(h, zeta) in im(restr(h, zeta))  by n13(zeta)
+          box b18a: assume n18a: val(h, zeta) in im(restr(h, zeta))
+            n18b: val(h, zeta) in A and not val(h, zeta) in im(restr(h, zeta))  by apply n17, n16
+            n18c: not val(h, zeta) in im(restr(h, zeta))      by part n18b
+            n18d: false                                       by apply n18c, n18a
+          n18: not val(h, zeta) in im(restr(h, zeta))         by intro b18a
+          n19a: ordinal(theta) and xi in zeta                 by both n3, n15
+          n19b: (ordinal(theta) and xi in zeta) and zeta in theta  by both n19a, n16
+          n19: xi in theta                                    by apply prop_orden_ordinal_transitivo(theta, xi, zeta), n19b
+          n20: xi in dom(h)                                   by rewrite n7, n19
+          n21a: fun(h) and xi in dom(h)                       by both n6, n20
+          n21: tuple(xi, val(h, xi)) in h                     by apply prop_valor_par(h, xi), n21a
+          n22a: tuple(xi, val(h, xi)) in h and xi in zeta     by both n21, n15
+          n22: tuple(xi, val(h, xi)) in restr(h, zeta)
+              by apply prop_restriccion_par(h, zeta, xi, val(h, xi)), n22a
+          n23: xi in dom(restr(h, zeta)) and val(h, xi) in im(restr(h, zeta))
+              by apply prop_componentes_dominio_imagen(restr(h, zeta), xi, val(h, xi)), n22
+          n24: val(h, xi) in im(restr(h, zeta))               by part n23
+          box b25a: assume n25: val(h, xi) = val(h, zeta)
+            n26: val(h, zeta) in im(restr(h, zeta))           by rewrite n25, n24
+            n27: false                                        by apply n18, n26
+          n28: val(h, xi) != val(h, zeta)                     by intro b25a
+        n29: xi in zeta and zeta in theta -> val(h, xi) != val(h, zeta)  by intro b14b
+      n30: forall xi, zeta: xi in zeta and zeta in theta -> val(h, xi) != val(h, zeta)  by intro b14a
+      n31a: ordinal(theta) and fun(h)                         by both n3, n6
+      n31b: (ordinal(theta) and fun(h)) and dom(h) = theta    by both n31a, n7
+      n31c: ((ordinal(theta) and fun(h)) and dom(h) = theta)
+          and (forall xi, zeta: xi in zeta and zeta in theta -> val(h, xi) != val(h, zeta))
+          by both n31b, n30
+      n31: iny(h)                                             by apply lema_valores_distintos_inyectiva(theta, h), n31c
+      box b32a: let a
+        box b32b: assume n32: a in dom(h)
+          n33: a in theta                                     by rewrite n7, n32
+          n34: a in theta -> val(h, a) in A and not val(h, a) in im(restr(h, a))  by n13(a)
+          n35a: val(h, a) in A and not val(h, a) in im(restr(h, a))  by apply n34, n33
+          n35: val(h, a) in A                                 by part n35a
+        n36: a in dom(h) -> val(h, a) in A                    by intro b32b
+      n37: forall a: a in dom(h) -> val(h, a) in A            by intro b32a
+      n38: im(h) subset A                                     by apply prop_imagen_contenida(h, A), n6, n37
+      n39a: fun(h) and dom(h) = theta                         by part n1
+      n39: (fun(h) and dom(h) = theta) and im(h) subset A     by both n39a, n38
+      n40: app(h, theta, A)                                   by apply def app(h, theta, A), n39
+      n41: app(h, theta, A) and iny(h)                        by both n40, n31
+    n42: ((elec(c, dif(power(A), pair(empty, empty))) and ordinal(theta))
+        and ((fun(h) and dom(h) = theta)
+        and (forall zeta: zeta in theta -> val(h, zeta) = val(c, dif(A, im(restr(h, zeta)))))))
+        and (forall zeta: zeta in theta -> dif(A, im(restr(h, zeta))) != empty) -> app(h, theta, A)
+        and iny(h)
+        by intro b1b
+qed by intro b1a

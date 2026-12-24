@@ -1,0 +1,56 @@
+# teo:nivel-inaccesible-reemplazo
+# Teorema
+theorem teo_nivel_inaccesible_reemplazo[P(_, _, _)]: forall kappa: inaccesible(kappa) -> forall A:
+    A in niv(kappa)
+    -> (forall x: x in niv(kappa) -> x in A -> exists y: y in niv(kappa)
+    and (P(x, y, A) and (forall z: z in niv(kappa) -> P(x, z, A) -> z = y))) -> exists b: b in niv(kappa)
+    and (forall x: x in niv(kappa) -> x in A -> exists y: y in niv(kappa) and (y in b and P(x, y, A)))
+proof
+  box b1a: let kappa
+    box b1b: assume n1: inaccesible(kappa)
+      box b2a: let A
+        box b2b: assume n2: A in niv(kappa)
+          n3: A subset niv(kappa) and dominado_est(A, kappa)
+              by apply teo_nivel_inaccesible_elementos(kappa, A), n1, n2
+          n4: dominado_est(A, kappa)                          by part n3
+          box b5a: let f
+            box b5b: assume n5: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> y in niv(kappa))
+              n6: fun(f)                                      by part n5
+              n7: dom(f) subset A                             by part n5
+              n8a: inaccesible(kappa) and fun(f)              by both n1, n6
+              n8b: (inaccesible(kappa) and fun(f)) and dom(f) subset A  by both n8a, n7
+              n8c: ((inaccesible(kappa) and fun(f)) and dom(f) subset A) and dominado_est(A, kappa)
+                  by both n8b, n4
+              n8: dominado_est(im(f), kappa)                  by apply lema_imagen_bajo_inaccesible(kappa, f, A), n8c
+              n9: forall y: y in im(f) -> y in niv(kappa)     by part n5
+              n10: im(f) subset niv(kappa)                    by apply def subset(im(f), niv(kappa)), n9
+              n11a: im(f) subset niv(kappa) and dominado_est(im(f), kappa)  by both n10, n8
+              n11: im(f) in niv(kappa)                        by apply teo_nivel_inaccesible_elementos(kappa, im(f)), n1, n11a
+              n12: im(f) subset im(f)                         by prop_inclusion_reflexiva(im(f))
+              n13: im(f) in niv(kappa) and im(f) subset im(f)  by both n11, n12
+              n14: exists b: b in niv(kappa) and im(f) subset b  by witness im(f) for n13
+            n15: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> y in niv(kappa)) -> exists b:
+                b in niv(kappa) and im(f) subset b
+                by intro b5b
+          n16: forall f: (fun(f) and dom(f) subset A) and (forall y: y in im(f) -> y in niv(kappa))
+              -> exists b: b in niv(kappa) and im(f) subset b
+              by intro b5a
+        n17: A in niv(kappa) -> forall f: (fun(f) and dom(f) subset A)
+            and (forall y: y in im(f) -> y in niv(kappa)) -> exists b: b in niv(kappa) and im(f) subset b
+            by intro b2b
+      n18: forall A: A in niv(kappa) -> forall f: (fun(f) and dom(f) subset A)
+          and (forall y: y in im(f) -> y in niv(kappa)) -> exists b: b in niv(kappa) and im(f) subset b
+          by intro b2a
+      n19: forall A: A in niv(kappa)
+          -> (forall x: x in niv(kappa) -> x in A -> exists y: y in niv(kappa)
+          and (P(x, y, A) and (forall z: z in niv(kappa) -> P(x, z, A) -> z = y))) -> exists b:
+          b in niv(kappa)
+          and (forall x: x in niv(kappa) -> x in A -> exists y: y in niv(kappa) and (y in b and P(x, y, A)))
+          by apply prop_clase_reem{x, y, z => P(x, y, z); x => x in niv(kappa)}, n18
+    n20: inaccesible(kappa) -> forall A: A in niv(kappa)
+        -> (forall x: x in niv(kappa) -> x in A -> exists y: y in niv(kappa)
+        and (P(x, y, A) and (forall z: z in niv(kappa) -> P(x, z, A) -> z = y))) -> exists b:
+        b in niv(kappa)
+        and (forall x: x in niv(kappa) -> x in A -> exists y: y in niv(kappa) and (y in b and P(x, y, A)))
+        by intro b1b
+qed by intro b1a

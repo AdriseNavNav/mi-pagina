@@ -1,0 +1,182 @@
+# lema:polinomio-distributiva-valor
+# Lema
+theorem lema_polinomio_distributiva_valor: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+    uno_P, p, q, r, n:
+    ((((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and q in P) and r in P) and n in omega
+    -> val(val(por_P, tuple(val(mas_P, tuple(q, r)), p)), n) = val(mas_A,
+    tuple(val(val(por_P, tuple(q, p)), n), val(val(por_P, tuple(r, p)), n)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p, q, r, n
+    box b1b: assume n1:
+        ((((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and q in P) and r in P) and n in omega
+      n2: n in omega                                          by part n1
+      n3a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n3b: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n3a
+      n3: uno_A in A                                          by part n3b
+      n4a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n4b: q in P                                             by part n1
+      n4c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and q in P
+          by both n4a, n4b
+      n4d: r in P                                             by part n1
+      n4e: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and q in P)
+          and r in P
+          by both n4c, n4d
+      n4: val(mas_P, tuple(q, r)) in P
+          by apply lema_polinomio_suma_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              q, r), n4e
+      box b5a: let i
+        box b5b: assume n5: i in omega
+          n6a: ((polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and q in P)
+              and r in P) and i in omega
+              by both n4e, n5
+          n6: val(val(mas_P, tuple(q, r)), i) = val(mas_A, tuple(val(q, i), val(r, i)))
+              by apply prop_polinomio_suma_valor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                  uno_A, q, r, i), n6a
+          n7a: app(q, omega, A)
+              by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                  uno_A, q), n4c
+          n7b: app(q, omega, A) and i in omega                by both n7a, n5
+          n7c: val(q, i) in A                                 by apply prop_aplicacion_valor(q, omega, A, i), n7b
+          n7d: val(por_A, tuple(uno_A, val(q, i))) = val(q, i)
+              by apply aux_an_ui(A, mas_A, por_A, cero_A, uno_A, val(q, i)), n3a, n7c
+          n7e: val(mas_A, tuple(val(q, i), val(r, i))) = val(mas_A, tuple(val(q, i), val(r, i)))  by refl
+          n7f: val(mas_A, tuple(val(q, i), val(r, i))) = val(mas_A,
+              tuple(val(por_A, tuple(uno_A, val(q, i))), val(r, i)))
+              by rewrite n7d, n7e
+          n7: val(val(mas_P, tuple(q, r)), i) = val(mas_A,
+              tuple(val(por_A, tuple(uno_A, val(q, i))), val(r, i)))
+              by rewrite n6, n7f
+        n8: i in omega
+            -> val(val(mas_P, tuple(q, r)), i) = val(mas_A,
+            tuple(val(por_A, tuple(uno_A, val(q, i))), val(r, i)))
+            by intro b5b
+      n9: forall i: i in omega
+          -> val(val(mas_P, tuple(q, r)), i) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(q, i))), val(r, i)))
+          by intro b5a
+      n10a: anillo(A, mas_A, por_A, cero_A, uno_A) and uno_A in A  by both n3a, n3
+      n10b: app(q, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              q), n4c
+      n10c: (anillo(A, mas_A, por_A, cero_A, uno_A) and uno_A in A) and app(q, omega, A)  by both n10a, n10b
+      n10d: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and r in P
+          by both n4a, n4d
+      n10e: app(r, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              r), n10d
+      n10f: ((anillo(A, mas_A, por_A, cero_A, uno_A) and uno_A in A) and app(q, omega, A))
+          and app(r, omega, A)
+          by both n10c, n10e
+      n10g: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and val(mas_P, tuple(q, r)) in P
+          by both n4a, n4
+      n10h: app(val(mas_P, tuple(q, r)), omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              val(mas_P, tuple(q, r))), n10g
+      n10i: (((anillo(A, mas_A, por_A, cero_A, uno_A) and uno_A in A) and app(q, omega, A))
+          and app(r, omega, A)) and app(val(mas_P, tuple(q, r)), omega, A)
+          by both n10f, n10h
+      n10j: p in P                                            by part n1
+      n10k: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n4a, n10j
+      n10l: app(p, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p), n10k
+      n10m: ((((anillo(A, mas_A, por_A, cero_A, uno_A) and uno_A in A) and app(q, omega, A))
+          and app(r, omega, A)) and app(val(mas_P, tuple(q, r)), omega, A)) and app(p, omega, A)
+          by both n10i, n10l
+      n10n: (((((anillo(A, mas_A, por_A, cero_A, uno_A) and uno_A in A) and app(q, omega, A))
+          and app(r, omega, A)) and app(val(mas_P, tuple(q, r)), omega, A)) and app(p, omega, A))
+          and (forall i: i in omega
+          -> val(val(mas_P, tuple(q, r)), i) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(q, i))), val(r, i))))
+          by both n10m, n9
+      n10o: ((((((anillo(A, mas_A, por_A, cero_A, uno_A) and uno_A in A) and app(q, omega, A))
+          and app(r, omega, A)) and app(val(mas_P, tuple(q, r)), omega, A)) and app(p, omega, A))
+          and (forall i: i in omega
+          -> val(val(mas_P, tuple(q, r)), i) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(q, i))), val(r, i))))) and n in omega
+          by both n10n, n2
+      n10: val(prod_suc(A, mas_A, por_A, cero_A, val(mas_P, tuple(q, r)), p), n) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(prod_suc(A, mas_A, por_A, cero_A, q, p), n))),
+          val(prod_suc(A, mas_A, por_A, cero_A, r, p), n)))
+          by apply prop_producto_sucesiones_lineal(A, mas_A, por_A, cero_A, uno_A, uno_A, q, r,
+              val(mas_P, tuple(q, r)), p, n), n10o
+      n11a: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and val(mas_P, tuple(q, r)) in P) and p in P
+          by both n10g, n10j
+      n11: val(por_P, tuple(val(mas_P, tuple(q, r)), p)) = prod_suc(A, mas_A, por_A, cero_A,
+          val(mas_P, tuple(q, r)), p)
+          by apply prop_polinomio_producto_valor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, val(mas_P, tuple(q, r)), p), n11a
+      n12a: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and q in P)
+          and p in P
+          by both n4c, n10j
+      n12: val(por_P, tuple(q, p)) = prod_suc(A, mas_A, por_A, cero_A, q, p)
+          by apply prop_polinomio_producto_valor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, q, p), n12a
+      n13a: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and r in P)
+          and p in P
+          by both n10d, n10j
+      n13: val(por_P, tuple(r, p)) = prod_suc(A, mas_A, por_A, cero_A, r, p)
+          by apply prop_polinomio_producto_valor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, r, p), n13a
+      n14a: val(val(por_P, tuple(val(mas_P, tuple(q, r)), p)), n) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(prod_suc(A, mas_A, por_A, cero_A, q, p), n))),
+          val(prod_suc(A, mas_A, por_A, cero_A, r, p), n)))
+          by rewrite n11, n10
+      n14b: val(val(por_P, tuple(val(mas_P, tuple(q, r)), p)), n) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(val(por_P, tuple(q, p)), n))),
+          val(prod_suc(A, mas_A, por_A, cero_A, r, p), n)))
+          by rewrite n12, n14a
+      n14: val(val(por_P, tuple(val(mas_P, tuple(q, r)), p)), n) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(val(por_P, tuple(q, p)), n))), val(val(por_P, tuple(r, p)), n)))
+          by rewrite n13, n14b
+      n15a: val(por_P, tuple(q, p)) in P
+          by apply lema_polinomio_producto_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, q, p), n12a
+      n15b: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and val(por_P, tuple(q, p)) in P
+          by both n4a, n15a
+      n15c: app(val(por_P, tuple(q, p)), omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              val(por_P, tuple(q, p))), n15b
+      n15d: app(val(por_P, tuple(q, p)), omega, A) and n in omega  by both n15c, n2
+      n15e: val(val(por_P, tuple(q, p)), n) in A
+          by apply prop_aplicacion_valor(val(por_P, tuple(q, p)), omega, A, n), n15d
+      n15f: val(por_A, tuple(uno_A, val(val(por_P, tuple(q, p)), n))) = val(val(por_P, tuple(q, p)), n)
+          by apply aux_an_ui(A, mas_A, por_A, cero_A, uno_A, val(val(por_P, tuple(q, p)), n)), n3a, n15e
+      n15g: val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(val(por_P, tuple(q, p)), n))),
+          val(val(por_P, tuple(r, p)), n))) = val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(val(por_P, tuple(q, p)), n))), val(val(por_P, tuple(r, p)), n)))
+          by refl
+      n15h: val(mas_A,
+          tuple(val(por_A, tuple(uno_A, val(val(por_P, tuple(q, p)), n))),
+          val(val(por_P, tuple(r, p)), n))) = val(mas_A,
+          tuple(val(val(por_P, tuple(q, p)), n), val(val(por_P, tuple(r, p)), n)))
+          by rewrite n15f, n15g
+      n15: val(val(por_P, tuple(val(mas_P, tuple(q, r)), p)), n) = val(mas_A,
+          tuple(val(val(por_P, tuple(q, p)), n), val(val(por_P, tuple(r, p)), n)))
+          by rewrite n14, n15h
+    n16: ((((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and q in P) and r in P) and n in omega
+        -> val(val(por_P, tuple(val(mas_P, tuple(q, r)), p)), n) = val(mas_A,
+        tuple(val(val(por_P, tuple(q, p)), n), val(val(por_P, tuple(r, p)), n)))
+        by intro b1b
+qed by intro b1a

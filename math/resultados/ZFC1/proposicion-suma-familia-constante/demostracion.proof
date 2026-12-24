@@ -1,0 +1,43 @@
+# prop:suma-familia-constante
+# Proposición
+theorem prop_suma_familia_constante: forall K, A: fun(K) and (forall i: i in dom(K) -> val(K, i) = A)
+    -> suma_fam(K) = prod(A, dom(K))
+proof
+  box b1a: let K, A
+    box b1b: assume n1: fun(K) and (forall i: i in dom(K) -> val(K, i) = A)
+      n2: fun(K)                                              by part n1
+      n3: forall i: i in dom(K) -> val(K, i) = A              by part n1
+      box b4a: let p
+        box b4b: assume n4: p in suma_fam(K)
+          n5: (p = tuple(pri(p), seg(p)) and seg(p) in dom(K)) and pri(p) in val(K, seg(p))
+              by apply lema_suma_familia_elemento(p, K), n4
+          n6: p = tuple(pri(p), seg(p))                       by part n5
+          n7: seg(p) in dom(K)                                by part n5
+          n8: pri(p) in val(K, seg(p))                        by part n5
+          n9: seg(p) in dom(K) -> val(K, seg(p)) = A          by n3(seg(p))
+          n10: val(K, seg(p)) = A                             by apply n9, n7
+          n11: pri(p) in A                                    by rewrite n10, n8
+          n12a: pri(p) in A and seg(p) in dom(K)              by both n11, n7
+          n12: tuple(pri(p), seg(p)) in prod(A, dom(K))
+              by apply prop_par_en_producto(A, dom(K), pri(p), seg(p)), n12a
+          n13: p in prod(A, dom(K))                           by rewrite n6, n12
+        box b14a: assume n14: p in prod(A, dom(K))
+          n15: (pri(p) in A and seg(p) in dom(K)) and p = tuple(pri(p), seg(p))
+              by apply prop_coordenadas(p, A, dom(K)), n14
+          n16: pri(p) in A                                    by part n15
+          n17: seg(p) in dom(K)                               by part n15
+          n18: seg(p) in dom(K) -> val(K, seg(p)) = A         by n3(seg(p))
+          n19: val(K, seg(p)) = A                             by apply n18, n17
+          n20: pri(p) in val(K, seg(p))                       by rewrite n19, n16
+          n21a: p = tuple(pri(p), seg(p))                     by part n15
+          n21b: fun(K) and p = tuple(pri(p), seg(p))          by both n2, n21a
+          n21c: (fun(K) and p = tuple(pri(p), seg(p))) and seg(p) in dom(K)  by both n21b, n17
+          n21: ((fun(K) and p = tuple(pri(p), seg(p))) and seg(p) in dom(K)) and pri(p) in val(K, seg(p))
+              by both n21c, n20
+          n22: p in suma_fam(K)                               by apply lema_suma_familia_de_coordenadas(K, p), n21
+        n23: p in suma_fam(K) <-> p in prod(A, dom(K))        by iff b4b, b14a
+      n24: forall p: p in suma_fam(K) <-> p in prod(A, dom(K))  by intro b4a
+      n25: suma_fam(K) = prod(A, dom(K))
+          by apply cor_igualdad_extensional(suma_fam(K), prod(A, dom(K))), n24
+    n26: fun(K) and (forall i: i in dom(K) -> val(K, i) = A) -> suma_fam(K) = prod(A, dom(K))  by intro b1b
+qed by intro b1a

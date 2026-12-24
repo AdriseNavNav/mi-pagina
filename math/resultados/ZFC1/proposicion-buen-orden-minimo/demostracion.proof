@@ -1,0 +1,57 @@
+# prop:buen-orden-minimo
+# Proposición
+theorem prop_buen_orden_minimo: forall R, A, X: (buen_orden(R, A) and X subset A) and X != empty
+    -> exists m: m in X and (forall z: z in X -> m = z or tuple(m, z) in R)
+proof
+  box b1a: let R, A, X
+    box b1b: assume n1: (buen_orden(R, A) and X subset A) and X != empty
+      n2: buen_orden(R, A)                                    by part n1
+      n3: X subset A                                          by part n1
+      n4: X != empty                                          by part n1
+      n5: ord_total(R, A)
+          and (forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R))
+          by apply def buen_orden(R, A), n2
+      n6: ord_total(R, A)                                     by part n5
+      n7: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by part n5
+      n8: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)
+          by n7(X)
+      n9a: X subset A and X != empty                          by both n3, n4
+      n9: exists m: m in X and (forall x: x in X -> not tuple(x, m) in R)  by apply n8, n9a
+      n10: ord_estricto(R, A) and conexa(R, A)                by apply def ord_total(R, A), n6
+      n11: conexa(R, A)                                       by part n10
+      n12: forall u, v: u in A and v in A -> (tuple(u, v) in R or u = v) or tuple(v, u) in R
+          by apply def conexa(R, A), n11
+      n13: forall z: z in X -> z in A                         by apply def subset(X, A), n3
+      box b14a: let m; assume n14: m in X and (forall x: x in X -> not tuple(x, m) in R)
+        n15: m in X                                           by part n14
+        n16: forall x: x in X -> not tuple(x, m) in R         by part n14
+        n17: m in X -> m in A                                 by n13(m)
+        n18: m in A                                           by apply n17, n15
+        box b19a: let x
+          box b19b: assume n19: x in X
+            n20: x in X -> x in A                             by n13(x)
+            n21: x in A                                       by apply n20, n19
+            n22: m in A and x in A -> (tuple(m, x) in R or m = x) or tuple(x, m) in R  by n12(m, x)
+            n23: x in X -> not tuple(x, m) in R               by n16(x)
+            n24a: m in A and x in A                           by both n18, n21
+            n24b: (tuple(m, x) in R or m = x) or tuple(x, m) in R  by apply n22, n24a
+            box b24a: assume n24c: tuple(m, x) in R
+              n24d: m = x or tuple(m, x) in R                 by either n24c
+            box b24b: assume n24e: m = x
+              n24f: m = x or tuple(m, x) in R                 by either n24e
+            box b24c: assume n24g: tuple(x, m) in R
+              n24h: false                                     by apply n23, n19, n24g
+              n24i: m = x or tuple(m, x) in R                 by absurd n24h
+            n24: m = x or tuple(m, x) in R                    by cases n24b, b24a, b24b, b24c
+          n25: x in X -> m = x or tuple(m, x) in R            by intro b19b
+        n26: forall x: x in X -> m = x or tuple(m, x) in R    by intro b19a
+        n27: m in X and (forall x: x in X -> m = x or tuple(m, x) in R)  by both n15, n26
+        n28: exists m: m in X and (forall x: x in X -> m = x or tuple(m, x) in R)  by witness m for n27
+      n29: exists m: m in X and (forall x: x in X -> m = x or tuple(m, x) in R)  by obtain n9, b14a
+    n30: (buen_orden(R, A) and X subset A) and X != empty -> exists m: m in X
+        and (forall x: x in X -> m = x or tuple(m, x) in R)
+        by intro b1b
+qed by intro b1a

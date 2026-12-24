@@ -1,0 +1,43 @@
+# prop:producto-dominado
+# Proposición
+theorem prop_producto_dominado: forall A, C, B, D: dominado(A, C) and dominado(B, D)
+    -> dominado(prod(A, B), prod(C, D))
+proof
+  box b1a: let A, C, B, D
+    box b1b: assume n1: dominado(A, C) and dominado(B, D)
+      n2: dominado(A, C)                                      by part n1
+      n3: dominado(B, D)                                      by part n1
+      n4: exists f: app(f, A, C) and iny(f)                   by apply def dominado(A, C), n2
+      n5: exists g: app(g, B, D) and iny(g)                   by apply def dominado(B, D), n3
+      box b6a: let f; assume n6: app(f, A, C) and iny(f)
+        n7: app(f, A, C)                                      by part n6
+        box b8a: let g; assume n8: app(g, B, D) and iny(g)
+          n9: app(g, B, D)                                    by part n8
+          n10a: app(f, A, C) and app(g, B, D)                 by both n7, n9
+          n10: exists h: app(h, prod(A, B), prod(C, D))
+              and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+              by apply lema_producto_aplicaciones(f, A, C, g, B, D), n10a
+          box b11a: let H; assume n11: app(H, prod(A, B), prod(C, D))
+              and (forall a, b: a in A and b in B -> val(H, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+            n12: app(H, prod(A, B), prod(C, D))               by part n11
+            n13a: (app(f, A, C) and iny(f)) and app(g, B, D)  by both n6, n9
+            n13b: iny(g)                                      by part n8
+            n13c: ((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g)  by both n13a, n13b
+            n13d: (((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g))
+                and app(H, prod(A, B), prod(C, D))
+                by both n13c, n12
+            n13e: forall a, b: a in A and b in B -> val(H, tuple(a, b)) = tuple(val(f, a), val(g, b))
+                by part n11
+            n13f: ((((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g))
+                and app(H, prod(A, B), prod(C, D)))
+                and (forall a, b: a in A and b in B -> val(H, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+                by both n13d, n13e
+            n13: iny(H)                                       by apply lema_producto_inyectiva(f, A, C, g, B, D, H), n13f
+            n14: app(H, prod(A, B), prod(C, D)) and iny(H)    by both n12, n13
+            n15: exists f: app(f, prod(A, B), prod(C, D)) and iny(f)  by witness H for n14
+            n16: dominado(prod(A, B), prod(C, D))             by apply def dominado(prod(A, B), prod(C, D)), n15
+          n17: dominado(prod(A, B), prod(C, D))               by obtain n10, b11a
+        n18: dominado(prod(A, B), prod(C, D))                 by obtain n5, b8a
+      n19: dominado(prod(A, B), prod(C, D))                   by obtain n4, b6a
+    n20: dominado(A, C) and dominado(B, D) -> dominado(prod(A, B), prod(C, D))  by intro b1b
+qed by intro b1a

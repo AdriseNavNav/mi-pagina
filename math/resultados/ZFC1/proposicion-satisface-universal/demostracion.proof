@@ -1,0 +1,66 @@
+# prop:satisface-universal
+# Proposición
+theorem prop_satisface_universal: forall a, s, M, E: a in niv(omega) and s in finseq(M)
+    -> (satisface(M, E, cod_un(a), s) <-> forall x: x in M -> satisface(M, E, a, anadir(s, x)))
+proof
+  box b1a: let a, s, M, E
+    box b1b: assume n1: a in niv(omega) and s in finseq(M)
+      n2: a in niv(omega)                                     by part n1
+      n3: s in finseq(M)                                      by part n1
+      n4: cod_neg(a) in niv(omega)                            by apply prop_codigo_negacion_hereditario(a), n2
+      n5: cod_ex(cod_neg(a)) in niv(omega)                    by apply prop_codigo_existencial_hereditario(cod_neg(a)), n4
+      n6a: cod_ex(cod_neg(a)) in niv(omega) and s in finseq(M)  by both n5, n3
+      n6: satisface(M, E, cod_neg(cod_ex(cod_neg(a))), s) <-> not satisface(M, E, cod_ex(cod_neg(a)), s)
+          by apply prop_satisface_negacion(cod_ex(cod_neg(a)), s, M, E), n6a
+      n7: cod_un(a) = cod_neg(cod_ex(cod_neg(a)))             by def cod_un(a)
+      n8: satisface(M, E, cod_un(a), s) <-> not satisface(M, E, cod_ex(cod_neg(a)), s)  by rewrite n7, n6
+      n9a: cod_neg(a) in niv(omega) and s in finseq(M)        by both n4, n3
+      n9: satisface(M, E, cod_ex(cod_neg(a)), s) <-> exists x: x in M
+          and satisface(M, E, cod_neg(a), anadir(s, x))
+          by apply prop_satisface_existencial(cod_neg(a), s, M, E), n9a
+      box b10a: assume n10: satisface(M, E, cod_un(a), s)
+        box b11a: assume n11a: exists x: x in M and satisface(M, E, cod_neg(a), anadir(s, x))
+          n11b: satisface(M, E, cod_ex(cod_neg(a)), s)        by apply n9, n11a
+          n11c: false                                         by apply n8, n10, n11b
+        n11: not (exists x: x in M and satisface(M, E, cod_neg(a), anadir(s, x)))  by intro b11a
+        box b12a: let x
+          box b12b: assume n12: x in M
+            n13a: s in finseq(M) and x in M                   by both n3, n12
+            n13: anadir(s, x) in finseq(M)                    by apply prop_anadir_sucesion(s, M, x), n13a
+            n14a: a in niv(omega) and anadir(s, x) in finseq(M)  by both n2, n13
+            n14: satisface(M, E, cod_neg(a), anadir(s, x)) <-> not satisface(M, E, a, anadir(s, x))
+                by apply prop_satisface_negacion(a, anadir(s, x), M, E), n14a
+            box b15a: assume n15: not satisface(M, E, a, anadir(s, x))
+              n16a: satisface(M, E, cod_neg(a), anadir(s, x))  by apply n14, n15
+              n16: x in M and satisface(M, E, cod_neg(a), anadir(s, x))  by both n12, n16a
+              n17: exists x: x in M and satisface(M, E, cod_neg(a), anadir(s, x))  by witness x for n16
+              n18: false                                      by apply n11, n17
+            n19: satisface(M, E, a, anadir(s, x))             by contradiction b15a
+          n20: x in M -> satisface(M, E, a, anadir(s, x))     by intro b12b
+        n21: forall x: x in M -> satisface(M, E, a, anadir(s, x))  by intro b12a
+      box b22a: assume n22: forall x: x in M -> satisface(M, E, a, anadir(s, x))
+        box b23a: assume n23: exists x: x in M and satisface(M, E, cod_neg(a), anadir(s, x))
+          box b24a: let x; assume n24: x in M and satisface(M, E, cod_neg(a), anadir(s, x))
+            n25: x in M                                       by part n24
+            n26a: s in finseq(M) and x in M                   by both n3, n25
+            n26: anadir(s, x) in finseq(M)                    by apply prop_anadir_sucesion(s, M, x), n26a
+            n27a: a in niv(omega) and anadir(s, x) in finseq(M)  by both n2, n26
+            n27: satisface(M, E, cod_neg(a), anadir(s, x)) <-> not satisface(M, E, a, anadir(s, x))
+                by apply prop_satisface_negacion(a, anadir(s, x), M, E), n27a
+            n28: x in M -> satisface(M, E, a, anadir(s, x))   by n22(x)
+            n29a: satisface(M, E, cod_neg(a), anadir(s, x))   by part n24
+            n29b: satisface(M, E, a, anadir(s, x))            by apply n28, n25
+            n29: false                                        by apply n27, n29a, n29b
+          n30: false                                          by obtain n23, b24a
+        n31: not (exists x: x in M and satisface(M, E, cod_neg(a), anadir(s, x)))  by intro b23a
+        box b32a: assume n32a: satisface(M, E, cod_ex(cod_neg(a)), s)
+          n32b: exists x: x in M and satisface(M, E, cod_neg(a), anadir(s, x))  by apply n9, n32a
+          n32c: false                                         by apply n31, n32b
+        n32d: not satisface(M, E, cod_ex(cod_neg(a)), s)      by intro b32a
+        n32: satisface(M, E, cod_un(a), s)                    by apply n8, n32d
+      n33: satisface(M, E, cod_un(a), s) <-> forall x: x in M -> satisface(M, E, a, anadir(s, x))
+          by iff b10a, b22a
+    n34: a in niv(omega) and s in finseq(M)
+        -> (satisface(M, E, cod_un(a), s) <-> forall x: x in M -> satisface(M, E, a, anadir(s, x)))
+        by intro b1b
+qed by intro b1a

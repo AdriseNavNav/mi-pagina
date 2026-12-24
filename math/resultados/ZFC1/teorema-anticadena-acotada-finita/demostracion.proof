@@ -1,0 +1,241 @@
+# teo:anticadena-acotada-finita
+# Teorema
+theorem teo_anticadena_acotada_finita: forall I, n: n in omega -> forall A:
+    anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) and (forall x: x in A -> dominado(x, n)) -> finito(A)
+proof
+  box b1a: let I
+    box b1b: let A
+      box b1c: assume n1: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+          and (forall p: p in A -> dominado(p, 0))
+        n2: forall p: p in A -> dominado(p, 0)                by part n1
+        box b3a: let p
+          box b3b: assume n3: p in A
+            n4: p in A -> dominado(p, 0)                      by n2(p)
+            n5: dominado(p, 0)                                by apply n4, n3
+            n6: 0 = empty                                     by def 0
+            n7: dominado(p, empty)                            by rewrite n6, n5
+            n8: p = empty                                     by apply lema_dominado_por_vacio(p), n7
+            n9: p in pair(empty, empty)                       by apply prop_unitario_elementos(empty, p), n8
+          n10: p in A -> p in pair(empty, empty)              by intro b3b
+        n11: forall p: p in A -> p in pair(empty, empty)      by intro b3a
+        n12: A subset pair(empty, empty)                      by apply def subset(A, pair(empty, empty)), n11
+        n13: finito(pair(empty, empty))                       by lema_unitario_finito(empty)
+        n14a: finito(pair(empty, empty)) and A subset pair(empty, empty)  by both n13, n12
+        n14: finito(A)                                        by apply cor_subconjunto_finito(pair(empty, empty), A), n14a
+      n15: anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) and (forall p: p in A -> dominado(p, 0))
+          -> finito(A)
+          by intro b1c
+    n16: forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) and (forall p: p in A -> dominado(p, 0))
+        -> finito(A)
+        by intro b1b
+    box b17a: let n
+      box b17b: assume n17: n in omega
+        box b18a: assume n18: forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+            and (forall p: p in A -> dominado(p, n)) -> finito(A)
+          box b19a: let A
+            box b19b: assume n19: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+                and (forall p: p in A -> dominado(p, suc(n)))
+              n20: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))  by part n19
+              n21: forall p: p in A -> dominado(p, suc(n))    by part n19
+              n22: A subset fun_fin(I)
+                  and (forall p, q: (p in A and q in A) and p != q
+                  -> not compatibles(p, q, ord_inv(fun_fin(I))))
+                  by apply def anticadena(A, fun_fin(I), ord_inv(fun_fin(I))), n20
+              n23: A subset fun_fin(I)                        by part n22
+              n24: forall p, q: (p in A and q in A) and p != q -> not compatibles(p, q, ord_inv(fun_fin(I)))
+                  by part n22
+              box b25a: let w
+                n25: anticadena(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)), fun_fin(I),
+                    ord_inv(fun_fin(I)))
+                    by apply lema_anticadena_sin_un_par(A, I, w), n20
+                n26: forall r: r in sep{r' => not w in r' and (r' cup pair(w, w)) in A}(fun_fin(I))
+                    -> dominado(r, n)
+                    by apply lema_tamano_sin_un_par(A, n, w, I), n21
+                n27: anticadena(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)), fun_fin(I),
+                    ord_inv(fun_fin(I)))
+                    and (forall r: r in sep{r' => not w in r' and (r' cup pair(w, w)) in A}(fun_fin(I))
+                    -> dominado(r, n))
+                    by both n25, n26
+                n28: anticadena(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)), fun_fin(I),
+                    ord_inv(fun_fin(I)))
+                    and (forall r: r in sep{r' => not w in r' and (r' cup pair(w, w)) in A}(fun_fin(I))
+                    -> dominado(r, n))
+                    -> finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+                    by n18(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+                n29: finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))  by apply n28, n27
+                n30: A subset fun_fin(I)
+                    and finito(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)))
+                    by both n23, n29
+                n31: finito(sep{q => w in q}(A))              by apply lema_condiciones_con_un_par(A, I, w), n30
+              n32: forall w: finito(sep{x => w in x}(A))      by intro b25a
+              n33: A = empty or A != empty                    by ej_tercio_excluso{A = empty}
+              box b34a: assume n34: A = empty
+                n35: finito(empty)                            by prop_vacio_finito
+                n36: finito(A)                                by rewrite n34, n35
+              box b37a: assume n37: A != empty
+                n38: exists x: x in A                         by apply prop_no_vacio(A), n37
+                box b39a: let p; assume n39: p in A
+                  n40a: A subset fun_fin(I) and p in A        by both n23, n39
+                  n40: p in fun_fin(I)                        by apply lema_elemento_de_contenido(A, fun_fin(I), p), n40a
+                  n41: (p subset prod(I, 2) and finito(p)) and fun(p)
+                      by apply prop_funciones_finitas_elementos(p, I), n40
+                  n42a: finito(p)                             by part n41
+                  n42b: p subset prod(I, 2)                   by part n41
+                  n42: finito(p) and p subset prod(I, 2)      by both n42a, n42b
+                  n43: finito(dom(p))                         by apply lema_dominio_relacion_finita(p, I, 2), n42
+                  n44: finito(2)                              by apply prop_natural_finito(2), prop_dos_en_omega
+                  n45a: finito(dom(p)) and finito(2)          by both n43, n44
+                  n45: finito(prod(dom(p), 2))                by apply prop_producto_finito(dom(p), 2), n45a
+                  box b46a: let w
+                    n46: finito(sep{q => w in q}(A))          by n32(w)
+                    box b47a: assume n47a: w in prod(dom(p), 2)
+                      n47b: finito(sep{q => w in q}(A))       by n46
+                    n47: w in prod(dom(p), 2) -> finito(sep{q => w in q}(A))  by intro b47a
+                  n48: forall w: w in prod(dom(p), 2) -> finito(sep{x => w in x}(A))  by intro b46a
+                  box b49a: let s
+                    box b49b: assume n49: s in dif(A, pair(p, p))
+                      n50: s in A and not s in pair(p, p)
+                          by apply prop_diferencia_elementos(A, pair(p, p), s), n49
+                      n51: s in A                             by part n50
+                      n52: s in pair(p, p) <-> s = p          by prop_unitario_elementos(p, s)
+                      box b53a: assume n53a: s = p
+                        n53b: not s in pair(p, p)             by part n50
+                        n53c: s in pair(p, p)                 by apply n52, n53a
+                        n53d: false                           by apply n53b, n53c
+                      n53: s != p                             by intro b53a
+                      box b54a: assume n54: p = s
+                        n55a: s = s                           by refl
+                        n55: s = p                            by rewrite n54, n55a
+                        n56: false                            by apply n53, n55
+                      n57: p != s                             by intro b54a
+                      n58: (p in A and s in A) and p != s -> not compatibles(p, s, ord_inv(fun_fin(I)))
+                          by n24(p, s)
+                      n59a: p in A and s in A                 by both n39, n51
+                      n59: (p in A and s in A) and p != s     by both n59a, n57
+                      n60: not compatibles(p, s, ord_inv(fun_fin(I)))  by apply n58, n59
+                      n61a: A subset fun_fin(I) and s in A    by both n23, n51
+                      n61: s in fun_fin(I)                    by apply lema_elemento_de_contenido(A, fun_fin(I), s), n61a
+                      n62a: p in fun_fin(I) and s in fun_fin(I)  by both n40, n61
+                      n62: (p in fun_fin(I) and s in fun_fin(I))
+                          and not compatibles(p, s, ord_inv(fun_fin(I)))
+                          by both n62a, n60
+                      n63: exists w: w in prod(dom(p), 2) and w in s
+                          by apply lema_pares_de_las_condiciones(p, I, s), n62
+                      box b64a: let w; assume n64: w in prod(dom(p), 2) and w in s
+                        n65: w in prod(dom(p), 2)             by part n64
+                        n66: w in s                           by part n64
+                        n67: s in A and w in s                by both n51, n66
+                        n68: s in sep{q => w in q}(A)
+                            by apply prop_separacion_elementos{x => w in x}(A, s), n67
+                        n69: w in prod(dom(p), 2) and s in sep{q => w in q}(A)  by both n65, n68
+                        n70: exists w: w in prod(dom(p), 2) and s in sep{x => w in x}(A)
+                            by witness w for n69
+                      n71: exists w: w in prod(dom(p), 2) and s in sep{x => w in x}(A)  by obtain n63, b64a
+                    n72: s in dif(A, pair(p, p)) -> exists w: w in prod(dom(p), 2)
+                        and s in sep{x => w in x}(A)
+                        by intro b49b
+                  n73: forall s: s in dif(A, pair(p, p)) -> exists w: w in prod(dom(p), 2)
+                      and s in sep{x => w in x}(A)
+                      by intro b49a
+                  box b74a: assume n74a:
+                      (finito(prod(dom(p), 2))
+                      and (forall w: w in prod(dom(p), 2) -> finito(sep{x => w in x}(A))))
+                      and (forall s: s in dif(A, pair(p, p)) -> exists w: w in prod(dom(p), 2)
+                      and s in sep{x => w in x}(A))
+                    box b74b: let w
+                      n74b: w in prod(dom(p), 2) -> finito(desc{x => x = sep{q => w in q}(A)}(p))
+                          by rewrite aux_desc_termino(p, sep{q => w in q}(A)), n48(w)
+                    n74c: forall w: w in prod(dom(p), 2) -> finito(desc{x => x = sep{x' => w in x'}(A)}(p))
+                        by intro b74b
+                    n74d: finito(prod(dom(p), 2))
+                        and (forall w: w in prod(dom(p), 2)
+                        -> finito(desc{x => x = sep{x' => w in x'}(A)}(p)))
+                        by both n45, n74c
+                    box b74c: let q
+                      box b74d: assume n74e: q in dif(A, pair(p, p))
+                        n74f: exists w: w in prod(dom(p), 2) and q in sep{x => w in x}(A)
+                            by apply n73(q), n74e
+                        box b74e: let w; assume n74g: w in prod(dom(p), 2) and q in sep{q => w in q}(A)
+                          n74h: w in prod(dom(p), 2)          by part n74g
+                          n74i: q in sep{q => w in q}(A)      by part n74g
+                          n74j: q in desc{x => x = sep{q => w in q}(A)}(p)
+                              by rewrite aux_desc_termino(p, sep{q => w in q}(A)), n74i
+                          n74k: w in prod(dom(p), 2) and q in desc{x => x = sep{q => w in q}(A)}(p)
+                              by both n74h, n74j
+                          n74l: exists w: w in prod(dom(p), 2)
+                              and q in desc{x => x = sep{x' => w in x'}(A)}(p)
+                              by witness w for n74k
+                        n74m: exists w: w in prod(dom(p), 2)
+                            and q in desc{x => x = sep{x' => w in x'}(A)}(p)
+                            by obtain n74f, b74e
+                      n74n: q in dif(A, pair(p, p)) -> exists w: w in prod(dom(p), 2)
+                          and q in desc{x => x = sep{x' => w in x'}(A)}(p)
+                          by intro b74d
+                    n74o: forall q: q in dif(A, pair(p, p)) -> exists w: w in prod(dom(p), 2)
+                        and q in desc{x => x = sep{x' => w in x'}(A)}(p)
+                        by intro b74c
+                    n74p: (finito(prod(dom(p), 2))
+                        and (forall w: w in prod(dom(p), 2)
+                        -> finito(desc{x => x = sep{x' => w in x'}(A)}(p))))
+                        and (forall q: q in dif(A, pair(p, p)) -> exists w: w in prod(dom(p), 2)
+                        and q in desc{x => x = sep{x' => w in x'}(A)}(p))
+                        by both n74d, n74o
+                    n74q: finito(dif(A, pair(p, p)))
+                        by apply lema_union_finita_por_termino{x, y => y = sep{x' => x in x'}(A)}(p,
+                            prod(dom(p), 2), dif(A, pair(p, p))), n74p
+                  n74r: (finito(prod(dom(p), 2))
+                      and (forall w: w in prod(dom(p), 2) -> finito(sep{x => w in x}(A))))
+                      and (forall s: s in dif(A, pair(p, p)) -> exists w: w in prod(dom(p), 2)
+                      and s in sep{x => w in x}(A)) -> finito(dif(A, pair(p, p)))
+                      by intro b74a
+                  n74s: finito(prod(dom(p), 2))
+                      and (forall w: w in prod(dom(p), 2) -> finito(sep{x => w in x}(A)))
+                      by both n45, n48
+                  n74t: (finito(prod(dom(p), 2))
+                      and (forall w: w in prod(dom(p), 2) -> finito(sep{x => w in x}(A))))
+                      and (forall s: s in dif(A, pair(p, p)) -> exists w: w in prod(dom(p), 2)
+                      and s in sep{x => w in x}(A))
+                      by both n74s, n73
+                  n74: finito(dif(A, pair(p, p)))             by apply n74r, n74t
+                  n75: finito(dif(A, pair(p, p)) cup pair(p, p))
+                      by apply lema_finito_anadir(dif(A, pair(p, p)), p), n74
+                  n76: (dif(A, pair(p, p)) cup pair(p, p)) = A  by apply lema_quitar_poner(p, A), n39
+                  n77: finito(A)                              by rewrite n76, n75
+                n78: finito(A)                                by obtain n38, b39a
+              n79: finito(A)                                  by cases n33, b34a, b37a
+            n80: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+                and (forall p: p in A -> dominado(p, suc(n))) -> finito(A)
+                by intro b19b
+          n81: forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+              and (forall p: p in A -> dominado(p, suc(n))) -> finito(A)
+              by intro b19a
+        n82: (forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+            and (forall p: p in A -> dominado(p, n)) -> finito(A)) -> forall A:
+            anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) and (forall p: p in A -> dominado(p, suc(n)))
+            -> finito(A)
+            by intro b18a
+      n83: n in omega
+          -> (forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+          and (forall p: p in A -> dominado(p, n)) -> finito(A)) -> forall A:
+          anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) and (forall p: p in A -> dominado(p, suc(n)))
+          -> finito(A)
+          by intro b17b
+    n84: forall n: n in omega
+        -> (forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+        and (forall x: x in A -> dominado(x, n)) -> finito(A)) -> forall A:
+        anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) and (forall p: p in A -> dominado(p, suc(n)))
+        -> finito(A)
+        by intro b17a
+    n85a: (forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+        and (forall p: p in A -> dominado(p, 0)) -> finito(A))
+        and (forall n: n in omega
+        -> (forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+        and (forall x: x in A -> dominado(x, n)) -> finito(A)) -> forall A:
+        anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) and (forall p: p in A -> dominado(p, suc(n)))
+        -> finito(A))
+        by both n16, n84
+    n85: forall n: n in omega -> forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+        and (forall x: x in A -> dominado(x, n)) -> finito(A)
+        by apply cor_induccion_esquema{x => forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+            and (forall x': x' in A -> dominado(x', x)) -> finito(A)}, n85a
+qed by intro b1a

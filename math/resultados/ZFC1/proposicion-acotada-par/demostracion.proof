@@ -1,0 +1,39 @@
+# prop:acotada-par
+# Proposición
+theorem prop_acotada_par: forall x, y, z: z = pair(x, y) <-> (x in z and y in z)
+    and (forall w: w in z -> w = x or w = y)
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: z = pair(x, y)
+      n2: x in pair(x, y) and y in pair(x, y)                 by prop_par_pertenece(x, y)
+      n3a: x in pair(x, y)                                    by part n2
+      n3b: y in pair(x, y)                                    by part n2
+      n3c: x in z                                             by rewrite n1, n3a
+      n3d: y in z                                             by rewrite n1, n3b
+      n3: x in z and y in z                                   by both n3c, n3d
+      box b4a: let w
+        box b4b: assume n4: w in z
+          n5: w in pair(x, y)                                 by rewrite n1, n4
+          n6: w = x or w = y                                  by apply prop_par_elementos(x, y, w), n5
+        n7: w in z -> w = x or w = y                          by intro b4b
+      n8: forall w: w in z -> w = x or w = y                  by intro b4a
+      n9: (x in z and y in z) and (forall w: w in z -> w = x or w = y)  by both n3, n8
+    box b10a: assume n10: (x in z and y in z) and (forall w: w in z -> w = x or w = y)
+      n11: forall w: w in z -> w = x or w = y                 by part n10
+      n12: x in z                                             by part n10
+      n13: y in z                                             by part n10
+      box b14a: let w
+        box b14b: assume n14: w in z
+          n15: w in z -> w = x or w = y                       by n11(w)
+          n16: w = x or w = y                                 by apply n15, n14
+        box b17a: assume n17: w = x or w = y
+          box b18a: assume n18: w = x
+            n19: w in z                                       by rewrite n18, n12
+          box b20a: assume n20: w = y
+            n21: w in z                                       by rewrite n20, n13
+          n22: w in z                                         by cases n17, b18a, b20a
+        n23: w in z <-> w = x or w = y                        by iff b14b, b17a
+      n24: forall w: w in z <-> w = x or w = y                by intro b14a
+      n25: z = pair(x, y)                                     by apply def pair(x, y, z), n24
+    n26: z = pair(x, y) <-> (x in z and y in z) and (forall w: w in z -> w = x or w = y)  by iff b1b, b10a
+qed by intro b1a

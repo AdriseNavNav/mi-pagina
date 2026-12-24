@@ -1,0 +1,84 @@
+# teo:niveles-construibles-dominados
+# Teorema (Los niveles construibles son inyectables en su índice)
+theorem teo_niveles_construibles_dominados: forall kappa: ordinal(kappa) and omega <= kappa
+    -> dominado(nic(kappa), kappa)
+proof
+  box b1a: let kappa
+    box b1b: assume n1: ordinal(kappa) and omega <= kappa
+      n2: ordinal(kappa)                                      by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: dominado(kappa, kappa)                              by prop_dominacion_reflexiva(kappa)
+      n5a: (ordinal(kappa) and omega <= kappa) and dominado(kappa, kappa)  by both n1, n4
+      n5: dominado(finseq(kappa), kappa)                      by apply teo_sucesiones_finitas_ordinal(kappa, kappa), n5a
+      n6: equip(niv(omega), omega)                            by teo_nivel_omega_numerable
+      n7: dominado(niv(omega), omega)                         by apply prop_equipotencia_dominacion(niv(omega), omega), n6
+      n8: ordinal(omega)                                      by prop_omega_ordinal
+      n9a: ordinal(omega) and ordinal(kappa)                  by both n8, n2
+      n9: omega subset kappa                                  by apply prop_ordinal_menor_igual_inclusion(omega, kappa), n9a, n3
+      n10: dominado(omega, kappa)                             by apply prop_inclusion_dominacion(omega, kappa), n9
+      n11a: dominado(niv(omega), omega) and dominado(omega, kappa)  by both n7, n10
+      n11: dominado(niv(omega), kappa)                        by apply prop_dominacion_transitiva(niv(omega), omega, kappa), n11a
+      n12a: (ordinal(kappa) and omega <= kappa) and dominado(niv(omega), kappa)  by both n1, n11
+      n12b: ((ordinal(kappa) and omega <= kappa) and dominado(niv(omega), kappa))
+          and dominado(finseq(kappa), kappa)
+          by both n12a, n5
+      n12: dominado(prod(niv(omega), finseq(kappa)), kappa)
+          by apply cor_producto_bajo_ordinal(kappa, niv(omega), finseq(kappa)), n12b
+      n13a: ((ordinal(kappa) and omega <= kappa) and dominado(kappa, kappa)) and dominado(kappa, kappa)
+          by both n5a, n4
+      n13: dominado(prod(kappa, kappa), kappa)
+          by apply cor_producto_bajo_ordinal(kappa, kappa, kappa), n13a
+      n14: exists H: app(H, prod(niv(omega), finseq(kappa)), kappa) and iny(H)
+          by apply def dominado(prod(niv(omega), finseq(kappa)), kappa), n12
+      n15: exists J: app(J, prod(kappa, kappa), kappa) and iny(J)
+          by apply def dominado(prod(kappa, kappa), kappa), n13
+      box b16a: let H; assume n16: app(H, prod(niv(omega), finseq(kappa)), kappa) and iny(H)
+        box b17a: let J; assume n17: app(J, prod(kappa, kappa), kappa) and iny(J)
+          n18a: app(H, prod(niv(omega), finseq(kappa)), kappa)  by part n16
+          n18b: ordinal(kappa) and app(H, prod(niv(omega), finseq(kappa)), kappa)  by both n2, n18a
+          n18c: iny(H)                                        by part n16
+          n18d: (ordinal(kappa) and app(H, prod(niv(omega), finseq(kappa)), kappa)) and iny(H)
+              by both n18b, n18c
+          n18e: app(J, prod(kappa, kappa), kappa)             by part n17
+          n18f: ((ordinal(kappa) and app(H, prod(niv(omega), finseq(kappa)), kappa)) and iny(H))
+              and app(J, prod(kappa, kappa), kappa)
+              by both n18d, n18e
+          n18g: iny(J)                                        by part n17
+          n18: (((ordinal(kappa) and app(H, prod(niv(omega), finseq(kappa)), kappa)) and iny(H))
+              and app(J, prod(kappa, kappa), kappa)) and iny(J)
+              by both n18f, n18g
+          n19: exists g: (fun(g) and dom(g) = nic(kappa))
+              and (forall u: u in nic(kappa)
+              -> val(g, u) = val(J,
+              tuple(rango_L(u),
+              inter(sep{x => exists c, s:
+              ((c in niv(omega) and s in finseq(nic(rango_L(u)))) and u = conj_def(nic(rango_L(u)), c, s))
+              and x = val(H, tuple(c, comp(restr(g, nic(rango_L(u))), s)))}(kappa)))))
+              by apply lema_enumeracion_construible_existe(kappa, J, H), n2
+          box b20a: let g; assume n20: (fun(g) and dom(g) = nic(kappa))
+              and (forall u: u in nic(kappa)
+              -> val(g, u) = val(J,
+              tuple(rango_L(u),
+              inter(sep{x => exists c, s:
+              ((c in niv(omega) and s in finseq(nic(rango_L(u)))) and u = conj_def(nic(rango_L(u)), c, s))
+              and x = val(H, tuple(c, comp(restr(g, nic(rango_L(u))), s)))}(kappa)))))
+            n21: ((((ordinal(kappa) and app(H, prod(niv(omega), finseq(kappa)), kappa)) and iny(H))
+                and app(J, prod(kappa, kappa), kappa)) and iny(J))
+                and ((fun(g) and dom(g) = nic(kappa))
+                and (forall u: u in nic(kappa)
+                -> val(g, u) = val(J,
+                tuple(rango_L(u),
+                inter(sep{x => exists c, s:
+                ((c in niv(omega) and s in finseq(nic(rango_L(u))))
+                and u = conj_def(nic(rango_L(u)), c, s))
+                and x = val(H, tuple(c, comp(restr(g, nic(rango_L(u))), s)))}(kappa))))))
+                by both n18, n20
+            n22: app(g, nic(kappa), kappa) and iny(g)
+                by apply lema_enumeracion_construible_inyectiva(kappa, H, J, g), n21
+            n23: exists g: app(g, nic(kappa), kappa) and iny(g)  by witness g for n22
+            n24: dominado(nic(kappa), kappa)                  by apply def dominado(nic(kappa), kappa), n23
+          n25: dominado(nic(kappa), kappa)                    by obtain n19, b20a
+        n26: dominado(nic(kappa), kappa)                      by obtain n15, b17a
+      n27: dominado(nic(kappa), kappa)                        by obtain n14, b16a
+    n28: ordinal(kappa) and omega <= kappa -> dominado(nic(kappa), kappa)  by intro b1b
+qed by intro b1a

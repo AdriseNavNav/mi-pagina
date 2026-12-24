@@ -1,0 +1,163 @@
+# teo:Z-maximo
+# Teorema (Principio del máximo)
+theorem teo_Z_maximo: forall X, c: ((X subset ZZ and X != empty) and c in ZZ)
+    and (forall x: x in X -> tuple(x, c) in menor_ZZ or x = c) -> exists m: m in X
+    and (forall x: x in X -> tuple(x, m) in menor_ZZ or x = m)
+proof
+  box b1a: let X, c
+    box b1b: assume n1: ((X subset ZZ and X != empty) and c in ZZ)
+        and (forall x: x in X -> tuple(x, c) in menor_ZZ or x = c)
+      n2: X subset ZZ                                         by part n1
+      n3: forall x: x in X -> x in ZZ                         by apply def subset(X, ZZ), n2
+      n4: X != empty                                          by part n1
+      n5: forall x: x in X -> tuple(x, c) in menor_ZZ or x = c  by part n1
+      n6: sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ) subset ZZ
+          by lema_separacion_contenida{x, y => opuesto(ZZ, mas_ZZ, cero_ZZ, x) in X}(ZZ)
+      n7: exists x: x in X                                    by apply prop_no_vacio(X), n4
+      box b8a: let x; assume n8: x in X
+        n9: x in X -> x in ZZ                                 by n3(x)
+        n10: x in ZZ                                          by apply n9, n8
+        n11a: opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) = x
+            by apply aux_gr_oo(ZZ, mas_ZZ, cero_ZZ, x), teo_Z_grupo, n10
+        n11b: opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) = opuesto(ZZ, mas_ZZ, cero_ZZ,
+            opuesto(ZZ, mas_ZZ, cero_ZZ, x))
+            by refl
+        n11: x = opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x))  by rewrite n11a, n11b
+        n12: opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) in X  by rewrite n11, n8
+        n13a: grupo(ZZ, mas_ZZ, cero_ZZ) and x in ZZ          by both teo_Z_grupo, n10
+        n13: opuesto(ZZ, mas_ZZ, cero_ZZ, x) in ZZ
+            by apply prop_opuesto_en_grupo(ZZ, mas_ZZ, cero_ZZ, x), n13a
+        n14: opuesto(ZZ, mas_ZZ, cero_ZZ, x) in ZZ
+            and opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) in X
+            by both n13, n12
+        n15: opuesto(ZZ, mas_ZZ, cero_ZZ, x) in sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)
+            by apply prop_separacion_elementos{x => opuesto(ZZ, mas_ZZ, cero_ZZ, x) in X}(ZZ,
+                opuesto(ZZ, mas_ZZ, cero_ZZ, x)), n14
+        n16: exists y: y in sep{y' => opuesto(ZZ, mas_ZZ, cero_ZZ, y') in X}(ZZ)
+            by witness opuesto(ZZ, mas_ZZ, cero_ZZ, x) for n15
+      n17: exists y: y in sep{y' => opuesto(ZZ, mas_ZZ, cero_ZZ, y') in X}(ZZ)  by obtain n7, b8a
+      n18: sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ) != empty
+          by apply prop_no_vacio(sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)), n17
+      n19a: c in ZZ                                           by part n1
+      n19b: grupo(ZZ, mas_ZZ, cero_ZZ) and c in ZZ            by both teo_Z_grupo, n19a
+      n19: opuesto(ZZ, mas_ZZ, cero_ZZ, c) in ZZ
+          by apply prop_opuesto_en_grupo(ZZ, mas_ZZ, cero_ZZ, c), n19b
+      box b20a: let y
+        box b20b: assume n20: y in sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)
+          n21: y in ZZ and opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X
+              by apply prop_separacion_elementos{x => opuesto(ZZ, mas_ZZ, cero_ZZ, x) in X}(ZZ, y), n20
+          n22: opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X
+              -> tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, y), c) in menor_ZZ
+              or opuesto(ZZ, mas_ZZ, cero_ZZ, y) = c
+              by n5(opuesto(ZZ, mas_ZZ, cero_ZZ, y))
+          n23a: opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X          by part n21
+          n23: tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, y), c) in menor_ZZ or opuesto(ZZ, mas_ZZ, cero_ZZ, y) = c
+              by apply n22, n23a
+          n24a: grupo(ZZ, mas_ZZ, cero_ZZ)                    by part n19b
+          n24b: val(mas_ZZ, tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, c), c)) = cero_ZZ
+              by apply aux_gr_oi(ZZ, mas_ZZ, cero_ZZ, c), n24a, n19a
+          n24c: y in ZZ                                       by part n21
+          n24d: val(mas_ZZ, tuple(y, opuesto(ZZ, mas_ZZ, cero_ZZ, y))) = cero_ZZ
+              by apply aux_gr_od(ZZ, mas_ZZ, cero_ZZ, y), n24a, n24c
+          n24e: val(mas_ZZ, tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, c), c)) = val(mas_ZZ,
+              tuple(y, opuesto(ZZ, mas_ZZ, cero_ZZ, y)))
+              by rewrite n24d, n24b
+          n24f: opuesto(ZZ, mas_ZZ, cero_ZZ, y) in ZZ
+              by apply aux_gr_op(ZZ, mas_ZZ, cero_ZZ, y), n24a, n24c
+          n24: tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, c), y) in menor_ZZ or opuesto(ZZ, mas_ZZ, cero_ZZ, c) = y
+              by apply aux_go_fd(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, c), y,
+                  opuesto(ZZ, mas_ZZ, cero_ZZ, y), c), teo_Z_grupo_ordenado, n19, n24c, n24f, n23, n24e
+        n25: y in sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)
+            -> tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, c), y) in menor_ZZ or opuesto(ZZ, mas_ZZ, cero_ZZ, c) = y
+            by intro b20b
+      n26: forall y: y in sep{y' => opuesto(ZZ, mas_ZZ, cero_ZZ, y') in X}(ZZ)
+          -> tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, c), y) in menor_ZZ or opuesto(ZZ, mas_ZZ, cero_ZZ, c) = y
+          by intro b20a
+      n27a: sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ) subset ZZ
+          and sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ) != empty
+          by both n6, n18
+      n27b: (sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ) subset ZZ
+          and sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ) != empty)
+          and opuesto(ZZ, mas_ZZ, cero_ZZ, c) in ZZ
+          by both n27a, n19
+      n27c: ((sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ) subset ZZ
+          and sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ) != empty)
+          and opuesto(ZZ, mas_ZZ, cero_ZZ, c) in ZZ)
+          and (forall y: y in sep{y' => opuesto(ZZ, mas_ZZ, cero_ZZ, y') in X}(ZZ)
+          -> tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, c), y) in menor_ZZ or opuesto(ZZ, mas_ZZ, cero_ZZ, c) = y)
+          by both n27b, n26
+      n27: exists m: m in sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)
+          and (forall y: y in sep{y' => opuesto(ZZ, mas_ZZ, cero_ZZ, y') in X}(ZZ)
+          -> tuple(m, y) in menor_ZZ or m = y)
+          by apply teo_Z_minimo(sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ),
+              opuesto(ZZ, mas_ZZ, cero_ZZ, c)), n27c
+      box b28a: let m; assume n28: m in sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)
+          and (forall y: y in sep{y' => opuesto(ZZ, mas_ZZ, cero_ZZ, y') in X}(ZZ)
+          -> tuple(m, y) in menor_ZZ or m = y)
+        n29: m in sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)  by part n28
+        n30: forall y: y in sep{y' => opuesto(ZZ, mas_ZZ, cero_ZZ, y') in X}(ZZ)
+            -> tuple(m, y) in menor_ZZ or m = y
+            by part n28
+        n31: m in ZZ and opuesto(ZZ, mas_ZZ, cero_ZZ, m) in X
+            by apply prop_separacion_elementos{x => opuesto(ZZ, mas_ZZ, cero_ZZ, x) in X}(ZZ, m), n29
+        box b32a: let x
+          box b32b: assume n32: x in X
+            n33: x in X -> x in ZZ                            by n3(x)
+            n34: x in ZZ                                      by apply n33, n32
+            n35a: grupo(ZZ, mas_ZZ, cero_ZZ)                  by part n19b
+            n35b: opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) = x
+                by apply aux_gr_oo(ZZ, mas_ZZ, cero_ZZ, x), n35a, n34
+            n35c: opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) = opuesto(ZZ, mas_ZZ,
+                cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x))
+                by refl
+            n35: x = opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x))  by rewrite n35b, n35c
+            n36: opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) in X  by rewrite n35, n32
+            n37a: grupo(ZZ, mas_ZZ, cero_ZZ) and x in ZZ      by both n35a, n34
+            n37: opuesto(ZZ, mas_ZZ, cero_ZZ, x) in ZZ
+                by apply prop_opuesto_en_grupo(ZZ, mas_ZZ, cero_ZZ, x), n37a
+            n38: opuesto(ZZ, mas_ZZ, cero_ZZ, x) in ZZ
+                and opuesto(ZZ, mas_ZZ, cero_ZZ, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) in X
+                by both n37, n36
+            n39: opuesto(ZZ, mas_ZZ, cero_ZZ, x) in sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)
+                by apply prop_separacion_elementos{x => opuesto(ZZ, mas_ZZ, cero_ZZ, x) in X}(ZZ,
+                    opuesto(ZZ, mas_ZZ, cero_ZZ, x)), n38
+            n40: opuesto(ZZ, mas_ZZ, cero_ZZ, x) in sep{y => opuesto(ZZ, mas_ZZ, cero_ZZ, y) in X}(ZZ)
+                -> tuple(m, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) in menor_ZZ
+                or m = opuesto(ZZ, mas_ZZ, cero_ZZ, x)
+                by n30(opuesto(ZZ, mas_ZZ, cero_ZZ, x))
+            n41: tuple(m, opuesto(ZZ, mas_ZZ, cero_ZZ, x)) in menor_ZZ
+                or m = opuesto(ZZ, mas_ZZ, cero_ZZ, x)
+                by apply n40, n39
+            n42a: val(mas_ZZ, tuple(x, opuesto(ZZ, mas_ZZ, cero_ZZ, x))) = cero_ZZ
+                by apply aux_gr_od(ZZ, mas_ZZ, cero_ZZ, x), n35a, n34
+            n42b: m in ZZ                                     by part n31
+            n42c: val(mas_ZZ, tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, m), m)) = cero_ZZ
+                by apply aux_gr_oi(ZZ, mas_ZZ, cero_ZZ, m), n35a, n42b
+            n42d: val(mas_ZZ, tuple(x, opuesto(ZZ, mas_ZZ, cero_ZZ, x))) = val(mas_ZZ,
+                tuple(opuesto(ZZ, mas_ZZ, cero_ZZ, m), m))
+                by rewrite n42c, n42a
+            n42e: opuesto(ZZ, mas_ZZ, cero_ZZ, m) in ZZ
+                by apply aux_gr_op(ZZ, mas_ZZ, cero_ZZ, m), n35a, n42b
+            n42: tuple(x, opuesto(ZZ, mas_ZZ, cero_ZZ, m)) in menor_ZZ
+                or x = opuesto(ZZ, mas_ZZ, cero_ZZ, m)
+                by apply aux_go_fd(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, x, opuesto(ZZ, mas_ZZ, cero_ZZ, m), m,
+                    opuesto(ZZ, mas_ZZ, cero_ZZ, x)), teo_Z_grupo_ordenado, n34, n42e, n42b, n41, n42d
+          n43: x in X -> tuple(x, opuesto(ZZ, mas_ZZ, cero_ZZ, m)) in menor_ZZ
+              or x = opuesto(ZZ, mas_ZZ, cero_ZZ, m)
+              by intro b32b
+        n44: forall x: x in X -> tuple(x, opuesto(ZZ, mas_ZZ, cero_ZZ, m)) in menor_ZZ
+            or x = opuesto(ZZ, mas_ZZ, cero_ZZ, m)
+            by intro b32a
+        n45: opuesto(ZZ, mas_ZZ, cero_ZZ, m) in X             by part n31
+        n46: opuesto(ZZ, mas_ZZ, cero_ZZ, m) in X
+            and (forall x: x in X -> tuple(x, opuesto(ZZ, mas_ZZ, cero_ZZ, m)) in menor_ZZ
+            or x = opuesto(ZZ, mas_ZZ, cero_ZZ, m))
+            by both n45, n44
+        n47: exists m: m in X and (forall x: x in X -> tuple(x, m) in menor_ZZ or x = m)
+            by witness opuesto(ZZ, mas_ZZ, cero_ZZ, m) for n46
+      n48: exists m: m in X and (forall x: x in X -> tuple(x, m) in menor_ZZ or x = m)  by obtain n27, b28a
+    n49: ((X subset ZZ and X != empty) and c in ZZ)
+        and (forall x: x in X -> tuple(x, c) in menor_ZZ or x = c) -> exists m: m in X
+        and (forall x: x in X -> tuple(x, m) in menor_ZZ or x = m)
+        by intro b1b
+qed by intro b1a

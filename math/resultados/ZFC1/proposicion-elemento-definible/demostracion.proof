@@ -1,0 +1,69 @@
+# prop:elemento-definible
+# Proposición
+theorem prop_elemento_definible: forall a, A: a in A -> cap(a, A) in definibles(A)
+proof
+  box b1a: let a, A
+    box b1b: assume n1: a in A
+      n2: empty in finseq(A)                                  by lema_sucesion_vacia(A)
+      n3a: empty in finseq(A) and a in A                      by both n2, n1
+      n3: anadir(empty, a) in finseq(A)                       by apply prop_anadir_sucesion(empty, A, a), n3a
+      n4: 0 in omega                                          by prop_cero_en_omega
+      n5: 1 in omega                                          by prop_uno_en_omega
+      n6a: 0 in omega and 1 in omega                          by both n4, n5
+      n6: cod_per(0, 1) in niv(omega)                         by apply prop_codigo_pertenencia_hereditario(0, 1), n6a
+      n7: cap(a, A) subset A                                  by cor_interseccion_contenida_der(a, A)
+      box b8a: let x
+        box b8b: assume n8: x in A
+          n9a: anadir(empty, a) in finseq(A) and x in A       by both n3, n8
+          n9: anadir(anadir(empty, a), x) in finseq(A)
+              by apply prop_anadir_sucesion(anadir(empty, a), A, x), n9a
+          n10a: (0 in omega and 1 in omega) and anadir(anadir(empty, a), x) in finseq(A)  by both n6a, n9
+          n10: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x))
+              <-> tuple(valv(anadir(anadir(empty, a), x), 0),
+              valv(anadir(anadir(empty, a), x), 1)) in pert(A)
+              by apply prop_satisface_pertenencia(0, 1, anadir(anadir(empty, a), x), A, pert(A)), n10a
+          n11: valv(anadir(anadir(empty, a), x), 0) = x
+              by apply prop_valor_variable_cero(anadir(empty, a), A, x), n9a
+          n12a: (empty in finseq(A) and a in A) and x in A    by both n3a, n8
+          n12: 1 in dom(anadir(anadir(empty, a), x)) and valv(anadir(anadir(empty, a), x), 1) = a
+              by apply lema_valor_penultima(empty, A, a, x), n12a
+          n13: valv(anadir(anadir(empty, a), x), 1) = a       by part n12
+          n14a: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x))
+              <-> tuple(x, valv(anadir(anadir(empty, a), x), 1)) in pert(A)
+              by rewrite n11, n10
+          n14: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x)) <-> tuple(x, a) in pert(A)
+              by rewrite n13, n14a
+          n15: tuple(x, a) in pert(A) <-> (x in A and a in A) and x in a  by prop_pertenencia_par(x, a, A)
+          n16: x in cap(a, A) <-> x in a and x in A           by prop_interseccion_elementos(a, A, x)
+          box b17a: assume n17a: x in cap(a, A)
+            n17b: x in A and a in A                           by both n8, n1
+            n17c: x in a and x in A                           by apply n16, n17a
+            n17d: x in a                                      by part n17c
+            n17e: (x in A and a in A) and x in a              by both n17b, n17d
+            n17f: tuple(x, a) in pert(A)                      by apply n15, n17e
+            n17g: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x))  by apply n14, n17f
+          box b17b: assume n17h: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x))
+            n17i: tuple(x, a) in pert(A)                      by apply n14, n17h
+            n17j: (x in A and a in A) and x in a              by apply n15, n17i
+            n17k: x in a                                      by part n17j
+            n17l: x in a and x in A                           by both n17k, n8
+            n17m: x in cap(a, A)                              by apply n16, n17l
+          n17: x in cap(a, A) <-> satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x))
+              by iff b17a, b17b
+        n18: x in A -> (x in cap(a, A)
+            <-> satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x)))
+            by intro b8b
+      n19: forall x: x in A
+          -> (x in cap(a, A) <-> satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x)))
+          by intro b8a
+      n20a: cod_per(0, 1) in niv(omega) and anadir(empty, a) in finseq(A)  by both n6, n3
+      n20b: (cod_per(0, 1) in niv(omega) and anadir(empty, a) in finseq(A)) and cap(a, A) subset A
+          by both n20a, n7
+      n20: ((cod_per(0, 1) in niv(omega) and anadir(empty, a) in finseq(A)) and cap(a, A) subset A)
+          and (forall x: x in A
+          -> (x in cap(a, A) <-> satisface(A, pert(A), cod_per(0, 1), anadir(anadir(empty, a), x))))
+          by both n20b, n19
+      n21: cap(a, A) in definibles(A)
+          by apply lema_definible_por_codigo(cod_per(0, 1), anadir(empty, a), A, cap(a, A)), n20
+    n22: a in A -> cap(a, A) in definibles(A)                 by intro b1b
+qed by intro b1a

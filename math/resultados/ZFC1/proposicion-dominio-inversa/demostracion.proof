@@ -1,0 +1,32 @@
+# prop:dominio-inversa
+# Proposición
+theorem prop_dominio_inversa: forall R: dom(inversa(R)) = im(R)
+proof
+  box b1a: let R
+    box b1b: let x
+      n1: x in dom(inversa(R)) <-> exists y: tuple(x, y) in inversa(R)
+          by prop_dominio_elementos(inversa(R), x)
+      n2: x in im(R) <-> exists y: tuple(y, x) in R           by prop_imagen_elementos(R, x)
+      box b3a: assume n3: exists y: tuple(x, y) in inversa(R)
+        box b4a: let y; assume n4: tuple(x, y) in inversa(R)
+          n5: tuple(y, x) in R                                by apply prop_inversa_par(R, y, x), n4
+          n6: exists y: tuple(y, x) in R                      by witness y for n5
+        n7: exists y: tuple(y, x) in R                        by obtain n3, b4a
+      box b8a: assume n8: exists y: tuple(y, x) in R
+        box b9a: let y; assume n9: tuple(y, x) in R
+          n10: tuple(x, y) in inversa(R)                      by apply prop_inversa_par(R, y, x), n9
+          n11: exists y: tuple(x, y) in inversa(R)            by witness y for n10
+        n12: exists y: tuple(x, y) in inversa(R)              by obtain n8, b9a
+      n13: (exists y: tuple(x, y) in inversa(R)) <-> exists y: tuple(y, x) in R  by iff b3a, b8a
+      box b14a: assume n14a: x in dom(inversa(R))
+        n14b: exists y: tuple(x, y) in inversa(R)             by apply n1, n14a
+        n14c: exists y: tuple(y, x) in R                      by apply n13, n14b
+        n14d: x in im(R)                                      by apply n2, n14c
+      box b14b: assume n14e: x in im(R)
+        n14f: exists y: tuple(y, x) in R                      by apply n2, n14e
+        n14g: exists y: tuple(x, y) in inversa(R)             by apply n13, n14f
+        n14h: x in dom(inversa(R))                            by apply n1, n14g
+      n14: x in dom(inversa(R)) <-> x in im(R)                by iff b14a, b14b
+    n15: forall x: x in dom(inversa(R)) <-> x in im(R)        by intro b1b
+    n16: dom(inversa(R)) = im(R)                              by apply Ext(dom(inversa(R)), im(R)), n15
+qed by intro b1a

@@ -1,0 +1,131 @@
+# lema:sucp-cancelacion
+# Lema
+theorem lema_sucp_cancelacion: forall k, l, s, t: (k in omega and l in omega)
+    and ((suc_primos(s, suc(k)) and suc_primos(t, suc(l)))
+    and prod_fin(ZZ, por_ZZ, uno_ZZ, s, suc(k)) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l)))
+    -> val(s, k) = val(t, l) and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, l)
+proof
+  box b1a: let k, l, s, t
+    box b1b: assume n1: (k in omega and l in omega)
+        and ((suc_primos(s, suc(k)) and suc_primos(t, suc(l)))
+        and prod_fin(ZZ, por_ZZ, uno_ZZ, s, suc(k)) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l)))
+      n2: suc_primos(s, suc(k))                               by part n1
+      n3: suc_primos(t, suc(l))                               by part n1
+      n4: prod_fin(ZZ, por_ZZ, uno_ZZ, s, suc(k)) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l))  by part n1
+      n5a: prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l)) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l))  by refl
+      n5: prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l)) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, suc(k))
+          by rewrite n4, n5a
+      n6a: app(s, omega, ZZ) and suc(k) in omega              by apply lema_sucp_datos(s, suc(k)), n2
+      n6b: app(s, omega, ZZ)                                  by part n6a
+      n6c: app(t, omega, ZZ) and suc(l) in omega              by apply lema_sucp_datos(t, suc(l)), n3
+      n6d: app(t, omega, ZZ)                                  by part n6c
+      n6: app(s, omega, ZZ) and app(t, omega, ZZ)             by both n6b, n6d
+      n7: tuple(val(s, k), val(t, l)) in menor_ZZ or val(s, k) = val(t, l)
+          by apply lema_sucp_comparacion(k, l, s, t), n1
+      n8a: l in omega                                         by part n1
+      n8b: k in omega                                         by part n1
+      n8c: l in omega and k in omega                          by both n8a, n8b
+      n8d: suc_primos(t, suc(l)) and suc_primos(s, suc(k))    by both n3, n2
+      n8e: (suc_primos(t, suc(l)) and suc_primos(s, suc(k)))
+          and prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l)) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, suc(k))
+          by both n8d, n5
+      n8f: (l in omega and k in omega)
+          and ((suc_primos(t, suc(l)) and suc_primos(s, suc(k)))
+          and prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l)) = prod_fin(ZZ, por_ZZ, uno_ZZ, s, suc(k)))
+          by both n8c, n8e
+      n8: tuple(val(t, l), val(s, k)) in menor_ZZ or val(t, l) = val(s, k)
+          by apply lema_sucp_comparacion(l, k, t, s), n8f
+      n9a: (grupo(ZZ, mas_ZZ, cero_ZZ) and ord_total(menor_ZZ, ZZ))
+          and (forall x, y, z: ((x in ZZ and y in ZZ) and z in ZZ) and tuple(x, y) in menor_ZZ
+          -> tuple(val(mas_ZZ, tuple(x, z)), val(mas_ZZ, tuple(y, z))) in menor_ZZ)
+          by apply def grupo_ord(ZZ, mas_ZZ, cero_ZZ, menor_ZZ), teo_Z_grupo_ordenado
+      n9b: ord_total(menor_ZZ, ZZ)                            by part n9a
+      n9: val(s, k) = val(t, l)                               by apply aux_tot_anti(menor_ZZ, ZZ, val(s, k), val(t, l)), n9b, n7, n8
+      n10a: anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(s, omega, ZZ)  by both teo_Z_anillo, n6b
+      n10b: (anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(s, omega, ZZ)) and k in omega
+          by both n10a, n8b
+      n10: prod_fin(ZZ, por_ZZ, uno_ZZ, s, suc(k)) = val(por_ZZ,
+          tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, s, k), val(s, k)))
+          by apply prop_producto_finita_sucesor(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, s, k), n10b
+      n11a: anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ)       by part n10a
+      n11b: anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(t, omega, ZZ)  by both n11a, n6d
+      n11c: (anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and app(t, omega, ZZ)) and l in omega
+          by both n11b, n8a
+      n11: prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l)) = val(por_ZZ,
+          tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, t, l), val(t, l)))
+          by apply prop_producto_finita_sucesor(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, t, l), n11c
+      n12: k < suc(k)                                         by prop_menor_que_sucesor(k)
+      n13a: suc_primos(s, suc(k)) and k in omega              by both n2, n8b
+      n13b: (suc_primos(s, suc(k)) and k in omega) and k < suc(k)  by both n13a, n12
+      n13: primo(val(s, k))                                   by apply lema_sucp_primo(s, suc(k), k), n13b
+      n14: tuple(uno_ZZ, val(s, k)) in menor_ZZ               by apply lema_primo_mayor_uno(val(s, k)), n13
+      n15a: grupo(ZZ, mas_ZZ, cero_ZZ)                        by part n9a
+      box b15a: assume n15b: val(s, k) = cero_ZZ
+        n15c: tuple(cero_ZZ, uno_ZZ) in menor_ZZ
+            by apply prop_cero_menor_uno(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, menor_ZZ),
+                teo_Z_anillo_ordenado
+        n15d: val(s, k) in ZZ                                 by apply lema_primo_entero(val(s, k)), n13
+        n15e: uno_ZZ in ZZ and val(s, k) in ZZ                by both prop_uno_en_Z, n15d
+        n15f: tuple(val(mas_ZZ, tuple(uno_ZZ, cero_ZZ)), val(mas_ZZ, tuple(val(s, k), uno_ZZ))) in menor_ZZ
+            by apply aux_go_mm(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, uno_ZZ, val(s, k), cero_ZZ, uno_ZZ),
+                teo_Z_grupo_ordenado, n14, n15c
+        n15g: uno_ZZ in ZZ                                    by part n15e
+        n15h: val(mas_ZZ, tuple(uno_ZZ, cero_ZZ)) = uno_ZZ
+            by apply aux_gr_nd(ZZ, mas_ZZ, cero_ZZ, uno_ZZ), n15a, n15g
+        n15i: val(mas_ZZ, tuple(cero_ZZ, uno_ZZ)) = uno_ZZ
+            by apply aux_gr_ni(ZZ, mas_ZZ, cero_ZZ, uno_ZZ), n15a, n15g
+        n15j: val(mas_ZZ, tuple(uno_ZZ, cero_ZZ)) = val(mas_ZZ, tuple(cero_ZZ, uno_ZZ))
+            by rewrite n15i, n15h
+        n15k: val(mas_ZZ, tuple(uno_ZZ, cero_ZZ)) = val(mas_ZZ, tuple(val(s, k), uno_ZZ))
+            by rewrite n15b, n15j
+        n15l: tuple(val(mas_ZZ, tuple(val(s, k), uno_ZZ)),
+            val(mas_ZZ, tuple(val(s, k), uno_ZZ))) in menor_ZZ
+            by rewrite n15k, n15f
+        n15m: false                                           by apply aux_tot_irr(menor_ZZ, ZZ, val(mas_ZZ, tuple(val(s, k), uno_ZZ))), n9b, n15l
+      n15: val(s, k) != cero_ZZ                               by intro b15a
+      n16a: val(por_ZZ, tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, s, k), val(s, k))) = prod_fin(ZZ, por_ZZ,
+          uno_ZZ, t, suc(l))
+          by rewrite n10, n4
+      n16b: val(por_ZZ, tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, s, k), val(s, k))) = val(por_ZZ,
+          tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, t, l), val(t, l)))
+          by rewrite n11, n16a
+      n16: val(por_ZZ, tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, s, k), val(s, k))) = val(por_ZZ,
+          tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, t, l), val(s, k)))
+          by rewrite n9, n16b
+      n17a: dominio_int(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ)
+          by apply prop_anord_dominio(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, menor_ZZ), teo_Z_anillo_ordenado
+      n17b: prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) in ZZ
+          by apply prop_producto_finita_cerrada(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, s, k), n10b
+      n17c: dominio_int(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) in ZZ
+          by both n17a, n17b
+      n17d: prod_fin(ZZ, por_ZZ, uno_ZZ, t, l) in ZZ
+          by apply prop_producto_finita_cerrada(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, t, l), n11c
+      n17e: (dominio_int(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ)
+          and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) in ZZ) and prod_fin(ZZ, por_ZZ, uno_ZZ, t, l) in ZZ
+          by both n17c, n17d
+      n17f: val(s, k) in ZZ                                   by apply lema_primo_entero(val(s, k)), n13
+      n17g: ((dominio_int(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ)
+          and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) in ZZ) and prod_fin(ZZ, por_ZZ, uno_ZZ, t, l) in ZZ)
+          and val(s, k) in ZZ
+          by both n17e, n17f
+      n17h: (((dominio_int(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ)
+          and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) in ZZ) and prod_fin(ZZ, por_ZZ, uno_ZZ, t, l) in ZZ)
+          and val(s, k) in ZZ) and val(s, k) != cero_ZZ
+          by both n17g, n15
+      n17i: ((((dominio_int(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ)
+          and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) in ZZ) and prod_fin(ZZ, por_ZZ, uno_ZZ, t, l) in ZZ)
+          and val(s, k) in ZZ) and val(s, k) != cero_ZZ)
+          and val(por_ZZ, tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, s, k), val(s, k))) = val(por_ZZ,
+          tuple(prod_fin(ZZ, por_ZZ, uno_ZZ, t, l), val(s, k)))
+          by both n17h, n16
+      n17: prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, l)
+          by apply prop_dominio_cancelativo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ,
+              prod_fin(ZZ, por_ZZ, uno_ZZ, s, k), prod_fin(ZZ, por_ZZ, uno_ZZ, t, l), val(s, k)), n17i
+      n18: val(s, k) = val(t, l) and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, l)
+          by both n9, n17
+    n19: (k in omega and l in omega)
+        and ((suc_primos(s, suc(k)) and suc_primos(t, suc(l)))
+        and prod_fin(ZZ, por_ZZ, uno_ZZ, s, suc(k)) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, suc(l)))
+        -> val(s, k) = val(t, l) and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) = prod_fin(ZZ, por_ZZ, uno_ZZ, t, l)
+        by intro b1b
+qed by intro b1a

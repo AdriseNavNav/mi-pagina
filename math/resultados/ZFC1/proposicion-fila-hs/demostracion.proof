@@ -1,0 +1,60 @@
+# prop:fila-hs
+# Proposición
+theorem prop_fila_hs: forall n: n in omega -> her_sim(sis_cohen, nom_fila(n))
+proof
+  box b1a: let n
+    box b1b: assume n1: n in omega
+      n2: pair(n, n) subset omega                             by apply lema_unitario_contenido(n, omega), n1
+      n3: finito(pair(n, n))                                  by lema_unitario_finito(n)
+      n4: pair(n, n) subset omega and finito(pair(n, n))      by both n2, n3
+      n5: aut_fij(pair(n, n)) in sis_cohen                    by apply lema_fijan_en_el_sistema(pair(n, n)), n4
+      box b6a: let h
+        box b6b: assume n6: h in aut_fij(pair(n, n))
+          n7: exists pi: (biy(pi, omega, omega) and (forall k: k in pair(n, n) -> val(pi, k) = k))
+              and h = aut_ind(pi)
+              by apply prop_automorfismos_que_fijan(h, pair(n, n)), n6
+          box b8a: let pi; assume n8:
+              (biy(pi, omega, omega) and (forall k: k in pair(n, n) -> val(pi, k) = k)) and h = aut_ind(pi)
+            n9: forall k: k in pair(n, n) -> val(pi, k) = k   by part n8
+            n10: h = aut_ind(pi)                              by part n8
+            n11: n in pair(n, n) -> val(pi, n) = n            by n9(n)
+            n12: n in pair(n, n)                              by prop_unitario_pertenece(n)
+            n13: val(pi, n) = n                               by apply n11, n12
+            n14a: biy(pi, omega, omega)                       by part n8
+            n14: biy(pi, omega, omega) and n in omega         by both n14a, n1
+            n15: accion(aut_ind(pi), nom_fila(n)) = nom_fila(val(pi, n))
+                by apply prop_accion_en_fila(pi, n), n14
+            n16a: accion(h, nom_fila(n)) = nom_fila(val(pi, n))  by rewrite n10, n15
+            n16: accion(h, nom_fila(n)) = nom_fila(n)         by rewrite n13, n16a
+          n17: accion(h, nom_fila(n)) = nom_fila(n)           by obtain n7, b8a
+        n18: h in aut_fij(pair(n, n)) -> accion(h, nom_fila(n)) = nom_fila(n)  by intro b6b
+      n19: forall h: h in aut_fij(pair(n, n)) -> accion(h, nom_fila(n)) = nom_fila(n)  by intro b6a
+      n20: aut_fij(pair(n, n)) in sis_cohen
+          and (forall h: h in aut_fij(pair(n, n)) -> accion(h, nom_fila(n)) = nom_fila(n))
+          by both n5, n19
+      n21: exists E: E in sis_cohen and (forall h: h in E -> accion(h, nom_fila(n)) = nom_fila(n))
+          by witness aut_fij(pair(n, n)) for n20
+      n22: nom_sim(sis_cohen, nom_fila(n))                    by apply def nom_sim(sis_cohen, nom_fila(n)), n21
+      n23: sis_sim(sis_cohen, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+          by teo_sistema_de_cohen
+      n24: forall x: her_sim(sis_cohen, nomc(x))
+          by apply prop_hs_nombre_canonico(sis_cohen, fun_fin(prod(omega, omega)),
+              ord_inv(fun_fin(prod(omega, omega)))), n23
+      box b25a: let u, p
+        box b25b: assume n25: tuple(u, p) in nom_fila(n)
+          n26: p in fun_fin(prod(omega, omega)) and (exists m: u = nomc(m) and tuple(tuple(n, m), 1) in p)
+              by apply lema_par_en_nombre_de_fila(u, p, n), n25
+          n27: exists m: u = nomc(m) and tuple(tuple(n, m), 1) in p  by part n26
+          box b28a: let m; assume n28: u = nomc(m) and tuple(tuple(n, m), 1) in p
+            n29: u = nomc(m)                                  by part n28
+            n30: her_sim(sis_cohen, nomc(m))                  by n24(m)
+            n31: her_sim(sis_cohen, u)                        by rewrite n29, n30
+          n32: her_sim(sis_cohen, u)                          by obtain n27, b28a
+        n33: tuple(u, p) in nom_fila(n) -> her_sim(sis_cohen, u)  by intro b25b
+      n34: forall u, p: tuple(u, p) in nom_fila(n) -> her_sim(sis_cohen, u)  by intro b25a
+      n35: nom_sim(sis_cohen, nom_fila(n))
+          and (forall u, p: tuple(u, p) in nom_fila(n) -> her_sim(sis_cohen, u))
+          by both n22, n34
+      n36: her_sim(sis_cohen, nom_fila(n))                    by apply prop_hs_introduccion(sis_cohen, nom_fila(n)), n35
+    n37: n in omega -> her_sim(sis_cohen, nom_fila(n))        by intro b1b
+qed by intro b1a

@@ -1,0 +1,91 @@
+# lema:entero-desde-uno
+# Lema
+theorem lema_entero_desde_uno: forall A, mas_A, por_A, cero_A, uno_A, menor_A, w:
+    (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and w in ZZ)
+    and tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, w)) in menor_A
+    -> tuple(uno_A, ent_en(A, mas_A, cero_A, uno_A, w)) in menor_A
+    or uno_A = ent_en(A, mas_A, cero_A, uno_A, w)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, w
+    box b1b: assume n1: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and w in ZZ)
+        and tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, w)) in menor_A
+      n2: w in ZZ                                             by part n1
+      n3: tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, w)) in menor_A  by part n1
+      n4a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n4b: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n4: ent_en(A, mas_A, cero_A, uno_A, cero_ZZ) = cero_A
+          by apply prop_entero_anillo_cero(A, mas_A, por_A, cero_A, uno_A), n4b
+      n5: ent_en(A, mas_A, cero_A, uno_A, uno_ZZ) = uno_A
+          by apply prop_entero_anillo_uno(A, mas_A, por_A, cero_A, uno_A), n4b
+      n6: tuple(ent_en(A, mas_A, cero_A, uno_A, cero_ZZ), ent_en(A, mas_A, cero_A, uno_A, w)) in menor_A
+          by rewrite n4, n3
+      n7: cero_ZZ in ZZ and uno_ZZ in ZZ                      by both prop_cero_en_Z, prop_uno_en_Z
+      n8a: cero_ZZ in ZZ                                      by part n7
+      n8b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and cero_ZZ in ZZ  by both n4a, n8a
+      n8c: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and cero_ZZ in ZZ) and w in ZZ
+          by both n8b, n2
+      n8: tuple(cero_ZZ, w) in menor_ZZ
+          by apply prop_entero_anillo_orden(A, mas_A, por_A, cero_A, uno_A, menor_A, cero_ZZ, w), n8c, n6
+      box b9a: assume n9: tuple(ent_en(A, mas_A, cero_A, uno_A, w), uno_A) in menor_A
+        n10: tuple(ent_en(A, mas_A, cero_A, uno_A, w), ent_en(A, mas_A, cero_A, uno_A, uno_ZZ)) in menor_A
+            by rewrite n5, n9
+        n11a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and w in ZZ  by part n1
+        n11b: uno_ZZ in ZZ                                    by part n7
+        n11c: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and w in ZZ) and uno_ZZ in ZZ
+            by both n11a, n11b
+        n11: tuple(w, uno_ZZ) in menor_ZZ
+            by apply prop_entero_anillo_orden(A, mas_A, por_A, cero_A, uno_A, menor_A, w, uno_ZZ), n11c, n10
+        n12a: w in ZZ and uno_ZZ in ZZ                        by both n2, n11b
+        n12b: (w in ZZ and uno_ZZ in ZZ) and tuple(w, uno_ZZ) in menor_ZZ  by both n12a, n11
+        n12c: tuple(val(mas_ZZ, tuple(w, uno_ZZ)), uno_ZZ) in menor_ZZ
+            or val(mas_ZZ, tuple(w, uno_ZZ)) = uno_ZZ
+            by apply teo_Z_discreto(w, uno_ZZ), n12b
+        n12d: val(mas_ZZ, tuple(w, uno_ZZ)) in ZZ
+            by apply aux_gr_cl(ZZ, mas_ZZ, cero_ZZ, w, uno_ZZ), teo_Z_grupo, n2, n11b
+        n12e: tuple(val(mas_ZZ, tuple(cero_ZZ, val(mas_ZZ, tuple(w, uno_ZZ)))),
+            val(mas_ZZ, tuple(w, uno_ZZ))) in menor_ZZ
+            by apply aux_go_md(ZZ, mas_ZZ, cero_ZZ, menor_ZZ, val(mas_ZZ, tuple(w, uno_ZZ)), cero_ZZ, w,
+                uno_ZZ), teo_Z_grupo_ordenado, n12d, n8, n12c
+        n12f: val(mas_ZZ, tuple(cero_ZZ, val(mas_ZZ, tuple(w, uno_ZZ)))) = val(mas_ZZ, tuple(w, uno_ZZ))
+            by apply aux_gr_ni(ZZ, mas_ZZ, cero_ZZ, val(mas_ZZ, tuple(w, uno_ZZ))), teo_Z_grupo, n12d
+        n12g: tuple(val(mas_ZZ, tuple(w, uno_ZZ)), val(mas_ZZ, tuple(w, uno_ZZ))) in menor_ZZ
+            by rewrite n12f, n12e
+        n12h: (grupo(ZZ, mas_ZZ, cero_ZZ) and ord_total(menor_ZZ, ZZ))
+            and (forall x, y, z: ((x in ZZ and y in ZZ) and z in ZZ) and tuple(x, y) in menor_ZZ
+            -> tuple(val(mas_ZZ, tuple(x, z)), val(mas_ZZ, tuple(y, z))) in menor_ZZ)
+            by apply def grupo_ord(ZZ, mas_ZZ, cero_ZZ, menor_ZZ), teo_Z_grupo_ordenado
+        n12i: ord_total(menor_ZZ, ZZ)                         by part n12h
+        n12: false                                            by apply aux_tot_irr(menor_ZZ, ZZ, val(mas_ZZ, tuple(w, uno_ZZ))), n12i, n12g
+      n13: not tuple(ent_en(A, mas_A, cero_A, uno_A, w), uno_A) in menor_A  by intro b9a
+      n14a: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n14b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+          and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+          by apply def grupo_ord(A, mas_A, cero_A, menor_A), n14a
+      n14c: ord_total(menor_A, A)                             by part n14b
+      n14d: anillo(A, mas_A, por_A, cero_A, uno_A) and w in ZZ  by both n4b, n2
+      n14e: ent_en(A, mas_A, cero_A, uno_A, w) in A
+          by apply prop_entero_en_anillo(A, mas_A, por_A, cero_A, uno_A, w), n14d
+      n14f: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n4b
+      n14g: uno_A in A                                        by part n14f
+      n14: tuple(uno_A, ent_en(A, mas_A, cero_A, uno_A, w)) in menor_A
+          or uno_A = ent_en(A, mas_A, cero_A, uno_A, w)
+          by apply aux_tot_nm(menor_A, A, ent_en(A, mas_A, cero_A, uno_A, w), uno_A), n14c, n14e, n14g, n13
+    n15: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and w in ZZ)
+        and tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, w)) in menor_A
+        -> tuple(uno_A, ent_en(A, mas_A, cero_A, uno_A, w)) in menor_A
+        or uno_A = ent_en(A, mas_A, cero_A, uno_A, w)
+        by intro b1b
+qed by intro b1a

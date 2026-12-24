@@ -1,0 +1,619 @@
+# teo:fuerza-igualdad-unica
+# Teorema
+theorem teo_fuerza_igualdad_unica[U(_, _, _)]: forall e, M, R: cerr_nom(M)
+    and (forall x, y: x in M and y in M -> forall p: p in desc{x' => U(x, y, x')}(e)
+    <-> (p in dom(R)
+    and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+    ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in desc{x' => U(c, d, x')}(e)))
+    and (forall c, r, q: (tuple(c, r) in y and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+    ((tuple(s, q) in R and tuple(d, t) in x) and tuple(s, t) in R) and s in desc{x' => U(c, d, x')}(e)))
+    -> forall x, y: x in M and y in M -> desc{x' => U(x, y, x')}(e) = fuer_ig(R, x, y)
+proof
+  box b1a: let e, M, R
+    box b1b: assume n1: cerr_nom(M)
+        and (forall x, y: x in M and y in M -> forall p: p in desc{x' => U(x, y, x')}(e)
+        <-> (p in dom(R)
+        and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d,
+        t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+        and s in desc{x' => U(c, d, x')}(e)))
+        and (forall c, r, q: (tuple(c, r) in y and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d,
+        t: ((tuple(s, q) in R and tuple(d, t) in x) and tuple(s, t) in R)
+        and s in desc{x' => U(c, d, x')}(e)))
+      n2: cerr_nom(M)                                         by part n1
+      n3: forall x, y: x in M and y in M -> forall p: p in desc{x' => U(x, y, x')}(e)
+          <-> (p in dom(R)
+          and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+          and s in desc{x' => U(c, d, x')}(e)))
+          and (forall c, r, q: (tuple(c, r) in y and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+          d, t: ((tuple(s, q) in R and tuple(d, t) in x) and tuple(s, t) in R)
+          and s in desc{x' => U(c, d, x')}(e))
+          by part n1
+      n4: forall x, y, p: x in M and tuple(y, p) in x -> y in M  by apply def cerr_nom(M), n2
+      box b5a: let alpha
+        box b5b: assume n5: ordinal(alpha)
+            and (forall beta: beta in alpha -> forall u, v: (u in M and v in M)
+            and rango(tuple(u, v)) = beta -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v))
+          n6: forall beta: beta in alpha -> forall u, v: (u in M and v in M) and rango(tuple(u, v)) = beta
+              -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+              by part n5
+          box b7a: let u, v
+            box b7b: assume n7: (u in M and v in M) and rango(tuple(u, v)) = alpha
+              n8: u in M                                      by part n7
+              n9: v in M                                      by part n7
+              n10: rango(tuple(u, v)) = alpha                 by part n7
+              box b11a: let c, r, d, t
+                box b11b: assume n11: tuple(c, r) in u and tuple(d, t) in v
+                  n12: u in M and tuple(c, r) in u -> c in M  by n4(u, c, r)
+                  n13: v in M and tuple(d, t) in v -> d in M  by n4(v, d, t)
+                  n14: rango(tuple(c, d)) in rango(tuple(u, v))
+                      by apply lema_rango_de_pares_de_coordenadas(c, r, u, d, t, v), n11
+                  n15: rango(tuple(c, d)) in alpha            by rewrite n10, n14
+                  n16: rango(tuple(c, d)) in alpha -> forall u, v: (u in M and v in M)
+                      and rango(tuple(u, v)) = rango(tuple(c, d))
+                      -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+                      by n6(rango(tuple(c, d)))
+                  n17: forall u, v: (u in M and v in M) and rango(tuple(u, v)) = rango(tuple(c, d))
+                      -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+                      by apply n16, n15
+                  n18: (c in M and d in M) and rango(tuple(c, d)) = rango(tuple(c, d))
+                      -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)
+                      by n17(c, d)
+                  n19: rango(tuple(c, d)) = rango(tuple(c, d))  by refl
+                  n20a: tuple(c, r) in u                      by part n11
+                  n20b: u in M and tuple(c, r) in u           by both n8, n20a
+                  n20c: c in M                                by apply n12, n20b
+                  n20d: tuple(d, t) in v                      by part n11
+                  n20e: v in M and tuple(d, t) in v           by both n9, n20d
+                  n20f: d in M                                by apply n13, n20e
+                  n20g: c in M and d in M                     by both n20c, n20f
+                  n20h: (c in M and d in M) and rango(tuple(c, d)) = rango(tuple(c, d))  by both n20g, n19
+                  n20: desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)  by apply n18, n20h
+                n21: tuple(c, r) in u and tuple(d, t) in v -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)
+                    by intro b11b
+              n22: forall c, r, d, t: tuple(c, r) in u and tuple(d, t) in v
+                  -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)
+                  by intro b11a
+              box b23a: let c, r, d, t
+                box b23b: assume n23: tuple(c, r) in v and tuple(d, t) in u
+                  n24: v in M and tuple(c, r) in v -> c in M  by n4(v, c, r)
+                  n25: u in M and tuple(d, t) in u -> d in M  by n4(u, d, t)
+                  n26a: tuple(d, t) in u                      by part n23
+                  n26b: tuple(c, r) in v                      by part n23
+                  n26: tuple(d, t) in u and tuple(c, r) in v  by both n26a, n26b
+                  n27: rango(tuple(c, d)) in rango(tuple(u, v))
+                      by apply lema_rango_de_pares_cruzados(d, t, u, c, r, v), n26
+                  n28: rango(tuple(c, d)) in alpha            by rewrite n10, n27
+                  n29: rango(tuple(c, d)) in alpha -> forall u, v: (u in M and v in M)
+                      and rango(tuple(u, v)) = rango(tuple(c, d))
+                      -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+                      by n6(rango(tuple(c, d)))
+                  n30: forall u, v: (u in M and v in M) and rango(tuple(u, v)) = rango(tuple(c, d))
+                      -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+                      by apply n29, n28
+                  n31: (c in M and d in M) and rango(tuple(c, d)) = rango(tuple(c, d))
+                      -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)
+                      by n30(c, d)
+                  n32: rango(tuple(c, d)) = rango(tuple(c, d))  by refl
+                  n33a: v in M and tuple(c, r) in v           by both n9, n26b
+                  n33b: c in M                                by apply n24, n33a
+                  n33c: u in M and tuple(d, t) in u           by both n8, n26a
+                  n33d: d in M                                by apply n25, n33c
+                  n33e: c in M and d in M                     by both n33b, n33d
+                  n33f: (c in M and d in M) and rango(tuple(c, d)) = rango(tuple(c, d))  by both n33e, n32
+                  n33: desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)  by apply n31, n33f
+                n34: tuple(c, r) in v and tuple(d, t) in u -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)
+                    by intro b23b
+              n35: forall c, r, d, t: tuple(c, r) in v and tuple(d, t) in u
+                  -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)
+                  by intro b23a
+              n36: u in M and v in M -> forall p: p in desc{x => U(u, v, x)}(e)
+                  <-> (p in dom(R)
+                  and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                  -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                  and s in desc{x => U(c, d, x)}(e)))
+                  and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                  -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                  and s in desc{x => U(c, d, x)}(e))
+                  by n3(u, v)
+              n37a: u in M and v in M                         by part n7
+              n37: forall p: p in desc{x => U(u, v, x)}(e)
+                  <-> (p in dom(R)
+                  and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                  -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                  and s in desc{x => U(c, d, x)}(e)))
+                  and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                  -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                  and s in desc{x => U(c, d, x)}(e))
+                  by apply n36, n37a
+              box b38a: let p
+                n38: p in desc{x => U(u, v, x)}(e)
+                    <-> (p in dom(R)
+                    and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                    and s in desc{x => U(c, d, x)}(e)))
+                    and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                    and s in desc{x => U(c, d, x)}(e))
+                    by n37(p)
+                box b39a: assume n39a: forall c, r, d, t: tuple(c, r) in u and tuple(d, t) in v
+                    -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)
+                  box b39b: let c
+                    box b39c: let r
+                      box b39d: let d
+                        n39b: forall t: tuple(c, r) in u and tuple(d, t) in v
+                            -> desc{x => U(c, d, x)}(e) = desc{x => x = fuer_ig(R, c, d)}(e)
+                            by rewrite aux_desc_termino(e, fuer_ig(R, c, d)), n39a(c, r, d)
+                      n39c: forall d, t: tuple(c, r) in u and tuple(d, t) in v
+                          -> desc{x => U(c, d, x)}(e) = desc{x => x = fuer_ig(R, c, d)}(e)
+                          by intro b39d
+                    n39d: forall r, d, t: tuple(c, r) in u and tuple(d, t) in v
+                        -> desc{x => U(c, d, x)}(e) = desc{x => x = fuer_ig(R, c, d)}(e)
+                        by intro b39c
+                  n39e: forall c, r, d, t: tuple(c, r) in u and tuple(d, t) in v
+                      -> desc{x => U(c, d, x)}(e) = desc{x => x = fuer_ig(R, c, d)}(e)
+                      by intro b39b
+                  n39f: (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)) <-> forall c, r, q:
+                      (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+                      ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                      by apply lema_cubrimientos_equivalentes{x, y, z => U(x, y, z); x, y,
+                          z => z = fuer_ig(R, x, y)}(e, u, v, p, R), n39e
+                  box b39e: assume n39g: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R)
+                      and tuple(q, r) in R -> exists s, d, t:
+                      ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)
+                    n39h: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                        and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                        by apply n39f, n39g
+                    box b39f: let c
+                      box b39g: let r
+                        box b39h: let q
+                          box b39i: assume n39i: (tuple(c, r) in u and tuple(q, p) in R)
+                              and tuple(q, r) in R
+                            n39j: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                by apply n39h(c, r, q), n39i
+                            box b39j: let s; assume n39k: exists d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                              box b39k: let d; assume n39l: exists t:
+                                  ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                  and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                n39m: exists t:
+                                    ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                    and s in fuer_ig(R, c, d)
+                                    by rewrite aux_desc_termino(e, fuer_ig(R, c, d)), n39l
+                                n39n: exists d, t:
+                                    ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                    and s in fuer_ig(R, c, d)
+                                    by witness d for n39m
+                              n39o: exists d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                  and s in fuer_ig(R, c, d)
+                                  by obtain n39k, b39k
+                              n39p: exists s, d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                  and s in fuer_ig(R, c, d)
+                                  by witness s for n39o
+                            n39q: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                and s in fuer_ig(R, c, d)
+                                by obtain n39j, b39j
+                          n39r: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+                              d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                              and s in fuer_ig(R, c, d)
+                              by intro b39i
+                        n39s: forall q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                            -> exists s, d, t:
+                            ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                            and s in fuer_ig(R, c, d)
+                            by intro b39h
+                      n39t: forall r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                          -> exists s, d, t:
+                          ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                          and s in fuer_ig(R, c, d)
+                          by intro b39g
+                    n39u: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                        and s in fuer_ig(R, c, d)
+                        by intro b39f
+                  box b39l: assume n39v: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R)
+                      and tuple(q, r) in R -> exists s, d, t:
+                      ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)
+                    box b39m: let c
+                      box b39n: let r
+                        box b39o: let q
+                          box b39p: assume n39w: (tuple(c, r) in u and tuple(q, p) in R)
+                              and tuple(q, r) in R
+                            n39x: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                and s in fuer_ig(R, c, d)
+                                by apply n39v(c, r, q), n39w
+                            box b39q: let s; assume n39y: exists d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                and s in fuer_ig(R, c, d)
+                              box b39r: let d; assume n39z: exists t:
+                                  ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                  and s in fuer_ig(R, c, d)
+                                n39aa: exists t:
+                                    ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                    and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                    by rewrite aux_desc_termino(e, fuer_ig(R, c, d)), n39z
+                                n39ab: exists d, t:
+                                    ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                    and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                    by witness d for n39aa
+                              n39ac: exists d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                  and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                  by obtain n39y, b39r
+                              n39ad: exists s, d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                  and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                  by witness s for n39ac
+                            n39ae: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                                and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                by obtain n39x, b39q
+                          n39af: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+                              d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                              and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                              by intro b39p
+                        n39ag: forall q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                            -> exists s, d, t:
+                            ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                            and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                            by intro b39o
+                      n39ah: forall r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                          -> exists s, d, t:
+                          ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                          and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                          by intro b39n
+                    n39ai: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                        and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                        by intro b39m
+                    n39aj: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                        and s in desc{x => U(c, d, x)}(e)
+                        by apply n39f, n39ai
+                  n39ak: (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)) <-> forall c, r, q:
+                      (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+                      ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)
+                      by iff b39e, b39l
+                n39al: (forall c, r, d, t: tuple(c, r) in u and tuple(d, t) in v
+                    -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d))
+                    -> ((forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                    and s in desc{x => U(c, d, x)}(e)) <-> forall c, r, q:
+                    (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+                    ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                    and s in fuer_ig(R, c, d))
+                    by intro b39a
+                n39: (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                    and s in desc{x => U(c, d, x)}(e)) <-> forall c, r, q:
+                    (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+                    ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R) and s in fuer_ig(R, c, d)
+                    by apply n39al, n22
+                box b40a: assume n40a: forall c, r, d, t: tuple(c, r) in v and tuple(d, t) in u
+                    -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d)
+                  box b40b: let c
+                    box b40c: let r
+                      box b40d: let d
+                        n40b: forall t: tuple(c, r) in v and tuple(d, t) in u
+                            -> desc{x => U(c, d, x)}(e) = desc{x => x = fuer_ig(R, c, d)}(e)
+                            by rewrite aux_desc_termino(e, fuer_ig(R, c, d)), n40a(c, r, d)
+                      n40c: forall d, t: tuple(c, r) in v and tuple(d, t) in u
+                          -> desc{x => U(c, d, x)}(e) = desc{x => x = fuer_ig(R, c, d)}(e)
+                          by intro b40d
+                    n40d: forall r, d, t: tuple(c, r) in v and tuple(d, t) in u
+                        -> desc{x => U(c, d, x)}(e) = desc{x => x = fuer_ig(R, c, d)}(e)
+                        by intro b40c
+                  n40e: forall c, r, d, t: tuple(c, r) in v and tuple(d, t) in u
+                      -> desc{x => U(c, d, x)}(e) = desc{x => x = fuer_ig(R, c, d)}(e)
+                      by intro b40b
+                  n40f: (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)) <-> forall c, r, q:
+                      (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+                      ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                      by apply lema_cubrimientos_equivalentes{x, y, z => U(x, y, z); x, y,
+                          z => z = fuer_ig(R, x, y)}(e, v, u, p, R), n40e
+                  box b40e: assume n40g: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R)
+                      and tuple(q, r) in R -> exists s, d, t:
+                      ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)
+                    n40h: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                        and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                        by apply n40f, n40g
+                    box b40f: let c
+                      box b40g: let r
+                        box b40h: let q
+                          box b40i: assume n40i: (tuple(c, r) in v and tuple(q, p) in R)
+                              and tuple(q, r) in R
+                            n40j: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                by apply n40h(c, r, q), n40i
+                            box b40j: let s; assume n40k: exists d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                              box b40k: let d; assume n40l: exists t:
+                                  ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                  and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                n40m: exists t:
+                                    ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                    and s in fuer_ig(R, c, d)
+                                    by rewrite aux_desc_termino(e, fuer_ig(R, c, d)), n40l
+                                n40n: exists d, t:
+                                    ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                    and s in fuer_ig(R, c, d)
+                                    by witness d for n40m
+                              n40o: exists d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                  and s in fuer_ig(R, c, d)
+                                  by obtain n40k, b40k
+                              n40p: exists s, d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                  and s in fuer_ig(R, c, d)
+                                  by witness s for n40o
+                            n40q: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                and s in fuer_ig(R, c, d)
+                                by obtain n40j, b40j
+                          n40r: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+                              d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                              and s in fuer_ig(R, c, d)
+                              by intro b40i
+                        n40s: forall q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                            -> exists s, d, t:
+                            ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                            and s in fuer_ig(R, c, d)
+                            by intro b40h
+                      n40t: forall r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                          -> exists s, d, t:
+                          ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                          and s in fuer_ig(R, c, d)
+                          by intro b40g
+                    n40u: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                        and s in fuer_ig(R, c, d)
+                        by intro b40f
+                  box b40l: assume n40v: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R)
+                      and tuple(q, r) in R -> exists s, d, t:
+                      ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)
+                    box b40m: let c
+                      box b40n: let r
+                        box b40o: let q
+                          box b40p: assume n40w: (tuple(c, r) in v and tuple(q, p) in R)
+                              and tuple(q, r) in R
+                            n40x: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                and s in fuer_ig(R, c, d)
+                                by apply n40v(c, r, q), n40w
+                            box b40q: let s; assume n40y: exists d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                and s in fuer_ig(R, c, d)
+                              box b40r: let d; assume n40z: exists t:
+                                  ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                  and s in fuer_ig(R, c, d)
+                                n40aa: exists t:
+                                    ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                    and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                    by rewrite aux_desc_termino(e, fuer_ig(R, c, d)), n40z
+                                n40ab: exists d, t:
+                                    ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                    and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                    by witness d for n40aa
+                              n40ac: exists d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                  and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                  by obtain n40y, b40r
+                              n40ad: exists s, d, t:
+                                  ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                  and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                  by witness s for n40ac
+                            n40ae: exists s, d, t:
+                                ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                                and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                                by obtain n40x, b40q
+                          n40af: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s,
+                              d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                              and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                              by intro b40p
+                        n40ag: forall q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                            -> exists s, d, t:
+                            ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                            and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                            by intro b40o
+                      n40ah: forall r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                          -> exists s, d, t:
+                          ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                          and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                          by intro b40n
+                    n40ai: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                        and s in desc{x => x = fuer_ig(R, c, d)}(e)
+                        by intro b40m
+                    n40aj: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                        -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                        and s in desc{x => U(c, d, x)}(e)
+                        by apply n40f, n40ai
+                  n40ak: (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)) <-> forall c, r, q:
+                      (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+                      ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)
+                      by iff b40e, b40l
+                n40al: (forall c, r, d, t: tuple(c, r) in v and tuple(d, t) in u
+                    -> desc{x => U(c, d, x)}(e) = fuer_ig(R, c, d))
+                    -> ((forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                    and s in desc{x => U(c, d, x)}(e)) <-> forall c, r, q:
+                    (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+                    ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                    and s in fuer_ig(R, c, d))
+                    by intro b40a
+                n40: (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                    and s in desc{x => U(c, d, x)}(e)) <-> forall c, r, q:
+                    (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+                    ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R) and s in fuer_ig(R, c, d)
+                    by apply n40al, n35
+                n41: p in fuer_ig(R, u, v)
+                    <-> (p in dom(R)
+                    and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                    and s in fuer_ig(R, c, d)))
+                    and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                    -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                    and s in fuer_ig(R, c, d))
+                    by teo_fuerza_igualdad(p, R, u, v)
+                box b42a: assume n42a: p in desc{x => U(u, v, x)}(e)
+                  n42b: (p in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)))
+                      and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e))
+                      by apply n38, n42a
+                  n42c: p in dom(R)                           by part n42b
+                  n42d: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)
+                      by part n42b
+                  n42e: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)
+                      by apply n39, n42d
+                  n42f: p in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d))
+                      by both n42c, n42e
+                  n42g: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)
+                      by part n42b
+                  n42h: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)
+                      by apply n40, n42g
+                  n42i: (p in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)))
+                      and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d))
+                      by both n42f, n42h
+                  n42j: p in fuer_ig(R, u, v)                 by apply n41, n42i
+                box b42b: assume n42k: p in fuer_ig(R, u, v)
+                  n42l: (p in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)))
+                      and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d))
+                      by apply n41, n42k
+                  n42m: p in dom(R)                           by part n42l
+                  n42n: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)
+                      by part n42l
+                  n42o: forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)
+                      by apply n39, n42n
+                  n42p: p in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e))
+                      by both n42m, n42o
+                  n42q: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in fuer_ig(R, c, d)
+                      by part n42l
+                  n42r: forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)
+                      by apply n40, n42q
+                  n42s: (p in dom(R)
+                      and (forall c, r, q: (tuple(c, r) in u and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in v) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e)))
+                      and (forall c, r, q: (tuple(c, r) in v and tuple(q, p) in R) and tuple(q, r) in R
+                      -> exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in u) and tuple(s, t) in R)
+                      and s in desc{x => U(c, d, x)}(e))
+                      by both n42p, n42r
+                  n42t: p in desc{x => U(u, v, x)}(e)         by apply n38, n42s
+                n42: p in desc{x => U(u, v, x)}(e) <-> p in fuer_ig(R, u, v)  by iff b42a, b42b
+              n43: forall p: p in desc{x => U(u, v, x)}(e) <-> p in fuer_ig(R, u, v)  by intro b38a
+              n44: desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+                  by apply cor_igualdad_extensional(desc{x => U(u, v, x)}(e), fuer_ig(R, u, v)), n43
+            n45: (u in M and v in M) and rango(tuple(u, v)) = alpha
+                -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+                by intro b7b
+          n46: forall u, v: (u in M and v in M) and rango(tuple(u, v)) = alpha
+              -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+              by intro b7a
+        n47: ordinal(alpha)
+            and (forall beta: beta in alpha -> forall u, v: (u in M and v in M)
+            and rango(tuple(u, v)) = beta -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)) -> forall u, v:
+            (u in M and v in M) and rango(tuple(u, v)) = alpha
+            -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+            by intro b5b
+      n48: forall alpha: ordinal(alpha)
+          and (forall beta: beta in alpha -> forall u, v: (u in M and v in M)
+          and rango(tuple(u, v)) = beta -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)) -> forall u, v:
+          (u in M and v in M) and rango(tuple(u, v)) = alpha -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+          by intro b5a
+      n49: forall alpha: ordinal(alpha) -> forall u, v: (u in M and v in M) and rango(tuple(u, v)) = alpha
+          -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+          by apply teo_induccion_transfinita{x => forall u, v: (u in M and v in M)
+              and rango(tuple(u, v)) = x -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)}, n48
+      box b50a: let x, y
+        box b50b: assume n50: x in M and y in M
+          n51: ordinal(rango(tuple(x, y))) -> forall u, v: (u in M and v in M)
+              and rango(tuple(u, v)) = rango(tuple(x, y)) -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+              by n49(rango(tuple(x, y)))
+          n52: ordinal(rango(tuple(x, y)))                    by prop_rango_ordinal(tuple(x, y))
+          n53: forall u, v: (u in M and v in M) and rango(tuple(u, v)) = rango(tuple(x, y))
+              -> desc{x => U(u, v, x)}(e) = fuer_ig(R, u, v)
+              by apply n51, n52
+          n54: (x in M and y in M) and rango(tuple(x, y)) = rango(tuple(x, y))
+              -> desc{x' => U(x, y, x')}(e) = fuer_ig(R, x, y)
+              by n53(x, y)
+          n55: rango(tuple(x, y)) = rango(tuple(x, y))        by refl
+          n56a: (x in M and y in M) and rango(tuple(x, y)) = rango(tuple(x, y))  by both n50, n55
+          n56: desc{x' => U(x, y, x')}(e) = fuer_ig(R, x, y)  by apply n54, n56a
+        n57: x in M and y in M -> desc{x' => U(x, y, x')}(e) = fuer_ig(R, x, y)  by intro b50b
+      n58: forall x, y: x in M and y in M -> desc{x' => U(x, y, x')}(e) = fuer_ig(R, x, y)  by intro b50a
+    n59: cerr_nom(M)
+        and (forall x, y: x in M and y in M -> forall p: p in desc{x' => U(x, y, x')}(e)
+        <-> (p in dom(R)
+        and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d,
+        t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+        and s in desc{x' => U(c, d, x')}(e)))
+        and (forall c, r, q: (tuple(c, r) in y and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d,
+        t: ((tuple(s, q) in R and tuple(d, t) in x) and tuple(s, t) in R)
+        and s in desc{x' => U(c, d, x')}(e))) -> forall x, y: x in M and y in M
+        -> desc{x' => U(x, y, x')}(e) = fuer_ig(R, x, y)
+        by intro b1b
+qed by intro b1a

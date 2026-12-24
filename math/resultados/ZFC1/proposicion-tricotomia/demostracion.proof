@@ -1,0 +1,348 @@
+# prop:tricotomia
+# Proposición (Tricotomía)
+theorem prop_tricotomia: forall R, A, a, b: (ord_total(R, A) and a in A) and b in A
+    -> ((((tuple(a, b) in R or a = b) or tuple(b, a) in R) and not (tuple(a, b) in R and a = b))
+    and not (tuple(a, b) in R and tuple(b, a) in R)) and not (a = b and tuple(b, a) in R)
+proof
+  box b1a: let R, A, a, b
+    box b1b: assume n1: (ord_total(R, A) and a in A) and b in A
+      n2: ord_total(R, A)                                     by part n1
+      n3: a in A                                              by part n1
+      n4: b in A                                              by part n1
+      n5: ord_estricto(R, A) and conexa(R, A)                 by apply def ord_total(R, A), n2
+      n6: ord_estricto(R, A)                                  by part n5
+      n7: conexa(R, A)                                        by part n5
+      n8: forall u, v: u in A and v in A -> (tuple(u, v) in R or u = v) or tuple(v, u) in R
+          by apply def conexa(R, A), n7
+      n9: a in A and b in A -> (tuple(a, b) in R or a = b) or tuple(b, a) in R  by n8(a, b)
+      n10: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)
+          by apply def ord_estricto(R, A), n6
+      n11: irreflexiva(R, A)                                  by part n10
+      n12: forall u: u in A -> not tuple(u, u) in R           by apply def irreflexiva(R, A), n11
+      n13: a in A -> not tuple(a, a) in R                     by n12(a)
+      n14: not tuple(a, a) in R                               by apply n13, n3
+      box b15a: assume n15: a = b
+        n16: not tuple(a, b) in R                             by rewrite n15, n14
+        n17: not tuple(b, a) in R                             by rewrite n15, n14
+        n18: not tuple(a, b) in R and not tuple(b, a) in R    by both n16, n17
+      n19: a = b -> not tuple(a, b) in R and not tuple(b, a) in R  by intro b15a
+      box b20a: assume n20: tuple(a, b) in R
+        n21a: ord_estricto(R, A) and tuple(a, b) in R         by both n6, n20
+        n21: not tuple(b, a) in R                             by apply prop_orden_estricto_asimetrico(R, A, a, b), n21a
+      n22: tuple(a, b) in R -> not tuple(b, a) in R           by intro b20a
+      n23a: a in A and b in A                                 by both n3, n4
+      n23b: (tuple(a, b) in R or a = b) or tuple(b, a) in R   by apply n9, n23a
+      box b23a: assume n23c: tuple(a, b) in R and a = b
+        n23d: a = b                                           by part n23c
+        n23e: not tuple(a, b) in R and not tuple(b, a) in R   by apply n19, n23d
+        n23f: tuple(a, b) in R                                by part n23c
+        n23g: not tuple(a, b) in R                            by part n23e
+        n23h: false                                           by apply n23g, n23f
+      n23i: not (tuple(a, b) in R and a = b)                  by intro b23a
+      n23j: ((tuple(a, b) in R or a = b) or tuple(b, a) in R) and not (tuple(a, b) in R and a = b)
+          by both n23b, n23i
+      box b23b: assume n23k: tuple(a, b) in R and tuple(b, a) in R
+        n23l: tuple(a, b) in R                                by part n23k
+        n23m: tuple(b, a) in R                                by part n23k
+        n23n: false                                           by apply n22, n23l, n23m
+      n23o: not (tuple(a, b) in R and tuple(b, a) in R)       by intro b23b
+      n23p: (((tuple(a, b) in R or a = b) or tuple(b, a) in R) and not (tuple(a, b) in R and a = b))
+          and not (tuple(a, b) in R and tuple(b, a) in R)
+          by both n23j, n23o
+      box b23c: assume n23q: a = b and tuple(b, a) in R
+        n23r: a = b                                           by part n23q
+        n23s: not tuple(a, b) in R and not tuple(b, a) in R   by apply n19, n23r
+        n23t: tuple(b, a) in R                                by part n23q
+        n23u: not tuple(b, a) in R                            by part n23s
+        n23v: false                                           by apply n23u, n23t
+        n23w: false                                           by n23v
+      n23x: not (a = b and tuple(b, a) in R)                  by intro b23c
+      n23: ((((tuple(a, b) in R or a = b) or tuple(b, a) in R) and not (tuple(a, b) in R and a = b))
+          and not (tuple(a, b) in R and tuple(b, a) in R)) and not (a = b and tuple(b, a) in R)
+          by both n23p, n23x
+    n24: (ord_total(R, A) and a in A) and b in A
+        -> ((((tuple(a, b) in R or a = b) or tuple(b, a) in R) and not (tuple(a, b) in R and a = b))
+        and not (tuple(a, b) in R and tuple(b, a) in R)) and not (a = b and tuple(b, a) in R)
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_x: forall R, A, x, y: ord_total(R, A) -> tuple(x, y) in R -> x in A
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R
+        n3: ord_estricto(R, A) and conexa(R, A)               by apply def ord_total(R, A), n1
+        n4: ord_estricto(R, A)                                by part n3
+        n5: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)
+            by apply def ord_estricto(R, A), n4
+        n6: R subset prod(A, A)                               by part n5
+        n7a: forall z: z in R -> z in prod(A, A)              by apply def subset(R, prod(A, A)), n6
+        n7: tuple(x, y) in prod(A, A)                         by apply n7a(tuple(x, y)), n2
+        n8: x in A and y in A                                 by apply prop_par_en_producto(A, A, x, y), n7
+        n9: x in A                                            by part n8
+      n10: tuple(x, y) in R -> x in A                         by intro b2a
+    n11: ord_total(R, A) -> tuple(x, y) in R -> x in A        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_y: forall R, A, x, y: ord_total(R, A) -> tuple(x, y) in R -> y in A
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R
+        n3: ord_estricto(R, A) and conexa(R, A)               by apply def ord_total(R, A), n1
+        n4: ord_estricto(R, A)                                by part n3
+        n5: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)
+            by apply def ord_estricto(R, A), n4
+        n6: R subset prod(A, A)                               by part n5
+        n7a: forall z: z in R -> z in prod(A, A)              by apply def subset(R, prod(A, A)), n6
+        n7: tuple(x, y) in prod(A, A)                         by apply n7a(tuple(x, y)), n2
+        n8: x in A and y in A                                 by apply prop_par_en_producto(A, A, x, y), n7
+        n9: y in A                                            by part n8
+      n10: tuple(x, y) in R -> y in A                         by intro b2a
+    n11: ord_total(R, A) -> tuple(x, y) in R -> y in A        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_irr: forall R, A, x: ord_total(R, A) -> not tuple(x, x) in R
+proof
+  box b1a: let R, A, x
+    box b1b: assume n1: ord_total(R, A)
+      n2: ord_estricto(R, A) and conexa(R, A)                 by apply def ord_total(R, A), n1
+      n3: ord_estricto(R, A)                                  by part n2
+      n4: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)  by apply def ord_estricto(R, A), n3
+      n5: irreflexiva(R, A)                                   by part n4
+      box b6a: assume n6: tuple(x, x) in R
+        n7: x in A                                            by apply aux_tot_x(R, A, x, x), n1, n6
+        n8a: forall a: a in A -> not tuple(a, a) in R         by apply def irreflexiva(R, A), n5
+        n8: not tuple(x, x) in R                              by apply n8a(x), n7
+        n9: false                                             by apply n8, n6
+      n10: not tuple(x, x) in R                               by intro b6a
+    n11: ord_total(R, A) -> not tuple(x, x) in R              by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_tr: forall R, A, x, y, z: ord_total(R, A) -> tuple(x, y) in R -> tuple(y, z) in R
+    -> tuple(x, z) in R
+proof
+  box b1a: let R, A, x, y, z
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R
+        box b3a: assume n3: tuple(y, z) in R
+          n4: ord_estricto(R, A) and conexa(R, A)             by apply def ord_total(R, A), n1
+          n5: ord_estricto(R, A)                              by part n4
+          n6: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)
+              by apply def ord_estricto(R, A), n5
+          n7: transitiva(R)                                   by part n6
+          n8a: tuple(x, y) in R and tuple(y, z) in R          by both n2, n3
+          n8b: forall a, b, c: tuple(a, b) in R and tuple(b, c) in R -> tuple(a, c) in R
+              by apply def transitiva(R), n7
+          n8: tuple(x, z) in R                                by apply n8b(x, y, z), n8a
+        n9: tuple(y, z) in R -> tuple(x, z) in R              by intro b3a
+      n10: tuple(x, y) in R -> tuple(y, z) in R -> tuple(x, z) in R  by intro b2a
+    n11: ord_total(R, A) -> tuple(x, y) in R -> tuple(y, z) in R -> tuple(x, z) in R  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_tr_md: forall R, A, x, y, z: ord_total(R, A) -> tuple(x, y) in R or x = y
+    -> tuple(y, z) in R -> tuple(x, z) in R
+proof
+  box b1a: let R, A, x, y, z
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R or x = y
+        box b3a: assume n3: tuple(y, z) in R
+          box b4a: assume n4: tuple(x, y) in R
+            n5: tuple(x, z) in R                              by apply aux_tot_tr(R, A, x, y, z), n1, n4, n3
+          box b6a: assume n6: x = y
+            n7: tuple(x, z) in R                              by rewrite n6, n3
+          n8: tuple(x, z) in R                                by cases n2, b4a, b6a
+        n9: tuple(y, z) in R -> tuple(x, z) in R              by intro b3a
+      n10: tuple(x, y) in R or x = y -> tuple(y, z) in R -> tuple(x, z) in R  by intro b2a
+    n11: ord_total(R, A) -> tuple(x, y) in R or x = y -> tuple(y, z) in R -> tuple(x, z) in R  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_tr_dm: forall R, A, x, y, z: ord_total(R, A) -> tuple(x, y) in R -> tuple(y, z) in R
+    or y = z -> tuple(x, z) in R
+proof
+  box b1a: let R, A, x, y, z
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R
+        box b3a: assume n3: tuple(y, z) in R or y = z
+          box b4a: assume n4: tuple(y, z) in R
+            n5: tuple(x, z) in R                              by apply aux_tot_tr(R, A, x, y, z), n1, n2, n4
+          box b6a: assume n6: y = z
+            n7: tuple(x, z) in R                              by rewrite n6, n2
+          n8: tuple(x, z) in R                                by cases n3, b4a, b6a
+        n9: tuple(y, z) in R or y = z -> tuple(x, z) in R     by intro b3a
+      n10: tuple(x, y) in R -> tuple(y, z) in R or y = z -> tuple(x, z) in R  by intro b2a
+    n11: ord_total(R, A) -> tuple(x, y) in R -> tuple(y, z) in R or y = z -> tuple(x, z) in R  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_tr_d: forall R, A, x, y, z: ord_total(R, A) -> tuple(x, y) in R or x = y
+    -> tuple(y, z) in R or y = z -> tuple(x, z) in R or x = z
+proof
+  box b1a: let R, A, x, y, z
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R or x = y
+        box b3a: assume n3: tuple(y, z) in R or y = z
+          box b4a: assume n4: tuple(y, z) in R
+            n5: tuple(x, z) in R                              by apply aux_tot_tr_md(R, A, x, y, z), n1, n2, n4
+            n6: tuple(x, z) in R or x = z                     by either n5
+          box b7a: assume n7: y = z
+            n8: tuple(x, z) in R or x = z                     by rewrite n7, n2
+          n9: tuple(x, z) in R or x = z                       by cases n3, b4a, b7a
+        n10: tuple(y, z) in R or y = z -> tuple(x, z) in R or x = z  by intro b3a
+      n11: tuple(x, y) in R or x = y -> tuple(y, z) in R or y = z -> tuple(x, z) in R or x = z  by intro b2a
+    n12: ord_total(R, A) -> tuple(x, y) in R or x = y -> tuple(y, z) in R or y = z -> tuple(x, z) in R
+        or x = z
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_nm: forall R, A, x, y: ord_total(R, A) -> x in A -> y in A -> not tuple(x, y) in R
+    -> tuple(y, x) in R or y = x
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          box b4a: assume n4: not tuple(x, y) in R
+            n5a: ord_total(R, A) and x in A                   by both n1, n2
+            n5b: (ord_total(R, A) and x in A) and y in A      by both n5a, n3
+            n5c: ((((tuple(x, y) in R or x = y) or tuple(y, x) in R) and not (tuple(x, y) in R and x = y))
+                and not (tuple(x, y) in R and tuple(y, x) in R)) and not (x = y and tuple(y, x) in R)
+                by apply prop_tricotomia(R, A, x, y), n5b
+            n5: (tuple(x, y) in R or x = y) or tuple(y, x) in R  by part n5c
+            box b6a: assume n6a: tuple(x, y) in R
+              n6b: false                                      by apply n4, n6a
+              n6c: tuple(y, x) in R or y = x                  by absurd n6b
+            box b6b: assume n6d: x = y
+              n6e: x = x                                      by refl
+              n6f: y = x                                      by rewrite n6d, n6e
+              n6g: tuple(y, x) in R or y = x                  by either n6f
+            box b6c: assume n6h: tuple(y, x) in R
+              n6i: tuple(y, x) in R or y = x                  by either n6h
+            n6: tuple(y, x) in R or y = x                     by cases n5, b6a, b6b, b6c
+          n7: not tuple(x, y) in R -> tuple(y, x) in R or y = x  by intro b4a
+        n8: y in A -> not tuple(x, y) in R -> tuple(y, x) in R or y = x  by intro b3a
+      n9: x in A -> y in A -> not tuple(x, y) in R -> tuple(y, x) in R or y = x  by intro b2a
+    n10: ord_total(R, A) -> x in A -> y in A -> not tuple(x, y) in R -> tuple(y, x) in R or y = x
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_nd: forall R, A, x, y: ord_total(R, A) -> x in A -> y in A
+    -> not (tuple(x, y) in R or x = y) -> tuple(y, x) in R
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: x in A
+        box b3a: assume n3: y in A
+          box b4a: assume n4: not (tuple(x, y) in R or x = y)
+            n5a: ord_total(R, A) and x in A                   by both n1, n2
+            n5b: (ord_total(R, A) and x in A) and y in A      by both n5a, n3
+            n5c: ((((tuple(x, y) in R or x = y) or tuple(y, x) in R) and not (tuple(x, y) in R and x = y))
+                and not (tuple(x, y) in R and tuple(y, x) in R)) and not (x = y and tuple(y, x) in R)
+                by apply prop_tricotomia(R, A, x, y), n5b
+            n5: (tuple(x, y) in R or x = y) or tuple(y, x) in R  by part n5c
+            box b6a: assume n6a: tuple(x, y) in R
+              n6b: tuple(x, y) in R or x = y                  by either n6a
+              n6c: false                                      by apply n4, n6b
+              n6d: tuple(y, x) in R                           by absurd n6c
+            box b6b: assume n6e: x = y
+              n6f: tuple(x, y) in R or x = y                  by either n6e
+              n6g: false                                      by apply n4, n6f
+              n6h: tuple(y, x) in R                           by absurd n6g
+            box b6c: assume n6i: tuple(y, x) in R
+            n6: tuple(y, x) in R                              by cases n5, b6a, b6b, b6c
+          n7: not (tuple(x, y) in R or x = y) -> tuple(y, x) in R  by intro b4a
+        n8: y in A -> not (tuple(x, y) in R or x = y) -> tuple(y, x) in R  by intro b3a
+      n9: x in A -> y in A -> not (tuple(x, y) in R or x = y) -> tuple(y, x) in R  by intro b2a
+    n10: ord_total(R, A) -> x in A -> y in A -> not (tuple(x, y) in R or x = y) -> tuple(y, x) in R
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_m_nd: forall R, A, x, y: ord_total(R, A) -> tuple(x, y) in R
+    -> not (tuple(y, x) in R or y = x)
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R
+        box b3a: assume n3: tuple(y, x) in R or y = x
+          n4: tuple(y, y) in R                                by apply aux_tot_tr_md(R, A, y, x, y), n1, n3, n2
+          n5: not tuple(y, y) in R                            by apply aux_tot_irr(R, A, y), n1
+          n6: false                                           by apply n5, n4
+        n7: not (tuple(y, x) in R or y = x)                   by intro b3a
+      n8: tuple(x, y) in R -> not (tuple(y, x) in R or y = x)  by intro b2a
+    n9: ord_total(R, A) -> tuple(x, y) in R -> not (tuple(y, x) in R or y = x)  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_d_nm: forall R, A, x, y: ord_total(R, A) -> tuple(x, y) in R or x = y
+    -> not tuple(y, x) in R
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R or x = y
+        box b3a: assume n3: tuple(y, x) in R
+          n4: tuple(y, y) in R                                by apply aux_tot_tr_dm(R, A, y, x, y), n1, n3, n2
+          n5: not tuple(y, y) in R                            by apply aux_tot_irr(R, A, y), n1
+          n6: false                                           by apply n5, n4
+        n7: not tuple(y, x) in R                              by intro b3a
+      n8: tuple(x, y) in R or x = y -> not tuple(y, x) in R   by intro b2a
+    n9: ord_total(R, A) -> tuple(x, y) in R or x = y -> not tuple(y, x) in R  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_ne: forall R, A, x, y: ord_total(R, A) -> tuple(x, y) in R -> x != y
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R
+        box b3a: assume n3: x = y
+          n4: tuple(y, y) in R                                by rewrite n3, n2
+          n5: not tuple(y, y) in R                            by apply aux_tot_irr(R, A, y), n1
+          n6: false                                           by apply n5, n4
+        n7: x != y                                            by intro b3a
+      n8: tuple(x, y) in R -> x != y                          by intro b2a
+    n9: ord_total(R, A) -> tuple(x, y) in R -> x != y         by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_en: forall R, A, x, y: ord_total(R, A) -> tuple(x, y) in R -> y != x
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R
+        n3: x != y                                            by apply aux_tot_ne(R, A, x, y), n1, n2
+        box b4a: assume n4a: y = x
+          n4b: y = y                                          by refl
+          n4c: x = y                                          by rewrite n4a, n4b
+          n4d: false                                          by apply n3, n4c
+        n4: y != x                                            by intro b4a
+      n5: tuple(x, y) in R -> y != x                          by intro b2a
+    n6: ord_total(R, A) -> tuple(x, y) in R -> y != x         by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_tot_anti: forall R, A, x, y: ord_total(R, A) -> tuple(x, y) in R or x = y -> tuple(y, x) in R
+    or y = x -> x = y
+proof
+  box b1a: let R, A, x, y
+    box b1b: assume n1: ord_total(R, A)
+      box b2a: assume n2: tuple(x, y) in R or x = y
+        box b3a: assume n3: tuple(y, x) in R or y = x
+          n4: tuple(x, y) in R -> not (tuple(y, x) in R or y = x)  by apply aux_tot_m_nd(R, A, x, y), n1
+          box b5a: assume n5a: tuple(x, y) in R
+            n5b: false                                        by apply n4, n5a, n3
+            n5c: x = y                                        by absurd n5b
+          box b5b: assume n5d: x = y
+          n5: x = y                                           by cases n2, b5a, b5b
+        n6: tuple(y, x) in R or y = x -> x = y                by intro b3a
+      n7: tuple(x, y) in R or x = y -> tuple(y, x) in R or y = x -> x = y  by intro b2a
+    n8: ord_total(R, A) -> tuple(x, y) in R or x = y -> tuple(y, x) in R or y = x -> x = y  by intro b1b
+qed by intro b1a

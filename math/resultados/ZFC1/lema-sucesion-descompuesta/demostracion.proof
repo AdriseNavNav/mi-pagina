@@ -1,0 +1,79 @@
+# lema:sucesion-descompuesta
+# Lema
+theorem lema_sucesion_descompuesta: forall n, s, A: n in omega and app(s, suc(n), A)
+    -> (app(restr(s, n), n, A) and val(s, n) in A) and s = anadir(restr(s, n), val(s, n))
+proof
+  box b1a: let n, s, A
+    box b1b: assume n1: n in omega and app(s, suc(n), A)
+      n2: n in omega                                          by part n1
+      n3: app(s, suc(n), A)                                   by part n1
+      n4: (fun(s) and dom(s) = suc(n)) and im(s) subset A     by apply def app(s, suc(n), A), n3
+      n5: fun(s)                                              by part n4
+      n6: dom(s) = suc(n)                                     by part n4
+      n7: suc(n) = (n cup pair(n, n))                         by def suc(n)
+      n8: n subset (n cup pair(n, n))                         by prop_union_contiene(n, pair(n, n))
+      n9: n subset suc(n)                                     by rewrite n7, n8
+      n10a: app(s, suc(n), A) and n subset suc(n)             by both n3, n9
+      n10: app(restr(s, n), n, A)                             by apply prop_restriccion_aplicacion(s, suc(n), A, n), n10a
+      n11: n in suc(n)                                        by prop_pertenece_sucesor(n)
+      n12a: app(s, suc(n), A) and n in suc(n)                 by both n3, n11
+      n12: val(s, n) in A                                     by apply prop_aplicacion_valor(s, suc(n), A, n), n12a
+      n13: n in omega and app(restr(s, n), n, A)              by both n2, n10
+      n14: exists m: m in omega and app(restr(s, n), m, A)    by witness n for n13
+      n15: restr(s, n) in finseq(A)                           by apply prop_sucesiones_finitas_elementos(restr(s, n), A), n14
+      n16: (fun(restr(s, n)) and dom(restr(s, n)) = n) and im(restr(s, n)) subset A
+          by apply def app(restr(s, n), n, A), n10
+      n17: dom(restr(s, n)) = n                               by part n16
+      n18a: restr(s, n) in finseq(A) and val(s, n) in A       by both n15, n12
+      n18: app(anadir(restr(s, n), val(s, n)), suc(dom(restr(s, n))), A)
+          by apply prop_anadir_aplicacion(restr(s, n), A, val(s, n)), n18a
+      n19: app(anadir(restr(s, n), val(s, n)), suc(n), A)     by rewrite n17, n18
+      n20: (fun(anadir(restr(s, n), val(s, n))) and dom(anadir(restr(s, n), val(s, n))) = suc(n))
+          and im(anadir(restr(s, n), val(s, n))) subset A
+          by apply def app(anadir(restr(s, n), val(s, n)), suc(n), A), n19
+      n21: fun(anadir(restr(s, n), val(s, n)))                by part n20
+      n22: dom(anadir(restr(s, n), val(s, n))) = suc(n)       by part n20
+      n23: dom(s) = dom(anadir(restr(s, n), val(s, n)))       by rewrite n22, n6
+      box b24a: let x
+        box b24b: assume n24: x in dom(s)
+          n25: x in suc(n)                                    by rewrite n6, n24
+          n26: x in n or x = n                                by apply prop_sucesor_elementos(n, x), n25
+          box b27a: assume n27: x in n
+            n28: x in dom(restr(s, n))                        by rewrite n17, n27
+            n29a: (restr(s, n) in finseq(A) and val(s, n) in A) and x in dom(restr(s, n))  by both n18a, n28
+            n29: val(anadir(restr(s, n), val(s, n)), x) = val(restr(s, n), x)
+                by apply prop_anadir_anteriores(restr(s, n), A, val(s, n), x), n29a
+            n30a: fun(s) and x in dom(s)                      by both n5, n24
+            n30b: (fun(s) and x in dom(s)) and x in n         by both n30a, n27
+            n30: val(restr(s, n), x) = val(s, x)              by apply prop_restriccion_valor(s, x, n), n30b
+            n31a: val(s, x) = val(s, x)                       by refl
+            n31b: val(s, x) = val(restr(s, n), x)             by rewrite n30, n31a
+            n31: val(s, x) = val(anadir(restr(s, n), val(s, n)), x)  by rewrite n29, n31b
+          box b32a: assume n32: x = n
+            n33: val(anadir(restr(s, n), val(s, n)), dom(restr(s, n))) = val(s, n)
+                by apply prop_anadir_ultimo(restr(s, n), A, val(s, n)), n18a
+            n34: val(anadir(restr(s, n), val(s, n)), n) = val(s, n)  by rewrite n17, n33
+            n35: val(s, x) = val(s, x)                        by refl
+            n36a: val(s, x) = val(s, n)                       by rewrite n32, n35
+            n36b: val(s, x) = val(anadir(restr(s, n), val(s, n)), n)  by rewrite n34, n36a
+            n36: val(s, x) = val(anadir(restr(s, n), val(s, n)), x)  by rewrite n32, n36b
+          n37: val(s, x) = val(anadir(restr(s, n), val(s, n)), x)  by cases n26, b27a, b32a
+        n38: x in dom(s) -> val(s, x) = val(anadir(restr(s, n), val(s, n)), x)  by intro b24b
+      n39: forall x: x in dom(s) -> val(s, x) = val(anadir(restr(s, n), val(s, n)), x)  by intro b24a
+      n40a: fun(s) and fun(anadir(restr(s, n), val(s, n)))    by both n5, n21
+      n40b: (fun(s) and fun(anadir(restr(s, n), val(s, n))))
+          and dom(s) = dom(anadir(restr(s, n), val(s, n)))
+          by both n40a, n23
+      n40c: ((fun(s) and fun(anadir(restr(s, n), val(s, n))))
+          and dom(s) = dom(anadir(restr(s, n), val(s, n))))
+          and (forall x: x in dom(s) -> val(s, x) = val(anadir(restr(s, n), val(s, n)), x))
+          by both n40b, n39
+      n40: s = anadir(restr(s, n), val(s, n))
+          by apply teo_ext_funciones(s, anadir(restr(s, n), val(s, n))), n40c
+      n41a: app(restr(s, n), n, A) and val(s, n) in A         by both n10, n12
+      n41: (app(restr(s, n), n, A) and val(s, n) in A) and s = anadir(restr(s, n), val(s, n))
+          by both n41a, n40
+    n42: n in omega and app(s, suc(n), A) -> (app(restr(s, n), n, A) and val(s, n) in A)
+        and s = anadir(restr(s, n), val(s, n))
+        by intro b1b
+qed by intro b1a

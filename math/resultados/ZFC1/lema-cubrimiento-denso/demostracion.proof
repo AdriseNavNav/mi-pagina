@@ -1,0 +1,84 @@
+# lema:cubrimiento-denso
+# Lema
+theorem lema_cubrimiento_denso: forall P, R, p, x, y: ord_cond(P, R)
+    and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R
+    and (forall c, r, q': (tuple(c, r) in x and tuple(q', s) in R) and tuple(q', r) in R
+    -> q' in fuer_per(R, c, y))) -> forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R)
+    and tuple(q, r) in R -> q in fuer_per(R, c, y)
+proof
+  box b1a: let P, R, p, x, y
+    box b1b: assume n1: ord_cond(P, R)
+        and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R
+        and (forall c, r, q': (tuple(c, r) in x and tuple(q', s) in R) and tuple(q', r) in R
+        -> q' in fuer_per(R, c, y)))
+      n2: ord_cond(P, R)                                      by part n1
+      n3: forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R
+          and (forall c, r, q': (tuple(c, r) in x and tuple(q', s) in R) and tuple(q', r) in R
+          -> q' in fuer_per(R, c, y))
+          by part n1
+      box b4a: let c, r, q
+        box b4b: assume n4: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+          n5: tuple(c, r) in x                                by part n4
+          n6: tuple(q, p) in R                                by part n4
+          n7: tuple(q, r) in R                                by part n4
+          n8a: ord_cond(P, R) and tuple(q, p) in R            by both n2, n6
+          n8: q in P and p in P                               by apply lema_condiciones_relacionadas(P, R, q, p), n8a
+          n9: q in P                                          by part n8
+          box b10a: let e
+            box b10b: assume n10: tuple(e, q) in R
+              n11a: ord_cond(P, R) and tuple(e, q) in R       by both n2, n10
+              n11b: (ord_cond(P, R) and tuple(e, q) in R) and tuple(q, p) in R  by both n11a, n6
+              n11: tuple(e, p) in R                           by apply prop_condicion_transitiva(P, R, e, q, p), n11b
+              n12: tuple(e, p) in R -> exists s: tuple(s, e) in R
+                  and (forall c, r, q: (tuple(c, r) in x and tuple(q, s) in R) and tuple(q, r) in R
+                  -> q in fuer_per(R, c, y))
+                  by n3(e)
+              n13: exists s: tuple(s, e) in R
+                  and (forall c, r, q: (tuple(c, r) in x and tuple(q, s) in R) and tuple(q, r) in R
+                  -> q in fuer_per(R, c, y))
+                  by apply n12, n11
+              box b14a: let s; assume n14: tuple(s, e) in R
+                  and (forall c, r, q: (tuple(c, r) in x and tuple(q, s) in R) and tuple(q, r) in R
+                  -> q in fuer_per(R, c, y))
+                n15: tuple(s, e) in R                         by part n14
+                n16: forall c, r, q: (tuple(c, r) in x and tuple(q, s) in R) and tuple(q, r) in R
+                    -> q in fuer_per(R, c, y)
+                    by part n14
+                n17a: ord_cond(P, R) and tuple(s, e) in R     by both n2, n15
+                n17: s in P and e in P                        by apply lema_condiciones_relacionadas(P, R, s, e), n17a
+                n18: s in P                                   by part n17
+                n19a: ord_cond(P, R) and s in P               by both n2, n18
+                n19: tuple(s, s) in R                         by apply prop_condicion_reflexiva(P, R, s), n19a
+                n20a: (ord_cond(P, R) and tuple(s, e) in R) and tuple(e, q) in R  by both n17a, n10
+                n20: tuple(s, q) in R                         by apply prop_condicion_transitiva(P, R, s, e, q), n20a
+                n21a: ord_cond(P, R) and tuple(s, q) in R     by both n2, n20
+                n21b: (ord_cond(P, R) and tuple(s, q) in R) and tuple(q, r) in R  by both n21a, n7
+                n21: tuple(s, r) in R                         by apply prop_condicion_transitiva(P, R, s, q, r), n21b
+                n22: (tuple(c, r) in x and tuple(s, s) in R) and tuple(s, r) in R -> s in fuer_per(R, c, y)
+                    by n16(c, r, s)
+                n23a: tuple(c, r) in x and tuple(s, s) in R   by both n5, n19
+                n23b: (tuple(c, r) in x and tuple(s, s) in R) and tuple(s, r) in R  by both n23a, n21
+                n23c: s in fuer_per(R, c, y)                  by apply n22, n23b
+                n23: tuple(s, e) in R and s in fuer_per(R, c, y)  by both n15, n23c
+                n24: exists s: tuple(s, e) in R and s in fuer_per(R, c, y)  by witness s for n23
+              n25: exists s: tuple(s, e) in R and s in fuer_per(R, c, y)  by obtain n13, b14a
+            n26: tuple(e, q) in R -> exists s: tuple(s, e) in R and s in fuer_per(R, c, y)  by intro b10b
+          n27: forall e: tuple(e, q) in R -> exists s: tuple(s, e) in R and s in fuer_per(R, c, y)
+              by intro b10a
+          n28a: ord_cond(P, R) and q in P                     by both n2, n9
+          n28b: (ord_cond(P, R) and q in P)
+              and (forall e: tuple(e, q) in R -> exists s: tuple(s, e) in R and s in fuer_per(R, c, y))
+              by both n28a, n27
+          n28: q in fuer_per(R, c, y)                         by apply prop_fuerza_pertenencia_densa(P, R, q, c, y), n28b
+        n29: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> q in fuer_per(R, c, y)
+            by intro b4b
+      n30: forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, y)
+          by intro b4a
+    n31: ord_cond(P, R)
+        and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R
+        and (forall c, r, q': (tuple(c, r) in x and tuple(q', s) in R) and tuple(q', r) in R
+        -> q' in fuer_per(R, c, y))) -> forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R)
+        and tuple(q, r) in R -> q in fuer_per(R, c, y)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,48 @@
+# prop:orden-inverso-par
+# Proposición
+theorem prop_orden_inverso_par: forall p, q, A: tuple(p, q) in ord_inv(A) <-> (p in A and q in A)
+    and q subset p
+proof
+  box b1a: let p, q, A
+    n1: ord_inv(A) = sep{w => exists x, y: w = tuple(x, y) and y subset x}(prod(A, A))  by def ord_inv(A)
+    n2: tuple(p, q) in sep{w => exists x, y: w = tuple(x, y) and y subset x}(prod(A, A))
+        <-> tuple(p, q) in prod(A, A) and (exists x, y: tuple(p, q) = tuple(x, y) and y subset x)
+        by prop_separacion_elementos{x => exists x', y: x = tuple(x', y) and y subset x'}(prod(A, A),
+            tuple(p, q))
+    n3: tuple(p, q) in ord_inv(A) <-> tuple(p, q) in prod(A, A)
+        and (exists x, y: tuple(p, q) = tuple(x, y) and y subset x)
+        by rewrite n1, n2
+    n4: tuple(p, q) in prod(A, A) <-> p in A and q in A       by prop_par_en_producto(A, A, p, q)
+    box b5a: assume n5: exists x, y: tuple(p, q) = tuple(x, y) and y subset x
+      box b6a: let x, y; assume n6: tuple(p, q) = tuple(x, y) and y subset x
+        n7: tuple(p, q) = tuple(x, y)                         by part n6
+        n8: y subset x                                        by part n6
+        n9: p = x and q = y                                   by apply teo_par_ordenado(p, q, x, y), n7
+        n10: p = x                                            by part n9
+        n11: q = y                                            by part n9
+        n12a: q subset x                                      by rewrite n11, n8
+        n12: q subset p                                       by rewrite n10, n12a
+      n13: q subset p                                         by obtain n5, b6a
+    box b14a: assume n14: q subset p
+      n15: tuple(p, q) = tuple(p, q)                          by refl
+      n16: tuple(p, q) = tuple(p, q) and q subset p           by both n15, n14
+      n17: exists x, y: tuple(p, q) = tuple(x, y) and y subset x  by witness p, q for n16
+    n18: (exists x, y: tuple(p, q) = tuple(x, y) and y subset x) <-> q subset p  by iff b5a, b14a
+    box b19a: assume n19a: tuple(p, q) in ord_inv(A)
+      n19b: tuple(p, q) in prod(A, A) and (exists x, y: tuple(p, q) = tuple(x, y) and y subset x)
+          by apply n3, n19a
+      n19c: tuple(p, q) in prod(A, A)                         by part n19b
+      n19d: p in A and q in A                                 by apply n4, n19c
+      n19e: exists x, y: tuple(p, q) = tuple(x, y) and y subset x  by part n19b
+      n19f: q subset p                                        by apply n18, n19e
+      n19g: (p in A and q in A) and q subset p                by both n19d, n19f
+    box b19b: assume n19h: (p in A and q in A) and q subset p
+      n19i: p in A and q in A                                 by part n19h
+      n19j: tuple(p, q) in prod(A, A)                         by apply n4, n19i
+      n19k: q subset p                                        by part n19h
+      n19l: exists x, y: tuple(p, q) = tuple(x, y) and y subset x  by apply n18, n19k
+      n19m: tuple(p, q) in prod(A, A) and (exists x, y: tuple(p, q) = tuple(x, y) and y subset x)
+          by both n19j, n19l
+      n19n: tuple(p, q) in ord_inv(A)                         by apply n3, n19m
+    n19: tuple(p, q) in ord_inv(A) <-> (p in A and q in A) and q subset p  by iff b19a, b19b
+qed by intro b1a

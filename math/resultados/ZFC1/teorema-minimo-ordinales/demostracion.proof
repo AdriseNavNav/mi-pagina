@@ -1,0 +1,84 @@
+# teo:minimo-ordinales
+# Teorema (Principio del mínimo para ordinales)
+theorem teo_minimo_ordinales[P(_)]: (exists alpha: ordinal(alpha) and P(alpha)) -> exists alpha:
+    (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+proof
+  box b1a: assume n1: exists alpha: ordinal(alpha) and P(alpha)
+    box b2a: let alpha; assume n2: ordinal(alpha) and P(alpha)
+      n3: ordinal(alpha)                                      by part n2
+      n4: (forall beta: beta in alpha -> not P(beta)) or not (forall beta: beta in alpha -> not P(beta))
+          by ej_tercio_excluso{forall beta: beta in alpha -> not P(beta)}
+      box b5a: assume n5: forall beta: beta in alpha -> not P(beta)
+        n6: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))  by both n2, n5
+        n7: exists alpha: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+            by witness alpha for n6
+      box b8a: assume n8: not (forall beta: beta in alpha -> not P(beta))
+        n9: exists beta: not (beta in alpha -> not P(beta))
+            by apply prop_der_neg_forall{x => x in alpha -> not P(x)}, n8
+        box b10a: let beta; assume n10: not (beta in alpha -> not P(beta))
+          box b11a: assume n11a: not beta in alpha
+            box b11b: assume n11b: beta in alpha
+              n11c: false                                     by apply n11a, n11b
+              n11d: not P(beta)                               by absurd n11c
+            n11e: beta in alpha -> not P(beta)                by intro b11b
+            n11f: false                                       by apply n10, n11e
+          n11g: beta in alpha                                 by contradiction b11a
+          box b11c: assume n11h: not P(beta)
+            box b11d: assume n11i: beta in alpha
+              n11j: not P(beta)                               by n11h
+            n11k: beta in alpha -> not P(beta)                by intro b11d
+            n11l: false                                       by apply n10, n11k
+          n11m: P(beta)                                       by contradiction b11c
+          n11: beta in alpha and P(beta)                      by both n11g, n11m
+          n12: beta in sep{xi => P(xi)}(alpha)
+              by apply prop_separacion_elementos{x => P(x)}(alpha, beta), n11
+          n13: exists z: z in sep{xi => P(xi)}(alpha)         by witness beta for n12
+        n14: exists z: z in sep{xi => P(xi)}(alpha)           by obtain n9, b10a
+        n15: sep{xi => P(xi)}(alpha) != empty                 by apply prop_no_vacio(sep{xi => P(xi)}(alpha)), n14
+        n16: sep{xi => P(xi)}(alpha) subset alpha             by lema_separacion_contenida{x, y => P(x)}(alpha)
+        n17a: ordinal(alpha) and sep{xi => P(xi)}(alpha) subset alpha  by both n3, n16
+        n17: (ordinal(alpha) and sep{xi => P(xi)}(alpha) subset alpha) and sep{xi => P(xi)}(alpha) != empty
+            by both n17a, n15
+        n18: exists m: m in sep{xi => P(xi)}(alpha)
+            and (forall x: x in sep{xi => P(xi)}(alpha) -> not x in m)
+            by apply prop_ordinal_minimo(alpha, sep{xi => P(xi)}(alpha)), n17
+        box b19a: let m; assume n19: m in sep{xi => P(xi)}(alpha)
+            and (forall x: x in sep{xi => P(xi)}(alpha) -> not x in m)
+          n20: m in sep{xi => P(xi)}(alpha)                   by part n19
+          n21: forall x: x in sep{xi => P(xi)}(alpha) -> not x in m  by part n19
+          n22: m in alpha and P(m)                            by apply prop_separacion_elementos{x => P(x)}(alpha, m), n20
+          n23a: m in alpha                                    by part n22
+          n23: ordinal(alpha) and m in alpha                  by both n3, n23a
+          n24: ordinal(m)                                     by apply lem_elemento_ordinal(alpha, m), n23
+          box b25a: let beta
+            n25: beta in sep{xi => P(xi)}(alpha) -> not beta in m  by n21(beta)
+            n26: beta in sep{xi => P(xi)}(alpha) <-> beta in alpha and P(beta)
+                by prop_separacion_elementos{x => P(x)}(alpha, beta)
+            n27: (ordinal(alpha) and beta in m) and m in alpha -> beta in alpha
+                by prop_orden_ordinal_transitivo(alpha, beta, m)
+            box b28a: assume n28a: beta in m
+              box b28b: assume n28b: P(beta)
+                n28c: ordinal(alpha) and beta in m            by both n3, n28a
+                n28d: (ordinal(alpha) and beta in m) and m in alpha  by both n28c, n23a
+                n28e: beta in alpha                           by apply n27, n28d
+                n28f: beta in alpha and P(beta)               by both n28e, n28b
+                n28g: beta in sep{xi => P(xi)}(alpha)         by apply n26, n28f
+                n28h: false                                   by apply n25, n28g, n28a
+              n28i: not P(beta)                               by intro b28b
+            n28: beta in m -> not P(beta)                     by intro b28a
+          n29: forall beta: beta in m -> not P(beta)          by intro b25a
+          n30a: P(m)                                          by part n22
+          n30b: ordinal(m) and P(m)                           by both n24, n30a
+          n30: (ordinal(m) and P(m)) and (forall beta: beta in m -> not P(beta))  by both n30b, n29
+          n31: exists alpha: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+              by witness m for n30
+        n32: exists alpha: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+            by obtain n18, b19a
+      n33: exists alpha: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+          by cases n4, b5a, b8a
+    n34: exists alpha: (ordinal(alpha) and P(alpha)) and (forall beta: beta in alpha -> not P(beta))
+        by obtain n1, b2a
+  n35: (exists alpha: ordinal(alpha) and P(alpha)) -> exists alpha: (ordinal(alpha) and P(alpha))
+      and (forall beta: beta in alpha -> not P(beta))
+      by intro b1a
+qed by n35

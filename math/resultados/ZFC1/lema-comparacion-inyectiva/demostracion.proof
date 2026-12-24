@@ -1,0 +1,37 @@
+# lema:comparacion-inyectiva
+# Lema
+theorem lema_comparacion_inyectiva: forall R, A, Q, B: buen_orden(R, A) and buen_orden(Q, B)
+    -> iny(sep{x => exists x', y: x = tuple(x', y)
+    and isomorfos(pred(A, x', R), R, pred(B, y, Q), Q)}(prod(A, B)))
+proof
+  box b1a: let R, A, Q, B
+    box b1b: assume n1: buen_orden(R, A) and buen_orden(Q, B)
+      n2: buen_orden(R, A)                                    by part n1
+      n3: buen_orden(Q, B)                                    by part n1
+      n4: fun(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+          by apply lema_comparacion_funcion(Q, B, A, R), n3
+      n5: fun(sep{x => exists x', y: x = tuple(x', y)
+          and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)))
+          by apply lema_comparacion_funcion(R, A, B, Q), n2
+      n6: inversa(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) = sep{x => exists x', y:
+          x = tuple(x', y) and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A))
+          by lema_comparacion_inversa(A, R, B, Q)
+      n7: fun(inversa(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))))
+          by rewrite n6, n5
+      n8: iny(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+          <-> fun(inversa(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))))
+          by apply prop_inversa_funcion(sep{p => exists x, y: p = tuple(x, y)
+              and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))), n4
+      n9: iny(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+          by apply n8, n7
+    n10: buen_orden(R, A) and buen_orden(Q, B)
+        -> iny(sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,52 @@
+# lema:inversa-composicion-izq
+# Lema
+theorem lema_inversa_composicion_izq: forall f, A: iny(f) and dom(f) = A -> comp(inversa(f), f) = id(A)
+proof
+  box b1a: let f, A
+    box b1b: assume n1: iny(f) and dom(f) = A
+      n2: iny(f)                                              by part n1
+      n3: dom(f) = A                                          by part n1
+      n4: fun(f) and (forall u, c, b: tuple(u, b) in f and tuple(c, b) in f -> u = c)
+          by apply def iny(f), n2
+      n5: fun(f)                                              by part n4
+      n6: forall u, c, b: tuple(u, b) in f and tuple(c, b) in f -> u = c  by part n4
+      n7: rel(comp(inversa(f), f))                            by prop_composicion_relacion(inversa(f), f)
+      n8: rel(id(A))                                          by prop_identidad_relacion(A)
+      box b9a: let x, z
+        box b9b: assume n9: tuple(x, z) in comp(inversa(f), f)
+          n10: exists y: tuple(x, y) in f and tuple(y, z) in inversa(f)
+              by apply prop_composicion_par(inversa(f), f, x, z), n9
+          box b11a: let y; assume n11: tuple(x, y) in f and tuple(y, z) in inversa(f)
+            n12: tuple(x, y) in f                             by part n11
+            n13: tuple(y, z) in inversa(f)                    by part n11
+            n14: tuple(z, y) in f                             by apply prop_inversa_par(f, z, y), n13
+            n15: tuple(x, y) in f and tuple(z, y) in f -> x = z  by n6(x, z, y)
+            n16a: tuple(x, y) in f and tuple(z, y) in f       by both n12, n14
+            n16: x = z                                        by apply n15, n16a
+            n17: x in dom(f) and y in im(f)                   by apply prop_componentes_dominio_imagen(f, x, y), n12
+            n18: x in dom(f)                                  by part n17
+            n19: x in A                                       by rewrite n3, n18
+            n20: x in A and x = z                             by both n19, n16
+            n21: tuple(x, z) in id(A)                         by apply prop_identidad_par(A, x, z), n20
+          n22: tuple(x, z) in id(A)                           by obtain n10, b11a
+        box b23a: assume n23: tuple(x, z) in id(A)
+          n24: x in A and x = z                               by apply prop_identidad_par(A, x, z), n23
+          n25: x in A                                         by part n24
+          n26: x = z                                          by part n24
+          n27: x in dom(f)                                    by rewrite n3, n25
+          n28a: fun(f) and x in dom(f)                        by both n5, n27
+          n28: tuple(x, val(f, x)) in f                       by apply prop_valor_par(f, x), n28a
+          n29: tuple(val(f, x), x) in inversa(f)              by apply prop_inversa_par(f, x, val(f, x)), n28
+          n30: tuple(x, val(f, x)) in f and tuple(val(f, x), x) in inversa(f)  by both n28, n29
+          n31: exists y: tuple(x, y) in f and tuple(y, x) in inversa(f)  by witness val(f, x) for n30
+          n32: tuple(x, x) in comp(inversa(f), f)             by apply prop_composicion_par(inversa(f), f, x, x), n31
+          n33: tuple(x, z) in comp(inversa(f), f)             by rewrite n26, n32
+        n34: tuple(x, z) in comp(inversa(f), f) <-> tuple(x, z) in id(A)  by iff b9b, b23a
+      n35: forall x, z: tuple(x, z) in comp(inversa(f), f) <-> tuple(x, z) in id(A)  by intro b9a
+      n36a: rel(comp(inversa(f), f)) and rel(id(A))           by both n7, n8
+      n36b: (rel(comp(inversa(f), f)) and rel(id(A)))
+          and (forall x, z: tuple(x, z) in comp(inversa(f), f) <-> tuple(x, z) in id(A))
+          by both n36a, n35
+      n36: comp(inversa(f), f) = id(A)                        by apply teo_relacion_extensional(comp(inversa(f), f), id(A)), n36b
+    n37: iny(f) and dom(f) = A -> comp(inversa(f), f) = id(A)  by intro b1b
+qed by intro b1a

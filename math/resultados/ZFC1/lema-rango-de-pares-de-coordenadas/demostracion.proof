@@ -1,0 +1,69 @@
+# lema:rango-de-pares-de-coordenadas
+# Lema
+theorem lema_rango_de_pares_de_coordenadas: forall c, r, x, d, t, y: tuple(c, r) in x and tuple(d, t) in y
+    -> rango(tuple(c, d)) in rango(tuple(x, y))
+proof
+  box b1a: let c, r, x, d, t, y
+    box b1b: assume n1: tuple(c, r) in x and tuple(d, t) in y
+      n2: tuple(c, r) in x                                    by part n1
+      n3: tuple(d, t) in y                                    by part n1
+      n4: rango(c) in rango(x)                                by apply lema_rango_de_coordenada(c, r, x), n2
+      n5: rango(d) in rango(y)                                by apply lema_rango_de_coordenada(d, t, y), n3
+      n6: bien_fundado(x)                                     by teo_todo_bien_fundado(x)
+      n7: bien_fundado(y)                                     by teo_todo_bien_fundado(y)
+      n8: bien_fundado(c)                                     by teo_todo_bien_fundado(c)
+      n9: bien_fundado(d)                                     by teo_todo_bien_fundado(d)
+      n10a: bien_fundado(x) and bien_fundado(y)               by both n6, n7
+      n10: rango(tuple(x, y)) = suc(suc(rango(x) cup rango(y)))
+          by apply prop_rango_de_par_ordenado(x, y), n10a
+      n11a: bien_fundado(c) and bien_fundado(d)               by both n8, n9
+      n11: rango(tuple(c, d)) = suc(suc(rango(c) cup rango(d)))
+          by apply prop_rango_de_par_ordenado(c, d), n11a
+      n12: ordinal(rango(x))                                  by prop_rango_ordinal(x)
+      n13: ordinal(rango(y))                                  by prop_rango_ordinal(y)
+      n14: ordinal(rango(c))                                  by prop_rango_ordinal(c)
+      n15: ordinal(rango(d))                                  by prop_rango_ordinal(d)
+      n16a: ordinal(rango(x)) and ordinal(rango(y))           by both n12, n13
+      n16: ordinal(rango(x) cup rango(y))                     by apply prop_union_dos_ordinales(rango(x), rango(y)), n16a
+      n17: rango(x) <= (rango(x) cup rango(y)) and rango(y) <= (rango(x) cup rango(y))
+          by apply prop_union_dos_ordinales_cotas(rango(x), rango(y)), n16a
+      n18: rango(x) <= (rango(x) cup rango(y))                by part n17
+      n19: rango(y) <= (rango(x) cup rango(y))                by part n17
+      n20a: ordinal(rango(c)) and ordinal(rango(d))           by both n14, n15
+      n20: (rango(c) cup rango(d)) = rango(c) or (rango(c) cup rango(d)) = rango(d)
+          by apply prop_union_dos_ordinales_es_uno(rango(c), rango(d)), n20a
+      box b21a: assume n21: (rango(c) cup rango(d)) = rango(c)
+        n22a: rango(c) < rango(x)                             by apply def <(rango(c), rango(x)), n4
+        n22b: rango(c) < (rango(x) cup rango(y))
+            by apply aux_odn_tr_dm(rango(x) cup rango(y), rango(c), rango(x)), n16, n22a, n18
+        n22: rango(c) in (rango(x) cup rango(y))              by apply def <(rango(c), rango(x) cup rango(y)), n22b
+        n23: (rango(c) cup rango(d)) in (rango(x) cup rango(y))  by rewrite n21, n22
+      box b24a: assume n24: (rango(c) cup rango(d)) = rango(d)
+        n25a: rango(d) < rango(y)                             by apply def <(rango(d), rango(y)), n5
+        n25b: rango(d) < (rango(x) cup rango(y))
+            by apply aux_odn_tr_dm(rango(x) cup rango(y), rango(d), rango(y)), n16, n25a, n19
+        n25: rango(d) in (rango(x) cup rango(y))              by apply def <(rango(d), rango(x) cup rango(y)), n25b
+        n26: (rango(c) cup rango(d)) in (rango(x) cup rango(y))  by rewrite n24, n25
+      n27: (rango(c) cup rango(d)) in (rango(x) cup rango(y))  by cases n20, b21a, b24a
+      n28: ordinal(rango(c) cup rango(d))                     by apply prop_union_dos_ordinales(rango(c), rango(d)), n20a
+      n29a: (rango(c) cup rango(d)) < (rango(x) cup rango(y))
+          by apply def <(rango(c) cup rango(d), rango(x) cup rango(y)), n27
+      n29b: suc(rango(c) cup rango(d)) <= (rango(x) cup rango(y))
+          by apply aux_odn_suc(rango(x) cup rango(y), rango(c) cup rango(d)), n16, n29a
+      n29c: ordinal(suc(rango(x) cup rango(y)))               by apply prop_sucesor_ordinal(rango(x) cup rango(y)), n16
+      n29d: suc(rango(c) cup rango(d)) < suc(rango(x) cup rango(y))
+          by apply aux_odn_tr_md(suc(rango(x) cup rango(y)), suc(rango(c) cup rango(d)),
+              rango(x) cup rango(y)), n29c, n29b, prop_menor_que_sucesor(rango(x) cup rango(y))
+      n29e: suc(suc(rango(c) cup rango(d))) <= suc(rango(x) cup rango(y))
+          by apply aux_odn_suc(suc(rango(x) cup rango(y)), suc(rango(c) cup rango(d))), n29c, n29d
+      n29f: ordinal(suc(suc(rango(x) cup rango(y))))
+          by apply prop_sucesor_ordinal(suc(rango(x) cup rango(y))), n29c
+      n29g: suc(suc(rango(c) cup rango(d))) < suc(suc(rango(x) cup rango(y)))
+          by apply aux_odn_tr_md(suc(suc(rango(x) cup rango(y))), suc(suc(rango(c) cup rango(d))),
+              suc(rango(x) cup rango(y))), n29f, n29e, prop_menor_que_sucesor(suc(rango(x) cup rango(y)))
+      n29: suc(suc(rango(c) cup rango(d))) in suc(suc(rango(x) cup rango(y)))
+          by apply def <(suc(suc(rango(c) cup rango(d))), suc(suc(rango(x) cup rango(y)))), n29g
+      n30a: rango(tuple(c, d)) in suc(suc(rango(x) cup rango(y)))  by rewrite n11, n29
+      n30: rango(tuple(c, d)) in rango(tuple(x, y))           by rewrite n10, n30a
+    n31: tuple(c, r) in x and tuple(d, t) in y -> rango(tuple(c, d)) in rango(tuple(x, y))  by intro b1b
+qed by intro b1a

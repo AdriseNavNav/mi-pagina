@@ -1,0 +1,58 @@
+# lema:recursion-inyectiva
+# Lema
+theorem lema_recursion_inyectiva: forall h, A, a, f:
+    (((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+    and ((app(f, omega, A) and val(f, 0) = a)
+    and (forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n)))) -> iny(f)
+proof
+  box b1a: let h, A, a, f
+    box b1b: assume n1: (((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+        and ((app(f, omega, A) and val(f, 0) = a)
+        and (forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n))))
+      n2: app(f, omega, A)                                    by part n1
+      n3: (fun(f) and dom(f) = omega) and im(f) subset A      by apply def app(f, omega, A), n2
+      n4: fun(f)                                              by part n3
+      n5: dom(f) = omega                                      by part n3
+      n6: forall n: n in omega -> forall m: m in omega -> m < n -> val(f, m) != val(f, n)
+          by apply lema_recursion_distintos(h, A, a, f), n1
+      box b7a: let u, v
+        box b7b: assume n7: (u in dom(f) and v in dom(f)) and val(f, u) = val(f, v)
+          n8: u in dom(f)                                     by part n7
+          n9: v in dom(f)                                     by part n7
+          n10: val(f, u) = val(f, v)                          by part n7
+          n11: u in omega                                     by rewrite n5, n8
+          n12: v in omega                                     by rewrite n5, n9
+          n13a: u in omega and v in omega                     by both n11, n12
+          n13: (u < v or u = v) or v < u                      by apply teo_tricotomia(u, v), n13a
+          n14: v in omega -> forall m: m in omega -> m < v -> val(f, m) != val(f, v)  by n6(v)
+          n15: forall m: m in omega -> m < v -> val(f, m) != val(f, v)  by apply n14, n12
+          n16: u in omega -> u < v -> val(f, u) != val(f, v)  by n15(u)
+          box b17a: assume n17a: u < v
+            n17b: false                                       by apply n16, n11, n17a, n10
+          n17: not u < v                                      by intro b17a
+          n18: u in omega -> forall m: m in omega -> m < u -> val(f, m) != val(f, u)  by n6(u)
+          n19: forall m: m in omega -> m < u -> val(f, m) != val(f, u)  by apply n18, n11
+          n20: v in omega -> v < u -> val(f, v) != val(f, u)  by n19(v)
+          n21: val(f, v) = val(f, v)                          by refl
+          n22: val(f, v) = val(f, u)                          by rewrite n10, n21
+          box b23a: assume n23a: v < u
+            n23b: false                                       by apply n20, n12, n23a, n22
+          n23: not v < u                                      by intro b23a
+          box b24a: assume n24a: u < v
+            n24b: false                                       by apply n17, n24a
+            n24c: u = v                                       by absurd n24b
+          box b24b: assume n24d: u = v
+          box b24c: assume n24e: v < u
+            n24f: false                                       by apply n23, n24e
+            n24g: u = v                                       by absurd n24f
+          n24: u = v                                          by cases n13, b24a, b24b, b24c
+        n25: (u in dom(f) and v in dom(f)) and val(f, u) = val(f, v) -> u = v  by intro b7b
+      n26: forall u, v: (u in dom(f) and v in dom(f)) and val(f, u) = val(f, v) -> u = v  by intro b7a
+      n27: iny(f) <-> forall u, v: (u in dom(f) and v in dom(f)) and val(f, u) = val(f, v) -> u = v
+          by apply prop_inyectiva_valores(f), n4
+      n28: iny(f)                                             by apply n27, n26
+    n29: (((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+        and ((app(f, omega, A) and val(f, 0) = a)
+        and (forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n)))) -> iny(f)
+        by intro b1b
+qed by intro b1a

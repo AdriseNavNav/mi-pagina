@@ -1,0 +1,63 @@
+# prop:orden-producto-refleja
+# Proposición
+theorem prop_orden_producto_refleja: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y, z:
+    (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+    and tuple(cero_A, z) in menor_A)
+    and tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))) in menor_A -> tuple(x, y) in menor_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y, z
+    box b1b: assume n1:
+        (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and tuple(cero_A, z) in menor_A)
+        and tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))) in menor_A
+      n2: tuple(cero_A, z) in menor_A                         by part n1
+      n3: tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))) in menor_A  by part n1
+      box b4a: assume n4: not tuple(x, y) in menor_A
+        n5a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+        n5b: anillo(A, mas_A, por_A, cero_A, uno_A)
+            by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n5a
+        n5c: grupo(A, mas_A, cero_A)                          by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n5b
+        n5d: grupo_ord(A, mas_A, cero_A, menor_A)
+            by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n5a
+        n5e: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+            and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+            by apply def grupo_ord(A, mas_A, cero_A, menor_A), n5d
+        n5f: ord_total(menor_A, A)                            by part n5e
+        n5g: x in A                                           by part n1
+        n5h: y in A                                           by part n1
+        n5i: tuple(y, x) in menor_A or y = x                  by apply aux_tot_nm(menor_A, A, x, y), n5f, n5g, n5h, n4
+        n5j: tuple(cero_A, z) in menor_A or cero_A = z        by either n2
+        n5k: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, z) in menor_A  by both n5d, n2
+        n5l: cero_A in A and z in A
+            by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A, z), n5k
+        n5m: z in A                                           by part n5l
+        n5n: tuple(val(por_A, tuple(y, z)), val(por_A, tuple(x, z))) in menor_A
+            or val(por_A, tuple(y, z)) = val(por_A, tuple(x, z))
+            by apply aux_ao_rd(A, mas_A, por_A, cero_A, uno_A, menor_A, y, x, z), n5a, n5h, n5g, n5m, n5i,
+                n5j
+        n5o: val(por_A, tuple(y, z)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, y, z), n5b, n5h, n5m
+        n5p: tuple(val(mas_A, tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z)))),
+            val(mas_A, tuple(val(por_A, tuple(y, z)), val(por_A, tuple(x, z))))) in menor_A
+            by apply aux_go_md(A, mas_A, cero_A, menor_A, val(por_A, tuple(y, z)),
+                val(por_A, tuple(x, z)), val(por_A, tuple(y, z)), val(por_A, tuple(x, z))), n5d, n5o, n3,
+                n5n
+        n5q: val(por_A, tuple(x, z)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x, z), n5b, n5g, n5m
+        n5r: val(mas_A, tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z)))) = val(mas_A,
+            tuple(val(por_A, tuple(y, z)), val(por_A, tuple(x, z))))
+            by apply aux_gr_co(A, mas_A, cero_A, val(por_A, tuple(x, z)), val(por_A, tuple(y, z))), n5c,
+                n5q, n5o
+        n5s: tuple(val(mas_A, tuple(val(por_A, tuple(y, z)), val(por_A, tuple(x, z)))),
+            val(mas_A, tuple(val(por_A, tuple(y, z)), val(por_A, tuple(x, z))))) in menor_A
+            by rewrite n5r, n5p
+        n5: false
+            by apply aux_tot_irr(menor_A, A,
+                val(mas_A, tuple(val(por_A, tuple(y, z)), val(por_A, tuple(x, z))))), n5f, n5s
+      n6: tuple(x, y) in menor_A                              by contradiction b4a
+    n7: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and tuple(cero_A, z) in menor_A)
+        and tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))) in menor_A -> tuple(x, y) in menor_A
+        by intro b1b
+qed by intro b1a

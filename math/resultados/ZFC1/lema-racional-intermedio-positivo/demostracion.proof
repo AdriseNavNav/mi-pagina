@@ -1,0 +1,142 @@
+# lema:racional-intermedio-positivo
+# Lema
+theorem lema_racional_intermedio_positivo: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y:
+    (cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_A)
+    and tuple(cero_A, y) in menor_A -> exists q:
+    ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+    and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+    and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y
+    box b1b: assume n1: (cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_A)
+        and tuple(cero_A, y) in menor_A
+      n2: tuple(x, y) in menor_A                              by part n1
+      n3: tuple(cero_A, y) in menor_A                         by part n1
+      n4a: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n4b: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply prop_arquimediano_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n4: rac_en(A, mas_A, por_A, cero_A, uno_A, cero_QQ) = cero_A
+          by apply prop_racional_cuerpo_cero(A, mas_A, por_A, cero_A, uno_A, menor_A), n4b
+      n5a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4b
+      n5b: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n5a
+      n5c: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(x, y) in menor_A  by both n5b, n2
+      n5d: x in A and y in A                                  by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, x, y), n5c
+      n5e: x in A                                             by part n5d
+      n5f: grupo_ord(A, mas_A, cero_A, menor_A) and x in A    by both n5b, n5e
+      n5g: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, y) in menor_A  by both n5b, n3
+      n5h: cero_A in A and y in A
+          by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A, y), n5g
+      n5i: cero_A in A                                        by part n5h
+      n5j: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and cero_A in A  by both n5f, n5i
+      n5: tuple(x, cero_A) in menor_A or (tuple(cero_A, x) in menor_A or cero_A = x)
+          by apply prop_grupoord_comparacion(A, mas_A, cero_A, menor_A, x, cero_A), n5j
+      box b6a: assume n6: tuple(x, cero_A) in menor_A
+        n7a: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(cero_A, y) in menor_A
+            by both n4a, n3
+        n7: exists q: (q in QQ and tuple(cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+            and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+            by apply teo_racionales_densos(A, mas_A, por_A, cero_A, uno_A, menor_A, cero_A, y), n7a
+        box b8a: let q; assume n8:
+            (q in QQ and tuple(cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+            and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+          n9: tuple(cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A  by part n8
+          n10a: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+              and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+              by apply def grupo_ord(A, mas_A, cero_A, menor_A), n5b
+          n10b: ord_total(menor_A, A)                         by part n10a
+          n10: tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A
+              by apply aux_tot_tr(menor_A, A, x, cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, q)), n10b,
+                  n6, n9
+          n11: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, cero_QQ),
+              rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A
+              by rewrite n4, n9
+          n12a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and cero_QQ in QQ
+              by both n4b, prop_cero_en_Q
+          n12b: q in QQ                                       by part n8
+          n12c: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and cero_QQ in QQ) and q in QQ
+              by both n12a, n12b
+          n12: tuple(cero_QQ, q) in menor_QQ
+              by apply prop_racional_cuerpo_orden(A, mas_A, por_A, cero_A, uno_A, menor_A, cero_QQ, q),
+                  n12c, n11
+          n13a: q in QQ and tuple(cero_QQ, q) in menor_QQ     by both n12b, n12
+          n13b: (q in QQ and tuple(cero_QQ, q) in menor_QQ)
+              and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A
+              by both n13a, n10
+          n13c: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A  by part n8
+          n13: ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+              and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+              and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+              by both n13b, n13c
+          n14: exists q:
+              ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+              and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+              and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+              by witness q for n13
+        n15: exists q:
+            ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+            and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+            and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+            by obtain n7, b8a
+      box b16a: assume n16: tuple(cero_A, x) in menor_A or cero_A = x
+        n17a: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_A  by part n1
+        n17: exists q: (q in QQ and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+            and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+            by apply teo_racionales_densos(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n17a
+        box b18a: let q; assume n18:
+            (q in QQ and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+            and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+          n19: tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A  by part n18
+          n20a: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, cero_QQ), x) in menor_A
+              or rac_en(A, mas_A, por_A, cero_A, uno_A, cero_QQ) = x
+              by rewrite n4, n16
+          n20b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+              and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+              by apply def grupo_ord(A, mas_A, cero_A, menor_A), n5b
+          n20c: ord_total(menor_A, A)                         by part n20b
+          n20: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, cero_QQ),
+              rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A
+              by apply aux_tot_tr_md(menor_A, A, rac_en(A, mas_A, por_A, cero_A, uno_A, cero_QQ), x,
+                  rac_en(A, mas_A, por_A, cero_A, uno_A, q)), n20c, n20a, n19
+          n21a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and cero_QQ in QQ
+              by both n4b, prop_cero_en_Q
+          n21b: q in QQ                                       by part n18
+          n21c: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and cero_QQ in QQ) and q in QQ
+              by both n21a, n21b
+          n21: tuple(cero_QQ, q) in menor_QQ
+              by apply prop_racional_cuerpo_orden(A, mas_A, por_A, cero_A, uno_A, menor_A, cero_QQ, q),
+                  n21c, n20
+          n22a: q in QQ and tuple(cero_QQ, q) in menor_QQ     by both n21b, n21
+          n22b: (q in QQ and tuple(cero_QQ, q) in menor_QQ)
+              and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A
+              by both n22a, n19
+          n22c: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A  by part n18
+          n22: ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+              and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+              and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+              by both n22b, n22c
+          n23: exists q:
+              ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+              and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+              and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+              by witness q for n22
+        n24: exists q:
+            ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+            and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+            and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+            by obtain n17, b18a
+      n25: exists q:
+          ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+          and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+          and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+          by cases n5, b6a, b16a
+    n26: (cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_A)
+        and tuple(cero_A, y) in menor_A -> exists q:
+        ((q in QQ and tuple(cero_QQ, q) in menor_QQ)
+        and tuple(x, rac_en(A, mas_A, por_A, cero_A, uno_A, q)) in menor_A)
+        and tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, q), y) in menor_A
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,62 @@
+# lema:cantor-sobreyectiva
+# Lema
+theorem lema_cantor_sobreyectiva: forall T, J:
+    (((app(T, omega, omega) and val(T, 0) = 0)
+    and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)))
+    and app(J, prod(omega, omega), omega))
+    and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a) -> im(J) = omega
+proof
+  box b1a: let T, J
+    box b1b: assume n1:
+        (((app(T, omega, omega) and val(T, 0) = 0)
+        and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)))
+        and app(J, prod(omega, omega), omega))
+        and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a)
+      n2: (app(T, omega, omega) and val(T, 0) = 0)
+          and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k))
+          by part n1
+      n3: app(J, prod(omega, omega), omega)                   by part n1
+      n4: forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a  by part n1
+      n5: (fun(J) and dom(J) = prod(omega, omega)) and im(J) subset omega
+          by apply def app(J, prod(omega, omega), omega), n3
+      n6: fun(J)                                              by part n5
+      n7: dom(J) = prod(omega, omega)                         by part n5
+      n8: im(J) subset omega                                  by part n5
+      n9: forall n: n in omega -> exists i: i in omega and (exists j: j in omega and n = val(T, i + j) + i)
+          by apply lema_cantor_sobre_valores(T), n2
+      box b10a: let n
+        box b10b: assume n10: n in omega
+          n11: n in omega -> exists i: i in omega and (exists j: j in omega and n = val(T, i + j) + i)
+              by n9(n)
+          n12: exists i: i in omega and (exists j: j in omega and n = val(T, i + j) + i)  by apply n11, n10
+          box b13a: let i; assume n13: i in omega and (exists j: j in omega and n = val(T, i + j) + i)
+            n14: i in omega                                   by part n13
+            n15: exists j: j in omega and n = val(T, i + j) + i  by part n13
+            box b16a: let j; assume n16: j in omega and n = val(T, i + j) + i
+              n17: j in omega                                 by part n16
+              n18: n = val(T, i + j) + i                      by part n16
+              n19: i in omega and j in omega                  by both n14, n17
+              n20: i in omega and j in omega -> val(J, tuple(i, j)) = val(T, i + j) + i  by n4(i, j)
+              n21: val(J, tuple(i, j)) = val(T, i + j) + i    by apply n20, n19
+              n22: n = val(J, tuple(i, j))                    by rewrite n21, n18
+              n23: tuple(i, j) in prod(omega, omega)          by apply prop_par_en_producto(omega, omega, i, j), n19
+              n24: tuple(i, j) in dom(J)                      by rewrite n7, n23
+              n25: tuple(i, j) in dom(J) and n = val(J, tuple(i, j))  by both n24, n22
+              n26: exists x: x in dom(J) and n = val(J, x)    by witness tuple(i, j) for n25
+            n27: exists x: x in dom(J) and n = val(J, x)      by obtain n15, b16a
+          n28: exists x: x in dom(J) and n = val(J, x)        by obtain n12, b13a
+          n29: n in im(J) <-> exists x: x in dom(J) and n = val(J, x)
+              by apply prop_imagen_funcion_elementos(J, n), n6
+          n30: n in im(J)                                     by apply n29, n28
+        n31: n in omega -> n in im(J)                         by intro b10b
+      n32: forall n: n in omega -> n in im(J)                 by intro b10a
+      n33: omega subset im(J)                                 by apply def subset(omega, im(J)), n32
+      n34a: im(J) subset omega and omega subset im(J)         by both n8, n33
+      n34: im(J) = omega                                      by apply teo_doble_inclusion(im(J), omega), n34a
+    n35: (((app(T, omega, omega) and val(T, 0) = 0)
+        and (forall k: k in omega -> val(T, suc(k)) = val(T, k) + suc(k)))
+        and app(J, prod(omega, omega), omega))
+        and (forall a, b: a in omega and b in omega -> val(J, tuple(a, b)) = val(T, a + b) + a)
+        -> im(J) = omega
+        by intro b1b
+qed by intro b1a

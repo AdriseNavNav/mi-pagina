@@ -1,0 +1,63 @@
+# prop:suma-cardinal-monotona
+# Proposición
+theorem prop_suma_cardinal_monotona: forall kappa, lambda, mu, nu:
+    ((((cardinal(kappa) and cardinal(lambda)) and cardinal(mu)) and cardinal(nu)) and kappa <= mu)
+    and lambda <= nu -> suma_card(kappa, lambda) <= suma_card(mu, nu)
+proof
+  box b1a: let kappa, lambda, mu, nu
+    box b1b: assume n1:
+        ((((cardinal(kappa) and cardinal(lambda)) and cardinal(mu)) and cardinal(nu)) and kappa <= mu)
+        and lambda <= nu
+      n2: cardinal(kappa)                                     by part n1
+      n3: cardinal(lambda)                                    by part n1
+      n4: cardinal(mu)                                        by part n1
+      n5: cardinal(nu)                                        by part n1
+      n6: kappa <= mu                                         by part n1
+      n7: lambda <= nu                                        by part n1
+      n8: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n9: ordinal(lambda)                                     by apply prop_cardinal_es_ordinal(lambda), n3
+      n10: ordinal(mu)                                        by apply prop_cardinal_es_ordinal(mu), n4
+      n11: ordinal(nu)                                        by apply prop_cardinal_es_ordinal(nu), n5
+      n12a: ordinal(mu) and kappa <= mu                       by both n10, n6
+      n12: dominado(kappa, mu)                                by apply lema_menor_igual_dominado(mu, kappa), n12a
+      n13a: ordinal(nu) and lambda <= nu                      by both n11, n7
+      n13: dominado(lambda, nu)                               by apply lema_menor_igual_dominado(nu, lambda), n13a
+      n14a: dominado(kappa, mu) and dominado(lambda, nu)      by both n12, n13
+      n14: dominado(uniondis(kappa, lambda), uniondis(mu, nu))
+          by apply prop_union_disjunta_dominada(kappa, mu, lambda, nu), n14a
+      n15a: ordinal(kappa) and ordinal(lambda)                by both n8, n9
+      n15: equip(uniondis(kappa, lambda), suma_card(kappa, lambda))
+          by apply lema_suma_cardinal_equipotente(kappa, lambda), n15a
+      n16a: ordinal(mu) and ordinal(nu)                       by both n10, n11
+      n16: equip(uniondis(mu, nu), suma_card(mu, nu))         by apply lema_suma_cardinal_equipotente(mu, nu), n16a
+      n17: equip(suma_card(kappa, lambda), uniondis(kappa, lambda))
+          by apply prop_equipotencia_simetrica(uniondis(kappa, lambda), suma_card(kappa, lambda)), n15
+      n18: dominado(suma_card(kappa, lambda), uniondis(kappa, lambda))
+          by apply prop_equipotencia_dominacion(suma_card(kappa, lambda), uniondis(kappa, lambda)), n17
+      n19: dominado(uniondis(mu, nu), suma_card(mu, nu))
+          by apply prop_equipotencia_dominacion(uniondis(mu, nu), suma_card(mu, nu)), n16
+      n20a: dominado(suma_card(kappa, lambda), uniondis(kappa, lambda))
+          and dominado(uniondis(kappa, lambda), uniondis(mu, nu))
+          by both n18, n14
+      n20: dominado(suma_card(kappa, lambda), uniondis(mu, nu))
+          by apply prop_dominacion_transitiva(suma_card(kappa, lambda), uniondis(kappa, lambda),
+              uniondis(mu, nu)), n20a
+      n21a: dominado(suma_card(kappa, lambda), uniondis(mu, nu))
+          and dominado(uniondis(mu, nu), suma_card(mu, nu))
+          by both n20, n19
+      n21: dominado(suma_card(kappa, lambda), suma_card(mu, nu))
+          by apply prop_dominacion_transitiva(suma_card(kappa, lambda), uniondis(mu, nu),
+              suma_card(mu, nu)), n21a
+      n22: cardinal(suma_card(kappa, lambda))                 by prop_suma_cardinal_es_cardinal(kappa, lambda)
+      n23: cardinal(suma_card(mu, nu))                        by prop_suma_cardinal_es_cardinal(mu, nu)
+      n24: ordinal(suma_card(mu, nu))                         by apply prop_cardinal_es_ordinal(suma_card(mu, nu)), n23
+      n25a: cardinal(suma_card(kappa, lambda)) and ordinal(suma_card(mu, nu))  by both n22, n24
+      n25b: (cardinal(suma_card(kappa, lambda)) and ordinal(suma_card(mu, nu)))
+          and dominado(suma_card(kappa, lambda), suma_card(mu, nu))
+          by both n25a, n21
+      n25: suma_card(kappa, lambda) <= suma_card(mu, nu)
+          by apply prop_cardinal_minimo(suma_card(kappa, lambda), suma_card(mu, nu)), n25b
+    n26: ((((cardinal(kappa) and cardinal(lambda)) and cardinal(mu)) and cardinal(nu)) and kappa <= mu)
+        and lambda <= nu -> suma_card(kappa, lambda) <= suma_card(mu, nu)
+        by intro b1b
+qed by intro b1a

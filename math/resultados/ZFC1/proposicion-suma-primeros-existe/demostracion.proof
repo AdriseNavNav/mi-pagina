@@ -1,0 +1,27 @@
+# prop:suma-primeros-existe
+# Proposición
+theorem prop_suma_primeros_existe: exists! P: (app(P, omega, omega) and val(P, 0) = 0)
+    and (forall k: k in omega -> val(P, suc(k)) = val(P, k) + suc(k))
+proof
+  n1: 0 in omega                                              by prop_cero_en_omega
+  box b2a: let n, x
+    box b2b: assume n2: n in omega and x in omega
+      n3: exists! y: y = x + suc(n)                           by lema_existe_unico_termino(x + suc(n))
+    n4: n in omega and x in omega -> exists! y: y = x + suc(n)  by intro b2b
+  n5: forall n, x: n in omega and x in omega -> exists! y: y = x + suc(n)  by intro b2a
+  box b6a: let n, x, y
+    box b6b: assume n6: (n in omega and x in omega) and y = x + suc(n)
+      n7: n in omega                                          by part n6
+      n8: x in omega                                          by part n6
+      n9: y = x + suc(n)                                      by part n6
+      n10: suc(n) in omega                                    by apply prop_sucesor_en_omega(n), n7
+      n11a: x in omega and suc(n) in omega                    by both n8, n10
+      n11: x + suc(n) in omega                                by apply prop_suma_en_omega(x, suc(n)), n11a
+      n12: y in omega                                         by rewrite n9, n11
+    n13: (n in omega and x in omega) and y = x + suc(n) -> y in omega  by intro b6b
+  n14: forall n, x, y: (n in omega and x in omega) and y = x + suc(n) -> y in omega  by intro b6a
+  n15a: 0 in omega and (forall n, x: n in omega and x in omega -> exists! y: y = x + suc(n))  by both n1, n5
+  n15b: (0 in omega and (forall n, x: n in omega and x in omega -> exists! y: y = x + suc(n)))
+      and (forall n, x, y: (n in omega and x in omega) and y = x + suc(n) -> y in omega)
+      by both n15a, n14
+qed by apply teo_recursion_formula_indice{x, y, z => z = y + suc(x)}(0, omega), n15b

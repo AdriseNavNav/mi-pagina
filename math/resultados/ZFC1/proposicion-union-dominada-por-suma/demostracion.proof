@@ -1,0 +1,32 @@
+# prop:union-dominada-por-suma
+# Proposición
+theorem prop_union_dominada_por_suma: forall K: fun(K) -> dominado(union(im(K)), suma_fam(K))
+proof
+  box b1a: let K
+    box b1b: assume n1: fun(K)
+      box b2a: let x
+        box b2b: assume n2: x in union(im(K))
+          n3: exists i: i in dom(K) and x in val(K, i)        by apply prop_union_familia_elementos(K, x), n1, n2
+        n4: x in union(im(K)) -> exists i: i in dom(K) and x in val(K, i)  by intro b2b
+      n5: forall x: x in union(im(K)) -> exists i: i in dom(K) and x in val(K, i)  by intro b2a
+      n6: exists g: app(g, union(im(K)), dom(K)) and (forall x: x in union(im(K)) -> x in val(K, val(g, x)))
+          by apply teo_eleccion_esquema{x, y => x in val(K, y)}(union(im(K)), dom(K)), n5
+      box b7a: let g; assume n7: app(g, union(im(K)), dom(K))
+          and (forall x: x in union(im(K)) -> x in val(K, val(g, x)))
+        n8: app(g, union(im(K)), dom(K))                      by part n7
+        n9: forall x: x in union(im(K)) -> x in val(K, val(g, x))  by part n7
+        box b10a: let x
+          box b10b: assume n10: x in union(im(K))
+            n11a: app(g, union(im(K)), dom(K)) and x in union(im(K))  by both n8, n10
+            n11: val(g, x) in dom(K)                          by apply prop_aplicacion_valor(g, union(im(K)), dom(K), x), n11a
+            n12: x in union(im(K)) -> x in val(K, val(g, x))  by n9(x)
+            n13: x in val(K, val(g, x))                       by apply n12, n10
+            n14: val(g, x) in dom(K) and x in val(K, val(g, x))  by both n11, n13
+          n15: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x))  by intro b10b
+        n16: forall x: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x))  by intro b10a
+        n17a: fun(K) and (forall x: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x)))
+            by both n1, n16
+        n17: dominado(union(im(K)), suma_fam(K))              by apply lema_seleccion_de_indices(K, g), n17a
+      n18: dominado(union(im(K)), suma_fam(K))                by obtain n6, b7a
+    n19: fun(K) -> dominado(union(im(K)), suma_fam(K))        by intro b1b
+qed by intro b1a

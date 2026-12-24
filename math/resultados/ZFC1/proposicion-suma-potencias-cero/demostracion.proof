@@ -1,0 +1,39 @@
+# prop:suma-potencias-cero
+# Proposición
+theorem prop_suma_potencias_cero: forall A, mas_A, por_A, cero_A, uno_A, c, x:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and app(c, omega, A)) and x in A
+    -> suma_pot(A, mas_A, por_A, cero_A, uno_A, c, 0, x) = cero_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, c, x
+    box b1b: assume n1: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(c, omega, A)) and x in A
+      n2: app(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), omega, A)
+          and (forall i: i in omega
+          -> val(sep{p => exists i', y: p = tuple(i', y)
+          and y = val(por_A, tuple(val(c, i'), pot(A, por_A, uno_A, x, i')))}(prod(omega, A)),
+          i) = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i))))
+          by apply lema_suma_potencias_terminos(A, mas_A, por_A, cero_A, uno_A, c, x), n1
+      n3: app(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), omega, A)
+          by part n2
+      n4: suma_pot(A, mas_A, por_A, cero_A, uno_A, c, 0, x) = suma_fin(A, mas_A, cero_A,
+          sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), 0)
+          by def suma_pot(A, mas_A, por_A, cero_A, uno_A, c, 0, x)
+      n5a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n5b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n5a
+      n5c: grupo(A, mas_A, cero_A)
+          and app(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), omega, A)
+          by both n5b, n3
+      n5: suma_fin(A, mas_A, cero_A,
+          sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), 0) = cero_A
+          by apply prop_suma_finita_cero(A, mas_A, cero_A,
+              sep{p => exists i, y: p = tuple(i, y)
+              and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A))), n5c
+      n6: suma_pot(A, mas_A, por_A, cero_A, uno_A, c, 0, x) = cero_A  by rewrite n5, n4
+    n7: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(c, omega, A)) and x in A
+        -> suma_pot(A, mas_A, por_A, cero_A, uno_A, c, 0, x) = cero_A
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,27 @@
+# lema:elecciones-finitas-vacia
+# Lema
+theorem lema_elecciones_finitas_vacia: forall A:
+    empty in sep{x => forall i: i in dom(x) -> val(x, i) in val(A, i)}(finseq(union(im(A))))
+proof
+  box b1a: let A
+    n1: app(empty, empty, union(im(A)))                       by prop_vacio_aplicacion(union(im(A)))
+    n2: 0 = empty                                             by def 0
+    n3: app(empty, 0, union(im(A)))                           by rewrite n2, n1
+    n4: 0 in omega                                            by prop_cero_en_omega
+    n5: 0 in omega and app(empty, 0, union(im(A)))            by both n4, n3
+    n6: exists n: n in omega and app(empty, n, union(im(A)))  by witness 0 for n5
+    n7: dom(empty) = empty                                    by prop_dominio_vacio
+    box b8a: let i
+      box b8b: assume n8: i in dom(empty)
+        n9: i in empty                                        by rewrite n7, n8
+        n10: not i in empty                                   by prop_vacio_sin_elementos(i)
+        n11a: false                                           by apply n10, n9
+        n11: val(empty, i) in val(A, i)                       by absurd n11a
+      n12: i in dom(empty) -> val(empty, i) in val(A, i)      by intro b8b
+    n13: forall i: i in dom(empty) -> val(empty, i) in val(A, i)  by intro b8a
+    n14a: (exists n: n in omega and app(empty, n, union(im(A))))
+        and (forall i: i in dom(empty) -> val(empty, i) in val(A, i))
+        by both n6, n13
+    n14: empty in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+        by apply lema_elecciones_finitas(empty, A), n14a
+qed by intro b1a

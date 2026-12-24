@@ -1,0 +1,59 @@
+# prop:acotada-union-general
+# Proposición
+theorem prop_acotada_union_general: forall x, z: z = union(x)
+    <-> (forall w: w in z -> exists w': w' in x and w in w')
+    and (forall y: y in x -> forall w: w in y -> w in z)
+proof
+  box b1a: let x, z
+    n1: forall w: w in union(x) <-> exists w': w' in x and w in w'  by prop_union_general_elementos(x)
+    box b2a: assume n2: z = union(x)
+      n3: forall w: w in z <-> exists w': w' in x and w in w'  by rewrite n2, n1
+      box b4a: let w
+        box b4b: assume n4: w in z
+          n5: w in z <-> exists y: y in x and w in y          by n3(w)
+          n6: exists y: y in x and w in y                     by apply n5, n4
+        n7: w in z -> exists y: y in x and w in y             by intro b4b
+      n8: forall w: w in z -> exists w': w' in x and w in w'  by intro b4a
+      box b9a: let y
+        box b9b: assume n9: y in x
+          box b10a: let w
+            box b10b: assume n10: w in y
+              n11: y in x and w in y                          by both n9, n10
+              n12: exists y: y in x and w in y                by witness y for n11
+              n13: w in z <-> exists y: y in x and w in y     by n3(w)
+              n14: w in z                                     by apply n13, n12
+            n15: w in y -> w in z                             by intro b10b
+          n16: forall w: w in y -> w in z                     by intro b10a
+        n17: y in x -> forall w: w in y -> w in z             by intro b9b
+      n18: forall y: y in x -> forall w: w in y -> w in z     by intro b9a
+      n19: (forall w: w in z -> exists w': w' in x and w in w')
+          and (forall y: y in x -> forall w: w in y -> w in z)
+          by both n8, n18
+    box b20a: assume n20: (forall w: w in z -> exists w': w' in x and w in w')
+        and (forall y: y in x -> forall w: w in y -> w in z)
+      n21: forall w: w in z -> exists w': w' in x and w in w'  by part n20
+      n22: forall y: y in x -> forall w: w in y -> w in z     by part n20
+      box b23a: let w
+        box b23b: assume n23: w in z
+          n24: w in z -> exists y: y in x and w in y          by n21(w)
+          n25: exists y: y in x and w in y                    by apply n24, n23
+          n26: w in union(x) <-> exists y: y in x and w in y  by n1(w)
+          n27: w in union(x)                                  by apply n26, n25
+        box b28a: assume n28: w in union(x)
+          n29: w in union(x) <-> exists y: y in x and w in y  by n1(w)
+          n30: exists y: y in x and w in y                    by apply n29, n28
+          box b31a: let y; assume n31: y in x and w in y
+            n32: y in x                                       by part n31
+            n33: w in y                                       by part n31
+            n34: y in x -> forall w: w in y -> w in z         by n22(y)
+            n35: forall w: w in y -> w in z                   by apply n34, n32
+            n36: w in y -> w in z                             by n35(w)
+            n37: w in z                                       by apply n36, n33
+          n38: w in z                                         by obtain n30, b31a
+        n39: w in z <-> w in union(x)                         by iff b23b, b28a
+      n40: forall w: w in z <-> w in union(x)                 by intro b23a
+      n41: z = union(x)                                       by apply cor_igualdad_extensional(z, union(x)), n40
+    n42: z = union(x) <-> (forall w: w in z -> exists w': w' in x and w in w')
+        and (forall y: y in x -> forall w: w in y -> w in z)
+        by iff b2a, b20a
+qed by intro b1a

@@ -1,0 +1,80 @@
+# lema:cofinalidad-por-acotacion
+# Lema
+theorem lema_cofinalidad_por_acotacion: forall kappa: (ordinal(kappa) and omega in kappa)
+    and (forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists beta:
+    beta in kappa and im(f) subset beta) -> cofinalidad(kappa) = kappa
+proof
+  box b1a: let kappa
+    box b1b: assume n1: (ordinal(kappa) and omega in kappa)
+        and (forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists gamma:
+        gamma in kappa and im(f) subset gamma)
+      n2: ordinal(kappa)                                      by part n1
+      n3: omega in kappa                                      by part n1
+      n4: forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists gamma:
+          gamma in kappa and im(f) subset gamma
+          by part n1
+      n5: cofinalidad(kappa) <= kappa                         by apply cor_cofinalidad_menor_igual(kappa), n2
+      n6: ordinal(cofinalidad(kappa))                         by apply prop_cofinalidad_ordinal(kappa), n2
+      box b7a: assume n7: cofinalidad(kappa) in kappa
+        n8: exists f: cofinal(f, cofinalidad(kappa), kappa)   by apply prop_cofinalidad_alcanzada(kappa), n2
+        n9a: ordinal(kappa) and omega in kappa                by part n1
+        n9: 0 < cofinalidad(kappa)                            by apply lema_cofinalidad_no_cero(kappa, omega), n9a
+        n10: 0 in cofinalidad(kappa)                          by apply def <(0, cofinalidad(kappa)), n9
+        n11: exists z: z in cofinalidad(kappa)                by witness 0 for n10
+        n12: cofinalidad(kappa) != empty                      by apply prop_no_vacio(cofinalidad(kappa)), n11
+        n13: dominado_est(cofinalidad(kappa), power(cofinalidad(kappa)))
+            by cor_cantor_estricto(cofinalidad(kappa))
+        n14: dominado(cofinalidad(kappa), power(cofinalidad(kappa)))
+            and not equip(cofinalidad(kappa), power(cofinalidad(kappa)))
+            by apply def dominado_est(cofinalidad(kappa), power(cofinalidad(kappa))), n13
+        n15: dominado(cofinalidad(kappa), power(cofinalidad(kappa)))  by part n14
+        n16a: dominado(cofinalidad(kappa), power(cofinalidad(kappa))) and cofinalidad(kappa) != empty
+            by both n15, n12
+        n16: exists g: sobre(g, power(cofinalidad(kappa)), cofinalidad(kappa))
+            by apply prop_dominacion_sobreyeccion(cofinalidad(kappa), power(cofinalidad(kappa))), n16a
+        box b17a: let f; assume n17: cofinal(f, cofinalidad(kappa), kappa)
+          box b18a: let g; assume n18: sobre(g, power(cofinalidad(kappa)), cofinalidad(kappa))
+            n19a: cofinal(f, cofinalidad(kappa), kappa)
+                and sobre(g, power(cofinalidad(kappa)), cofinalidad(kappa))
+                by both n17, n18
+            n19: cofinal(comp(f, g), power(cofinalidad(kappa)), kappa)
+                by apply lema_cofinal_por_sobreyeccion(f, cofinalidad(kappa), kappa, g,
+                    power(cofinalidad(kappa))), n19a
+            n20: app(comp(f, g), power(cofinalidad(kappa)), kappa)
+                by apply lema_cofinal_aplicacion(comp(f, g), power(cofinalidad(kappa)), kappa), n19
+            n21: cofinalidad(kappa) in kappa -> forall f: app(f, power(cofinalidad(kappa)), kappa)
+                -> exists gamma: gamma in kappa and im(f) subset gamma
+                by n4(cofinalidad(kappa))
+            n22: forall f: app(f, power(cofinalidad(kappa)), kappa) -> exists gamma: gamma in kappa
+                and im(f) subset gamma
+                by apply n21, n7
+            n23: app(comp(f, g), power(cofinalidad(kappa)), kappa) -> exists beta: beta in kappa
+                and im(comp(f, g)) subset beta
+                by n22(comp(f, g))
+            n24: exists beta: beta in kappa and im(comp(f, g)) subset beta  by apply n23, n20
+            box b25a: let beta; assume n25: beta in kappa and im(comp(f, g)) subset beta
+              n26: beta in kappa                              by part n25
+              n27: im(comp(f, g)) subset beta                 by part n25
+              n28a: ordinal(kappa) and cofinal(comp(f, g), power(cofinalidad(kappa)), kappa)
+                  by both n2, n19
+              n28b: (ordinal(kappa) and cofinal(comp(f, g), power(cofinalidad(kappa)), kappa))
+                  and beta in kappa
+                  by both n28a, n26
+              n28: not im(comp(f, g)) subset beta
+                  by apply lema_cofinal_no_acotada(kappa, comp(f, g), power(cofinalidad(kappa)), beta), n28b
+              n29: false                                      by apply n28, n27
+            n30: false                                        by obtain n24, b25a
+          n31: false                                          by obtain n16, b18a
+        n32: false                                            by obtain n8, b17a
+      n33: not cofinalidad(kappa) in kappa                    by intro b7a
+      box b34a: assume n34a: cofinalidad(kappa) < kappa
+        n34b: cofinalidad(kappa) in kappa                     by apply def <(cofinalidad(kappa), kappa), n34a
+        n34c: false                                           by apply n33, n34b
+      n34d: not cofinalidad(kappa) < kappa                    by intro b34a
+      n34e: kappa <= cofinalidad(kappa)                       by apply aux_odn_nm(cofinalidad(kappa), kappa), n6, n2, n34d
+      n34: cofinalidad(kappa) = kappa                         by apply aux_odn_anti(kappa, cofinalidad(kappa)), n2, n5, n34e
+    n35: (ordinal(kappa) and omega in kappa)
+        and (forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists gamma:
+        gamma in kappa and im(f) subset gamma) -> cofinalidad(kappa) = kappa
+        by intro b1b
+qed by intro b1a

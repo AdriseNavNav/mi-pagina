@@ -1,0 +1,105 @@
+# lema:intervalos-encajados-monotonos
+# Lema
+theorem lema_intervalos_encajados_monotonos: forall x, y:
+    ((app(x, omega, RR) and app(y, omega, RR))
+    and (forall k: k in omega -> tuple(val(x, k), val(y, k)) in menor_RR or val(x, k) = val(y, k)))
+    and (forall k: k in omega
+    -> intervalo(val(x, suc(k)), val(y, suc(k))) subset intervalo(val(x, k), val(y, k))) -> forall k:
+    k in omega -> (tuple(val(x, k), val(x, suc(k))) in menor_RR or val(x, k) = val(x, suc(k)))
+    and (tuple(val(y, suc(k)), val(y, k)) in menor_RR or val(y, suc(k)) = val(y, k))
+proof
+  box b1a: let x, y
+    box b1b: assume n1:
+        ((app(x, omega, RR) and app(y, omega, RR))
+        and (forall k: k in omega -> tuple(val(x, k), val(y, k)) in menor_RR or val(x, k) = val(y, k)))
+        and (forall k: k in omega
+        -> intervalo(val(x, suc(k)), val(y, suc(k))) subset intervalo(val(x, k), val(y, k)))
+      n2: app(x, omega, RR)                                   by part n1
+      n3: app(y, omega, RR)                                   by part n1
+      n4: forall k: k in omega -> tuple(val(x, k), val(y, k)) in menor_RR or val(x, k) = val(y, k)
+          by part n1
+      n5: forall k: k in omega
+          -> intervalo(val(x, suc(k)), val(y, suc(k))) subset intervalo(val(x, k), val(y, k))
+          by part n1
+      box b6a: let k
+        box b6b: assume n6: k in omega
+          n7: suc(k) in omega                                 by apply prop_sucesor_en_omega(k), n6
+          n8: suc(k) in omega -> tuple(val(x, suc(k)), val(y, suc(k))) in menor_RR
+              or val(x, suc(k)) = val(y, suc(k))
+              by n4(suc(k))
+          n9: tuple(val(x, suc(k)), val(y, suc(k))) in menor_RR or val(x, suc(k)) = val(y, suc(k))
+              by apply n8, n7
+          n10: k in omega
+              -> intervalo(val(x, suc(k)), val(y, suc(k))) subset intervalo(val(x, k), val(y, k))
+              by n5(k)
+          n11: intervalo(val(x, suc(k)), val(y, suc(k))) subset intervalo(val(x, k), val(y, k))
+              by apply n10, n6
+          n12a: val(x, suc(k)) = val(x, suc(k))               by refl
+          n12: tuple(val(x, suc(k)), val(x, suc(k))) in menor_RR or val(x, suc(k)) = val(x, suc(k))
+              by either n12a
+          n13a: val(y, suc(k)) = val(y, suc(k))               by refl
+          n13: tuple(val(y, suc(k)), val(y, suc(k))) in menor_RR or val(y, suc(k)) = val(y, suc(k))
+              by either n13a
+          n14a: app(x, omega, RR) and suc(k) in omega         by both n2, n7
+          n14b: val(x, suc(k)) in RR                          by apply prop_aplicacion_valor(x, omega, RR, suc(k)), n14a
+          n14c: app(y, omega, RR) and suc(k) in omega         by both n3, n7
+          n14d: val(y, suc(k)) in RR                          by apply prop_aplicacion_valor(y, omega, RR, suc(k)), n14c
+          n14: val(x, suc(k)) in RR and val(y, suc(k)) in RR  by both n14b, n14d
+          n15a: val(x, suc(k)) in RR
+              and (tuple(val(x, suc(k)), val(x, suc(k))) in menor_RR or val(x, suc(k)) = val(x, suc(k)))
+              by both n14b, n12
+          n15: (val(x, suc(k)) in RR
+              and (tuple(val(x, suc(k)), val(x, suc(k))) in menor_RR or val(x, suc(k)) = val(x, suc(k))))
+              and (tuple(val(x, suc(k)), val(y, suc(k))) in menor_RR or val(x, suc(k)) = val(y, suc(k)))
+              by both n15a, n9
+          n16a: val(y, suc(k)) in RR
+              and (tuple(val(x, suc(k)), val(y, suc(k))) in menor_RR or val(x, suc(k)) = val(y, suc(k)))
+              by both n14d, n9
+          n16: (val(y, suc(k)) in RR
+              and (tuple(val(x, suc(k)), val(y, suc(k))) in menor_RR or val(x, suc(k)) = val(y, suc(k))))
+              and (tuple(val(y, suc(k)), val(y, suc(k))) in menor_RR or val(y, suc(k)) = val(y, suc(k)))
+              by both n16a, n13
+          n17: val(x, suc(k)) in intervalo(val(x, suc(k)), val(y, suc(k)))
+              by apply prop_intervalo_elementos(val(x, suc(k)), val(x, suc(k)), val(y, suc(k))), n15
+          n18: val(y, suc(k)) in intervalo(val(x, suc(k)), val(y, suc(k)))
+              by apply prop_intervalo_elementos(val(y, suc(k)), val(x, suc(k)), val(y, suc(k))), n16
+          n19: forall t: t in intervalo(val(x, suc(k)), val(y, suc(k)))
+              -> t in intervalo(val(x, k), val(y, k))
+              by apply def subset(intervalo(val(x, suc(k)), val(y, suc(k))),
+                  intervalo(val(x, k), val(y, k))), n11
+          n20: val(x, suc(k)) in intervalo(val(x, suc(k)), val(y, suc(k)))
+              -> val(x, suc(k)) in intervalo(val(x, k), val(y, k))
+              by n19(val(x, suc(k)))
+          n21: val(x, suc(k)) in intervalo(val(x, k), val(y, k))  by apply n20, n17
+          n22: val(y, suc(k)) in intervalo(val(x, suc(k)), val(y, suc(k)))
+              -> val(y, suc(k)) in intervalo(val(x, k), val(y, k))
+              by n19(val(y, suc(k)))
+          n23: val(y, suc(k)) in intervalo(val(x, k), val(y, k))  by apply n22, n18
+          n24: (val(x, suc(k)) in RR
+              and (tuple(val(x, k), val(x, suc(k))) in menor_RR or val(x, k) = val(x, suc(k))))
+              and (tuple(val(x, suc(k)), val(y, k)) in menor_RR or val(x, suc(k)) = val(y, k))
+              by apply prop_intervalo_elementos(val(x, suc(k)), val(x, k), val(y, k)), n21
+          n25: (val(y, suc(k)) in RR
+              and (tuple(val(x, k), val(y, suc(k))) in menor_RR or val(x, k) = val(y, suc(k))))
+              and (tuple(val(y, suc(k)), val(y, k)) in menor_RR or val(y, suc(k)) = val(y, k))
+              by apply prop_intervalo_elementos(val(y, suc(k)), val(x, k), val(y, k)), n23
+          n26a: tuple(val(x, k), val(x, suc(k))) in menor_RR or val(x, k) = val(x, suc(k))  by part n24
+          n26b: tuple(val(y, suc(k)), val(y, k)) in menor_RR or val(y, suc(k)) = val(y, k)  by part n25
+          n26: (tuple(val(x, k), val(x, suc(k))) in menor_RR or val(x, k) = val(x, suc(k)))
+              and (tuple(val(y, suc(k)), val(y, k)) in menor_RR or val(y, suc(k)) = val(y, k))
+              by both n26a, n26b
+        n27: k in omega -> (tuple(val(x, k), val(x, suc(k))) in menor_RR or val(x, k) = val(x, suc(k)))
+            and (tuple(val(y, suc(k)), val(y, k)) in menor_RR or val(y, suc(k)) = val(y, k))
+            by intro b6b
+      n28: forall k: k in omega
+          -> (tuple(val(x, k), val(x, suc(k))) in menor_RR or val(x, k) = val(x, suc(k)))
+          and (tuple(val(y, suc(k)), val(y, k)) in menor_RR or val(y, suc(k)) = val(y, k))
+          by intro b6a
+    n29: ((app(x, omega, RR) and app(y, omega, RR))
+        and (forall k: k in omega -> tuple(val(x, k), val(y, k)) in menor_RR or val(x, k) = val(y, k)))
+        and (forall k: k in omega
+        -> intervalo(val(x, suc(k)), val(y, suc(k))) subset intervalo(val(x, k), val(y, k))) -> forall k:
+        k in omega -> (tuple(val(x, k), val(x, suc(k))) in menor_RR or val(x, k) = val(x, suc(k)))
+        and (tuple(val(y, suc(k)), val(y, k)) in menor_RR or val(y, suc(k)) = val(y, k))
+        by intro b1b
+qed by intro b1a

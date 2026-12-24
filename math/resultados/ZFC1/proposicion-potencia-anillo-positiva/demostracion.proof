@@ -1,0 +1,64 @@
+# prop:potencia-anillo-positiva
+# Proposición
+theorem prop_potencia_anillo_positiva: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x:
+    (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and tuple(cero_A, x) in menor_A
+    -> forall n: n in omega -> tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x
+    box b1b: assume n1: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A)
+        and tuple(cero_A, x) in menor_A
+      n2: tuple(cero_A, x) in menor_A                         by part n1
+      n3a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n3b: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n3a
+      n3c: x in A                                             by part n1
+      n3d: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n3b, n3c
+      n3: pot(A, por_A, uno_A, x, 0) = uno_A
+          by apply prop_potencia_anillo_cero(A, mas_A, por_A, cero_A, uno_A, x), n3d
+      n4a: tuple(cero_A, uno_A) in menor_A
+          by apply prop_cero_menor_uno(A, mas_A, por_A, cero_A, uno_A, menor_A), n3a
+      n4b: uno_A = uno_A                                      by refl
+      n4c: uno_A = pot(A, por_A, uno_A, x, 0)                 by rewrite n3, n4b
+      n4: tuple(cero_A, pot(A, por_A, uno_A, x, 0)) in menor_A  by rewrite n4c, n4a
+      box b5a: let n
+        box b5b: assume n5: n in omega and tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+          n6: n in omega                                      by part n5
+          n7: tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A  by part n5
+          n8a: tuple(cero_A, val(por_A, tuple(pot(A, por_A, uno_A, x, n), x))) in menor_A
+              by apply aux_ao_pp(A, mas_A, por_A, cero_A, uno_A, menor_A, pot(A, por_A, uno_A, x, n), x),
+                  n3a, n7, n2
+          n8b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and n in omega  by both n3d, n6
+          n8c: pot(A, por_A, uno_A, x, suc(n)) = val(por_A, tuple(pot(A, por_A, uno_A, x, n), x))
+              by apply prop_potencia_anillo_sucesor(A, mas_A, por_A, cero_A, uno_A, x, n), n8b
+          n8d: val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)) = val(por_A,
+              tuple(pot(A, por_A, uno_A, x, n), x))
+              by refl
+          n8e: val(por_A, tuple(pot(A, por_A, uno_A, x, n), x)) = pot(A, por_A, uno_A, x, suc(n))
+              by rewrite n8c, n8d
+          n8: tuple(cero_A, pot(A, por_A, uno_A, x, suc(n))) in menor_A  by rewrite n8e, n8a
+        n9: n in omega and tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+            -> tuple(cero_A, pot(A, por_A, uno_A, x, suc(n))) in menor_A
+            by intro b5b
+        box b10a: assume n10a: n in omega
+          box b10b: assume n10b: tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+            n10c: n in omega and tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A  by both n10a, n10b
+            n10d: tuple(cero_A, pot(A, por_A, uno_A, x, suc(n))) in menor_A  by apply n9, n10c
+          n10e: tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+              -> tuple(cero_A, pot(A, por_A, uno_A, x, suc(n))) in menor_A
+              by intro b10b
+        n10: n in omega -> tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+            -> tuple(cero_A, pot(A, por_A, uno_A, x, suc(n))) in menor_A
+            by intro b10a
+      n11: forall n: n in omega -> tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+          -> tuple(cero_A, pot(A, por_A, uno_A, x, suc(n))) in menor_A
+          by intro b5a
+      n12a: tuple(cero_A, pot(A, por_A, uno_A, x, 0)) in menor_A
+          and (forall n: n in omega -> tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+          -> tuple(cero_A, pot(A, por_A, uno_A, x, suc(n))) in menor_A)
+          by both n4, n11
+      n12: forall n: n in omega -> tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+          by apply cor_induccion_esquema{x' => tuple(cero_A, pot(A, por_A, uno_A, x, x')) in menor_A}, n12a
+    n13: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and tuple(cero_A, x) in menor_A
+        -> forall n: n in omega -> tuple(cero_A, pot(A, por_A, uno_A, x, n)) in menor_A
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,80 @@
+# lema:denso-decide
+# Lema
+theorem lema_denso_decide: forall P, R, B: ord_cond(P, R)
+    -> conj_denso(sep{x => x in B or (forall q: tuple(q, x) in R -> not q in B)}(P), P, R)
+proof
+  box b1a: let P, R, B
+    box b1b: assume n1: ord_cond(P, R)
+      n2: sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) subset P
+          by lema_separacion_contenida{x, y => x in B or (forall q: tuple(q, x) in R -> not q in B)}(P)
+      box b3a: let p
+        box b3b: assume n3: p in P
+          n4: (forall q: tuple(q, p) in R -> not q in B) or not (forall q: tuple(q, p) in R -> not q in B)
+              by ej_tercio_excluso{forall q: tuple(q, p) in R -> not q in B}
+          box b5a: assume n5: forall q: tuple(q, p) in R -> not q in B
+            n6a: p in B or (forall q: tuple(q, p) in R -> not q in B)  by either n5
+            n6: p in P and (p in B or (forall q: tuple(q, p) in R -> not q in B))  by both n3, n6a
+            n7: p in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+                by apply prop_separacion_elementos{x => x in B
+                    or (forall q: tuple(q, x) in R -> not q in B)}(P, p), n6
+            n8a: ord_cond(P, R) and p in P                    by both n1, n3
+            n8: tuple(p, p) in R                              by apply prop_condicion_reflexiva(P, R, p), n8a
+            n9: p in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) and tuple(p, p) in R
+                by both n7, n8
+            n10: exists d: d in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+                and tuple(d, p) in R
+                by witness p for n9
+          box b11a: assume n11: not (forall q: tuple(q, p) in R -> not q in B)
+            n12: exists q: not (tuple(q, p) in R -> not q in B)
+                by apply prop_der_neg_forall{x => tuple(x, p) in R -> not x in B}, n11
+            box b13a: let s; assume n13: not (tuple(s, p) in R -> not s in B)
+              box b14a: assume n14a: not tuple(s, p) in R
+                box b14b: assume n14b: tuple(s, p) in R
+                  n14c: false                                 by apply n14a, n14b
+                  n14d: not s in B                            by absurd n14c
+                n14e: tuple(s, p) in R -> not s in B          by intro b14b
+                n14f: false                                   by apply n13, n14e
+              n14: tuple(s, p) in R                           by contradiction b14a
+              box b15a: assume n15a: not s in B
+                box b15b: assume n15b: tuple(s, p) in R
+                  n15c: not s in B                            by n15a
+                n15d: tuple(s, p) in R -> not s in B          by intro b15b
+                n15e: false                                   by apply n13, n15d
+              n15: s in B                                     by contradiction b15a
+              n16a: ord_cond(P, R) and tuple(s, p) in R       by both n1, n14
+              n16: s in P and p in P                          by apply lema_condiciones_relacionadas(P, R, s, p), n16a
+              n17a: s in P                                    by part n16
+              n17b: s in B or (forall q: tuple(q, s) in R -> not q in B)  by either n15
+              n17: s in P and (s in B or (forall q: tuple(q, s) in R -> not q in B))  by both n17a, n17b
+              n18: s in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+                  by apply prop_separacion_elementos{x => x in B
+                      or (forall q: tuple(q, x) in R -> not q in B)}(P, s), n17
+              n19: s in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+                  and tuple(s, p) in R
+                  by both n18, n14
+              n20: exists d: d in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+                  and tuple(d, p) in R
+                  by witness s for n19
+            n21: exists d: d in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+                and tuple(d, p) in R
+                by obtain n12, b13a
+          n22: exists d: d in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+              and tuple(d, p) in R
+              by cases n4, b5a, b11a
+        n23: p in P -> exists d: d in sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P)
+            and tuple(d, p) in R
+            by intro b3b
+      n24: forall p: p in P -> exists d:
+          d in sep{p' => p' in B or (forall q: tuple(q, p') in R -> not q in B)}(P) and tuple(d, p) in R
+          by intro b3a
+      n25: sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) subset P
+          and (forall p: p in P -> exists d:
+          d in sep{p' => p' in B or (forall q: tuple(q, p') in R -> not q in B)}(P) and tuple(d, p) in R)
+          by both n2, n24
+      n26: conj_denso(sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P), P, R)
+          by apply def conj_denso(sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P), P,
+              R), n25
+    n27: ord_cond(P, R)
+        -> conj_denso(sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P), P, R)
+        by intro b1b
+qed by intro b1a

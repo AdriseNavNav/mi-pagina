@@ -1,0 +1,53 @@
+# prop:rango-de-racional
+# Proposición
+theorem prop_rango_de_racional: forall q: q in QQ -> rango(q) = suc(suc(suc(omega)))
+proof
+  box b1a: let q
+    box b1b: assume n1: q in QQ
+      n2: bien_fundado(QQ)                                    by prop_racionales_bien_fundados
+      n3a: bien_fundado(QQ) and q in QQ                       by both n2, n1
+      n3: bien_fundado(q)                                     by apply prop_elemento_bien_fundado(QQ, q), n3a
+      n4: q != empty                                          by apply lema_racional_no_vacio(q), n1
+      n5: q subset prod(ZZ, ZZ_pos)                           by apply lema_racional_contenido(q), n1
+      n6: bien_fundado(ZZ)                                    by prop_enteros_bien_fundados
+      box b7a: let x
+        box b7b: assume n7: x in ZZ
+          n8a: bien_fundado(ZZ) and x in ZZ                   by both n6, n7
+          n8: bien_fundado(x)                                 by apply prop_elemento_bien_fundado(ZZ, x), n8a
+          n9: rango(x) = omega                                by apply prop_rango_de_entero(x), n7
+          n10: bien_fundado(x) and rango(x) = omega           by both n8, n9
+        n11: x in ZZ -> bien_fundado(x) and rango(x) = omega  by intro b7b
+      n12: forall x: x in ZZ -> bien_fundado(x) and rango(x) = omega  by intro b7a
+      box b13a: let x
+        n13: x in ZZ_pos -> x in ZZ                           by lema_positivo_entero(x)
+        n14: x in ZZ -> bien_fundado(x) and rango(x) = omega  by n12(x)
+        box b15a: assume n15a: x in ZZ_pos
+          n15b: x in ZZ                                       by apply n13, n15a
+          n15c: bien_fundado(x) and rango(x) = omega          by apply n14, n15b
+        n15: x in ZZ_pos -> bien_fundado(x) and rango(x) = omega  by intro b15a
+      n16: forall x: x in ZZ_pos -> bien_fundado(x) and rango(x) = omega  by intro b13a
+      box b17a: let p
+        box b17b: assume n17: p in q
+          n18a: q subset prod(ZZ, ZZ_pos) and p in q          by both n5, n17
+          n18: p in prod(ZZ, ZZ_pos)                          by apply lema_elemento_de_contenido(q, prod(ZZ, ZZ_pos), p), n18a
+          n19a: (forall x: x in ZZ -> bien_fundado(x) and rango(x) = omega)
+              and (forall x: x in ZZ_pos -> bien_fundado(x) and rango(x) = omega)
+              by both n12, n16
+          n19b: ((forall x: x in ZZ -> bien_fundado(x) and rango(x) = omega)
+              and (forall x: x in ZZ_pos -> bien_fundado(x) and rango(x) = omega)) and p in prod(ZZ, ZZ_pos)
+              by both n19a, n18
+          n19: rango(p) = suc(suc(omega))
+              by apply lema_rango_en_producto_homogeneo(ZZ, omega, ZZ_pos, p), n19b
+        n20: p in q -> rango(p) = suc(suc(omega))             by intro b17b
+      n21: forall p: p in q -> rango(p) = suc(suc(omega))     by intro b17a
+      n22: ordinal(omega)                                     by prop_omega_ordinal
+      n23a: ordinal(suc(omega))                               by apply prop_sucesor_ordinal(omega), n22
+      n23: ordinal(suc(suc(omega)))                           by apply prop_sucesor_ordinal(suc(omega)), n23a
+      n24a: bien_fundado(q) and q != empty                    by both n3, n4
+      n24b: (bien_fundado(q) and q != empty) and ordinal(suc(suc(omega)))  by both n24a, n23
+      n24c: ((bien_fundado(q) and q != empty) and ordinal(suc(suc(omega))))
+          and (forall p: p in q -> rango(p) = suc(suc(omega)))
+          by both n24b, n21
+      n24: rango(q) = suc(suc(suc(omega)))                    by apply lema_rango_homogeneo(q, suc(suc(omega))), n24c
+    n25: q in QQ -> rango(q) = suc(suc(suc(omega)))           by intro b1b
+qed by intro b1a

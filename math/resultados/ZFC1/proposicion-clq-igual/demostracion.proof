@@ -1,0 +1,40 @@
+# prop:clq-igual
+# Proposición (Igualdad de racionales)
+theorem prop_clq_igual: forall a, b, c, d: ((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos
+    -> (clq(a, b) = clq(c, d) <-> val(por_ZZ, tuple(a, d)) = val(por_ZZ, tuple(c, b)))
+proof
+  box b1a: let a, b, c, d
+    box b1b: assume n1: ((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos
+      n2: equivalencia(rel_QQ, prod(ZZ, ZZ_pos))              by lem_relacion_Q
+      n3a: c in ZZ                                            by part n1
+      n3b: d in ZZ_pos                                        by part n1
+      n3: c in ZZ and d in ZZ_pos                             by both n3a, n3b
+      n4: tuple(c, d) in prod(ZZ, ZZ_pos)                     by apply prop_par_en_producto(ZZ, ZZ_pos, c, d), n3
+      n5a: equivalencia(rel_QQ, prod(ZZ, ZZ_pos)) and tuple(c, d) in prod(ZZ, ZZ_pos)  by both n2, n4
+      n5: clase(tuple(a, b), rel_QQ) = clase(tuple(c, d), rel_QQ)
+          <-> tuple(tuple(a, b), tuple(c, d)) in rel_QQ
+          by apply prop_clase_igual_sii(rel_QQ, prod(ZZ, ZZ_pos), tuple(a, b), tuple(c, d)), n5a
+      n6a: clq(a, b) = clase(tuple(c, d), rel_QQ) <-> tuple(tuple(a, b), tuple(c, d)) in rel_QQ
+          by rewrite def clq(a, b), n5
+      n6: clq(a, b) = clq(c, d) <-> tuple(tuple(a, b), tuple(c, d)) in rel_QQ  by rewrite def clq(c, d), n6a
+      n7: tuple(tuple(a, b), tuple(c, d)) in rel_QQ
+          <-> (((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos)
+          and val(por_ZZ, tuple(a, d)) = val(por_ZZ, tuple(c, b))
+          by prop_relacion_Q_par(a, b, c, d)
+      box b8a: assume n8a: clq(a, b) = clq(c, d)
+        n8b: tuple(tuple(a, b), tuple(c, d)) in rel_QQ        by apply n6, n8a
+        n8c: (((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos)
+            and val(por_ZZ, tuple(a, d)) = val(por_ZZ, tuple(c, b))
+            by apply n7, n8b
+        n8d: val(por_ZZ, tuple(a, d)) = val(por_ZZ, tuple(c, b))  by part n8c
+      box b8b: assume n8e: val(por_ZZ, tuple(a, d)) = val(por_ZZ, tuple(c, b))
+        n8f: (((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos)
+            and val(por_ZZ, tuple(a, d)) = val(por_ZZ, tuple(c, b))
+            by both n1, n8e
+        n8g: tuple(tuple(a, b), tuple(c, d)) in rel_QQ        by apply n7, n8f
+        n8h: clq(a, b) = clq(c, d)                            by apply n6, n8g
+      n8: clq(a, b) = clq(c, d) <-> val(por_ZZ, tuple(a, d)) = val(por_ZZ, tuple(c, b))  by iff b8a, b8b
+    n9: ((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos
+        -> (clq(a, b) = clq(c, d) <-> val(por_ZZ, tuple(a, d)) = val(por_ZZ, tuple(c, b)))
+        by intro b1b
+qed by intro b1a

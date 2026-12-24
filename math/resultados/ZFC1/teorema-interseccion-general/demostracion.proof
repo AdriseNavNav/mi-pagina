@@ -1,0 +1,53 @@
+# teo:interseccion-general
+# Teorema
+theorem teo_interseccion_general: forall x: x != empty -> exists! z: forall z': z' in z <-> forall w:
+    w in x -> z' in w
+proof
+  box b1a: let x
+    box b1b: assume n1: x != empty
+      n2: exists a: a in x                                    by apply prop_no_vacio(x), n1
+      box b3a: let a; assume n3: a in x
+        box b4a: let z
+          n4: z in sep{z => forall w: w in x -> z in w}(a) <-> z in a and (forall w: w in x -> z in w)
+              by prop_separacion_elementos{x' => forall w: w in x -> x' in w}(a, z)
+          box b5a: assume n5: z in sep{z => forall w: w in x -> z in w}(a)
+            n6: z in a and (forall w: w in x -> z in w)       by apply n4, n5
+            n7: forall w: w in x -> z in w                    by part n6
+          box b8a: assume n8: forall w: w in x -> z in w
+            n9: a in x -> z in a                              by n8(a)
+            n10: z in a                                       by apply n9, n3
+            n11: z in a and (forall w: w in x -> z in w)      by both n10, n8
+            n12: z in sep{z => forall w: w in x -> z in w}(a)  by apply n4, n11
+          n13: z in sep{z => forall w: w in x -> z in w}(a) <-> forall w: w in x -> z in w  by iff b5a, b8a
+        n14: forall z: z in sep{z' => forall w: w in x -> z' in w}(a) <-> forall w: w in x -> z in w
+            by intro b4a
+        box b15a: let y
+          box b15b: assume n15: forall z: z in y <-> forall w: w in x -> z in w
+            box b16a: let z
+              n16: z in y <-> forall w: w in x -> z in w      by n15(z)
+              n17: z in sep{z => forall w: w in x -> z in w}(a) <-> forall w: w in x -> z in w  by n14(z)
+              box b18a: assume n18a: z in y
+                n18b: forall w: w in x -> z in w              by apply n16, n18a
+                n18c: z in sep{z => forall w: w in x -> z in w}(a)  by apply n17, n18b
+              box b18b: assume n18d: z in sep{z => forall w: w in x -> z in w}(a)
+                n18e: forall w: w in x -> z in w              by apply n17, n18d
+                n18f: z in y                                  by apply n16, n18e
+              n18: z in y <-> z in sep{z => forall w: w in x -> z in w}(a)  by iff b18a, b18b
+            n19: forall z: z in y <-> z in sep{z' => forall w: w in x -> z' in w}(a)  by intro b16a
+            n20: y = sep{z => forall w: w in x -> z in w}(a)
+                by apply Ext(y, sep{z => forall w: w in x -> z in w}(a)), n19
+          n21: (forall z: z in y <-> forall w: w in x -> z in w)
+              -> y = sep{z => forall w: w in x -> z in w}(a)
+              by intro b15b
+        n22: forall y: (forall z: z in y <-> forall w: w in x -> z in w)
+            -> y = sep{z => forall w: w in x -> z in w}(a)
+            by intro b15a
+        n23: (forall z: z in sep{z' => forall w: w in x -> z' in w}(a) <-> forall w: w in x -> z in w)
+            and (forall y: (forall z: z in y <-> forall w: w in x -> z in w)
+            -> y = sep{z => forall w: w in x -> z in w}(a))
+            by both n14, n22
+        n24: exists! y: forall z: z in y <-> forall w: w in x -> z in w
+            by witness sep{z => forall w: w in x -> z in w}(a) for n23
+      n25: exists! y: forall z: z in y <-> forall w: w in x -> z in w  by obtain n2, b3a
+    n26: x != empty -> exists! y: forall z: z in y <-> forall w: w in x -> z in w  by intro b1b
+qed by intro b1a

@@ -1,0 +1,67 @@
+# lema:cubrimientos-iguales
+# Lema
+theorem lema_cubrimientos_iguales[U(_, _, _), T(_, _, _)]: forall e, x, y, p, R:
+    (forall c, r, d, t: tuple(c, r) in x and tuple(d, t) in y
+    -> desc{x' => U(c, d, x')}(e) = desc{x' => T(c, d, x')}(e))
+    and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+    ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in desc{x' => U(c, d, x')}(e))
+    -> forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+    ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in desc{x' => T(c, d, x')}(e)
+proof
+  box b1a: let e, x, y, p, R
+    box b1b: assume n1:
+        (forall c, r, d, t: tuple(c, r) in x and tuple(d, t) in y
+        -> desc{x => U(c, d, x)}(e) = desc{x => T(c, d, x)}(e))
+        and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d,
+        t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in desc{x => U(c, d, x)}(e))
+      n2: forall c, r, d, t: tuple(c, r) in x and tuple(d, t) in y
+          -> desc{x => U(c, d, x)}(e) = desc{x => T(c, d, x)}(e)
+          by part n1
+      n3: forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in desc{x => U(c, d, x)}(e)
+          by part n1
+      box b4a: let c, r, q
+        box b4b: assume n4: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+          n5: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+              ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+              and s in desc{x => U(c, d, x)}(e)
+              by n3(c, r, q)
+          n6: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+              and s in desc{x => U(c, d, x)}(e)
+              by apply n5, n4
+          box b7a: let s, d, t; assume n7: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+              and s in desc{x => U(c, d, x)}(e)
+            n8: s in desc{x => U(c, d, x)}(e)                 by part n7
+            n9a: tuple(c, r) in x                             by part n4
+            n9b: tuple(d, t) in y                             by part n7
+            n9: tuple(c, r) in x and tuple(d, t) in y         by both n9a, n9b
+            n10: tuple(c, r) in x and tuple(d, t) in y
+                -> desc{x => U(c, d, x)}(e) = desc{x => T(c, d, x)}(e)
+                by n2(c, r, d, t)
+            n11: desc{x => U(c, d, x)}(e) = desc{x => T(c, d, x)}(e)  by apply n10, n9
+            n12: s in desc{x => T(c, d, x)}(e)                by rewrite n11, n8
+            n13a: (tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R  by part n7
+            n13: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                and s in desc{x => T(c, d, x)}(e)
+                by both n13a, n12
+            n14: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                and s in desc{x => T(c, d, x)}(e)
+                by witness s, d, t for n13
+          n15: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+              and s in desc{x => T(c, d, x)}(e)
+              by obtain n6, b7a
+        n16: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+            ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in desc{x => T(c, d, x)}(e)
+            by intro b4b
+      n17: forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in desc{x => T(c, d, x)}(e)
+          by intro b4a
+    n18: (forall c, r, d, t: tuple(c, r) in x and tuple(d, t) in y
+        -> desc{x => U(c, d, x)}(e) = desc{x => T(c, d, x)}(e))
+        and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> exists s, d,
+        t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+        and s in desc{x => U(c, d, x)}(e)) -> forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R)
+        and tuple(q, r) in R -> exists s, d, t:
+        ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in desc{x => T(c, d, x)}(e)
+        by intro b1b
+qed by intro b1a

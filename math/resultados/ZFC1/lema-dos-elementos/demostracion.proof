@@ -1,0 +1,38 @@
+# lema:dos-elementos
+# Lema
+theorem lema_dos_elementos: forall A: not dominado(A, omega) -> exists a, b: (a in A and b in A) and a != b
+proof
+  box b1a: let A
+    box b1b: assume n1: not dominado(A, omega)
+      box b2a: assume n2: not (exists a, b: (a in A and b in A) and a != b)
+        n3: empty subset omega                                by prop_vacio_subconjunto(omega)
+        n4: dominado(empty, omega)                            by apply prop_inclusion_dominacion(empty, omega), n3
+        box b5a: assume n5: A = empty
+          n6: dominado(A, omega)                              by rewrite n5, n4
+          n7: false                                           by apply n1, n6
+        n8: A != empty                                        by intro b5a
+        n9: exists z: z in A                                  by apply prop_no_vacio(A), n8
+        box b10a: let m; assume n10: m in A
+          box b11a: let x
+            box b11b: assume n11: x in A
+              box b12a: assume n12: x != m
+                n13a: x in A and m in A                       by both n11, n10
+                n13: (x in A and m in A) and x != m           by both n13a, n12
+                n14: exists b: (x in A and b in A) and x != b  by witness m for n13
+                n15: exists a, b: (a in A and b in A) and a != b  by witness x for n14
+                n16: false                                    by apply n2, n15
+              n17: x = m                                      by contradiction b12a
+              n18: x in pair(m, m)                            by apply prop_unitario_elementos(m, x), n17
+            n19: x in A -> x in pair(m, m)                    by intro b11b
+          n20: forall x: x in A -> x in pair(m, m)            by intro b11a
+          n21: A subset pair(m, m)                            by apply def subset(A, pair(m, m)), n20
+          n22: finito(pair(m, m))                             by lema_unitario_finito(m)
+          n23a: finito(pair(m, m)) and A subset pair(m, m)    by both n22, n21
+          n23: finito(A)                                      by apply cor_subconjunto_finito(pair(m, m), A), n23a
+          n24: finito(A) or equip(A, omega)                   by either n23
+          n25: dominado(A, omega)                             by apply cor_a_lo_sumo_numerable(A), n24
+          n26: false                                          by apply n1, n25
+        n27: false                                            by obtain n9, b10a
+      n28: exists a, b: (a in A and b in A) and a != b        by contradiction b2a
+    n29: not dominado(A, omega) -> exists a, b: (a in A and b in A) and a != b  by intro b1b
+qed by intro b1a

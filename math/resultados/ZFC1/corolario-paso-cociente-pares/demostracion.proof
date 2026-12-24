@@ -1,0 +1,164 @@
+# cor:paso-cociente-pares
+# Corolario (Paso al cociente para pares)
+theorem cor_paso_cociente_pares[P(_, _, _, _, _)]: forall R, M, N, Q:
+    (equivalencia(R, prod(M, N))
+    and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+    and P(a, b, c, d, z)))
+    and (forall a, b, c, d, e, f, g, k, z, w:
+    (tuple(tuple(a, b), tuple(e, f)) in R and tuple(tuple(c, d), tuple(g, k)) in R)
+    and (P(a, b, c, d, z) and P(e, f, g, k, w)) -> z = w) -> exists h:
+    app(h, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), Q)
+    and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+    -> P(a, b, c, d, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))))
+proof
+  box b1a: let R, M, N, Q
+    box b1b: assume n1:
+        (equivalencia(R, prod(M, N))
+        and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+        and P(a, b, c, d, z)))
+        and (forall a, b, c, d, e, f, g, k, z, w:
+        (tuple(tuple(a, b), tuple(e, f)) in R and tuple(tuple(c, d), tuple(g, k)) in R)
+        and (P(a, b, c, d, z) and P(e, f, g, k, w)) -> z = w)
+      n2: equivalencia(R, prod(M, N))                         by part n1
+      n3: forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+          and P(a, b, c, d, z)
+          by part n1
+      n4: forall a, b, c, d, e, f, g, k, z, w:
+          (tuple(tuple(a, b), tuple(e, f)) in R and tuple(tuple(c, d), tuple(g, k)) in R)
+          and (P(a, b, c, d, z) and P(e, f, g, k, w)) -> z = w
+          by part n1
+      box b5a: let x, y
+        box b5b: assume n5: x in prod(M, N) and y in prod(M, N)
+          n6a: x in prod(M, N)                                by part n5
+          n6b: (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+              and P(a, b, c, d, z)) and x in prod(M, N)
+              by both n3, n6a
+          n6c: y in prod(M, N)                                by part n5
+          n6d: ((forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+              and P(a, b, c, d, z)) and x in prod(M, N)) and y in prod(M, N)
+              by both n6b, n6c
+          n6: exists z: z in Q
+              and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+              by apply lema_paso_cociente_pares_valores{x, y, z, u, v => P(x, y, z, u, v)}(M, N, Q, x, y),
+                  n6d
+        n7: x in prod(M, N) and y in prod(M, N) -> exists z: z in Q
+            and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+            by intro b5b
+      n8: forall x, y: x in prod(M, N) and y in prod(M, N) -> exists z: z in Q
+          and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+          by intro b5a
+      box b9a: let x, y, u, v, z, w
+        n9: (((forall a, b, c, d, e, f, g, k, z', w':
+            (tuple(tuple(a, b), tuple(e, f)) in R and tuple(tuple(c, d), tuple(g, k)) in R)
+            and (P(a, b, c, d, z') and P(e, f, g, k, w')) -> z' = w')
+            and (tuple(x, u) in R and tuple(y, v) in R))
+            and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)))
+            and (exists i, j, m, n: (u = tuple(i, j) and v = tuple(m, n)) and P(i, j, m, n, w)) -> z = w
+            by lema_paso_cociente_pares_compatible{x, y, z, u, v => P(x, y, z, u, v)}(R, x, u, y, v, z, w)
+        box b10a: assume n10a:
+            ((tuple(x, u) in R and tuple(y, v) in R)
+            and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)))
+            and (exists i, j, m, n: (u = tuple(i, j) and v = tuple(m, n)) and P(i, j, m, n, w))
+          n10b: tuple(x, u) in R and tuple(y, v) in R         by part n10a
+          n10c: (forall a, b, c, d, e, f, g, k, z, w:
+              (tuple(tuple(a, b), tuple(e, f)) in R and tuple(tuple(c, d), tuple(g, k)) in R)
+              and (P(a, b, c, d, z) and P(e, f, g, k, w)) -> z = w)
+              and (tuple(x, u) in R and tuple(y, v) in R)
+              by both n4, n10b
+          n10d: exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)  by part n10a
+          n10e: ((forall a, b, c, d, e, f, g, k, z', w:
+              (tuple(tuple(a, b), tuple(e, f)) in R and tuple(tuple(c, d), tuple(g, k)) in R)
+              and (P(a, b, c, d, z') and P(e, f, g, k, w)) -> z' = w)
+              and (tuple(x, u) in R and tuple(y, v) in R))
+              and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))
+              by both n10c, n10d
+          n10f: exists i, j, m, n: (u = tuple(i, j) and v = tuple(m, n)) and P(i, j, m, n, w)  by part n10a
+          n10g: (((forall a, b, c, d, e, f, g, k, z', w':
+              (tuple(tuple(a, b), tuple(e, f)) in R and tuple(tuple(c, d), tuple(g, k)) in R)
+              and (P(a, b, c, d, z') and P(e, f, g, k, w')) -> z' = w')
+              and (tuple(x, u) in R and tuple(y, v) in R))
+              and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)))
+              and (exists i, j, m, n: (u = tuple(i, j) and v = tuple(m, n)) and P(i, j, m, n, w))
+              by both n10e, n10f
+          n10h: z = w                                         by apply n9, n10g
+        n10: ((tuple(x, u) in R and tuple(y, v) in R)
+            and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)))
+            and (exists i, j, m, n: (u = tuple(i, j) and v = tuple(m, n)) and P(i, j, m, n, w)) -> z = w
+            by intro b10a
+      n11: forall x, y, u, v, z, w:
+          ((tuple(x, u) in R and tuple(y, v) in R)
+          and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)))
+          and (exists i, j, m, n: (u = tuple(i, j) and v = tuple(m, n)) and P(i, j, m, n, w)) -> z = w
+          by intro b9a
+      n12a: equivalencia(R, prod(M, N))
+          and (forall x, y: x in prod(M, N) and y in prod(M, N) -> exists z: z in Q
+          and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)))
+          by both n2, n8
+      n12b: (equivalencia(R, prod(M, N))
+          and (forall x, y: x in prod(M, N) and y in prod(M, N) -> exists z: z in Q
+          and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z))))
+          and (forall x, y, u, v, z, w:
+          ((tuple(x, u) in R and tuple(y, v) in R)
+          and (exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, z)))
+          and (exists i, j, m, n: (u = tuple(i, j) and v = tuple(m, n)) and P(i, j, m, n, w)) -> z = w)
+          by both n12a, n11
+      n12: exists h: app(h, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), Q)
+          and (forall x, y: x in prod(M, N) and y in prod(M, N) -> exists i, j, m, n:
+          (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, val(h, tuple(clase(x, R), clase(y, R)))))
+          by apply lem_paso_cociente{x, y, z => exists i, j, m, n: (x = tuple(i, j) and y = tuple(m, n))
+              and P(i, j, m, n, z)}(R, prod(M, N), Q), n12b
+      box b13a: let h; assume n13: app(h, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), Q)
+          and (forall x, y: x in prod(M, N) and y in prod(M, N) -> exists i, j, m, n:
+          (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, val(h, tuple(clase(x, R), clase(y, R)))))
+        n14: forall x, y: x in prod(M, N) and y in prod(M, N) -> exists i, j, m, n:
+            (x = tuple(i, j) and y = tuple(m, n)) and P(i, j, m, n, val(h, tuple(clase(x, R), clase(y, R))))
+            by part n13
+        box b15a: let a, b, c, d
+          box b15b: assume n15: ((a in M and b in N) and c in M) and d in N
+            n16: a in M and b in N                            by part n15
+            n17a: c in M                                      by part n15
+            n17b: d in N                                      by part n15
+            n17: c in M and d in N                            by both n17a, n17b
+            n18: tuple(a, b) in prod(M, N)                    by apply prop_par_en_producto(M, N, a, b), n16
+            n19: tuple(c, d) in prod(M, N)                    by apply prop_par_en_producto(M, N, c, d), n17
+            n20: tuple(a, b) in prod(M, N) and tuple(c, d) in prod(M, N) -> exists i, j, m, n:
+                (tuple(a, b) = tuple(i, j) and tuple(c, d) = tuple(m, n))
+                and P(i, j, m, n, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))))
+                by n14(tuple(a, b), tuple(c, d))
+            n21a: tuple(a, b) in prod(M, N) and tuple(c, d) in prod(M, N)  by both n18, n19
+            n21: exists i, j, m, n: (tuple(a, b) = tuple(i, j) and tuple(c, d) = tuple(m, n))
+                and P(i, j, m, n, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))))
+                by apply n20, n21a
+            n22: P(a, b, c, d, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))))
+                by apply lema_paso_cociente_pares_iguales{x, y, z, u, v => P(x, y, z, u, v)}(a, b, c, d,
+                    val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))), n21
+          n23: ((a in M and b in N) and c in M) and d in N
+              -> P(a, b, c, d, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))))
+              by intro b15b
+        n24: forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+            -> P(a, b, c, d, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R))))
+            by intro b15a
+        n25: app(h, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), Q)  by part n13
+        n26: app(h, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), Q)
+            and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+            -> P(a, b, c, d, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))))
+            by both n25, n24
+        n27: exists h: app(h, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), Q)
+            and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+            -> P(a, b, c, d, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))))
+            by witness h for n26
+      n28: exists h: app(h, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), Q)
+          and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+          -> P(a, b, c, d, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))))
+          by obtain n12, b13a
+    n29: (equivalencia(R, prod(M, N))
+        and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N -> exists z: z in Q
+        and P(a, b, c, d, z)))
+        and (forall a, b, c, d, e, f, g, k, z, w:
+        (tuple(tuple(a, b), tuple(e, f)) in R and tuple(tuple(c, d), tuple(g, k)) in R)
+        and (P(a, b, c, d, z) and P(e, f, g, k, w)) -> z = w) -> exists h:
+        app(h, prod(cociente(prod(M, N), R), cociente(prod(M, N), R)), Q)
+        and (forall a, b, c, d: ((a in M and b in N) and c in M) and d in N
+        -> P(a, b, c, d, val(h, tuple(clase(tuple(a, b), R), clase(tuple(c, d), R)))))
+        by intro b1b
+qed by intro b1a

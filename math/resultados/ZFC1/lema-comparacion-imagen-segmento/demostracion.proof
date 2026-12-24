@@ -1,0 +1,78 @@
+# lema:comparacion-imagen-segmento
+# Lema
+theorem lema_comparacion_imagen_segmento: forall R, A, Q, B: buen_orden(R, A) and buen_orden(Q, B)
+    -> im(sep{x => exists x', y: x = tuple(x', y)
+    and isomorfos(pred(A, x', R), R, pred(B, y, Q), Q)}(prod(A, B))) = B
+    or (exists b:
+    b in dif(B,
+    im(sep{x => exists x', y: x = tuple(x', y)
+    and isomorfos(pred(A, x', R), R, pred(B, y, Q), Q)}(prod(A, B))))
+    and im(sep{x => exists x', y: x = tuple(x', y)
+    and isomorfos(pred(A, x', R), R, pred(B, y, Q), Q)}(prod(A, B))) = pred(B, b, Q))
+proof
+  box b1a: let R, A, Q, B
+    box b1b: assume n1: buen_orden(R, A) and buen_orden(Q, B)
+      n2: buen_orden(R, A)                                    by part n1
+      n3: buen_orden(Q, B)                                    by part n1
+      n4: im(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) = dom(sep{x => exists x', y:
+          x = tuple(x', y) and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)))
+          by lema_comparacion_imagen(A, R, B, Q)
+      n5: dom(sep{x => exists x', y: x = tuple(x', y)
+          and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A))) subset B
+          by lema_comparacion_dominio_contenido(B, Q, A, R)
+      n6: im(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) subset B
+          by rewrite n4, n5
+      n7a: buen_orden(Q, B) and buen_orden(R, A)              by both n3, n2
+      n7: forall x, y: tuple(x, y) in Q
+          and y in dom(sep{x' => exists x'', y': x' = tuple(x'', y')
+          and isomorfos(pred(B, x'', Q), Q, pred(A, y', R), R)}(prod(B, A)))
+          -> x in dom(sep{x' => exists x'', y': x' = tuple(x'', y')
+          and isomorfos(pred(B, x'', Q), Q, pred(A, y', R), R)}(prod(B, A)))
+          by apply lema_comparacion_dominio_cerrado(Q, B, R, A), n7a
+      n8: forall x, y: tuple(x, y) in Q
+          and y in im(sep{p => exists x', y': p = tuple(x', y')
+          and isomorfos(pred(A, x', R), R, pred(B, y', Q), Q)}(prod(A, B)))
+          -> x in im(sep{p => exists x', y': p = tuple(x', y')
+          and isomorfos(pred(A, x', R), R, pred(B, y', Q), Q)}(prod(A, B)))
+          by rewrite n4, n7
+      n9a: im(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) subset B
+          and (forall x, y: tuple(x, y) in Q
+          and y in im(sep{p => exists x', y': p = tuple(x', y')
+          and isomorfos(pred(A, x', R), R, pred(B, y', Q), Q)}(prod(A, B)))
+          -> x in im(sep{p => exists x', y': p = tuple(x', y')
+          and isomorfos(pred(A, x', R), R, pred(B, y', Q), Q)}(prod(A, B))))
+          by both n6, n8
+      n9b: buen_orden(Q, B)
+          and (im(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) subset B
+          and (forall x, y: tuple(x, y) in Q
+          and y in im(sep{p => exists x', y': p = tuple(x', y')
+          and isomorfos(pred(A, x', R), R, pred(B, y', Q), Q)}(prod(A, B)))
+          -> x in im(sep{p => exists x', y': p = tuple(x', y')
+          and isomorfos(pred(A, x', R), R, pred(B, y', Q), Q)}(prod(A, B)))))
+          by both n3, n9a
+      n9: im(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) = B
+          or (exists b:
+          b in dif(B,
+          im(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))))
+          and im(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) = pred(B, b, Q))
+          by apply lema_seccion_o_segmento(Q, B,
+              im(sep{p => exists x, y: p = tuple(x, y)
+              and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))), n9b
+    n10: buen_orden(R, A) and buen_orden(Q, B)
+        -> im(sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) = B
+        or (exists b:
+        b in dif(B,
+        im(sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))))
+        and im(sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) = pred(B, b, Q))
+        by intro b1b
+qed by intro b1a

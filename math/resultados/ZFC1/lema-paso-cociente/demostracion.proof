@@ -1,0 +1,142 @@
+# lem:paso-cociente
+# Lema (Paso al cociente)
+theorem lem_paso_cociente[P(_, _, _)]: forall R, A, Q:
+    (equivalencia(R, A) and (forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)))
+    and (forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z)) and P(u, v, w)
+    -> z = w) -> exists h: app(h, prod(cociente(A, R), cociente(A, R)), Q)
+    and (forall x, y: x in A and y in A -> P(x, y, val(h, tuple(clase(x, R), clase(y, R)))))
+proof
+  box b1a: let R, A, Q
+    box b1b: assume n1:
+        (equivalencia(R, A) and (forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)))
+        and (forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z))
+        and P(u, v, w) -> z = w)
+      n2: equivalencia(R, A)                                  by part n1
+      n3: ((R subset prod(A, A) and reflexiva(R, A)) and simetrica(R)) and transitiva(R)
+          by apply def equivalencia(R, A), n2
+      n4: R subset prod(A, A)                                 by part n3
+      box b5a: let a, b
+        box b5b: assume n5: a in cociente(A, R) and b in cociente(A, R)
+          n6a: a in cociente(A, R)                            by part n5
+          n6b: ((equivalencia(R, A)
+              and (forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)))
+              and (forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z))
+              and P(u, v, w) -> z = w)) and a in cociente(A, R)
+              by both n1, n6a
+          n6c: b in cociente(A, R)                            by part n5
+          n6d: (((equivalencia(R, A)
+              and (forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)))
+              and (forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z))
+              and P(u, v, w) -> z = w)) and a in cociente(A, R)) and b in cociente(A, R)
+              by both n6b, n6c
+          n6: exists! z: exists u, v:
+              ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q) and P(u, v, z)
+              by apply lema_paso_cociente_valor_unico{x, y, z => P(x, y, z)}(R, A, Q, a, b), n6d
+        n7: a in cociente(A, R) and b in cociente(A, R) -> exists! z: exists u, v:
+            ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q) and P(u, v, z)
+            by intro b5b
+      n8: forall a, b: a in cociente(A, R) and b in cociente(A, R) -> exists! z: exists u, v:
+          ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q) and P(u, v, z)
+          by intro b5a
+      box b9a: let a, b, z
+        box b9b: assume n9: (a in cociente(A, R) and b in cociente(A, R))
+            and (exists u, v: ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q)
+            and P(u, v, z))
+          n10: exists u, v: ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q)
+              and P(u, v, z)
+              by part n9
+          box b11a: let u, v; assume n11:
+              ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q) and P(u, v, z)
+            n12: z in Q                                       by part n11
+          n13: z in Q                                         by obtain n10, b11a
+        n14: (a in cociente(A, R) and b in cociente(A, R))
+            and (exists u, v: ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q)
+            and P(u, v, z)) -> z in Q
+            by intro b9b
+      n15: forall a, b, z: (a in cociente(A, R) and b in cociente(A, R))
+          and (exists u, v: ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q)
+          and P(u, v, z)) -> z in Q
+          by intro b9a
+      n16a: (forall a, b: a in cociente(A, R) and b in cociente(A, R) -> exists! z: exists u, v:
+          ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q) and P(u, v, z))
+          and (forall a, b, z: (a in cociente(A, R) and b in cociente(A, R))
+          and (exists u, v: ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and z in Q)
+          and P(u, v, z)) -> z in Q)
+          by both n8, n15
+      n16: exists h: app(h, prod(cociente(A, R), cociente(A, R)), Q)
+          and (forall a, b: a in cociente(A, R) and b in cociente(A, R) -> exists u, v:
+          ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and val(h, tuple(a, b)) in Q)
+          and P(u, v, val(h, tuple(a, b))))
+          by apply lema_funcion_producto{x, y, z => exists u, v:
+              ((((u in A and v in A) and x = clase(u, R)) and y = clase(v, R)) and z in Q)
+              and P(u, v, z)}(cociente(A, R), cociente(A, R), Q), n16a
+      box b17a: let h; assume n17: app(h, prod(cociente(A, R), cociente(A, R)), Q)
+          and (forall a, b: a in cociente(A, R) and b in cociente(A, R) -> exists u, v:
+          ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and val(h, tuple(a, b)) in Q)
+          and P(u, v, val(h, tuple(a, b))))
+        n18: forall a, b: a in cociente(A, R) and b in cociente(A, R) -> exists u, v:
+            ((((u in A and v in A) and a = clase(u, R)) and b = clase(v, R)) and val(h, tuple(a, b)) in Q)
+            and P(u, v, val(h, tuple(a, b)))
+            by part n17
+        n19: app(h, prod(cociente(A, R), cociente(A, R)), Q)  by part n17
+        box b20a: let x, y
+          box b20b: assume n20: x in A and y in A
+            n21: x in A                                       by part n20
+            n22: y in A                                       by part n20
+            n23a: R subset prod(A, A) and x in A              by both n4, n21
+            n23: clase(x, R) in cociente(A, R)                by apply prop_clase_en_cociente(R, A, x), n23a
+            n24a: R subset prod(A, A) and y in A              by both n4, n22
+            n24: clase(y, R) in cociente(A, R)                by apply prop_clase_en_cociente(R, A, y), n24a
+            n25: clase(x, R) in cociente(A, R) and clase(y, R) in cociente(A, R) -> exists u, v:
+                ((((u in A and v in A) and clase(x, R) = clase(u, R)) and clase(y, R) = clase(v, R))
+                and val(h, tuple(clase(x, R), clase(y, R))) in Q)
+                and P(u, v, val(h, tuple(clase(x, R), clase(y, R))))
+                by n18(clase(x, R), clase(y, R))
+            n26a: clase(x, R) in cociente(A, R) and clase(y, R) in cociente(A, R)  by both n23, n24
+            n26: exists u, v:
+                ((((u in A and v in A) and clase(x, R) = clase(u, R)) and clase(y, R) = clase(v, R))
+                and val(h, tuple(clase(x, R), clase(y, R))) in Q)
+                and P(u, v, val(h, tuple(clase(x, R), clase(y, R))))
+                by apply n25, n26a
+            n27a: ((equivalencia(R, A)
+                and (forall x', y: x' in A and y in A -> exists z: z in Q and P(x', y, z)))
+                and (forall x', y, u, v, z, w: ((tuple(x', u) in R and tuple(y, v) in R) and P(x', y, z))
+                and P(u, v, w) -> z = w)) and x in A
+                by both n1, n21
+            n27b: (((equivalencia(R, A)
+                and (forall x', y': x' in A and y' in A -> exists z: z in Q and P(x', y', z)))
+                and (forall x', y', u, v, z, w:
+                ((tuple(x', u) in R and tuple(y', v) in R) and P(x', y', z)) and P(u, v, w) -> z = w))
+                and x in A) and y in A
+                by both n27a, n22
+            n27c: ((((equivalencia(R, A)
+                and (forall x', y': x' in A and y' in A -> exists z: z in Q and P(x', y', z)))
+                and (forall x', y', u, v, z, w:
+                ((tuple(x', u) in R and tuple(y', v) in R) and P(x', y', z)) and P(u, v, w) -> z = w))
+                and x in A) and y in A)
+                and (exists u, v:
+                ((((u in A and v in A) and clase(x, R) = clase(u, R)) and clase(y, R) = clase(v, R))
+                and val(h, tuple(clase(x, R), clase(y, R))) in Q)
+                and P(u, v, val(h, tuple(clase(x, R), clase(y, R)))))
+                by both n27b, n26
+            n27: P(x, y, val(h, tuple(clase(x, R), clase(y, R))))
+                by apply lema_paso_cociente_representantes{x, y, z => P(x, y, z)}(R, A, Q, x, y,
+                    val(h, tuple(clase(x, R), clase(y, R)))), n27c
+          n28: x in A and y in A -> P(x, y, val(h, tuple(clase(x, R), clase(y, R))))  by intro b20b
+        n29: forall x, y: x in A and y in A -> P(x, y, val(h, tuple(clase(x, R), clase(y, R))))
+            by intro b20a
+        n30: app(h, prod(cociente(A, R), cociente(A, R)), Q)
+            and (forall x, y: x in A and y in A -> P(x, y, val(h, tuple(clase(x, R), clase(y, R)))))
+            by both n19, n29
+        n31: exists h: app(h, prod(cociente(A, R), cociente(A, R)), Q)
+            and (forall x, y: x in A and y in A -> P(x, y, val(h, tuple(clase(x, R), clase(y, R)))))
+            by witness h for n30
+      n32: exists h: app(h, prod(cociente(A, R), cociente(A, R)), Q)
+          and (forall x, y: x in A and y in A -> P(x, y, val(h, tuple(clase(x, R), clase(y, R)))))
+          by obtain n16, b17a
+    n33: (equivalencia(R, A) and (forall x, y: x in A and y in A -> exists z: z in Q and P(x, y, z)))
+        and (forall x, y, u, v, z, w: ((tuple(x, u) in R and tuple(y, v) in R) and P(x, y, z))
+        and P(u, v, w) -> z = w) -> exists h: app(h, prod(cociente(A, R), cociente(A, R)), Q)
+        and (forall x, y: x in A and y in A -> P(x, y, val(h, tuple(clase(x, R), clase(y, R)))))
+        by intro b1b
+qed by intro b1a

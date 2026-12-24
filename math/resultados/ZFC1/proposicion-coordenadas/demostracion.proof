@@ -1,0 +1,26 @@
+# prop:coordenadas
+# Proposición
+theorem prop_coordenadas: forall p, A, B: p in prod(A, B) -> (pri(p) in A and seg(p) in B)
+    and p = tuple(pri(p), seg(p))
+proof
+  box b1a: let p, A, B
+    box b1b: assume n1: p in prod(A, B)
+      n2: exists x, y: (x in A and y in B) and p = tuple(x, y)
+          by apply prop_producto_elementos(A, B, p), n1
+      box b3a: let x, y; assume n3: (x in A and y in B) and p = tuple(x, y)
+        n4: p = tuple(x, y)                                   by part n3
+        n5: pri(tuple(x, y)) = x                              by prop_primera_coordenada(x, y)
+        n6: seg(tuple(x, y)) = y                              by prop_segunda_coordenada(x, y)
+        n7: pri(p) = x                                        by rewrite n4, n5
+        n8: seg(p) = y                                        by rewrite n4, n6
+        n9a: x in A                                           by part n3
+        n9b: y in B                                           by part n3
+        n9c: pri(p) in A                                      by rewrite n7, n9a
+        n9d: seg(p) in B                                      by rewrite n8, n9b
+        n9e: pri(p) in A and seg(p) in B                      by both n9c, n9d
+        n9f: p = tuple(pri(p), y)                             by rewrite n7, n4
+        n9g: p = tuple(pri(p), seg(p))                        by rewrite n8, n9f
+        n9: (pri(p) in A and seg(p) in B) and p = tuple(pri(p), seg(p))  by both n9e, n9g
+      n10: (pri(p) in A and seg(p) in B) and p = tuple(pri(p), seg(p))  by obtain n2, b3a
+    n11: p in prod(A, B) -> (pri(p) in A and seg(p) in B) and p = tuple(pri(p), seg(p))  by intro b1b
+qed by intro b1a

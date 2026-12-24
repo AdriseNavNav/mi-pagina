@@ -1,0 +1,79 @@
+# lema:aproximacion-valor
+# Lema
+theorem lema_aproximacion_valor[P(_, _)]: forall delta, h, gamma, y:
+    ((((forall x: exists! y': P(x, y')) and ordinal(delta))
+    and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+    and gamma in delta)
+    and (exists k:
+    ((fun(k) and dom(k) = gamma) and (forall xi: xi in gamma -> P(restr(k, xi), val(k, xi)))) and P(k, y))
+    -> val(h, gamma) = y
+proof
+  box b1a: let delta, h, gamma, y
+    box b1b: assume n1:
+        ((((forall x: exists! y': P(x, y')) and ordinal(delta))
+        and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+        and gamma in delta)
+        and (exists k:
+        ((fun(k) and dom(k) = gamma) and (forall xi: xi in gamma -> P(restr(k, xi), val(k, xi))))
+        and P(k, y))
+      n2: forall x: exists! y: P(x, y)                        by part n1
+      n3: ordinal(delta)                                      by part n1
+      n4: (fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+          by part n1
+      n5: gamma in delta                                      by part n1
+      n6: exists k:
+          ((fun(k) and dom(k) = gamma) and (forall xi: xi in gamma -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)
+          by part n1
+      n7a: ordinal(delta) and gamma in delta                  by both n3, n5
+      n7: ordinal(gamma)                                      by apply lem_elemento_ordinal(delta, gamma), n7a
+      n8a: gamma < delta                                      by apply def <(gamma, delta), n5
+      n8b: gamma <= delta                                     by apply aux_ord_md(gamma, delta), n8a
+      n8: gamma subset delta                                  by apply aux_odn_dsub(delta, gamma), n3, n8b
+      n9a: ordinal(gamma)
+          and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi))))
+          by both n7, n4
+      n9: (ordinal(gamma)
+          and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+          and gamma subset delta
+          by both n9a, n8
+      n10: (fun(restr(h, gamma)) and dom(restr(h, gamma)) = gamma)
+          and (forall xi: xi in gamma -> P(restr(restr(h, gamma), xi), val(restr(h, gamma), xi)))
+          by apply lema_aproximacion_restriccion{x, y => P(x, y)}(gamma, h, delta), n9
+      n11: forall xi: xi in delta -> P(restr(h, xi), val(h, xi))  by part n1
+      n12: gamma in delta -> P(restr(h, gamma), val(h, gamma))  by n11(gamma)
+      n13: P(restr(h, gamma), val(h, gamma))                  by apply n12, n5
+      box b14a: let k; assume n14:
+          ((fun(k) and dom(k) = gamma) and (forall xi: xi in gamma -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)
+        n15a: (forall x: exists! y: P(x, y)) and ordinal(gamma)  by both n2, n7
+        n15b: (fun(k) and dom(k) = gamma) and (forall xi: xi in gamma -> P(restr(k, xi), val(k, xi)))
+            by part n14
+        n15c: ((forall x: exists! y: P(x, y)) and ordinal(gamma))
+            and ((fun(k) and dom(k) = gamma) and (forall xi: xi in gamma -> P(restr(k, xi), val(k, xi))))
+            by both n15a, n15b
+        n15: (((forall x: exists! y: P(x, y)) and ordinal(gamma))
+            and ((fun(k) and dom(k) = gamma) and (forall xi: xi in gamma -> P(restr(k, xi), val(k, xi)))))
+            and ((fun(restr(h, gamma)) and dom(restr(h, gamma)) = gamma)
+            and (forall xi: xi in gamma -> P(restr(restr(h, gamma), xi), val(restr(h, gamma), xi))))
+            by both n15c, n10
+        n16: k = restr(h, gamma)
+            by apply lema_aproximacion_unica{x, y => P(x, y)}(gamma, k, restr(h, gamma)), n15
+        n17: P(k, y)                                          by part n14
+        n18: P(restr(h, gamma), y)                            by rewrite n16, n17
+        n19: exists! y: P(restr(h, gamma), y)                 by n2(restr(h, gamma))
+        n20a: (exists! y: P(restr(h, gamma), y)) and P(restr(h, gamma), val(h, gamma))  by both n19, n13
+        n20: ((exists! y': P(restr(h, gamma), y')) and P(restr(h, gamma), val(h, gamma)))
+            and P(restr(h, gamma), y)
+            by both n20a, n18
+        n21: val(h, gamma) = y
+            by apply lema_existe_unico_iguales{x => P(restr(h, gamma), x)}(val(h, gamma), y), n20
+      n22: val(h, gamma) = y                                  by obtain n6, b14a
+    n23: ((((forall x: exists! y': P(x, y')) and ordinal(delta))
+        and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+        and gamma in delta)
+        and (exists k:
+        ((fun(k) and dom(k) = gamma) and (forall xi: xi in gamma -> P(restr(k, xi), val(k, xi))))
+        and P(k, y)) -> val(h, gamma) = y
+        by intro b1b
+qed by intro b1a

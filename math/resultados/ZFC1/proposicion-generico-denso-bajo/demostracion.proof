@@ -1,0 +1,58 @@
+# prop:generico-denso-bajo
+# Proposición
+theorem prop_generico_denso_bajo: forall P, R, G, M, B, p:
+    (((ord_cond(P, R) and generico(G, P, R, M))
+    and sep{x => x in B or (forall q: tuple(q, x) in R -> not q in B)}(P) in M) and p in G)
+    and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in B) -> exists s: s in G and s in B
+proof
+  box b1a: let P, R, G, M, B, p
+    box b1b: assume n1:
+        (((ord_cond(P, R) and generico(G, P, R, M))
+        and sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M) and p in G)
+        and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in B)
+      n2: ord_cond(P, R)                                      by part n1
+      n3: generico(G, P, R, M)                                by part n1
+      n4: sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M  by part n1
+      n5: p in G                                              by part n1
+      n6: forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in B  by part n1
+      n7: filtro_cond(G, P, R)                                by apply lema_generico_filtro(G, P, R, M), n3
+      n8a: (ord_cond(P, R) and generico(G, P, R, M))
+          and sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M
+          by part n1
+      n8: exists p: p in G and (p in B or (forall q: tuple(q, p) in R -> not q in B))
+          by apply prop_generico_decide(P, R, G, M, B), n8a
+      box b9a: let r; assume n9: r in G and (r in B or (forall q: tuple(q, r) in R -> not q in B))
+        n10: r in G                                           by part n9
+        n11: r in B or (forall q: tuple(q, r) in R -> not q in B)  by part n9
+        box b12a: assume n12: r in B
+          n13: r in G and r in B                              by both n10, n12
+          n14: exists s: s in G and s in B                    by witness r for n13
+        box b15a: assume n15: forall q: tuple(q, r) in R -> not q in B
+          n16a: filtro_cond(G, P, R) and p in G               by both n7, n5
+          n16b: (filtro_cond(G, P, R) and p in G) and r in G  by both n16a, n10
+          n16: exists t: (t in G and tuple(t, p) in R) and tuple(t, r) in R
+              by apply lema_filtro_cota_comun(G, P, R, p, r), n16b
+          box b17a: let t; assume n17: (t in G and tuple(t, p) in R) and tuple(t, r) in R
+            n18: tuple(t, p) in R                             by part n17
+            n19: tuple(t, r) in R                             by part n17
+            n20: tuple(t, p) in R -> exists s: tuple(s, t) in R and s in B  by n6(t)
+            n21: exists s: tuple(s, t) in R and s in B        by apply n20, n18
+            box b22a: let s; assume n22: tuple(s, t) in R and s in B
+              n23: tuple(s, t) in R                           by part n22
+              n24a: ord_cond(P, R) and tuple(s, t) in R       by both n2, n23
+              n24b: (ord_cond(P, R) and tuple(s, t) in R) and tuple(t, r) in R  by both n24a, n19
+              n24: tuple(s, r) in R                           by apply prop_condicion_transitiva(P, R, s, t, r), n24b
+              n25: tuple(s, r) in R -> not s in B             by n15(s)
+              n26a: s in B                                    by part n22
+              n26: false                                      by apply n25, n24, n26a
+              n27: exists s: s in G and s in B                by absurd n26
+            n28: exists s: s in G and s in B                  by obtain n21, b22a
+          n29: exists s: s in G and s in B                    by obtain n16, b17a
+        n30: exists s: s in G and s in B                      by cases n11, b12a, b15a
+      n31: exists s: s in G and s in B                        by obtain n8, b9a
+    n32: (((ord_cond(P, R) and generico(G, P, R, M))
+        and sep{p => p in B or (forall q: tuple(q, p) in R -> not q in B)}(P) in M) and p in G)
+        and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in B) -> exists s: s in G
+        and s in B
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,42 @@
+# prop:clase-pot
+# Proposición
+theorem prop_clase_pot[M(_)]: (forall x: M(x) -> forall y: y in x -> M(y))
+    and (forall x: M(x) -> exists y: M(y) and (forall z: M(z) -> z subset x -> z in y)) -> forall x: M(x)
+    -> exists y: M(y) and (forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y)
+proof
+  box b1a: assume n1: (forall x: M(x) -> forall y: y in x -> M(y))
+      and (forall x: M(x) -> exists y: M(y) and (forall z: M(z) -> z subset x -> z in y))
+    n2: forall x: M(x) -> forall y: y in x -> M(y)            by part n1
+    n3: forall x: M(x) -> exists y: M(y) and (forall z: M(z) -> z subset x -> z in y)  by part n1
+    n4: forall x: M(x) -> forall y: (forall w: M(w) -> w in x -> w in y) <-> x subset y
+        by apply lema_clase_inclusion{x => M(x)}, n2
+    box b5a: let x
+      box b5b: assume n5: M(x)
+        n6: M(x) -> exists y: M(y) and (forall z: M(z) -> z subset x -> z in y)  by n3(x)
+        n7: exists y: M(y) and (forall z: M(z) -> z subset x -> z in y)  by apply n6, n5
+        box b8a: let y; assume n8: M(y) and (forall z: M(z) -> z subset x -> z in y)
+          n9: M(y)                                            by part n8
+          n10: forall z: M(z) -> z subset x -> z in y         by part n8
+          box b11a: let z
+            box b11b: assume n11: M(z)
+              n12: M(z) -> z subset x -> z in y               by n10(z)
+              n13: M(z) -> forall y: (forall w: M(w) -> w in z -> w in y) <-> z subset y  by n4(z)
+              n14: forall y: (forall w: M(w) -> w in z -> w in y) <-> z subset y  by apply n13, n11
+              n15: (forall w: M(w) -> w in z -> w in x) <-> z subset x  by n14(x)
+              box b16a: assume n16a: forall w: M(w) -> w in z -> w in x
+                n16b: z subset x                              by apply n15, n16a
+                n16c: z in y                                  by apply n12, n11, n16b
+              n16: (forall w: M(w) -> w in z -> w in x) -> z in y  by intro b16a
+            n17: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y  by intro b11b
+          n18: forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y  by intro b11a
+          n19: M(y) and (forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y)  by both n9, n18
+          n20: exists y: M(y) and (forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y)
+              by witness y for n19
+        n21: exists y: M(y) and (forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y)
+            by obtain n7, b8a
+      n22: M(x) -> exists y: M(y) and (forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y)
+          by intro b5b
+    n23: forall x: M(x) -> exists y: M(y)
+        and (forall z: M(z) -> (forall w: M(w) -> w in z -> w in x) -> z in y)
+        by intro b5a
+qed by intro b1a

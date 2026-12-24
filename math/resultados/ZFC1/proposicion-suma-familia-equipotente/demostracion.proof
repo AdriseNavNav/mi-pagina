@@ -1,0 +1,49 @@
+# prop:suma-familia-equipotente
+# Proposición
+theorem prop_suma_familia_equipotente: forall K, L: ((fun(K) and fun(L)) and dom(K) = dom(L))
+    and (forall i: i in dom(K) -> equip(val(K, i), val(L, i))) -> equip(suma_fam(K), suma_fam(L))
+proof
+  box b1a: let K, L
+    box b1b: assume n1: ((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> equip(val(K, i), val(L, i)))
+      n2: (fun(K) and fun(L)) and dom(K) = dom(L)             by part n1
+      n3: forall i: i in dom(K) -> equip(val(K, i), val(L, i))  by part n1
+      n4: dom(K) = dom(L)                                     by part n1
+      n5a: dom(L) = dom(L)                                    by refl
+      n5: dom(L) = dom(K)                                     by rewrite n4, n5a
+      box b6a: let i
+        n6: i in dom(K) -> equip(val(K, i), val(L, i))        by n3(i)
+        box b7a: assume n7: i in dom(K)
+          n8: equip(val(K, i), val(L, i))                     by apply n6, n7
+          n9: dominado(val(K, i), val(L, i))
+              by apply prop_equipotencia_dominacion(val(K, i), val(L, i)), n8
+        n10: i in dom(K) -> dominado(val(K, i), val(L, i))    by intro b7a
+      n11: forall i: i in dom(K) -> dominado(val(K, i), val(L, i))  by intro b6a
+      box b12a: let i
+        n12: i in dom(K) -> equip(val(K, i), val(L, i))       by n3(i)
+        box b13a: assume n13: i in dom(L)
+          n14: i in dom(K)                                    by rewrite n4, n13
+          n15: equip(val(K, i), val(L, i))                    by apply n12, n14
+          n16: equip(val(L, i), val(K, i))                    by apply prop_equipotencia_simetrica(val(K, i), val(L, i)), n15
+          n17: dominado(val(L, i), val(K, i))
+              by apply prop_equipotencia_dominacion(val(L, i), val(K, i)), n16
+        n18: i in dom(L) -> dominado(val(L, i), val(K, i))    by intro b13a
+      n19: forall i: i in dom(L) -> dominado(val(L, i), val(K, i))  by intro b12a
+      n20: ((fun(K) and fun(L)) and dom(K) = dom(L))
+          and (forall i: i in dom(K) -> dominado(val(K, i), val(L, i)))
+          by both n2, n11
+      n21: dominado(suma_fam(K), suma_fam(L))                 by apply prop_suma_familia_dominada(K, L), n20
+      n22a: fun(L)                                            by part n1
+      n22b: fun(K)                                            by part n1
+      n22c: fun(L) and fun(K)                                 by both n22a, n22b
+      n22d: (fun(L) and fun(K)) and dom(L) = dom(K)           by both n22c, n5
+      n22: ((fun(L) and fun(K)) and dom(L) = dom(K))
+          and (forall i: i in dom(L) -> dominado(val(L, i), val(K, i)))
+          by both n22d, n19
+      n23: dominado(suma_fam(L), suma_fam(K))                 by apply prop_suma_familia_dominada(L, K), n22
+      n24a: dominado(suma_fam(K), suma_fam(L)) and dominado(suma_fam(L), suma_fam(K))  by both n21, n23
+      n24: equip(suma_fam(K), suma_fam(L))                    by apply teo_csb(suma_fam(K), suma_fam(L)), n24a
+    n25: ((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> equip(val(K, i), val(L, i))) -> equip(suma_fam(K), suma_fam(L))
+        by intro b1b
+qed by intro b1a

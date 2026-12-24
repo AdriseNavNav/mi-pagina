@@ -1,0 +1,54 @@
+# lema:inversa-derecha-eleccion
+# Lema
+theorem lema_inversa_derecha_eleccion: forall g, x: app(g, x, union(x))
+    and comp(inversa(sep{x' => exists v, c: x' = tuple(v, c) and c in v}(prod(x, union(x)))), g) = id(x)
+    -> elec(g, x)
+proof
+  box b1a: let g, x
+    box b1b: assume n1: app(g, x, union(x))
+        and comp(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))), g) = id(x)
+      n2: app(g, x, union(x))                                 by part n1
+      n3: comp(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))), g) = id(x)
+          by part n1
+      n4: (fun(g) and dom(g) = x) and im(g) subset union(x)   by apply def app(g, x, union(x)), n2
+      n5: fun(g)                                              by part n4
+      n6: dom(g) = x                                          by part n4
+      box b7a: let y
+        box b7b: assume n7: y in x
+          n8: y = y                                           by refl
+          n9: y in x and y = y                                by both n7, n8
+          n10: tuple(y, y) in id(x)                           by apply prop_identidad_par(x, y, y), n9
+          n11: tuple(y,
+              y) in comp(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))), g)
+              by rewrite n3, n10
+          n12: exists b: tuple(y, b) in g
+              and tuple(b,
+              y) in inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x))))
+              by apply prop_composicion_par(inversa(sep{p => exists v, c: p = tuple(v, c)
+                  and c in v}(prod(x, union(x)))), g, y, y), n11
+          box b13a: let b; assume n13: tuple(y, b) in g
+              and tuple(b,
+              y) in inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x))))
+            n14: tuple(y, b) in g                             by part n13
+            n15: tuple(b,
+                y) in inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x))))
+                by part n13
+            n16: tuple(y, b) in sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))
+                by apply prop_inversa_par(sep{p => exists v, c: p = tuple(v, c)
+                    and c in v}(prod(x, union(x))), y, b), n15
+            n17: y in x and b in y                            by apply lema_pertenencia_par(y, b, x), n16
+            n18: b in y                                       by part n17
+            n19a: fun(g) and tuple(y, b) in g                 by both n5, n14
+            n19: val(g, y) = b                                by apply prop_valor_caracterizacion(g, y, b), n19a
+            n20: val(g, y) in y                               by rewrite n19, n18
+          n21: val(g, y) in y                                 by obtain n12, b13a
+        n22: y in x -> val(g, y) in y                         by intro b7b
+      n23: forall y: y in x -> val(g, y) in y                 by intro b7a
+      n24a: fun(g) and dom(g) = x                             by part n4
+      n24b: (fun(g) and dom(g) = x) and (forall y: y in x -> val(g, y) in y)  by both n24a, n23
+      n24: elec(g, x)                                         by apply def elec(g, x), n24b
+    n25: app(g, x, union(x))
+        and comp(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))), g) = id(x)
+        -> elec(g, x)
+        by intro b1b
+qed by intro b1a

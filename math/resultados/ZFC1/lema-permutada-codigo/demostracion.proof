@@ -1,0 +1,28 @@
+# lema:permutada-codigo
+# Lema
+theorem lema_permutada_codigo[T(_, _)]: forall c, w, A:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+    -> ((forall u: u in desc{x => T(w, x)}(c) <-> u in A) <-> w = desc{x => T(A, x)}(c))
+proof
+  box b1a: let c, w, A
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      n2: desc{x => T(desc{x' => T(w, x')}(c), x)}(c) = w     by n1(w)
+      n3: desc{x => T(desc{x' => T(A, x')}(c), x)}(c) = A     by n1(A)
+      box b4a: assume n4: forall u: u in desc{x => T(w, x)}(c) <-> u in A
+        n5: desc{x => T(w, x)}(c) = A                         by apply Ext(desc{x => T(w, x)}(c), A), n4
+        n6a: w = w                                            by refl
+        n6b: w = desc{x => T(desc{x' => T(w, x')}(c), x)}(c)  by rewrite n2, n6a
+        n6: w = desc{x => T(A, x)}(c)                         by rewrite n5, n6b
+      box b7a: assume n7: w = desc{x => T(A, x)}(c)
+        n8: desc{x => T(w, x)}(c) = A                         by rewrite n7, n3
+        box b9a: let u
+          box b9b: assume n9a: u in desc{x => T(w, x)}(c)
+          box b9c: assume n9b: u in desc{x => T(w, x)}(c)
+          n9: u in desc{x => T(w, x)}(c) <-> u in desc{x => T(w, x)}(c)  by iff b9b, b9c
+          n10: u in desc{x => T(w, x)}(c) <-> u in A          by rewrite n8, n9
+        n11: forall u: u in desc{x => T(w, x)}(c) <-> u in A  by intro b9a
+      n12: (forall u: u in desc{x => T(w, x)}(c) <-> u in A) <-> w = desc{x => T(A, x)}(c)  by iff b4a, b7a
+    n13: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+        -> ((forall u: u in desc{x => T(w, x)}(c) <-> u in A) <-> w = desc{x => T(A, x)}(c))
+        by intro b1b
+qed by intro b1a

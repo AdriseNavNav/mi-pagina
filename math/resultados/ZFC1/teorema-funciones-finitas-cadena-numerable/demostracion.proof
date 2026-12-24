@@ -1,0 +1,123 @@
+# teo:funciones-finitas-cadena-numerable
+# Teorema (Las funciones finitas cumplen la condición de cadena numerable)
+theorem teo_funciones_finitas_cadena_numerable: forall I: cad_num(fun_fin(I), ord_inv(fun_fin(I)))
+proof
+  box b1a: let I
+    box b1b: let A
+      box b1c: assume n1: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+        n2: A subset fun_fin(I)
+            and (forall p, q: (p in A and q in A) and p != q -> not compatibles(p, q, ord_inv(fun_fin(I))))
+            by apply def anticadena(A, fun_fin(I), ord_inv(fun_fin(I))), n1
+        n3: A subset fun_fin(I)                               by part n2
+        box b4a: let n
+          box b4b: assume n4: n in omega
+            n5: sep{p => dominado(p, n)}(A) subset A
+                by lema_separacion_contenida{x, y => dominado(x, n)}(A)
+            n6: anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) and sep{p => dominado(p, n)}(A) subset A
+                by both n1, n5
+            n7: anticadena(sep{p => dominado(p, n)}(A), fun_fin(I), ord_inv(fun_fin(I)))
+                by apply lema_parte_de_anticadena(A, fun_fin(I), ord_inv(fun_fin(I)),
+                    sep{p => dominado(p, n)}(A)), n6
+            box b8a: let q
+              box b8b: assume n8: q in sep{p => dominado(p, n)}(A)
+                n9: q in A and dominado(q, n)
+                    by apply prop_separacion_elementos{x => dominado(x, n)}(A, q), n8
+                n10: dominado(q, n)                           by part n9
+              n11: q in sep{p => dominado(p, n)}(A) -> dominado(q, n)  by intro b8b
+            n12: forall q: q in sep{p => dominado(p, n)}(A) -> dominado(q, n)  by intro b8a
+            n13: anticadena(sep{p => dominado(p, n)}(A), fun_fin(I), ord_inv(fun_fin(I)))
+                and (forall q: q in sep{p => dominado(p, n)}(A) -> dominado(q, n))
+                by both n7, n12
+            n14a: forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+                and (forall x: x in A -> dominado(x, n)) -> finito(A)
+                by apply teo_anticadena_acotada_finita(I, n), n4
+            n14: finito(sep{p => dominado(p, n)}(A))          by apply n14a(sep{p => dominado(p, n)}(A)), n13
+            n15: finito(sep{p => dominado(p, n)}(A)) or equip(sep{p => dominado(p, n)}(A), omega)
+                by either n14
+            n16: dominado(sep{p => dominado(p, n)}(A), omega)
+                by apply cor_a_lo_sumo_numerable(sep{p => dominado(p, n)}(A)), n15
+          n17: n in omega -> dominado(sep{p => dominado(p, n)}(A), omega)  by intro b4b
+        n18: forall n: n in omega -> dominado(sep{x => dominado(x, n)}(A), omega)  by intro b4a
+        box b19a: let q
+          box b19b: assume n19: q in A
+            n20a: A subset fun_fin(I) and q in A              by both n3, n19
+            n20: q in fun_fin(I)                              by apply lema_elemento_de_contenido(A, fun_fin(I), q), n20a
+            n21: (q subset prod(I, 2) and finito(q)) and fun(q)
+                by apply prop_funciones_finitas_elementos(q, I), n20
+            n22: finito(q)                                    by part n21
+            n23: exists n: n in omega and equip(q, n)         by apply def finito(q), n22
+            box b24a: let n; assume n24: n in omega and equip(q, n)
+              n25: n in omega                                 by part n24
+              n26: equip(q, n)                                by part n24
+              n27: dominado(q, n)                             by apply prop_equipotencia_dominacion(q, n), n26
+              n28: q in A and dominado(q, n)                  by both n19, n27
+              n29: q in sep{p => dominado(p, n)}(A)
+                  by apply prop_separacion_elementos{x => dominado(x, n)}(A, q), n28
+              n30: n in omega and q in sep{p => dominado(p, n)}(A)  by both n25, n29
+              n31: exists n: n in omega and q in sep{x => dominado(x, n)}(A)  by witness n for n30
+            n32: exists n: n in omega and q in sep{x => dominado(x, n)}(A)  by obtain n23, b24a
+          n33: q in A -> exists n: n in omega and q in sep{x => dominado(x, n)}(A)  by intro b19b
+        n34: forall q: q in A -> exists n: n in omega and q in sep{x => dominado(x, n)}(A)  by intro b19a
+        n35: ordinal(omega)                                   by prop_omega_ordinal
+        n36: omega <= omega                                   by aux_ord_refl(omega)
+        n37: dominado(omega, omega)                           by prop_dominacion_reflexiva(omega)
+        n38a: ordinal(omega) and omega <= omega               by both n35, n36
+        n38b: (ordinal(omega) and omega <= omega) and dominado(omega, omega)  by both n38a, n37
+        n38c: ((ordinal(omega) and omega <= omega) and dominado(omega, omega))
+            and (forall n: n in omega -> dominado(sep{x => dominado(x, n)}(A), omega))
+            by both n38b, n18
+        n38: (((ordinal(omega) and omega <= omega) and dominado(omega, omega))
+            and (forall n: n in omega -> dominado(sep{x => dominado(x, n)}(A), omega)))
+            and (forall q: q in A -> exists n: n in omega and q in sep{x => dominado(x, n)}(A))
+            by both n38c, n34
+        box b39a: assume n39a:
+            (((ordinal(omega) and omega <= omega) and dominado(omega, omega))
+            and (forall n: n in omega -> dominado(sep{x => dominado(x, n)}(A), omega)))
+            and (forall q: q in A -> exists n: n in omega and q in sep{x => dominado(x, n)}(A))
+          box b39b: let w
+            n39b: w in omega -> dominado(desc{x => x = sep{x' => dominado(x', w)}(A)}(A), omega)
+                by rewrite aux_desc_termino(A, sep{x => dominado(x, w)}(A)), n18(w)
+          n39c: forall w: w in omega -> dominado(desc{x => x = sep{x' => dominado(x', w)}(A)}(A), omega)
+              by intro b39b
+          n39d: ((ordinal(omega) and omega <= omega) and dominado(omega, omega))
+              and (forall w: w in omega -> dominado(desc{x => x = sep{x' => dominado(x', w)}(A)}(A), omega))
+              by both n38b, n39c
+          box b39c: let q
+            box b39d: assume n39e: q in A
+              n39f: exists n: n in omega and q in sep{x => dominado(x, n)}(A)  by apply n34(q), n39e
+              box b39e: let w; assume n39g: w in omega and q in sep{x => dominado(x, w)}(A)
+                n39h: w in omega                              by part n39g
+                n39i: q in sep{x => dominado(x, w)}(A)        by part n39g
+                n39j: q in desc{x => x = sep{x' => dominado(x', w)}(A)}(A)
+                    by rewrite aux_desc_termino(A, sep{x => dominado(x, w)}(A)), n39i
+                n39k: w in omega and q in desc{x => x = sep{x' => dominado(x', w)}(A)}(A)
+                    by both n39h, n39j
+                n39l: exists w: w in omega and q in desc{x => x = sep{x' => dominado(x', w)}(A)}(A)
+                    by witness w for n39k
+              n39m: exists w: w in omega and q in desc{x => x = sep{x' => dominado(x', w)}(A)}(A)
+                  by obtain n39f, b39e
+            n39n: q in A -> exists w: w in omega and q in desc{x => x = sep{x' => dominado(x', w)}(A)}(A)
+                by intro b39d
+          n39o: forall q: q in A -> exists w: w in omega
+              and q in desc{x => x = sep{x' => dominado(x', w)}(A)}(A)
+              by intro b39c
+          n39p: (((ordinal(omega) and omega <= omega) and dominado(omega, omega))
+              and (forall w: w in omega
+              -> dominado(desc{x => x = sep{x' => dominado(x', w)}(A)}(A), omega)))
+              and (forall q: q in A -> exists w: w in omega
+              and q in desc{x => x = sep{x' => dominado(x', w)}(A)}(A))
+              by both n39d, n39o
+          n39q: dominado(A, omega)
+              by apply lema_union_dominada_por_termino{x, y => y = sep{x' => dominado(x', x)}(A)}(A,
+                  omega, omega, A), n39p
+        n39r: (((ordinal(omega) and omega <= omega) and dominado(omega, omega))
+            and (forall n: n in omega -> dominado(sep{x => dominado(x, n)}(A), omega)))
+            and (forall q: q in A -> exists n: n in omega and q in sep{x => dominado(x, n)}(A))
+            -> dominado(A, omega)
+            by intro b39a
+        n39: dominado(A, omega)                               by apply n39r, n38
+      n40: anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) -> dominado(A, omega)  by intro b1c
+    n41: forall A: anticadena(A, fun_fin(I), ord_inv(fun_fin(I))) -> dominado(A, omega)  by intro b1b
+    n42: cad_num(fun_fin(I), ord_inv(fun_fin(I)))
+        by apply def cad_num(fun_fin(I), ord_inv(fun_fin(I))), n41
+qed by intro b1a

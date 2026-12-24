@@ -1,0 +1,37 @@
+# lema:uniones-iteradas-contenidas
+# Lema
+theorem lema_uniones_iteradas_contenidas: forall t, x: trans(t) and x subset t -> forall n: n in omega
+    -> uniter(x, n) subset t
+proof
+  box b1a: let t, x
+    box b1b: assume n1: trans(t) and x subset t
+      n2: trans(t)                                            by part n1
+      n3: x subset t                                          by part n1
+      n4: uniter(x, 0) = x                                    by prop_uniones_iteradas_cero(x)
+      n5: uniter(x, 0) subset t                               by rewrite n4, n3
+      box b6a: let n
+        box b6b: assume n6: n in omega
+          box b7a: assume n7: uniter(x, n) subset t
+            n8: ordinal(n)                                    by apply prop_natural_ordinal(n), n6
+            n9: uniter(x, suc(n)) = union(uniter(x, n))       by apply prop_uniones_iteradas_sucesor(n, x), n8
+            box b10a: let w
+              box b10b: assume n10: w in uniter(x, n)
+                n11a: uniter(x, n) subset t and w in uniter(x, n)  by both n7, n10
+                n11: w in t                                   by apply lema_elemento_de_contenido(uniter(x, n), t, w), n11a
+                n12: forall y: y in t -> y subset t           by apply prop_transitivo_subconjuntos(t), n2
+                n13: w in t -> w subset t                     by n12(w)
+                n14: w subset t                               by apply n13, n11
+              n15: w in uniter(x, n) -> w subset t            by intro b10b
+            n16: forall w: w in uniter(x, n) -> w subset t    by intro b10a
+            n17: union(uniter(x, n)) subset t                 by apply prop_union_minima_general(uniter(x, n), t), n16
+            n18: uniter(x, suc(n)) subset t                   by rewrite n9, n17
+          n19: uniter(x, n) subset t -> uniter(x, suc(n)) subset t  by intro b7a
+        n20: n in omega -> uniter(x, n) subset t -> uniter(x, suc(n)) subset t  by intro b6b
+      n21: forall n: n in omega -> uniter(x, n) subset t -> uniter(x, suc(n)) subset t  by intro b6a
+      n22a: uniter(x, 0) subset t
+          and (forall n: n in omega -> uniter(x, n) subset t -> uniter(x, suc(n)) subset t)
+          by both n5, n21
+      n22: forall n: n in omega -> uniter(x, n) subset t
+          by apply cor_induccion_esquema{x' => uniter(x, x') subset t}, n22a
+    n23: trans(t) and x subset t -> forall n: n in omega -> uniter(x, n) subset t  by intro b1b
+qed by intro b1a

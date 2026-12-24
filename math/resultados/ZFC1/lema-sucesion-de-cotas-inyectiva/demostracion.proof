@@ -1,0 +1,74 @@
+# lema:sucesion-de-cotas-inyectiva
+# Lema
+theorem lema_sucesion_de_cotas_inyectiva: forall delta, h, R, P:
+    ((ordinal(delta) and fun(h)) and dom(h) = delta)
+    and (forall xi: xi in delta
+    -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P))
+    -> app(h, delta, P) and iny(h)
+proof
+  box b1a: let delta, h, R, P
+    box b1b: assume n1: ((ordinal(delta) and fun(h)) and dom(h) = delta)
+        and (forall xi: xi in delta
+        -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P))
+      n2: ordinal(delta)                                      by part n1
+      n3: fun(h)                                              by part n1
+      n4: dom(h) = delta                                      by part n1
+      n5: forall xi: xi in delta
+          -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P)
+          by part n1
+      box b6a: let a
+        box b6b: assume n6: a in dom(h)
+          n7: a in delta                                      by rewrite n4, n6
+          n8: a in delta
+              -> val(h, a) in sep{x => forall t: t in im(restr(h, a)) -> tuple(t, x) in R and t != x}(P)
+              by n5(a)
+          n9: val(h, a) in sep{x => forall t: t in im(restr(h, a)) -> tuple(t, x) in R and t != x}(P)
+              by apply n8, n7
+          n10: val(h, a) in P
+              and (forall t: t in im(restr(h, a)) -> tuple(t, val(h, a)) in R and t != val(h, a))
+              by apply lema_cota_estricta_elementos(val(h, a), im(restr(h, a)), R, P), n9
+          n11: val(h, a) in P                                 by part n10
+        n12: a in dom(h) -> val(h, a) in P                    by intro b6b
+      n13: forall a: a in dom(h) -> val(h, a) in P            by intro b6a
+      n14: im(h) subset P                                     by apply prop_imagen_contenida(h, P), n3, n13
+      n15a: fun(h) and dom(h) = delta                         by both n3, n4
+      n15: (fun(h) and dom(h) = delta) and im(h) subset P     by both n15a, n14
+      n16: app(h, delta, P)                                   by apply def app(h, delta, P), n15
+      box b17a: let xi, zeta
+        box b17b: assume n17: xi in zeta and zeta in delta
+          n18: xi in zeta                                     by part n17
+          n19: zeta in delta                                  by part n17
+          n20: zeta in delta
+              -> val(h, zeta) in sep{x => forall t: t in im(restr(h, zeta)) -> tuple(t, x) in R
+              and t != x}(P)
+              by n5(zeta)
+          n21: val(h, zeta) in sep{x => forall t: t in im(restr(h, zeta)) -> tuple(t, x) in R and t != x}(P)
+              by apply n20, n19
+          n22a: xi < zeta                                     by apply def <(xi, zeta), n18
+          n22b: zeta < delta                                  by apply def <(zeta, delta), n19
+          n22c: xi < delta                                    by apply aux_odn_tr(delta, xi, zeta), n2, n22a, n22b
+          n22: xi in delta                                    by apply def <(xi, delta), n22c
+          n23: xi in dom(h)                                   by rewrite n4, n22
+          n24a: fun(h) and xi in dom(h)                       by both n3, n23
+          n24b: (fun(h) and xi in dom(h)) and xi in zeta      by both n24a, n18
+          n24c: ((fun(h) and xi in dom(h)) and xi in zeta)
+              and val(h, zeta) in sep{x => forall t: t in im(restr(h, zeta)) -> tuple(t, x) in R
+              and t != x}(P)
+              by both n24b, n21
+          n24: tuple(val(h, xi), val(h, zeta)) in R and val(h, xi) != val(h, zeta)
+              by apply lema_cotas_estrictas_crecen(h, xi, zeta, R, P), n24c
+          n25: val(h, xi) != val(h, zeta)                     by part n24
+        n26: xi in zeta and zeta in delta -> val(h, xi) != val(h, zeta)  by intro b17b
+      n27: forall xi, zeta: xi in zeta and zeta in delta -> val(h, xi) != val(h, zeta)  by intro b17a
+      n28a: (ordinal(delta) and fun(h)) and dom(h) = delta    by part n1
+      n28b: ((ordinal(delta) and fun(h)) and dom(h) = delta)
+          and (forall xi, zeta: xi in zeta and zeta in delta -> val(h, xi) != val(h, zeta))
+          by both n28a, n27
+      n28: iny(h)                                             by apply lema_valores_distintos_inyectiva(delta, h), n28b
+      n29: app(h, delta, P) and iny(h)                        by both n16, n28
+    n30: ((ordinal(delta) and fun(h)) and dom(h) = delta)
+        and (forall xi: xi in delta
+        -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P))
+        -> app(h, delta, P) and iny(h)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,62 @@
+# lema:cofinalidad-sucesor-grande
+# Lema
+theorem lema_cofinalidad_sucesor_grande: forall kappa, beta, f:
+    ((cardinal(kappa) and omega <= kappa) and ordinal(beta)) and dominado(beta, kappa)
+    -> not cofinal(f, beta, hartogs(kappa))
+proof
+  box b1a: let kappa, beta, f
+    box b1b: assume n1: ((cardinal(kappa) and omega <= kappa) and ordinal(beta)) and dominado(beta, kappa)
+      n2: cardinal(kappa)                                     by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: dominado(beta, kappa)                               by part n1
+      n5: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n6: cardinal(hartogs(kappa))                            by prop_hartogs_es_cardinal(kappa)
+      n7: ordinal(hartogs(kappa))                             by prop_hartogs_ordinal(kappa)
+      n8: kappa < hartogs(kappa)                              by apply prop_cardinal_siguiente_mayor(kappa), n5
+      n9a: omega < hartogs(kappa)                             by apply aux_odn_tr_md(hartogs(kappa), omega, kappa), n7, n3, n8
+      n9: omega <= hartogs(kappa)                             by apply aux_ord_md(omega, hartogs(kappa)), n9a
+      n10a: cardinal(hartogs(kappa)) and omega <= hartogs(kappa)  by both n6, n9
+      n10: limite(hartogs(kappa))                             by apply teo_cardinal_infinito_limite(hartogs(kappa)), n10a
+      box b11a: assume n11: cofinal(f, beta, hartogs(kappa))
+        n12a: limite(hartogs(kappa)) and cofinal(f, beta, hartogs(kappa))  by both n10, n11
+        n12: hartogs(kappa) subset union(im(f))
+            by apply lema_cubierto_por_cofinal(hartogs(kappa), f, beta), n12a
+        n13: app(f, beta, hartogs(kappa))                     by apply lema_cofinal_aplicacion(f, beta, hartogs(kappa)), n11
+        n14: (fun(f) and dom(f) = beta) and im(f) subset hartogs(kappa)
+            by apply def app(f, beta, hartogs(kappa)), n13
+        n15: im(f) subset hartogs(kappa)                      by part n14
+        n16: forall x: x in im(f) -> x in hartogs(kappa)      by apply def subset(im(f), hartogs(kappa)), n15
+        box b17a: let x
+          n17: x in im(f) -> x in hartogs(kappa)              by n16(x)
+          n18: x in hartogs(kappa) <-> ordinal(x) and dominado(x, kappa)
+              by prop_hartogs_elementos(x, kappa)
+          box b19a: assume n19a: x in im(f)
+            n19b: x in hartogs(kappa)                         by apply n17, n19a
+            n19c: ordinal(x) and dominado(x, kappa)           by apply n18, n19b
+            n19d: dominado(x, kappa)                          by part n19c
+          n19: x in im(f) -> dominado(x, kappa)               by intro b19a
+        n20: forall x: x in im(f) -> dominado(x, kappa)       by intro b17a
+        n21a: ordinal(kappa) and dominado(beta, kappa)        by both n5, n4
+        n21b: (ordinal(kappa) and dominado(beta, kappa)) and app(f, beta, hartogs(kappa))  by both n21a, n13
+        n21: dominado(im(f), kappa)
+            by apply lema_imagen_de_ordinal_dominada(kappa, beta, f, hartogs(kappa)), n21b
+        n22a: ordinal(kappa) and omega <= kappa               by both n5, n3
+        n22b: (ordinal(kappa) and omega <= kappa) and dominado(im(f), kappa)  by both n22a, n21
+        n22: ((ordinal(kappa) and omega <= kappa) and dominado(im(f), kappa))
+            and (forall x: x in im(f) -> dominado(x, kappa))
+            by both n22b, n20
+        n23: dominado(union(im(f)), kappa)                    by apply teo_union_de_dominados(kappa, im(f)), n22
+        n24: dominado(hartogs(kappa), union(im(f)))
+            by apply prop_inclusion_dominacion(hartogs(kappa), union(im(f))), n12
+        n25a: dominado(hartogs(kappa), union(im(f))) and dominado(union(im(f)), kappa)  by both n24, n23
+        n25: dominado(hartogs(kappa), kappa)
+            by apply prop_dominacion_transitiva(hartogs(kappa), union(im(f)), kappa), n25a
+        n26a: cardinal(hartogs(kappa)) and kappa < hartogs(kappa)  by both n6, n8
+        n26: not dominado(hartogs(kappa), kappa)
+            by apply prop_cardinal_menor_no_domina(hartogs(kappa), kappa), n26a
+        n27: false                                            by apply n26, n25
+      n28: not cofinal(f, beta, hartogs(kappa))               by intro b11a
+    n29: ((cardinal(kappa) and omega <= kappa) and ordinal(beta)) and dominado(beta, kappa)
+        -> not cofinal(f, beta, hartogs(kappa))
+        by intro b1b
+qed by intro b1a

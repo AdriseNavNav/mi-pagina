@@ -1,0 +1,42 @@
+# teo:ext-funciones
+# Teorema (Extensionalidad para funciones)
+theorem teo_ext_funciones: forall f, g: ((fun(f) and fun(g)) and dom(f) = dom(g))
+    and (forall a: a in dom(f) -> val(f, a) = val(g, a)) -> f = g
+proof
+  box b1a: let f, g
+    box b1b: assume n1: ((fun(f) and fun(g)) and dom(f) = dom(g))
+        and (forall a: a in dom(f) -> val(f, a) = val(g, a))
+      n2: fun(f)                                              by part n1
+      n3: fun(g)                                              by part n1
+      n4: dom(f) = dom(g)                                     by part n1
+      n5: forall a: a in dom(f) -> val(f, a) = val(g, a)      by part n1
+      n6: dom(f) subset dom(f)                                by prop_inclusion_reflexiva(dom(f))
+      n7: dom(f) subset dom(g)                                by rewrite n4, n6
+      n8: dom(g) subset dom(f)                                by rewrite n4, n6
+      box b9a: let a
+        box b9b: assume n9: a in dom(g)
+          n10: a in dom(f)                                    by rewrite n4, n9
+          n11: a in dom(f) -> val(f, a) = val(g, a)           by n5(a)
+          n12: val(f, a) = val(g, a)                          by apply n11, n10
+          n13: val(g, a) = val(g, a)                          by refl
+          n14: val(g, a) = val(f, a)                          by rewrite n12, n13
+        n15: a in dom(g) -> val(g, a) = val(f, a)             by intro b9b
+      n16: forall a: a in dom(g) -> val(g, a) = val(f, a)     by intro b9a
+      n17a: fun(f) and fun(g)                                 by part n1
+      n17b: (fun(f) and fun(g)) and dom(f) subset dom(g)      by both n17a, n7
+      n17c: ((fun(f) and fun(g)) and dom(f) subset dom(g))
+          and (forall a: a in dom(f) -> val(f, a) = val(g, a))
+          by both n17b, n5
+      n17: f subset g                                         by apply lema_funciones_inclusion(f, g), n17c
+      n18a: fun(g) and fun(f)                                 by both n3, n2
+      n18b: (fun(g) and fun(f)) and dom(g) subset dom(f)      by both n18a, n8
+      n18c: ((fun(g) and fun(f)) and dom(g) subset dom(f))
+          and (forall a: a in dom(g) -> val(g, a) = val(f, a))
+          by both n18b, n16
+      n18: g subset f                                         by apply lema_funciones_inclusion(g, f), n18c
+      n19a: f subset g and g subset f                         by both n17, n18
+      n19: f = g                                              by apply teo_doble_inclusion(f, g), n19a
+    n20: ((fun(f) and fun(g)) and dom(f) = dom(g)) and (forall a: a in dom(f) -> val(f, a) = val(g, a))
+        -> f = g
+        by intro b1b
+qed by intro b1a

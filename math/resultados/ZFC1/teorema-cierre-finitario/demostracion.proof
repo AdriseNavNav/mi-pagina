@@ -1,0 +1,81 @@
+# teo:cierre-finitario
+# Teorema
+theorem teo_cierre_finitario: forall H, A, X, kappa:
+    (((app(H, finseq(A), A) and X subset A) and ordinal(kappa)) and omega <= kappa) and dominado(X, kappa)
+    -> exists N: ((X subset N and N subset A) and dominado(N, kappa))
+    and (forall s: s in finseq(N) -> val(H, s) in N)
+proof
+  box b1a: let H, A, X, kappa
+    box b1b: assume n1: (((app(H, finseq(A), A) and X subset A) and ordinal(kappa)) and omega <= kappa)
+        and dominado(X, kappa)
+      n2: app(H, finseq(A), A)                                by part n1
+      n3: X subset A                                          by part n1
+      n4: ordinal(kappa)                                      by part n1
+      n5: omega <= kappa                                      by part n1
+      n6: dominado(X, kappa)                                  by part n1
+      n7: exists k: ((fun(k) and dom(k) = omega) and val(k, 0) = X)
+          and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))
+          by lema_cierre_sucesion(X, H)
+      box b8a: let k; assume n8: ((fun(k) and dom(k) = omega) and val(k, 0) = X)
+          and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))
+        n9a: app(H, finseq(A), A) and X subset A              by part n1
+        n9b: (app(H, finseq(A), A) and X subset A)
+            and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+            and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n))))))
+            by both n9a, n8
+        n9c: ((app(H, finseq(A), A) and X subset A)
+            and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+            and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))))
+            and ordinal(kappa)
+            by both n9b, n4
+        n9d: (((app(H, finseq(A), A) and X subset A)
+            and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+            and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))))
+            and ordinal(kappa)) and omega <= kappa
+            by both n9c, n5
+        n9e: ((((app(H, finseq(A), A) and X subset A)
+            and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+            and (forall n: n in omega -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))))
+            and ordinal(kappa)) and omega <= kappa) and dominado(X, kappa)
+            by both n9d, n6
+        n9: union(im(k)) subset A and dominado(union(im(k)), kappa)
+            by apply lema_cierre_union_dominada(H, A, X, k, kappa), n9e
+        n10: fun(k)                                           by part n8
+        n11: dom(k) = omega                                   by part n8
+        n12: val(k, 0) = X                                    by part n8
+        n13: 0 in omega                                       by prop_cero_en_omega
+        n14: 0 in dom(k)                                      by rewrite n11, n13
+        n15a: fun(k) and 0 in dom(k)                          by both n10, n14
+        n15: val(k, 0) in im(k)                               by apply prop_valor_en_imagen(k, 0), n15a
+        n16: X in im(k)                                       by rewrite n12, n15
+        n17: X subset union(im(k))                            by apply prop_union_cota(im(k), X), n16
+        box b18a: let s
+          box b18b: assume n18: s in finseq(union(im(k)))
+            n19a: ((app(H, finseq(A), A) and X subset A)
+                and (((fun(k) and dom(k) = omega) and val(k, 0) = X)
+                and (forall n: n in omega
+                -> val(k, suc(n)) = (val(k, n) cup imagen(H, finseq(val(k, n)))))))
+                and s in finseq(union(im(k)))
+                by both n9b, n18
+            n19: val(H, s) in union(im(k))                    by apply lema_cierre_cerrado(H, A, X, k, s), n19a
+          n20: s in finseq(union(im(k))) -> val(H, s) in union(im(k))  by intro b18b
+        n21: forall s: s in finseq(union(im(k))) -> val(H, s) in union(im(k))  by intro b18a
+        n22a: union(im(k)) subset A                           by part n9
+        n22b: X subset union(im(k)) and union(im(k)) subset A  by both n17, n22a
+        n22c: dominado(union(im(k)), kappa)                   by part n9
+        n22d: (X subset union(im(k)) and union(im(k)) subset A) and dominado(union(im(k)), kappa)
+            by both n22b, n22c
+        n22: ((X subset union(im(k)) and union(im(k)) subset A) and dominado(union(im(k)), kappa))
+            and (forall s: s in finseq(union(im(k))) -> val(H, s) in union(im(k)))
+            by both n22d, n21
+        n23: exists N: ((X subset N and N subset A) and dominado(N, kappa))
+            and (forall s: s in finseq(N) -> val(H, s) in N)
+            by witness union(im(k)) for n22
+      n24: exists N: ((X subset N and N subset A) and dominado(N, kappa))
+          and (forall s: s in finseq(N) -> val(H, s) in N)
+          by obtain n7, b8a
+    n25: (((app(H, finseq(A), A) and X subset A) and ordinal(kappa)) and omega <= kappa)
+        and dominado(X, kappa) -> exists N: ((X subset N and N subset A) and dominado(N, kappa))
+        and (forall s: s in finseq(N) -> val(H, s) in N)
+        by intro b1b
+qed by intro b1a

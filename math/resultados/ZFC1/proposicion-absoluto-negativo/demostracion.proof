@@ -1,0 +1,46 @@
+# prop:absoluto-negativo
+# Proposición
+theorem prop_absoluto_negativo: forall A, mas_A, cero_A, menor_A, x:
+    (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and (tuple(x, cero_A) in menor_A or x = cero_A)
+    -> abs(A, mas_A, cero_A, menor_A, x) = opuesto(A, mas_A, cero_A, x)
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, x
+    box b1b: assume n1: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A)
+        and (tuple(x, cero_A) in menor_A or x = cero_A)
+      n2: tuple(x, cero_A) in menor_A or x = cero_A           by part n1
+      n3: abs(A, mas_A, cero_A, menor_A, x) = abs(A, mas_A, cero_A, menor_A, x)  by refl
+      n4: abs(A, mas_A, cero_A, menor_A, x) = abs(A, mas_A, cero_A, menor_A, x)
+          <-> (tuple(cero_A, x) in menor_A or cero_A = x) and abs(A, mas_A, cero_A, menor_A, x) = x
+          or not (tuple(cero_A, x) in menor_A or cero_A = x)
+          and abs(A, mas_A, cero_A, menor_A, x) = opuesto(A, mas_A, cero_A, x)
+          by def abs(A, mas_A, cero_A, menor_A, x, abs(A, mas_A, cero_A, menor_A, x))
+      n5: (tuple(cero_A, x) in menor_A or cero_A = x) and abs(A, mas_A, cero_A, menor_A, x) = x
+          or not (tuple(cero_A, x) in menor_A or cero_A = x)
+          and abs(A, mas_A, cero_A, menor_A, x) = opuesto(A, mas_A, cero_A, x)
+          by apply n4, n3
+      box b6a: assume n6: (tuple(cero_A, x) in menor_A or cero_A = x)
+          and abs(A, mas_A, cero_A, menor_A, x) = x
+        n7: tuple(cero_A, x) in menor_A or cero_A = x         by part n6
+        n8: abs(A, mas_A, cero_A, menor_A, x) = x             by part n6
+        n9a: grupo_ord(A, mas_A, cero_A, menor_A)             by part n1
+        n9b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+            and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+            by apply def grupo_ord(A, mas_A, cero_A, menor_A), n9a
+        n9c: ord_total(menor_A, A)                            by part n9b
+        n9: x = cero_A                                        by apply aux_tot_anti(menor_A, A, x, cero_A), n9c, n2, n7
+        n10: abs(A, mas_A, cero_A, menor_A, x) = cero_A       by rewrite n8, n9
+        n11a: grupo(A, mas_A, cero_A)                         by part n9b
+        n11b: opuesto(A, mas_A, cero_A, cero_A) = cero_A      by apply prop_opuesto_cero(A, mas_A, cero_A), n11a
+        n11c: opuesto(A, mas_A, cero_A, cero_A) = opuesto(A, mas_A, cero_A, cero_A)  by refl
+        n11d: cero_A = opuesto(A, mas_A, cero_A, cero_A)      by rewrite n11b, n11c
+        n11: cero_A = opuesto(A, mas_A, cero_A, x)            by rewrite n9, n11d
+        n12: abs(A, mas_A, cero_A, menor_A, x) = opuesto(A, mas_A, cero_A, x)  by rewrite n11, n10
+      box b13a: assume n13: not (tuple(cero_A, x) in menor_A or cero_A = x)
+          and abs(A, mas_A, cero_A, menor_A, x) = opuesto(A, mas_A, cero_A, x)
+        n14: abs(A, mas_A, cero_A, menor_A, x) = opuesto(A, mas_A, cero_A, x)  by part n13
+      n15: abs(A, mas_A, cero_A, menor_A, x) = opuesto(A, mas_A, cero_A, x)  by cases n5, b6a, b13a
+    n16: (grupo_ord(A, mas_A, cero_A, menor_A) and x in A) and (tuple(x, cero_A) in menor_A or x = cero_A)
+        -> abs(A, mas_A, cero_A, menor_A, x) = opuesto(A, mas_A, cero_A, x)
+        by intro b1b
+qed by intro b1a

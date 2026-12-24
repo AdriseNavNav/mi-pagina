@@ -1,0 +1,33 @@
+# prop:vacio-definible
+# Proposición
+theorem prop_vacio_definible: forall A: empty in definibles(A)
+proof
+  box b1a: let A
+    n1: cod_falso in niv(omega)                               by prop_codigo_contradiccion_hereditario
+    n2: empty in finseq(A)                                    by lema_sucesion_vacia(A)
+    n3: empty subset A                                        by prop_vacio_subconjunto(A)
+    box b4a: let x
+      box b4b: assume n4: x in A
+        n5a: empty in finseq(A) and x in A                    by both n2, n4
+        n5: anadir(empty, x) in finseq(A)                     by apply prop_anadir_sucesion(empty, A, x), n5a
+        n6: not satisface(A, pert(A), cod_falso, anadir(empty, x))
+            by apply prop_satisface_contradiccion(anadir(empty, x), A, pert(A)), n5
+        n7: forall z: not z in empty                          by prop_vacio_sin_elementos
+        n8: not x in empty                                    by n7(x)
+        box b9a: assume n9a: x in empty
+          n9b: false                                          by apply n8, n9a
+          n9c: satisface(A, pert(A), cod_falso, anadir(empty, x))  by absurd n9b
+        box b9b: assume n9d: satisface(A, pert(A), cod_falso, anadir(empty, x))
+          n9e: false                                          by apply n6, n9d
+          n9f: x in empty                                     by absurd n9e
+        n9: x in empty <-> satisface(A, pert(A), cod_falso, anadir(empty, x))  by iff b9a, b9b
+      n10: x in A -> (x in empty <-> satisface(A, pert(A), cod_falso, anadir(empty, x)))  by intro b4b
+    n11: forall x: x in A -> (x in empty <-> satisface(A, pert(A), cod_falso, anadir(empty, x)))
+        by intro b4a
+    n12a: cod_falso in niv(omega) and empty in finseq(A)      by both n1, n2
+    n12b: (cod_falso in niv(omega) and empty in finseq(A)) and empty subset A  by both n12a, n3
+    n12: ((cod_falso in niv(omega) and empty in finseq(A)) and empty subset A)
+        and (forall x: x in A -> (x in empty <-> satisface(A, pert(A), cod_falso, anadir(empty, x))))
+        by both n12b, n11
+    n13: empty in definibles(A)                               by apply lema_definible_por_codigo(cod_falso, empty, A, empty), n12
+qed by intro b1a

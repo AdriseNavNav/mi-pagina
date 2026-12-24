@@ -1,0 +1,46 @@
+# teo:representantes-de-rango-minimo
+# Teorema
+theorem teo_representantes_de_rango_minimo[P(_)]: exists! s: forall x: x in s <-> P(x)
+    and (forall z: P(z) -> rango(x) <= rango(z))
+proof
+  n1: (exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z)))
+      or not (exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z)))
+      by ej_tercio_excluso{exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z))}
+  box b2a: assume n2: exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z))
+    box b3a: let a; assume n3: P(a) and (forall z: P(z) -> rango(a) <= rango(z))
+      n4: P(a)                                                by part n3
+      n5: ordinal(rango(a))                                   by prop_rango_ordinal(a)
+      n6: ordinal(suc(rango(a)))                              by apply prop_sucesor_ordinal(rango(a)), n5
+      n7: forall x: bien_fundado(x)                           by teo_todo_bien_fundado
+      box b8a: let x
+        box b8b: assume n8: P(x) and (forall z: P(z) -> rango(x) <= rango(z))
+          n9: forall z: P(z) -> rango(x) <= rango(z)          by part n8
+          n10: P(a) -> rango(x) <= rango(a)                   by n9(a)
+          n11: rango(x) <= rango(a)                           by apply n10, n4
+          n12a: rango(x) < suc(rango(a))
+              by apply aux_odn_tr_md(suc(rango(a)), rango(x), rango(a)), n6, n11,
+                  prop_menor_que_sucesor(rango(a))
+          n12: rango(x) in suc(rango(a))                      by apply def <(rango(x), suc(rango(a))), n12a
+          n13: bien_fundado(x)                                by n7(x)
+          n14: bien_fundado(x) and rango(x) in suc(rango(a))  by both n13, n12
+          n15: x in niv(suc(rango(a)))                        by apply teo_nivel_por_rango(suc(rango(a)), x), n6, n14
+        n16: P(x) and (forall z: P(z) -> rango(x) <= rango(z)) -> x in niv(suc(rango(a)))  by intro b8b
+      n17: forall x: P(x) and (forall z: P(z) -> rango(x) <= rango(z)) -> x in niv(suc(rango(a)))
+          by intro b8a
+      n18: exists! s: forall x: x in s <-> P(x) and (forall z: P(z) -> rango(x) <= rango(z))
+          by apply lema_clase_contenida_es_conjunto{x => P(x)
+              and (forall z: P(z) -> rango(x) <= rango(z))}(niv(suc(rango(a)))), n17
+    n19: exists! s: forall x: x in s <-> P(x) and (forall z: P(z) -> rango(x) <= rango(z))
+        by obtain n2, b3a
+  box b20a: assume n20: not (exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z)))
+    box b21a: let x
+      box b21b: assume n21: P(x) and (forall z: P(z) -> rango(x) <= rango(z))
+        n22: exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z))  by witness x for n21
+        n23: false                                            by apply n20, n22
+        n24: x in empty                                       by absurd n23
+      n25: P(x) and (forall z: P(z) -> rango(x) <= rango(z)) -> x in empty  by intro b21b
+    n26: forall x: P(x) and (forall z: P(z) -> rango(x) <= rango(z)) -> x in empty  by intro b21a
+    n27: exists! s: forall x: x in s <-> P(x) and (forall z: P(z) -> rango(x) <= rango(z))
+        by apply lema_clase_contenida_es_conjunto{x => P(x)
+            and (forall z: P(z) -> rango(x) <= rango(z))}(empty), n26
+qed by cases n1, b2a, b20a

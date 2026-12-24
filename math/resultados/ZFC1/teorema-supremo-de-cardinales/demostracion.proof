@@ -1,0 +1,34 @@
+# teo:supremo-de-cardinales
+# Teorema
+theorem teo_supremo_de_cardinales: forall X: (forall x: x in X -> cardinal(x)) -> cardinal(union(X))
+proof
+  box b1a: let X
+    box b1b: assume n1: forall x: x in X -> cardinal(x)
+      n2: forall x: x in X -> ordinal(x)                      by apply lema_cardinales_son_ordinales(X), n1
+      n3: ordinal(union(X))                                   by apply teo_union_ordinales(X), n2
+      box b4a: let beta
+        box b4b: assume n4: beta in union(X)
+          n5: exists x: x in X and beta in x                  by apply prop_union_general_elementos(X, beta), n4
+          box b6a: let kappa; assume n6: kappa in X and beta in kappa
+            n7: kappa in X                                    by part n6
+            n8: beta in kappa                                 by part n6
+            n9: kappa in X -> cardinal(kappa)                 by n1(kappa)
+            n10: cardinal(kappa)                              by apply n9, n7
+            n11: beta < kappa                                 by apply def <(beta, kappa), n8
+            n12a: cardinal(kappa) and beta < kappa            by both n10, n11
+            n12: not dominado(kappa, beta)                    by apply prop_cardinal_menor_no_domina(kappa, beta), n12a
+            n13: kappa subset union(X)                        by apply prop_union_cota(X, kappa), n7
+            n14: dominado(kappa, union(X))                    by apply prop_inclusion_dominacion(kappa, union(X)), n13
+            box b15a: assume n15: dominado(union(X), beta)
+              n16a: dominado(kappa, union(X)) and dominado(union(X), beta)  by both n14, n15
+              n16: dominado(kappa, beta)                      by apply prop_dominacion_transitiva(kappa, union(X), beta), n16a
+              n17: false                                      by apply n12, n16
+            n18: not dominado(union(X), beta)                 by intro b15a
+          n19: not dominado(union(X), beta)                   by obtain n5, b6a
+        n20: beta in union(X) -> not dominado(union(X), beta)  by intro b4b
+      n21: forall beta: beta in union(X) -> not dominado(union(X), beta)  by intro b4a
+      n22a: ordinal(union(X)) and (forall beta: beta in union(X) -> not dominado(union(X), beta))
+          by both n3, n21
+      n22: cardinal(union(X))                                 by apply prop_criterio_cardinal(union(X)), n22a
+    n23: (forall x: x in X -> cardinal(x)) -> cardinal(union(X))  by intro b1b
+qed by intro b1a

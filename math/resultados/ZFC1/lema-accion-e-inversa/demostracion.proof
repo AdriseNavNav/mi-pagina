@@ -1,0 +1,47 @@
+# lema:accion-e-inversa
+# Lema
+theorem lema_accion_e_inversa: forall h, P, R, x: isomorfismo(h, P, R, P, R) and accion(id(P), x) = x
+    -> accion(h, accion(inversa(h), x)) = x and accion(inversa(h), accion(h, x)) = x
+proof
+  box b1a: let h, P, R, x
+    box b1b: assume n1: isomorfismo(h, P, R, P, R) and accion(id(P), x) = x
+      n2: isomorfismo(h, P, R, P, R)                          by part n1
+      n3: accion(id(P), x) = x                                by part n1
+      n4: biy(h, P, P)
+          and (forall x, y: x in P and y in P -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in R))
+          by apply def isomorfismo(h, P, R, P, R), n2
+      n5: biy(h, P, P)                                        by part n4
+      n6: iny(h) and sobre(h, P, P)                           by apply def biy(h, P, P), n5
+      n7: iny(h)                                              by part n6
+      n8: sobre(h, P, P)                                      by part n6
+      n9: app(h, P, P) and im(h) = P                          by apply def sobre(h, P, P), n8
+      n10: app(h, P, P)                                       by part n9
+      n11: im(h) = P                                          by part n9
+      n12: (fun(h) and dom(h) = P) and im(h) subset P         by apply def app(h, P, P), n10
+      n13: fun(h)                                             by part n12
+      n14: dom(h) = P                                         by part n12
+      n15a: fun(h) and im(h) = P                              by both n13, n11
+      n15: comp(h, inversa(h)) = id(P)                        by apply lema_inversa_composicion_der(h, P), n15a
+      n16a: iny(h) and dom(h) = P                             by both n7, n14
+      n16: comp(inversa(h), h) = id(P)                        by apply lema_inversa_composicion_izq(h, P), n16a
+      n17: isomorfismo(inversa(h), P, R, P, R)                by apply prop_iso_inversa(h, P, R, P, R), n2
+      n18: (app(inversa(h), P, P) and fun(inversa(h))) and dom(inversa(h)) = P
+          by apply lema_automorfismo_aplicacion(inversa(h), P, R), n17
+      n19a: app(inversa(h), P, P)                             by part n18
+      n19: app(inversa(h), P, P) and app(h, P, P)             by both n19a, n10
+      n20: app(h, P, P) and app(inversa(h), P, P)             by both n10, n19a
+      n21: forall x: accion(h, accion(inversa(h), x)) = accion(comp(h, inversa(h)), x)
+          by apply prop_accion_compuesta(inversa(h), P, h), n19
+      n22: forall x: accion(inversa(h), accion(h, x)) = accion(comp(inversa(h), h), x)
+          by apply prop_accion_compuesta(h, P, inversa(h)), n20
+      n23: accion(h, accion(inversa(h), x)) = accion(comp(h, inversa(h)), x)  by n21(x)
+      n24: accion(inversa(h), accion(h, x)) = accion(comp(inversa(h), h), x)  by n22(x)
+      n25a: accion(comp(h, inversa(h)), x) = x                by rewrite n15, n3
+      n25: accion(h, accion(inversa(h), x)) = x               by rewrite n23, n25a
+      n26a: accion(comp(inversa(h), h), x) = x                by rewrite n16, n3
+      n26: accion(inversa(h), accion(h, x)) = x               by rewrite n24, n26a
+      n27: accion(h, accion(inversa(h), x)) = x and accion(inversa(h), accion(h, x)) = x  by both n25, n26
+    n28: isomorfismo(h, P, R, P, R) and accion(id(P), x) = x -> accion(h, accion(inversa(h), x)) = x
+        and accion(inversa(h), accion(h, x)) = x
+        by intro b1b
+qed by intro b1a

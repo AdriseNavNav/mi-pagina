@@ -1,0 +1,74 @@
+# lema:union-inyecciones
+# Lema
+theorem lema_union_inyecciones: forall f, A, C, g, B, D:
+    ((app(f, A, C) and iny(f)) and (app(g, B, D) and iny(g))) and cap(C, D) = empty
+    -> dominado(A cup B, C cup D)
+proof
+  box b1a: let f, A, C, g, B, D
+    box b1b: assume n1: ((app(f, A, C) and iny(f)) and (app(g, B, D) and iny(g))) and cap(C, D) = empty
+      n2: app(f, A, C)                                        by part n1
+      n3: iny(f)                                              by part n1
+      n4: app(g, B, D)                                        by part n1
+      n5: iny(g)                                              by part n1
+      n6: cap(C, D) = empty                                   by part n1
+      n7a: app(f, A, C) and iny(f)                            by part n1
+      n7: biy(f, A, im(f))                                    by apply lema_inyectiva_imagen(f, A, C), n7a
+      n8: (fun(f) and dom(f) = A) and im(f) subset C          by apply def app(f, A, C), n2
+      n9: (fun(g) and dom(g) = B) and im(g) subset D          by apply def app(g, B, D), n4
+      n10: im(f) subset C                                     by part n8
+      n11: dom(g) = B                                         by part n9
+      n12: im(g) subset D                                     by part n9
+      n13: dif(B, A) subset B                                 by lema_diferencia_contenida(B, A)
+      n14: dif(B, A) subset dom(g)                            by rewrite n11, n13
+      n15a: iny(g) and dif(B, A) subset dom(g)                by both n5, n14
+      n15: biy(restr(g, dif(B, A)), dif(B, A), imagen(g, dif(B, A)))
+          by apply lema_restriccion_biyectiva(g, dif(B, A)), n15a
+      n16: imagen(g, dif(B, A)) subset im(g)                  by lema_imagen_conjunto_contenida(g, dif(B, A))
+      n17a: imagen(g, dif(B, A)) subset im(g) and im(g) subset D  by both n16, n12
+      n17: imagen(g, dif(B, A)) subset D
+          by apply prop_inclusion_transitiva(imagen(g, dif(B, A)), im(g), D), n17a
+      n18a: im(f) subset C and imagen(g, dif(B, A)) subset D  by both n10, n17
+      n18b: (im(f) subset C and imagen(g, dif(B, A)) subset D) and cap(C, D) = empty  by both n18a, n6
+      n18: cap(im(f), imagen(g, dif(B, A))) = empty
+          by apply lema_disjuntos_subconjuntos(im(f), C, imagen(g, dif(B, A)), D), n18b
+      n19: cap(A, dif(B, A)) = empty                          by lema_diferencia_disjunta(A, B)
+      n20: cap(A, dif(B, A)) = empty and cap(im(f), imagen(g, dif(B, A))) = empty  by both n19, n18
+      n21a: biy(f, A, im(f)) and biy(restr(g, dif(B, A)), dif(B, A), imagen(g, dif(B, A)))  by both n7, n15
+      n21b: (biy(f, A, im(f)) and biy(restr(g, dif(B, A)), dif(B, A), imagen(g, dif(B, A))))
+          and cap(A, dif(B, A)) = empty
+          by both n21a, n19
+      n21c: ((biy(f, A, im(f)) and biy(restr(g, dif(B, A)), dif(B, A), imagen(g, dif(B, A))))
+          and cap(A, dif(B, A)) = empty) and cap(im(f), imagen(g, dif(B, A))) = empty
+          by both n21b, n18
+      n21: biy(f cup restr(g, dif(B, A)), A cup dif(B, A), im(f) cup imagen(g, dif(B, A)))
+          by apply lema_union_biyecciones(f, A, im(f), restr(g, dif(B, A)), dif(B, A),
+              imagen(g, dif(B, A))), n21c
+      n22: (A cup dif(B, A)) = (A cup B)                      by lema_union_diferencia_igual(A, B)
+      n23: biy(f cup restr(g, dif(B, A)), A cup B, im(f) cup imagen(g, dif(B, A)))  by rewrite n22, n21
+      n24: exists k: biy(k, A cup B, im(f) cup imagen(g, dif(B, A)))
+          by witness f cup restr(g, dif(B, A)) for n23
+      n25: equip(A cup B, im(f) cup imagen(g, dif(B, A)))
+          by apply def equip(A cup B, im(f) cup imagen(g, dif(B, A))), n24
+      n26: dominado(A cup B, im(f) cup imagen(g, dif(B, A)))
+          by apply prop_equipotencia_dominacion(A cup B, im(f) cup imagen(g, dif(B, A))), n25
+      n27: C subset (C cup D)                                 by prop_union_contiene(C, D)
+      n28: D subset (C cup D)                                 by cor_union_contiene_der(C, D)
+      n29a: im(f) subset C and C subset (C cup D)             by both n10, n27
+      n29: im(f) subset (C cup D)                             by apply prop_inclusion_transitiva(im(f), C, C cup D), n29a
+      n30a: imagen(g, dif(B, A)) subset D and D subset (C cup D)  by both n17, n28
+      n30: imagen(g, dif(B, A)) subset (C cup D)
+          by apply prop_inclusion_transitiva(imagen(g, dif(B, A)), D, C cup D), n30a
+      n31a: im(f) subset (C cup D) and imagen(g, dif(B, A)) subset (C cup D)  by both n29, n30
+      n31: (im(f) cup imagen(g, dif(B, A))) subset (C cup D)
+          by apply prop_union_minima(im(f), imagen(g, dif(B, A)), C cup D), n31a
+      n32: dominado(im(f) cup imagen(g, dif(B, A)), C cup D)
+          by apply prop_inclusion_dominacion(im(f) cup imagen(g, dif(B, A)), C cup D), n31
+      n33a: dominado(A cup B, im(f) cup imagen(g, dif(B, A)))
+          and dominado(im(f) cup imagen(g, dif(B, A)), C cup D)
+          by both n26, n32
+      n33: dominado(A cup B, C cup D)
+          by apply prop_dominacion_transitiva(A cup B, im(f) cup imagen(g, dif(B, A)), C cup D), n33a
+    n34: ((app(f, A, C) and iny(f)) and (app(g, B, D) and iny(g))) and cap(C, D) = empty
+        -> dominado(A cup B, C cup D)
+        by intro b1b
+qed by intro b1a

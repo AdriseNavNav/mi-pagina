@@ -1,0 +1,40 @@
+# teo:mostowski
+# Teorema (Teorema del colapso de Mostowski)
+theorem teo_mostowski: forall R, A: bien_fundada(R, A) and extensional(R, A) -> exists! M: trans(M)
+    and isomorfos(A, R, M, pert(M))
+proof
+  box b1a: let R, A
+    box b1b: assume n1: bien_fundada(R, A) and extensional(R, A)
+      n2: bien_fundada(R, A)                                  by part n1
+      n3: extensional(R, A)                                   by part n1
+      n4: exists! F: colapso(F, A, R)                         by apply teo_colapso_existe(R, A), n2
+      box b5a: let F; assume n5: colapso(F, A, R) and (forall z: colapso(z, A, R) -> z = F)
+        n6: colapso(F, A, R)                                  by part n5
+        n7: trans(im(F))                                      by apply prop_imagen_del_colapso_transitiva(F, A, R), n6
+        n8a: (bien_fundada(R, A) and extensional(R, A)) and colapso(F, A, R)  by both n1, n6
+        n8: isomorfismo(F, A, R, im(F), pert(im(F)))          by apply teo_mostowski_isomorfismo(R, A, F), n8a
+        n9: exists g: isomorfismo(g, A, R, im(F), pert(im(F)))  by witness F for n8
+        n10: isomorfos(A, R, im(F), pert(im(F)))              by apply def isomorfos(A, R, im(F), pert(im(F))), n9
+        n11: trans(im(F)) and isomorfos(A, R, im(F), pert(im(F)))  by both n7, n10
+        box b12a: let N
+          box b12b: assume n12: trans(N) and isomorfos(A, R, N, pert(N))
+            n13: trans(N)                                     by part n12
+            n14: isomorfos(A, R, N, pert(N))                  by part n12
+            n15a: bien_fundada(R, A) and trans(N)             by both n2, n13
+            n15b: (bien_fundada(R, A) and trans(N)) and isomorfos(A, R, N, pert(N))  by both n15a, n14
+            n15c: ((bien_fundada(R, A) and trans(N)) and isomorfos(A, R, N, pert(N))) and trans(im(F))
+                by both n15b, n7
+            n15: (((bien_fundada(R, A) and trans(N)) and isomorfos(A, R, N, pert(N))) and trans(im(F)))
+                and isomorfos(A, R, im(F), pert(im(F)))
+                by both n15c, n10
+            n16: N = im(F)                                    by apply lema_mostowski_unicidad(R, A, N, im(F)), n15
+          n17: trans(N) and isomorfos(A, R, N, pert(N)) -> N = im(F)  by intro b12b
+        n18: forall N: trans(N) and isomorfos(A, R, N, pert(N)) -> N = im(F)  by intro b12a
+        n19: (trans(im(F)) and isomorfos(A, R, im(F), pert(im(F))))
+            and (forall N: trans(N) and isomorfos(A, R, N, pert(N)) -> N = im(F))
+            by both n11, n18
+        n20: exists! M: trans(M) and isomorfos(A, R, M, pert(M))  by witness im(F) for n19
+      n21: exists! M: trans(M) and isomorfos(A, R, M, pert(M))  by obtain n4, b5a
+    n22: bien_fundada(R, A) and extensional(R, A) -> exists! M: trans(M) and isomorfos(A, R, M, pert(M))
+        by intro b1b
+qed by intro b1a

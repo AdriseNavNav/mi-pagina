@@ -1,0 +1,46 @@
+# teo:induccion-transfinita
+# Teorema (Inducción transfinita)
+theorem teo_induccion_transfinita[P(_)]:
+    (forall alpha: ordinal(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha))
+    -> forall alpha: ordinal(alpha) -> P(alpha)
+proof
+  box b1a: assume n1: forall alpha: ordinal(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha)
+    box b2a: assume n2: exists alpha: ordinal(alpha) and not P(alpha)
+      n3: exists alpha: (ordinal(alpha) and not P(alpha))
+          and (forall beta: beta in alpha -> not not P(beta))
+          by apply teo_minimo_ordinales{x => not P(x)}, n2
+      box b4a: let alpha; assume n4: (ordinal(alpha) and not P(alpha))
+          and (forall beta: beta in alpha -> not not P(beta))
+        n5: forall beta: beta in alpha -> not not P(beta)     by part n4
+        box b6a: let beta
+          n6: beta in alpha -> not not P(beta)                by n5(beta)
+          box b7a: assume n7a: beta in alpha
+            box b7b: assume n7b: not P(beta)
+              n7c: false                                      by apply n6, n7a, n7b
+            n7d: P(beta)                                      by contradiction b7b
+          n7: beta in alpha -> P(beta)                        by intro b7a
+        n8: forall beta: beta in alpha -> P(beta)             by intro b6a
+        n9: ordinal(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha)  by n1(alpha)
+        n10a: ordinal(alpha)                                  by part n4
+        n10b: ordinal(alpha) and (forall beta: beta in alpha -> P(beta))  by both n10a, n8
+        n10c: P(alpha)                                        by apply n9, n10b
+        n10d: not P(alpha)                                    by part n4
+        n10: false                                            by apply n10d, n10c
+      n11: false                                              by obtain n3, b4a
+    n12: not (exists alpha: ordinal(alpha) and not P(alpha))  by intro b2a
+    box b13a: let alpha
+      box b13b: assume n13: ordinal(alpha) and not P(alpha)
+        n14: exists alpha: ordinal(alpha) and not P(alpha)    by witness alpha for n13
+        n15: false                                            by apply n12, n14
+      n16: not (ordinal(alpha) and not P(alpha))              by intro b13b
+      box b17a: assume n17a: ordinal(alpha)
+        box b17b: assume n17b: not P(alpha)
+          n17c: ordinal(alpha) and not P(alpha)               by both n17a, n17b
+          n17d: false                                         by apply n16, n17c
+        n17e: P(alpha)                                        by contradiction b17b
+      n17: ordinal(alpha) -> P(alpha)                         by intro b17a
+    n18: forall alpha: ordinal(alpha) -> P(alpha)             by intro b13a
+  n19: (forall alpha: ordinal(alpha) and (forall beta: beta in alpha -> P(beta)) -> P(alpha))
+      -> forall alpha: ordinal(alpha) -> P(alpha)
+      by intro b1a
+qed by n19

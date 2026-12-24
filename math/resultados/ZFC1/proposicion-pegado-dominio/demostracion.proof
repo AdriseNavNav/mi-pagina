@@ -1,0 +1,34 @@
+# prop:pegado-dominio
+# Proposición
+theorem prop_pegado_dominio: forall x, F: x in dom(union(F)) <-> exists f: f in F and x in dom(f)
+proof
+  box b1a: let x, F
+    n1: x in dom(union(F)) <-> exists y: tuple(x, y) in union(F)  by prop_dominio_elementos(union(F), x)
+    box b2a: assume n2: x in dom(union(F))
+      n3: exists y: tuple(x, y) in union(F)                   by apply n1, n2
+      box b4a: let y; assume n4: tuple(x, y) in union(F)
+        n5: exists g: g in F and tuple(x, y) in g             by apply prop_union_general_elementos(F, tuple(x, y)), n4
+        box b6a: let f; assume n6: f in F and tuple(x, y) in f
+          n7: f in F                                          by part n6
+          n8: tuple(x, y) in f                                by part n6
+          n9: x in dom(f) and y in im(f)                      by apply prop_componentes_dominio_imagen(f, x, y), n8
+          n10: x in dom(f)                                    by part n9
+          n11: f in F and x in dom(f)                         by both n7, n10
+          n12: exists f: f in F and x in dom(f)               by witness f for n11
+        n13: exists f: f in F and x in dom(f)                 by obtain n5, b6a
+      n14: exists f: f in F and x in dom(f)                   by obtain n3, b4a
+    box b15a: assume n15: exists f: f in F and x in dom(f)
+      box b16a: let f; assume n16: f in F and x in dom(f)
+        n17: f in F                                           by part n16
+        n18: x in dom(f)                                      by part n16
+        n19: exists y: tuple(x, y) in f                       by apply prop_dominio_elementos(f, x), n18
+        box b20a: let y; assume n20: tuple(x, y) in f
+          n21: f in F and tuple(x, y) in f                    by both n17, n20
+          n22: exists g: g in F and tuple(x, y) in g          by witness f for n21
+          n23: tuple(x, y) in union(F)                        by apply prop_union_general_elementos(F, tuple(x, y)), n22
+          n24: exists y: tuple(x, y) in union(F)              by witness y for n23
+        n25: exists y: tuple(x, y) in union(F)                by obtain n19, b20a
+        n26: x in dom(union(F))                               by apply n1, n25
+      n27: x in dom(union(F))                                 by obtain n15, b16a
+    n28: x in dom(union(F)) <-> exists f: f in F and x in dom(f)  by iff b2a, b15a
+qed by intro b1a

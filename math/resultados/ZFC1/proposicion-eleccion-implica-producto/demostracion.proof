@@ -1,0 +1,36 @@
+# prop:eleccion-implica-producto
+# Proposición
+theorem prop_eleccion_implica_producto: (forall x: not empty in x -> exists f: elec(f, x)) -> forall A:
+    fun(A) and (forall i: i in dom(A) -> val(A, i) != empty) -> prod_gen(A) != empty
+proof
+  box b1a: assume n1: forall x: not empty in x -> exists f: elec(f, x)
+    box b2a: let A
+      box b2b: assume n2: fun(A) and (forall i: i in dom(A) -> val(A, i) != empty)
+        n3: fun(A)                                            by part n2
+        n4: forall i: i in dom(A) -> val(A, i) != empty       by part n2
+        box b5a: assume n5: empty in im(A)
+          n6: empty in im(A) <-> exists i: i in dom(A) and empty = val(A, i)
+              by apply prop_imagen_funcion_elementos(A, empty), n3
+          n7: exists i: i in dom(A) and empty = val(A, i)     by apply n6, n5
+          box b8a: let i; assume n8: i in dom(A) and empty = val(A, i)
+            n9: i in dom(A)                                   by part n8
+            n10: empty = val(A, i)                            by part n8
+            n11: i in dom(A) -> val(A, i) != empty            by n4(i)
+            n12: val(A, i) != empty                           by apply n11, n9
+            n13: empty != empty                               by rewrite n10, n12
+            n14: empty = empty                                by refl
+            n15: false                                        by apply n13, n14
+          n16: false                                          by obtain n7, b8a
+        n17: not empty in im(A)                               by intro b5a
+        n18: not empty in im(A) -> exists f: elec(f, im(A))   by n1(im(A))
+        n19: exists f: elec(f, im(A))                         by apply n18, n17
+        box b20a: let g; assume n20: elec(g, im(A))
+          n21a: fun(A) and elec(g, im(A))                     by both n3, n20
+          n21: comp(g, A) in prod_gen(A)                      by apply lema_eleccion_producto(A, g), n21a
+          n22: exists z: z in prod_gen(A)                     by witness comp(g, A) for n21
+          n23: prod_gen(A) != empty                           by apply prop_no_vacio(prod_gen(A)), n22
+        n24: prod_gen(A) != empty                             by obtain n19, b20a
+      n25: fun(A) and (forall i: i in dom(A) -> val(A, i) != empty) -> prod_gen(A) != empty  by intro b2b
+    n26: forall A: fun(A) and (forall i: i in dom(A) -> val(A, i) != empty) -> prod_gen(A) != empty
+        by intro b2a
+qed by intro b1a

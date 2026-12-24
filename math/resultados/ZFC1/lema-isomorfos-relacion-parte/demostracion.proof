@@ -1,0 +1,55 @@
+# lema:isomorfos-relacion-parte
+# Lema
+theorem lema_isomorfos_relacion_parte: forall A, R, C, Q, P: isomorfos(A, R, C, Q)
+    and (forall x, y: x in C and y in C -> (tuple(x, y) in Q <-> tuple(x, y) in P)) -> isomorfos(A, R, C, P)
+proof
+  box b1a: let A, R, C, Q, P
+    box b1b: assume n1: isomorfos(A, R, C, Q)
+        and (forall x, y: x in C and y in C -> (tuple(x, y) in Q <-> tuple(x, y) in P))
+      n2: isomorfos(A, R, C, Q)                               by part n1
+      n3: forall x, y: x in C and y in C -> (tuple(x, y) in Q <-> tuple(x, y) in P)  by part n1
+      n4: exists h: isomorfismo(h, A, R, C, Q)                by apply def isomorfos(A, R, C, Q), n2
+      box b5a: let h; assume n5: isomorfismo(h, A, R, C, Q)
+        n6: biy(h, A, C)
+            and (forall x, y: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q))
+            by apply def isomorfismo(h, A, R, C, Q), n5
+        n7: forall x, y: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q)
+            by part n6
+        n8: app(h, A, C)                                      by apply lema_iso_aplicacion(h, A, R, C, Q), n5
+        box b9a: let x, y
+          box b9b: assume n9: x in A and y in A
+            n10: x in A                                       by part n9
+            n11: y in A                                       by part n9
+            n12a: app(h, A, C) and x in A                     by both n8, n10
+            n12: val(h, x) in C                               by apply prop_aplicacion_valor(h, A, C, x), n12a
+            n13a: app(h, A, C) and y in A                     by both n8, n11
+            n13: val(h, y) in C                               by apply prop_aplicacion_valor(h, A, C, y), n13a
+            n14: val(h, x) in C and val(h, y) in C
+                -> (tuple(val(h, x), val(h, y)) in Q <-> tuple(val(h, x), val(h, y)) in P)
+                by n3(val(h, x), val(h, y))
+            n15: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q)  by n7(x, y)
+            box b16a: assume n16a: tuple(x, y) in R
+              n16b: val(h, x) in C and val(h, y) in C         by both n12, n13
+              n16c: tuple(val(h, x), val(h, y)) in Q          by apply n15, n9, n16a
+              n16d: tuple(val(h, x), val(h, y)) in P          by apply n14, n16b, n16c
+            box b16b: assume n16e: tuple(val(h, x), val(h, y)) in P
+              n16f: val(h, x) in C and val(h, y) in C         by both n12, n13
+              n16g: tuple(val(h, x), val(h, y)) in Q          by apply n14, n16f, n16e
+              n16h: tuple(x, y) in R                          by apply n15, n9, n16g
+            n16: tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in P  by iff b16a, b16b
+          n17: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in P)  by intro b9b
+        n18: forall x, y: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in P)
+            by intro b9a
+        n19a: biy(h, A, C)                                    by part n6
+        n19: biy(h, A, C)
+            and (forall x, y: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in P))
+            by both n19a, n18
+        n20: isomorfismo(h, A, R, C, P)                       by apply def isomorfismo(h, A, R, C, P), n19
+        n21: exists h: isomorfismo(h, A, R, C, P)             by witness h for n20
+      n22: exists h: isomorfismo(h, A, R, C, P)               by obtain n4, b5a
+      n23: isomorfos(A, R, C, P)                              by apply def isomorfos(A, R, C, P), n22
+    n24: isomorfos(A, R, C, Q)
+        and (forall x, y: x in C and y in C -> (tuple(x, y) in Q <-> tuple(x, y) in P))
+        -> isomorfos(A, R, C, P)
+        by intro b1b
+qed by intro b1a

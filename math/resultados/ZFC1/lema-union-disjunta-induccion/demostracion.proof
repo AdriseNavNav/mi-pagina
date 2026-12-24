@@ -1,0 +1,97 @@
+# lema:union-disjunta-induccion
+# Lema
+theorem lema_union_disjunta_induccion: forall A: finito(A) -> forall X: finito(X) -> cap(A, X) = empty
+    -> finito(A cup X) and card_fin(A cup X) = card_fin(A) + card_fin(X)
+proof
+  box b1a: let A
+    box b1b: assume n1: finito(A)
+      n2: card_fin(A) in omega and equip(A, card_fin(A))      by apply prop_cardinal_finito(A), n1
+      n3: card_fin(A) in omega                                by part n2
+      n4: (A cup empty) = A                                   by prop_union_vacio(A)
+      n5: finito(A cup empty)                                 by rewrite n4, n1
+      n6: card_fin(empty) = 0                                 by lema_cardinal_vacio
+      n7: card_fin(A) + 0 = card_fin(A)                       by apply teo_suma_cero(card_fin(A)), n3
+      n8: card_fin(A) + card_fin(empty) = card_fin(A)         by rewrite n6, n7
+      n9: card_fin(A cup empty) = card_fin(A cup empty)       by refl
+      n10: card_fin(A cup empty) = card_fin(A)                by rewrite n4, n9
+      n11: card_fin(A cup empty) = card_fin(A) + card_fin(empty)  by rewrite n8, n10
+      box b12a: assume n12a: cap(A, empty) = empty
+        n12b: finito(A cup empty) and card_fin(A cup empty) = card_fin(A) + card_fin(empty)  by both n5, n11
+      n12: cap(A, empty) = empty -> finito(A cup empty)
+          and card_fin(A cup empty) = card_fin(A) + card_fin(empty)
+          by intro b12a
+      box b13a: let Y, b
+        box b13b: assume n13: (finito(Y) and not b in Y)
+            and (cap(A, Y) = empty -> finito(A cup Y) and card_fin(A cup Y) = card_fin(A) + card_fin(Y))
+          n14: finito(Y)                                      by part n13
+          n15: not b in Y                                     by part n13
+          n16: cap(A, Y) = empty -> finito(A cup Y) and card_fin(A cup Y) = card_fin(A) + card_fin(Y)
+              by part n13
+          box b17a: assume n17: cap(A, Y cup pair(b, b)) = empty
+            n18: cap(A, Y) = empty and not b in A             by apply lema_disjunto_anadir(A, Y, b), n17
+            n19a: cap(A, Y) = empty                           by part n18
+            n19b: finito(A cup Y) and card_fin(A cup Y) = card_fin(A) + card_fin(Y)  by apply n16, n19a
+            n19: finito(A cup Y)                              by part n19b
+            n20: card_fin(A cup Y) = card_fin(A) + card_fin(Y)  by part n19b
+            n21: b in (A cup Y) <-> b in A or b in Y          by prop_union_elementos(A, Y, b)
+            box b22a: assume n22a: b in (A cup Y)
+              n22b: not b in A                                by part n18
+              n22c: b in A or b in Y                          by apply n21, n22a
+              box b22b: assume n22d: b in A
+                n22e: false                                   by apply n22b, n22d
+                n22f: b in Y                                  by absurd n22e
+              box b22c: assume n22g: b in Y
+              n22h: b in Y                                    by cases n22c, b22b, b22c
+              n22i: false                                     by apply n15, n22h
+            n22: not b in (A cup Y)                           by intro b22a
+            n23: ((A cup Y) cup pair(b, b)) = (A cup (Y cup pair(b, b)))
+                by prop_union_asociativa(A, Y, pair(b, b))
+            n24: finito((A cup Y) cup pair(b, b))             by apply lema_finito_anadir(A cup Y, b), n19
+            n25: finito(A cup (Y cup pair(b, b)))             by rewrite n23, n24
+            n26a: finito(A cup Y) and not b in (A cup Y)      by both n19, n22
+            n26: card_fin((A cup Y) cup pair(b, b)) = suc(card_fin(A cup Y))
+                by apply lema_cardinal_anadir(A cup Y, b), n26a
+            n27: card_fin(Y) in omega and equip(Y, card_fin(Y))  by apply prop_cardinal_finito(Y), n14
+            n28: card_fin(Y) in omega                         by part n27
+            n29a: card_fin(A) in omega and card_fin(Y) in omega  by both n3, n28
+            n29: card_fin(A) + suc(card_fin(Y)) = suc(card_fin(A) + card_fin(Y))
+                by apply teo_suma_sucesor(card_fin(A), card_fin(Y)), n29a
+            n30a: finito(Y) and not b in Y                    by part n13
+            n30: card_fin(Y cup pair(b, b)) = suc(card_fin(Y))  by apply lema_cardinal_anadir(Y, b), n30a
+            n31: card_fin((A cup Y) cup pair(b, b)) = suc(card_fin(A) + card_fin(Y))  by rewrite n20, n26
+            n32: card_fin((A cup Y) cup pair(b, b)) = card_fin(A) + suc(card_fin(Y))  by rewrite n29, n31
+            n33: card_fin((A cup Y) cup pair(b, b)) = card_fin(A) + card_fin(Y cup pair(b, b))
+                by rewrite n30, n32
+            n34: card_fin(A cup (Y cup pair(b, b))) = card_fin(A) + card_fin(Y cup pair(b, b))
+                by rewrite n23, n33
+            n35: finito(A cup (Y cup pair(b, b)))
+                and card_fin(A cup (Y cup pair(b, b))) = card_fin(A) + card_fin(Y cup pair(b, b))
+                by both n25, n34
+          n36: cap(A, Y cup pair(b, b)) = empty -> finito(A cup (Y cup pair(b, b)))
+              and card_fin(A cup (Y cup pair(b, b))) = card_fin(A) + card_fin(Y cup pair(b, b))
+              by intro b17a
+        n37: (finito(Y) and not b in Y)
+            and (cap(A, Y) = empty -> finito(A cup Y) and card_fin(A cup Y) = card_fin(A) + card_fin(Y))
+            -> cap(A, Y cup pair(b, b)) = empty -> finito(A cup (Y cup pair(b, b)))
+            and card_fin(A cup (Y cup pair(b, b))) = card_fin(A) + card_fin(Y cup pair(b, b))
+            by intro b13b
+      n38: forall Y, b: (finito(Y) and not b in Y)
+          and (cap(A, Y) = empty -> finito(A cup Y) and card_fin(A cup Y) = card_fin(A) + card_fin(Y))
+          -> cap(A, Y cup pair(b, b)) = empty -> finito(A cup (Y cup pair(b, b)))
+          and card_fin(A cup (Y cup pair(b, b))) = card_fin(A) + card_fin(Y cup pair(b, b))
+          by intro b13a
+      n39a: (cap(A, empty) = empty -> finito(A cup empty)
+          and card_fin(A cup empty) = card_fin(A) + card_fin(empty))
+          and (forall Y, b: (finito(Y) and not b in Y)
+          and (cap(A, Y) = empty -> finito(A cup Y) and card_fin(A cup Y) = card_fin(A) + card_fin(Y))
+          -> cap(A, Y cup pair(b, b)) = empty -> finito(A cup (Y cup pair(b, b)))
+          and card_fin(A cup (Y cup pair(b, b))) = card_fin(A) + card_fin(Y cup pair(b, b)))
+          by both n12, n38
+      n39: forall X: finito(X) -> cap(A, X) = empty -> finito(A cup X)
+          and card_fin(A cup X) = card_fin(A) + card_fin(X)
+          by apply lem_induccion_finitos{x => cap(A, x) = empty -> finito(A cup x)
+              and card_fin(A cup x) = card_fin(A) + card_fin(x)}, n39a
+    n40: finito(A) -> forall X: finito(X) -> cap(A, X) = empty -> finito(A cup X)
+        and card_fin(A cup X) = card_fin(A) + card_fin(X)
+        by intro b1b
+qed by intro b1a

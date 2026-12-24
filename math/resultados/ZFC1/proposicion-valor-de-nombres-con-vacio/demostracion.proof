@@ -1,0 +1,38 @@
+# prop:valor-de-nombres-con-vacio
+# Proposición
+theorem prop_valor_de_nombres_con_vacio: forall G, z, a: empty in G
+    -> (z in valn(G, prod(a, pair(empty, empty))) <-> exists y: y in a and z = valn(G, y))
+proof
+  box b1a: let G, z, a
+    box b1b: assume n1: empty in G
+      box b2a: assume n2: z in valn(G, prod(a, pair(empty, empty)))
+        n3: exists y, p: (p in G and tuple(y, p) in prod(a, pair(empty, empty))) and z = valn(G, y)
+            by apply prop_valor_nombre_elementos(z, G, prod(a, pair(empty, empty))), n2
+        box b4a: let y, p; assume n4: (p in G and tuple(y, p) in prod(a, pair(empty, empty)))
+            and z = valn(G, y)
+          n5: tuple(y, p) in prod(a, pair(empty, empty))      by part n4
+          n6: y in a and p in pair(empty, empty)
+              by apply prop_par_en_producto(a, pair(empty, empty), y, p), n5
+          n7a: y in a                                         by part n6
+          n7b: z = valn(G, y)                                 by part n4
+          n7: y in a and z = valn(G, y)                       by both n7a, n7b
+          n8: exists y: y in a and z = valn(G, y)             by witness y for n7
+        n9: exists y: y in a and z = valn(G, y)               by obtain n3, b4a
+      box b10a: assume n10: exists y: y in a and z = valn(G, y)
+        box b11a: let y; assume n11: y in a and z = valn(G, y)
+          n12: y in a                                         by part n11
+          n13: z = valn(G, y)                                 by part n11
+          n14: empty in pair(empty, empty)                    by prop_unitario_pertenece(empty)
+          n15: y in a and empty in pair(empty, empty)         by both n12, n14
+          n16: tuple(y, empty) in prod(a, pair(empty, empty))
+              by apply prop_par_en_producto(a, pair(empty, empty), y, empty), n15
+          n17a: empty in G and tuple(y, empty) in prod(a, pair(empty, empty))  by both n1, n16
+          n17: valn(G, y) in valn(G, prod(a, pair(empty, empty)))
+              by apply lema_valor_de_coordenada(empty, G, y, prod(a, pair(empty, empty))), n17a
+          n18: z in valn(G, prod(a, pair(empty, empty)))      by rewrite n13, n17
+        n19: z in valn(G, prod(a, pair(empty, empty)))        by obtain n10, b11a
+      n20: z in valn(G, prod(a, pair(empty, empty))) <-> exists y: y in a and z = valn(G, y)
+          by iff b2a, b10a
+    n21: empty in G -> (z in valn(G, prod(a, pair(empty, empty))) <-> exists y: y in a and z = valn(G, y))
+        by intro b1b
+qed by intro b1a

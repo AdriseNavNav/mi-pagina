@@ -1,0 +1,46 @@
+# lema:anadir-absorbido
+# Lema
+theorem lema_anadir_absorbido: forall A, b: dominado(omega, A) -> equip(A cup pair(b, b), A)
+proof
+  box b1a: let A, b
+    box b1b: assume n1: dominado(omega, A)
+      n2: ded_infinito(A) <-> dominado(omega, A)              by teo_dedekind_omega(A)
+      n3: ded_infinito(A)                                     by apply n2, n1
+      n4: exists X: (X subset A and X != A) and equip(A, X)   by apply def ded_infinito(A), n3
+      box b5a: let X; assume n5: (X subset A and X != A) and equip(A, X)
+        n6: X subset A                                        by part n5
+        n7: X != A                                            by part n5
+        n8: equip(A, X)                                       by part n5
+        n9a: X subset A and X != A                            by part n5
+        n9: exists c: c in A and not c in X                   by apply lema_subconjunto_propio_elemento(X, A), n9a
+        box b10a: let c; assume n10: c in A and not c in X
+          n11: c in A                                         by part n10
+          n12: not c in X                                     by part n10
+          n13: dominado(A, X)                                 by apply prop_equipotencia_dominacion(A, X), n8
+          n14: biy(prod(pair(b, b), pair(c, c)), pair(b, b), pair(c, c))  by lema_unitario_biyeccion(b, c)
+          n15: exists f: biy(f, pair(b, b), pair(c, c))       by witness prod(pair(b, b), pair(c, c)) for n14
+          n16: equip(pair(b, b), pair(c, c))                  by apply def equip(pair(b, b), pair(c, c)), n15
+          n17: dominado(pair(b, b), pair(c, c))
+              by apply prop_equipotencia_dominacion(pair(b, b), pair(c, c)), n16
+          n18: cap(X, pair(c, c)) = empty                     by apply lema_disjunto_unitario(c, X), n12
+          n19a: dominado(A, X) and dominado(pair(b, b), pair(c, c))  by both n13, n17
+          n19b: (dominado(A, X) and dominado(pair(b, b), pair(c, c))) and cap(X, pair(c, c)) = empty
+              by both n19a, n18
+          n19: dominado(A cup pair(b, b), X cup pair(c, c))
+              by apply prop_union_dominada(A, X, pair(b, b), pair(c, c)), n19b
+          n20: pair(c, c) subset A                            by apply lema_unitario_contenido(c, A), n11
+          n21a: X subset A and pair(c, c) subset A            by both n6, n20
+          n21: (X cup pair(c, c)) subset A                    by apply prop_union_minima(X, pair(c, c), A), n21a
+          n22: dominado(X cup pair(c, c), A)                  by apply prop_inclusion_dominacion(X cup pair(c, c), A), n21
+          n23a: dominado(A cup pair(b, b), X cup pair(c, c)) and dominado(X cup pair(c, c), A)
+              by both n19, n22
+          n23: dominado(A cup pair(b, b), A)
+              by apply prop_dominacion_transitiva(A cup pair(b, b), X cup pair(c, c), A), n23a
+        n24: dominado(A cup pair(b, b), A)                    by obtain n9, b10a
+      n25: dominado(A cup pair(b, b), A)                      by obtain n4, b5a
+      n26: A subset (A cup pair(b, b))                        by prop_union_contiene(A, pair(b, b))
+      n27: dominado(A, A cup pair(b, b))                      by apply prop_inclusion_dominacion(A, A cup pair(b, b)), n26
+      n28a: dominado(A cup pair(b, b), A) and dominado(A, A cup pair(b, b))  by both n25, n27
+      n28: equip(A cup pair(b, b), A)                         by apply teo_csb(A cup pair(b, b), A), n28a
+    n29: dominado(omega, A) -> equip(A cup pair(b, b), A)     by intro b1b
+qed by intro b1a

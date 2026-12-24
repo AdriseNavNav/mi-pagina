@@ -1,0 +1,37 @@
+# lema:funcion-producto-unico
+# Lema
+theorem lema_funcion_producto_unico[P(_, _, _)]: forall a, b: (exists! y: P(a, b, y)) -> exists! y:
+    exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, y)
+proof
+  box b1a: let a, b
+    box b1b: assume n1: exists! y: P(a, b, y)
+      box b2a: let c; assume n2: P(a, b, c) and (forall w: P(a, b, w) -> w = c)
+        n3: P(a, b, c)                                        by part n2
+        n4: forall w: P(a, b, w) -> w = c                     by part n2
+        n5: tuple(a, b) = tuple(a, b)                         by refl
+        n6: tuple(a, b) = tuple(a, b) and P(a, b, c)          by both n5, n3
+        n7: exists v: tuple(a, b) = tuple(a, v) and P(a, v, c)  by witness b for n6
+        n8: exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, c)  by witness a for n7
+        box b9a: let w
+          box b9b: assume n9: exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, w)
+            box b10a: let u, v; assume n10: tuple(a, b) = tuple(u, v) and P(u, v, w)
+              n11: tuple(a, b) = tuple(u, v)                  by part n10
+              n12: P(u, v, w)                                 by part n10
+              n13: a = u and b = v                            by apply teo_par_ordenado(a, b, u, v), n11
+              n14: a = u                                      by part n13
+              n15: b = v                                      by part n13
+              n16: P(a, v, w)                                 by rewrite n14, n12
+              n17: P(a, b, w)                                 by rewrite n15, n16
+              n18: P(a, b, w) -> w = c                        by n4(w)
+              n19: w = c                                      by apply n18, n17
+            n20: w = c                                        by obtain n9, b10a
+          n21: (exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, w)) -> w = c  by intro b9b
+        n22: forall w: (exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, w)) -> w = c  by intro b9a
+        n23: (exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, c))
+            and (forall w: (exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, w)) -> w = c)
+            by both n8, n22
+        n24: exists! y: exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, y)  by witness c for n23
+      n25: exists! y: exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, y)  by obtain n1, b2a
+    n26: (exists! y: P(a, b, y)) -> exists! y: exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, y)
+        by intro b1b
+qed by intro b1a

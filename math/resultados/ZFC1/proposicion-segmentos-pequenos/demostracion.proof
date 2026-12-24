@@ -1,0 +1,48 @@
+# prop:segmentos-pequenos
+# Proposición
+theorem prop_segmentos_pequenos: forall zeta, D: (ordinal(zeta) and (forall x: x in D -> ordinal(x)))
+    and (forall d: d in D -> not dominado(zeta, cap(D, d))) -> dominado(D, zeta)
+proof
+  box b1a: let zeta, D
+    box b1b: assume n1: (ordinal(zeta) and (forall x: x in D -> ordinal(x)))
+        and (forall d: d in D -> not dominado(zeta, cap(D, d)))
+      n2: ordinal(zeta)                                       by part n1
+      n3: forall x: x in D -> ordinal(x)                      by part n1
+      n4: forall d: d in D -> not dominado(zeta, cap(D, d))   by part n1
+      n5: exists alpha, g: (ordinal(alpha) and biy(g, alpha, D))
+          and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+          by apply lema_enumeracion_creciente(D), n3
+      box b6a: let alpha, g; assume n6: (ordinal(alpha) and biy(g, alpha, D))
+          and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+        n7: ordinal(alpha)                                    by part n6
+        n8: biy(g, alpha, D)                                  by part n6
+        box b9a: assume n9: zeta in alpha
+          n10: ((ordinal(alpha) and biy(g, alpha, D))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta)))
+              and zeta in alpha
+              by both n6, n9
+          n11: val(g, zeta) in D and dominado(zeta, cap(D, val(g, zeta)))
+              by apply lema_segmento_domina(alpha, g, D, zeta), n10
+          n12: val(g, zeta) in D -> not dominado(zeta, cap(D, val(g, zeta)))  by n4(val(g, zeta))
+          n13a: val(g, zeta) in D                             by part n11
+          n13b: dominado(zeta, cap(D, val(g, zeta)))          by part n11
+          n13: false                                          by apply n12, n13a, n13b
+        n14: not zeta in alpha                                by intro b9a
+        box b15a: assume n15a: zeta < alpha
+          n15b: zeta in alpha                                 by apply def <(zeta, alpha), n15a
+          n15c: false                                         by apply n14, n15b
+        n15d: not zeta < alpha                                by intro b15a
+        n15: alpha <= zeta                                    by apply aux_odn_nm(zeta, alpha), n2, n7, n15d
+        n16a: ordinal(zeta) and alpha <= zeta                 by both n2, n15
+        n16: dominado(alpha, zeta)                            by apply lema_menor_igual_dominado(zeta, alpha), n16a
+        n17: exists f: biy(f, alpha, D)                       by witness g for n8
+        n18: equip(alpha, D)                                  by apply def equip(alpha, D), n17
+        n19: equip(D, alpha)                                  by apply prop_equipotencia_simetrica(alpha, D), n18
+        n20: dominado(D, alpha)                               by apply prop_equipotencia_dominacion(D, alpha), n19
+        n21a: dominado(D, alpha) and dominado(alpha, zeta)    by both n20, n16
+        n21: dominado(D, zeta)                                by apply prop_dominacion_transitiva(D, alpha, zeta), n21a
+      n22: dominado(D, zeta)                                  by obtain n5, b6a
+    n23: (ordinal(zeta) and (forall x: x in D -> ordinal(x)))
+        and (forall d: d in D -> not dominado(zeta, cap(D, d))) -> dominado(D, zeta)
+        by intro b1b
+qed by intro b1a

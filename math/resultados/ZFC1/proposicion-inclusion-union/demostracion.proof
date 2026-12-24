@@ -1,0 +1,27 @@
+# prop:inclusion-union
+# Proposición
+theorem prop_inclusion_union: forall x, y: x subset y <-> (x cup y) = y
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x subset y
+      n2: forall z: z in x -> z in y                          by apply def subset(x, y), n1
+      box b3a: let z
+        n3: z in x -> z in y                                  by n2(z)
+        n4: z in (x cup y) <-> z in x or z in y               by prop_union_elementos(x, y, z)
+        box b5a: assume n5a: z in (x cup y)
+          n5b: z in x or z in y                               by apply n4, n5a
+          box b5b: assume n5c: z in x
+            n5d: z in y                                       by apply n3, n5c
+          box b5c: assume n5e: z in y
+          n5f: z in y                                         by cases n5b, b5b, b5c
+        box b5d: assume n5g: z in y
+          n5h: z in x or z in y                               by either n5g
+          n5i: z in (x cup y)                                 by apply n4, n5h
+        n5: z in (x cup y) <-> z in y                         by iff b5a, b5d
+      n6: forall z: z in (x cup y) <-> z in y                 by intro b3a
+      n7: (x cup y) = y                                       by apply Ext(x cup y, y), n6
+    box b8a: assume n8: (x cup y) = y
+      n9: x subset (x cup y)                                  by prop_union_contiene(x, y)
+      n10: x subset y                                         by rewrite n8, n9
+    n11: x subset y <-> (x cup y) = y                         by iff b1b, b8a
+qed by intro b1a

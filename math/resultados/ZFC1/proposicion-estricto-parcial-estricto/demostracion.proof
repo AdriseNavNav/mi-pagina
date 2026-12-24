@@ -1,0 +1,37 @@
+# prop:estricto-parcial-estricto
+# Proposición
+theorem prop_estricto_parcial_estricto: forall R, A: ord_estricto(R, A) -> dif(R cup id(A), id(A)) = R
+proof
+  box b1a: let R, A
+    box b1b: assume n1: ord_estricto(R, A)
+      n2: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)  by apply def ord_estricto(R, A), n1
+      n3: irreflexiva(R, A)                                   by part n2
+      box b4a: let z
+        n4: z in dif(R cup id(A), id(A)) <-> z in (R cup id(A)) and not z in id(A)
+            by prop_diferencia_elementos(R cup id(A), id(A), z)
+        n5: z in (R cup id(A)) <-> z in R or z in id(A)       by prop_union_elementos(R, id(A), z)
+        box b6a: assume n6: z in R
+          n7a: irreflexiva(R, A) and z in R                   by both n3, n6
+          n7: not z in id(A)                                  by apply lema_irreflexiva_fuera_identidad(R, A, z), n7a
+        n8: z in R -> not z in id(A)                          by intro b6a
+        box b9a: assume n9a: z in dif(R cup id(A), id(A))
+          n9b: z in (R cup id(A)) and not z in id(A)          by apply n4, n9a
+          n9c: z in (R cup id(A))                             by part n9b
+          n9d: z in R or z in id(A)                           by apply n5, n9c
+          n9e: not z in id(A)                                 by part n9b
+          box b9b: assume n9f: z in R
+          box b9c: assume n9g: z in id(A)
+            n9h: false                                        by apply n9e, n9g
+            n9i: z in R                                       by absurd n9h
+          n9j: z in R                                         by cases n9d, b9b, b9c
+        box b9d: assume n9k: z in R
+          n9l: z in R or z in id(A)                           by either n9k
+          n9m: z in (R cup id(A))                             by apply n5, n9l
+          n9n: not z in id(A)                                 by apply n8, n9k
+          n9o: z in (R cup id(A)) and not z in id(A)          by both n9m, n9n
+          n9p: z in dif(R cup id(A), id(A))                   by apply n4, n9o
+        n9: z in dif(R cup id(A), id(A)) <-> z in R           by iff b9a, b9d
+      n10: forall z: z in dif(R cup id(A), id(A)) <-> z in R  by intro b4a
+      n11: dif(R cup id(A), id(A)) = R                        by apply Ext(dif(R cup id(A), id(A)), R), n10
+    n12: ord_estricto(R, A) -> dif(R cup id(A), id(A)) = R    by intro b1b
+qed by intro b1a

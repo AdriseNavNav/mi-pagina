@@ -1,0 +1,98 @@
+# lema:extension-que-no-fuerza
+# Lema
+theorem lema_extension_que_no_fuerza: forall P, R, x, p, y: ord_cond(P, R)
+    and not (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+    -> q in fuer_per(R, c, y)) -> exists s:
+    s in sep{x' => exists c, r: (tuple(c, r) in x and tuple(x', r) in R)
+    and (forall q: tuple(q, x') in R -> not q in fuer_per(R, c, y))}(P) and tuple(s, p) in R
+proof
+  box b1a: let P, R, x, p, y
+    box b1b: assume n1: ord_cond(P, R)
+        and not (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+        -> q in fuer_per(R, c, y))
+      n2: ord_cond(P, R)                                      by part n1
+      n3: not (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, y))
+          by part n1
+      box b4a: assume n4:
+          not (exists s:
+          s in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+          and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P) and tuple(s, p) in R)
+        box b5a: let c, r, q
+          box b5b: assume n5: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+            n6: tuple(c, r) in x                              by part n5
+            n7: tuple(q, p) in R                              by part n5
+            n8: tuple(q, r) in R                              by part n5
+            n9a: ord_cond(P, R) and tuple(q, p) in R          by both n2, n7
+            n9: q in P and p in P                             by apply lema_condiciones_relacionadas(P, R, q, p), n9a
+            n10: q in P                                       by part n9
+            box b11a: let e
+              box b11b: assume n11: tuple(e, q) in R
+                box b12a: assume n12: not (exists s: tuple(s, e) in R and s in fuer_per(R, c, y))
+                  box b13a: let s
+                    box b13b: assume n13: tuple(s, e) in R
+                      box b14a: assume n14: s in fuer_per(R, c, y)
+                        n15: tuple(s, e) in R and s in fuer_per(R, c, y)  by both n13, n14
+                        n16: exists s: tuple(s, e) in R and s in fuer_per(R, c, y)  by witness s for n15
+                        n17: false                            by apply n12, n16
+                      n18: not s in fuer_per(R, c, y)         by intro b14a
+                    n19: tuple(s, e) in R -> not s in fuer_per(R, c, y)  by intro b13b
+                  n20: forall q: tuple(q, e) in R -> not q in fuer_per(R, c, y)  by intro b13a
+                  n21a: ord_cond(P, R) and tuple(e, q) in R   by both n2, n11
+                  n21b: (ord_cond(P, R) and tuple(e, q) in R) and tuple(q, r) in R  by both n21a, n8
+                  n21: tuple(e, r) in R                       by apply prop_condicion_transitiva(P, R, e, q, r), n21b
+                  n22a: tuple(c, r) in x and tuple(e, r) in R  by both n6, n21
+                  n22: (tuple(c, r) in x and tuple(e, r) in R)
+                      and (forall q: tuple(q, e) in R -> not q in fuer_per(R, c, y))
+                      by both n22a, n20
+                  n23: exists c, r: (tuple(c, r) in x and tuple(e, r) in R)
+                      and (forall q: tuple(q, e) in R -> not q in fuer_per(R, c, y))
+                      by witness c, r for n22
+                  n24: e in P and q in P                      by apply lema_condiciones_relacionadas(P, R, e, q), n21a
+                  n25a: e in P                                by part n24
+                  n25: e in P and (exists c, r: (tuple(c, r) in x and tuple(e, r) in R)
+                      and (forall q: tuple(q, e) in R -> not q in fuer_per(R, c, y)))
+                      by both n25a, n23
+                  n26: e in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+                      and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P)
+                      by apply prop_separacion_elementos{x' => exists c, r:
+                          (tuple(c, r) in x and tuple(x', r) in R)
+                          and (forall q: tuple(q, x') in R -> not q in fuer_per(R, c, y))}(P, e), n25
+                  n27a: (ord_cond(P, R) and tuple(e, q) in R) and tuple(q, p) in R  by both n21a, n7
+                  n27: tuple(e, p) in R                       by apply prop_condicion_transitiva(P, R, e, q, p), n27a
+                  n28: e in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+                      and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P)
+                      and tuple(e, p) in R
+                      by both n26, n27
+                  n29: exists s:
+                      s in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+                      and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P)
+                      and tuple(s, p) in R
+                      by witness e for n28
+                  n30: false                                  by apply n4, n29
+                n31: exists s: tuple(s, e) in R and s in fuer_per(R, c, y)  by contradiction b12a
+              n32: tuple(e, q) in R -> exists s: tuple(s, e) in R and s in fuer_per(R, c, y)  by intro b11b
+            n33: forall e: tuple(e, q) in R -> exists s: tuple(s, e) in R and s in fuer_per(R, c, y)
+                by intro b11a
+            n34a: ord_cond(P, R) and q in P                   by both n2, n10
+            n34b: (ord_cond(P, R) and q in P)
+                and (forall e: tuple(e, q) in R -> exists s: tuple(s, e) in R and s in fuer_per(R, c, y))
+                by both n34a, n33
+            n34: q in fuer_per(R, c, y)                       by apply prop_fuerza_pertenencia_densa(P, R, q, c, y), n34b
+          n35: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> q in fuer_per(R, c, y)
+              by intro b5b
+        n36: forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+            -> q in fuer_per(R, c, y)
+            by intro b5a
+        n37: false                                            by apply n3, n36
+      n38: exists s:
+          s in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+          and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P) and tuple(s, p) in R
+          by contradiction b4a
+    n39: ord_cond(P, R)
+        and not (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+        -> q in fuer_per(R, c, y)) -> exists s:
+        s in sep{p => exists c, r: (tuple(c, r) in x and tuple(p, r) in R)
+        and (forall q: tuple(q, p) in R -> not q in fuer_per(R, c, y))}(P) and tuple(s, p) in R
+        by intro b1b
+qed by intro b1a

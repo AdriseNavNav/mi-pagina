@@ -1,0 +1,67 @@
+# ej:gauss
+# Ejemplo (Suma de Gauss)
+theorem ej_gauss: forall P: (app(P, omega, omega) and val(P, 0) = 0)
+    and (forall k: k in omega -> val(P, suc(k)) = val(P, k) + suc(k)) -> forall n: n in omega
+    -> 2 * val(P, n) = n * suc(n)
+proof
+  box b1a: let P
+    box b1b: assume n1: (app(P, omega, omega) and val(P, 0) = 0)
+        and (forall k: k in omega -> val(P, suc(k)) = val(P, k) + suc(k))
+      n2: app(P, omega, omega)                                by part n1
+      n3: val(P, 0) = 0                                       by part n1
+      n4: forall k: k in omega -> val(P, suc(k)) = val(P, k) + suc(k)  by part n1
+      n5: 2 in omega                                          by prop_dos_en_omega
+      n6: 0 in omega                                          by prop_cero_en_omega
+      n7: 2 * 0 = 0                                           by apply teo_producto_cero(2), n5
+      n8: 2 * val(P, 0) = 0                                   by rewrite n3, n7
+      n9: suc(0) in omega                                     by apply prop_sucesor_en_omega(0), n6
+      n10: 0 * suc(0) = 0                                     by apply prop_cero_producto(suc(0)), n9
+      n11: 2 * val(P, 0) = 0 * suc(0)                         by rewrite n10, n8
+      box b12a: let j
+        box b12b: assume n12: j in omega
+          n13: j in omega -> val(P, suc(j)) = val(P, j) + suc(j)  by n4(j)
+          n14: val(P, suc(j)) = val(P, j) + suc(j)            by apply n13, n12
+          n15a: app(P, omega, omega) and j in omega           by both n2, n12
+          n15: val(P, j) in omega                             by apply prop_aplicacion_valor(P, omega, omega, j), n15a
+          n16: suc(j) in omega                                by apply prop_sucesor_en_omega(j), n12
+          n17a: 2 in omega and val(P, j) in omega             by both n5, n15
+          n17b: (2 in omega and val(P, j) in omega) and suc(j) in omega  by both n17a, n16
+          n17: 2 * (val(P, j) + suc(j)) = 2 * val(P, j) + 2 * suc(j)
+              by apply teo_producto_distributivo(2, val(P, j), suc(j)), n17b
+          n18: 2 * val(P, suc(j)) = 2 * val(P, j) + 2 * suc(j)  by rewrite n14, n17
+          n19a: j in omega and 2 in omega                     by both n12, n5
+          n19b: (j in omega and 2 in omega) and suc(j) in omega  by both n19a, n16
+          n19: (j + 2) * suc(j) = j * suc(j) + 2 * suc(j)
+              by apply cor_distributiva_derecha(j, 2, suc(j)), n19b
+          n20: 1 in omega                                     by prop_uno_en_omega
+          n21a: j in omega and 1 in omega                     by both n12, n20
+          n21: j + suc(1) = suc(j + 1)                        by apply teo_suma_sucesor(j, 1), n21a
+          n22: j + 1 = suc(j)                                 by apply prop_suma_uno(j), n12
+          n23: j + suc(1) = suc(suc(j))                       by rewrite n22, n21
+          n24: 2 = suc(1)                                     by def 2
+          n25: j + 2 = suc(suc(j))                            by rewrite n24, n23
+          n26: suc(suc(j)) in omega                           by apply prop_sucesor_en_omega(suc(j)), n16
+          n27a: suc(suc(j)) in omega and suc(j) in omega      by both n26, n16
+          n27: suc(suc(j)) * suc(j) = suc(j) * suc(suc(j))
+              by apply teo_producto_conmutativo(suc(suc(j)), suc(j)), n27a
+          box b28a: assume n28: 2 * val(P, j) = j * suc(j)
+            n29: 2 * val(P, suc(j)) = j * suc(j) + 2 * suc(j)  by rewrite n28, n18
+            n30: 2 * val(P, suc(j)) = (j + 2) * suc(j)        by rewrite n19, n29
+            n31: 2 * val(P, suc(j)) = suc(suc(j)) * suc(j)    by rewrite n25, n30
+            n32: 2 * val(P, suc(j)) = suc(j) * suc(suc(j))    by rewrite n31, n27
+          n33: 2 * val(P, j) = j * suc(j) -> 2 * val(P, suc(j)) = suc(j) * suc(suc(j))  by intro b28a
+        n34: j in omega -> 2 * val(P, j) = j * suc(j) -> 2 * val(P, suc(j)) = suc(j) * suc(suc(j))
+            by intro b12b
+      n35: forall j: j in omega -> 2 * val(P, j) = j * suc(j) -> 2 * val(P, suc(j)) = suc(j) * suc(suc(j))
+          by intro b12a
+      n36a: 2 * val(P, 0) = 0 * suc(0)
+          and (forall j: j in omega -> 2 * val(P, j) = j * suc(j)
+          -> 2 * val(P, suc(j)) = suc(j) * suc(suc(j)))
+          by both n11, n35
+      n36: forall n: n in omega -> 2 * val(P, n) = n * suc(n)
+          by apply cor_induccion_esquema{x => 2 * val(P, x) = x * suc(x)}, n36a
+    n37: (app(P, omega, omega) and val(P, 0) = 0)
+        and (forall k: k in omega -> val(P, suc(k)) = val(P, k) + suc(k)) -> forall n: n in omega
+        -> 2 * val(P, n) = n * suc(n)
+        by intro b1b
+qed by intro b1a

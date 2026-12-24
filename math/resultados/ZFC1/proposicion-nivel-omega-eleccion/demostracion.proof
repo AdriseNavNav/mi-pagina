@@ -1,0 +1,102 @@
+# prop:nivel-omega-eleccion
+# Proposición
+theorem prop_nivel_omega_eleccion: forall x: x in niv(omega) -> not empty in x -> exists f:
+    f in niv(omega)
+    and (fun(f)
+    and (forall y: y in niv(omega) -> y in x -> exists z: z in niv(omega)
+    and (z in y and tuple(y, z) in f)))
+proof
+  n1: limite(omega)                                           by prop_omega_limite
+  n2: ordinal(omega)                                          by prop_omega_ordinal
+  n3: forall x: x in niv(omega) -> forall y: y in x -> y in niv(omega)
+      by apply lema_nivel_elementos_en_nivel(omega), n2
+  n4: forall x: x in niv(omega) -> union(x) in niv(omega)     by apply lema_nivel_union_cerrado(omega), n2
+  box b5a: let x
+    box b5b: assume n5: x in niv(omega)
+      box b6a: assume n6: not empty in x
+        n7: x subset niv(omega) and finito(x)                 by apply teo_nivel_omega_elementos(x), n5
+        n8: finito(x)                                         by part n7
+        n9a: finito(x) and not empty in x                     by both n8, n6
+        n9: exists f: elec(f, x)                              by apply teo_eleccion_finita(x), n9a
+        n10: x in niv(omega) -> union(x) in niv(omega)        by n4(x)
+        n11: union(x) in niv(omega)                           by apply n10, n5
+        n12a: limite(omega) and x in niv(omega)               by both n1, n5
+        n12b: (limite(omega) and x in niv(omega)) and union(x) in niv(omega)  by both n12a, n11
+        n12: prod(x, union(x)) in niv(omega)                  by apply lema_nivel_producto_cerrado(omega, x, union(x)), n12b
+        n13: x in niv(omega) -> forall y: y in x -> y in niv(omega)  by n3(x)
+        n14: forall y: y in x -> y in niv(omega)              by apply n13, n5
+        box b15a: let f; assume n15: elec(f, x)
+          n16: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) in y)
+              by apply def elec(f, x), n15
+          n17: fun(f) and dom(f) = x                          by part n16
+          n18: fun(f)                                         by part n16
+          n19: dom(f) = x                                     by part n16
+          n20: forall y: y in x -> val(f, y) in y             by part n16
+          box b21a: let y
+            box b21b: assume n21: y in x
+              n22: y in x -> val(f, y) in y                   by n20(y)
+              n23: val(f, y) in y                             by apply n22, n21
+              n24: y in x and val(f, y) in y                  by both n21, n23
+              n25: exists w: w in x and val(f, y) in w        by witness y for n24
+              n26: val(f, y) in union(x)                      by apply prop_union_general_elementos(x, val(f, y)), n25
+            n27: y in x -> val(f, y) in union(x)              by intro b21b
+          n28: forall y: y in x -> val(f, y) in union(x)      by intro b21a
+          n29a: (fun(f) and dom(f) = x) and (forall y: y in x -> val(f, y) in union(x))  by both n17, n28
+          n29: app(f, x, union(x))                            by apply lema_aplicacion_por_valores(f, x, union(x)), n29a
+          n30: f subset prod(x, union(x))                     by apply prop_aplicacion_producto(f, x, union(x)), n29
+          n31a: ordinal(omega) and prod(x, union(x)) in niv(omega)  by both n2, n12
+          n31b: (ordinal(omega) and prod(x, union(x)) in niv(omega)) and f subset prod(x, union(x))
+              by both n31a, n30
+          n31: f in niv(omega)                                by apply prop_nivel_cerrado_subconjuntos(omega, prod(x, union(x)), f), n31b
+          box b32a: let y
+            box b32b: assume n32: y in niv(omega)
+              box b33a: assume n33: y in x
+                n34: y in x -> val(f, y) in y                 by n20(y)
+                n35: val(f, y) in y                           by apply n34, n33
+                n36: y in niv(omega) -> forall z: z in y -> z in niv(omega)  by n3(y)
+                n37: forall z: z in y -> z in niv(omega)      by apply n36, n32
+                n38: val(f, y) in y -> val(f, y) in niv(omega)  by n37(val(f, y))
+                n39: val(f, y) in niv(omega)                  by apply n38, n35
+                n40: y in dom(f)                              by rewrite n19, n33
+                n41a: fun(f) and y in dom(f)                  by both n18, n40
+                n41: tuple(y, val(f, y)) in f                 by apply prop_valor_par(f, y), n41a
+                n42a: val(f, y) in y and tuple(y, val(f, y)) in f  by both n35, n41
+                n42: val(f, y) in niv(omega) and (val(f, y) in y and tuple(y, val(f, y)) in f)
+                    by both n39, n42a
+                n43: exists z: z in niv(omega) and (z in y and tuple(y, z) in f)
+                    by witness val(f, y) for n42
+              n44: y in x -> exists z: z in niv(omega) and (z in y and tuple(y, z) in f)  by intro b33a
+            n45: y in niv(omega) -> y in x -> exists z: z in niv(omega) and (z in y and tuple(y, z) in f)
+                by intro b32b
+          n46: forall y: y in niv(omega) -> y in x -> exists z: z in niv(omega)
+              and (z in y and tuple(y, z) in f)
+              by intro b32a
+          n47a: fun(f) and (forall y: y in niv(omega) -> y in x -> exists z: z in niv(omega)
+              and (z in y and tuple(y, z) in f))
+              by both n18, n46
+          n47: f in niv(omega)
+              and (fun(f)
+              and (forall y: y in niv(omega) -> y in x -> exists z: z in niv(omega)
+              and (z in y and tuple(y, z) in f)))
+              by both n31, n47a
+          n48: exists f: f in niv(omega)
+              and (fun(f)
+              and (forall y: y in niv(omega) -> y in x -> exists z: z in niv(omega)
+              and (z in y and tuple(y, z) in f)))
+              by witness f for n47
+        n49: exists f: f in niv(omega)
+            and (fun(f)
+            and (forall y: y in niv(omega) -> y in x -> exists z: z in niv(omega)
+            and (z in y and tuple(y, z) in f)))
+            by obtain n9, b15a
+      n50: not empty in x -> exists f: f in niv(omega)
+          and (fun(f)
+          and (forall y: y in niv(omega) -> y in x -> exists z: z in niv(omega)
+          and (z in y and tuple(y, z) in f)))
+          by intro b6a
+    n51: x in niv(omega) -> not empty in x -> exists f: f in niv(omega)
+        and (fun(f)
+        and (forall y: y in niv(omega) -> y in x -> exists z: z in niv(omega)
+        and (z in y and tuple(y, z) in f)))
+        by intro b5b
+qed by intro b5a

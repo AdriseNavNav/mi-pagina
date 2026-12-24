@@ -1,0 +1,51 @@
+# prop:acotada-inductivo
+# Proposición
+theorem prop_acotada_inductivo: forall x: ind(x) <-> (exists e: e in x and e = empty)
+    and (forall y: y in x -> exists s: s in x and s = suc(y))
+proof
+  box b1a: let x
+    n1: ind(x) <-> empty in x and (forall y: y in x -> suc(y) in x)  by def ind(x)
+    box b2a: assume n2: ind(x)
+      n3: empty in x and (forall y: y in x -> suc(y) in x)    by apply n1, n2
+      n4: empty in x                                          by part n3
+      n5: forall y: y in x -> suc(y) in x                     by part n3
+      n6: empty = empty                                       by refl
+      n7: empty in x and empty = empty                        by both n4, n6
+      n8: exists e: e in x and e = empty                      by witness empty for n7
+      box b9a: let y
+        box b9b: assume n9: y in x
+          n10: y in x -> suc(y) in x                          by n5(y)
+          n11: suc(y) in x                                    by apply n10, n9
+          n12: suc(y) = suc(y)                                by refl
+          n13: suc(y) in x and suc(y) = suc(y)                by both n11, n12
+          n14: exists s: s in x and s = suc(y)                by witness suc(y) for n13
+        n15: y in x -> exists s: s in x and s = suc(y)        by intro b9b
+      n16: forall y: y in x -> exists s: s in x and s = suc(y)  by intro b9a
+      n17: (exists e: e in x and e = empty) and (forall y: y in x -> exists s: s in x and s = suc(y))
+          by both n8, n16
+    box b18a: assume n18: (exists e: e in x and e = empty)
+        and (forall y: y in x -> exists s: s in x and s = suc(y))
+      n19: exists e: e in x and e = empty                     by part n18
+      n20: forall y: y in x -> exists s: s in x and s = suc(y)  by part n18
+      box b21a: let e; assume n21: e in x and e = empty
+        n22: e in x                                           by part n21
+        n23: e = empty                                        by part n21
+        n24: empty in x                                       by rewrite n23, n22
+      n25: empty in x                                         by obtain n19, b21a
+      box b26a: let y
+        box b26b: assume n26: y in x
+          n27: y in x -> exists s: s in x and s = suc(y)      by n20(y)
+          n28: exists s: s in x and s = suc(y)                by apply n27, n26
+          box b29a: let s; assume n29: s in x and s = suc(y)
+            n30: s in x                                       by part n29
+            n31: s = suc(y)                                   by part n29
+            n32: suc(y) in x                                  by rewrite n31, n30
+          n33: suc(y) in x                                    by obtain n28, b29a
+        n34: y in x -> suc(y) in x                            by intro b26b
+      n35: forall y: y in x -> suc(y) in x                    by intro b26a
+      n36: empty in x and (forall y: y in x -> suc(y) in x)   by both n25, n35
+      n37: ind(x)                                             by apply n1, n36
+    n38: ind(x) <-> (exists e: e in x and e = empty)
+        and (forall y: y in x -> exists s: s in x and s = suc(y))
+        by iff b2a, b18a
+qed by intro b1a

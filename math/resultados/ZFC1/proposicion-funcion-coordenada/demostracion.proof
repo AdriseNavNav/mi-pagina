@@ -1,0 +1,302 @@
+# prop:funcion-coordenada
+# Proposición
+theorem prop_funcion_coordenada: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B, b:
+    (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+    and base(B, V, mas_V, por_V, cero_V, K)) and b in B -> exists f:
+    (app(f, V, K)
+    and (forall u, v: u in V and v in V
+    -> val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v)))))
+    and (val(f, b) = uno_K and (forall x: x in B and x != b -> val(f, x) = cero_K))
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B, b
+    box b1b: assume n1:
+        (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and base(B, V, mas_V, por_V, cero_V, K)) and b in B
+      n2: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)  by part n1
+      n3: base(B, V, mas_V, por_V, cero_V, K)                 by part n1
+      n4: b in B                                              by part n1
+      n5: lin_indep(B, V, mas_V, por_V, cero_V, K) and generado(V, mas_V, por_V, cero_V, K, B) = V
+          by apply def base(B, V, mas_V, por_V, cero_V, K), n3
+      n6: lin_indep(B, V, mas_V, por_V, cero_V, K)            by part n5
+      n7: B subset V
+          and (forall x: x in B -> not x in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(x, x))))
+          by apply def lin_indep(B, V, mas_V, por_V, cero_V, K), n6
+      n8: B subset V                                          by part n7
+      n9: forall z: z in B -> z in V                          by apply def subset(B, V), n8
+      n10: b in B -> b in V                                   by n9(b)
+      n11: b in V                                             by apply n10, n4
+      box b12a: let v
+        box b12b: assume n12: v in V
+          n13a: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+              and base(B, V, mas_V, por_V, cero_V, K)) and b in B) and v in V
+              by both n1, n12
+          n13: exists! a: a in K
+              and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+              and v = val(mas_V, tuple(w, val(por_V, tuple(a, b)))))
+              by apply prop_base_coordenada(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B, b,
+                  v), n13a
+        n14: v in V -> exists! a: a in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and v = val(mas_V, tuple(w, val(por_V, tuple(a, b)))))
+            by intro b12b
+      n15: forall v: v in V -> exists! a: a in K
+          and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and v = val(mas_V, tuple(w, val(por_V, tuple(a, b)))))
+          by intro b12a
+      box b16a: let v, a
+        box b16b: assume n16: v in V
+            and (a in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and v = val(mas_V, tuple(w, val(por_V, tuple(a, b))))))
+          n17: a in K                                         by part n16
+        n18: v in V and (a in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and v = val(mas_V, tuple(w, val(por_V, tuple(a, b)))))) -> a in K
+            by intro b16b
+      n19: forall v, a: v in V
+          and (a in K
+          and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and v = val(mas_V, tuple(w, val(por_V, tuple(a, b)))))) -> a in K
+          by intro b16a
+      n20a: (forall v: v in V -> exists! a: a in K
+          and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and v = val(mas_V, tuple(w, val(por_V, tuple(a, b))))))
+          and (forall v, a: v in V
+          and (a in K
+          and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and v = val(mas_V, tuple(w, val(por_V, tuple(a, b)))))) -> a in K)
+          by both n15, n19
+      n20: exists! f: app(f, V, K)
+          and (forall v: v in V -> val(f, v) in K
+          and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and v = val(mas_V, tuple(w, val(por_V, tuple(val(f, v), b))))))
+          by apply lem_funcion_termino{x, y => y in K
+              and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+              and x = val(mas_V, tuple(w, val(por_V, tuple(y, b)))))}(V, K), n20a
+      box b21a: let f; assume n21:
+          (app(f, V, K)
+          and (forall v: v in V -> val(f, v) in K
+          and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and v = val(mas_V, tuple(w, val(por_V, tuple(val(f, v), b)))))))
+          and (forall g: app(g, V, K)
+          and (forall v: v in V -> val(g, v) in K
+          and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+          and v = val(mas_V, tuple(w, val(por_V, tuple(val(g, v), b)))))) -> g = f)
+        n22: app(f, V, K)
+            and (forall v: v in V -> val(f, v) in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and v = val(mas_V, tuple(w, val(por_V, tuple(val(f, v), b))))))
+            by part n21
+        n23: app(f, V, K)                                     by part n21
+        n24: forall v: v in V -> val(f, v) in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and v = val(mas_V, tuple(w, val(por_V, tuple(val(f, v), b)))))
+            by part n21
+        box b25a: let u, v
+          box b25b: assume n25: u in V and v in V
+            n26: u in V -> val(f, u) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and u = val(mas_V, tuple(w, val(por_V, tuple(val(f, u), b)))))
+                by n24(u)
+            n27: v in V -> val(f, v) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and v = val(mas_V, tuple(w, val(por_V, tuple(val(f, v), b)))))
+                by n24(v)
+            n28a: u in V                                      by part n25
+            n28: val(f, u) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and u = val(mas_V, tuple(w, val(por_V, tuple(val(f, u), b)))))
+                by apply n26, n28a
+            n29a: v in V                                      by part n25
+            n29: val(f, v) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and v = val(mas_V, tuple(w, val(por_V, tuple(val(f, v), b)))))
+                by apply n27, n29a
+            n30a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and b in V
+                by both n2, n11
+            n30b: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and b in V)
+                and (val(f, u) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and u = val(mas_V, tuple(w, val(por_V, tuple(val(f, u), b))))))
+                by both n30a, n28
+            n30c: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and b in V)
+                and (val(f, u) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and u = val(mas_V, tuple(w, val(por_V, tuple(val(f, u), b)))))))
+                and (val(f, v) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and v = val(mas_V, tuple(w, val(por_V, tuple(val(f, v), b))))))
+                by both n30b, n29
+            n30: val(mas_K, tuple(val(f, u), val(f, v))) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and val(mas_V, tuple(u, v)) = val(mas_V,
+                tuple(w, val(por_V, tuple(val(mas_K, tuple(val(f, u), val(f, v))), b)))))
+                by apply lema_coordenada_suma(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, b,
+                    val(f, u), B, u, val(f, v), v), n30c
+            n31: val(mas_V, tuple(u, v)) in V -> val(f, val(mas_V, tuple(u, v))) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and val(mas_V, tuple(u, v)) = val(mas_V,
+                tuple(w, val(por_V, tuple(val(f, val(mas_V, tuple(u, v))), b)))))
+                by n24(val(mas_V, tuple(u, v)))
+            n32a: grupo(V, mas_V, cero_V)
+                by apply prop_espacio_grupo(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K), n2
+            n32b: grupo(V, mas_V, cero_V) and u in V          by both n32a, n28a
+            n32c: (grupo(V, mas_V, cero_V) and u in V) and v in V  by both n32b, n29a
+            n32: val(mas_V, tuple(u, v)) in V                 by apply prop_grupo_suma(V, mas_V, cero_V, u, v), n32c
+            n33: val(f, val(mas_V, tuple(u, v))) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and val(mas_V, tuple(u, v)) = val(mas_V,
+                tuple(w, val(por_V, tuple(val(f, val(mas_V, tuple(u, v))), b)))))
+                by apply n31, n32
+            n34a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)
+                by both n2, n6
+            n34b: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)) and b in B
+                by both n34a, n4
+            n34c: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)) and b in B)
+                and (val(f, val(mas_V, tuple(u, v))) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and val(mas_V, tuple(u, v)) = val(mas_V,
+                tuple(w, val(por_V, tuple(val(f, val(mas_V, tuple(u, v))), b))))))
+                by both n34b, n33
+            n34d: (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)) and b in B)
+                and (val(f, val(mas_V, tuple(u, v))) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and val(mas_V, tuple(u, v)) = val(mas_V,
+                tuple(w, val(por_V, tuple(val(f, val(mas_V, tuple(u, v))), b)))))))
+                and (val(mas_K, tuple(val(f, u), val(f, v))) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and val(mas_V, tuple(u, v)) = val(mas_V,
+                tuple(w, val(por_V, tuple(val(mas_K, tuple(val(f, u), val(f, v))), b))))))
+                by both n34c, n30
+            n34: val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v)))
+                by apply lema_coordenada_unica(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B,
+                    b, val(f, val(mas_V, tuple(u, v))), val(mas_V, tuple(u, v)),
+                    val(mas_K, tuple(val(f, u), val(f, v)))), n34d
+          n35: u in V and v in V
+              -> val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v)))
+              by intro b25b
+        n36: forall u, v: u in V and v in V
+            -> val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v)))
+            by intro b25a
+        n37a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and b in V  by both n2, n11
+        n37: uno_K in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and b = val(mas_V, tuple(w, val(por_V, tuple(uno_K, b)))))
+            by apply lema_coordenada_propia(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, b,
+                B), n37a
+        n38: b in V -> val(f, b) in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and b = val(mas_V, tuple(w, val(por_V, tuple(val(f, b), b)))))
+            by n24(b)
+        n39: val(f, b) in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and b = val(mas_V, tuple(w, val(por_V, tuple(val(f, b), b)))))
+            by apply n38, n11
+        n40a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+            and lin_indep(B, V, mas_V, por_V, cero_V, K)
+            by both n2, n6
+        n40b: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+            and lin_indep(B, V, mas_V, por_V, cero_V, K)) and b in B
+            by both n40a, n4
+        n40c: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+            and lin_indep(B, V, mas_V, por_V, cero_V, K)) and b in B)
+            and (val(f, b) in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and b = val(mas_V, tuple(w, val(por_V, tuple(val(f, b), b))))))
+            by both n40b, n39
+        n40d: (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+            and lin_indep(B, V, mas_V, por_V, cero_V, K)) and b in B)
+            and (val(f, b) in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and b = val(mas_V, tuple(w, val(por_V, tuple(val(f, b), b)))))))
+            and (uno_K in K
+            and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+            and b = val(mas_V, tuple(w, val(por_V, tuple(uno_K, b))))))
+            by both n40c, n37
+        n40: val(f, b) = uno_K
+            by apply lema_coordenada_unica(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B, b,
+                val(f, b), b, uno_K), n40d
+        box b41a: let x
+          box b41b: assume n41: x in B and x != b
+            n42a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and B subset V
+                by both n2, n8
+            n42b: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and B subset V)
+                and b in B
+                by both n42a, n4
+            n42c: x in B                                      by part n41
+            n42d: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and B subset V)
+                and b in B) and x in B
+                by both n42b, n42c
+            n42e: x != b                                      by part n41
+            n42f: (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and B subset V)
+                and b in B) and x in B) and x != b
+                by both n42d, n42e
+            n42: cero_K in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and x = val(mas_V, tuple(w, val(por_V, tuple(cero_K, b)))))
+                by apply lema_coordenada_ajena(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B,
+                    b, x), n42f
+            n43: x in B -> x in V                             by n9(x)
+            n44: x in V -> val(f, x) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and x = val(mas_V, tuple(w, val(por_V, tuple(val(f, x), b)))))
+                by n24(x)
+            n45a: x in V                                      by apply n43, n42c
+            n45: val(f, x) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and x = val(mas_V, tuple(w, val(por_V, tuple(val(f, x), b)))))
+                by apply n44, n45a
+            n46a: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)) and b in B)
+                and (val(f, x) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and x = val(mas_V, tuple(w, val(por_V, tuple(val(f, x), b))))))
+                by both n40b, n45
+            n46b: (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+                and lin_indep(B, V, mas_V, por_V, cero_V, K)) and b in B)
+                and (val(f, x) in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and x = val(mas_V, tuple(w, val(por_V, tuple(val(f, x), b)))))))
+                and (cero_K in K
+                and (exists w: w in generado(V, mas_V, por_V, cero_V, K, dif(B, pair(b, b)))
+                and x = val(mas_V, tuple(w, val(por_V, tuple(cero_K, b))))))
+                by both n46a, n42
+            n46: val(f, x) = cero_K
+                by apply lema_coordenada_unica(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, B,
+                    b, val(f, x), x, cero_K), n46b
+          n47: x in B and x != b -> val(f, x) = cero_K        by intro b41b
+        n48: forall x: x in B and x != b -> val(f, x) = cero_K  by intro b41a
+        n49: val(f, b) = uno_K and (forall x: x in B and x != b -> val(f, x) = cero_K)  by both n40, n48
+        n50a: app(f, V, K)
+            and (forall u, v: u in V and v in V
+            -> val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v))))
+            by both n23, n36
+        n50: (app(f, V, K)
+            and (forall u, v: u in V and v in V
+            -> val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v)))))
+            and (val(f, b) = uno_K and (forall x: x in B and x != b -> val(f, x) = cero_K))
+            by both n50a, n49
+        n51: exists f:
+            (app(f, V, K)
+            and (forall u, v: u in V and v in V
+            -> val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v)))))
+            and (val(f, b) = uno_K and (forall x: x in B and x != b -> val(f, x) = cero_K))
+            by witness f for n50
+      n52: exists f:
+          (app(f, V, K)
+          and (forall u, v: u in V and v in V
+          -> val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v)))))
+          and (val(f, b) = uno_K and (forall x: x in B and x != b -> val(f, x) = cero_K))
+          by obtain n20, b21a
+    n53: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and base(B, V, mas_V, por_V, cero_V, K)) and b in B -> exists f:
+        (app(f, V, K)
+        and (forall u, v: u in V and v in V
+        -> val(f, val(mas_V, tuple(u, v))) = val(mas_K, tuple(val(f, u), val(f, v)))))
+        and (val(f, b) = uno_K and (forall x: x in B and x != b -> val(f, x) = cero_K))
+        by intro b1b
+qed by intro b1a

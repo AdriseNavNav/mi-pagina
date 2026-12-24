@@ -1,0 +1,55 @@
+# lema:particion-clase
+# Lema
+theorem lema_particion_clase: forall Pi, A, X, a: (particion(Pi, A) and X in Pi) and a in X
+    -> clase(a, rel_part(Pi)) = X
+proof
+  box b1a: let Pi, A, X, a
+    box b1b: assume n1: (particion(Pi, A) and X in Pi) and a in X
+      n2: particion(Pi, A)                                    by part n1
+      n3: X in Pi                                             by part n1
+      n4: a in X                                              by part n1
+      n5: (not empty in Pi and union(Pi) = A)
+          and (forall X, Y: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty)
+          by apply def particion(Pi, A), n2
+      n6: forall X, Y: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty  by part n5
+      box b7a: let b
+        n7: b in clase(a, rel_part(Pi)) <-> tuple(a, b) in rel_part(Pi)
+            by prop_clase_elementos(a, rel_part(Pi), b)
+        n8: tuple(a, b) in rel_part(Pi) <-> exists Y: (Y in Pi and a in Y) and b in Y
+            by prop_relacion_particion_par(Pi, a, b)
+        box b9a: assume n9: exists Y: (Y in Pi and a in Y) and b in Y
+          box b10a: let Y; assume n10: (Y in Pi and a in Y) and b in Y
+            n11: a in Y                                       by part n10
+            n12a: a in X and a in Y                           by both n4, n11
+            n12: a in cap(X, Y)                               by apply prop_interseccion_elementos(X, Y, a), n12a
+            n13: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty  by n6(X, Y)
+            n14: not a in empty                               by prop_vacio_sin_elementos(a)
+            box b15a: assume n15: X != Y
+              n16a: Y in Pi                                   by part n10
+              n16b: X in Pi and Y in Pi                       by both n3, n16a
+              n16c: (X in Pi and Y in Pi) and X != Y          by both n16b, n15
+              n16: cap(X, Y) = empty                          by apply n13, n16c
+              n17: a in empty                                 by rewrite n16, n12
+              n18: false                                      by apply n14, n17
+            n19: X = Y                                        by contradiction b15a
+            n20: b in Y                                       by part n10
+            n21: b in X                                       by rewrite n19, n20
+          n22: b in X                                         by obtain n9, b10a
+        box b23a: assume n23: b in X
+          n24a: X in Pi and a in X                            by both n3, n4
+          n24: (X in Pi and a in X) and b in X                by both n24a, n23
+          n25: exists Y: (Y in Pi and a in Y) and b in Y      by witness X for n24
+        n26: (exists Y: (Y in Pi and a in Y) and b in Y) <-> b in X  by iff b9a, b23a
+        box b27a: assume n27a: b in clase(a, rel_part(Pi))
+          n27b: tuple(a, b) in rel_part(Pi)                   by apply n7, n27a
+          n27c: exists Y: (Y in Pi and a in Y) and b in Y     by apply n8, n27b
+          n27d: b in X                                        by apply n26, n27c
+        box b27b: assume n27e: b in X
+          n27f: exists Y: (Y in Pi and a in Y) and b in Y     by apply n26, n27e
+          n27g: tuple(a, b) in rel_part(Pi)                   by apply n8, n27f
+          n27h: b in clase(a, rel_part(Pi))                   by apply n7, n27g
+        n27: b in clase(a, rel_part(Pi)) <-> b in X           by iff b27a, b27b
+      n28: forall b: b in clase(a, rel_part(Pi)) <-> b in X   by intro b7a
+      n29: clase(a, rel_part(Pi)) = X                         by apply Ext(clase(a, rel_part(Pi)), X), n28
+    n30: (particion(Pi, A) and X in Pi) and a in X -> clase(a, rel_part(Pi)) = X  by intro b1b
+qed by intro b1a

@@ -1,0 +1,72 @@
+# lema:cota-estricta-existe
+# Lema
+theorem lema_cota_estricta_existe: forall P, R, C:
+    ((ord_inductivo(P, R) and not (exists m: maximal(m, P, R))) and C subset P) and cadena(C, R)
+    -> sep{x => forall t: t in C -> tuple(t, x) in R and t != x}(P) != empty
+proof
+  box b1a: let P, R, C
+    box b1b: assume n1: ((ord_inductivo(P, R) and not (exists m: maximal(m, P, R))) and C subset P)
+        and cadena(C, R)
+      n2: ord_inductivo(P, R)                                 by part n1
+      n3: ord_parcial(R, P)
+          and (forall C: C subset P and cadena(C, R) -> exists c: c in P
+          and (forall x: x in C -> tuple(x, c) in R))
+          by apply def ord_inductivo(P, R), n2
+      n4: ord_parcial(R, P)                                   by part n3
+      n5: ((R subset prod(P, P) and reflexiva(R, P)) and antisimetrica(R)) and transitiva(R)
+          by apply def ord_parcial(R, P), n4
+      n6: antisimetrica(R)                                    by part n5
+      n7: transitiva(R)                                       by part n5
+      n8: forall a, b: tuple(a, b) in R and tuple(b, a) in R -> a = b  by apply def antisimetrica(R), n6
+      n9: forall a, b, c: tuple(a, b) in R and tuple(b, c) in R -> tuple(a, c) in R
+          by apply def transitiva(R), n7
+      n10: forall C: C subset P and cadena(C, R) -> exists c: c in P
+          and (forall x: x in C -> tuple(x, c) in R)
+          by part n3
+      n11: C subset P and cadena(C, R) -> exists c: c in P and (forall x: x in C -> tuple(x, c) in R)
+          by n10(C)
+      n12a: C subset P                                        by part n1
+      n12b: cadena(C, R)                                      by part n1
+      n12c: C subset P and cadena(C, R)                       by both n12a, n12b
+      n12: exists c: c in P and (forall x: x in C -> tuple(x, c) in R)  by apply n11, n12c
+      box b13a: let c; assume n13: c in P and (forall x: x in C -> tuple(x, c) in R)
+        n14: c in P                                           by part n13
+        n15: forall x: x in C -> tuple(x, c) in R             by part n13
+        n16: not (exists m: maximal(m, P, R))                 by part n1
+        n17a: not (exists m: maximal(m, P, R)) and c in P     by both n16, n14
+        n17: exists d: (d in P and tuple(c, d) in R) and d != c
+            by apply lema_no_maximal_mayor(P, R, c), n17a
+        box b18a: let d; assume n18: (d in P and tuple(c, d) in R) and d != c
+          n19: d in P                                         by part n18
+          box b20a: let x
+            box b20b: assume n20: x in C
+              n21: x in C -> tuple(x, c) in R                 by n15(x)
+              n22: tuple(x, c) in R                           by apply n21, n20
+              n23: tuple(x, c) in R and tuple(c, d) in R -> tuple(x, d) in R  by n9(x, c, d)
+              n24a: tuple(c, d) in R                          by part n18
+              n24b: tuple(x, c) in R and tuple(c, d) in R     by both n22, n24a
+              n24: tuple(x, d) in R                           by apply n23, n24b
+              box b25a: assume n25: x = d
+                n26: tuple(d, c) in R                         by rewrite n25, n22
+                n27: tuple(d, c) in R and tuple(c, d) in R -> d = c  by n8(d, c)
+                n28a: d != c                                  by part n18
+                n28b: tuple(d, c) in R and tuple(c, d) in R   by both n26, n24a
+                n28c: d = c                                   by apply n27, n28b
+                n28: false                                    by apply n28a, n28c
+              n29: x != d                                     by intro b25a
+              n30: tuple(x, d) in R and x != d                by both n24, n29
+            n31: x in C -> tuple(x, d) in R and x != d        by intro b20b
+          n32: forall t: t in C -> tuple(t, d) in R and t != d  by intro b20a
+          n33a: d in P and (forall t: t in C -> tuple(t, d) in R and t != d)  by both n19, n32
+          n33: d in sep{x => forall t: t in C -> tuple(t, x) in R and t != x}(P)
+              by apply lema_cota_estricta_elementos(d, C, R, P), n33a
+          n34: exists z: z in sep{x => forall t: t in C -> tuple(t, x) in R and t != x}(P)
+              by witness d for n33
+          n35: sep{x => forall t: t in C -> tuple(t, x) in R and t != x}(P) != empty
+              by apply prop_no_vacio(sep{x => forall t: t in C -> tuple(t, x) in R and t != x}(P)), n34
+        n36: sep{x => forall t: t in C -> tuple(t, x) in R and t != x}(P) != empty  by obtain n17, b18a
+      n37: sep{x => forall t: t in C -> tuple(t, x) in R and t != x}(P) != empty  by obtain n12, b13a
+    n38: ((ord_inductivo(P, R) and not (exists m: maximal(m, P, R))) and C subset P) and cadena(C, R)
+        -> sep{x => forall t: t in C -> tuple(t, x) in R and t != x}(P) != empty
+        by intro b1b
+qed by intro b1a

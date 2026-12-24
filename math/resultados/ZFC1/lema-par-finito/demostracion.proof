@@ -1,0 +1,32 @@
+# lema:par-finito
+# Lema
+theorem lema_par_finito: forall x, y: finito(pair(x, y))
+proof
+  box b1a: let x, y
+    n1: finito(pair(x, x))                                    by lema_unitario_finito(x)
+    n2: finito(pair(y, y))                                    by lema_unitario_finito(y)
+    n3a: finito(pair(x, x)) and finito(pair(y, y))            by both n1, n2
+    n3: finito(pair(x, x) cup pair(y, y))                     by apply prop_union_finita(pair(x, x), pair(y, y)), n3a
+    box b4a: let z
+      box b4b: assume n4: z in pair(x, y)
+        n5: z = x or z = y                                    by apply prop_par_elementos(x, y, z), n4
+        n6: z in pair(x, x) <-> z = x                         by prop_unitario_elementos(x, z)
+        n7: z in pair(y, y) <-> z = y                         by prop_unitario_elementos(y, z)
+        n8: z in (pair(x, x) cup pair(y, y)) <-> z in pair(x, x) or z in pair(y, y)
+            by prop_union_elementos(pair(x, x), pair(y, y), z)
+        box b9a: assume n9a: z = x
+          n9b: z in pair(x, x)                                by apply n6, n9a
+          n9c: z in pair(x, x) or z in pair(y, y)             by either n9b
+        box b9b: assume n9d: z = y
+          n9e: z in pair(y, y)                                by apply n7, n9d
+          n9f: z in pair(x, x) or z in pair(y, y)             by either n9e
+        n9g: z in pair(x, x) or z in pair(y, y)               by cases n5, b9a, b9b
+        n9: z in (pair(x, x) cup pair(y, y))                  by apply n8, n9g
+      n10: z in pair(x, y) -> z in (pair(x, x) cup pair(y, y))  by intro b4b
+    n11: forall z: z in pair(x, y) -> z in (pair(x, x) cup pair(y, y))  by intro b4a
+    n12: pair(x, y) subset (pair(x, x) cup pair(y, y))
+        by apply def subset(pair(x, y), pair(x, x) cup pair(y, y)), n11
+    n13a: finito(pair(x, x) cup pair(y, y)) and pair(x, y) subset (pair(x, x) cup pair(y, y))
+        by both n3, n12
+    n13: finito(pair(x, y))                                   by apply cor_subconjunto_finito(pair(x, x) cup pair(y, y), pair(x, y)), n13a
+qed by intro b1a

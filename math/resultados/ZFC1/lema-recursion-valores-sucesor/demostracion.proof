@@ -1,0 +1,103 @@
+# lema:recursion-valores-sucesor
+# Lema
+theorem lema_recursion_valores_sucesor: forall F, A, a, g, k:
+    (((F subset prod(omega, A)
+    and (tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+    and (forall R: R subset prod(omega, A)
+    and (tuple(0, a) in R and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+    -> F subset R)) and k in omega) and (exists! x: tuple(k, x) in F) -> exists! x: tuple(suc(k), x) in F
+proof
+  box b1a: let F, A, a, g, k
+    box b1b: assume n1:
+        (((F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R))
+        and k in omega) and (exists! x: tuple(k, x) in F)
+      n2: (F subset prod(omega, A)
+          and (tuple(0, a) in F
+          and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+          and (forall R: R subset prod(omega, A)
+          and (tuple(0, a) in R
+          and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+          by part n1
+      n3: k in omega                                          by part n1
+      n4: exists! x: tuple(k, x) in F                         by part n1
+      n5: F subset prod(omega, A)                             by part n1
+      n6: tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)
+          by part n1
+      n7: forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F  by part n1
+      n8: forall z: z in F -> z in prod(omega, A)             by apply def subset(F, prod(omega, A)), n5
+      box b9a: let u; assume n9: tuple(k, u) in F and (forall y: tuple(k, y) in F -> y = u)
+        n10: tuple(k, u) in F                                 by part n9
+        n11: forall y: tuple(k, y) in F -> y = u              by part n9
+        n12: tuple(k, u) in F -> tuple(suc(k), val(g, tuple(k, u))) in F  by n7(k, u)
+        n13: tuple(suc(k), val(g, tuple(k, u))) in F          by apply n12, n10
+        box b14a: let y
+          box b14b: assume n14: tuple(suc(k), y) in F
+            box b15a: assume n15: tuple(suc(k), y) = tuple(0, a)
+              n16: suc(k) = 0 and y = a                       by apply teo_par_ordenado(suc(k), y, 0, a), n15
+              n17: suc(k) = 0                                 by part n16
+              n18: suc(k) != 0                                by prop_sucesor_no_cero(k)
+              n19: false                                      by apply n18, n17
+            n20: tuple(suc(k), y) != tuple(0, a)              by intro b15a
+            n21a: ((F subset prod(omega, A)
+                and (tuple(0, a) in F
+                and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+                and (forall R: R subset prod(omega, A)
+                and (tuple(0, a) in R
+                and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+                -> F subset R)) and tuple(suc(k), y) in F
+                by both n2, n14
+            n21b: (((F subset prod(omega, A)
+                and (tuple(0, a) in F
+                and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+                and (forall R: R subset prod(omega, A)
+                and (tuple(0, a) in R
+                and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+                -> F subset R)) and tuple(suc(k), y) in F) and tuple(suc(k), y) != tuple(0, a)
+                by both n21a, n20
+            n21: exists n, x: tuple(n, x) in F and tuple(suc(k), y) = tuple(suc(n), val(g, tuple(n, x)))
+                by apply lema_recursion_quitar(F, A, a, g, tuple(suc(k), y)), n21b
+            box b22a: let n; assume n22: exists x: tuple(n, x) in F
+                and tuple(suc(k), y) = tuple(suc(n), val(g, tuple(n, x)))
+              box b23a: let x; assume n23: tuple(n, x) in F
+                  and tuple(suc(k), y) = tuple(suc(n), val(g, tuple(n, x)))
+                n24: tuple(n, x) in F                         by part n23
+                n25: tuple(suc(k), y) = tuple(suc(n), val(g, tuple(n, x)))  by part n23
+                n26: suc(k) = suc(n) and y = val(g, tuple(n, x))
+                    by apply teo_par_ordenado(suc(k), y, suc(n), val(g, tuple(n, x))), n25
+                n27: suc(k) = suc(n)                          by part n26
+                n28: y = val(g, tuple(n, x))                  by part n26
+                n29: tuple(n, x) in F -> tuple(n, x) in prod(omega, A)  by n8(tuple(n, x))
+                n30: tuple(n, x) in prod(omega, A)            by apply n29, n24
+                n31: n in omega and x in A                    by apply prop_par_en_producto(omega, A, n, x), n30
+                n32: n in omega                               by part n31
+                n33a: k in omega and n in omega               by both n3, n32
+                n33b: (k in omega and n in omega) and suc(k) = suc(n)  by both n33a, n27
+                n33: k = n                                    by apply teo_sucesor_inyectivo(k, n), n33b
+                n34: tuple(k, x) in F                         by rewrite n33, n24
+                n35: tuple(k, x) in F -> x = u                by n11(x)
+                n36: x = u                                    by apply n35, n34
+                n37: y = val(g, tuple(k, x))                  by rewrite n33, n28
+                n38: y = val(g, tuple(k, u))                  by rewrite n36, n37
+              n39: y = val(g, tuple(k, u))                    by obtain n22, b23a
+            n40: y = val(g, tuple(k, u))                      by obtain n21, b22a
+          n41: tuple(suc(k), y) in F -> y = val(g, tuple(k, u))  by intro b14b
+        n42: forall y: tuple(suc(k), y) in F -> y = val(g, tuple(k, u))  by intro b14a
+        n43: tuple(suc(k), val(g, tuple(k, u))) in F
+            and (forall y: tuple(suc(k), y) in F -> y = val(g, tuple(k, u)))
+            by both n13, n42
+        n44: exists! x: tuple(suc(k), x) in F                 by witness val(g, tuple(k, u)) for n43
+      n45: exists! x: tuple(suc(k), x) in F                   by obtain n4, b9a
+    n46: (((F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R))
+        and k in omega) and (exists! x: tuple(k, x) in F) -> exists! x: tuple(suc(k), x) in F
+        by intro b1b
+qed by intro b1a

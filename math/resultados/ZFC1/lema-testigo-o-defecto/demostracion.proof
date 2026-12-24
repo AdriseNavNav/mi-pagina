@@ -1,0 +1,24 @@
+# lema:testigo-o-defecto
+# Lema
+theorem lema_testigo_o_defecto[P(_, _)]: forall q, A, x: q in A -> exists y: y in A
+    and (P(x, y) or not (exists u: u in A and P(x, u)))
+proof
+  box b1a: let q, A, x
+    box b1b: assume n1: q in A
+      n2: (exists u: u in A and P(x, u)) or not (exists u: u in A and P(x, u))
+          by ej_tercio_excluso{exists u: u in A and P(x, u)}
+      box b3a: assume n3: exists u: u in A and P(x, u)
+        box b4a: let u; assume n4: u in A and P(x, u)
+          n5a: u in A                                         by part n4
+          n5b: P(x, u)                                        by part n4
+          n5c: P(x, u) or not (exists u': u' in A and P(x, u'))  by either n5b
+          n5: u in A and (P(x, u) or not (exists u': u' in A and P(x, u')))  by both n5a, n5c
+          n6: exists y: y in A and (P(x, y) or not (exists u: u in A and P(x, u)))  by witness u for n5
+        n7: exists y: y in A and (P(x, y) or not (exists u: u in A and P(x, u)))  by obtain n3, b4a
+      box b8a: assume n8: not (exists u: u in A and P(x, u))
+        n9a: P(x, q) or not (exists u: u in A and P(x, u))    by either n8
+        n9: q in A and (P(x, q) or not (exists u: u in A and P(x, u)))  by both n1, n9a
+        n10: exists y: y in A and (P(x, y) or not (exists u: u in A and P(x, u)))  by witness q for n9
+      n11: exists y: y in A and (P(x, y) or not (exists u: u in A and P(x, u)))  by cases n2, b3a, b8a
+    n12: q in A -> exists y: y in A and (P(x, y) or not (exists u: u in A and P(x, u)))  by intro b1b
+qed by intro b1a

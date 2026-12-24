@@ -1,0 +1,65 @@
+# lema:orden-Z-producto
+# Lema
+theorem lema_orden_Z_producto: forall x, y: ((x in ZZ and y in ZZ) and tuple(cero_ZZ, x) in menor_ZZ)
+    and tuple(cero_ZZ, y) in menor_ZZ -> tuple(cero_ZZ, val(por_ZZ, tuple(x, y))) in menor_ZZ
+proof
+  box b1a: let x, y
+    box b1b: assume n1: ((x in ZZ and y in ZZ) and tuple(cero_ZZ, x) in menor_ZZ)
+        and tuple(cero_ZZ, y) in menor_ZZ
+      n2a: x in ZZ                                            by part n1
+      n2: exists a, b: (a in omega and b in omega) and x = clz(a, b)  by apply prop_Z_representantes(x), n2a
+      n3a: y in ZZ                                            by part n1
+      n3: exists c, d: (c in omega and d in omega) and y = clz(c, d)  by apply prop_Z_representantes(y), n3a
+      box b4a: let a, b; assume n4: (a in omega and b in omega) and x = clz(a, b)
+        n5: x = clz(a, b)                                     by part n4
+        box b6a: let c, d; assume n6: (c in omega and d in omega) and y = clz(c, d)
+          n7: y = clz(c, d)                                   by part n6
+          n8: tuple(cero_ZZ, x) in menor_ZZ                   by part n1
+          n9: tuple(cero_ZZ, y) in menor_ZZ                   by part n1
+          n10: tuple(cero_ZZ, clz(a, b)) in menor_ZZ          by rewrite n5, n8
+          n11: tuple(cero_ZZ, clz(c, d)) in menor_ZZ          by rewrite n7, n9
+          n12a: a in omega and b in omega                     by part n4
+          n12: b < a                                          by apply lema_clz_positivo(a, b), n12a, n10
+          n13a: c in omega and d in omega                     by part n6
+          n13: d < c                                          by apply lema_clz_positivo(c, d), n13a, n11
+          n14a: b in omega                                    by part n4
+          n14b: a in omega                                    by part n4
+          n14c: d in omega                                    by part n6
+          n14d: c in omega                                    by part n6
+          n14e: b * c + a * d < b * d + a * c
+              by apply aux_op_mm(b, a, d, c), n14a, n14b, n14c, n14d, n12, n13
+          n14f: b * c in omega                                by apply aux_op_cl(b, c), n14a, n14d
+          n14g: a * d in omega                                by apply aux_op_cl(a, d), n14b, n14c
+          n14h: b * c + a * d = a * d + b * c                 by apply aux_om_co(b * c, a * d), n14f, n14g
+          n14i: a * d + b * c < b * d + a * c                 by rewrite n14h, n14e
+          n14j: b * d + a * c = b * d + a * c                 by refl
+          n14k: b * d = d * b                                 by apply aux_op_co(b, d), n14a, n14c
+          n14l: d * b in omega                                by apply aux_op_cl(d, b), n14c, n14a
+          n14m: a * c in omega                                by apply aux_op_cl(a, c), n14b, n14d
+          n14n: d * b + a * c = a * c + d * b                 by apply aux_om_co(d * b, a * c), n14l, n14m
+          n14o: b * d + a * c = d * b + a * c                 by rewrite n14k, n14j
+          n14p: b * d + a * c = a * c + d * b                 by rewrite n14n, n14o
+          n14q: b * d + a * c = a * c + b * d                 by rewrite n14k, n14p
+          n14: a * d + b * c < a * c + b * d                  by rewrite n14q, n14i
+          n15a: b in omega and d in omega                     by both n14a, n14c
+          n15b: b * d in omega                                by apply prop_producto_en_omega(b, d), n15a
+          n15c: a * c in omega and b * d in omega             by both n14m, n15b
+          n15d: a * c + b * d in omega                        by apply prop_suma_en_omega(a * c, b * d), n15c
+          n15e: a * d in omega and b * c in omega             by both n14g, n14f
+          n15f: a * d + b * c in omega                        by apply prop_suma_en_omega(a * d, b * c), n15e
+          n15g: a * c + b * d in omega and a * d + b * c in omega  by both n15d, n15f
+          n15: tuple(cero_ZZ, clz(a * c + b * d, a * d + b * c)) in menor_ZZ
+              by apply lema_clz_positivo(a * c + b * d, a * d + b * c), n15g, n14
+          n16a: (a in omega and b in omega) and c in omega    by both n12a, n14d
+          n16b: ((a in omega and b in omega) and c in omega) and d in omega  by both n16a, n14c
+          n16: val(por_ZZ, tuple(clz(a, b), clz(c, d))) = clz(a * c + b * d, a * d + b * c)
+              by apply prop_producto_Z(a, b, c, d), n16b
+          n17a: tuple(cero_ZZ, val(por_ZZ, tuple(clz(a, b), clz(c, d)))) in menor_ZZ  by rewrite n16, n15
+          n17b: tuple(cero_ZZ, val(por_ZZ, tuple(x, clz(c, d)))) in menor_ZZ  by rewrite n5, n17a
+          n17: tuple(cero_ZZ, val(por_ZZ, tuple(x, y))) in menor_ZZ  by rewrite n7, n17b
+        n18: tuple(cero_ZZ, val(por_ZZ, tuple(x, y))) in menor_ZZ  by obtain n3, b6a
+      n19: tuple(cero_ZZ, val(por_ZZ, tuple(x, y))) in menor_ZZ  by obtain n2, b4a
+    n20: ((x in ZZ and y in ZZ) and tuple(cero_ZZ, x) in menor_ZZ) and tuple(cero_ZZ, y) in menor_ZZ
+        -> tuple(cero_ZZ, val(por_ZZ, tuple(x, y))) in menor_ZZ
+        by intro b1b
+qed by intro b1a

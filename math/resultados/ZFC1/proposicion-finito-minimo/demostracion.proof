@@ -1,0 +1,42 @@
+# prop:finito-minimo
+# Proposición (Mínimo de un conjunto finito)
+theorem prop_finito_minimo: forall R, A, X: (ord_total(R, A) and finito(X))
+    and (X subset A and X != empty) -> exists m: m in X and (forall x: x in X -> tuple(m, x) in R or m = x)
+proof
+  box b1a: let R, A, X
+    box b1b: assume n1: (ord_total(R, A) and finito(X)) and (X subset A and X != empty)
+      n2: ord_total(R, A)                                     by part n1
+      n3a: finito(X)                                          by part n1
+      n3b: X subset A and X != empty                          by part n1
+      n3: finito(X) and (X subset A and X != empty)           by both n3a, n3b
+      n4: ord_total(inversa(R), A)                            by apply lema_orden_total_inverso(R, A), n2
+      n5a: ord_total(inversa(R), A) and finito(X)             by both n4, n3a
+      n5b: (ord_total(inversa(R), A) and finito(X)) and (X subset A and X != empty)  by both n5a, n3b
+      n5: exists m: m in X and (forall x: x in X -> tuple(x, m) in inversa(R) or x = m)
+          by apply prop_finito_maximo(inversa(R), A, X), n5b
+      box b6a: let m; assume n6: m in X and (forall x: x in X -> tuple(x, m) in inversa(R) or x = m)
+        n7: m in X                                            by part n6
+        n8: forall x: x in X -> tuple(x, m) in inversa(R) or x = m  by part n6
+        box b9a: let x
+          n9: x in X -> tuple(x, m) in inversa(R) or x = m    by n8(x)
+          n10: tuple(x, m) in inversa(R) <-> tuple(m, x) in R  by prop_inversa_par(R, m, x)
+          n11: x = m -> m = x                                 by ej_simetria_igualdad(x, m)
+          box b12a: assume n12a: x in X
+            n12b: tuple(x, m) in inversa(R) or x = m          by apply n9, n12a
+            box b12b: assume n12c: tuple(x, m) in inversa(R)
+              n12d: tuple(m, x) in R                          by apply n10, n12c
+              n12e: tuple(m, x) in R or m = x                 by either n12d
+            box b12c: assume n12f: x = m
+              n12g: x = x                                     by refl
+              n12h: m = x                                     by rewrite n12f, n12g
+              n12i: tuple(m, x) in R or m = x                 by either n12h
+            n12j: tuple(m, x) in R or m = x                   by cases n12b, b12b, b12c
+          n12: x in X -> tuple(m, x) in R or m = x            by intro b12a
+        n13: forall x: x in X -> tuple(m, x) in R or m = x    by intro b9a
+        n14: m in X and (forall x: x in X -> tuple(m, x) in R or m = x)  by both n7, n13
+        n15: exists m: m in X and (forall x: x in X -> tuple(m, x) in R or m = x)  by witness m for n14
+      n16: exists m: m in X and (forall x: x in X -> tuple(m, x) in R or m = x)  by obtain n5, b6a
+    n17: (ord_total(R, A) and finito(X)) and (X subset A and X != empty) -> exists m: m in X
+        and (forall x: x in X -> tuple(m, x) in R or m = x)
+        by intro b1b
+qed by intro b1a

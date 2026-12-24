@@ -1,0 +1,43 @@
+# lema:familia-de-inyecciones
+# Lema
+theorem lema_familia_de_inyecciones: forall K, L: ((fun(K) and fun(L)) and dom(K) = dom(L))
+    and (forall i: i in dom(K) -> dominado(val(K, i), val(L, i))) -> exists G: forall i: i in dom(K)
+    -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))
+proof
+  box b1a: let K, L
+    box b1b: assume n1: ((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> dominado(val(K, i), val(L, i)))
+      n2: (fun(K) and fun(L)) and dom(K) = dom(L)             by part n1
+      n3: forall i: i in dom(K) -> dominado(val(K, i), val(L, i))  by part n1
+      box b4a: let i
+        box b4b: assume n4: i in dom(K)
+          n5: i in dom(K) -> dominado(val(K, i), val(L, i))   by n3(i)
+          n6: dominado(val(K, i), val(L, i))                  by apply n5, n4
+          n7a: ((fun(K) and fun(L)) and dom(K) = dom(L)) and i in dom(K)  by both n2, n4
+          n7: (((fun(K) and fun(L)) and dom(K) = dom(L)) and i in dom(K)) and dominado(val(K, i), val(L, i))
+              by both n7a, n6
+          n8: exists f: f in power(prod(union(im(K)), union(im(L))))
+              and (app(f, val(K, i), val(L, i)) and iny(f))
+              by apply lema_inyeccion_de_familia_en_potencia(K, L, i), n7
+        n9: i in dom(K) -> exists f: f in power(prod(union(im(K)), union(im(L))))
+            and (app(f, val(K, i), val(L, i)) and iny(f))
+            by intro b4b
+      n10: forall i: i in dom(K) -> exists f: f in power(prod(union(im(K)), union(im(L))))
+          and (app(f, val(K, i), val(L, i)) and iny(f))
+          by intro b4a
+      n11: exists G: app(G, dom(K), power(prod(union(im(K)), union(im(L)))))
+          and (forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+          by apply teo_eleccion_esquema{x, y => app(y, val(K, x), val(L, x)) and iny(y)}(dom(K),
+              power(prod(union(im(K)), union(im(L))))), n10
+      box b12a: let G; assume n12: app(G, dom(K), power(prod(union(im(K)), union(im(L)))))
+          and (forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+        n13: forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))  by part n12
+        n14: exists G: forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))
+            by witness G for n13
+      n15: exists G: forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))
+          by obtain n11, b12a
+    n16: ((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> dominado(val(K, i), val(L, i))) -> exists G: forall i: i in dom(K)
+        -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))
+        by intro b1b
+qed by intro b1a

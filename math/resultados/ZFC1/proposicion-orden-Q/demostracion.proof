@@ -1,0 +1,113 @@
+# prop:orden-Q
+# Proposición (Comparación de racionales)
+theorem prop_orden_Q: forall a, b, c, d: ((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos
+    -> (tuple(clq(a, b), clq(c, d)) in menor_QQ
+    <-> tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ)
+proof
+  box b1a: let a, b, c, d
+    box b1b: assume n1: ((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos
+      n2: menor_QQ = sep{p => exists a, b, c, d:
+          ((((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos) and p = tuple(clq(a, b), clq(c, d)))
+          and tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ}(prod(QQ, QQ))
+          by def menor_QQ
+      n3: tuple(clq(a, b), clq(c, d)) in sep{p => exists a', b', c', d':
+          ((((a' in ZZ and b' in ZZ_pos) and c' in ZZ) and d' in ZZ_pos)
+          and p = tuple(clq(a', b'), clq(c', d')))
+          and tuple(val(por_ZZ, tuple(a', d')), val(por_ZZ, tuple(c', b'))) in menor_ZZ}(prod(QQ, QQ))
+          <-> tuple(clq(a, b), clq(c, d)) in prod(QQ, QQ)
+          and (exists a', b', c', d':
+          ((((a' in ZZ and b' in ZZ_pos) and c' in ZZ) and d' in ZZ_pos)
+          and tuple(clq(a, b), clq(c, d)) = tuple(clq(a', b'), clq(c', d')))
+          and tuple(val(por_ZZ, tuple(a', d')), val(por_ZZ, tuple(c', b'))) in menor_ZZ)
+          by prop_separacion_elementos{x => exists a, b, c, d:
+              ((((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos)
+              and x = tuple(clq(a, b), clq(c, d)))
+              and tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ}(prod(QQ, QQ),
+              tuple(clq(a, b), clq(c, d)))
+      n4: tuple(clq(a, b), clq(c, d)) in menor_QQ <-> tuple(clq(a, b), clq(c, d)) in prod(QQ, QQ)
+          and (exists a', b', c', d':
+          ((((a' in ZZ and b' in ZZ_pos) and c' in ZZ) and d' in ZZ_pos)
+          and tuple(clq(a, b), clq(c, d)) = tuple(clq(a', b'), clq(c', d')))
+          and tuple(val(por_ZZ, tuple(a', d')), val(por_ZZ, tuple(c', b'))) in menor_ZZ)
+          by rewrite n2, n3
+      box b5a: assume n5: tuple(clq(a, b), clq(c, d)) in menor_QQ
+        n6a: tuple(clq(a, b), clq(c, d)) in prod(QQ, QQ)
+            and (exists a', b', c', d':
+            ((((a' in ZZ and b' in ZZ_pos) and c' in ZZ) and d' in ZZ_pos)
+            and tuple(clq(a, b), clq(c, d)) = tuple(clq(a', b'), clq(c', d')))
+            and tuple(val(por_ZZ, tuple(a', d')), val(por_ZZ, tuple(c', b'))) in menor_ZZ)
+            by apply n4, n5
+        n6: exists a', b', c', d':
+            ((((a' in ZZ and b' in ZZ_pos) and c' in ZZ) and d' in ZZ_pos)
+            and tuple(clq(a, b), clq(c, d)) = tuple(clq(a', b'), clq(c', d')))
+            and tuple(val(por_ZZ, tuple(a', d')), val(por_ZZ, tuple(c', b'))) in menor_ZZ
+            by part n6a
+        box b7a: let i, j, m, n; assume n7:
+            ((((i in ZZ and j in ZZ_pos) and m in ZZ) and n in ZZ_pos)
+            and tuple(clq(a, b), clq(c, d)) = tuple(clq(i, j), clq(m, n)))
+            and tuple(val(por_ZZ, tuple(i, n)), val(por_ZZ, tuple(m, j))) in menor_ZZ
+          n8: tuple(clq(a, b), clq(c, d)) = tuple(clq(i, j), clq(m, n))  by part n7
+          n9: clq(a, b) = clq(i, j) and clq(c, d) = clq(m, n)
+              by apply teo_par_ordenado(clq(a, b), clq(c, d), clq(i, j), clq(m, n)), n8
+          n10: clq(a, b) = clq(i, j)                          by part n9
+          n11: clq(c, d) = clq(m, n)                          by part n9
+          n12a: clq(i, j) = clq(i, j)                         by refl
+          n12: clq(i, j) = clq(a, b)                          by rewrite n10, n12a
+          n13a: clq(m, n) = clq(m, n)                         by refl
+          n13: clq(m, n) = clq(c, d)                          by rewrite n11, n13a
+          n14a: ((i in ZZ and j in ZZ_pos) and m in ZZ) and n in ZZ_pos  by part n7
+          n14b: tuple(val(por_ZZ, tuple(i, n)), val(por_ZZ, tuple(m, j))) in menor_ZZ  by part n7
+          n14: (((i in ZZ and j in ZZ_pos) and m in ZZ) and n in ZZ_pos)
+              and tuple(val(por_ZZ, tuple(i, n)), val(por_ZZ, tuple(m, j))) in menor_ZZ
+              by both n14a, n14b
+          n15a: ((((i in ZZ and j in ZZ_pos) and m in ZZ) and n in ZZ_pos)
+              and tuple(val(por_ZZ, tuple(i, n)), val(por_ZZ, tuple(m, j))) in menor_ZZ)
+              and (((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos)
+              by both n14, n1
+          n15b: clq(i, j) = clq(a, b) and clq(m, n) = clq(c, d)  by both n12, n13
+          n15c: (((((i in ZZ and j in ZZ_pos) and m in ZZ) and n in ZZ_pos)
+              and tuple(val(por_ZZ, tuple(i, n)), val(por_ZZ, tuple(m, j))) in menor_ZZ)
+              and (((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos))
+              and (clq(i, j) = clq(a, b) and clq(m, n) = clq(c, d))
+              by both n15a, n15b
+          n15: tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ
+              by apply lema_orden_Q_compatible(i, j, m, n, a, b, c, d), n15c
+        n16: tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ  by obtain n6, b7a
+      box b17a: assume n17: tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ
+        n18a: a in ZZ and b in ZZ_pos                         by part n1
+        n18b: clq(a, b) in QQ                                 by apply prop_clq_en_Q(a, b), n18a
+        n18c: c in ZZ                                         by part n1
+        n18d: d in ZZ_pos                                     by part n1
+        n18e: c in ZZ and d in ZZ_pos                         by both n18c, n18d
+        n18f: clq(c, d) in QQ                                 by apply prop_clq_en_Q(c, d), n18e
+        n18: clq(a, b) in QQ and clq(c, d) in QQ              by both n18b, n18f
+        n19: tuple(clq(a, b), clq(c, d)) in prod(QQ, QQ)
+            by apply prop_par_en_producto(QQ, QQ, clq(a, b), clq(c, d)), n18
+        n20: tuple(clq(a, b), clq(c, d)) = tuple(clq(a, b), clq(c, d))  by refl
+        n21a: (((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos)
+            and tuple(clq(a, b), clq(c, d)) = tuple(clq(a, b), clq(c, d))
+            by both n1, n20
+        n21: ((((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos)
+            and tuple(clq(a, b), clq(c, d)) = tuple(clq(a, b), clq(c, d)))
+            and tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ
+            by both n21a, n17
+        n22: exists a', b', c', d':
+            ((((a' in ZZ and b' in ZZ_pos) and c' in ZZ) and d' in ZZ_pos)
+            and tuple(clq(a, b), clq(c, d)) = tuple(clq(a', b'), clq(c', d')))
+            and tuple(val(por_ZZ, tuple(a', d')), val(por_ZZ, tuple(c', b'))) in menor_ZZ
+            by witness a, b, c, d for n21
+        n23a: tuple(clq(a, b), clq(c, d)) in prod(QQ, QQ)
+            and (exists a', b', c', d':
+            ((((a' in ZZ and b' in ZZ_pos) and c' in ZZ) and d' in ZZ_pos)
+            and tuple(clq(a, b), clq(c, d)) = tuple(clq(a', b'), clq(c', d')))
+            and tuple(val(por_ZZ, tuple(a', d')), val(por_ZZ, tuple(c', b'))) in menor_ZZ)
+            by both n19, n22
+        n23: tuple(clq(a, b), clq(c, d)) in menor_QQ          by apply n4, n23a
+      n24: tuple(clq(a, b), clq(c, d)) in menor_QQ
+          <-> tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ
+          by iff b5a, b17a
+    n25: ((a in ZZ and b in ZZ_pos) and c in ZZ) and d in ZZ_pos
+        -> (tuple(clq(a, b), clq(c, d)) in menor_QQ
+        <-> tuple(val(por_ZZ, tuple(a, d)), val(por_ZZ, tuple(c, b))) in menor_ZZ)
+        by intro b1b
+qed by intro b1a

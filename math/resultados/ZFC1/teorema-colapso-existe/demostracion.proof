@@ -1,0 +1,87 @@
+# teo:colapso-existe
+# Teorema
+theorem teo_colapso_existe: forall R, A: bien_fundada(R, A) -> exists! F: colapso(F, A, R)
+proof
+  box b1a: let R, A
+    box b1b: assume n1: bien_fundada(R, A)
+      box b2a: assume n2a: bien_fundada(R, A)
+        n2b: exists! F: (fun(F) and dom(F) = A)
+            and (forall a: a in A -> val(F, a) = desc{x => x = im(restr(F, pred(A, a, R)))}(R))
+            by apply teo_recursion_bien_fundada{x, y, z => z = im(y)}(R, R, A), n2a
+        box b2b: let F; assume n2c:
+            ((fun(F) and dom(F) = A)
+            and (forall a: a in A -> val(F, a) = desc{x => x = im(restr(F, pred(A, a, R)))}(R)))
+            and (forall y: (fun(y) and dom(y) = A)
+            and (forall a: a in A -> val(y, a) = desc{x => x = im(restr(y, pred(A, a, R)))}(R)) -> y = F)
+          n2d: fun(F) and dom(F) = A                          by part n2c
+          n2e: forall a: a in A -> val(F, a) = desc{x => x = im(restr(F, pred(A, a, R)))}(R)  by part n2c
+          box b2c: let a
+            n2f: a in A -> val(F, a) = im(restr(F, pred(A, a, R)))
+                by rewrite aux_desc_termino(R, im(restr(F, pred(A, a, R)))), n2e(a)
+          n2g: forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R)))  by intro b2c
+          n2h: (fun(F) and dom(F) = A) and (forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R))))
+              by both n2d, n2g
+          n2i: forall y: (fun(y) and dom(y) = A)
+              and (forall a: a in A -> val(y, a) = desc{x => x = im(restr(y, pred(A, a, R)))}(R)) -> y = F
+              by part n2c
+          box b2d: let z
+            box b2e: assume n2j: (fun(z) and dom(z) = A)
+                and (forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R))))
+              n2k: fun(z) and dom(z) = A                      by part n2j
+              n2l: forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R)))  by part n2j
+              box b2f: let a
+                n2m: a in A -> val(z, a) = desc{x => x = im(restr(z, pred(A, a, R)))}(R)
+                    by rewrite aux_desc_termino(R, im(restr(z, pred(A, a, R)))), n2l(a)
+              n2n: forall a: a in A -> val(z, a) = desc{x => x = im(restr(z, pred(A, a, R)))}(R)
+                  by intro b2f
+              n2o: (fun(z) and dom(z) = A)
+                  and (forall a: a in A -> val(z, a) = desc{x => x = im(restr(z, pred(A, a, R)))}(R))
+                  by both n2k, n2n
+              n2p: z = F                                      by apply n2i(z), n2o
+            n2q: (fun(z) and dom(z) = A) and (forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R))))
+                -> z = F
+                by intro b2e
+          n2r: forall z: (fun(z) and dom(z) = A)
+              and (forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R)))) -> z = F
+              by intro b2d
+          n2s: ((fun(F) and dom(F) = A) and (forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R)))))
+              and (forall z: (fun(z) and dom(z) = A)
+              and (forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R)))) -> z = F)
+              by both n2h, n2r
+          n2t: exists! F: (fun(F) and dom(F) = A)
+              and (forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R))))
+              by witness F for n2s
+        n2u: exists! F: (fun(F) and dom(F) = A)
+            and (forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R))))
+            by obtain n2b, b2b
+      n2v: bien_fundada(R, A) -> exists! F: (fun(F) and dom(F) = A)
+          and (forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R))))
+          by intro b2a
+      n2: exists! F: (fun(F) and dom(F) = A)
+          and (forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R))))
+          by apply n2v, n1
+      box b3a: let F; assume n3:
+          ((fun(F) and dom(F) = A) and (forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R)))))
+          and (forall z: (fun(z) and dom(z) = A)
+          and (forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R)))) -> z = F)
+        n4: (fun(F) and dom(F) = A) and (forall a: a in A -> val(F, a) = im(restr(F, pred(A, a, R))))
+            by part n3
+        n5: forall z: (fun(z) and dom(z) = A)
+            and (forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R)))) -> z = F
+            by part n3
+        n6: colapso(F, A, R)                                  by apply def colapso(F, A, R), n4
+        box b7a: let z
+          box b7b: assume n7: colapso(z, A, R)
+            n8: (fun(z) and dom(z) = A) and (forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R))))
+                by apply def colapso(z, A, R), n7
+            n9: (fun(z) and dom(z) = A) and (forall a: a in A -> val(z, a) = im(restr(z, pred(A, a, R))))
+                -> z = F
+                by n5(z)
+            n10: z = F                                        by apply n9, n8
+          n11: colapso(z, A, R) -> z = F                      by intro b7b
+        n12: forall z: colapso(z, A, R) -> z = F              by intro b7a
+        n13: colapso(F, A, R) and (forall z: colapso(z, A, R) -> z = F)  by both n6, n12
+        n14: exists! F: colapso(F, A, R)                      by witness F for n13
+      n15: exists! F: colapso(F, A, R)                        by obtain n2, b3a
+    n16: bien_fundada(R, A) -> exists! F: colapso(F, A, R)    by intro b1b
+qed by intro b1a

@@ -1,0 +1,60 @@
+# lema:funcion-prolongada
+# Lema
+theorem lema_funcion_prolongada: forall F, m, v: fun(F) and not m in dom(F) -> exists G:
+    ((fun(G) and dom(G) = (dom(F) cup pair(m, m))) and (forall x: x in dom(F) -> val(G, x) = val(F, x)))
+    and val(G, m) = v
+proof
+  box b1a: let F, m, v
+    box b1b: assume n1: fun(F) and not m in dom(F)
+      n2: fun(F)                                              by part n1
+      n3: not m in dom(F)                                     by part n1
+      n4: im(F) subset (im(F) cup pair(v, v))                 by prop_union_contiene(im(F), pair(v, v))
+      n5: dom(F) = dom(F)                                     by refl
+      n6a: fun(F) and dom(F) = dom(F)                         by both n2, n5
+      n6: (fun(F) and dom(F) = dom(F)) and im(F) subset (im(F) cup pair(v, v))  by both n6a, n4
+      n7: app(F, dom(F), im(F) cup pair(v, v))                by apply def app(F, dom(F), im(F) cup pair(v, v)), n6
+      n8: v in pair(v, v)                                     by prop_unitario_pertenece(v)
+      n9: v in im(F) or v in pair(v, v)                       by either n8
+      n10: v in (im(F) cup pair(v, v))                        by apply prop_union_elementos(im(F), pair(v, v), v), n9
+      n11a: app(F, dom(F), im(F) cup pair(v, v)) and not m in dom(F)  by both n7, n3
+      n11b: (app(F, dom(F), im(F) cup pair(v, v)) and not m in dom(F)) and v in (im(F) cup pair(v, v))
+          by both n11a, n10
+      n11: app(F cup prod(pair(m, m), pair(v, v)), dom(F) cup pair(m, m), im(F) cup pair(v, v))
+          by apply lema_extension_aplicacion(F, dom(F), im(F) cup pair(v, v), m, v), n11b
+      n12: (fun(F cup prod(pair(m, m), pair(v, v)))
+          and dom(F cup prod(pair(m, m), pair(v, v))) = (dom(F) cup pair(m, m)))
+          and im(F cup prod(pair(m, m), pair(v, v))) subset (im(F) cup pair(v, v))
+          by apply def app(F cup prod(pair(m, m), pair(v, v)), dom(F) cup pair(m, m),
+              im(F) cup pair(v, v)), n11
+      n13: val(F cup prod(pair(m, m), pair(v, v)), m) = v
+          by apply lema_extension_valor_nuevo(F, dom(F), im(F) cup pair(v, v), m, v), n11b
+      box b14a: let x
+        box b14b: assume n14: x in dom(F)
+          n15a: ((app(F, dom(F), im(F) cup pair(v, v)) and not m in dom(F))
+              and v in (im(F) cup pair(v, v))) and x in dom(F)
+              by both n11b, n14
+          n15: val(F cup prod(pair(m, m), pair(v, v)), x) = val(F, x)
+              by apply lema_extension_valor_viejo(F, dom(F), im(F) cup pair(v, v), m, v, x), n15a
+        n16: x in dom(F) -> val(F cup prod(pair(m, m), pair(v, v)), x) = val(F, x)  by intro b14b
+      n17: forall x: x in dom(F) -> val(F cup prod(pair(m, m), pair(v, v)), x) = val(F, x)  by intro b14a
+      n18a: fun(F cup prod(pair(m, m), pair(v, v)))
+          and dom(F cup prod(pair(m, m), pair(v, v))) = (dom(F) cup pair(m, m))
+          by part n12
+      n18b: (fun(F cup prod(pair(m, m), pair(v, v)))
+          and dom(F cup prod(pair(m, m), pair(v, v))) = (dom(F) cup pair(m, m)))
+          and (forall x: x in dom(F) -> val(F cup prod(pair(m, m), pair(v, v)), x) = val(F, x))
+          by both n18a, n17
+      n18: ((fun(F cup prod(pair(m, m), pair(v, v)))
+          and dom(F cup prod(pair(m, m), pair(v, v))) = (dom(F) cup pair(m, m)))
+          and (forall x: x in dom(F) -> val(F cup prod(pair(m, m), pair(v, v)), x) = val(F, x)))
+          and val(F cup prod(pair(m, m), pair(v, v)), m) = v
+          by both n18b, n13
+      n19: exists G:
+          ((fun(G) and dom(G) = (dom(F) cup pair(m, m)))
+          and (forall x: x in dom(F) -> val(G, x) = val(F, x))) and val(G, m) = v
+          by witness F cup prod(pair(m, m), pair(v, v)) for n18
+    n20: fun(F) and not m in dom(F) -> exists G:
+        ((fun(G) and dom(G) = (dom(F) cup pair(m, m)))
+        and (forall x: x in dom(F) -> val(G, x) = val(F, x))) and val(G, m) = v
+        by intro b1b
+qed by intro b1a

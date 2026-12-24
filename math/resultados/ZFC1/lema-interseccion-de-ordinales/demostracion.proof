@@ -1,0 +1,63 @@
+# lema:interseccion-de-ordinales
+# Lema
+theorem lema_interseccion_de_ordinales: forall kappa, X: (ordinal(kappa) and X subset kappa)
+    and X != empty -> inter(X) in X
+proof
+  box b1a: let kappa, X
+    box b1b: assume n1: (ordinal(kappa) and X subset kappa) and X != empty
+      n2: ordinal(kappa)                                      by part n1
+      n3: X subset kappa                                      by part n1
+      n4: X != empty                                          by part n1
+      n5: exists z: z in X                                    by apply prop_no_vacio(X), n4
+      box b6a: let z; assume n6: z in X
+        n7a: X subset kappa and z in X                        by both n3, n6
+        n7: z in kappa                                        by apply lema_elemento_de_contenido(X, kappa, z), n7a
+        n8a: ordinal(kappa) and z in kappa                    by both n2, n7
+        n8: ordinal(z)                                        by apply lem_elemento_ordinal(kappa, z), n8a
+        n9: ordinal(z) and z in X                             by both n8, n6
+        n10: exists alpha: ordinal(alpha) and alpha in X      by witness z for n9
+      n11: exists alpha: ordinal(alpha) and alpha in X        by obtain n5, b6a
+      n12: exists alpha: (ordinal(alpha) and alpha in X) and (forall beta: beta in alpha -> not beta in X)
+          by apply teo_minimo_ordinales{x => x in X}, n11
+      box b13a: let alpha; assume n13: (ordinal(alpha) and alpha in X)
+          and (forall beta: beta in alpha -> not beta in X)
+        n14: ordinal(alpha)                                   by part n13
+        n15: alpha in X                                       by part n13
+        n16: forall beta: beta in alpha -> not beta in X      by part n13
+        n17: inter(X) subset alpha                            by apply prop_interseccion_general_contenida(X, alpha), n15
+        box b18a: let x
+          box b18b: assume n18: x in alpha
+            box b19a: let w
+              box b19b: assume n19: w in X
+                n20a: X subset kappa and w in X               by both n3, n19
+                n20: w in kappa                               by apply lema_elemento_de_contenido(X, kappa, w), n20a
+                n21a: ordinal(kappa) and w in kappa           by both n2, n20
+                n21: ordinal(w)                               by apply lem_elemento_ordinal(kappa, w), n21a
+                n22: w in alpha -> not w in X                 by n16(w)
+                box b23a: assume n23a: w in alpha
+                  n23b: false                                 by apply n22, n23a, n19
+                n23: not w in alpha                           by intro b23a
+                n24a: ordinal(alpha) and x in alpha           by both n14, n18
+                n24: ordinal(x)                               by apply lem_elemento_ordinal(alpha, x), n24a
+                n25a: x < alpha                               by apply def <(x, alpha), n18
+                box b25a: assume n25b: w < alpha
+                  n25c: w in alpha                            by apply def <(w, alpha), n25b
+                  n25d: false                                 by apply n23, n25c
+                n25e: not w < alpha                           by intro b25a
+                n25f: alpha <= w                              by apply aux_odn_nm(w, alpha), n21, n14, n25e
+                n25g: x < w                                   by apply aux_odn_tr_dm(w, x, alpha), n21, n25a, n25f
+                n25: x in w                                   by apply def <(x, w), n25g
+              n26: w in X -> x in w                           by intro b19b
+            n27: forall w: w in X -> x in w                   by intro b19a
+            n28a: forall z: z in inter(X) <-> forall w: w in X -> z in w
+                by apply prop_interseccion_general_elementos(X), n4
+            n28: x in inter(X)                                by apply n28a(x), n27
+          n29: x in alpha -> x in inter(X)                    by intro b18b
+        n30: forall x: x in alpha -> x in inter(X)            by intro b18a
+        n31: alpha subset inter(X)                            by apply def subset(alpha, inter(X)), n30
+        n32a: inter(X) subset alpha and alpha subset inter(X)  by both n17, n31
+        n32: inter(X) = alpha                                 by apply teo_doble_inclusion(inter(X), alpha), n32a
+        n33: inter(X) in X                                    by rewrite n32, n15
+      n34: inter(X) in X                                      by obtain n12, b13a
+    n35: (ordinal(kappa) and X subset kappa) and X != empty -> inter(X) in X  by intro b1b
+qed by intro b1a

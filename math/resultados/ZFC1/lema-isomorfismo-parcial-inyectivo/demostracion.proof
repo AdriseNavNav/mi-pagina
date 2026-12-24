@@ -1,0 +1,108 @@
+# lema:isomorfismo-parcial-inyectivo
+# Lema
+theorem lema_isomorfismo_parcial_inyectivo: forall R, A, Q, B, p:
+    ((ord_total(R, A) and ord_total(Q, B)) and p subset prod(A, B))
+    and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+    -> (tuple(x, u) in R <-> tuple(y, v) in Q)) -> iny(p)
+proof
+  box b1a: let R, A, Q, B, p
+    box b1b: assume n1: ((ord_total(R, A) and ord_total(Q, B)) and p subset prod(A, B))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+      n2: ord_total(R, A)                                     by part n1
+      n3: ord_total(Q, B)                                     by part n1
+      n4: p subset prod(A, B)                                 by part n1
+      n5: forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by part n1
+      n6: forall q: q in p -> q in prod(A, B)                 by apply def subset(p, prod(A, B)), n4
+      n7: rel(prod(A, B))                                     by prop_producto_relacion(A, B)
+      n8a: rel(prod(A, B)) and p subset prod(A, B)            by both n7, n4
+      n8: rel(p)                                              by apply prop_subconjunto_relacion(prod(A, B), p), n8a
+      box b9a: let a, b, c
+        box b9b: assume n9: tuple(a, b) in p and tuple(a, c) in p
+          n10: tuple(a, b) in p and tuple(a, c) in p -> (tuple(a, a) in R <-> tuple(b, c) in Q)
+              by n5(a, b, a, c)
+          n11: tuple(a, c) in p and tuple(a, b) in p -> (tuple(a, a) in R <-> tuple(c, b) in Q)
+              by n5(a, c, a, b)
+          n12: not tuple(a, a) in R                           by apply lema_orden_total_irreflexivo(R, A, a), n2
+          n13: tuple(a, b) in p -> tuple(a, b) in prod(A, B)  by n6(tuple(a, b))
+          n14: tuple(a, c) in p -> tuple(a, c) in prod(A, B)  by n6(tuple(a, c))
+          n15: tuple(a, b) in prod(A, B) <-> a in A and b in B  by prop_par_en_producto(A, B, a, b)
+          n16: tuple(a, c) in prod(A, B) <-> a in A and c in B  by prop_par_en_producto(A, B, a, c)
+          n17a: tuple(a, b) in p                              by part n9
+          n17b: tuple(a, c) in p                              by part n9
+          n17c: tuple(a, b) in prod(A, B)                     by apply n13, n17a
+          n17d: a in A and b in B                             by apply n15, n17c
+          n17e: b in B                                        by part n17d
+          n17f: tuple(a, c) in prod(A, B)                     by apply n14, n17b
+          n17g: a in A and c in B                             by apply n16, n17f
+          n17h: c in B                                        by part n17g
+          n17: b in B and c in B                              by both n17e, n17h
+          n18a: ord_total(Q, B) and b in B                    by both n3, n17e
+          n18b: (ord_total(Q, B) and b in B) and c in B       by both n18a, n17h
+          n18c: ((((tuple(b, c) in Q or b = c) or tuple(c, b) in Q) and not (tuple(b, c) in Q and b = c))
+              and not (tuple(b, c) in Q and tuple(c, b) in Q)) and not (b = c and tuple(c, b) in Q)
+              by apply prop_tricotomia(Q, B, b, c), n18b
+          n18: (tuple(b, c) in Q or b = c) or tuple(c, b) in Q  by part n18c
+          n19a: tuple(a, c) in p and tuple(a, b) in p         by both n17b, n17a
+          box b19a: assume n19b: tuple(b, c) in Q
+            n19c: tuple(a, a) in R                            by apply n10, n9, n19b
+            n19d: false                                       by apply n12, n19c
+            n19e: b = c                                       by absurd n19d
+          box b19b: assume n19f: b = c
+          box b19c: assume n19g: tuple(c, b) in Q
+            n19h: tuple(a, a) in R                            by apply n11, n19a, n19g
+            n19i: false                                       by apply n12, n19h
+            n19j: b = c                                       by absurd n19i
+          n19: b = c                                          by cases n18, b19a, b19b, b19c
+        n20: tuple(a, b) in p and tuple(a, c) in p -> b = c   by intro b9b
+      n21: forall a, b, c: tuple(a, b) in p and tuple(a, c) in p -> b = c  by intro b9a
+      n22: rel(p) and (forall a, b, c: tuple(a, b) in p and tuple(a, c) in p -> b = c)  by both n8, n21
+      n23: fun(p)                                             by apply def fun(p), n22
+      box b24a: let a, c, b
+        box b24b: assume n24: tuple(a, b) in p and tuple(c, b) in p
+          n25: tuple(a, b) in p and tuple(c, b) in p -> (tuple(a, c) in R <-> tuple(b, b) in Q)
+              by n5(a, b, c, b)
+          n26: tuple(c, b) in p and tuple(a, b) in p -> (tuple(c, a) in R <-> tuple(b, b) in Q)
+              by n5(c, b, a, b)
+          n27: not tuple(b, b) in Q                           by apply lema_orden_total_irreflexivo(Q, B, b), n3
+          n28: tuple(a, b) in p -> tuple(a, b) in prod(A, B)  by n6(tuple(a, b))
+          n29: tuple(c, b) in p -> tuple(c, b) in prod(A, B)  by n6(tuple(c, b))
+          n30: tuple(a, b) in prod(A, B) <-> a in A and b in B  by prop_par_en_producto(A, B, a, b)
+          n31: tuple(c, b) in prod(A, B) <-> c in A and b in B  by prop_par_en_producto(A, B, c, b)
+          n32a: tuple(a, b) in p                              by part n24
+          n32b: tuple(c, b) in p                              by part n24
+          n32c: tuple(a, b) in prod(A, B)                     by apply n28, n32a
+          n32d: a in A and b in B                             by apply n30, n32c
+          n32e: a in A                                        by part n32d
+          n32f: tuple(c, b) in prod(A, B)                     by apply n29, n32b
+          n32g: c in A and b in B                             by apply n31, n32f
+          n32h: c in A                                        by part n32g
+          n32: a in A and c in A                              by both n32e, n32h
+          n33a: ord_total(R, A) and a in A                    by both n2, n32e
+          n33b: (ord_total(R, A) and a in A) and c in A       by both n33a, n32h
+          n33c: ((((tuple(a, c) in R or a = c) or tuple(c, a) in R) and not (tuple(a, c) in R and a = c))
+              and not (tuple(a, c) in R and tuple(c, a) in R)) and not (a = c and tuple(c, a) in R)
+              by apply prop_tricotomia(R, A, a, c), n33b
+          n33: (tuple(a, c) in R or a = c) or tuple(c, a) in R  by part n33c
+          n34a: tuple(c, b) in p and tuple(a, b) in p         by both n32b, n32a
+          box b34a: assume n34b: tuple(a, c) in R
+            n34c: tuple(b, b) in Q                            by apply n25, n24, n34b
+            n34d: false                                       by apply n27, n34c
+            n34e: a = c                                       by absurd n34d
+          box b34b: assume n34f: a = c
+          box b34c: assume n34g: tuple(c, a) in R
+            n34h: tuple(b, b) in Q                            by apply n26, n34a, n34g
+            n34i: false                                       by apply n27, n34h
+            n34j: a = c                                       by absurd n34i
+          n34: a = c                                          by cases n33, b34a, b34b, b34c
+        n35: tuple(a, b) in p and tuple(c, b) in p -> a = c   by intro b24b
+      n36: forall a, c, b: tuple(a, b) in p and tuple(c, b) in p -> a = c  by intro b24a
+      n37: fun(p) and (forall a, c, b: tuple(a, b) in p and tuple(c, b) in p -> a = c)  by both n23, n36
+      n38: iny(p)                                             by apply def iny(p), n37
+    n39: ((ord_total(R, A) and ord_total(Q, B)) and p subset prod(A, B))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)) -> iny(p)
+        by intro b1b
+qed by intro b1a

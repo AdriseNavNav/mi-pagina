@@ -1,0 +1,63 @@
+# lema:curry-existe
+# Lema
+theorem lema_curry_existe: forall F, A, B, C: app(F, prod(A, B), C) -> exists G: app(G, A, funcs(B, C))
+    and (forall a: a in A -> app(val(G, a), B, C)
+    and (forall b: b in B -> val(val(G, a), b) = val(F, tuple(a, b))))
+proof
+  box b1a: let F, A, B, C
+    box b1b: assume n1: app(F, prod(A, B), C)
+      box b2a: let x
+        n2: app(F, prod(A, B), C) and x in A -> exists y: y in funcs(B, C)
+            and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b))))
+            by lema_curry_valor(F, A, B, C, x)
+        box b3a: assume n3a: x in A
+          n3b: app(F, prod(A, B), C) and x in A               by both n1, n3a
+          n3c: exists y: y in funcs(B, C)
+              and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b))))
+              by apply n2, n3b
+        n3: x in A -> exists y: y in funcs(B, C)
+            and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b))))
+            by intro b3a
+      n4: forall x: x in A -> exists y: y in funcs(B, C)
+          and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b))))
+          by intro b2a
+      box b5a: let x, y, z
+        n5: (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b))))
+            and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(x, b)))) -> y = z
+            by lema_curry_valor_unico(y, B, C, F, x, z)
+        box b6a: assume n6a:
+            (((x in A and y in funcs(B, C)) and z in funcs(B, C))
+            and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b)))))
+            and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(x, b))))
+          n6b: app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b)))  by part n6a
+          n6c: app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(x, b)))  by part n6a
+          n6d: (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b))))
+              and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(x, b))))
+              by both n6b, n6c
+          n6e: y = z                                          by apply n5, n6d
+        n6: (((x in A and y in funcs(B, C)) and z in funcs(B, C))
+            and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b)))))
+            and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(x, b)))) -> y = z
+            by intro b6a
+      n7: forall x, y, z:
+          (((x in A and y in funcs(B, C)) and z in funcs(B, C))
+          and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b)))))
+          and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(x, b)))) -> y = z
+          by intro b5a
+      n8a: (forall x: x in A -> exists y: y in funcs(B, C)
+          and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b)))))
+          and (forall x, y, z:
+          (((x in A and y in funcs(B, C)) and z in funcs(B, C))
+          and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(x, b)))))
+          and (app(z, B, C) and (forall b: b in B -> val(z, b) = val(F, tuple(x, b)))) -> y = z)
+          by both n4, n7
+      n8: exists G: app(G, A, funcs(B, C))
+          and (forall a: a in A -> app(val(G, a), B, C)
+          and (forall b: b in B -> val(val(G, a), b) = val(F, tuple(a, b))))
+          by apply lema_correspondencia_funcion{x, y => app(y, B, C)
+              and (forall b: b in B -> val(y, b) = val(F, tuple(x, b)))}(A, funcs(B, C)), n8a
+    n9: app(F, prod(A, B), C) -> exists G: app(G, A, funcs(B, C))
+        and (forall a: a in A -> app(val(G, a), B, C)
+        and (forall b: b in B -> val(val(G, a), b) = val(F, tuple(a, b))))
+        by intro b1b
+qed by intro b1a

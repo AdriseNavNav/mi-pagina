@@ -1,0 +1,154 @@
+# lema:modulo-polinomio-funcion
+# Lema
+theorem lema_modulo_polinomio_funcion: forall P, mas_P, por_P, cero_P, uno_P, p, Q:
+    (polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+    and Q subset CC -> exists f: app(f, Q, RR)
+    and (forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+proof
+  box b1a: let P, mas_P, por_P, cero_P, uno_P, p, Q
+    box b1b: assume n1:
+        (polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+        and Q subset CC
+      n2: Q subset CC                                         by part n1
+      n3: forall z: z in Q -> z in CC                         by apply def subset(Q, CC), n2
+      box b4a: let z
+        box b4b: assume n4: z in Q
+          n5: z in Q -> z in CC                               by n3(z)
+          n6: z in CC                                         by apply n5, n4
+          n7a: polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)  by part n1
+          n7b: anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC)
+              by both teo_C_anillo, n7a
+          n7c: p in P                                         by part n1
+          n7d: (anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+              and p in P
+              by both n7b, n7c
+          n7e: ((anillo(CC, mas_CC, por_CC, cero_CC, uno_CC)
+              and polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC))
+              and p in P) and z in CC
+              by both n7d, n6
+          n7: val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z) in CC
+              by apply lema_valor_en_anillo(CC, mas_CC, por_CC, cero_CC, uno_CC, P, mas_P, por_P, cero_P,
+                  uno_P, p, z), n7e
+          n8: modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)) in RR
+              by apply prop_modulo_en_R(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)), n7
+        n9: z in Q -> modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)) in RR  by intro b4b
+      n10: forall z: z in Q -> modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)) in RR
+          by intro b4a
+      box b11a: assume n11a: forall z: z in Q
+          -> modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)) in RR
+        box b11b: let x
+          n11b: x in Q -> desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p,
+              x))}(P) in RR
+              by rewrite aux_desc_termino(P, modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))),
+                  n11a(x)
+        n11c: forall x: x in Q
+            -> desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P) in RR
+            by intro b11b
+        n11d: exists! f: app(f, Q, RR)
+            and (forall x: x in Q
+            -> val(f, x) = desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P))
+            by apply lema_funcion_explicita{x,
+                y => y = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P, Q, RR), n11c
+        box b11c: let f; assume n11e:
+            (app(f, Q, RR)
+            and (forall x: x in Q
+            -> val(f,
+            x) = desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P)))
+            and (forall y: app(y, Q, RR)
+            and (forall x: x in Q
+            -> val(y, x) = desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P))
+            -> y = f)
+          n11f: app(f, Q, RR)                                 by part n11e
+          n11g: forall x: x in Q
+              -> val(f, x) = desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P)
+              by part n11e
+          box b11d: let z
+            n11h: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))
+                by rewrite aux_desc_termino(P,
+                    modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))), n11g(z)
+          n11i: forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))
+              by intro b11d
+          n11j: app(f, Q, RR)
+              and (forall z: z in Q
+              -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+              by both n11f, n11i
+          n11k: forall y: app(y, Q, RR)
+              and (forall x: x in Q
+              -> val(y,
+              x) = desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P)) -> y = f
+              by part n11e
+          box b11e: let g
+            box b11f: assume n11l: app(g, Q, RR)
+                and (forall z: z in Q
+                -> val(g, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+              n11m: app(g, Q, RR)                             by part n11l
+              n11n: forall z: z in Q
+                  -> val(g, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))
+                  by part n11l
+              box b11g: let x
+                n11o: x in Q -> val(g,
+                    x) = desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P)
+                    by rewrite aux_desc_termino(P,
+                        modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))), n11n(x)
+              n11p: forall x: x in Q
+                  -> val(g,
+                  x) = desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P)
+                  by intro b11g
+              n11q: app(g, Q, RR)
+                  and (forall x: x in Q
+                  -> val(g,
+                  x) = desc{x' => x' = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, x))}(P))
+                  by both n11m, n11p
+              n11r: g = f                                     by apply n11k(g), n11q
+            n11s: app(g, Q, RR)
+                and (forall z: z in Q
+                -> val(g, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) -> g = f
+                by intro b11f
+          n11t: forall g: app(g, Q, RR)
+              and (forall z: z in Q
+              -> val(g, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) -> g = f
+              by intro b11e
+          n11u: (app(f, Q, RR)
+              and (forall z: z in Q
+              -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))))
+              and (forall g: app(g, Q, RR)
+              and (forall z: z in Q
+              -> val(g, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))) -> g = f)
+              by both n11j, n11t
+          n11v: exists! f: app(f, Q, RR)
+              and (forall z: z in Q
+              -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+              by witness f for n11u
+        n11w: exists! f: app(f, Q, RR)
+            and (forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+            by obtain n11d, b11c
+      n11x: (forall z: z in Q -> modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)) in RR)
+          -> exists! f: app(f, Q, RR)
+          and (forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+          by intro b11a
+      n11: exists! f: app(f, Q, RR)
+          and (forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+          by apply n11x, n10
+      box b12a: let f; assume n12:
+          (app(f, Q, RR)
+          and (forall z: z in Q
+          -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z))))
+          and (forall g: app(g, Q, RR)
+          and (forall z: z in Q -> val(g, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+          -> g = f)
+        n13: app(f, Q, RR)
+            and (forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+            by part n12
+        n14: exists f: app(f, Q, RR)
+            and (forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+            by witness f for n13
+      n15: exists f: app(f, Q, RR)
+          and (forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+          by obtain n11, b12a
+    n16: (polinomios(P, mas_P, por_P, cero_P, uno_P, CC, mas_CC, por_CC, cero_CC, uno_CC) and p in P)
+        and Q subset CC -> exists f: app(f, Q, RR)
+        and (forall z: z in Q -> val(f, z) = modulo(val_pol(CC, mas_CC, por_CC, cero_CC, uno_CC, p, z)))
+        by intro b1b
+qed by intro b1a

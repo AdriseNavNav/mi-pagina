@@ -1,0 +1,69 @@
+# prop:potencia-no-nula
+# Proposición
+theorem prop_potencia_no_nula: forall A, mas_A, por_A, cero_A, uno_A, x, n:
+    ((dominio_int(A, mas_A, por_A, cero_A, uno_A) and x in A) and x != cero_A) and n in omega
+    -> pot(A, por_A, uno_A, x, n) != cero_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, n
+    box b1b: assume n1: ((dominio_int(A, mas_A, por_A, cero_A, uno_A) and x in A) and x != cero_A)
+        and n in omega
+      n2: x != cero_A                                         by part n1
+      n3: n in omega                                          by part n1
+      n4a: dominio_int(A, mas_A, por_A, cero_A, uno_A)        by part n1
+      n4b: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_dominio_anillo(A, mas_A, por_A, cero_A, uno_A), n4a
+      n4c: x in A                                             by part n1
+      n4d: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by both n4b, n4c
+      n4: pot(A, por_A, uno_A, x, 0) = uno_A
+          by apply prop_potencia_anillo_cero(A, mas_A, por_A, cero_A, uno_A, x), n4d
+      n5: uno_A != cero_A                                     by apply prop_anillo_no_trivial(A, mas_A, por_A, cero_A, uno_A), n4b
+      n6: pot(A, por_A, uno_A, x, 0) != cero_A                by rewrite n4, n5
+      box b7a: let j
+        box b7b: assume n7: j in omega and pot(A, por_A, uno_A, x, j) != cero_A
+          n8: pot(A, por_A, uno_A, x, j) != cero_A            by part n7
+          n9a: j in omega                                     by part n7
+          n9b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and j in omega  by both n4d, n9a
+          n9: pot(A, por_A, uno_A, x, suc(j)) = val(por_A, tuple(pot(A, por_A, uno_A, x, j), x))
+              by apply prop_potencia_anillo_sucesor(A, mas_A, por_A, cero_A, uno_A, x, j), n9b
+          n10a: pot(A, por_A, uno_A, x, j) in A
+              by apply prop_potencia_en_anillo(A, mas_A, por_A, cero_A, uno_A, x, j), n9b
+          n10b: dominio_int(A, mas_A, por_A, cero_A, uno_A) and pot(A, por_A, uno_A, x, j) in A
+              by both n4a, n10a
+          n10c: (dominio_int(A, mas_A, por_A, cero_A, uno_A) and pot(A, por_A, uno_A, x, j) in A) and x in A
+              by both n10b, n4c
+          n10d: ((dominio_int(A, mas_A, por_A, cero_A, uno_A) and pot(A, por_A, uno_A, x, j) in A)
+              and x in A) and pot(A, por_A, uno_A, x, j) != cero_A
+              by both n10c, n8
+          n10e: (((dominio_int(A, mas_A, por_A, cero_A, uno_A) and pot(A, por_A, uno_A, x, j) in A)
+              and x in A) and pot(A, por_A, uno_A, x, j) != cero_A) and x != cero_A
+              by both n10d, n2
+          n10: val(por_A, tuple(pot(A, por_A, uno_A, x, j), x)) != cero_A
+              by apply prop_producto_no_nulo(A, mas_A, por_A, cero_A, uno_A, pot(A, por_A, uno_A, x, j),
+                  x), n10e
+          n11: pot(A, por_A, uno_A, x, suc(j)) != cero_A      by rewrite n9, n10
+        n12: j in omega and pot(A, por_A, uno_A, x, j) != cero_A
+            -> pot(A, por_A, uno_A, x, suc(j)) != cero_A
+            by intro b7b
+        box b13a: assume n13a: j in omega
+          box b13b: assume n13b: pot(A, por_A, uno_A, x, j) != cero_A
+            n13c: j in omega and pot(A, por_A, uno_A, x, j) != cero_A  by both n13a, n13b
+            n13d: pot(A, por_A, uno_A, x, suc(j)) != cero_A   by apply n12, n13c
+          n13e: pot(A, por_A, uno_A, x, j) != cero_A -> pot(A, por_A, uno_A, x, suc(j)) != cero_A
+              by intro b13b
+        n13: j in omega -> pot(A, por_A, uno_A, x, j) != cero_A -> pot(A, por_A, uno_A, x, suc(j)) != cero_A
+            by intro b13a
+      n14: forall n: n in omega -> pot(A, por_A, uno_A, x, n) != cero_A
+          -> pot(A, por_A, uno_A, x, suc(n)) != cero_A
+          by intro b7a
+      n15a: pot(A, por_A, uno_A, x, 0) != cero_A
+          and (forall n: n in omega -> pot(A, por_A, uno_A, x, n) != cero_A
+          -> pot(A, por_A, uno_A, x, suc(n)) != cero_A)
+          by both n6, n14
+      n15: forall n: n in omega -> pot(A, por_A, uno_A, x, n) != cero_A
+          by apply cor_induccion_esquema{x' => pot(A, por_A, uno_A, x, x') != cero_A}, n15a
+      n16: n in omega -> pot(A, por_A, uno_A, x, n) != cero_A  by n15(n)
+      n17: pot(A, por_A, uno_A, x, n) != cero_A               by apply n16, n3
+    n18: ((dominio_int(A, mas_A, por_A, cero_A, uno_A) and x in A) and x != cero_A) and n in omega
+        -> pot(A, por_A, uno_A, x, n) != cero_A
+        by intro b1b
+qed by intro b1a

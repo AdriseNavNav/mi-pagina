@@ -1,0 +1,39 @@
+# prop:producto-natural-omega
+# Proposición
+theorem prop_producto_natural_omega: forall n: n in omega and 0 < n -> prod_ord(n, omega) = omega
+proof
+  box b1a: let n
+    box b1b: assume n1: n in omega and 0 < n
+      n2: n in omega                                          by part n1
+      n3: 0 < n                                               by part n1
+      n4: limite(omega)                                       by prop_omega_limite
+      n5: forall y: y in prod_ord(n, omega) <-> exists m: m in omega and y in prod_ord(n, m)
+          by apply prop_producto_ordinal_limite(omega, n), n4
+      box b6a: let y
+        box b6b: assume n6: y in prod_ord(n, omega)
+          n7: y in prod_ord(n, omega) <-> exists m: m in omega and y in prod_ord(n, m)  by n5(y)
+          n8: exists m: m in omega and y in prod_ord(n, m)    by apply n7, n6
+          box b9a: let m; assume n9: m in omega and y in prod_ord(n, m)
+            n10: m in omega                                   by part n9
+            n11: y in prod_ord(n, m)                          by part n9
+            n12a: n in omega and m in omega                   by both n2, n10
+            n12: prod_ord(n, m) in omega                      by apply cor_producto_ordinal_natural_cerrado(n, m), n12a
+            n13a: y < prod_ord(n, m)                          by apply def <(y, prod_ord(n, m)), n11
+            n13b: prod_ord(n, m) < omega                      by apply def <(prod_ord(n, m), omega), n12
+            n13c: y < omega                                   by apply aux_odn_tr(omega, y, prod_ord(n, m)), prop_omega_ordinal, n13a, n13b
+            n13: y in omega                                   by apply def <(y, omega), n13c
+          n14: y in omega                                     by obtain n8, b9a
+        n15: y in prod_ord(n, omega) -> y in omega            by intro b6b
+      n16: forall y: y in prod_ord(n, omega) -> y in omega    by intro b6a
+      n17: prod_ord(n, omega) subset omega                    by apply def subset(prod_ord(n, omega), omega), n16
+      n18: ordinal(n)                                         by apply prop_natural_ordinal(n), n2
+      n19: ordinal(omega)                                     by prop_omega_ordinal
+      n20a: ordinal(n) and 0 < n                              by both n18, n3
+      n20b: (ordinal(n) and 0 < n) and ordinal(omega)         by both n20a, n19
+      n20: omega <= prod_ord(n, omega)                        by apply prop_producto_ordinal_mayor_derecho(n, omega), n20b
+      n21a: ordinal(n) and ordinal(omega)                     by both n18, n19
+      n21b: ordinal(prod_ord(n, omega))                       by apply prop_producto_ordinal_cerrado(n, omega), n21a
+      n21c: prod_ord(n, omega) <= omega                       by apply aux_odn_sub(prod_ord(n, omega), omega), n21b, n19, n17
+      n21: prod_ord(n, omega) = omega                         by apply aux_odn_anti(omega, prod_ord(n, omega)), n19, n21c, n20
+    n22: n in omega and 0 < n -> prod_ord(n, omega) = omega   by intro b1b
+qed by intro b1a

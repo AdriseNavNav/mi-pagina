@@ -1,0 +1,35 @@
+# prop:acotada-en-imagen
+# Proposición
+theorem prop_acotada_en_imagen: forall R, b: b in im(R) <-> exists p: p in R
+    and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+proof
+  box b1a: let R, b
+    n1: b in im(R) <-> exists a: tuple(a, b) in R             by prop_imagen_elementos(R, b)
+    box b2a: assume n2: b in im(R)
+      n3: exists a: tuple(a, b) in R                          by apply n1, n2
+      box b4a: let a; assume n4: tuple(a, b) in R
+        n5: tuple(a, b) = tuple(a, b)                         by refl
+        n6: exists z: tuple(a, b) = tuple(z, b)               by witness a for n5
+        n7: exists u: u in tuple(a, b) and (exists x: x in u and tuple(a, b) = tuple(x, b))
+            by apply lema_segunda_componente_acotada(tuple(a, b), b), n6
+        n8: tuple(a, b) in R
+            and (exists u: u in tuple(a, b) and (exists x: x in u and tuple(a, b) = tuple(x, b)))
+            by both n4, n7
+        n9: exists p: p in R and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+            by witness tuple(a, b) for n8
+      n10: exists p: p in R and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+          by obtain n3, b4a
+    box b11a: assume n11: exists p: p in R and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+      box b12a: let p; assume n12: p in R and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+        n13: p in R                                           by part n12
+        n14: exists u: u in p and (exists x: x in u and p = tuple(x, b))  by part n12
+        n15: exists a: p = tuple(a, b)                        by apply lema_segunda_componente_acotada(p, b), n14
+        box b16a: let a; assume n16: p = tuple(a, b)
+          n17: tuple(a, b) in R                               by rewrite n16, n13
+          n18: exists a: tuple(a, b) in R                     by witness a for n17
+        n19: exists a: tuple(a, b) in R                       by obtain n15, b16a
+      n20: exists a: tuple(a, b) in R                         by obtain n11, b12a
+      n21: b in im(R)                                         by apply n1, n20
+    n22: b in im(R) <-> exists p: p in R and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+        by iff b2a, b11a
+qed by intro b1a

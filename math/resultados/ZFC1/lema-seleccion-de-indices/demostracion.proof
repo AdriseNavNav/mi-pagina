@@ -1,0 +1,72 @@
+# lema:seleccion-de-indices
+# Lema
+theorem lema_seleccion_de_indices: forall K, g: fun(K)
+    and (forall x: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x)))
+    -> dominado(union(im(K)), suma_fam(K))
+proof
+  box b1a: let K, g
+    box b1b: assume n1: fun(K)
+        and (forall x: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x)))
+      n2: fun(K)                                              by part n1
+      n3: forall x: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x))  by part n1
+      box b4a: let x
+        box b4b: assume n4: x in union(im(K))
+          n5: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x))  by n3(x)
+          n6: val(g, x) in dom(K) and x in val(K, val(g, x))  by apply n5, n4
+          n7: tuple(x, val(g, x)) in suma_fam(K)              by apply lema_suma_familia_par(K, x, val(g, x)), n2, n6
+        n8: x in union(im(K)) -> tuple(x, val(g, x)) in suma_fam(K)  by intro b4b
+      n9: forall x: x in union(im(K)) -> tuple(x, val(g, x)) in suma_fam(K)  by intro b4a
+      box b10a: let x, z
+        box b10b: assume n10: (x in union(im(K)) and z in union(im(K)))
+            and tuple(x, val(g, x)) = tuple(z, val(g, z))
+          n11: tuple(x, val(g, x)) = tuple(z, val(g, z))      by part n10
+          n12: x = z and val(g, x) = val(g, z)                by apply teo_par_ordenado(x, val(g, x), z, val(g, z)), n11
+          n13: x = z                                          by part n12
+        n14: (x in union(im(K)) and z in union(im(K))) and tuple(x, val(g, x)) = tuple(z, val(g, z))
+            -> x = z
+            by intro b10b
+      n15: forall x, z: (x in union(im(K)) and z in union(im(K)))
+          and tuple(x, val(g, x)) = tuple(z, val(g, z)) -> x = z
+          by intro b10a
+      box b16a: assume n16a: (forall x: x in union(im(K)) -> tuple(x, val(g, x)) in suma_fam(K))
+          and (forall x, z: (x in union(im(K)) and z in union(im(K)))
+          and tuple(x, val(g, x)) = tuple(z, val(g, z)) -> x = z)
+        box b16b: let x
+          n16b: x in union(im(K)) -> desc{x' => x' = tuple(x, val(g, x))}(K) in suma_fam(K)
+              by rewrite aux_desc_termino(K, tuple(x, val(g, x))), n9(x)
+        n16c: forall x: x in union(im(K)) -> desc{x' => x' = tuple(x, val(g, x))}(K) in suma_fam(K)
+            by intro b16b
+        box b16c: let x
+          box b16d: let z
+            n16d: (x in union(im(K)) and z in union(im(K)))
+                and desc{x' => x' = tuple(x, val(g, x))}(K) = tuple(z, val(g, z)) -> x = z
+                by rewrite aux_desc_termino(K, tuple(x, val(g, x))), n15(x, z)
+            n16e: (x in union(im(K)) and z in union(im(K)))
+                and desc{x' => x' = tuple(x, val(g, x))}(K) = desc{x => x = tuple(z, val(g, z))}(K) -> x = z
+                by rewrite aux_desc_termino(K, tuple(z, val(g, z))), n16d
+          n16f: forall z: (x in union(im(K)) and z in union(im(K)))
+              and desc{x' => x' = tuple(x, val(g, x))}(K) = desc{x => x = tuple(z, val(g, z))}(K) -> x = z
+              by intro b16d
+        n16g: forall x, z: (x in union(im(K)) and z in union(im(K)))
+            and desc{x' => x' = tuple(x, val(g, x))}(K) = desc{x' => x' = tuple(z, val(g, z))}(K) -> x = z
+            by intro b16c
+        n16h: (forall x: x in union(im(K)) -> desc{x' => x' = tuple(x, val(g, x))}(K) in suma_fam(K))
+            and (forall x, z: (x in union(im(K)) and z in union(im(K)))
+            and desc{x' => x' = tuple(x, val(g, x))}(K) = desc{x' => x' = tuple(z, val(g, z))}(K) -> x = z)
+            by both n16c, n16g
+        n16i: dominado(union(im(K)), suma_fam(K))
+            by apply lema_inyeccion_explicita{x, y => y = tuple(x, val(g, x))}(K, union(im(K)),
+                suma_fam(K)), n16h
+      n16j: (forall x: x in union(im(K)) -> tuple(x, val(g, x)) in suma_fam(K))
+          and (forall x, z: (x in union(im(K)) and z in union(im(K)))
+          and tuple(x, val(g, x)) = tuple(z, val(g, z)) -> x = z) -> dominado(union(im(K)), suma_fam(K))
+          by intro b16a
+      n16k: (forall x: x in union(im(K)) -> tuple(x, val(g, x)) in suma_fam(K))
+          and (forall x, z: (x in union(im(K)) and z in union(im(K)))
+          and tuple(x, val(g, x)) = tuple(z, val(g, z)) -> x = z)
+          by both n9, n15
+      n16: dominado(union(im(K)), suma_fam(K))                by apply n16j, n16k
+    n17: fun(K) and (forall x: x in union(im(K)) -> val(g, x) in dom(K) and x in val(K, val(g, x)))
+        -> dominado(union(im(K)), suma_fam(K))
+        by intro b1b
+qed by intro b1a

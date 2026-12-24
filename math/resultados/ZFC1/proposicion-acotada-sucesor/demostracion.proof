@@ -1,0 +1,55 @@
+# prop:acotada-sucesor
+# Proposición
+theorem prop_acotada_sucesor: forall x, z: z = suc(x) <-> (x in z and (forall z': z' in x -> z' in z))
+    and (forall w: w in z -> w in x or w = x)
+proof
+  box b1a: let x, z
+    n1: forall w: w in suc(x) <-> w in x or w = x             by prop_sucesor_elementos(x)
+    box b2a: assume n2: z = suc(x)
+      n3: forall w: w in z <-> w in x or w = x                by rewrite n2, n1
+      n4: x in suc(x)                                         by prop_pertenece_sucesor(x)
+      n5: x in z                                              by rewrite n2, n4
+      box b6a: let w
+        box b6b: assume n6: w in x
+          n7: w in z <-> w in x or w = x                      by n3(w)
+          n8a: w in x or w = x                                by either n6
+          n8: w in z                                          by apply n7, n8a
+        n9: w in x -> w in z                                  by intro b6b
+      n10: forall w: w in x -> w in z                         by intro b6a
+      box b11a: let w
+        box b11b: assume n11: w in z
+          n12: w in z <-> w in x or w = x                     by n3(w)
+          n13: w in x or w = x                                by apply n12, n11
+        n14: w in z -> w in x or w = x                        by intro b11b
+      n15: forall w: w in z -> w in x or w = x                by intro b11a
+      n16a: x in z and (forall w: w in x -> w in z)           by both n5, n10
+      n16: (x in z and (forall w: w in x -> w in z)) and (forall w: w in z -> w in x or w = x)
+          by both n16a, n15
+    box b17a: assume n17: (x in z and (forall w: w in x -> w in z))
+        and (forall w: w in z -> w in x or w = x)
+      n18: x in z                                             by part n17
+      n19: forall w: w in x -> w in z                         by part n17
+      n20: forall w: w in z -> w in x or w = x                by part n17
+      box b21a: let w
+        box b21b: assume n21: w = x
+          n22: w in z                                         by rewrite n21, n18
+        n23: w = x -> w in z                                  by intro b21b
+        n24: w in x -> w in z                                 by n19(w)
+        n25: w in z -> w in x or w = x                        by n20(w)
+        n26: w in suc(x) <-> w in x or w = x                  by n1(w)
+        box b27a: assume n27a: w in z
+          n27b: w in x or w = x                               by apply n25, n27a
+          n27c: w in suc(x)                                   by apply n26, n27b
+        box b27b: assume n27d: w in suc(x)
+          n27e: w in x or w = x                               by apply n26, n27d
+          box b27c: assume n27f: w in x
+            n27g: w in z                                      by apply n24, n27f
+          box b27d: assume n27h: w = x
+            n27i: w in z                                      by apply n23, n27h
+          n27j: w in z                                        by cases n27e, b27c, b27d
+        n27: w in z <-> w in suc(x)                           by iff b27a, b27b
+      n28: forall w: w in z <-> w in suc(x)                   by intro b21a
+      n29: z = suc(x)                                         by apply cor_igualdad_extensional(z, suc(x)), n28
+    n30: z = suc(x) <-> (x in z and (forall w: w in x -> w in z)) and (forall w: w in z -> w in x or w = x)
+        by iff b2a, b17a
+qed by intro b1a

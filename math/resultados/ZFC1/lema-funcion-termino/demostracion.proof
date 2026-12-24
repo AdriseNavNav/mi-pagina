@@ -1,0 +1,89 @@
+# lem:funcion-termino
+# Lema (Funciones definidas por una fórmula)
+theorem lem_funcion_termino[P(_, _)]: forall A, B: (forall x: x in A -> exists! y: P(x, y))
+    and (forall x, y: x in A and P(x, y) -> y in B) -> exists! f: app(f, A, B)
+    and (forall x: x in A -> P(x, val(f, x)))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: (forall x: x in A -> exists! y: P(x, y))
+        and (forall x, y: x in A and P(x, y) -> y in B)
+      n2: forall x: x in A -> exists! y: P(x, y)              by part n1
+      n3: forall x, y: x in A and P(x, y) -> y in B           by part n1
+      n4: app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B)
+          by apply lema_grafo_funcion{x, y => P(x, y)}(A, B), n1
+      n5: forall a: a in A -> P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+          by apply lema_grafo_valor{x, y => P(x, y)}(A, B), n1
+      n6: (fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          and dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) = A)
+          and im(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) subset B
+          by apply def app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B), n4
+      n7: fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))  by part n6
+      n8: dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) = A  by part n6
+      box b9a: let f
+        box b9b: assume n9: app(f, A, B) and (forall a: a in A -> P(a, val(f, a)))
+          n10: app(f, A, B)                                   by part n9
+          n11: forall a: a in A -> P(a, val(f, a))            by part n9
+          n12: (fun(f) and dom(f) = A) and im(f) subset B     by apply def app(f, A, B), n10
+          n13: fun(f)                                         by part n12
+          n14: dom(f) = A                                     by part n12
+          n15: dom(f) = dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+              by rewrite n8, n14
+          box b16a: let a
+            box b16b: assume n16: a in dom(f)
+              n17: a in A                                     by rewrite n14, n16
+              n18: a in A -> P(a, val(f, a))                  by n11(a)
+              n19: a in A -> P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+                  by n5(a)
+              n20: P(a, val(f, a))                            by apply n18, n17
+              n21: P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+                  by apply n19, n17
+              n22a: (forall x: x in A -> exists! y: P(x, y)) and a in A  by both n2, n17
+              n22b: ((forall x: x in A -> exists! y: P(x, y)) and a in A) and P(a, val(f, a))
+                  by both n22a, n20
+              n22c: (((forall x: x in A -> exists! y: P(x, y)) and a in A) and P(a, val(f, a)))
+                  and P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+                  by both n22b, n21
+              n22: val(f, a) = val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a)
+                  by apply lema_formula_valor_unico{x, y => P(x, y)}(A, a, val(f, a),
+                      val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a)), n22c
+            n23: a in dom(f)
+                -> val(f, a) = val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a)
+                by intro b16b
+          n24: forall a: a in dom(f)
+              -> val(f, a) = val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a)
+              by intro b16a
+          n25a: fun(f) and fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+              by both n13, n7
+          n25b: (fun(f) and fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))))
+              and dom(f) = dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+              by both n25a, n15
+          n25c: ((fun(f) and fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))))
+              and dom(f) = dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))))
+              and (forall a: a in dom(f)
+              -> val(f, a) = val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+              by both n25b, n24
+          n25: f = sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+              by apply teo_ext_funciones(f,
+                  sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))), n25c
+        n26: app(f, A, B) and (forall a: a in A -> P(a, val(f, a)))
+            -> f = sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+            by intro b9b
+      n27: forall f: app(f, A, B) and (forall a: a in A -> P(a, val(f, a)))
+          -> f = sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          by intro b9a
+      n28: app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B)
+          and (forall a: a in A
+          -> P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a)))
+          by both n4, n5
+      n29: (app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B)
+          and (forall a: a in A
+          -> P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))))
+          and (forall f: app(f, A, B) and (forall a: a in A -> P(a, val(f, a)))
+          -> f = sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          by both n28, n27
+      n30: exists! f: app(f, A, B) and (forall a: a in A -> P(a, val(f, a)))
+          by witness sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) for n29
+    n31: (forall x: x in A -> exists! y: P(x, y)) and (forall x, y: x in A and P(x, y) -> y in B)
+        -> exists! f: app(f, A, B) and (forall a: a in A -> P(a, val(f, a)))
+        by intro b1b
+qed by intro b1a

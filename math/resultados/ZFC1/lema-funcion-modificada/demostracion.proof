@@ -1,0 +1,61 @@
+# lema:funcion-modificada
+# Lema
+theorem lema_funcion_modificada: forall i, K, b: i in dom(K) -> exists g:
+    ((fun(g) and dom(g) = dom(K)) and val(g, i) = b)
+    and (forall j: j in dom(K) and j != i -> val(g, j) = val(K, j))
+proof
+  box b1a: let i, K, b
+    box b1b: assume n1: i in dom(K)
+      box b2a: let x
+        n2: exists! y: x = i and y = b or x != i and y = val(K, x)
+            by lema_existe_unico_casos{x = i}(b, val(K, x))
+        box b3a: assume n3a: x in dom(K)
+          n3b: exists! y: x = i and y = b or x != i and y = val(K, x)  by n2
+        n3: x in dom(K) -> exists! y: x = i and y = b or x != i and y = val(K, x)  by intro b3a
+      n4: forall x: x in dom(K) -> exists! y: x = i and y = b or x != i and y = val(K, x)  by intro b2a
+      n5: exists g: (fun(g) and dom(g) = dom(K))
+          and (forall x: x in dom(K) -> x = i and val(g, x) = b or x != i and val(g, x) = val(K, x))
+          by apply teo_reemplazo_funcion{x, y => x = i and y = b or x != i and y = val(K, x)}(dom(K)), n4
+      box b6a: let g; assume n6: (fun(g) and dom(g) = dom(K))
+          and (forall x: x in dom(K) -> x = i and val(g, x) = b or x != i and val(g, x) = val(K, x))
+        n7: forall x: x in dom(K) -> x = i and val(g, x) = b or x != i and val(g, x) = val(K, x)  by part n6
+        n8: i in dom(K) -> i = i and val(g, i) = b or i != i and val(g, i) = val(K, i)  by n7(i)
+        n9: i = i                                             by refl
+        n10a: i = i and val(g, i) = b or i != i and val(g, i) = val(K, i)  by apply n8, n1
+        box b10a: assume n10b: i = i and val(g, i) = b
+          n10c: val(g, i) = b                                 by part n10b
+        box b10b: assume n10d: i != i and val(g, i) = val(K, i)
+          n10e: i != i                                        by part n10d
+          n10f: false                                         by apply n10e, n9
+          n10g: val(g, i) = b                                 by absurd n10f
+        n10: val(g, i) = b                                    by cases n10a, b10a, b10b
+        box b11a: let j
+          box b11b: assume n11: j in dom(K) and j != i
+            n12: j in dom(K) -> j = i and val(g, j) = b or j != i and val(g, j) = val(K, j)  by n7(j)
+            n13a: j in dom(K)                                 by part n11
+            n13b: j = i and val(g, j) = b or j != i and val(g, j) = val(K, j)  by apply n12, n13a
+            n13c: j != i                                      by part n11
+            box b13a: assume n13d: j = i and val(g, j) = b
+              n13e: j = i                                     by part n13d
+              n13f: false                                     by apply n13c, n13e
+              n13g: val(g, j) = val(K, j)                     by absurd n13f
+            box b13b: assume n13h: j != i and val(g, j) = val(K, j)
+              n13i: val(g, j) = val(K, j)                     by part n13h
+            n13: val(g, j) = val(K, j)                        by cases n13b, b13a, b13b
+          n14: j in dom(K) and j != i -> val(g, j) = val(K, j)  by intro b11b
+        n15: forall j: j in dom(K) and j != i -> val(g, j) = val(K, j)  by intro b11a
+        n16a: fun(g) and dom(g) = dom(K)                      by part n6
+        n16b: (fun(g) and dom(g) = dom(K)) and val(g, i) = b  by both n16a, n10
+        n16: ((fun(g) and dom(g) = dom(K)) and val(g, i) = b)
+            and (forall j: j in dom(K) and j != i -> val(g, j) = val(K, j))
+            by both n16b, n15
+        n17: exists g: ((fun(g) and dom(g) = dom(K)) and val(g, i) = b)
+            and (forall j: j in dom(K) and j != i -> val(g, j) = val(K, j))
+            by witness g for n16
+      n18: exists g: ((fun(g) and dom(g) = dom(K)) and val(g, i) = b)
+          and (forall j: j in dom(K) and j != i -> val(g, j) = val(K, j))
+          by obtain n5, b6a
+    n19: i in dom(K) -> exists g: ((fun(g) and dom(g) = dom(K)) and val(g, i) = b)
+        and (forall j: j in dom(K) and j != i -> val(g, j) = val(K, j))
+        by intro b1b
+qed by intro b1a

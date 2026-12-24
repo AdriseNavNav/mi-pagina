@@ -1,0 +1,36 @@
+# prop:par-en-producto
+# Proposición
+theorem prop_par_en_producto: forall A, B, a, b: tuple(a, b) in prod(A, B) <-> a in A and b in B
+proof
+  box b1_22: let A, B, a, b
+    n1: tuple(a, b) in prod(A, B) <-> exists x, y: (x in A and y in B) and tuple(a, b) = tuple(x, y)
+        by prop_producto_elementos(A, B, tuple(a, b))
+    box b2_15: assume n2: exists x, y: (x in A and y in B) and tuple(a, b) = tuple(x, y)
+      box b3_14: let x; assume n3: exists y: (x in A and y in B) and tuple(a, b) = tuple(x, y)
+        box b4_13: let y; assume n4: (x in A and y in B) and tuple(a, b) = tuple(x, y)
+          n5: x in A                                          by part n4
+          n6: y in B                                          by part n4
+          n7: tuple(a, b) = tuple(x, y)                       by part n4
+          n8: a = x and b = y                                 by apply teo_par_ordenado(a, b, x, y), n7
+          n9: a = x                                           by part n8
+          n10: b = y                                          by part n8
+          n11: a in A                                         by rewrite n9, n5
+          n12: b in B                                         by rewrite n10, n6
+          n13: a in A and b in B                              by both n11, n12
+        n14: a in A and b in B                                by obtain n3, b4_13
+      n15: a in A and b in B                                  by obtain n2, b3_14
+    box b16_20: assume n16: a in A and b in B
+      n17: tuple(a, b) = tuple(a, b)                          by refl
+      n18: (a in A and b in B) and tuple(a, b) = tuple(a, b)    by both n16, n17
+      n19: exists y: (a in A and y in B) and tuple(a, b) = tuple(a, y)    by witness b for n18
+      n20: exists x, y: (x in A and y in B) and tuple(a, b) = tuple(x, y)    by witness a for n19
+    n21: (exists x, y: (x in A and y in B) and tuple(a, b) = tuple(x, y)) <-> a in A and b in B
+        by iff b2_15, b16_20
+    box b22a: assume n22b: tuple(a, b) in prod(A, B)
+      n22c: exists x, y: (x in A and y in B) and tuple(a, b) = tuple(x, y)    by apply n1, n22b
+      n22d: a in A and b in B                                 by apply n21, n22c
+    box b22e: assume n22f: a in A and b in B
+      n22g: exists x, y: (x in A and y in B) and tuple(a, b) = tuple(x, y)    by apply n21, n22f
+      n22h: tuple(a, b) in prod(A, B)                         by apply n1, n22g
+    n22: tuple(a, b) in prod(A, B) <-> a in A and b in B      by iff b22a, b22e
+qed by intro b1_22

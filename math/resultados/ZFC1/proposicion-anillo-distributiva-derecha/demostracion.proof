@@ -1,0 +1,47 @@
+# prop:anillo-distributiva-derecha
+# Proposición
+theorem prop_anillo_distributiva_derecha: forall A, mas_A, por_A, cero_A, uno_A, x, y, z:
+    ((anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A) and z in A
+    -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+    tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, y, z
+    box b1b: assume n1: ((anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A) and z in A
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2b: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2c: x in A                                             by part n1
+      n2d: grupo(A, mas_A, cero_A) and x in A                 by both n2b, n2c
+      n2e: y in A                                             by part n1
+      n2f: (grupo(A, mas_A, cero_A) and x in A) and y in A    by both n2d, n2e
+      n2g: val(mas_A, tuple(x, y)) in A                       by apply prop_grupo_suma(A, mas_A, cero_A, x, y), n2f
+      n2h: anillo(A, mas_A, por_A, cero_A, uno_A) and val(mas_A, tuple(x, y)) in A  by both n2a, n2g
+      n2i: z in A                                             by part n1
+      n2j: (anillo(A, mas_A, por_A, cero_A, uno_A) and val(mas_A, tuple(x, y)) in A) and z in A
+          by both n2h, n2i
+      n2: val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(por_A, tuple(z, val(mas_A, tuple(x, y))))
+          by apply prop_anillo_conmutativa(A, mas_A, por_A, cero_A, uno_A, val(mas_A, tuple(x, y)), z), n2j
+      n3a: anillo(A, mas_A, por_A, cero_A, uno_A) and z in A  by both n2a, n2i
+      n3b: (anillo(A, mas_A, por_A, cero_A, uno_A) and z in A) and x in A  by both n3a, n2c
+      n3c: ((anillo(A, mas_A, por_A, cero_A, uno_A) and z in A) and x in A) and y in A  by both n3b, n2e
+      n3: val(por_A, tuple(z, val(mas_A, tuple(x, y)))) = val(mas_A,
+          tuple(val(por_A, tuple(z, x)), val(por_A, tuple(z, y))))
+          by apply prop_anillo_distributiva(A, mas_A, por_A, cero_A, uno_A, z, x, y), n3c
+      n4: val(por_A, tuple(z, x)) = val(por_A, tuple(x, z))
+          by apply prop_anillo_conmutativa(A, mas_A, por_A, cero_A, uno_A, z, x), n3b
+      n5a: (anillo(A, mas_A, por_A, cero_A, uno_A) and z in A) and y in A  by both n3a, n2e
+      n5: val(por_A, tuple(z, y)) = val(por_A, tuple(y, z))
+          by apply prop_anillo_conmutativa(A, mas_A, por_A, cero_A, uno_A, z, y), n5a
+      n6a: val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(val(por_A, tuple(z, x)), val(por_A, tuple(z, y))))
+          by rewrite n3, n2
+      n6b: val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(val(por_A, tuple(x, z)), val(por_A, tuple(z, y))))
+          by rewrite n4, n6a
+      n6: val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+          tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+          by rewrite n5, n6b
+    n7: ((anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and y in A) and z in A
+        -> val(por_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+        tuple(val(por_A, tuple(x, z)), val(por_A, tuple(y, z))))
+        by intro b1b
+qed by intro b1a

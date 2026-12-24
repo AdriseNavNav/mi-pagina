@@ -1,0 +1,108 @@
+# prop:limite-subsucesion
+# Proposición
+theorem prop_limite_subsucesion: forall x, L, g, z:
+    (((converge(x, L) and app(g, omega, omega)) and (forall k: k in omega -> val(g, k) < val(g, suc(k))))
+    and app(z, omega, RR)) and (forall n: n in omega -> val(z, n) = val(x, val(g, n))) -> converge(z, L)
+proof
+  box b1a: let x, L, g, z
+    box b1b: assume n1:
+        (((converge(x, L) and app(g, omega, omega))
+        and (forall k: k in omega -> val(g, k) < val(g, suc(k)))) and app(z, omega, RR))
+        and (forall n: n in omega -> val(z, n) = val(x, val(g, n)))
+      n2: converge(x, L)                                      by part n1
+      n3a: app(g, omega, omega)                               by part n1
+      n3b: forall k: k in omega -> val(g, k) < val(g, suc(k))  by part n1
+      n3: app(g, omega, omega) and (forall k: k in omega -> val(g, k) < val(g, suc(k)))  by both n3a, n3b
+      n4: app(g, omega, omega)                                by n3a
+      n5: app(z, omega, RR)                                   by part n1
+      n6: forall n: n in omega -> val(z, n) = val(x, val(g, n))  by part n1
+      n7: forall n: n in omega -> n <= val(g, n)              by apply lema_subsucesion_crece(g), n3
+      box b8a: let epsilon
+        box b8b: assume n8: tuple(cero_RR, epsilon) in menor_RR
+          n9a: converge(x, L) and tuple(cero_RR, epsilon) in menor_RR  by both n2, n8
+          n9: exists N: N in omega
+              and (forall n: n in omega -> N <= n
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(val(x, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR)
+              by apply lema_limite_cerca(x, L, epsilon), n9a
+          box b10a: let N; assume n10: N in omega
+              and (forall n: n in omega -> N <= n
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(val(x, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR)
+            n11: N in omega                                   by part n10
+            n12: forall n: n in omega -> N <= n
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(val(x, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR
+                by part n10
+            box b13a: let n
+              box b13b: assume n13: n in omega
+                box b14a: assume n14: N <= n
+                  n15: n in omega -> n <= val(g, n)           by n7(n)
+                  n16: n <= val(g, n)                         by apply n15, n13
+                  n17a: app(g, omega, omega) and n in omega   by both n3a, n13
+                  n17: val(g, n) in omega                     by apply prop_aplicacion_valor(g, omega, omega, n), n17a
+                  n18: N <= val(g, n)                         by apply aux_nat_tr_d(val(g, n), N, n), n17, n14, n16
+                  n19: val(g, n) in omega -> N <= val(g, n)
+                      -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                      val(mas_RR, tuple(val(x, val(g, n)), opuesto(RR, mas_RR, cero_RR, L)))),
+                      epsilon) in menor_RR
+                      by n12(val(g, n))
+                  n20: tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                      val(mas_RR, tuple(val(x, val(g, n)), opuesto(RR, mas_RR, cero_RR, L)))),
+                      epsilon) in menor_RR
+                      by apply n19, n17, n18
+                  n21: n in omega -> val(z, n) = val(x, val(g, n))  by n6(n)
+                  n22: val(z, n) = val(x, val(g, n))          by apply n21, n13
+                  n23: tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                      val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR
+                      by rewrite n22, n20
+                n24: N <= n -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                    val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR
+                    by intro b14a
+              n25: n in omega -> N <= n
+                  -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                  val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR
+                  by intro b13b
+            n26: forall n: n in omega -> N <= n
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR
+                by intro b13a
+            n27: N in omega
+                and (forall n: n in omega -> N <= n
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR)
+                by both n11, n26
+            n28: exists N: N in omega
+                and (forall n: n in omega -> N <= n
+                -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+                val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR)
+                by witness N for n27
+          n29: exists N: N in omega
+              and (forall n: n in omega -> N <= n
+              -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+              val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR)
+              by obtain n9, b10a
+        n30: tuple(cero_RR, epsilon) in menor_RR -> exists N: N in omega
+            and (forall n: n in omega -> N <= n
+            -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+            val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR)
+            by intro b8b
+      n31: forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> exists N: N in omega
+          and (forall n: n in omega -> N <= n
+          -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+          val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR)
+          by intro b8a
+      n32a: L in RR                                           by apply lema_limite_real(x, L), n2
+      n32b: app(z, omega, RR) and L in RR                     by both n5, n32a
+      n32c: (app(z, omega, RR) and L in RR)
+          and (forall epsilon: tuple(cero_RR, epsilon) in menor_RR -> exists N: N in omega
+          and (forall n: n in omega -> N <= n
+          -> tuple(abs(RR, mas_RR, cero_RR, menor_RR,
+          val(mas_RR, tuple(val(z, n), opuesto(RR, mas_RR, cero_RR, L)))), epsilon) in menor_RR))
+          by both n32b, n31
+      n32: converge(z, L)                                     by apply lema_limite_de_cerca(z, L), n32c
+    n33: (((converge(x, L) and app(g, omega, omega))
+        and (forall k: k in omega -> val(g, k) < val(g, suc(k)))) and app(z, omega, RR))
+        and (forall n: n in omega -> val(z, n) = val(x, val(g, n))) -> converge(z, L)
+        by intro b1b
+qed by intro b1a

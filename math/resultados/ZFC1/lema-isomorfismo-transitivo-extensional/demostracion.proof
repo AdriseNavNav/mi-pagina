@@ -1,0 +1,38 @@
+# lema:isomorfismo-transitivo-extensional
+# Lema
+theorem lema_isomorfismo_transitivo_extensional: forall M, h, A, R: trans(M)
+    and isomorfismo(h, A, R, M, pert(M)) -> extensional(R, A)
+proof
+  box b1a: let M, h, A, R
+    box b1b: assume n1: trans(M) and isomorfismo(h, A, R, M, pert(M))
+      n2: isomorfismo(h, A, R, M, pert(M))                    by part n1
+      n3: colapso(h, A, R)                                    by apply lema_isomorfismo_es_colapso(M, h, A, R), n1
+      n4: iny(h) and im(h) = M                                by apply lema_iso_inyectiva(h, A, R, M, pert(M)), n2
+      n5: iny(h)                                              by part n4
+      n6: fun(h) and dom(h) = A                               by apply lema_colapso_funcion(h, A, R), n3
+      n7: fun(h)                                              by part n6
+      n8: dom(h) = A                                          by part n6
+      n9: forall a, c: (a in dom(h) and c in dom(h)) and val(h, a) = val(h, c) -> a = c
+          by apply prop_inyectiva_valores(h), n7, n5
+      box b10a: let a, b
+        box b10b: assume n10: (a in A and b in A) and pred(A, a, R) = pred(A, b, R)
+          n11: a in A                                         by part n10
+          n12: b in A                                         by part n10
+          n13: pred(A, a, R) = pred(A, b, R)                  by part n10
+          n14a: colapso(h, A, R) and a in A                   by both n3, n11
+          n14: val(h, a) = im(restr(h, pred(A, a, R)))        by apply lema_colapso_valor(h, A, R, a), n14a
+          n15a: colapso(h, A, R) and b in A                   by both n3, n12
+          n15: val(h, b) = im(restr(h, pred(A, b, R)))        by apply lema_colapso_valor(h, A, R, b), n15a
+          n16: val(h, a) = im(restr(h, pred(A, b, R)))        by rewrite n13, n14
+          n17: val(h, a) = val(h, b)                          by rewrite n15, n16
+          n18: a in dom(h)                                    by rewrite n8, n11
+          n19: b in dom(h)                                    by rewrite n8, n12
+          n20: (a in dom(h) and b in dom(h)) and val(h, a) = val(h, b) -> a = b  by n9(a, b)
+          n21a: a in dom(h) and b in dom(h)                   by both n18, n19
+          n21b: (a in dom(h) and b in dom(h)) and val(h, a) = val(h, b)  by both n21a, n17
+          n21: a = b                                          by apply n20, n21b
+        n22: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b  by intro b10b
+      n23: forall a, b: (a in A and b in A) and pred(A, a, R) = pred(A, b, R) -> a = b  by intro b10a
+      n24: extensional(R, A)                                  by apply def extensional(R, A), n23
+    n25: trans(M) and isomorfismo(h, A, R, M, pert(M)) -> extensional(R, A)  by intro b1b
+qed by intro b1a

@@ -1,0 +1,64 @@
+# lema:sin-cardinal-intermedio
+# Lema
+theorem lema_sin_cardinal_intermedio: forall A, B: dominado_est(A, B)
+    and (forall X: X subset B -> dominado(X, A) or equip(X, B)) -> card(B) = hartogs(card(A))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: dominado_est(A, B) and (forall X: X subset B -> dominado(X, A) or equip(X, B))
+      n2: dominado_est(A, B)                                  by part n1
+      n3: forall X: X subset B -> dominado(X, A) or equip(X, B)  by part n1
+      n4: card(A) < card(B)                                   by apply teo_cardinales_menor(A, B), n2
+      n5: cardinal(card(A))                                   by prop_cardinal_de_conjunto_es_cardinal(A)
+      n6: cardinal(card(B))                                   by prop_cardinal_de_conjunto_es_cardinal(B)
+      n7: ordinal(card(B))                                    by apply prop_cardinal_es_ordinal(card(B)), n6
+      n8a: cardinal(card(B)) and card(A) < card(B)            by both n6, n4
+      n8: hartogs(card(A)) <= card(B)                         by apply prop_cardinal_siguiente_minimo(card(B), card(A)), n8a
+      n9a: ordinal(card(B)) and hartogs(card(A)) <= card(B)   by both n7, n8
+      n9: dominado(hartogs(card(A)), card(B))
+          by apply lema_menor_igual_dominado(card(B), hartogs(card(A))), n9a
+      n10: equip(B, card(B))                                  by teo_equipotente_a_su_cardinal(B)
+      n11: equip(card(B), B)                                  by apply prop_equipotencia_simetrica(B, card(B)), n10
+      n12: dominado(card(B), B)                               by apply prop_equipotencia_dominacion(card(B), B), n11
+      n13a: dominado(hartogs(card(A)), card(B)) and dominado(card(B), B)  by both n9, n12
+      n13: dominado(hartogs(card(A)), B)
+          by apply prop_dominacion_transitiva(hartogs(card(A)), card(B), B), n13a
+      n14: exists g: app(g, hartogs(card(A)), B) and iny(g)   by apply def dominado(hartogs(card(A)), B), n13
+      box b15a: let g; assume n15: app(g, hartogs(card(A)), B) and iny(g)
+        n16: app(g, hartogs(card(A)), B)                      by part n15
+        n17: biy(g, hartogs(card(A)), im(g))                  by apply lema_inyectiva_imagen(g, hartogs(card(A)), B), n15
+        n18: exists f: biy(f, hartogs(card(A)), im(g))        by witness g for n17
+        n19: equip(hartogs(card(A)), im(g))                   by apply def equip(hartogs(card(A)), im(g)), n18
+        n20: (fun(g) and dom(g) = hartogs(card(A))) and im(g) subset B
+            by apply def app(g, hartogs(card(A)), B), n16
+        n21: im(g) subset B                                   by part n20
+        n22: im(g) subset B -> dominado(im(g), A) or equip(im(g), B)  by n3(im(g))
+        n23: dominado(im(g), A) or equip(im(g), B)            by apply n22, n21
+        box b24a: assume n24: dominado(im(g), A)
+          n25: dominado(hartogs(card(A)), im(g))
+              by apply prop_equipotencia_dominacion(hartogs(card(A)), im(g)), n19
+          n26a: dominado(hartogs(card(A)), im(g)) and dominado(im(g), A)  by both n25, n24
+          n26: dominado(hartogs(card(A)), A)
+              by apply prop_dominacion_transitiva(hartogs(card(A)), im(g), A), n26a
+          n27: equip(A, card(A))                              by teo_equipotente_a_su_cardinal(A)
+          n28: dominado(A, card(A))                           by apply prop_equipotencia_dominacion(A, card(A)), n27
+          n29a: dominado(hartogs(card(A)), A) and dominado(A, card(A))  by both n26, n28
+          n29: dominado(hartogs(card(A)), card(A))
+              by apply prop_dominacion_transitiva(hartogs(card(A)), A, card(A)), n29a
+          n30: not dominado(hartogs(card(A)), card(A))        by teo_hartogs(card(A))
+          n31: false                                          by apply n30, n29
+          n32: card(B) = hartogs(card(A))                     by absurd n31
+        box b33a: assume n33: equip(im(g), B)
+          n34a: equip(hartogs(card(A)), im(g)) and equip(im(g), B)  by both n19, n33
+          n34: equip(hartogs(card(A)), B)
+              by apply prop_equipotencia_transitiva(hartogs(card(A)), im(g), B), n34a
+          n35: equip(B, hartogs(card(A)))                     by apply prop_equipotencia_simetrica(hartogs(card(A)), B), n34
+          n36: cardinal(hartogs(card(A)))                     by prop_hartogs_es_cardinal(card(A))
+          n37a: cardinal(hartogs(card(A))) and equip(B, hartogs(card(A)))  by both n36, n35
+          n37: card(B) = hartogs(card(A))
+              by apply prop_cardinal_de_conjunto_caracterizacion(hartogs(card(A)), B), n37a
+        n38: card(B) = hartogs(card(A))                       by cases n23, b24a, b33a
+      n39: card(B) = hartogs(card(A))                         by obtain n14, b15a
+    n40: dominado_est(A, B) and (forall X: X subset B -> dominado(X, A) or equip(X, B))
+        -> card(B) = hartogs(card(A))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,39 @@
+# prop:iterada-sucesor
+# Proposición
+theorem prop_iterada_sucesor: forall g, A, e, s, n:
+    ((app(g, prod(A, A), A) and e in A) and app(s, omega, A)) and n in omega
+    -> iterada(A, g, e, s, suc(n)) = val(g, tuple(iterada(A, g, e, s, n), val(s, n)))
+proof
+  box b1a: let g, A, e, s, n
+    box b1b: assume n1: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A)) and n in omega
+      n2: (app(g, prod(A, A), A) and e in A) and app(s, omega, A)  by part n1
+      n3: n in omega                                          by part n1
+      n4: exists! P: (app(P, omega, A) and val(P, 0) = e)
+          and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+          by apply teo_operacion_iterada(g, A, e, s), n2
+      box b5a: let P; assume n5:
+          ((app(P, omega, A) and val(P, 0) = e)
+          and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k)))))
+          and (forall Q: (app(Q, omega, A) and val(Q, 0) = e)
+          and (forall k: k in omega -> val(Q, suc(k)) = val(g, tuple(val(Q, k), val(s, k)))) -> Q = P)
+        n6: (app(P, omega, A) and val(P, 0) = e)
+            and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k))))
+            by part n5
+        n7a: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A))
+            and ((app(P, omega, A) and val(P, 0) = e)
+            and (forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k)))))
+            by both n2, n6
+        n7: iterada(A, g, e, s, suc(n)) = val(P, suc(n))
+            by apply lema_iterada_valor(g, A, e, s, P, suc(n)), n7a
+        n8: iterada(A, g, e, s, n) = val(P, n)                by apply lema_iterada_valor(g, A, e, s, P, n), n7a
+        n9: forall k: k in omega -> val(P, suc(k)) = val(g, tuple(val(P, k), val(s, k)))  by part n5
+        n10: n in omega -> val(P, suc(n)) = val(g, tuple(val(P, n), val(s, n)))  by n9(n)
+        n11: val(P, suc(n)) = val(g, tuple(val(P, n), val(s, n)))  by apply n10, n3
+        n12a: iterada(A, g, e, s, suc(n)) = val(g, tuple(val(P, n), val(s, n)))  by rewrite n11, n7
+        n12: iterada(A, g, e, s, suc(n)) = val(g, tuple(iterada(A, g, e, s, n), val(s, n)))
+            by rewrite n8, n12a
+      n13: iterada(A, g, e, s, suc(n)) = val(g, tuple(iterada(A, g, e, s, n), val(s, n)))  by obtain n4, b5a
+    n14: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A)) and n in omega
+        -> iterada(A, g, e, s, suc(n)) = val(g, tuple(iterada(A, g, e, s, n), val(s, n)))
+        by intro b1b
+qed by intro b1a

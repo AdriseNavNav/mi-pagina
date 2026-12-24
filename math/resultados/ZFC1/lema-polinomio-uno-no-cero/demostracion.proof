@@ -1,0 +1,51 @@
+# lema:polinomio-uno-no-cero
+# Lema
+theorem lema_polinomio_uno_no_cero: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P:
+    anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) -> uno_P != cero_P
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2b: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2: uno_A in A                                          by part n2b
+      n3a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n3: uno_P = monomio(A, cero_A, uno_A, 0)
+          by apply prop_polinomio_uno(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A), n3a
+      n4a: grupo(A, mas_A, cero_A)                            by part n2b
+      n4b: grupo(A, mas_A, cero_A) and uno_A in A             by both n4a, n2
+      n4c: (grupo(A, mas_A, cero_A) and uno_A in A) and 0 in omega  by both n4b, prop_cero_en_omega
+      n4: val(monomio(A, cero_A, uno_A, 0), 0) = uno_A
+          by apply prop_monomio_valor(A, mas_A, cero_A, uno_A, 0), n4c
+      n5a: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n4a, n3a
+      n5b: 0 in omega                                         by part n4c
+      n5c: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and 0 in omega
+          by both n5a, n5b
+      n5: val(cero_P, 0) = cero_A
+          by apply prop_polinomio_cero_valor(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+              uno_A, 0), n5c
+      n6: uno_A != cero_A                                     by part n2b
+      box b7a: assume n7: uno_P = cero_P
+        n8a: val(uno_P, 0) = cero_A                           by rewrite n7, n5
+        n8b: val(monomio(A, cero_A, uno_A, 0), 0) = cero_A    by rewrite n3, n8a
+        n8: uno_A = cero_A                                    by rewrite n4, n8b
+        n9: false                                             by apply n6, n8
+      n10: uno_P != cero_P                                    by intro b7a
+    n11: anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) -> uno_P != cero_P
+        by intro b1b
+qed by intro b1a

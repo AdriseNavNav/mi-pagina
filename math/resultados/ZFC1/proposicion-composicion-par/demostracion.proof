@@ -1,0 +1,57 @@
+# prop:composicion-par
+# Proposición
+theorem prop_composicion_par: forall Q, R, a, c: tuple(a, c) in comp(Q, R) <-> exists b: tuple(a, b) in R
+    and tuple(b, c) in Q
+proof
+  box b1a: let Q, R, a, c
+    n1: comp(Q, R) = sep{p => exists a, b, c: (tuple(a, b) in R and tuple(b, c) in Q)
+        and p = tuple(a, c)}(prod(dom(R), im(Q)))
+        by def comp(Q, R)
+    n2: tuple(a, c) in sep{p => exists a', b, c': (tuple(a', b) in R and tuple(b, c') in Q)
+        and p = tuple(a', c')}(prod(dom(R), im(Q))) <-> tuple(a, c) in prod(dom(R), im(Q))
+        and (exists a', b, c': (tuple(a', b) in R and tuple(b, c') in Q) and tuple(a, c) = tuple(a', c'))
+        by prop_separacion_elementos{x => exists a, b, c: (tuple(a, b) in R and tuple(b, c) in Q)
+            and x = tuple(a, c)}(prod(dom(R), im(Q)), tuple(a, c))
+    n3: tuple(a, c) in comp(Q, R) <-> tuple(a, c) in prod(dom(R), im(Q))
+        and (exists a', b, c': (tuple(a', b) in R and tuple(b, c') in Q) and tuple(a, c) = tuple(a', c'))
+        by rewrite n1, n2
+    box b4a: assume n4: tuple(a, c) in comp(Q, R)
+      n5a: tuple(a, c) in prod(dom(R), im(Q))
+          and (exists a', b, c': (tuple(a', b) in R and tuple(b, c') in Q) and tuple(a, c) = tuple(a', c'))
+          by apply n3, n4
+      n5: exists a', b, c': (tuple(a', b) in R and tuple(b, c') in Q) and tuple(a, c) = tuple(a', c')
+          by part n5a
+      box b6a: let x, y, z; assume n6: (tuple(x, y) in R and tuple(y, z) in Q) and tuple(a, c) = tuple(x, z)
+        n7: tuple(x, y) in R                                  by part n6
+        n8: tuple(y, z) in Q                                  by part n6
+        n9: tuple(a, c) = tuple(x, z)                         by part n6
+        n10: a = x and c = z                                  by apply teo_par_ordenado(a, c, x, z), n9
+        n11: a = x                                            by part n10
+        n12: c = z                                            by part n10
+        n13: tuple(a, y) in R                                 by rewrite n11, n7
+        n14: tuple(y, c) in Q                                 by rewrite n12, n8
+        n15: tuple(a, y) in R and tuple(y, c) in Q            by both n13, n14
+        n16: exists b: tuple(a, b) in R and tuple(b, c) in Q  by witness y for n15
+      n17: exists b: tuple(a, b) in R and tuple(b, c) in Q    by obtain n5, b6a
+    box b18a: assume n18: exists b: tuple(a, b) in R and tuple(b, c) in Q
+      box b19a: let b; assume n19: tuple(a, b) in R and tuple(b, c) in Q
+        n20: tuple(a, b) in R                                 by part n19
+        n21: tuple(b, c) in Q                                 by part n19
+        n22: a in dom(R) and b in im(R)                       by apply prop_componentes_dominio_imagen(R, a, b), n20
+        n23: b in dom(Q) and c in im(Q)                       by apply prop_componentes_dominio_imagen(Q, b, c), n21
+        n24: a in dom(R)                                      by part n22
+        n25: c in im(Q)                                       by part n23
+        n26a: a in dom(R) and c in im(Q)                      by both n24, n25
+        n26: tuple(a, c) in prod(dom(R), im(Q))               by apply prop_par_en_producto(dom(R), im(Q), a, c), n26a
+        n27: tuple(a, c) = tuple(a, c)                        by refl
+        n28: (tuple(a, b) in R and tuple(b, c) in Q) and tuple(a, c) = tuple(a, c)  by both n19, n27
+        n29: exists a', b, c': (tuple(a', b) in R and tuple(b, c') in Q) and tuple(a, c) = tuple(a', c')
+            by witness a, b, c for n28
+        n30a: tuple(a, c) in prod(dom(R), im(Q))
+            and (exists a', b, c': (tuple(a', b) in R and tuple(b, c') in Q)
+            and tuple(a, c) = tuple(a', c'))
+            by both n26, n29
+        n30: tuple(a, c) in comp(Q, R)                        by apply n3, n30a
+      n31: tuple(a, c) in comp(Q, R)                          by obtain n18, b19a
+    n32: tuple(a, c) in comp(Q, R) <-> exists b: tuple(a, b) in R and tuple(b, c) in Q  by iff b4a, b18a
+qed by intro b1a

@@ -1,0 +1,63 @@
+# prop:potencia-omega-absorbe
+# Proposición
+theorem prop_potencia_omega_absorbe: forall delta, rho: ordinal(delta) and rho < pot_ord(omega, delta)
+    -> suma_ord(rho, pot_ord(omega, delta)) = pot_ord(omega, delta)
+proof
+  box b1a: let delta, rho
+    box b1b: assume n1: ordinal(delta) and rho < pot_ord(omega, delta)
+      n2: ordinal(delta)                                      by part n1
+      n3: rho < pot_ord(omega, delta)                         by part n1
+      n4: ordinal(omega)                                      by prop_omega_ordinal
+      n5a: ordinal(omega) and ordinal(delta)                  by both n4, n2
+      n5: ordinal(pot_ord(omega, delta))                      by apply prop_potencia_ordinal_cerrada(omega, delta), n5a
+      n6a: ordinal(pot_ord(omega, delta)) and rho < pot_ord(omega, delta)  by both n5, n3
+      n6: ordinal(rho)                                        by apply lema_menor_ordinal(pot_ord(omega, delta), rho), n6a
+      n7: 1 in omega                                          by prop_uno_en_omega
+      n8: 1 < omega                                           by apply def <(1, omega), n7
+      n9a: 0 <= 1                                             by apply aux_nat_cero(1), n7
+      n9: 0 < omega                                           by apply aux_odn_tr_md(omega, 0, 1), n4, n9a, n8
+      box b10a: assume n10a: not (rho = 0 or 0 < rho)
+        box b10b: assume n10b: rho = 0
+          n10c: rho = 0 or 0 < rho                            by either n10b
+          n10d: false                                         by apply n10a, n10c
+        n10e: rho != 0                                        by intro b10b
+        box b10c: assume n10f: 0 < rho
+          n10g: rho = 0 or 0 < rho                            by either n10f
+          n10h: false                                         by apply n10a, n10g
+        n10i: not 0 < rho                                     by intro b10c
+        n10j: 0 < rho                                         by apply aux_odn_pos(rho), n6, n10e
+        n10k: false                                           by apply n10i, n10j
+      n10: rho = 0 or 0 < rho                                 by contradiction b10a
+      box b11a: assume n11: rho = 0
+        n12: suma_ord(0, pot_ord(omega, delta)) = pot_ord(omega, delta)
+            by apply prop_suma_ordinal_cero_izquierda(pot_ord(omega, delta)), n5
+        n13: suma_ord(rho, pot_ord(omega, delta)) = pot_ord(omega, delta)  by rewrite n11, n12
+      box b14a: assume n14: 0 < rho
+        n15a: ordinal(omega) and 1 < omega                    by both n4, n8
+        n15b: (ordinal(omega) and 1 < omega) and ordinal(rho)  by both n15a, n6
+        n15c: ((ordinal(omega) and 1 < omega) and ordinal(rho)) and 0 < rho  by both n15b, n14
+        n15: exists! epsilon: (ordinal(epsilon) and pot_ord(omega, epsilon) <= rho)
+            and rho < pot_ord(omega, suc(epsilon))
+            by apply teo_logaritmo_ordinal(omega, rho), n15c
+        box b16a: let epsilon; assume n16:
+            ((ordinal(epsilon) and pot_ord(omega, epsilon) <= rho) and rho < pot_ord(omega, suc(epsilon)))
+            and (forall gamma: (ordinal(gamma) and pot_ord(omega, gamma) <= rho)
+            and rho < pot_ord(omega, suc(gamma)) -> gamma = epsilon)
+          n17: ordinal(epsilon)                               by part n16
+          n18: pot_ord(omega, epsilon) <= rho                 by part n16
+          n19: rho < pot_ord(omega, suc(epsilon))             by part n16
+          n20a: (ordinal(delta) and rho < pot_ord(omega, delta)) and ordinal(epsilon)  by both n1, n17
+          n20b: ((ordinal(delta) and rho < pot_ord(omega, delta)) and ordinal(epsilon))
+              and pot_ord(omega, epsilon) <= rho
+              by both n20a, n18
+          n20c: (((ordinal(delta) and rho < pot_ord(omega, delta)) and ordinal(epsilon))
+              and pot_ord(omega, epsilon) <= rho) and rho < pot_ord(omega, suc(epsilon))
+              by both n20b, n19
+          n20: suma_ord(rho, pot_ord(omega, delta)) = pot_ord(omega, delta)
+              by apply lema_potencia_omega_absorbe_exponente(delta, rho, epsilon), n20c
+        n21: suma_ord(rho, pot_ord(omega, delta)) = pot_ord(omega, delta)  by obtain n15, b16a
+      n22: suma_ord(rho, pot_ord(omega, delta)) = pot_ord(omega, delta)  by cases n10, b11a, b14a
+    n23: ordinal(delta) and rho < pot_ord(omega, delta)
+        -> suma_ord(rho, pot_ord(omega, delta)) = pot_ord(omega, delta)
+        by intro b1b
+qed by intro b1a

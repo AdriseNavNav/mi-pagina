@@ -1,0 +1,95 @@
+# lema:familia-sobre-cota
+# Lema
+theorem lema_familia_sobre_cota: forall A, F, C:
+    ((A in F and (forall C': (C' subset F and C' != empty) and cadena_inc(C') -> union(C') in F))
+    and C subset sep{x => A subset x}(F)) and cadena(C, rel_inc(sep{x => A subset x}(F))) -> exists c:
+    c in sep{x => A subset x}(F) and (forall x: x in C -> tuple(x, c) in rel_inc(sep{x' => A subset x'}(F)))
+proof
+  box b1a: let A, F, C
+    box b1b: assume n1:
+        ((A in F and (forall C': (C' subset F and C' != empty) and cadena_inc(C') -> union(C') in F))
+        and C subset sep{X => A subset X}(F)) and cadena(C, rel_inc(sep{X => A subset X}(F)))
+      n2: A in F                                              by part n1
+      n3: forall C: (C subset F and C != empty) and cadena_inc(C) -> union(C) in F  by part n1
+      n4: C subset sep{X => A subset X}(F)                    by part n1
+      n5: cadena(C, rel_inc(sep{X => A subset X}(F)))         by part n1
+      n6: forall z: z in C -> z in sep{X => A subset X}(F)
+          by apply def subset(C, sep{X => A subset X}(F)), n4
+      box b7a: let X
+        n7: X in sep{X => A subset X}(F) <-> X in F and A subset X
+            by prop_separacion_elementos{x => A subset x}(F, X)
+      n8: forall X: X in sep{X' => A subset X'}(F) <-> X in F and A subset X  by intro b7a
+      n9: C = empty or C != empty                             by ej_tercio_excluso{C = empty}
+      box b10a: assume n10: C = empty
+        n11: A subset A                                       by prop_inclusion_reflexiva(A)
+        n12: A in sep{X => A subset X}(F) <-> A in F and A subset A  by n8(A)
+        n13a: A in F and A subset A                           by both n2, n11
+        n13: A in sep{X => A subset X}(F)                     by apply n12, n13a
+        box b14a: let x
+          box b14b: assume n14: x in C
+            n15: x in empty                                   by rewrite n10, n14
+            n16: not x in empty                               by prop_vacio_sin_elementos(x)
+            n17a: false                                       by apply n16, n15
+            n17: tuple(x, A) in rel_inc(sep{X => A subset X}(F))  by absurd n17a
+          n18: x in C -> tuple(x, A) in rel_inc(sep{X => A subset X}(F))  by intro b14b
+        n19: forall x: x in C -> tuple(x, A) in rel_inc(sep{X => A subset X}(F))  by intro b14a
+        n20: A in sep{X => A subset X}(F)
+            and (forall x: x in C -> tuple(x, A) in rel_inc(sep{X => A subset X}(F)))
+            by both n13, n19
+        n21: exists c: c in sep{X => A subset X}(F)
+            and (forall x: x in C -> tuple(x, c) in rel_inc(sep{X => A subset X}(F)))
+            by witness A for n20
+      box b22a: assume n22: C != empty
+        n23: cadena_inc(C)                                    by apply lema_cadena_de_familia(C, sep{X => A subset X}(F)), n5
+        n24: sep{X => A subset X}(F) subset F                 by lema_separacion_contenida{x, y => A subset x}(F)
+        n25a: C subset sep{X => A subset X}(F) and sep{X => A subset X}(F) subset F  by both n4, n24
+        n25: C subset F                                       by apply prop_inclusion_transitiva(C, sep{X => A subset X}(F), F), n25a
+        n26: (C subset F and C != empty) and cadena_inc(C) -> union(C) in F  by n3(C)
+        n27a: C subset F and C != empty                       by both n25, n22
+        n27b: (C subset F and C != empty) and cadena_inc(C)   by both n27a, n23
+        n27: union(C) in F                                    by apply n26, n27b
+        n28: exists z: z in C                                 by apply prop_no_vacio(C), n22
+        box b29a: let z; assume n29: z in C
+          n30: z in C -> z in sep{X => A subset X}(F)         by n6(z)
+          n31: z in sep{X => A subset X}(F) <-> z in F and A subset z  by n8(z)
+          n32a: z in sep{X => A subset X}(F)                  by apply n30, n29
+          n32b: z in F and A subset z                         by apply n31, n32a
+          n32: A subset z                                     by part n32b
+          n33: z subset union(C)                              by apply prop_union_cota(C, z), n29
+          n34a: A subset z and z subset union(C)              by both n32, n33
+          n34: A subset union(C)                              by apply prop_inclusion_transitiva(A, z, union(C)), n34a
+        n35: A subset union(C)                                by obtain n28, b29a
+        n36: union(C) in sep{X => A subset X}(F) <-> union(C) in F and A subset union(C)  by n8(union(C))
+        n37a: union(C) in F and A subset union(C)             by both n27, n35
+        n37: union(C) in sep{X => A subset X}(F)              by apply n36, n37a
+        box b38a: let x
+          box b38b: assume n38: x in C
+            n39: x in C -> x in sep{X => A subset X}(F)       by n6(x)
+            n40: x subset union(C)                            by apply prop_union_cota(C, x), n38
+            n41: tuple(x, union(C)) in rel_inc(sep{X => A subset X}(F))
+                <-> (x in sep{X => A subset X}(F) and union(C) in sep{X => A subset X}(F))
+                and x subset union(C)
+                by prop_relacion_inclusion_par(x, union(C), sep{X => A subset X}(F))
+            n42a: x in sep{X => A subset X}(F)                by apply n39, n38
+            n42b: x in sep{X => A subset X}(F) and union(C) in sep{X => A subset X}(F)  by both n42a, n37
+            n42c: (x in sep{X => A subset X}(F) and union(C) in sep{X => A subset X}(F))
+                and x subset union(C)
+                by both n42b, n40
+            n42: tuple(x, union(C)) in rel_inc(sep{X => A subset X}(F))  by apply n41, n42c
+          n43: x in C -> tuple(x, union(C)) in rel_inc(sep{X => A subset X}(F))  by intro b38b
+        n44: forall x: x in C -> tuple(x, union(C)) in rel_inc(sep{X => A subset X}(F))  by intro b38a
+        n45: union(C) in sep{X => A subset X}(F)
+            and (forall x: x in C -> tuple(x, union(C)) in rel_inc(sep{X => A subset X}(F)))
+            by both n37, n44
+        n46: exists c: c in sep{X => A subset X}(F)
+            and (forall x: x in C -> tuple(x, c) in rel_inc(sep{X => A subset X}(F)))
+            by witness union(C) for n45
+      n47: exists c: c in sep{X => A subset X}(F)
+          and (forall x: x in C -> tuple(x, c) in rel_inc(sep{X => A subset X}(F)))
+          by cases n9, b10a, b22a
+    n48: ((A in F and (forall C': (C' subset F and C' != empty) and cadena_inc(C') -> union(C') in F))
+        and C subset sep{X => A subset X}(F)) and cadena(C, rel_inc(sep{X => A subset X}(F))) -> exists c:
+        c in sep{X => A subset X}(F)
+        and (forall x: x in C -> tuple(x, c) in rel_inc(sep{X => A subset X}(F)))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,51 @@
+# lema:restricciones-iguales
+# Lema
+theorem lema_restricciones_iguales: forall f, g, A:
+    (((fun(f) and fun(g)) and A subset dom(f)) and A subset dom(g))
+    and (forall x: x in A -> val(f, x) = val(g, x)) -> restr(f, A) = restr(g, A)
+proof
+  box b1a: let f, g, A
+    box b1b: assume n1: (((fun(f) and fun(g)) and A subset dom(f)) and A subset dom(g))
+        and (forall x: x in A -> val(f, x) = val(g, x))
+      n2: fun(f)                                              by part n1
+      n3: fun(g)                                              by part n1
+      n4: A subset dom(f)                                     by part n1
+      n5: A subset dom(g)                                     by part n1
+      n6: forall x: x in A -> val(f, x) = val(g, x)           by part n1
+      n7: fun(restr(f, A))                                    by apply prop_restriccion_funcion(f, A), n2
+      n8: fun(restr(g, A))                                    by apply prop_restriccion_funcion(g, A), n3
+      n9: dom(restr(f, A)) = A                                by apply lema_restriccion_dominio_parte(A, f), n4
+      n10: dom(restr(g, A)) = A                               by apply lema_restriccion_dominio_parte(A, g), n5
+      n11: dom(restr(f, A)) = dom(restr(g, A))                by rewrite n10, n9
+      n12: forall z: z in A -> z in dom(f)                    by apply def subset(A, dom(f)), n4
+      n13: forall z: z in A -> z in dom(g)                    by apply def subset(A, dom(g)), n5
+      box b14a: let a
+        box b14b: assume n14: a in dom(restr(f, A))
+          n15: a in A                                         by rewrite n9, n14
+          n16: a in A -> a in dom(f)                          by n12(a)
+          n17: a in A -> a in dom(g)                          by n13(a)
+          n18a: a in dom(f)                                   by apply n16, n15
+          n18b: fun(f) and a in dom(f)                        by both n2, n18a
+          n18: (fun(f) and a in dom(f)) and a in A            by both n18b, n15
+          n19a: a in dom(g)                                   by apply n17, n15
+          n19b: fun(g) and a in dom(g)                        by both n3, n19a
+          n19: (fun(g) and a in dom(g)) and a in A            by both n19b, n15
+          n20: val(restr(f, A), a) = val(f, a)                by apply prop_restriccion_valor(f, a, A), n18
+          n21: val(restr(g, A), a) = val(g, a)                by apply prop_restriccion_valor(g, a, A), n19
+          n22: a in A -> val(f, a) = val(g, a)                by n6(a)
+          n23: val(f, a) = val(g, a)                          by apply n22, n15
+          n24a: val(restr(f, A), a) = val(g, a)               by rewrite n23, n20
+          n24: val(restr(f, A), a) = val(restr(g, A), a)      by rewrite n21, n24a
+        n25: a in dom(restr(f, A)) -> val(restr(f, A), a) = val(restr(g, A), a)  by intro b14b
+      n26: forall a: a in dom(restr(f, A)) -> val(restr(f, A), a) = val(restr(g, A), a)  by intro b14a
+      n27a: fun(restr(f, A)) and fun(restr(g, A))             by both n7, n8
+      n27b: (fun(restr(f, A)) and fun(restr(g, A))) and dom(restr(f, A)) = dom(restr(g, A))
+          by both n27a, n11
+      n27: ((fun(restr(f, A)) and fun(restr(g, A))) and dom(restr(f, A)) = dom(restr(g, A)))
+          and (forall a: a in dom(restr(f, A)) -> val(restr(f, A), a) = val(restr(g, A), a))
+          by both n27b, n26
+      n28: restr(f, A) = restr(g, A)                          by apply teo_ext_funciones(restr(f, A), restr(g, A)), n27
+    n29: (((fun(f) and fun(g)) and A subset dom(f)) and A subset dom(g))
+        and (forall x: x in A -> val(f, x) = val(g, x)) -> restr(f, A) = restr(g, A)
+        by intro b1b
+qed by intro b1a

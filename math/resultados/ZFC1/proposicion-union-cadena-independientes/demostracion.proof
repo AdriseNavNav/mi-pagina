@@ -1,0 +1,96 @@
+# prop:union-cadena-independientes
+# Proposición
+theorem prop_union_cadena_independientes: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K,
+    C: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty)
+    and cadena_inc(C)) and (forall X: X in C -> lin_indep(X, V, mas_V, por_V, cero_V, K))
+    -> lin_indep(union(C), V, mas_V, por_V, cero_V, K)
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, C
+    box b1b: assume n1:
+        ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty)
+        and cadena_inc(C)) and (forall X: X in C -> lin_indep(X, V, mas_V, por_V, cero_V, K))
+      n2: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)  by part n1
+      n3: C != empty                                          by part n1
+      n4: cadena_inc(C)                                       by part n1
+      n5: forall X: X in C -> lin_indep(X, V, mas_V, por_V, cero_V, K)  by part n1
+      box b6a: let X
+        box b6b: assume n6: X in C
+          n7: X in C -> lin_indep(X, V, mas_V, por_V, cero_V, K)  by n5(X)
+          n8: lin_indep(X, V, mas_V, por_V, cero_V, K)        by apply n7, n6
+          n9: X subset V
+              and (forall x: x in X -> not x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x))))
+              by apply def lin_indep(X, V, mas_V, por_V, cero_V, K), n8
+          n10: X subset V                                     by part n9
+        n11: X in C -> X subset V                             by intro b6b
+      n12: forall X: X in C -> X subset V                     by intro b6a
+      n13: union(C) subset V                                  by apply prop_union_minima_general(C, V), n12
+      box b14a: let x
+        box b14b: assume n14: x in union(C)
+          n15: exists Y: Y in C and x in Y                    by apply prop_union_general_elementos(C, x), n14
+          box b16a: assume n16: x in generado(V, mas_V, por_V, cero_V, K, dif(union(C), pair(x, x)))
+            n17a: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty)
+                and cadena_inc(C)
+                by part n1
+            n17b: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty)
+                and cadena_inc(C)) and (forall X: X in C -> X subset V)
+                by both n17a, n12
+            n17c: (((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty)
+                and cadena_inc(C)) and (forall X: X in C -> X subset V))
+                and x in generado(V, mas_V, por_V, cero_V, K, dif(union(C), pair(x, x)))
+                by both n17b, n16
+            n17: exists X: X in C and x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))
+                by apply lema_generado_union_cadena(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K,
+                    uno_K, C, x, pair(x, x)), n17c
+            box b18a: let X; assume n18: X in C
+                and x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))
+              box b19a: let Y; assume n19: Y in C and x in Y
+                n20: X in C                                   by part n18
+                n21: Y in C                                   by part n19
+                n22a: cadena_inc(C) and X in C                by both n4, n20
+                n22b: (cadena_inc(C) and X in C) and Y in C   by both n22a, n21
+                n22: exists Z: (Z in C and X subset Z) and Y subset Z
+                    by apply lema_cadena_mayor(C, X, Y), n22b
+                box b23a: let Z; assume n23: (Z in C and X subset Z) and Y subset Z
+                  n24: X subset Z                             by part n23
+                  n25: x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))  by part n18
+                  n26a: X subset Z and x in generado(V, mas_V, por_V, cero_V, K, dif(X, pair(x, x)))
+                      by both n24, n25
+                  n26: x in generado(V, mas_V, por_V, cero_V, K, dif(Z, pair(x, x)))
+                      by apply lema_generado_en_mayor(X, Z, x, V, mas_V, por_V, cero_V, K, pair(x, x)), n26a
+                  n27: Y subset Z                             by part n23
+                  n28: forall z: z in Y -> z in Z             by apply def subset(Y, Z), n27
+                  n29: x in Y -> x in Z                       by n28(x)
+                  n30: Z in C -> lin_indep(Z, V, mas_V, por_V, cero_V, K)  by n5(Z)
+                  n31a: Z in C                                by part n23
+                  n31: lin_indep(Z, V, mas_V, por_V, cero_V, K)  by apply n30, n31a
+                  n32: Z subset V
+                      and (forall x: x in Z
+                      -> not x in generado(V, mas_V, por_V, cero_V, K, dif(Z, pair(x, x))))
+                      by apply def lin_indep(Z, V, mas_V, por_V, cero_V, K), n31
+                  n33: forall x: x in Z -> not x in generado(V, mas_V, por_V, cero_V, K, dif(Z, pair(x, x)))
+                      by part n32
+                  n34: x in Z -> not x in generado(V, mas_V, por_V, cero_V, K, dif(Z, pair(x, x)))
+                      by n33(x)
+                  n35a: x in Y                                by part n19
+                  n35b: x in Z                                by apply n29, n35a
+                  n35: false                                  by apply n34, n35b, n26
+                n36: false                                    by obtain n22, b23a
+              n37: false                                      by obtain n15, b19a
+            n38: false                                        by obtain n17, b18a
+          n39: not x in generado(V, mas_V, por_V, cero_V, K, dif(union(C), pair(x, x)))  by intro b16a
+        n40: x in union(C) -> not x in generado(V, mas_V, por_V, cero_V, K, dif(union(C), pair(x, x)))
+            by intro b14b
+      n41: forall x: x in union(C)
+          -> not x in generado(V, mas_V, por_V, cero_V, K, dif(union(C), pair(x, x)))
+          by intro b14a
+      n42: union(C) subset V
+          and (forall x: x in union(C)
+          -> not x in generado(V, mas_V, por_V, cero_V, K, dif(union(C), pair(x, x))))
+          by both n13, n41
+      n43: lin_indep(union(C), V, mas_V, por_V, cero_V, K)
+          by apply def lin_indep(union(C), V, mas_V, por_V, cero_V, K), n42
+    n44: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty)
+        and cadena_inc(C)) and (forall X: X in C -> lin_indep(X, V, mas_V, por_V, cero_V, K))
+        -> lin_indep(union(C), V, mas_V, por_V, cero_V, K)
+        by intro b1b
+qed by intro b1a

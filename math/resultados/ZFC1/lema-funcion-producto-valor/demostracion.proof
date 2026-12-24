@@ -1,0 +1,32 @@
+# lema:funcion-producto-valor
+# Lema
+theorem lema_funcion_producto_valor[P(_, _, _)]: forall X, Y, h, a, b:
+    ((forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x))) and a in X)
+    and b in Y -> P(a, b, val(h, tuple(a, b)))
+proof
+  box b1a: let X, Y, h, a, b
+    box b1b: assume n1:
+        ((forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x))) and a in X)
+        and b in Y
+      n2: forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x))  by part n1
+      n3a: a in X                                             by part n1
+      n3b: b in Y                                             by part n1
+      n3: a in X and b in Y                                   by both n3a, n3b
+      n4: tuple(a, b) in prod(X, Y)                           by apply prop_par_en_producto(X, Y, a, b), n3
+      n5: tuple(a, b) in prod(X, Y) -> exists u, v: tuple(a, b) = tuple(u, v)
+          and P(u, v, val(h, tuple(a, b)))
+          by n2(tuple(a, b))
+      n6: exists u, v: tuple(a, b) = tuple(u, v) and P(u, v, val(h, tuple(a, b)))  by apply n5, n4
+      box b7a: let u, v; assume n7: tuple(a, b) = tuple(u, v) and P(u, v, val(h, tuple(a, b)))
+        n8: tuple(a, b) = tuple(u, v)                         by part n7
+        n9: P(u, v, val(h, tuple(a, b)))                      by part n7
+        n10: a = u and b = v                                  by apply teo_par_ordenado(a, b, u, v), n8
+        n11: a = u                                            by part n10
+        n12: b = v                                            by part n10
+        n13: P(a, v, val(h, tuple(a, b)))                     by rewrite n11, n9
+        n14: P(a, b, val(h, tuple(a, b)))                     by rewrite n12, n13
+      n15: P(a, b, val(h, tuple(a, b)))                       by obtain n6, b7a
+    n16: ((forall x: x in prod(X, Y) -> exists u, v: x = tuple(u, v) and P(u, v, val(h, x))) and a in X)
+        and b in Y -> P(a, b, val(h, tuple(a, b)))
+        by intro b1b
+qed by intro b1a

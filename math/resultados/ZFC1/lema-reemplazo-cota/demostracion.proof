@@ -1,0 +1,37 @@
+# lema:reemplazo-cota
+# Lema
+theorem lema_reemplazo_cota[P(_, _)]: forall A, b: (forall x: x in A -> exists! y: P(x, y))
+    and (forall x: x in A -> exists y: y in b and P(x, y)) -> forall x, y: x in A and P(x, y) -> y in b
+proof
+  box b1_26: let A, b
+    box b1_25: assume n1: (forall x: x in A -> exists! y: P(x, y))
+        and (forall x: x in A -> exists y: y in b and P(x, y))
+      n2: forall x: x in A -> exists! y: P(x, y)              by part n1
+      n3: forall x: x in A -> exists y: y in b and P(x, y)    by part n1
+      box b4_24: let u, v
+        box b4_23: assume n4: u in A and P(u, v)
+          n5: u in A                                          by part n4
+          n6: P(u, v)                                         by part n4
+          n7: u in A -> exists y: y in b and P(u, y)          by n3(u)
+          n8: exists y: y in b and P(u, y)                    by apply n7, n5
+          n9: u in A -> exists! y: P(u, y)                    by n2(u)
+          n10: exists! y: P(u, y)                             by apply n9, n5
+          box b11_22: let z; assume n11: P(u, z) and (forall q: P(u, q) -> q = z)
+            n12: forall q: P(u, q) -> q = z                   by part n11
+            n13: P(u, v) -> v = z                             by n12(v)
+            n14: v = z                                        by apply n13, n6
+            box b15_21: let c; assume n15: c in b and P(u, c)
+              n16: c in b                                     by part n15
+              n17: P(u, c)                                    by part n15
+              n18: P(u, c) -> c = z                           by n12(c)
+              n19: c = z                                      by apply n18, n17
+              n20: v = c                                      by rewrite n19, n14
+              n21: v in b                                     by rewrite n20, n16
+            n22: v in b                                       by obtain n8, b15_21
+          n23: v in b                                         by obtain n10, b11_22
+        n24: u in A and P(u, v) -> v in b                     by intro b4_23
+      n25: forall x, y: x in A and P(x, y) -> y in b          by intro b4_24
+    n26: (forall x: x in A -> exists! y: P(x, y)) and (forall x: x in A -> exists y: y in b and P(x, y))
+        -> forall x, y: x in A and P(x, y) -> y in b
+        by intro b1_25
+qed by intro b1_26

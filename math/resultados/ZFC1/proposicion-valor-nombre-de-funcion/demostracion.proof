@@ -1,0 +1,71 @@
+# prop:valor-nombre-de-funcion
+# Proposición
+theorem prop_valor_nombre_de_funcion: forall G, w, e: empty in G
+    -> (w in valn(G, nom_fun(e)) <-> exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u))))
+proof
+  box b1a: let G, w, e
+    box b1b: assume n1: empty in G
+      n2: nom_fun(e) = nom_fun(e)                             by refl
+      n3: forall z: z in nom_fun(e) <-> exists u: u in dom(e)
+          and z = tuple(nom_tupla(nomc(u), val(e, u)), empty)
+          by apply def nom_fun(e, nom_fun(e)), n2
+      box b4a: let u
+        n4: valn(G, nom_tupla(nomc(u), val(e, u))) = tuple(valn(G, nomc(u)), valn(G, val(e, u)))
+            by apply prop_valor_nombre_del_par_ordenado(G, nomc(u), val(e, u)), n1
+        n5: valn(G, nomc(u)) = u                              by apply prop_valor_nombre_canonico(G, u), n1
+        n6: valn(G, nom_tupla(nomc(u), val(e, u))) = tuple(u, valn(G, val(e, u)))  by rewrite n5, n4
+      n7: forall u: valn(G, nom_tupla(nomc(u), val(e, u))) = tuple(u, valn(G, val(e, u)))  by intro b4a
+      box b8a: assume n8: w in valn(G, nom_fun(e))
+        n9: exists y, p: (p in G and tuple(y, p) in nom_fun(e)) and w = valn(G, y)
+            by apply prop_valor_nombre_elementos(w, G, nom_fun(e)), n8
+        box b10a: let y, p; assume n10: (p in G and tuple(y, p) in nom_fun(e)) and w = valn(G, y)
+          n11: tuple(y, p) in nom_fun(e)                      by part n10
+          n12: w = valn(G, y)                                 by part n10
+          n13: tuple(y, p) in nom_fun(e) <-> exists u: u in dom(e)
+              and tuple(y, p) = tuple(nom_tupla(nomc(u), val(e, u)), empty)
+              by n3(tuple(y, p))
+          n14: exists u: u in dom(e) and tuple(y, p) = tuple(nom_tupla(nomc(u), val(e, u)), empty)
+              by apply n13, n11
+          box b15a: let u; assume n15: u in dom(e)
+              and tuple(y, p) = tuple(nom_tupla(nomc(u), val(e, u)), empty)
+            n16: u in dom(e)                                  by part n15
+            n17: tuple(y, p) = tuple(nom_tupla(nomc(u), val(e, u)), empty)  by part n15
+            n18: y = nom_tupla(nomc(u), val(e, u)) and p = empty
+                by apply teo_par_ordenado(y, p, nom_tupla(nomc(u), val(e, u)), empty), n17
+            n19: y = nom_tupla(nomc(u), val(e, u))            by part n18
+            n20: valn(G, nom_tupla(nomc(u), val(e, u))) = tuple(u, valn(G, val(e, u)))  by n7(u)
+            n21a: valn(G, y) = tuple(u, valn(G, val(e, u)))   by rewrite n19, n20
+            n21: w = tuple(u, valn(G, val(e, u)))             by rewrite n12, n21a
+            n22: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by both n16, n21
+            n23: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by witness u for n22
+          n24: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by obtain n14, b15a
+        n25: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by obtain n9, b10a
+      box b26a: assume n26: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))
+        box b27a: let u; assume n27: u in dom(e) and w = tuple(u, valn(G, val(e, u)))
+          n28: u in dom(e)                                    by part n27
+          n29: w = tuple(u, valn(G, val(e, u)))               by part n27
+          n30: tuple(nom_tupla(nomc(u), val(e, u)), empty) = tuple(nom_tupla(nomc(u), val(e, u)), empty)
+              by refl
+          n31: u in dom(e)
+              and tuple(nom_tupla(nomc(u), val(e, u)), empty) = tuple(nom_tupla(nomc(u), val(e, u)), empty)
+              by both n28, n30
+          n32: exists v: v in dom(e)
+              and tuple(nom_tupla(nomc(u), val(e, u)), empty) = tuple(nom_tupla(nomc(v), val(e, v)), empty)
+              by witness u for n31
+          n33: tuple(nom_tupla(nomc(u), val(e, u)), empty) in nom_fun(e) <-> exists v: v in dom(e)
+              and tuple(nom_tupla(nomc(u), val(e, u)), empty) = tuple(nom_tupla(nomc(v), val(e, v)), empty)
+              by n3(tuple(nom_tupla(nomc(u), val(e, u)), empty))
+          n34: tuple(nom_tupla(nomc(u), val(e, u)), empty) in nom_fun(e)  by apply n33, n32
+          n35a: empty in G and tuple(nom_tupla(nomc(u), val(e, u)), empty) in nom_fun(e)  by both n1, n34
+          n35: valn(G, nom_tupla(nomc(u), val(e, u))) in valn(G, nom_fun(e))
+              by apply lema_valor_de_coordenada(empty, G, nom_tupla(nomc(u), val(e, u)), nom_fun(e)), n35a
+          n36: valn(G, nom_tupla(nomc(u), val(e, u))) = tuple(u, valn(G, val(e, u)))  by n7(u)
+          n37a: tuple(u, valn(G, val(e, u))) in valn(G, nom_fun(e))  by rewrite n36, n35
+          n37: w in valn(G, nom_fun(e))                       by rewrite n29, n37a
+        n38: w in valn(G, nom_fun(e))                         by obtain n26, b27a
+      n39: w in valn(G, nom_fun(e)) <-> exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))
+          by iff b8a, b26a
+    n40: empty in G
+        -> (w in valn(G, nom_fun(e)) <-> exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u))))
+        by intro b1b
+qed by intro b1a

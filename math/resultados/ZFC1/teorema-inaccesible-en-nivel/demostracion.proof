@@ -1,0 +1,119 @@
+# teo:inaccesible-en-nivel
+# Teorema
+theorem teo_inaccesible_en_nivel: forall lambda, kappa: limite(lambda) and kappa in niv(lambda)
+    -> ((ordinal(kappa) and omega in kappa)
+    and (forall alpha: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa)
+    -> exists beta: beta in kappa and im(f) subset beta) <-> inaccesible(kappa))
+proof
+  box b1a: let lambda, kappa
+    box b1b: assume n1: limite(lambda) and kappa in niv(lambda)
+      n2: limite(lambda)                                      by part n1
+      n3: kappa in niv(lambda)                                by part n1
+      n4: ordinal(lambda)                                     by apply prop_limite_ordinal(lambda), n2
+      n5: forall x: x in niv(lambda) -> forall y: y in x -> y in niv(lambda)
+          by apply lema_nivel_elementos_en_nivel(lambda), n4
+      n6: kappa in niv(lambda) -> forall y: y in kappa -> y in niv(lambda)  by n5(kappa)
+      n7: forall y: y in kappa -> y in niv(lambda)            by apply n6, n3
+      n8: forall x: x in niv(lambda) -> power(x) in niv(lambda)
+          by apply lema_nivel_potencia_cerrado(lambda), n2
+      box b9a: assume n9: (ordinal(kappa) and omega in kappa)
+          and (forall alpha: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa)
+          -> exists beta: beta in kappa and im(f) subset beta)
+        n10: ordinal(kappa)                                   by part n9
+        n11: omega in kappa                                   by part n9
+        n12: forall alpha: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa)
+            -> exists beta: beta in kappa and im(f) subset beta
+            by part n9
+        box b13a: let alpha
+          box b13b: assume n13: alpha in kappa
+            n14: alpha in kappa -> alpha in niv(lambda)       by n7(alpha)
+            n15: alpha in niv(lambda)                         by apply n14, n13
+            n16: alpha in niv(lambda) -> power(alpha) in niv(lambda)  by n8(alpha)
+            n17: power(alpha) in niv(lambda)                  by apply n16, n15
+            n18a: limite(lambda) and power(alpha) in niv(lambda)  by both n2, n17
+            n18b: (limite(lambda) and power(alpha) in niv(lambda)) and kappa in niv(lambda)
+                by both n18a, n3
+            n18: prod(power(alpha), kappa) in niv(lambda)
+                by apply lema_nivel_producto_cerrado(lambda, power(alpha), kappa), n18b
+            n19: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa)
+                -> exists beta: beta in kappa and im(f) subset beta
+                by n12(alpha)
+            n20: forall f: f in niv(lambda) -> app(f, power(alpha), kappa) -> exists beta: beta in kappa
+                and im(f) subset beta
+                by apply n19, n13
+            box b21a: let f
+              box b21b: assume n21: app(f, power(alpha), kappa)
+                n22: f subset prod(power(alpha), kappa)
+                    by apply prop_aplicacion_producto(f, power(alpha), kappa), n21
+                n23a: ordinal(lambda) and prod(power(alpha), kappa) in niv(lambda)  by both n4, n18
+                n23b: (ordinal(lambda) and prod(power(alpha), kappa) in niv(lambda))
+                    and f subset prod(power(alpha), kappa)
+                    by both n23a, n22
+                n23: f in niv(lambda)
+                    by apply prop_nivel_cerrado_subconjuntos(lambda, prod(power(alpha), kappa), f), n23b
+                n24: f in niv(lambda) -> app(f, power(alpha), kappa) -> exists beta: beta in kappa
+                    and im(f) subset beta
+                    by n20(f)
+                n25: exists beta: beta in kappa and im(f) subset beta  by apply n24, n23, n21
+              n26: app(f, power(alpha), kappa) -> exists beta: beta in kappa and im(f) subset beta
+                  by intro b21b
+            n27: forall f: app(f, power(alpha), kappa) -> exists beta: beta in kappa and im(f) subset beta
+                by intro b21a
+          n28: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists beta: beta in kappa
+              and im(f) subset beta
+              by intro b13b
+        n29: forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists beta:
+            beta in kappa and im(f) subset beta
+            by intro b13a
+        n30a: ordinal(kappa) and omega in kappa               by part n9
+        n30b: (ordinal(kappa) and omega in kappa)
+            and (forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists beta:
+            beta in kappa and im(f) subset beta)
+            by both n30a, n29
+        n30: inaccesible(kappa)                               by apply teo_inaccesible_por_acotacion(kappa), n30b
+      box b31a: assume n31: inaccesible(kappa)
+        n32: (ordinal(kappa) and omega in kappa)
+            and (forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists beta:
+            beta in kappa and im(f) subset beta)
+            by apply teo_inaccesible_por_acotacion(kappa), n31
+        n33: ordinal(kappa) and omega in kappa                by part n32
+        n34: forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists beta:
+            beta in kappa and im(f) subset beta
+            by part n32
+        box b35a: let alpha
+          box b35b: assume n35: alpha in kappa
+            n36: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists beta: beta in kappa
+                and im(f) subset beta
+                by n34(alpha)
+            n37: forall f: app(f, power(alpha), kappa) -> exists beta: beta in kappa and im(f) subset beta
+                by apply n36, n35
+            box b38a: let f
+              box b38b: assume n38: f in niv(lambda)
+                n39: app(f, power(alpha), kappa) -> exists beta: beta in kappa and im(f) subset beta
+                    by n37(f)
+              n40: f in niv(lambda) -> app(f, power(alpha), kappa) -> exists beta: beta in kappa
+                  and im(f) subset beta
+                  by intro b38b
+            n41: forall f: f in niv(lambda) -> app(f, power(alpha), kappa) -> exists beta: beta in kappa
+                and im(f) subset beta
+                by intro b38a
+          n42: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa) -> exists beta:
+              beta in kappa and im(f) subset beta
+              by intro b35b
+        n43: forall alpha: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa)
+            -> exists beta: beta in kappa and im(f) subset beta
+            by intro b35a
+        n44: (ordinal(kappa) and omega in kappa)
+            and (forall alpha: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa)
+            -> exists beta: beta in kappa and im(f) subset beta)
+            by both n33, n43
+      n45: (ordinal(kappa) and omega in kappa)
+          and (forall alpha: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa)
+          -> exists beta: beta in kappa and im(f) subset beta) <-> inaccesible(kappa)
+          by iff b9a, b31a
+    n46: limite(lambda) and kappa in niv(lambda)
+        -> ((ordinal(kappa) and omega in kappa)
+        and (forall alpha: alpha in kappa -> forall f: f in niv(lambda) -> app(f, power(alpha), kappa)
+        -> exists beta: beta in kappa and im(f) subset beta) <-> inaccesible(kappa))
+        by intro b1b
+qed by intro b1a

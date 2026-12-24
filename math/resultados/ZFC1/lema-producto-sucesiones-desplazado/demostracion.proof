@@ -1,0 +1,41 @@
+# lema:producto-sucesiones-desplazado
+# Lema
+theorem lema_producto_sucesiones_desplazado: forall A, mas_A, por_A, cero_A, uno_A, p, q, i:
+    ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)) and i in omega
+    -> val(desplazada(prod_suc(A, mas_A, por_A, cero_A, p, q)), i) = val(mas_A,
+    tuple(val(por_A, tuple(val(p, 0), val(desplazada(q), i))),
+    val(prod_suc(A, mas_A, por_A, cero_A, desplazada(p), q), i)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, p, q, i
+    box b1b: assume n1:
+        ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)) and i in omega
+      n2: i in omega                                          by part n1
+      n3a: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)  by part n1
+      n3: app(prod_suc(A, mas_A, por_A, cero_A, p, q), omega, A)
+          by apply lema_producto_sucesiones_aplicacion(A, mas_A, por_A, cero_A, uno_A, p, q), n3a
+      n4a: app(prod_suc(A, mas_A, por_A, cero_A, p, q), omega, A) and i in omega  by both n3, n2
+      n4: val(desplazada(prod_suc(A, mas_A, por_A, cero_A, p, q)),
+          i) = val(prod_suc(A, mas_A, por_A, cero_A, p, q), suc(i))
+          by apply prop_desplazada_valor(prod_suc(A, mas_A, por_A, cero_A, p, q), A, i), n4a
+      n5: val(prod_suc(A, mas_A, por_A, cero_A, p, q), suc(i)) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, 0), val(q, suc(i)))),
+          val(prod_suc(A, mas_A, por_A, cero_A, desplazada(p), q), i)))
+          by apply prop_producto_sucesiones_primero(A, mas_A, por_A, cero_A, uno_A, p, q, i), n1
+      n6a: app(q, omega, A)                                   by part n1
+      n6b: app(q, omega, A) and i in omega                    by both n6a, n2
+      n6: val(desplazada(q), i) = val(q, suc(i))              by apply prop_desplazada_valor(q, A, i), n6b
+      n7a: val(desplazada(prod_suc(A, mas_A, por_A, cero_A, p, q)), i) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, 0), val(q, suc(i)))),
+          val(prod_suc(A, mas_A, por_A, cero_A, desplazada(p), q), i)))
+          by rewrite n5, n4
+      n7: val(desplazada(prod_suc(A, mas_A, por_A, cero_A, p, q)), i) = val(mas_A,
+          tuple(val(por_A, tuple(val(p, 0), val(desplazada(q), i))),
+          val(prod_suc(A, mas_A, por_A, cero_A, desplazada(p), q), i)))
+          by rewrite n6, n7a
+    n8: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+        and i in omega
+        -> val(desplazada(prod_suc(A, mas_A, por_A, cero_A, p, q)), i) = val(mas_A,
+        tuple(val(por_A, tuple(val(p, 0), val(desplazada(q), i))),
+        val(prod_suc(A, mas_A, por_A, cero_A, desplazada(p), q), i)))
+        by intro b1b
+qed by intro b1a

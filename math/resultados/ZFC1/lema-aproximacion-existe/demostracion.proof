@@ -1,0 +1,89 @@
+# lema:aproximacion-existe
+# Lema
+theorem lema_aproximacion_existe[P(_, _)]: (forall x: exists! y: P(x, y)) -> forall delta: ordinal(delta)
+    -> exists h: (fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+proof
+  box b1a: assume n1: forall x: exists! y: P(x, y)
+    box b2a: let delta
+      box b2b: assume n2: ordinal(delta)
+          and (forall beta: beta in delta -> exists h: (fun(h) and dom(h) = beta)
+          and (forall xi: xi in beta -> P(restr(h, xi), val(h, xi))))
+        n3: ordinal(delta)                                    by part n2
+        n4: forall beta: beta in delta -> exists h: (fun(h) and dom(h) = beta)
+            and (forall xi: xi in beta -> P(restr(h, xi), val(h, xi)))
+            by part n2
+        box b5a: let beta
+          n5: beta in delta -> exists h: (fun(h) and dom(h) = beta)
+              and (forall xi: xi in beta -> P(restr(h, xi), val(h, xi)))
+              by n4(beta)
+          n6: ordinal(delta) and beta in delta -> ordinal(beta)  by lem_elemento_ordinal(delta, beta)
+          n7: ((forall x: exists! y: P(x, y)) and ordinal(beta))
+              and (exists h: (fun(h) and dom(h) = beta)
+              and (forall xi: xi in beta -> P(restr(h, xi), val(h, xi)))) -> exists! y: exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, y)
+              by lema_recursion_valor_unico{x, y => P(x, y)}(beta)
+          box b8a: assume n8a: beta in delta
+            n8b: ordinal(delta) and beta in delta             by both n3, n8a
+            n8c: ordinal(beta)                                by apply n6, n8b
+            n8d: (forall x: exists! y: P(x, y)) and ordinal(beta)  by both n1, n8c
+            n8e: exists h: (fun(h) and dom(h) = beta)
+                and (forall xi: xi in beta -> P(restr(h, xi), val(h, xi)))
+                by apply n5, n8a
+            n8f: ((forall x: exists! y: P(x, y)) and ordinal(beta))
+                and (exists h: (fun(h) and dom(h) = beta)
+                and (forall xi: xi in beta -> P(restr(h, xi), val(h, xi))))
+                by both n8d, n8e
+            n8g: exists! y: exists k:
+                ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                and P(k, y)
+                by apply n7, n8f
+          n8: beta in delta -> exists! y: exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, y)
+              by intro b8a
+        n9: forall beta: beta in delta -> exists! y: exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)
+            by intro b5a
+        n10: exists f: (fun(f) and dom(f) = delta)
+            and (forall beta: beta in delta -> exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, val(f, beta)))
+            by apply teo_reemplazo_funcion{x, y => exists k:
+                ((fun(k) and dom(k) = x) and (forall xi: xi in x -> P(restr(k, xi), val(k, xi))))
+                and P(k, y)}(delta), n9
+        box b11a: let f; assume n11: (fun(f) and dom(f) = delta)
+            and (forall beta: beta in delta -> exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, val(f, beta)))
+          n12a: (forall x: exists! y: P(x, y)) and ordinal(delta)  by both n1, n3
+          n12: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+              and ((fun(f) and dom(f) = delta)
+              and (forall beta: beta in delta -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(f, beta))))
+              by both n12a, n11
+          n13: (fun(f) and dom(f) = delta) and (forall xi: xi in delta -> P(restr(f, xi), val(f, xi)))
+              by apply lema_aproximacion_de_valores{x, y => P(x, y)}(delta, f), n12
+          n14: exists h: (fun(h) and dom(h) = delta)
+              and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+              by witness f for n13
+        n15: exists h: (fun(h) and dom(h) = delta)
+            and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+            by obtain n10, b11a
+      n16: ordinal(delta)
+          and (forall beta: beta in delta -> exists h: (fun(h) and dom(h) = beta)
+          and (forall xi: xi in beta -> P(restr(h, xi), val(h, xi)))) -> exists h:
+          (fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+          by intro b2b
+    n17: forall delta: ordinal(delta)
+        and (forall beta: beta in delta -> exists h: (fun(h) and dom(h) = beta)
+        and (forall xi: xi in beta -> P(restr(h, xi), val(h, xi)))) -> exists h:
+        (fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+        by intro b2a
+    n18: forall delta: ordinal(delta) -> exists h: (fun(h) and dom(h) = delta)
+        and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+        by apply teo_induccion_transfinita{x => exists h: (fun(h) and dom(h) = x)
+            and (forall xi: xi in x -> P(restr(h, xi), val(h, xi)))}, n17
+qed by intro b1a

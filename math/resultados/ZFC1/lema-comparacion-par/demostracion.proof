@@ -1,0 +1,54 @@
+# lema:comparacion-par
+# Lema
+theorem lema_comparacion_par: forall a, b, A, R, B, Q:
+    tuple(a, b) in sep{x => exists x', y: x = tuple(x', y)
+    and isomorfos(pred(A, x', R), R, pred(B, y, Q), Q)}(prod(A, B)) <-> (a in A and b in B)
+    and isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)
+proof
+  box b1a: let a, b, A, R, B, Q
+    n1: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)) <-> tuple(a, b) in prod(A, B)
+        and (exists x, y: tuple(a, b) = tuple(x, y) and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q))
+        by prop_separacion_elementos{x => exists x', y: x = tuple(x', y)
+            and isomorfos(pred(A, x', R), R, pred(B, y, Q), Q)}(prod(A, B), tuple(a, b))
+    n2: tuple(a, b) in prod(A, B) <-> a in A and b in B       by prop_par_en_producto(A, B, a, b)
+    box b3a: assume n3:
+        tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+      n4a: tuple(a, b) in prod(A, B)
+          and (exists x, y: tuple(a, b) = tuple(x, y) and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q))
+          by apply n1, n3
+      n4: exists x, y: tuple(a, b) = tuple(x, y) and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)
+          by part n4a
+      box b5a: let x, y; assume n5: tuple(a, b) = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)
+        n6: tuple(a, b) = tuple(x, y)                         by part n5
+        n7: isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)     by part n5
+        n8: a = x and b = y                                   by apply teo_par_ordenado(a, b, x, y), n6
+        n9: a = x                                             by part n8
+        n10: b = y                                            by part n8
+        n11: isomorfos(pred(A, a, R), R, pred(B, y, Q), Q)    by rewrite n9, n7
+        n12: isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)    by rewrite n10, n11
+      n13: isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)      by obtain n4, b5a
+      n14a: tuple(a, b) in prod(A, B)                         by part n4a
+      n14b: a in A and b in B                                 by apply n2, n14a
+      n14: (a in A and b in B) and isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)  by both n14b, n13
+    box b15a: assume n15: (a in A and b in B) and isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)
+      n16: tuple(a, b) = tuple(a, b)                          by refl
+      n17: isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)      by part n15
+      n18: tuple(a, b) = tuple(a, b) and isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)  by both n16, n17
+      n19: exists x, y: tuple(a, b) = tuple(x, y) and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)
+          by witness a, b for n18
+      n20a: a in A and b in B                                 by part n15
+      n20b: tuple(a, b) in prod(A, B)                         by apply n2, n20a
+      n20c: tuple(a, b) in prod(A, B)
+          and (exists x, y: tuple(a, b) = tuple(x, y) and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q))
+          by both n20b, n19
+      n20: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+          by apply n1, n20c
+    n21: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)) <-> (a in A and b in B)
+        and isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)
+        by iff b3a, b15a
+qed by intro b1a

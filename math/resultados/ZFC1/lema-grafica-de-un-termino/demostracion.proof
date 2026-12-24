@@ -1,0 +1,59 @@
+# lema:grafica-de-un-termino
+# Lema
+theorem lema_grafica_de_un_termino[T(_, _)]: forall c, B, A:
+    (forall z: z in B <-> exists x: x in A and z = tuple(x, desc{x' => T(x, x')}(c)))
+    -> (fun(B) and dom(B) = A) and (forall x: x in A -> val(B, x) = desc{x' => T(x, x')}(c))
+proof
+  box b1a: let c, B, A
+    box b1b: assume n1: forall z: z in B <-> exists x: x in A and z = tuple(x, desc{x' => T(x, x')}(c))
+      n2: exists f: (fun(f) and dom(f) = A) and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+          by lema_funcion_de_termino{x, y => T(x, y)}(c, A)
+      box b3a: let f; assume n3: (fun(f) and dom(f) = A)
+          and (forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c))
+        n4: fun(f)                                            by part n3
+        n5: dom(f) = A                                        by part n3
+        n6: forall x: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by part n3
+        box b7a: let z
+          n7: z in B <-> exists x: x in A and z = tuple(x, desc{x' => T(x, x')}(c))  by n1(z)
+          box b8a: assume n8: z in B
+            n9: exists x: x in A and z = tuple(x, desc{x' => T(x, x')}(c))  by apply n7, n8
+            box b10a: let x; assume n10: x in A and z = tuple(x, desc{x' => T(x, x')}(c))
+              n11: x in A                                     by part n10
+              n12: z = tuple(x, desc{x' => T(x, x')}(c))      by part n10
+              n13: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by n6(x)
+              n14: val(f, x) = desc{x' => T(x, x')}(c)        by apply n13, n11
+              n15: x in dom(f)                                by rewrite n5, n11
+              n16a: fun(f) and x in dom(f)                    by both n4, n15
+              n16: tuple(x, val(f, x)) in f                   by apply prop_valor_par(f, x), n16a
+              n17a: tuple(x, desc{x' => T(x, x')}(c)) in f    by rewrite n14, n16
+              n17: z in f                                     by rewrite n12, n17a
+            n18: z in f                                       by obtain n9, b10a
+          box b19a: assume n19: z in f
+            n20a: fun(f) and z in f                           by both n4, n19
+            n20: exists x: x in dom(f) and z = tuple(x, val(f, x))  by apply prop_funcion_pares(f, z), n20a
+            box b21a: let x; assume n21: x in dom(f) and z = tuple(x, val(f, x))
+              n22: x in dom(f)                                by part n21
+              n23: z = tuple(x, val(f, x))                    by part n21
+              n24: x in A                                     by rewrite n5, n22
+              n25: x in A -> val(f, x) = desc{x' => T(x, x')}(c)  by n6(x)
+              n26: val(f, x) = desc{x' => T(x, x')}(c)        by apply n25, n24
+              n27: z = tuple(x, desc{x' => T(x, x')}(c))      by rewrite n26, n23
+              n28: x in A and z = tuple(x, desc{x' => T(x, x')}(c))  by both n24, n27
+              n29: exists x: x in A and z = tuple(x, desc{x' => T(x, x')}(c))  by witness x for n28
+              n30: z in B                                     by apply n7, n29
+            n31: z in B                                       by obtain n20, b21a
+          n32: z in B <-> z in f                              by iff b8a, b19a
+        n33: forall z: z in B <-> z in f                      by intro b7a
+        n34: B = f                                            by apply cor_igualdad_extensional(B, f), n33
+        n35a: fun(B)                                          by rewrite n34, n4
+        n35b: dom(B) = A                                      by rewrite n34, n5
+        n35c: fun(B) and dom(B) = A                           by both n35a, n35b
+        n35d: forall x: x in A -> val(B, x) = desc{x' => T(x, x')}(c)  by rewrite n34, n6
+        n35: (fun(B) and dom(B) = A) and (forall x: x in A -> val(B, x) = desc{x' => T(x, x')}(c))
+            by both n35c, n35d
+      n36: (fun(B) and dom(B) = A) and (forall x: x in A -> val(B, x) = desc{x' => T(x, x')}(c))
+          by obtain n2, b3a
+    n37: (forall z: z in B <-> exists x: x in A and z = tuple(x, desc{x' => T(x, x')}(c)))
+        -> (fun(B) and dom(B) = A) and (forall x: x in A -> val(B, x) = desc{x' => T(x, x')}(c))
+        by intro b1b
+qed by intro b1a

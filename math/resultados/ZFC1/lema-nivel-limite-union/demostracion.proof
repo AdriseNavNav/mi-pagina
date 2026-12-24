@@ -1,0 +1,67 @@
+# lema:nivel-limite-union
+# Lema
+theorem lema_nivel_limite_union: forall lambda, f: limite(lambda)
+    and ((fun(f) and dom(f) = lambda)
+    and (forall beta: beta in lambda -> val(f, beta) = niv(suma_ord(omega, beta))))
+    -> niv(suma_ord(omega, lambda)) subset union(im(f))
+proof
+  box b1a: let lambda, f
+    box b1b: assume n1: limite(lambda)
+        and ((fun(f) and dom(f) = lambda)
+        and (forall beta: beta in lambda -> val(f, beta) = niv(suma_ord(omega, beta))))
+      n2: limite(lambda)                                      by part n1
+      n3: fun(f)                                              by part n1
+      n4: dom(f) = lambda                                     by part n1
+      n5: forall beta: beta in lambda -> val(f, beta) = niv(suma_ord(omega, beta))  by part n1
+      n6: ordinal(omega)                                      by prop_omega_ordinal
+      n7: ordinal(lambda)                                     by apply prop_limite_ordinal(lambda), n2
+      n8a: ordinal(omega) and ordinal(lambda)                 by both n6, n7
+      n8: ordinal(suma_ord(omega, lambda))                    by apply prop_suma_ordinal_cerrada(omega, lambda), n8a
+      n9: forall y: y in suma_ord(omega, lambda) <-> exists beta: beta in lambda
+          and y in suma_ord(omega, beta)
+          by apply prop_suma_ordinal_limite(lambda, omega), n2
+      box b10a: let x
+        box b10b: assume n10: x in niv(suma_ord(omega, lambda))
+          n11: exists gamma: gamma in suma_ord(omega, lambda) and x subset niv(gamma)
+              by apply teo_nivel_elementos(suma_ord(omega, lambda), x), n8, n10
+          box b12a: let gamma; assume n12: gamma in suma_ord(omega, lambda) and x subset niv(gamma)
+            n13: gamma in suma_ord(omega, lambda)             by part n12
+            n14: x subset niv(gamma)                          by part n12
+            n15: gamma in suma_ord(omega, lambda) <-> exists beta: beta in lambda
+                and gamma in suma_ord(omega, beta)
+                by n9(gamma)
+            n16: exists beta: beta in lambda and gamma in suma_ord(omega, beta)  by apply n15, n13
+            box b17a: let beta; assume n17: beta in lambda and gamma in suma_ord(omega, beta)
+              n18: beta in lambda                             by part n17
+              n19: gamma in suma_ord(omega, beta)             by part n17
+              n20a: ordinal(lambda) and beta in lambda        by both n7, n18
+              n20: ordinal(beta)                              by apply lem_elemento_ordinal(lambda, beta), n20a
+              n21a: ordinal(omega) and ordinal(beta)          by both n6, n20
+              n21: ordinal(suma_ord(omega, beta))             by apply prop_suma_ordinal_cerrada(omega, beta), n21a
+              n22a: ordinal(suma_ord(omega, beta)) and gamma in suma_ord(omega, beta)  by both n21, n19
+              n22b: (ordinal(suma_ord(omega, beta)) and gamma in suma_ord(omega, beta))
+                  and x subset niv(gamma)
+                  by both n22a, n14
+              n22: x in niv(suma_ord(omega, beta))
+                  by apply prop_contenido_en_nivel_anterior(suma_ord(omega, beta), gamma, x), n22b
+              n23: beta in lambda -> val(f, beta) = niv(suma_ord(omega, beta))  by n5(beta)
+              n24: val(f, beta) = niv(suma_ord(omega, beta))  by apply n23, n18
+              n25: x in val(f, beta)                          by rewrite n24, n22
+              n26: beta in dom(f)                             by rewrite n4, n18
+              n27a: fun(f) and beta in dom(f)                 by both n3, n26
+              n27: val(f, beta) in im(f)                      by apply prop_valor_en_imagen(f, beta), n27a
+              n28: val(f, beta) in im(f) and x in val(f, beta)  by both n27, n25
+              n29: exists w: w in im(f) and x in w            by witness val(f, beta) for n28
+              n30: x in union(im(f))                          by apply prop_union_general_elementos(im(f), x), n29
+            n31: x in union(im(f))                            by obtain n16, b17a
+          n32: x in union(im(f))                              by obtain n11, b12a
+        n33: x in niv(suma_ord(omega, lambda)) -> x in union(im(f))  by intro b10b
+      n34: forall x: x in niv(suma_ord(omega, lambda)) -> x in union(im(f))  by intro b10a
+      n35: niv(suma_ord(omega, lambda)) subset union(im(f))
+          by apply def subset(niv(suma_ord(omega, lambda)), union(im(f))), n34
+    n36: limite(lambda)
+        and ((fun(f) and dom(f) = lambda)
+        and (forall beta: beta in lambda -> val(f, beta) = niv(suma_ord(omega, beta))))
+        -> niv(suma_ord(omega, lambda)) subset union(im(f))
+        by intro b1b
+qed by intro b1a

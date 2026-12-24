@@ -1,0 +1,26 @@
+# lema:composicion-asociativa-vuelta
+# Lema
+theorem lema_composicion_asociativa_vuelta: forall T, Q, R, a, d: tuple(a, d) in comp(comp(T, Q), R)
+    -> tuple(a, d) in comp(T, comp(Q, R))
+proof
+  box b1a: let T, Q, R, a, d
+    box b1b: assume n1: tuple(a, d) in comp(comp(T, Q), R)
+      n2: exists b: tuple(a, b) in R and tuple(b, d) in comp(T, Q)
+          by apply prop_composicion_par(comp(T, Q), R, a, d), n1
+      box b3a: let b; assume n3: tuple(a, b) in R and tuple(b, d) in comp(T, Q)
+        n4: tuple(a, b) in R                                  by part n3
+        n5: tuple(b, d) in comp(T, Q)                         by part n3
+        n6: exists c: tuple(b, c) in Q and tuple(c, d) in T   by apply prop_composicion_par(T, Q, b, d), n5
+        box b7a: let c; assume n7: tuple(b, c) in Q and tuple(c, d) in T
+          n8: tuple(b, c) in Q                                by part n7
+          n9: tuple(c, d) in T                                by part n7
+          n10: tuple(a, b) in R and tuple(b, c) in Q          by both n4, n8
+          n11: exists y: tuple(a, y) in R and tuple(y, c) in Q  by witness b for n10
+          n12: tuple(a, c) in comp(Q, R)                      by apply prop_composicion_par(Q, R, a, c), n11
+          n13: tuple(a, c) in comp(Q, R) and tuple(c, d) in T  by both n12, n9
+          n14: exists y: tuple(a, y) in comp(Q, R) and tuple(y, d) in T  by witness c for n13
+          n15: tuple(a, d) in comp(T, comp(Q, R))             by apply prop_composicion_par(T, comp(Q, R), a, d), n14
+        n16: tuple(a, d) in comp(T, comp(Q, R))               by obtain n6, b7a
+      n17: tuple(a, d) in comp(T, comp(Q, R))                 by obtain n2, b3a
+    n18: tuple(a, d) in comp(comp(T, Q), R) -> tuple(a, d) in comp(T, comp(Q, R))  by intro b1b
+qed by intro b1a

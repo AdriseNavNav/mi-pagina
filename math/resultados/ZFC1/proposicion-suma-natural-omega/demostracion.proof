@@ -1,0 +1,35 @@
+# prop:suma-natural-omega
+# Proposición
+theorem prop_suma_natural_omega: forall n: n in omega -> suma_ord(n, omega) = omega
+proof
+  box b1a: let n
+    box b1b: assume n1: n in omega
+      n2: limite(omega)                                       by prop_omega_limite
+      n3: forall y: y in suma_ord(n, omega) <-> exists m: m in omega and y in suma_ord(n, m)
+          by apply prop_suma_ordinal_limite(omega, n), n2
+      box b4a: let y
+        box b4b: assume n4: y in suma_ord(n, omega)
+          n5: y in suma_ord(n, omega) <-> exists m: m in omega and y in suma_ord(n, m)  by n3(y)
+          n6: exists m: m in omega and y in suma_ord(n, m)    by apply n5, n4
+          box b7a: let m; assume n7: m in omega and y in suma_ord(n, m)
+            n8: m in omega                                    by part n7
+            n9: y in suma_ord(n, m)                           by part n7
+            n10a: n in omega and m in omega                   by both n1, n8
+            n10: suma_ord(n, m) in omega                      by apply cor_suma_ordinal_natural_cerrada(n, m), n10a
+            n11a: y < suma_ord(n, m)                          by apply def <(y, suma_ord(n, m)), n9
+            n11b: suma_ord(n, m) < omega                      by apply def <(suma_ord(n, m), omega), n10
+            n11c: y < omega                                   by apply aux_odn_tr(omega, y, suma_ord(n, m)), prop_omega_ordinal, n11a, n11b
+            n11: y in omega                                   by apply def <(y, omega), n11c
+          n12: y in omega                                     by obtain n6, b7a
+        n13: y in suma_ord(n, omega) -> y in omega            by intro b4b
+      n14: forall y: y in suma_ord(n, omega) -> y in omega    by intro b4a
+      n15: suma_ord(n, omega) subset omega                    by apply def subset(suma_ord(n, omega), omega), n14
+      n16: ordinal(n)                                         by apply prop_natural_ordinal(n), n1
+      n17: ordinal(omega)                                     by prop_omega_ordinal
+      n18a: ordinal(n) and ordinal(omega)                     by both n16, n17
+      n18: omega <= suma_ord(n, omega)                        by apply prop_suma_ordinal_mayor_derecho(n, omega), n18a
+      n19a: ordinal(suma_ord(n, omega))                       by apply prop_suma_ordinal_cerrada(n, omega), n18a
+      n19b: suma_ord(n, omega) <= omega                       by apply aux_odn_sub(suma_ord(n, omega), omega), n19a, n17, n15
+      n19: suma_ord(n, omega) = omega                         by apply aux_odn_anti(omega, suma_ord(n, omega)), n17, n19b, n18
+    n20: n in omega -> suma_ord(n, omega) = omega             by intro b1b
+qed by intro b1a

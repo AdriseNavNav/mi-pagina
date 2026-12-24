@@ -1,0 +1,54 @@
+# lema:satisface-conjuncion-par
+# Lema
+theorem lema_satisface_conjuncion_par: forall a, b, s, M, E: (a in niv(omega) and b in niv(omega))
+    and s in finseq(M)
+    -> (satisface(M, E, cod_conj(pair(a, b)), s) <-> satisface(M, E, a, s) and satisface(M, E, b, s))
+proof
+  box b1a: let a, b, s, M, E
+    box b1b: assume n1: (a in niv(omega) and b in niv(omega)) and s in finseq(M)
+      n2: a in niv(omega) and b in niv(omega)                 by part n1
+      n3: s in finseq(M)                                      by part n1
+      n4: pair(a, b) in niv(omega)                            by apply cor_par_hereditario(a, b), n2
+      n5: cod_inc(pair(a, b)) in niv(omega)
+          by apply prop_codigo_incompatibilidad_hereditario(pair(a, b)), n4
+      n6a: cod_inc(pair(a, b)) in niv(omega) and s in finseq(M)  by both n5, n3
+      n6: satisface(M, E, cod_neg(cod_inc(pair(a, b))), s) <-> not satisface(M, E, cod_inc(pair(a, b)), s)
+          by apply prop_satisface_negacion(cod_inc(pair(a, b)), s, M, E), n6a
+      n7: satisface(M, E, cod_inc(pair(a, b)), s) <-> not (satisface(M, E, a, s) and satisface(M, E, b, s))
+          by apply lema_satisface_incompatibilidad_par(a, b, s, M, E), n1
+      box b8a: assume n8a: satisface(M, E, cod_neg(cod_inc(pair(a, b))), s)
+        n8b: not satisface(M, E, cod_inc(pair(a, b)), s)      by apply n6, n8a
+        box b8b: assume n8c: not satisface(M, E, a, s)
+          box b8c: assume n8d: satisface(M, E, a, s) and satisface(M, E, b, s)
+            n8e: satisface(M, E, a, s)                        by part n8d
+            n8f: false                                        by apply n8c, n8e
+            n8g: false                                        by n8f
+          n8h: not (satisface(M, E, a, s) and satisface(M, E, b, s))  by intro b8c
+          n8i: satisface(M, E, cod_inc(pair(a, b)), s)        by apply n7, n8h
+          n8j: false                                          by apply n8b, n8i
+        n8k: satisface(M, E, a, s)                            by contradiction b8b
+        box b8d: assume n8l: not satisface(M, E, b, s)
+          box b8e: assume n8m: satisface(M, E, a, s) and satisface(M, E, b, s)
+            n8n: satisface(M, E, b, s)                        by part n8m
+            n8o: false                                        by apply n8l, n8n
+            n8p: false                                        by n8o
+          n8q: not (satisface(M, E, a, s) and satisface(M, E, b, s))  by intro b8e
+          n8r: satisface(M, E, cod_inc(pair(a, b)), s)        by apply n7, n8q
+          n8s: false                                          by apply n8b, n8r
+        n8t: satisface(M, E, b, s)                            by contradiction b8d
+        n8u: satisface(M, E, a, s) and satisface(M, E, b, s)  by both n8k, n8t
+      box b8f: assume n8v: satisface(M, E, a, s) and satisface(M, E, b, s)
+        box b8g: assume n8w: satisface(M, E, cod_inc(pair(a, b)), s)
+          n8x: false                                          by apply n7, n8w, n8v
+        n8y: not satisface(M, E, cod_inc(pair(a, b)), s)      by intro b8g
+        n8z: satisface(M, E, cod_neg(cod_inc(pair(a, b))), s)  by apply n6, n8y
+      n8: satisface(M, E, cod_neg(cod_inc(pair(a, b))), s) <-> satisface(M, E, a, s)
+          and satisface(M, E, b, s)
+          by iff b8a, b8f
+      n9: cod_conj(pair(a, b)) = cod_neg(cod_inc(pair(a, b)))  by def cod_conj(pair(a, b))
+      n10: satisface(M, E, cod_conj(pair(a, b)), s) <-> satisface(M, E, a, s) and satisface(M, E, b, s)
+          by rewrite n9, n8
+    n11: (a in niv(omega) and b in niv(omega)) and s in finseq(M)
+        -> (satisface(M, E, cod_conj(pair(a, b)), s) <-> satisface(M, E, a, s) and satisface(M, E, b, s))
+        by intro b1b
+qed by intro b1a

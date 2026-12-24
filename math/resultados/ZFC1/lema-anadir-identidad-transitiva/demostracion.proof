@@ -1,0 +1,50 @@
+# lema:anadir-identidad-transitiva
+# Lema
+theorem lema_anadir_identidad_transitiva: forall R, A: transitiva(R) -> transitiva(R cup id(A))
+proof
+  box b1a: let R, A
+    box b1b: assume n1: transitiva(R)
+      n2: forall u, v, w: tuple(u, v) in R and tuple(v, w) in R -> tuple(u, w) in R
+          by apply def transitiva(R), n1
+      box b3a: let a, b, c
+        box b3b: assume n3: tuple(a, b) in (R cup id(A)) and tuple(b, c) in (R cup id(A))
+          n4: tuple(a, b) in (R cup id(A))                    by part n3
+          n5: tuple(b, c) in (R cup id(A))                    by part n3
+          n6: tuple(a, b) in R or tuple(a, b) in id(A)
+              by apply prop_union_elementos(R, id(A), tuple(a, b)), n4
+          n7: tuple(b, c) in R or tuple(b, c) in id(A)
+              by apply prop_union_elementos(R, id(A), tuple(b, c)), n5
+          box b8a: assume n8: tuple(a, b) in id(A)
+            n9: a in A and a = b                              by apply prop_identidad_par(A, a, b), n8
+            n10: a = b                                        by part n9
+            n11: tuple(a, c) in (R cup id(A))                 by rewrite n10, n5
+          n12: tuple(a, b) in id(A) -> tuple(a, c) in (R cup id(A))  by intro b8a
+          box b13a: assume n13: tuple(b, c) in id(A)
+            n14: b in A and b = c                             by apply prop_identidad_par(A, b, c), n13
+            n15: b = c                                        by part n14
+            n16: tuple(a, c) in (R cup id(A))                 by rewrite n15, n4
+          n17: tuple(b, c) in id(A) -> tuple(a, c) in (R cup id(A))  by intro b13a
+          box b18a: assume n18: tuple(a, b) in R and tuple(b, c) in R
+            n19: tuple(a, b) in R and tuple(b, c) in R -> tuple(a, c) in R  by n2(a, b, c)
+            n20: tuple(a, c) in R                             by apply n19, n18
+            n21: tuple(a, c) in R or tuple(a, c) in id(A)     by either n20
+            n22: tuple(a, c) in (R cup id(A))                 by apply prop_union_elementos(R, id(A), tuple(a, c)), n21
+          n23: tuple(a, b) in R and tuple(b, c) in R -> tuple(a, c) in (R cup id(A))  by intro b18a
+          box b24a: assume n24a: tuple(a, b) in R
+            box b24b: assume n24b: tuple(b, c) in R
+              n24c: tuple(a, b) in R and tuple(b, c) in R     by both n24a, n24b
+              n24d: tuple(a, c) in (R cup id(A))              by apply n23, n24c
+            box b24c: assume n24e: tuple(b, c) in id(A)
+              n24f: tuple(a, c) in (R cup id(A))              by apply n17, n24e
+            n24g: tuple(a, c) in (R cup id(A))                by cases n7, b24b, b24c
+          box b24d: assume n24h: tuple(a, b) in id(A)
+            n24i: tuple(a, c) in (R cup id(A))                by apply n12, n24h
+          n24: tuple(a, c) in (R cup id(A))                   by cases n6, b24a, b24d
+        n25: tuple(a, b) in (R cup id(A)) and tuple(b, c) in (R cup id(A)) -> tuple(a, c) in (R cup id(A))
+            by intro b3b
+      n26: forall a, b, c: tuple(a, b) in (R cup id(A)) and tuple(b, c) in (R cup id(A))
+          -> tuple(a, c) in (R cup id(A))
+          by intro b3a
+      n27: transitiva(R cup id(A))                            by apply def transitiva(R cup id(A)), n26
+    n28: transitiva(R) -> transitiva(R cup id(A))             by intro b1b
+qed by intro b1a

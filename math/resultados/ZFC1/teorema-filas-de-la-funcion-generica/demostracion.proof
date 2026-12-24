@@ -1,0 +1,104 @@
+# teo:filas-de-la-funcion-generica
+# Teorema (Las filas de la función genérica)
+theorem teo_filas_de_la_funcion_generica: forall G, kappa:
+    (filtro_cond(G, fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega))))
+    and (forall i: i in prod(kappa, omega) -> exists p: p in G and i in dom(p)))
+    and (forall alpha, beta: (alpha in kappa and beta in kappa) and alpha != beta -> exists p, m:
+    ((p in G and m in omega) and tuple(tuple(alpha, m), 0) in p) and tuple(tuple(beta, m), 1) in p)
+    -> dominado(kappa, funcs(omega, 2))
+proof
+  box b1a: let G, kappa
+    box b1b: assume n1:
+        (filtro_cond(G, fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega))))
+        and (forall i: i in prod(kappa, omega) -> exists p: p in G and i in dom(p)))
+        and (forall alpha, beta: (alpha in kappa and beta in kappa) and alpha != beta -> exists p, m:
+        ((p in G and m in omega) and tuple(tuple(alpha, m), 0) in p) and tuple(tuple(beta, m), 1) in p)
+      n2: filtro_cond(G, fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega))))  by part n1
+      n3: filtro_cond(G, fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega))))
+          and (forall i: i in prod(kappa, omega) -> exists p: p in G and i in dom(p))
+          by part n1
+      n4: forall alpha, beta: (alpha in kappa and beta in kappa) and alpha != beta -> exists p, m:
+          ((p in G and m in omega) and tuple(tuple(alpha, m), 0) in p) and tuple(tuple(beta, m), 1) in p
+          by part n1
+      n5: app(union(G), prod(kappa, omega), 2)                by apply teo_funcion_generica(G, prod(kappa, omega)), n3
+      n6: union(G) in funcs(prod(kappa, omega), 2)
+          by apply prop_conjunto_funciones_elementos(union(G), prod(kappa, omega), 2), n5
+      n7: exists H: H in funcs(kappa, funcs(omega, 2))
+          and (forall a, b: a in kappa and b in omega -> val(union(G), tuple(a, b)) = val(val(H, a), b))
+          by apply lema_curry_ida(union(G), kappa, omega, 2), n6
+      box b8a: let H; assume n8: H in funcs(kappa, funcs(omega, 2))
+          and (forall a, b: a in kappa and b in omega -> val(union(G), tuple(a, b)) = val(val(H, a), b))
+        n9: H in funcs(kappa, funcs(omega, 2))                by part n8
+        n10: forall a, b: a in kappa and b in omega -> val(union(G), tuple(a, b)) = val(val(H, a), b)
+            by part n8
+        n11: app(H, kappa, funcs(omega, 2))
+            by apply prop_conjunto_funciones_elementos(H, kappa, funcs(omega, 2)), n9
+        box b12a: let a, c
+          box b12b: assume n12: (a in kappa and c in kappa) and val(H, a) = val(H, c)
+            n13: a in kappa                                   by part n12
+            n14: c in kappa                                   by part n12
+            n15: val(H, a) = val(H, c)                        by part n12
+            box b16a: assume n16: a != c
+              n17: (a in kappa and c in kappa) and a != c -> exists p, m:
+                  ((p in G and m in omega) and tuple(tuple(a, m), 0) in p) and tuple(tuple(c, m), 1) in p
+                  by n4(a, c)
+              n18a: a in kappa and c in kappa                 by part n12
+              n18b: (a in kappa and c in kappa) and a != c    by both n18a, n16
+              n18: exists p, m: ((p in G and m in omega) and tuple(tuple(a, m), 0) in p)
+                  and tuple(tuple(c, m), 1) in p
+                  by apply n17, n18b
+              box b19a: let p, n; assume n19: ((p in G and n in omega) and tuple(tuple(a, n), 0) in p)
+                  and tuple(tuple(c, n), 1) in p
+                n20a: p in G                                  by part n19
+                n20b: filtro_cond(G, fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega))))
+                    and p in G
+                    by both n2, n20a
+                n20c: tuple(tuple(a, n), 0) in p              by part n19
+                n20: (filtro_cond(G, fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega))))
+                    and p in G) and tuple(tuple(a, n), 0) in p
+                    by both n20b, n20c
+                n21a: tuple(tuple(c, n), 1) in p              by part n19
+                n21: (filtro_cond(G, fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega))))
+                    and p in G) and tuple(tuple(c, n), 1) in p
+                    by both n20b, n21a
+                n22: val(union(G), tuple(a, n)) = 0
+                    by apply lema_valor_de_la_union_del_filtro(G, prod(kappa, omega), p, tuple(a, n), 0),
+                        n20
+                n23: val(union(G), tuple(c, n)) = 1
+                    by apply lema_valor_de_la_union_del_filtro(G, prod(kappa, omega), p, tuple(c, n), 1),
+                        n21
+                n24: a in kappa and n in omega -> val(union(G), tuple(a, n)) = val(val(H, a), n)
+                    by n10(a, n)
+                n25: c in kappa and n in omega -> val(union(G), tuple(c, n)) = val(val(H, c), n)
+                    by n10(c, n)
+                n26a: n in omega                              by part n19
+                n26b: a in kappa and n in omega               by both n13, n26a
+                n26: val(union(G), tuple(a, n)) = val(val(H, a), n)  by apply n24, n26b
+                n27a: c in kappa and n in omega               by both n14, n26a
+                n27: val(union(G), tuple(c, n)) = val(val(H, c), n)  by apply n25, n27a
+                n28: 1 = 1                                    by refl
+                n29a: 1 = val(val(H, c), n)                   by rewrite n23, n27
+                n29b: 1 = val(val(H, a), n)                   by rewrite n15, n29a
+                n29c: 1 = val(union(G), tuple(a, n))          by rewrite n26, n29b
+                n29: 1 = 0                                    by rewrite n22, n29c
+                n30: 1 != 0                                   by lema_uno_distinto_cero
+                n31: false                                    by apply n30, n29
+              n32: false                                      by obtain n18, b19a
+            n33: a = c                                        by contradiction b16a
+          n34: (a in kappa and c in kappa) and val(H, a) = val(H, c) -> a = c  by intro b12b
+        n35: forall a, c: (a in kappa and c in kappa) and val(H, a) = val(H, c) -> a = c  by intro b12a
+        n36a: app(H, kappa, funcs(omega, 2))
+            and (forall a, c: (a in kappa and c in kappa) and val(H, a) = val(H, c) -> a = c)
+            by both n11, n35
+        n36: iny(H)                                           by apply lema_inyectiva_de_valores(H, kappa, funcs(omega, 2)), n36a
+        n37: app(H, kappa, funcs(omega, 2)) and iny(H)        by both n11, n36
+        n38: exists f: app(f, kappa, funcs(omega, 2)) and iny(f)  by witness H for n37
+        n39: dominado(kappa, funcs(omega, 2))                 by apply def dominado(kappa, funcs(omega, 2)), n38
+      n40: dominado(kappa, funcs(omega, 2))                   by obtain n7, b8a
+    n41: (filtro_cond(G, fun_fin(prod(kappa, omega)), ord_inv(fun_fin(prod(kappa, omega))))
+        and (forall i: i in prod(kappa, omega) -> exists p: p in G and i in dom(p)))
+        and (forall alpha, beta: (alpha in kappa and beta in kappa) and alpha != beta -> exists p, m:
+        ((p in G and m in omega) and tuple(tuple(alpha, m), 0) in p) and tuple(tuple(beta, m), 1) in p)
+        -> dominado(kappa, funcs(omega, 2))
+        by intro b1b
+qed by intro b1a

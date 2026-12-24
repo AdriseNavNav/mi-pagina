@@ -1,0 +1,68 @@
+# lema:producto-inyectiva
+# Lema
+theorem lema_producto_inyectiva: forall f, A, C, g, B, D, h:
+    ((((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g)) and app(h, prod(A, B), prod(C, D)))
+    and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))) -> iny(h)
+proof
+  box b1a: let f, A, C, g, B, D, h
+    box b1b: assume n1:
+        ((((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g)) and app(h, prod(A, B), prod(C, D)))
+        and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+      n2: ((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g)  by part n1
+      n3: app(h, prod(A, B), prod(C, D))                      by part n1
+      n4: forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))  by part n1
+      n5: (fun(h) and dom(h) = prod(A, B)) and im(h) subset prod(C, D)
+          by apply def app(h, prod(A, B), prod(C, D)), n3
+      n6: fun(h)                                              by part n5
+      n7: dom(h) = prod(A, B)                                 by part n5
+      box b8a: let u, v
+        box b8b: assume n8: (u in dom(h) and v in dom(h)) and val(h, u) = val(h, v)
+          n9: u in dom(h)                                     by part n8
+          n10: v in dom(h)                                    by part n8
+          n11: val(h, u) = val(h, v)                          by part n8
+          n12: u in prod(A, B)                                by rewrite n7, n9
+          n13: v in prod(A, B)                                by rewrite n7, n10
+          n14: exists a, y: (a in A and y in B) and u = tuple(a, y)
+              by apply prop_producto_elementos(A, B, u), n12
+          n15: exists a, b: (a in A and b in B) and v = tuple(a, b)
+              by apply prop_producto_elementos(A, B, v), n13
+          box b16a: let m, n; assume n16: (m in A and n in B) and u = tuple(m, n)
+            n17: m in A and n in B                            by part n16
+            n18: u = tuple(m, n)                              by part n16
+            n19: m in A and n in B -> val(h, tuple(m, n)) = tuple(val(f, m), val(g, n))  by n4(m, n)
+            n20: val(h, tuple(m, n)) = tuple(val(f, m), val(g, n))  by apply n19, n17
+            box b21a: let c, d; assume n21: (c in A and d in B) and v = tuple(c, d)
+              n22: c in A and d in B                          by part n21
+              n23: v = tuple(c, d)                            by part n21
+              n24: c in A and d in B -> val(h, tuple(c, d)) = tuple(val(f, c), val(g, d))  by n4(c, d)
+              n25: val(h, tuple(c, d)) = tuple(val(f, c), val(g, d))  by apply n24, n22
+              n26: val(h, tuple(m, n)) = val(h, v)            by rewrite n18, n11
+              n27: val(h, tuple(m, n)) = val(h, tuple(c, d))  by rewrite n23, n26
+              n28: tuple(val(f, m), val(g, n)) = val(h, tuple(c, d))  by rewrite n20, n27
+              n29: tuple(val(f, m), val(g, n)) = tuple(val(f, c), val(g, d))  by rewrite n28, n25
+              n30a: c in A                                    by part n21
+              n30b: (m in A and n in B) and c in A            by both n17, n30a
+              n30c: d in B                                    by part n21
+              n30d: ((m in A and n in B) and c in A) and d in B  by both n30b, n30c
+              n30e: (((m in A and n in B) and c in A) and d in B)
+                  and tuple(val(f, m), val(g, n)) = tuple(val(f, c), val(g, d))
+                  by both n30d, n29
+              n30f: (((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g))
+                  and ((((m in A and n in B) and c in A) and d in B)
+                  and tuple(val(f, m), val(g, n)) = tuple(val(f, c), val(g, d)))
+                  by both n2, n30e
+              n30: tuple(m, n) = tuple(c, d)
+                  by apply lema_producto_inyectiva_valores(f, A, C, g, B, D, m, n, c, d), n30f
+              n31: u = tuple(c, d)                            by rewrite n18, n30
+              n32: u = v                                      by rewrite n23, n31
+            n33: u = v                                        by obtain n15, b21a
+          n34: u = v                                          by obtain n14, b16a
+        n35: (u in dom(h) and v in dom(h)) and val(h, u) = val(h, v) -> u = v  by intro b8b
+      n36: forall u, v: (u in dom(h) and v in dom(h)) and val(h, u) = val(h, v) -> u = v  by intro b8a
+      n37: iny(h) <-> forall u, v: (u in dom(h) and v in dom(h)) and val(h, u) = val(h, v) -> u = v
+          by apply prop_inyectiva_valores(h), n6
+      n38: iny(h)                                             by apply n37, n36
+    n39: ((((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g)) and app(h, prod(A, B), prod(C, D)))
+        and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))) -> iny(h)
+        by intro b1b
+qed by intro b1a

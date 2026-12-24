@@ -1,0 +1,35 @@
+# prop:orden-construible-par
+# Proposición
+theorem prop_orden_construible_par: forall x, y, A:
+    tuple(x, y) in sep{x' => rango_L(pri(x')) in rango_L(seg(x'))}(prod(A, A)) <-> (x in A and y in A)
+    and rango_L(x) in rango_L(y)
+proof
+  box b1a: let x, y, A
+    n1: tuple(x, y) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))
+        <-> tuple(x, y) in prod(A, A) and rango_L(pri(tuple(x, y))) in rango_L(seg(tuple(x, y)))
+        by prop_separacion_elementos{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(A, A), tuple(x, y))
+    n2: pri(tuple(x, y)) = x                                  by prop_primera_coordenada(x, y)
+    n3: seg(tuple(x, y)) = y                                  by prop_segunda_coordenada(x, y)
+    n4a: tuple(x, y) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))
+        <-> tuple(x, y) in prod(A, A) and rango_L(x) in rango_L(seg(tuple(x, y)))
+        by rewrite n2, n1
+    n4: tuple(x, y) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))
+        <-> tuple(x, y) in prod(A, A) and rango_L(x) in rango_L(y)
+        by rewrite n3, n4a
+    n5: tuple(x, y) in prod(A, A) <-> x in A and y in A       by prop_par_en_producto(A, A, x, y)
+    box b6a: assume n6a: tuple(x, y) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))
+      n6b: tuple(x, y) in prod(A, A) and rango_L(x) in rango_L(y)  by apply n4, n6a
+      n6c: tuple(x, y) in prod(A, A)                          by part n6b
+      n6d: x in A and y in A                                  by apply n5, n6c
+      n6e: rango_L(x) in rango_L(y)                           by part n6b
+      n6f: (x in A and y in A) and rango_L(x) in rango_L(y)   by both n6d, n6e
+    box b6b: assume n6g: (x in A and y in A) and rango_L(x) in rango_L(y)
+      n6h: x in A and y in A                                  by part n6g
+      n6i: tuple(x, y) in prod(A, A)                          by apply n5, n6h
+      n6j: rango_L(x) in rango_L(y)                           by part n6g
+      n6k: tuple(x, y) in prod(A, A) and rango_L(x) in rango_L(y)  by both n6i, n6j
+      n6l: tuple(x, y) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))  by apply n4, n6k
+    n6: tuple(x, y) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)) <-> (x in A and y in A)
+        and rango_L(x) in rango_L(y)
+        by iff b6a, b6b
+qed by intro b1a

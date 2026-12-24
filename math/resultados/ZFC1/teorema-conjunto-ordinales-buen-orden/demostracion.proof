@@ -1,0 +1,99 @@
+# teo:conjunto-ordinales-buen-orden
+# Teorema
+theorem teo_conjunto_ordinales_buen_orden: forall A: (forall x: x in A -> ordinal(x))
+    -> buen_orden(pert(A), A)
+proof
+  box b1a: let A
+    box b1b: assume n1: forall x: x in A -> ordinal(x)
+      box b2a: let x
+        n2: x in A -> ordinal(x)                              by n1(x)
+        n3: ordinal(x) -> not x in x                          by prop_ordinal_no_pertenece(x)
+        box b4a: assume n4a: x in A
+          n4b: ordinal(x)                                     by apply n2, n4a
+          n4c: not x in x                                     by apply n3, n4b
+        n4: x in A -> not x in x                              by intro b4a
+      n5: forall x: x in A -> not x in x                      by intro b2a
+      box b6a: let x
+        n6: x in A -> ordinal(x)                              by n1(x)
+        n7: ordinal(x) -> trans(x)                            by prop_ordinal_transitivo(x)
+        box b8a: assume n8a: x in A
+          n8b: ordinal(x)                                     by apply n6, n8a
+          n8c: trans(x)                                       by apply n7, n8b
+        n8: x in A -> trans(x)                                by intro b8a
+      n9: forall x: x in A -> trans(x)                        by intro b6a
+      box b10a: let x, y
+        n10: x in A -> ordinal(x)                             by n1(x)
+        n11: y in A -> ordinal(y)                             by n1(y)
+        n12: ordinal(x) and ordinal(y) -> (x in y or x = y) or y in x  by teo_tricotomia_ordinales(x, y)
+        box b13a: assume n13a: x in A and y in A
+          n13b: x in A                                        by part n13a
+          n13c: ordinal(x)                                    by apply n10, n13b
+          n13d: y in A                                        by part n13a
+          n13e: ordinal(y)                                    by apply n11, n13d
+          n13f: ordinal(x) and ordinal(y)                     by both n13c, n13e
+          n13g: (x in y or x = y) or y in x                   by apply n12, n13f
+        n13: x in A and y in A -> (x in y or x = y) or y in x  by intro b13a
+      n14: forall x, y: x in A and y in A -> (x in y or x = y) or y in x  by intro b10a
+      box b15a: let X
+        box b15b: assume n15: X subset A and X != empty
+          n16: X subset A                                     by part n15
+          n17: forall z: z in X -> z in A                     by apply def subset(X, A), n16
+          box b18a: let x
+            n18: x in X -> x in A                             by n17(x)
+            n19: x in A -> ordinal(x)                         by n1(x)
+            box b20a: assume n20a: x in X
+              n20b: x in A                                    by apply n18, n20a
+              n20c: ordinal(x)                                by apply n19, n20b
+            n20: x in X -> ordinal(x)                         by intro b20a
+          n21: forall x: x in X -> ordinal(x)                 by intro b18a
+          n22a: X != empty                                    by part n15
+          n22: (forall x: x in X -> ordinal(x)) and X != empty  by both n21, n22a
+          n23: exists m: m in X and (forall x: x in X -> m <= x)
+              by apply cor_conjunto_ordinales_minimo(X), n22
+          box b24a: let m; assume n24: m in X and (forall x: x in X -> m <= x)
+            n25: forall x: x in X -> m <= x                   by part n24
+            n26: m in X -> ordinal(m)                         by n21(m)
+            n27a: m in X                                      by part n24
+            n27: ordinal(m)                                   by apply n26, n27a
+            box b28a: let x
+              n28: x in X -> m <= x                           by n25(x)
+              n29: m <= x <-> m < x or m = x                  by def <=(m, x)
+              n30: m < x <-> m in x                           by def <(m, x)
+              n31: ordinal(m) and x in m -> not m in x        by prop_orden_ordinal_asimetrico(m, x)
+              n32: ordinal(m) and x in m -> x != m            by prop_orden_ordinal_distinto(m, x)
+              n33: m = x -> x = m                             by ej_simetria_igualdad(m, x)
+              box b34a: assume n34a: x in X
+                box b34b: assume n34b: x in m
+                  n34c: m <= x                                by apply n28, n34a
+                  n34d: m < x or m = x                        by apply n29, n34c
+                  n34e: ordinal(m) and x in m                 by both n27, n34b
+                  box b34c: assume n34f: m < x
+                  box b34d: assume n34g: m = x
+                    n34h: m = m                               by refl
+                    n34i: x = m                               by rewrite n34g, n34h
+                    n34j: false                               by apply n32, n34e, n34i
+                    n34k: m < x                               by absurd n34j
+                  n34l: m < x                                 by cases n34d, b34c, b34d
+                  n34m: m in x                                by apply n30, n34l
+                  n34n: false                                 by apply n31, n34e, n34m
+                n34o: not x in m                              by intro b34b
+              n34: x in X -> not x in m                       by intro b34a
+            n35: forall x: x in X -> not x in m               by intro b28a
+            n36: m in X and (forall x: x in X -> not x in m)  by both n27a, n35
+            n37: exists m: m in X and (forall x: x in X -> not x in m)  by witness m for n36
+          n38: exists m: m in X and (forall x: x in X -> not x in m)  by obtain n23, b24a
+        n39: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+            by intro b15b
+      n40: forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+          by intro b15a
+      n41a: (forall x: x in A -> not x in x) and (forall x: x in A -> trans(x))  by both n5, n9
+      n41b: ((forall x: x in A -> not x in x) and (forall x: x in A -> trans(x)))
+          and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x)
+          by both n41a, n14
+      n41: (((forall x: x in A -> not x in x) and (forall x: x in A -> trans(x)))
+          and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x))
+          and (forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+          by both n41b, n40
+      n42: buen_orden(pert(A), A)                             by apply lema_criterio_buen_orden(A), n41
+    n43: (forall x: x in A -> ordinal(x)) -> buen_orden(pert(A), A)  by intro b1b
+qed by intro b1a

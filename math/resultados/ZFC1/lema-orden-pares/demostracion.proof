@@ -1,0 +1,43 @@
+# lema:orden-pares
+# Lema
+theorem lema_orden_pares: forall a, b, A:
+    tuple(a, b) in sep{x => exists m, n: x = tuple(m, n) and m < n}(prod(A, A)) <-> (a in A and b in A)
+    and a < b
+proof
+  box b1a: let a, b, A
+    box b1b: assume n1: tuple(a, b) in sep{p => exists m, n: p = tuple(m, n) and m < n}(prod(A, A))
+      n2: tuple(a, b) in prod(A, A) and (exists m, n: tuple(a, b) = tuple(m, n) and m < n)
+          by apply prop_separacion_elementos{x => exists m, n: x = tuple(m, n) and m < n}(prod(A, A),
+              tuple(a, b)), n1
+      n3: tuple(a, b) in prod(A, A)                           by part n2
+      n4: a in A and b in A                                   by apply prop_par_en_producto(A, A, a, b), n3
+      n5: exists m, n: tuple(a, b) = tuple(m, n) and m < n    by part n2
+      box b6a: let m; assume n6: exists n: tuple(a, b) = tuple(m, n) and m < n
+        box b7a: let n; assume n7: tuple(a, b) = tuple(m, n) and m < n
+          n8: tuple(a, b) = tuple(m, n)                       by part n7
+          n9: m < n                                           by part n7
+          n10: a = m and b = n                                by apply teo_par_ordenado(a, b, m, n), n8
+          n11: a = m                                          by part n10
+          n12: b = n                                          by part n10
+          n13: a < n                                          by rewrite n11, n9
+          n14: a < b                                          by rewrite n12, n13
+        n15: a < b                                            by obtain n6, b7a
+      n16: a < b                                              by obtain n5, b6a
+      n17: (a in A and b in A) and a < b                      by both n4, n16
+    box b18a: assume n18: (a in A and b in A) and a < b
+      n19: a in A and b in A                                  by part n18
+      n20: a < b                                              by part n18
+      n21: tuple(a, b) in prod(A, A)                          by apply prop_par_en_producto(A, A, a, b), n19
+      n22: tuple(a, b) = tuple(a, b)                          by refl
+      n23: tuple(a, b) = tuple(a, b) and a < b                by both n22, n20
+      n24: exists n: tuple(a, b) = tuple(a, n) and a < n      by witness b for n23
+      n25: exists m, n: tuple(a, b) = tuple(m, n) and m < n   by witness a for n24
+      n26: tuple(a, b) in prod(A, A) and (exists m, n: tuple(a, b) = tuple(m, n) and m < n)
+          by both n21, n25
+      n27: tuple(a, b) in sep{p => exists m, n: p = tuple(m, n) and m < n}(prod(A, A))
+          by apply prop_separacion_elementos{x => exists m, n: x = tuple(m, n) and m < n}(prod(A, A),
+              tuple(a, b)), n26
+    n28: tuple(a, b) in sep{p => exists m, n: p = tuple(m, n) and m < n}(prod(A, A))
+        <-> (a in A and b in A) and a < b
+        by iff b1b, b18a
+qed by intro b1a

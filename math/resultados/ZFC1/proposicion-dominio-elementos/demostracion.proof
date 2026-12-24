@@ -1,0 +1,25 @@
+# prop:dominio-elementos
+# Proposición
+theorem prop_dominio_elementos: forall R, a: a in dom(R) <-> exists b: tuple(a, b) in R
+proof
+  box b1_10: let R, a
+    n1: dom(R) = sep{x => exists b: tuple(x, b) in R}(union(union(R)))    by def dom(R)
+    n2: a in sep{x => exists b: tuple(x, b) in R}(union(union(R))) <-> a in union(union(R))
+        and (exists b: tuple(a, b) in R)
+        by prop_separacion_elementos{x => exists b: tuple(x, b) in R}(union(union(R)), a)
+    n3: a in dom(R) <-> a in union(union(R)) and (exists b: tuple(a, b) in R)    by rewrite n1, n2
+    box b4_8: assume n4: exists b: tuple(a, b) in R
+      box b5_7: let b; assume n5: tuple(a, b) in R
+        n6: a in union(union(R)) and b in union(union(R))     by apply lema_componentes_en_union(R, a, b), n5
+        n7: a in union(union(R))                              by part n6
+      n8: a in union(union(R))                                by obtain n4, b5_7
+    n9: (exists b: tuple(a, b) in R) -> a in union(union(R))    by intro b4_8
+    box b10a: assume n10b: a in dom(R)
+      n10c: a in union(union(R)) and (exists b: tuple(a, b) in R)    by apply n3, n10b
+      n10d: exists b: tuple(a, b) in R                        by part n10c
+    box b10e: assume n10f: exists b: tuple(a, b) in R
+      n10g: a in union(union(R))                              by apply n9, n10f
+      n10h: a in union(union(R)) and (exists b: tuple(a, b) in R)    by both n10g, n10f
+      n10i: a in dom(R)                                       by apply n3, n10h
+    n10: a in dom(R) <-> exists b: tuple(a, b) in R           by iff b10a, b10e
+qed by intro b1_10

@@ -1,0 +1,54 @@
+# prop:permutada-potencia
+# Proposición
+theorem prop_permutada_potencia[T(_, _)]: forall c:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall x: exists y: forall z:
+    (forall w: w in desc{x' => T(z, x')}(c) -> w in desc{x' => T(x, x')}(c)) -> z in desc{x' => T(y, x')}(c)
+proof
+  box b1a: let c
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      box b2a: let x
+        n2: exists B: forall y: y in B <-> exists u: u in power(desc{x' => T(x, x')}(c))
+            and y = desc{x => T(u, x)}(c)
+            by lema_imagen_de_un_termino{x, y => T(x, y)}(c, power(desc{x' => T(x, x')}(c)))
+        box b3a: let B; assume n3: forall y: y in B <-> exists u: u in power(desc{x' => T(x, x')}(c))
+            and y = desc{x => T(u, x)}(c)
+          n4: desc{x => T(desc{x' => T(B, x')}(c), x)}(c) = B  by n1(B)
+          box b5a: let z
+            box b5b: assume n5: forall w: w in desc{x => T(z, x)}(c) -> w in desc{x' => T(x, x')}(c)
+              n6: desc{x => T(z, x)}(c) subset desc{x' => T(x, x')}(c)
+                  by apply def subset(desc{x => T(z, x)}(c), desc{x' => T(x, x')}(c)), n5
+              n7: desc{x => T(z, x)}(c) in power(desc{x' => T(x, x')}(c))
+                  by apply prop_potencia_elementos(desc{x' => T(x, x')}(c), desc{x => T(z, x)}(c)), n6
+              n8: desc{x => T(desc{x' => T(z, x')}(c), x)}(c) = z  by n1(z)
+              n9a: z = z                                      by refl
+              n9: z = desc{x => T(desc{x' => T(z, x')}(c), x)}(c)  by rewrite n8, n9a
+              n10: desc{x => T(z, x)}(c) in power(desc{x' => T(x, x')}(c))
+                  and z = desc{x => T(desc{x' => T(z, x')}(c), x)}(c)
+                  by both n7, n9
+              n11: exists u: u in power(desc{x' => T(x, x')}(c)) and z = desc{x => T(u, x)}(c)
+                  by witness desc{x => T(z, x)}(c) for n10
+              n12: z in B <-> exists u: u in power(desc{x' => T(x, x')}(c)) and z = desc{x => T(u, x)}(c)
+                  by n3(z)
+              n13: z in B                                     by apply n12, n11
+              n14: z in desc{x => T(desc{x' => T(B, x')}(c), x)}(c)  by rewrite n4, n13
+            n15: (forall w: w in desc{x => T(z, x)}(c) -> w in desc{x' => T(x, x')}(c))
+                -> z in desc{x => T(desc{x' => T(B, x')}(c), x)}(c)
+                by intro b5b
+          n16: forall z: (forall w: w in desc{x => T(z, x)}(c) -> w in desc{x' => T(x, x')}(c))
+              -> z in desc{x => T(desc{x' => T(B, x')}(c), x)}(c)
+              by intro b5a
+          n17: exists y: forall z: (forall w: w in desc{x => T(z, x)}(c) -> w in desc{x' => T(x, x')}(c))
+              -> z in desc{x => T(y, x)}(c)
+              by witness desc{x => T(B, x)}(c) for n16
+        n18: exists y: forall z: (forall w: w in desc{x => T(z, x)}(c) -> w in desc{x' => T(x, x')}(c))
+            -> z in desc{x => T(y, x)}(c)
+            by obtain n2, b3a
+      n19: forall x: exists y: forall z:
+          (forall w: w in desc{x' => T(z, x')}(c) -> w in desc{x' => T(x, x')}(c))
+          -> z in desc{x' => T(y, x')}(c)
+          by intro b2a
+    n20: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall x: exists y: forall z:
+        (forall w: w in desc{x' => T(z, x')}(c) -> w in desc{x' => T(x, x')}(c))
+        -> z in desc{x' => T(y, x')}(c)
+        by intro b1b
+qed by intro b1a

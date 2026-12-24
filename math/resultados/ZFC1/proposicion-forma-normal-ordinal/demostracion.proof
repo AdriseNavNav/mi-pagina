@@ -1,0 +1,99 @@
+# prop:forma-normal-ordinal
+# Proposición
+theorem prop_forma_normal_ordinal: forall gamma, m, alpha, b, k:
+    ((ordinal(gamma) and 1 < gamma) and m in omega) and for_nor(gamma, alpha, m, b, k) -> ordinal(alpha)
+proof
+  box b1a: let gamma, m, alpha, b, k
+    box b1b: assume n1: ((ordinal(gamma) and 1 < gamma) and m in omega) and for_nor(gamma, alpha, m, b, k)
+      n2: ordinal(gamma) and 1 < gamma                        by part n1
+      n3: m in omega                                          by part n1
+      n4: for_nor(gamma, alpha, m, b, k)                      by part n1
+      n5: ordinal(gamma)                                      by part n1
+      box b6a: let beta, d, e
+        box b6b: assume n6: for_nor(gamma, beta, 0, d, e)
+          n7: (beta = 0 and d = empty) and e = empty
+              by apply lema_forma_normal_sin_terminos(gamma, beta, d, e), n6
+          n8: beta = 0                                        by part n7
+          n9: ordinal(0)                                      by prop_cero_ordinal
+          n10: ordinal(beta)                                  by rewrite n8, n9
+        n11: for_nor(gamma, beta, 0, d, e) -> ordinal(beta)   by intro b6b
+      n12: forall alpha, b, k: for_nor(gamma, alpha, 0, b, k) -> ordinal(alpha)  by intro b6a
+      box b13a: let n
+        box b13b: assume n13: n in omega
+            and (forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha))
+          n14: n in omega                                     by part n13
+          n15: forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha)  by part n13
+          box b16a: let beta, d, e
+            box b16b: assume n16: for_nor(gamma, beta, suc(n), d, e)
+              n17a: (ordinal(gamma) and 1 < gamma) and n in omega  by both n2, n14
+              n17b: ((ordinal(gamma) and 1 < gamma) and n in omega) and for_nor(gamma, beta, suc(n), d, e)
+                  by both n17a, n16
+              n17: exists rho:
+                  (for_nor(gamma, rho, n, restr(d, n), restr(e, n))
+                  and beta = suma_ord(prod_ord(pot_ord(gamma, val(d, n)), val(e, n)), rho))
+                  and rho < pot_ord(gamma, val(d, n))
+                  by apply lema_forma_normal_sucesor(gamma, n, beta, d, e), n17b
+              n18: (ordinal(val(d, n)) and 0 < val(e, n)) and val(e, n) < gamma
+                  by apply lema_forma_normal_ultimo(gamma, beta, n, d, e), n16
+              n19: ordinal(val(d, n))                         by part n18
+              n20: val(e, n) < gamma                          by part n18
+              box b21a: let rho; assume n21:
+                  (for_nor(gamma, rho, n, restr(d, n), restr(e, n))
+                  and beta = suma_ord(prod_ord(pot_ord(gamma, val(d, n)), val(e, n)), rho))
+                  and rho < pot_ord(gamma, val(d, n))
+                n22: for_nor(gamma, rho, n, restr(d, n), restr(e, n))  by part n21
+                n23: beta = suma_ord(prod_ord(pot_ord(gamma, val(d, n)), val(e, n)), rho)  by part n21
+                n24: for_nor(gamma, rho, n, restr(d, n), restr(e, n)) -> ordinal(rho)
+                    by n15(rho, restr(d, n), restr(e, n))
+                n25: ordinal(rho)                             by apply n24, n22
+                n26a: ordinal(gamma) and ordinal(val(d, n))   by both n5, n19
+                n26b: ordinal(pot_ord(gamma, val(d, n)))
+                    by apply prop_potencia_ordinal_cerrada(gamma, val(d, n)), n26a
+                n26c: ordinal(gamma) and val(e, n) < gamma    by both n5, n20
+                n26d: ordinal(val(e, n))                      by apply lema_menor_ordinal(gamma, val(e, n)), n26c
+                n26e: ordinal(pot_ord(gamma, val(d, n))) and ordinal(val(e, n))  by both n26b, n26d
+                n26f: ordinal(prod_ord(pot_ord(gamma, val(d, n)), val(e, n)))
+                    by apply prop_producto_ordinal_cerrado(pot_ord(gamma, val(d, n)), val(e, n)), n26e
+                n26g: ordinal(prod_ord(pot_ord(gamma, val(d, n)), val(e, n))) and ordinal(rho)
+                    by both n26f, n25
+                n26: ordinal(suma_ord(prod_ord(pot_ord(gamma, val(d, n)), val(e, n)), rho))
+                    by apply prop_suma_ordinal_cerrada(prod_ord(pot_ord(gamma, val(d, n)), val(e, n)),
+                        rho), n26g
+                n27: ordinal(beta)                            by rewrite n23, n26
+              n28: ordinal(beta)                              by obtain n17, b21a
+            n29: for_nor(gamma, beta, suc(n), d, e) -> ordinal(beta)  by intro b16b
+          n30: forall alpha, b, k: for_nor(gamma, alpha, suc(n), b, k) -> ordinal(alpha)  by intro b16a
+        n31: n in omega and (forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha))
+            -> forall alpha, b, k: for_nor(gamma, alpha, suc(n), b, k) -> ordinal(alpha)
+            by intro b13b
+        box b32a: assume n32a: n in omega
+          box b32b: assume n32b: forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha)
+            n32c: n in omega and (forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha))
+                by both n32a, n32b
+            n32d: forall alpha, b, k: for_nor(gamma, alpha, suc(n), b, k) -> ordinal(alpha)
+                by apply n31, n32c
+          n32e: (forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha)) -> forall alpha, b,
+              k: for_nor(gamma, alpha, suc(n), b, k) -> ordinal(alpha)
+              by intro b32b
+        n32: n in omega -> (forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha))
+            -> forall alpha, b, k: for_nor(gamma, alpha, suc(n), b, k) -> ordinal(alpha)
+            by intro b32a
+      n33: forall n: n in omega -> (forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha))
+          -> forall alpha, b, k: for_nor(gamma, alpha, suc(n), b, k) -> ordinal(alpha)
+          by intro b13a
+      n34a: (forall alpha, b, k: for_nor(gamma, alpha, 0, b, k) -> ordinal(alpha))
+          and (forall n: n in omega
+          -> (forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha)) -> forall alpha, b, k:
+          for_nor(gamma, alpha, suc(n), b, k) -> ordinal(alpha))
+          by both n12, n33
+      n34: forall n: n in omega -> forall alpha, b, k: for_nor(gamma, alpha, n, b, k) -> ordinal(alpha)
+          by apply cor_induccion_esquema{x => forall alpha, b, k: for_nor(gamma, alpha, x, b, k)
+              -> ordinal(alpha)}, n34a
+      n35: m in omega -> forall alpha, b, k: for_nor(gamma, alpha, m, b, k) -> ordinal(alpha)  by n34(m)
+      n36: forall alpha, b, k: for_nor(gamma, alpha, m, b, k) -> ordinal(alpha)  by apply n35, n3
+      n37: for_nor(gamma, alpha, m, b, k) -> ordinal(alpha)   by n36(alpha, b, k)
+      n38: ordinal(alpha)                                     by apply n37, n4
+    n39: ((ordinal(gamma) and 1 < gamma) and m in omega) and for_nor(gamma, alpha, m, b, k)
+        -> ordinal(alpha)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,47 @@
+# prop:enumeracion-implica-comparabilidad
+# Proposición
+theorem prop_enumeracion_implica_comparabilidad: (forall A: exists beta: ordinal(beta) and equip(A, beta))
+    -> forall A, B: dominado(A, B) or dominado(B, A)
+proof
+  box b1a: assume n1: forall A: exists beta: ordinal(beta) and equip(A, beta)
+    box b2a: let A, B
+      n2: exists alpha: ordinal(alpha) and equip(A, alpha)    by n1(A)
+      n3: exists alpha: ordinal(alpha) and equip(B, alpha)    by n1(B)
+      box b4a: let alpha; assume n4: ordinal(alpha) and equip(A, alpha)
+        box b5a: let beta; assume n5: ordinal(beta) and equip(B, beta)
+          n6a: ordinal(alpha)                                 by part n4
+          n6b: ordinal(beta)                                  by part n5
+          n6: ordinal(alpha) and ordinal(beta)                by both n6a, n6b
+          n7: dominado(alpha, beta) or dominado(beta, alpha)
+              by apply lema_ordinales_comparables(alpha, beta), n6
+          n8: equip(A, alpha)                                 by part n4
+          n9: equip(B, beta)                                  by part n5
+          n10: dominado(A, alpha)                             by apply prop_equipotencia_dominacion(A, alpha), n8
+          n11: dominado(B, beta)                              by apply prop_equipotencia_dominacion(B, beta), n9
+          n12: equip(alpha, A)                                by apply prop_equipotencia_simetrica(A, alpha), n8
+          n13: equip(beta, B)                                 by apply prop_equipotencia_simetrica(B, beta), n9
+          n14: dominado(alpha, A)                             by apply prop_equipotencia_dominacion(alpha, A), n12
+          n15: dominado(beta, B)                              by apply prop_equipotencia_dominacion(beta, B), n13
+          box b16a: assume n16: dominado(alpha, beta)
+            n17a: dominado(A, alpha) and dominado(alpha, beta)  by both n10, n16
+            n17: dominado(A, beta)                            by apply prop_dominacion_transitiva(A, alpha, beta), n17a
+            n18a: dominado(A, beta) and dominado(beta, B)     by both n17, n15
+            n18: dominado(A, B)                               by apply prop_dominacion_transitiva(A, beta, B), n18a
+          n19: dominado(alpha, beta) -> dominado(A, B)        by intro b16a
+          box b20a: assume n20: dominado(beta, alpha)
+            n21a: dominado(B, beta) and dominado(beta, alpha)  by both n11, n20
+            n21: dominado(B, alpha)                           by apply prop_dominacion_transitiva(B, beta, alpha), n21a
+            n22a: dominado(B, alpha) and dominado(alpha, A)   by both n21, n14
+            n22: dominado(B, A)                               by apply prop_dominacion_transitiva(B, alpha, A), n22a
+          n23: dominado(beta, alpha) -> dominado(B, A)        by intro b20a
+          box b24a: assume n24a: dominado(alpha, beta)
+            n24b: dominado(A, B)                              by apply n19, n24a
+            n24c: dominado(A, B) or dominado(B, A)            by either n24b
+          box b24b: assume n24d: dominado(beta, alpha)
+            n24e: dominado(B, A)                              by apply n23, n24d
+            n24f: dominado(A, B) or dominado(B, A)            by either n24e
+          n24: dominado(A, B) or dominado(B, A)               by cases n7, b24a, b24b
+        n25: dominado(A, B) or dominado(B, A)                 by obtain n3, b5a
+      n26: dominado(A, B) or dominado(B, A)                   by obtain n2, b4a
+    n27: forall A, B: dominado(A, B) or dominado(B, A)        by intro b2a
+qed by intro b1a

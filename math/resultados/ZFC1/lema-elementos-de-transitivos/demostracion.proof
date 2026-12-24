@@ -1,0 +1,53 @@
+# lema:elementos-de-transitivos
+# Lema
+theorem lema_elementos_de_transitivos: forall x: trans(x) and (forall x': x' in x -> trans(x'))
+    -> forall x': x' in x -> ordinal(x')
+proof
+  box b1a: let x
+    box b1b: assume n1: trans(x) and (forall y: y in x -> trans(y))
+      n2: trans(x)                                            by part n1
+      n3: forall y: y in x -> trans(y)                        by part n1
+      box b4a: let y
+        box b4b: assume n4: y in x
+          box b5a: assume n5: not ordinal(y)
+            n6: y in x and not ordinal(y)                     by both n4, n5
+            n7: y in sep{u => not ordinal(u)}(x)
+                by apply prop_separacion_elementos{x => not ordinal(x)}(x, y), n6
+            n8: exists u: u in sep{u' => not ordinal(u')}(x)  by witness y for n7
+            n9: exists u: u in sep{u' => not ordinal(u')}(x)
+                and not (exists z: z in u and z in sep{u' => not ordinal(u')}(x))
+                by apply Fund(sep{u => not ordinal(u)}(x)), n8
+            box b10a: let u; assume n10: u in sep{u => not ordinal(u)}(x)
+                and not (exists z: z in u and z in sep{u => not ordinal(u)}(x))
+              n11: u in sep{u => not ordinal(u)}(x)           by part n10
+              n12: not (exists z: z in u and z in sep{u => not ordinal(u)}(x))  by part n10
+              n13: u in x and not ordinal(u)
+                  by apply prop_separacion_elementos{x => not ordinal(x)}(x, u), n11
+              n14: u in x                                     by part n13
+              n15: not ordinal(u)                             by part n13
+              n16: u in x -> trans(u)                         by n3(u)
+              n17: trans(u)                                   by apply n16, n14
+              box b18a: let z
+                box b18b: assume n18: z in u
+                  n19a: trans(x) and u in x                   by both n2, n14
+                  n19b: (trans(x) and u in x) and z in u      by both n19a, n18
+                  n19: z in x                                 by apply lema_transitivo_elemento(x, u, z), n19b
+                  box b20a: assume n20: not ordinal(z)
+                    n21: z in x and not ordinal(z)            by both n19, n20
+                    n22: z in sep{u => not ordinal(u)}(x)
+                        by apply prop_separacion_elementos{x => not ordinal(x)}(x, z), n21
+                    n23: z in u and z in sep{u => not ordinal(u)}(x)  by both n18, n22
+                    n24: exists z: z in u and z in sep{u => not ordinal(u)}(x)  by witness z for n23
+                    n25: false                                by apply n12, n24
+                  n26: ordinal(z)                             by contradiction b20a
+                n27: z in u -> ordinal(z)                     by intro b18b
+              n28: forall z: z in u -> ordinal(z)             by intro b18a
+              n29a: trans(u) and (forall z: z in u -> ordinal(z))  by both n17, n28
+              n29: ordinal(u)                                 by apply teo_transitivo_de_ordinales(u), n29a
+              n30: false                                      by apply n15, n29
+            n31: false                                        by obtain n9, b10a
+          n32: ordinal(y)                                     by contradiction b5a
+        n33: y in x -> ordinal(y)                             by intro b4b
+      n34: forall y: y in x -> ordinal(y)                     by intro b4a
+    n35: trans(x) and (forall y: y in x -> trans(y)) -> forall y: y in x -> ordinal(y)  by intro b1b
+qed by intro b1a

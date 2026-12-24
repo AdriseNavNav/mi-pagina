@@ -1,0 +1,33 @@
+# prop:extension-transitiva
+# Proposición
+theorem prop_extension_transitiva: forall M, G: cerr_nom(M) -> trans(extg(M, G))
+proof
+  box b1a: let M, G
+    box b1b: assume n1: cerr_nom(M)
+      n2: forall x, y, p: x in M and tuple(y, p) in x -> y in M  by apply def cerr_nom(M), n1
+      box b3a: let y, z
+        box b3b: assume n3: z in y and y in extg(M, G)
+          n4: z in y                                          by part n3
+          n5: y in extg(M, G)                                 by part n3
+          n6: exists x: x in M and y = valn(G, x)             by apply prop_extension_elementos(y, M, G), n5
+          box b7a: let x; assume n7: x in M and y = valn(G, x)
+            n8: x in M                                        by part n7
+            n9: y = valn(G, x)                                by part n7
+            n10: z in valn(G, x)                              by rewrite n9, n4
+            n11: exists u, p: (p in G and tuple(u, p) in x) and z = valn(G, u)
+                by apply prop_valor_nombre_elementos(z, G, x), n10
+            box b12a: let u, p; assume n12: (p in G and tuple(u, p) in x) and z = valn(G, u)
+              n13: tuple(u, p) in x                           by part n12
+              n14: z = valn(G, u)                             by part n12
+              n15: x in M and tuple(u, p) in x                by both n8, n13
+              n16: x in M and tuple(u, p) in x -> u in M      by n2(x, u, p)
+              n17: u in M                                     by apply n16, n15
+              n18: valn(G, u) in extg(M, G)                   by apply lema_valor_en_extension(u, M, G), n17
+              n19: z in extg(M, G)                            by rewrite n14, n18
+            n20: z in extg(M, G)                              by obtain n11, b12a
+          n21: z in extg(M, G)                                by obtain n6, b7a
+        n22: z in y and y in extg(M, G) -> z in extg(M, G)    by intro b3b
+      n23: forall y, z: z in y and y in extg(M, G) -> z in extg(M, G)  by intro b3a
+      n24: trans(extg(M, G))                                  by apply def trans(extg(M, G)), n23
+    n25: cerr_nom(M) -> trans(extg(M, G))                     by intro b1b
+qed by intro b1a

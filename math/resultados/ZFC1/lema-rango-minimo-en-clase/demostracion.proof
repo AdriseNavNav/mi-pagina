@@ -1,0 +1,47 @@
+# lema:rango-minimo-en-clase
+# Lema
+theorem lema_rango_minimo_en_clase[P(_)]: (exists x: P(x)) -> exists x: P(x)
+    and (forall z: P(z) -> rango(x) <= rango(z))
+proof
+  box b1a: assume n1: exists x: P(x)
+    box b2a: let x; assume n2: P(x)
+      n3: ordinal(rango(x))                                   by prop_rango_ordinal(x)
+      n4: rango(x) = rango(x)                                 by refl
+      n5: P(x) and rango(x) = rango(x)                        by both n2, n4
+      n6: exists u: P(u) and rango(u) = rango(x)              by witness x for n5
+      n7: ordinal(rango(x)) and (exists u: P(u) and rango(u) = rango(x))  by both n3, n6
+      n8: exists alpha: ordinal(alpha) and (exists u: P(u) and rango(u) = alpha)  by witness rango(x) for n7
+    n9: exists alpha: ordinal(alpha) and (exists u: P(u) and rango(u) = alpha)  by obtain n1, b2a
+    n10: exists alpha: (ordinal(alpha) and (exists u: P(u) and rango(u) = alpha))
+        and (forall beta: beta in alpha -> not (exists u: P(u) and rango(u) = beta))
+        by apply teo_minimo_ordinales{x => exists u: P(u) and rango(u) = x}, n9
+    box b11a: let alpha; assume n11: (ordinal(alpha) and (exists u: P(u) and rango(u) = alpha))
+        and (forall beta: beta in alpha -> not (exists u: P(u) and rango(u) = beta))
+      n12: exists u: P(u) and rango(u) = alpha                by part n11
+      n13: forall beta: beta in alpha -> not (exists u: P(u) and rango(u) = beta)  by part n11
+      box b14a: let x; assume n14: P(x) and rango(x) = alpha
+        n15: P(x)                                             by part n14
+        n16: rango(x) = alpha                                 by part n14
+        box b17a: let z
+          box b17b: assume n17: P(z)
+            n18: rango(z) = rango(z)                          by refl
+            n19: P(z) and rango(z) = rango(z)                 by both n17, n18
+            n20: exists u: P(u) and rango(u) = rango(z)       by witness z for n19
+            n21: rango(z) in alpha -> not (exists u: P(u) and rango(u) = rango(z))  by n13(rango(z))
+            box b22a: assume n22a: rango(z) in alpha
+              n22b: false                                     by apply n21, n22a, n20
+            n22: not rango(z) in alpha                        by intro b22a
+            box b23a: assume n23a: rango(z) < alpha
+              n23b: rango(z) in alpha                         by apply def <(rango(z), alpha), n23a
+              n23c: false                                     by apply n22, n23b
+            n23d: not rango(z) < alpha                        by intro b23a
+            n23e: ordinal(alpha)                              by part n11
+            n23f: alpha <= rango(z)                           by apply aux_odn_nm(rango(z), alpha), prop_rango_ordinal(z), n23e, n23d
+            n23: rango(x) <= rango(z)                         by rewrite n16, n23f
+          n24: P(z) -> rango(x) <= rango(z)                   by intro b17b
+        n25: forall z: P(z) -> rango(x) <= rango(z)           by intro b17a
+        n26: P(x) and (forall z: P(z) -> rango(x) <= rango(z))  by both n15, n25
+        n27: exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z))  by witness x for n26
+      n28: exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z))  by obtain n12, b14a
+    n29: exists x: P(x) and (forall z: P(z) -> rango(x) <= rango(z))  by obtain n10, b11a
+qed by intro b1a

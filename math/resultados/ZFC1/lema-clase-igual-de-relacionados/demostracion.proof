@@ -1,0 +1,35 @@
+# lema:clase-igual-de-relacionados
+# Lema
+theorem lema_clase_igual_de_relacionados: forall R, a, b: (simetrica(R) and transitiva(R))
+    and tuple(a, b) in R -> clase(a, R) = clase(b, R)
+proof
+  box b1a: let R, a, b
+    box b1b: assume n1: (simetrica(R) and transitiva(R)) and tuple(a, b) in R
+      n2: simetrica(R)                                        by part n1
+      n3: transitiva(R)                                       by part n1
+      n4: tuple(a, b) in R                                    by part n1
+      n5: forall x, b: tuple(x, b) in R -> tuple(b, x) in R   by apply def simetrica(R), n2
+      n6: forall x, y, z: tuple(x, y) in R and tuple(y, z) in R -> tuple(x, z) in R
+          by apply def transitiva(R), n3
+      n7: tuple(a, b) in R -> tuple(b, a) in R                by n5(a, b)
+      n8: tuple(b, a) in R                                    by apply n7, n4
+      box b9a: let c
+        n9: c in clase(a, R) <-> tuple(a, c) in R             by prop_clase_elementos(a, R, c)
+        n10: c in clase(b, R) <-> tuple(b, c) in R            by prop_clase_elementos(b, R, c)
+        n11: tuple(b, a) in R and tuple(a, c) in R -> tuple(b, c) in R  by n6(b, a, c)
+        n12: tuple(a, b) in R and tuple(b, c) in R -> tuple(a, c) in R  by n6(a, b, c)
+        box b13a: assume n13a: c in clase(a, R)
+          n13b: tuple(a, c) in R                              by apply n9, n13a
+          n13c: tuple(b, a) in R and tuple(a, c) in R         by both n8, n13b
+          n13d: tuple(b, c) in R                              by apply n11, n13c
+          n13e: c in clase(b, R)                              by apply n10, n13d
+        box b13b: assume n13f: c in clase(b, R)
+          n13g: tuple(b, c) in R                              by apply n10, n13f
+          n13h: tuple(a, b) in R and tuple(b, c) in R         by both n4, n13g
+          n13i: tuple(a, c) in R                              by apply n12, n13h
+          n13j: c in clase(a, R)                              by apply n9, n13i
+        n13: c in clase(a, R) <-> c in clase(b, R)            by iff b13a, b13b
+      n14: forall c: c in clase(a, R) <-> c in clase(b, R)    by intro b9a
+      n15: clase(a, R) = clase(b, R)                          by apply Ext(clase(a, R), clase(b, R)), n14
+    n16: (simetrica(R) and transitiva(R)) and tuple(a, b) in R -> clase(a, R) = clase(b, R)  by intro b1b
+qed by intro b1a

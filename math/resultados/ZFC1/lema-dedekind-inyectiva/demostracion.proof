@@ -1,0 +1,91 @@
+# lema:dedekind-inyectiva
+# Lema
+theorem lema_dedekind_inyectiva: forall N, e, s, f: peano(N, e, s)
+    and ((app(f, omega, N) and val(f, 0) = e)
+    and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))) -> iny(f)
+proof
+  box b1a: let N, e, s, f
+    box b1b: assume n1: peano(N, e, s)
+        and ((app(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))
+      n2: peano(N, e, s)                                      by part n1
+      n3: (app(f, omega, N) and val(f, 0) = e)
+          and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+          by part n1
+      n4: app(f, omega, N)                                    by part n1
+      n5: val(f, 0) = e                                       by part n1
+      n6: (fun(f) and dom(f) = omega) and im(f) subset N      by apply def app(f, omega, N), n4
+      n7: fun(f)                                              by part n6
+      n8: dom(f) = omega                                      by part n6
+      box b9a: let m
+        box b9b: assume n9: m in omega
+          box b10a: assume n10: val(f, m) = val(f, 0)
+            box b11a: assume n11: m != 0
+              n12a: m in omega and m != 0                     by both n9, n11
+              n12: exists j: j in omega and m = suc(j)        by apply cor_predecesor_existe(m), n12a
+              box b13a: let j; assume n13: j in omega and m = suc(j)
+                n14: j in omega                               by part n13
+                n15: m = suc(j)                               by part n13
+                n16a: (peano(N, e, s)
+                    and ((app(f, omega, N) and val(f, 0) = e)
+                    and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and j in omega
+                    by both n1, n14
+                n16: val(f, suc(j)) != e                      by apply lema_dedekind_no_inicial(N, e, s, f, j), n16a
+                n17: val(f, m) = e                            by rewrite n10, n5
+                n18: val(f, suc(j)) = e                       by rewrite n15, n17
+                n19: false                                    by apply n16, n18
+              n20: false                                      by obtain n12, b13a
+            n21: m = 0                                        by contradiction b11a
+          n22: val(f, m) = val(f, 0) -> m = 0                 by intro b10a
+        n23: m in omega -> val(f, m) = val(f, 0) -> m = 0     by intro b9b
+      n24: forall m: m in omega -> val(f, m) = val(f, 0) -> m = 0  by intro b9a
+      box b25a: let k
+        box b25b: assume n25: k in omega
+          box b26a: assume n26: forall m: m in omega -> val(f, m) = val(f, k) -> m = k
+            n27a: (peano(N, e, s)
+                and ((app(f, omega, N) and val(f, 0) = e)
+                and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega
+                by both n1, n25
+            n27b: ((peano(N, e, s)
+                and ((app(f, omega, N) and val(f, 0) = e)
+                and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))) and k in omega)
+                and (forall m: m in omega -> val(f, m) = val(f, k) -> m = k)
+                by both n27a, n26
+            n27: forall m: m in omega -> val(f, m) = val(f, suc(k)) -> m = suc(k)
+                by apply lema_dedekind_paso(N, e, s, f, k), n27b
+          n28: (forall m: m in omega -> val(f, m) = val(f, k) -> m = k) -> forall m: m in omega
+              -> val(f, m) = val(f, suc(k)) -> m = suc(k)
+              by intro b26a
+        n29: k in omega -> (forall m: m in omega -> val(f, m) = val(f, k) -> m = k) -> forall m:
+            m in omega -> val(f, m) = val(f, suc(k)) -> m = suc(k)
+            by intro b25b
+      n30: forall k: k in omega -> (forall m: m in omega -> val(f, m) = val(f, k) -> m = k) -> forall m:
+          m in omega -> val(f, m) = val(f, suc(k)) -> m = suc(k)
+          by intro b25a
+      n31a: (forall m: m in omega -> val(f, m) = val(f, 0) -> m = 0)
+          and (forall k: k in omega -> (forall m: m in omega -> val(f, m) = val(f, k) -> m = k)
+          -> forall m: m in omega -> val(f, m) = val(f, suc(k)) -> m = suc(k))
+          by both n24, n30
+      n31: forall n: n in omega -> forall m: m in omega -> val(f, m) = val(f, n) -> m = n
+          by apply cor_induccion_esquema{x => forall m: m in omega -> val(f, m) = val(f, x) -> m = x}, n31a
+      box b32a: let u, v
+        box b32b: assume n32: (u in dom(f) and v in dom(f)) and val(f, u) = val(f, v)
+          n33: u in dom(f)                                    by part n32
+          n34: v in dom(f)                                    by part n32
+          n35: val(f, u) = val(f, v)                          by part n32
+          n36: u in omega                                     by rewrite n8, n33
+          n37: v in omega                                     by rewrite n8, n34
+          n38: v in omega -> forall m: m in omega -> val(f, m) = val(f, v) -> m = v  by n31(v)
+          n39: forall m: m in omega -> val(f, m) = val(f, v) -> m = v  by apply n38, n37
+          n40: u in omega -> val(f, u) = val(f, v) -> u = v   by n39(u)
+          n41: u = v                                          by apply n40, n36, n35
+        n42: (u in dom(f) and v in dom(f)) and val(f, u) = val(f, v) -> u = v  by intro b32b
+      n43: forall u, v: (u in dom(f) and v in dom(f)) and val(f, u) = val(f, v) -> u = v  by intro b32a
+      n44: iny(f) <-> forall u, v: (u in dom(f) and v in dom(f)) and val(f, u) = val(f, v) -> u = v
+          by apply prop_inyectiva_valores(f), n7
+      n45: iny(f)                                             by apply n44, n43
+    n46: peano(N, e, s)
+        and ((app(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))) -> iny(f)
+        by intro b1b
+qed by intro b1a

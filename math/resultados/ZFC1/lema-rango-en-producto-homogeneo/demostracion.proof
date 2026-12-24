@@ -1,0 +1,42 @@
+# lema:rango-en-producto-homogeneo
+# Lema
+theorem lema_rango_en_producto_homogeneo: forall A, delta, B, p:
+    ((forall x: x in A -> bien_fundado(x) and rango(x) = delta)
+    and (forall x: x in B -> bien_fundado(x) and rango(x) = delta)) and p in prod(A, B)
+    -> rango(p) = suc(suc(delta))
+proof
+  box b1a: let A, delta, B, p
+    box b1b: assume n1:
+        ((forall x: x in A -> bien_fundado(x) and rango(x) = delta)
+        and (forall x: x in B -> bien_fundado(x) and rango(x) = delta)) and p in prod(A, B)
+      n2: forall x: x in A -> bien_fundado(x) and rango(x) = delta  by part n1
+      n3: forall x: x in B -> bien_fundado(x) and rango(x) = delta  by part n1
+      n4: p in prod(A, B)                                     by part n1
+      n5: exists x, y: (x in A and y in B) and p = tuple(x, y)
+          by apply prop_producto_elementos(A, B, p), n4
+      box b6a: let x; assume n6: exists y: (x in A and y in B) and p = tuple(x, y)
+        box b7a: let y; assume n7: (x in A and y in B) and p = tuple(x, y)
+          n8: x in A -> bien_fundado(x) and rango(x) = delta  by n2(x)
+          n9: y in B -> bien_fundado(y) and rango(y) = delta  by n3(y)
+          n10a: x in A                                        by part n7
+          n10b: bien_fundado(x) and rango(x) = delta          by apply n8, n10a
+          n10c: bien_fundado(x)                               by part n10b
+          n10d: y in B                                        by part n7
+          n10e: bien_fundado(y) and rango(y) = delta          by apply n9, n10d
+          n10f: bien_fundado(y)                               by part n10e
+          n10g: bien_fundado(x) and bien_fundado(y)           by both n10c, n10f
+          n10h: rango(x) = delta                              by part n10b
+          n10i: (bien_fundado(x) and bien_fundado(y)) and rango(x) = delta  by both n10g, n10h
+          n10j: rango(y) = delta                              by part n10e
+          n10: ((bien_fundado(x) and bien_fundado(y)) and rango(x) = delta) and rango(y) = delta
+              by both n10i, n10j
+          n11: rango(tuple(x, y)) = suc(suc(delta))           by apply lema_rango_de_par_homogeneo(x, y, delta), n10
+          n12: p = tuple(x, y)                                by part n7
+          n13: rango(p) = suc(suc(delta))                     by rewrite n12, n11
+        n14: rango(p) = suc(suc(delta))                       by obtain n6, b7a
+      n15: rango(p) = suc(suc(delta))                         by obtain n5, b6a
+    n16: ((forall x: x in A -> bien_fundado(x) and rango(x) = delta)
+        and (forall x: x in B -> bien_fundado(x) and rango(x) = delta)) and p in prod(A, B)
+        -> rango(p) = suc(suc(delta))
+        by intro b1b
+qed by intro b1a

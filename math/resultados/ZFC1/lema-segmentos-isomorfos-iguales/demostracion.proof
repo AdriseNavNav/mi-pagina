@@ -1,0 +1,46 @@
+# lema:segmentos-isomorfos-iguales
+# Lema
+theorem lema_segmentos_isomorfos_iguales: forall Q, B, b, c: ((buen_orden(Q, B) and b in B) and c in B)
+    and isomorfos(pred(B, b, Q), Q, pred(B, c, Q), Q) -> b = c
+proof
+  box b1a: let Q, B, b, c
+    box b1b: assume n1: ((buen_orden(Q, B) and b in B) and c in B)
+        and isomorfos(pred(B, b, Q), Q, pred(B, c, Q), Q)
+      n2: buen_orden(Q, B)                                    by part n1
+      n3: b in B                                              by part n1
+      n4: c in B                                              by part n1
+      n5: isomorfos(pred(B, b, Q), Q, pred(B, c, Q), Q)       by part n1
+      n6: isomorfos(pred(B, c, Q), Q, pred(B, b, Q), Q)
+          by apply cor_isomorfos_simetrica(pred(B, b, Q), Q, pred(B, c, Q), Q), n5
+      n7: conexa(Q, B)                                        by apply prop_buen_orden_conexa(Q, B), n2
+      n8: forall u, v: u in B and v in B -> (tuple(u, v) in Q or u = v) or tuple(v, u) in Q
+          by apply def conexa(Q, B), n7
+      n9: b in B and c in B -> (tuple(b, c) in Q or b = c) or tuple(c, b) in Q  by n8(b, c)
+      n10a: b in B and c in B                                 by both n3, n4
+      n10: (tuple(b, c) in Q or b = c) or tuple(c, b) in Q    by apply n9, n10a
+      box b11a: assume n11: tuple(c, b) in Q
+        n12a: buen_orden(Q, B) and c in B                     by both n2, n4
+        n12b: (buen_orden(Q, B) and c in B) and tuple(c, b) in Q  by both n12a, n11
+        n12: not isomorfos(pred(B, b, Q), Q, pred(B, c, Q), Q)
+            by apply lema_segmentos_no_isomorfos(Q, B, c, b), n12b
+        n13: false                                            by apply n12, n5
+      n14: not tuple(c, b) in Q                               by intro b11a
+      box b15a: assume n15: tuple(b, c) in Q
+        n16a: buen_orden(Q, B) and b in B                     by part n1
+        n16b: (buen_orden(Q, B) and b in B) and tuple(b, c) in Q  by both n16a, n15
+        n16: not isomorfos(pred(B, c, Q), Q, pred(B, b, Q), Q)
+            by apply lema_segmentos_no_isomorfos(Q, B, b, c), n16b
+        n17: false                                            by apply n16, n6
+      n18: not tuple(b, c) in Q                               by intro b15a
+      box b19a: assume n19a: tuple(b, c) in Q
+        n19b: false                                           by apply n18, n19a
+        n19c: b = c                                           by absurd n19b
+      box b19b: assume n19d: b = c
+      box b19c: assume n19e: tuple(c, b) in Q
+        n19f: false                                           by apply n14, n19e
+        n19g: b = c                                           by absurd n19f
+      n19: b = c                                              by cases n10, b19a, b19b, b19c
+    n20: ((buen_orden(Q, B) and b in B) and c in B) and isomorfos(pred(B, b, Q), Q, pred(B, c, Q), Q)
+        -> b = c
+        by intro b1b
+qed by intro b1a

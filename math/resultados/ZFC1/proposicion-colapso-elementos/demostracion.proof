@@ -1,0 +1,44 @@
+# prop:colapso-elementos
+# Proposición
+theorem prop_colapso_elementos: forall F, A, R, a, z: colapso(F, A, R) and a in A
+    -> (z in val(F, a) <-> exists b: (b in A and tuple(b, a) in R) and z = val(F, b))
+proof
+  box b1a: let F, A, R, a, z
+    box b1b: assume n1: colapso(F, A, R) and a in A
+      n2: colapso(F, A, R)                                    by part n1
+      n3: a in A                                              by part n1
+      n4: fun(F) and dom(F) = A                               by apply lema_colapso_funcion(F, A, R), n2
+      n5: fun(F)                                              by part n4
+      n6: dom(F) = A                                          by part n4
+      n7: val(F, a) = im(restr(F, pred(A, a, R)))             by apply lema_colapso_valor(F, A, R, a), n1
+      box b8a: assume n8: z in val(F, a)
+        n9: z in im(restr(F, pred(A, a, R)))                  by rewrite n7, n8
+        n10a: fun(F) and z in im(restr(F, pred(A, a, R)))     by both n5, n9
+        n10: exists b: (b in pred(A, a, R) and b in dom(F)) and z = val(F, b)
+            by apply lema_imagen_anteriores(F, z, pred(A, a, R)), n10a
+        box b11a: let b; assume n11: (b in pred(A, a, R) and b in dom(F)) and z = val(F, b)
+          n12: b in pred(A, a, R)                             by part n11
+          n13: z = val(F, b)                                  by part n11
+          n14: b in A and tuple(b, a) in R                    by apply prop_segmento_inicial_elementos(A, a, R, b), n12
+          n15: (b in A and tuple(b, a) in R) and z = val(F, b)  by both n14, n13
+          n16: exists b: (b in A and tuple(b, a) in R) and z = val(F, b)  by witness b for n15
+        n17: exists b: (b in A and tuple(b, a) in R) and z = val(F, b)  by obtain n10, b11a
+      box b18a: assume n18: exists b: (b in A and tuple(b, a) in R) and z = val(F, b)
+        box b19a: let b; assume n19: (b in A and tuple(b, a) in R) and z = val(F, b)
+          n20: b in A and tuple(b, a) in R                    by part n19
+          n21: z = val(F, b)                                  by part n19
+          n22: b in A                                         by part n19
+          n23: b in pred(A, a, R)                             by apply prop_segmento_inicial_elementos(A, a, R, b), n20
+          n24: b in dom(F)                                    by rewrite n6, n22
+          n25a: fun(F) and b in dom(F)                        by both n5, n24
+          n25b: (fun(F) and b in dom(F)) and b in pred(A, a, R)  by both n25a, n23
+          n25: val(F, b) in im(restr(F, pred(A, a, R)))
+              by apply lema_valor_anterior(F, b, pred(A, a, R)), n25b
+          n26a: z in im(restr(F, pred(A, a, R)))              by rewrite n21, n25
+          n26: z in val(F, a)                                 by rewrite n7, n26a
+        n27: z in val(F, a)                                   by obtain n18, b19a
+      n28: z in val(F, a) <-> exists b: (b in A and tuple(b, a) in R) and z = val(F, b)  by iff b8a, b18a
+    n29: colapso(F, A, R) and a in A
+        -> (z in val(F, a) <-> exists b: (b in A and tuple(b, a) in R) and z = val(F, b))
+        by intro b1b
+qed by intro b1a

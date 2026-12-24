@@ -1,0 +1,51 @@
+# prop:cardinal-union
+# Proposición
+theorem prop_cardinal_union: forall A, B: finito(A) and finito(B)
+    -> card_fin(A cup B) + card_fin(cap(A, B)) = card_fin(A) + card_fin(B)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: finito(A) and finito(B)
+      n2: finito(A)                                           by part n1
+      n3: finito(B)                                           by part n1
+      n4: dif(B, A) subset B                                  by lema_diferencia_contenida(B, A)
+      n5a: finito(B) and dif(B, A) subset B                   by both n3, n4
+      n5: finito(dif(B, A))                                   by apply cor_subconjunto_finito(B, dif(B, A)), n5a
+      n6: cap(A, B) subset B                                  by cor_interseccion_contenida_der(A, B)
+      n7a: finito(B) and cap(A, B) subset B                   by both n3, n6
+      n7: finito(cap(A, B))                                   by apply cor_subconjunto_finito(B, cap(A, B)), n7a
+      n8: cap(A, dif(B, A)) = empty                           by lema_diferencia_disjunta(A, B)
+      n9a: finito(A) and finito(dif(B, A))                    by both n2, n5
+      n9b: (finito(A) and finito(dif(B, A))) and cap(A, dif(B, A)) = empty  by both n9a, n8
+      n9: card_fin(A cup dif(B, A)) = card_fin(A) + card_fin(dif(B, A))
+          by apply prop_cardinal_union_disjunta(A, dif(B, A)), n9b
+      n10: (A cup dif(B, A)) = (A cup B)                      by lema_union_diferencia_igual(A, B)
+      n11: card_fin(A cup B) = card_fin(A) + card_fin(dif(B, A))  by rewrite n10, n9
+      n12: cap(dif(B, A), cap(A, B)) = empty                  by lema_diferencia_interseccion_disjuntas(B, A)
+      n13a: finito(dif(B, A)) and finito(cap(A, B))           by both n5, n7
+      n13b: (finito(dif(B, A)) and finito(cap(A, B))) and cap(dif(B, A), cap(A, B)) = empty
+          by both n13a, n12
+      n13: card_fin(dif(B, A) cup cap(A, B)) = card_fin(dif(B, A)) + card_fin(cap(A, B))
+          by apply prop_cardinal_union_disjunta(dif(B, A), cap(A, B)), n13b
+      n14: (dif(B, A) cup cap(A, B)) = B                      by lema_diferencia_interseccion_union(B, A)
+      n15: card_fin(B) = card_fin(dif(B, A)) + card_fin(cap(A, B))  by rewrite n14, n13
+      n16: card_fin(A) in omega and equip(A, card_fin(A))     by apply prop_cardinal_finito(A), n2
+      n17: card_fin(dif(B, A)) in omega and equip(dif(B, A), card_fin(dif(B, A)))
+          by apply prop_cardinal_finito(dif(B, A)), n5
+      n18: card_fin(cap(A, B)) in omega and equip(cap(A, B), card_fin(cap(A, B)))
+          by apply prop_cardinal_finito(cap(A, B)), n7
+      n19: card_fin(A) in omega                               by part n16
+      n20: card_fin(dif(B, A)) in omega                       by part n17
+      n21: card_fin(cap(A, B)) in omega                       by part n18
+      n22a: card_fin(A) in omega and card_fin(dif(B, A)) in omega  by both n19, n20
+      n22b: (card_fin(A) in omega and card_fin(dif(B, A)) in omega) and card_fin(cap(A, B)) in omega
+          by both n22a, n21
+      n22: card_fin(A) + card_fin(dif(B, A)) + card_fin(cap(A,
+          B)) = card_fin(A) + (card_fin(dif(B, A)) + card_fin(cap(A, B)))
+          by apply teo_suma_asociativa(card_fin(A), card_fin(dif(B, A)), card_fin(cap(A, B))), n22b
+      n23: card_fin(A cup B) + card_fin(cap(A,
+          B)) = card_fin(A) + (card_fin(dif(B, A)) + card_fin(cap(A, B)))
+          by rewrite n11, n22
+      n24: card_fin(A cup B) + card_fin(cap(A, B)) = card_fin(A) + card_fin(B)  by rewrite n15, n23
+    n25: finito(A) and finito(B) -> card_fin(A cup B) + card_fin(cap(A, B)) = card_fin(A) + card_fin(B)
+        by intro b1b
+qed by intro b1a

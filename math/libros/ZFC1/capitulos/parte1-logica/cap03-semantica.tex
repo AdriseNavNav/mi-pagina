@@ -1,0 +1,339 @@
+%======================================================================
+%  Capítulo 3 --- Semántica
+%======================================================================
+\chapter{Semántica: estructuras e interpretación}\label{cap:semantica}
+
+Las fórmulas del \cref{cap:lenguaje} son, por ahora, sucesiones de símbolos
+sin significado. En este capítulo les damos un significado preciso: dada una
+\emph{estructura} (un dominio en el que se interpretan los símbolos no
+lógicos) y una asignación de valores a las variables, definimos cuándo una
+fórmula es \emph{verdadera} en ella. Esta definición se debe a Alfred Tarski
+\parencite{Tarski1936}. Con ella podremos precisar qué significa que una
+sentencia sea consecuencia lógica de otras, y estaremos en condiciones de
+interpretar los axiomas de la teoría de conjuntos.
+
+A diferencia de muchos textos, \emph{admitimos estructuras cuyo dominio es
+vacío}. Las razones son dos. La primera es de principio: que exista algo no
+es una verdad lógica, sino una afirmación sobre el mundo, y en teoría de
+conjuntos la existencia de algún conjunto debe ser un axioma, no un
+subproducto de la lógica. La segunda es técnica: la lógica que resulta es
+igual de sencilla, con tal de llevar la cuenta de las variables de las que
+depende cada afirmación (\cref{sec:consecuencia} y \cref{cap:deduccion}).
+
+La semántica se desarrolla en la metateoría usando la teoría de conjuntos
+informal (\cref{sec:teoria-metateoria}): las estructuras son conjuntos, y las
+relaciones, subconjuntos de productos cartesianos.
+
+\section{Estructuras}\label{sec:estructuras}
+
+\resultado{metadefinicion-estructura}
+
+\resultado{metaproposicion-estructura-vacia}
+
+En particular, una \dfn[estructura para Lin@$\Lin$-estructura]{$\Lin$-estructura} es un par
+$\str{A}=(A,E)$, donde $A$ es un conjunto y $E\subseteq A\times A$ es una
+relación binaria cualquiera, que interpreta el símbolo $\in$. Nada obliga a
+que $E$ sea la pertenencia: cualquier grafo dirigido es una
+$\Lin$-estructura. Como $\Lin$ no tiene constantes, la estructura vacía
+$\vacio_{\Lin}=(\vacio,\vacio)$ es una $\Lin$-estructura.
+
+\resultado{metaejemplo-estructuras-Lin}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=2.2cm,
+    v/.style={circle,draw=axborde,thick,minimum size=7mm,fill=axfondo}]
+  \node[v] (a) {$0$};
+  \node[v, right=of a] (b) {$1$};
+  \node[v, right=of b] (c) {$2$};
+  \draw[->,thick] (a) -- (b);
+  \draw[->,thick] (b) -- (c);
+  \draw[->,thick] (a) to[bend left=35] (c);
+\end{tikzpicture}
+\caption{La $\Lin$-estructura $\str{T}$: una flecha $a\to b$ indica
+$\op{a}{b}\in E$, es decir, «$a\in b$».}
+\label{fig:estructura-T}
+\end{figure}
+
+\section{Asignaciones y valor de los términos}\label{sec:asignaciones}
+
+Para dar valor a una fórmula con variables libres hay que asignar un elemento
+del universo a cada una de ellas. Como el universo puede ser vacío, no
+podemos exigir que se asigne un valor a \emph{todas} las variables: en la
+estructura vacía no hay ninguna función de $\Var$ en $\vacio$. Por eso las
+asignaciones son funciones definidas solo sobre algunas variables.
+
+\resultado{metadefinicion-asignacion}
+
+La asignación vacía existe en toda estructura, también en la vacía. En la
+estructura vacía es la única asignación, y si $X\neq\vacio$ no hay ninguna
+$X$-asignación en ella.
+
+\resultado{metadefinicion-valor-termino}
+
+La definición es correcta: si $\Var(ft_1\cdots t_n)\subseteq\dom s$, también
+$\Var(t_i)\subseteq\dom s$ para cada $i$, porque
+$\Var(ft_1\cdots t_n)=\Var(t_1)\cup\dots\cup\Var(t_n)$; los valores
+$t_i^{\str{A}}[s]$ están definidos por hipótesis de recursión, y la recursión
+sobre términos es legítima por la lectura única de los términos
+(\cref{mteo:lectura-unica-terminos,mteo:recursion-terminos}).
+
+\section{La relación de satisfacción}\label{sec:satisfaccion}
+
+\resultado{metadefinicion-satisfaccion}
+
+Las cláusulas tienen sentido: en las atómicas, las variables de los términos
+son libres en la fórmula y están en $\dom s$; en las de los conectores,
+$\Lib(\varphi)$ y $\Lib(\psi)$ están contenidos en la unión, que está
+contenida en $\dom s$; en las de los cuantificadores,
+$\Lib(\varphi)\subseteq\Lib(\forall x\,\varphi)\cup\{x\}\subseteq\dom(\asg{s}{x}{a})$.
+Formalmente, el \cref{mteo:recursion-formulas} asigna a cada fórmula
+$\varphi$ el conjunto $S_{\str{A}}(\varphi)$ de las asignaciones $s$ con
+$\Lib(\varphi)\subseteq\dom s$ que la satisfacen; las cláusulas anteriores
+describen $S_{\str{A}}(\varphi)$ en función de los conjuntos asociados a las
+componentes de $\varphi$.
+
+Para $\Lin$-estructuras $\str{A}=(A,E)$ la cláusula atómica dice:
+\[
+  \str{A}\sat(x\in y)[s]\sii \op{s(x)}{s(y)}\in E,\qquad
+  \str{A}\sat(x=y)[s]\sii s(x)=s(y).
+\]
+Obsérvese que la igualdad se interpreta \emph{siempre} como la identidad
+en $A$: es un símbolo lógico.
+
+Si el universo es vacío, las cláusulas~(9) y~(10) dicen que
+$\str{A}\sat\forall x\,\varphi[s]$ se cumple siempre (no hay ningún $a\in A$
+que pueda incumplir la condición) y que $\str{A}\sat\exists x\,\varphi[s]$ no
+se cumple nunca.
+
+\resultado{metaejemplo-satisfaccion}
+
+\section{Coincidencia y sustitución}\label{sec:coincidencia}
+
+\resultado{metalema-coincidencia-terminos}
+
+\resultado{metalema-coincidencia}
+
+En particular, si $\sigma$ es una sentencia, $\str{A}\sat\sigma[s]$ no depende
+de $s$, y toda estructura tiene al menos la asignación vacía: escribimos
+$\str{A}\sat\sigma$ si $\str{A}\sat\sigma[\vacio]$ y decimos que $\sigma$ es
+\dfn[verdadera, sentencia]{verdadera} en $\str{A}$, o que $\str{A}$ es un \dfn{modelo} de $\sigma$.
+Si $\varphi(x_1,\dots,x_n)$ es una fórmula y $a_1,\dots,a_n\in A$,
+escribimos $\str{A}\sat\varphi[a_1,\dots,a_n]$ si $\str{A}\sat\varphi[s]$ para
+alguna (equivalentemente, toda) asignación $s$ con $s(x_i)=a_i$.
+
+\resultado{metaproposicion-sentencias-vacia}
+
+\resultado{metaproposicion-sentencias-vacia-ex}
+
+\resultado{metaproposicion-sentencias-vacia-at}
+
+\resultado{metalema-sustitucion-terminos}
+
+\resultado{metalema-sustitucion}
+
+\section{Validez y consecuencia lógica}\label{sec:consecuencia}
+
+Al admitir estructuras vacías hay que precisar \emph{con qué asignaciones} se
+evalúa una consecuencia. La sentencia $\exists x\,(x=x)$ es falsa en la
+estructura vacía; en cambio, la fórmula $x=x$ es verdadera en toda estructura
+con toda asignación que dé valor a $x$, y en la estructura vacía no hay
+ninguna. Si «$\exists x\,(x=x)$ es consecuencia de $x=x$» se entendiera
+evaluando con asignaciones definidas en todas las variables, la estructura
+vacía no contaría nunca. Por eso indicamos explícitamente el conjunto de
+variables, el \emph{contexto}, al que se asignan valores.
+
+\resultado{metadefinicion-consecuencia}
+
+Si $\Gamma$ es un conjunto de sentencias y $\sigma$ es una sentencia, el
+contexto mínimo es vacío, la única asignación relevante es la vacía, y
+$\Gamma\sat\sigma$ significa que todo modelo de $\Gamma$, \emph{incluido el
+vacío si lo es}, es modelo de $\sigma$.
+
+\resultado{metaproposicion-ampliacion-contexto}
+
+La recíproca es falsa: $\sat_{\{x\}}\exists y\,(y=y)$, porque una
+$\{x\}$-asignación solo existe si el universo tiene algún elemento $a$, y
+entonces $\asg{s}{y}{a}$ satisface $y=y$; pero $\nsat\exists y\,(y=y)$,
+porque la sentencia es falsa en la estructura vacía. Lo que sí se tiene es lo
+siguiente.
+
+\resultado{metaproposicion-reduccion-contexto}
+
+\resultado{metaproposicion-consecuencia-negacion}
+
+Veamos ahora una lista de fórmulas válidas que corresponderán a las reglas
+del cálculo deductivo del \cref{cap:deduccion}. Las enunciamos por separado.
+
+Las dos primeras dependen del contexto: el término que se sustituye debe
+tener valor, y eso exige que sus variables estén entre las que reciben valor.
+
+\resultado{metaproposicion-valida-particularizacion}
+
+La condición $\Var(t)\subseteq X$ es esencial. Con $\varphi=\bot$, $t=y$ y
+$X=\vacio$, la fórmula $\forall x\,\bot\to\bot$ es una sentencia falsa en la
+estructura vacía, donde $\forall x\,\bot$ es verdadera
+(\cref{mprop:sentencias-vacia}) y $\bot$ es falsa; luego $\nsat\forall x\,\bot\to\bot$.
+En cambio, $\sat_{\{y\}}\forall x\,\bot\to\bot$, por la metaproposición anterior.
+La diferencia es que una $\{y\}$-asignación solo existe en estructuras no
+vacías.
+
+\resultado{metaproposicion-valida-gen-existencial}
+
+\resultado{metaproposicion-valida-neg-forall}
+
+\resultado{metaproposicion-valida-neg-exists}
+
+\resultado{metaproposicion-valida-forall-y}
+
+\resultado{metaproposicion-valida-exists-o}
+
+\resultado{metaproposicion-valida-exists-forall}
+
+La recíproca no es válida: en $(\omega,<)$ es verdadera
+$\forall y\,\exists x\,(y\in x)$ (todo número tiene uno mayor) y falsa
+$\exists x\,\forall y\,(y\in x)$.
+
+\resultado{metaproposicion-valida-forall-imp}
+
+\resultado{metaproposicion-valida-reflexividad}
+
+\resultado{metaproposicion-valida-simetria}
+
+\resultado{metaproposicion-valida-leibniz}
+
+Las siguientes proposiciones muestran qué cambia al admitir estructuras
+vacías.
+
+\resultado{metaproposicion-existe-algo-no-valida}
+
+\resultado{metaproposicion-forall-exists-no-valida}
+
+\resultado{metaproposicion-cuantificador-vacuo}
+
+\resultado{metaproposicion-variantes-alfabeticas}
+
+\resultado{metaproposicion-variantes-alfabeticas-ex}
+
+El siguiente resultado, ya anunciado en el \cref{cap:introduccion}, muestra que
+la paradoja de Russell es un fenómeno de lógica pura.
+
+\resultado{metateorema-russell-logico}
+
+\section{Modelos de conjuntos de sentencias}\label{sec:modelos-Lin}
+
+\resultado{metadefinicion-modelo}
+
+Veamos cómo se comportan algunas sentencias de $\Lin$ en estructuras
+concretas. Para una $\Lin$-estructura $(A,E)$ y $b\in A$, llamemos
+\emph{extensión} de $b$ al conjunto $E^{-1}\{b\}=\setof{a\in A}{\op{a}{b}\in E}$
+de sus «elementos» en la estructura.
+
+\resultado{metaejemplo-modelos-ext}
+
+\resultado{metaejemplo-modelos-otros}
+
+Estos ejemplos ilustran algo importante: los axiomas de $\ZFC$ que
+introduciremos son sentencias de $\Lin$, y \emph{no} determinan por sí solos
+que $\in$ sea la pertenencia «verdadera». Dicen lo que dicen en cualquier
+estructura. Precisamente por eso, todo lo que demostremos a partir de ellos
+será verdadero en cualquier estructura que los satisfaga
+(\cref{mteo:correccion}). Obsérvese además que casi todos los axiomas de
+$\ZFC$ empiezan por $\forall$ y son, por tanto, verdaderos en la estructura
+vacía; las únicas excepciones serán el axioma de existencia
+(\cref{sec:existencia}), que afirma precisamente que hay algún conjunto, y el
+de infinitud.
+
+\section{Isomorfismos}\label{sec:isomorfismos}
+
+\resultado{metadefinicion-isomorfismo}
+
+Si $s$ es una asignación en $\str{A}$, $h\circ s$ es una asignación en
+$\str{B}$ con el mismo dominio.
+
+\resultado{metalema-isomorfismo-terminos}
+
+\resultado{metateorema-isomorfismo}
+
+Así, una teoría de primer orden solo puede describir sus modelos «salvo
+isomorfismo». Veremos en el \cref{cap:reales} que el cuerpo de los números
+reales está caracterizado salvo isomorfismo por la propiedad del supremo
+(que no es expresable en primer orden \emph{dentro} del lenguaje de los
+cuerpos, pero sí dentro de $\ZFC$).
+
+\section{Definibilidad}\label{sec:definibilidad}
+
+\resultado{metadefinicion-definible}
+
+\resultado{metacorolario-automorfismos}
+
+\resultado{metaejemplo-definibilidad}
+
+\section{La interpretación pretendida de \texorpdfstring{$\Lin$}{L∈}}\label{sec:interpretacion-pretendida}
+
+Al escribir axiomas de la teoría de conjuntos pensamos en una interpretación
+concreta: las variables recorren «todos los conjuntos» y $x\in y$ significa
+«$x$ es elemento de $y$». Llamaremos $\V$ a esta colección, el
+\dfn{universo de los conjuntos}. Por el \cref{mteo:russell-logico} (o la
+paradoja de Russell), $\V$ no puede ser un conjunto, de modo que $(\V,\in)$
+\emph{no} es una estructura en el sentido de la \cref{mdef:estructura}.
+
+¿Qué significa entonces que una sentencia sea verdadera en $\V$? Para cada
+sentencia $\sigma$ concreta, «$\sigma$ es verdadera en $\V$» significa
+simplemente $\sigma$, leída con su significado pretendido. Lo que no existe es
+una definición \emph{general} de verdad en $\V$ dentro de la propia teoría de
+conjuntos: por un teorema de Tarski, no hay ninguna fórmula $\mathrm{Verd}(x)$
+de $\Lin$ tal que $\ZFC$ demuestre $\mathrm{Verd}(\gn{\sigma})\leftrightarrow\sigma$
+para cada sentencia $\sigma$, donde $\gn{\sigma}$ es un código de $\sigma$
+(\cref{mteo:tarski}).
+
+En la práctica esto no es un obstáculo. La teoría formal $\ZFC$ procede por
+derivaciones a partir de axiomas que consideramos verdaderos en $\V$; el
+teorema de corrección (\cref{mteo:correccion}) garantiza que las consecuencias
+son verdaderas en toda estructura en la que lo sean los axiomas. Sobre los
+modelos de $\ZFC$ que son conjuntos (si existen) hablaremos en los
+\cref{cap:metamatematica,cap:incompletitud}.
+
+\section*{Ejercicios}\markright{Ejercicios}
+\addcontentsline{toc}{section}{Ejercicios}
+
+\begin{ejercicio}
+Determine en cuáles de las estructuras del \cref{mej:estructuras-Lin} son
+verdaderas: (a) $\forall x\,\exists y\,(x\in y)$; (b)
+$\forall x\,\neg(x\in x)$; (c) $\forall x\,\forall y\,(x\in y\to\neg\, y\in x)$;
+(d) $\forall x\,\forall y\,\forall z\,(x\in y\wedge y\in z\to x\in z)$;
+(e) $\exists x\,\neg(x\in x)$.
+\end{ejercicio}
+
+\begin{ejercicio}
+Encuentre una $\Lin$-estructura finita y no vacía que sea modelo de
+$\mathsf{Ext}$ y de la sentencia «existen los pares» del
+\cref{mej:modelos-otros}. ¿Puede tener algún elemento $a$ con
+$\op{a}{a}\notin E$?
+\end{ejercicio}
+
+\begin{ejercicio}
+Pruebe que, para una sentencia $\sigma$ de un lenguaje sin constantes,
+$\sat\sigma$ si y solo si $\sigma$ es verdadera en la estructura vacía y
+$\exists v\,(v=v)\sat\sigma$.
+\end{ejercicio}
+
+\begin{ejercicio}
+Demuestre que si $x\notin\Lib(\psi)$, entonces
+$\exists x\,(\varphi\wedge\psi)$ es lógicamente equivalente a
+$\exists x\,\varphi\wedge\psi$, y $\forall x\,(\psi\to\varphi)$ lo es a
+$\psi\to\forall x\,\varphi$, también admitiendo estructuras vacías. Dé
+contraejemplos cuando $x\in\Lib(\psi)$.
+\end{ejercicio}
+
+\begin{ejercicio}
+Sea $\Gamma$ un conjunto de sentencias. Pruebe que $\Gamma\sat\sigma\to\tau$
+si y solo si $\Gamma\cup\{\sigma\}\sat\tau$.
+\end{ejercicio}
+
+\begin{ejercicio}
+Pruebe que en la estructura $(\QQ,<)$ los únicos subconjuntos definibles de
+$\QQ$ son $\vacio$ y $\QQ$, y que los subconjuntos definibles de $\QQ^2$ son
+exactamente las uniones de algunos de los conjuntos
+$\setof{(a,b)}{a<b}$, $\setof{(a,b)}{a=b}$ y $\setof{(a,b)}{a>b}$.
+\end{ejercicio}

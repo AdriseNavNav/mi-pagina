@@ -1,0 +1,71 @@
+# lema:cofinal-creciente
+# Lema
+theorem lema_cofinal_creciente: forall lambda, beta, f: (ordinal(lambda) and ordinal(beta))
+    and cofinal(f, beta, lambda) -> exists alpha, g:
+    ((ordinal(alpha) and alpha <= beta) and cofinal(g, alpha, lambda))
+    and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+proof
+  box b1a: let lambda, beta, f
+    box b1b: assume n1: (ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda)
+      n2: ordinal(beta)                                       by part n1
+      n3: cofinal(f, beta, lambda)                            by part n1
+      n4: app(f, beta, lambda)                                by apply lema_cofinal_aplicacion(f, beta, lambda), n3
+      n5: sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta) subset beta
+          by lema_separacion_contenida{x, y => forall eta: eta in x -> val(f, eta) < val(f, x)}(beta)
+      n6a: ordinal(beta) and sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta) subset beta
+          by both n2, n5
+      n6: exists alpha, g:
+          ((ordinal(alpha) and alpha <= beta)
+          and biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)))
+          and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+          by apply lema_enumeracion_menor_igual(beta,
+              sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)), n6a
+      box b7a: let alpha; assume n7: exists g:
+          ((ordinal(alpha) and alpha <= beta)
+          and biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)))
+          and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+        box b8a: let g; assume n8:
+            ((ordinal(alpha) and alpha <= beta)
+            and biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)))
+            and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+          n9a: biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))  by part n8
+          n9: ((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+              and biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))
+              by both n1, n9a
+          n10: cofinal(comp(f, g), alpha, lambda)
+              by apply lema_records_enumerados_cofinales(lambda, beta, f, g, alpha), n9
+          n11a: ordinal(alpha)                                by part n8
+          n11b: ordinal(alpha) and app(f, beta, lambda)       by both n11a, n4
+          n11c: (ordinal(alpha) and app(f, beta, lambda))
+              and biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta))
+              by both n11b, n9a
+          n11d: forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta)  by part n8
+          n11: ((ordinal(alpha) and app(f, beta, lambda))
+              and biy(g, alpha, sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(beta)))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+              by both n11c, n11d
+          n12: forall xi, eta: xi in eta and eta in alpha -> val(comp(f, g), xi) in val(comp(f, g), eta)
+              by apply lema_records_enumerados_crecientes(alpha, f, beta, lambda, g), n11
+          n13a: ordinal(alpha) and alpha <= beta              by part n8
+          n13b: (ordinal(alpha) and alpha <= beta) and cofinal(comp(f, g), alpha, lambda)  by both n13a, n10
+          n13: ((ordinal(alpha) and alpha <= beta) and cofinal(comp(f, g), alpha, lambda))
+              and (forall xi, eta: xi in eta and eta in alpha
+              -> val(comp(f, g), xi) in val(comp(f, g), eta))
+              by both n13b, n12
+          n14: exists g: ((ordinal(alpha) and alpha <= beta) and cofinal(g, alpha, lambda))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+              by witness comp(f, g) for n13
+          n15: exists alpha, g: ((ordinal(alpha) and alpha <= beta) and cofinal(g, alpha, lambda))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+              by witness alpha for n14
+        n16: exists alpha, g: ((ordinal(alpha) and alpha <= beta) and cofinal(g, alpha, lambda))
+            and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+            by obtain n7, b8a
+      n17: exists alpha, g: ((ordinal(alpha) and alpha <= beta) and cofinal(g, alpha, lambda))
+          and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+          by obtain n6, b7a
+    n18: (ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda) -> exists alpha, g:
+        ((ordinal(alpha) and alpha <= beta) and cofinal(g, alpha, lambda))
+        and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+        by intro b1b
+qed by intro b1a

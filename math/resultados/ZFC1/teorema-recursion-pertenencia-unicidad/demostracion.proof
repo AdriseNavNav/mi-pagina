@@ -1,0 +1,81 @@
+# teo:recursion-pertenencia-unicidad
+# Teorema
+theorem teo_recursion_pertenencia_unicidad[T(_, _), U(_, _), T1(_, _)]: forall c:
+    (forall x, G: (fun(G) and dom(G) = x)
+    and (forall beta: beta in x -> val(G, beta) = desc{x' => U(beta, x')}(c))
+    -> desc{x' => U(x, x')}(c) = desc{x' => T(G, x')}(c))
+    and (forall x, G: (fun(G) and dom(G) = x)
+    and (forall y: y in x -> val(G, y) = desc{x' => T1(y, x')}(c))
+    -> desc{x' => T1(x, x')}(c) = desc{x' => T(G, x')}(c)) -> forall x:
+    desc{x' => U(x, x')}(c) = desc{x' => T1(x, x')}(c)
+proof
+  box b1a: let c
+    box b1b: assume n1:
+        (forall x, G: (fun(G) and dom(G) = x)
+        and (forall y: y in x -> val(G, y) = desc{x' => U(y, x')}(c))
+        -> desc{x' => U(x, x')}(c) = desc{x' => T(G, x')}(c))
+        and (forall x, G: (fun(G) and dom(G) = x)
+        and (forall y: y in x -> val(G, y) = desc{x' => T1(y, x')}(c))
+        -> desc{x' => T1(x, x')}(c) = desc{x' => T(G, x')}(c))
+      n2: forall x, G: (fun(G) and dom(G) = x)
+          and (forall y: y in x -> val(G, y) = desc{x' => U(y, x')}(c))
+          -> desc{x' => U(x, x')}(c) = desc{x' => T(G, x')}(c)
+          by part n1
+      n3: forall x, G: (fun(G) and dom(G) = x)
+          and (forall y: y in x -> val(G, y) = desc{x' => T1(y, x')}(c))
+          -> desc{x' => T1(x, x')}(c) = desc{x' => T(G, x')}(c)
+          by part n1
+      box b4a: let x
+        box b4b: assume n4: forall y: y in x -> desc{x => U(y, x)}(c) = desc{x => T1(y, x)}(c)
+          n5: exists G: (fun(G) and dom(G) = x) and (forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c))
+              by lema_funcion_de_termino{x, y => U(x, y)}(c, x)
+          box b6a: let G; assume n6: (fun(G) and dom(G) = x)
+              and (forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c))
+            n7: forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c)  by part n6
+            box b8a: let y
+              box b8b: assume n8: y in x
+                n9: y in x -> val(G, y) = desc{x => U(y, x)}(c)  by n7(y)
+                n10: val(G, y) = desc{x => U(y, x)}(c)        by apply n9, n8
+                n11: y in x -> desc{x => U(y, x)}(c) = desc{x => T1(y, x)}(c)  by n4(y)
+                n12: desc{x => U(y, x)}(c) = desc{x => T1(y, x)}(c)  by apply n11, n8
+                n13: val(G, y) = desc{x => T1(y, x)}(c)       by rewrite n10, n12
+              n14: y in x -> val(G, y) = desc{x => T1(y, x)}(c)  by intro b8b
+            n15: forall y: y in x -> val(G, y) = desc{x => T1(y, x)}(c)  by intro b8a
+            n16a: fun(G) and dom(G) = x                       by part n6
+            n16: (fun(G) and dom(G) = x) and (forall y: y in x -> val(G, y) = desc{x => T1(y, x)}(c))
+                by both n16a, n15
+            n17: forall G: (fun(G) and dom(G) = x)
+                and (forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c))
+                -> desc{x' => U(x, x')}(c) = desc{x => T(G, x)}(c)
+                by n2(x)
+            n18: (fun(G) and dom(G) = x) and (forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c))
+                -> desc{x' => U(x, x')}(c) = desc{x => T(G, x)}(c)
+                by n17(G)
+            n19: desc{x' => U(x, x')}(c) = desc{x => T(G, x)}(c)  by apply n18, n6
+            n20: forall G: (fun(G) and dom(G) = x)
+                and (forall y: y in x -> val(G, y) = desc{x => T1(y, x)}(c))
+                -> desc{x' => T1(x, x')}(c) = desc{x => T(G, x)}(c)
+                by n3(x)
+            n21: (fun(G) and dom(G) = x) and (forall y: y in x -> val(G, y) = desc{x => T1(y, x)}(c))
+                -> desc{x' => T1(x, x')}(c) = desc{x => T(G, x)}(c)
+                by n20(G)
+            n22: desc{x' => T1(x, x')}(c) = desc{x => T(G, x)}(c)  by apply n21, n16
+            n23: desc{x' => U(x, x')}(c) = desc{x' => T1(x, x')}(c)  by rewrite n22, n19
+          n24: desc{x' => U(x, x')}(c) = desc{x' => T1(x, x')}(c)  by obtain n5, b6a
+        n25: (forall y: y in x -> desc{x => U(y, x)}(c) = desc{x => T1(y, x)}(c))
+            -> desc{x' => U(x, x')}(c) = desc{x' => T1(x, x')}(c)
+            by intro b4b
+      n26: forall x: (forall y: y in x -> desc{x' => U(y, x')}(c) = desc{x' => T1(y, x')}(c))
+          -> desc{x' => U(x, x')}(c) = desc{x' => T1(x, x')}(c)
+          by intro b4a
+      n27: forall x: desc{x' => U(x, x')}(c) = desc{x' => T1(x, x')}(c)
+          by apply teo_induccion_pertenencia{x => desc{x' => U(x, x')}(c) = desc{x' => T1(x, x')}(c)}, n26
+    n28: (forall x, G: (fun(G) and dom(G) = x)
+        and (forall y: y in x -> val(G, y) = desc{x' => U(y, x')}(c))
+        -> desc{x' => U(x, x')}(c) = desc{x' => T(G, x')}(c))
+        and (forall x, G: (fun(G) and dom(G) = x)
+        and (forall y: y in x -> val(G, y) = desc{x' => T1(y, x')}(c))
+        -> desc{x' => T1(x, x')}(c) = desc{x' => T(G, x')}(c)) -> forall x:
+        desc{x' => U(x, x')}(c) = desc{x' => T1(x, x')}(c)
+        by intro b1b
+qed by intro b1a

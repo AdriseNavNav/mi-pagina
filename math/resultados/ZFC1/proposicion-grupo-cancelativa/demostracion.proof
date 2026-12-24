@@ -1,0 +1,44 @@
+# prop:grupo-cancelativa
+# Proposición (Cancelación)
+theorem prop_grupo_cancelativa: forall A, mas_A, cero_A, x, y, z:
+    (((grupo(A, mas_A, cero_A) and x in A) and y in A) and z in A)
+    and val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, z)) -> x = y
+proof
+  box b0: let A, mas_A, cero_A, x, y, z
+    box b1_13: assume n1: (((grupo(A, mas_A, cero_A) and x in A) and y in A) and z in A)
+        and val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, z))
+      n2: val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, z))   by part n1
+      n3a: grupo(A, mas_A, cero_A)                            by part n1
+      n3b: z in A                                             by part n1
+      n3c: grupo(A, mas_A, cero_A) and z in A                 by both n3a, n3b
+      n3: exists u: u in A and val(mas_A, tuple(z, u)) = cero_A
+          by apply prop_grupo_opuesto_existe(A, mas_A, cero_A, z), n3c
+      box b4_12: let u; assume n4: u in A and val(mas_A, tuple(z, u)) = cero_A
+        n5: val(mas_A, tuple(z, u)) = cero_A                  by part n4
+        n6a: grupo(A, mas_A, cero_A) and x in A               by part n1
+        n6b: (grupo(A, mas_A, cero_A) and x in A) and z in A    by both n6a, n3b
+        n6c: u in A                                           by part n4
+        n6d: ((grupo(A, mas_A, cero_A) and x in A) and z in A) and u in A    by both n6b, n6c
+        n6: val(mas_A, tuple(val(mas_A, tuple(x, z)), u)) = val(mas_A, tuple(x, val(mas_A, tuple(z, u))))
+            by apply prop_grupo_asociativa(A, mas_A, cero_A, x, z, u), n6d
+        n7a: y in A                                           by part n1
+        n7b: grupo(A, mas_A, cero_A) and y in A               by both n3a, n7a
+        n7c: (grupo(A, mas_A, cero_A) and y in A) and z in A    by both n7b, n3b
+        n7d: ((grupo(A, mas_A, cero_A) and y in A) and z in A) and u in A    by both n7c, n6c
+        n7: val(mas_A, tuple(val(mas_A, tuple(y, z)), u)) = val(mas_A, tuple(y, val(mas_A, tuple(z, u))))
+            by apply prop_grupo_asociativa(A, mas_A, cero_A, y, z, u), n7d
+        n8: val(mas_A, tuple(x, cero_A)) = x                  by apply prop_grupo_neutro(A, mas_A, cero_A, x), n6a
+        n9: val(mas_A, tuple(y, cero_A)) = y                  by apply prop_grupo_neutro(A, mas_A, cero_A, y), n7b
+        n10a: val(mas_A, tuple(val(mas_A, tuple(x, z)), u)) = val(mas_A, tuple(x, cero_A))
+            by rewrite n5, n6
+        n10: val(mas_A, tuple(val(mas_A, tuple(x, z)), u)) = x    by rewrite n8, n10a
+        n11a: val(mas_A, tuple(val(mas_A, tuple(y, z)), u)) = val(mas_A, tuple(y, cero_A))
+            by rewrite n5, n7
+        n11: val(mas_A, tuple(val(mas_A, tuple(y, z)), u)) = y    by rewrite n9, n11a
+        n12a: val(mas_A, tuple(val(mas_A, tuple(x, z)), u)) = y    by rewrite n2, n11
+        n12: x = y                                            by rewrite n10, n12a
+      n13: x = y                                              by obtain n3, b4_12
+    n14: (((grupo(A, mas_A, cero_A) and x in A) and y in A) and z in A)
+        and val(mas_A, tuple(x, z)) = val(mas_A, tuple(y, z)) -> x = y
+        by intro b1_13
+qed by intro b0

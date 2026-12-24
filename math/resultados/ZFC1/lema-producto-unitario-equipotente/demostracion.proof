@@ -1,0 +1,89 @@
+# lema:producto-unitario-equipotente
+# Lema
+theorem lema_producto_unitario_equipotente: forall A, b: equip(prod(A, pair(b, b)), A)
+proof
+  box b1a: let A, b
+    n1: b in pair(b, b)                                       by prop_unitario_pertenece(b)
+    box b2a: let x
+      box b2b: assume n2: x in A
+        n3: exists! y: y = tuple(x, b)                        by lema_existe_unico_termino(tuple(x, b))
+      n4: x in A -> exists! y: y = tuple(x, b)                by intro b2b
+    n5: forall x: x in A -> exists! y: y = tuple(x, b)        by intro b2a
+    box b6a: let x, y
+      box b6b: assume n6: x in A and y = tuple(x, b)
+        n7: x in A                                            by part n6
+        n8: y = tuple(x, b)                                   by part n6
+        n9: x in A and b in pair(b, b)                        by both n7, n1
+        n10: tuple(x, b) in prod(A, pair(b, b))               by apply prop_par_en_producto(A, pair(b, b), x, b), n9
+        n11: y in prod(A, pair(b, b))                         by rewrite n8, n10
+      n12: x in A and y = tuple(x, b) -> y in prod(A, pair(b, b))  by intro b6b
+    n13: forall x, y: x in A and y = tuple(x, b) -> y in prod(A, pair(b, b))  by intro b6a
+    n14a: (forall x: x in A -> exists! y: y = tuple(x, b))
+        and (forall x, y: x in A and y = tuple(x, b) -> y in prod(A, pair(b, b)))
+        by both n5, n13
+    n14: exists! g: app(g, A, prod(A, pair(b, b))) and (forall x: x in A -> val(g, x) = tuple(x, b))
+        by apply lem_funcion_termino{x, y => y = tuple(x, b)}(A, prod(A, pair(b, b))), n14a
+    box b15a: let g; assume n15:
+        (app(g, A, prod(A, pair(b, b))) and (forall x: x in A -> val(g, x) = tuple(x, b)))
+        and (forall w: app(w, A, prod(A, pair(b, b))) and (forall x: x in A -> val(w, x) = tuple(x, b))
+        -> w = g)
+      n16: app(g, A, prod(A, pair(b, b)))                     by part n15
+      n17: forall x: x in A -> val(g, x) = tuple(x, b)        by part n15
+      n18: (fun(g) and dom(g) = A) and im(g) subset prod(A, pair(b, b))
+          by apply def app(g, A, prod(A, pair(b, b))), n16
+      n19: fun(g)                                             by part n18
+      n20: dom(g) = A                                         by part n18
+      n21: im(g) subset prod(A, pair(b, b))                   by part n18
+      box b22a: let u, v
+        box b22b: assume n22: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v)
+          n23: u in dom(g)                                    by part n22
+          n24: v in dom(g)                                    by part n22
+          n25: val(g, u) = val(g, v)                          by part n22
+          n26: u in A                                         by rewrite n20, n23
+          n27: v in A                                         by rewrite n20, n24
+          n28: u in A -> val(g, u) = tuple(u, b)              by n17(u)
+          n29: val(g, u) = tuple(u, b)                        by apply n28, n26
+          n30: v in A -> val(g, v) = tuple(v, b)              by n17(v)
+          n31: val(g, v) = tuple(v, b)                        by apply n30, n27
+          n32: tuple(u, b) = val(g, v)                        by rewrite n29, n25
+          n33: tuple(u, b) = tuple(v, b)                      by rewrite n32, n31
+          n34: u = v                                          by apply lema_par_ordenado_primera(u, b, v, b), n33
+        n35: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v  by intro b22b
+      n36: forall u, c: (u in dom(g) and c in dom(g)) and val(g, u) = val(g, c) -> u = c  by intro b22a
+      n37: iny(g) <-> forall u, c: (u in dom(g) and c in dom(g)) and val(g, u) = val(g, c) -> u = c
+          by apply prop_inyectiva_valores(g), n19
+      n38: iny(g)                                             by apply n37, n36
+      box b39a: let w
+        box b39b: assume n39: w in prod(A, pair(b, b))
+          n40: exists x, y: (x in A and y in pair(b, b)) and w = tuple(x, y)
+              by apply prop_producto_elementos(A, pair(b, b), w), n39
+          box b41a: let x, y; assume n41: (x in A and y in pair(b, b)) and w = tuple(x, y)
+            n42: x in A                                       by part n41
+            n43: y in pair(b, b)                              by part n41
+            n44: w = tuple(x, y)                              by part n41
+            n45: y = b                                        by apply prop_unitario_elementos(b, y), n43
+            n46: w = tuple(x, b)                              by rewrite n45, n44
+            n47: x in A -> val(g, x) = tuple(x, b)            by n17(x)
+            n48: val(g, x) = tuple(x, b)                      by apply n47, n42
+            n49: w = val(g, x)                                by rewrite n48, n46
+            n50: x in dom(g)                                  by rewrite n20, n42
+            n51: x in dom(g) and w = val(g, x)                by both n50, n49
+            n52: exists x: x in dom(g) and w = val(g, x)      by witness x for n51
+          n53: exists x: x in dom(g) and w = val(g, x)        by obtain n40, b41a
+          n54: w in im(g) <-> exists x: x in dom(g) and w = val(g, x)
+              by apply prop_imagen_funcion_elementos(g, w), n19
+          n55: w in im(g)                                     by apply n54, n53
+        n56: w in prod(A, pair(b, b)) -> w in im(g)           by intro b39b
+      n57: forall w: w in prod(A, pair(b, b)) -> w in im(g)   by intro b39a
+      n58: prod(A, pair(b, b)) subset im(g)                   by apply def subset(prod(A, pair(b, b)), im(g)), n57
+      n59a: im(g) subset prod(A, pair(b, b)) and prod(A, pair(b, b)) subset im(g)  by both n21, n58
+      n59: im(g) = prod(A, pair(b, b))                        by apply teo_doble_inclusion(im(g), prod(A, pair(b, b))), n59a
+      n60a: app(g, A, prod(A, pair(b, b))) and iny(g)         by both n16, n38
+      n60b: (app(g, A, prod(A, pair(b, b))) and iny(g)) and im(g) = prod(A, pair(b, b))  by both n60a, n59
+      n60: biy(g, A, prod(A, pair(b, b)))
+          by apply lema_biyectiva_de_partes(g, A, prod(A, pair(b, b))), n60b
+      n61: exists u: biy(u, A, prod(A, pair(b, b)))           by witness g for n60
+      n62: equip(A, prod(A, pair(b, b)))                      by apply def equip(A, prod(A, pair(b, b))), n61
+      n63: equip(prod(A, pair(b, b)), A)                      by apply prop_equipotencia_simetrica(A, prod(A, pair(b, b))), n62
+    n64: equip(prod(A, pair(b, b)), A)                        by obtain n14, b15a
+qed by intro b1a

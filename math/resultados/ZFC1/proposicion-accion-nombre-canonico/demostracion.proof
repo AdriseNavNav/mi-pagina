@@ -1,0 +1,70 @@
+# prop:accion-nombre-canonico
+# Proposición
+theorem prop_accion_nombre_canonico: forall h: (fun(h) and empty in dom(h)) and val(h, empty) = empty
+    -> forall x: accion(h, nomc(x)) = nomc(x)
+proof
+  box b1a: let h
+    box b1b: assume n1: (fun(h) and empty in dom(h)) and val(h, empty) = empty
+      n2: fun(h)                                              by part n1
+      n3: empty in dom(h)                                     by part n1
+      n4: val(h, empty) = empty                               by part n1
+      box b5a: let x
+        box b5b: assume n5: forall y: y in x -> accion(h, nomc(y)) = nomc(y)
+          box b6a: let z
+            n6: z in nomc(x) <-> exists y: y in x and z = tuple(nomc(y), empty)
+                by prop_nombre_canonico_elementos(z, x)
+            box b7a: assume n7: z in accion(h, nomc(x))
+              n8: exists y, p: (tuple(y, p) in nomc(x) and p in dom(h))
+                  and z = tuple(accion(h, y), val(h, p))
+                  by apply prop_accion_elementos(h, z, nomc(x)), n2, n7
+              box b9a: let u, p; assume n9: (tuple(u, p) in nomc(x) and p in dom(h))
+                  and z = tuple(accion(h, u), val(h, p))
+                n10: tuple(u, p) in nomc(x)                   by part n9
+                n11: z = tuple(accion(h, u), val(h, p))       by part n9
+                n12: (exists y: y in x and u = nomc(y)) and p = empty
+                    by apply prop_par_en_nombre_canonico(u, p, x), n10
+                n13: exists y: y in x and u = nomc(y)         by part n12
+                n14: p = empty                                by part n12
+                box b15a: let y; assume n15: y in x and u = nomc(y)
+                  n16: y in x                                 by part n15
+                  n17: u = nomc(y)                            by part n15
+                  n18: y in x -> accion(h, nomc(y)) = nomc(y)  by n5(y)
+                  n19: accion(h, nomc(y)) = nomc(y)           by apply n18, n16
+                  n20a: z = tuple(accion(h, nomc(y)), val(h, p))  by rewrite n17, n11
+                  n20b: z = tuple(nomc(y), val(h, p))         by rewrite n19, n20a
+                  n20c: z = tuple(nomc(y), val(h, empty))     by rewrite n14, n20b
+                  n20: z = tuple(nomc(y), empty)              by rewrite n4, n20c
+                  n21: y in x and z = tuple(nomc(y), empty)   by both n16, n20
+                  n22: exists y: y in x and z = tuple(nomc(y), empty)  by witness y for n21
+                n23: exists y: y in x and z = tuple(nomc(y), empty)  by obtain n13, b15a
+              n24: exists y: y in x and z = tuple(nomc(y), empty)  by obtain n8, b9a
+              n25: z in nomc(x)                               by apply n6, n24
+            box b26a: assume n26: z in nomc(x)
+              n27: exists y: y in x and z = tuple(nomc(y), empty)  by apply n6, n26
+              box b28a: let y; assume n28: y in x and z = tuple(nomc(y), empty)
+                n29: y in x                                   by part n28
+                n30: z = tuple(nomc(y), empty)                by part n28
+                n31: y in x -> accion(h, nomc(y)) = nomc(y)   by n5(y)
+                n32: accion(h, nomc(y)) = nomc(y)             by apply n31, n29
+                n33: tuple(nomc(y), empty) in nomc(x)         by rewrite n30, n26
+                n34a: fun(h) and tuple(nomc(y), empty) in nomc(x)  by both n2, n33
+                n34: (fun(h) and tuple(nomc(y), empty) in nomc(x)) and empty in dom(h)  by both n34a, n3
+                n35: tuple(accion(h, nomc(y)), val(h, empty)) in accion(h, nomc(x))
+                    by apply lema_par_en_accion(h, nomc(y), empty, nomc(x)), n34
+                n36a: tuple(nomc(y), val(h, empty)) in accion(h, nomc(x))  by rewrite n32, n35
+                n36b: tuple(nomc(y), empty) in accion(h, nomc(x))  by rewrite n4, n36a
+                n36: z in accion(h, nomc(x))                  by rewrite n30, n36b
+              n37: z in accion(h, nomc(x))                    by obtain n27, b28a
+            n38: z in accion(h, nomc(x)) <-> z in nomc(x)     by iff b7a, b26a
+          n39: forall z: z in accion(h, nomc(x)) <-> z in nomc(x)  by intro b6a
+          n40: accion(h, nomc(x)) = nomc(x)
+              by apply cor_igualdad_extensional(accion(h, nomc(x)), nomc(x)), n39
+        n41: (forall y: y in x -> accion(h, nomc(y)) = nomc(y)) -> accion(h, nomc(x)) = nomc(x)
+            by intro b5b
+      n42: forall x: (forall y: y in x -> accion(h, nomc(y)) = nomc(y)) -> accion(h, nomc(x)) = nomc(x)
+          by intro b5a
+      n43: forall x: accion(h, nomc(x)) = nomc(x)
+          by apply teo_induccion_pertenencia{x => accion(h, nomc(x)) = nomc(x)}, n42
+    n44: (fun(h) and empty in dom(h)) and val(h, empty) = empty -> forall x: accion(h, nomc(x)) = nomc(x)
+        by intro b1b
+qed by intro b1a

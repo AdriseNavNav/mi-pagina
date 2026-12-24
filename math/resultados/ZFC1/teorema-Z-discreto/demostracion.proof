@@ -1,0 +1,96 @@
+# teo:Z-discreto
+# Teorema ($\ZZ$ es discreto)
+theorem teo_Z_discreto: forall x, y: (x in ZZ and y in ZZ) and tuple(x, y) in menor_ZZ
+    -> tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ or val(mas_ZZ, tuple(x, uno_ZZ)) = y
+proof
+  box b1a: let x, y
+    box b1b: assume n1: (x in ZZ and y in ZZ) and tuple(x, y) in menor_ZZ
+      n2a: x in ZZ                                            by part n1
+      n2: exists a, b: (a in omega and b in omega) and x = clz(a, b)  by apply prop_Z_representantes(x), n2a
+      n3a: y in ZZ                                            by part n1
+      n3: exists c, d: (c in omega and d in omega) and y = clz(c, d)  by apply prop_Z_representantes(y), n3a
+      box b4a: let a, b; assume n4: (a in omega and b in omega) and x = clz(a, b)
+        n5: x = clz(a, b)                                     by part n4
+        box b6a: let c, d; assume n6: (c in omega and d in omega) and y = clz(c, d)
+          n7: y = clz(c, d)                                   by part n6
+          n8: tuple(x, y) in menor_ZZ                         by part n1
+          n9a: tuple(clz(a, b), y) in menor_ZZ                by rewrite n5, n8
+          n9: tuple(clz(a, b), clz(c, d)) in menor_ZZ         by rewrite n7, n9a
+          n10a: a in omega and b in omega                     by part n4
+          n10b: c in omega                                    by part n6
+          n10c: (a in omega and b in omega) and c in omega    by both n10a, n10b
+          n10d: d in omega                                    by part n6
+          n10e: ((a in omega and b in omega) and c in omega) and d in omega  by both n10c, n10d
+          n10: a + d < b + c                                  by apply prop_orden_Z(a, b, c, d), n10e, n9
+          n11: uno_ZZ = clz(1, 0)                             by def uno_ZZ
+          n12a: (a in omega and b in omega) and 1 in omega    by both n10a, prop_uno_en_omega
+          n12b: ((a in omega and b in omega) and 1 in omega) and 0 in omega
+              by both n12a, prop_cero_en_omega
+          n12: val(mas_ZZ, tuple(clz(a, b), clz(1, 0))) = clz(a + 1, b + 0)
+              by apply prop_suma_Z(a, b, 1, 0), n12b
+          n13a: a in omega                                    by part n4
+          n13b: 1 in omega                                    by part n12a
+          n13c: a in omega and 1 in omega                     by both n13a, n13b
+          n13d: a + 1 in omega                                by apply prop_suma_en_omega(a, 1), n13c
+          n13e: b in omega                                    by part n4
+          n13f: 0 in omega                                    by part n12b
+          n13g: b in omega and 0 in omega                     by both n13e, n13f
+          n13h: b + 0 in omega                                by apply prop_suma_en_omega(b, 0), n13g
+          n13i: a + 1 in omega and b + 0 in omega             by both n13d, n13h
+          n13j: (a + 1 in omega and b + 0 in omega) and c in omega  by both n13i, n10b
+          n13k: ((a + 1 in omega and b + 0 in omega) and c in omega) and d in omega  by both n13j, n10d
+          n13: tuple(clz(a + 1, b + 0), clz(c, d)) in menor_ZZ <-> a + 1 + d < b + 0 + c
+              by apply prop_orden_Z(a + 1, b + 0, c, d), n13k
+          n14: clz(a + 1, b + 0) = clz(c, d) <-> a + 1 + d = b + 0 + c
+              by apply prop_clz_igual(a + 1, b + 0, c, d), n13k
+          n15a: b + c in omega                                by apply aux_om_cl(b, c), n13e, n10b
+          n15b: suc(a + d) <= b + c                           by apply aux_nat_suc(b + c, a + d), n15a, n10
+          n15c: a + d in omega                                by apply aux_om_cl(a, d), n13a, n10d
+          n15d: suc(a + d) = a + d + 1                        by apply aux_om_su(a + d), n15c
+          n15e: a + d + 1 <= b + c                            by rewrite n15d, n15b
+          n15f: a + d + 1 = a + 1 + d                         by apply aux_om_rc(a, d, 1), n13a, n10d, n13b
+          n15g: a + 1 + d <= b + c                            by rewrite n15f, n15e
+          n15h: b + 0 = b                                     by apply aux_om_nd(b), n13e
+          n15i: b + c = b + c                                 by refl
+          n15j: b + c = b + 0 + c                             by rewrite n15h, n15i
+          n15: a + 1 + d <= b + 0 + c                         by rewrite n15j, n15g
+          n16: a + 1 + d < b + 0 + c or a + 1 + d = b + 0 + c  by apply def <=(a + 1 + d, b + 0 + c), n15
+          box b17a: assume n17a: a + 1 + d < b + 0 + c
+            n17b: tuple(clz(a + 1, b + 0), clz(c, d)) in menor_ZZ  by apply n13, n17a
+            n17c: tuple(clz(a + 1, b + 0), clz(c, d)) in menor_ZZ or clz(a + 1, b + 0) = clz(c, d)
+                by either n17b
+          box b17b: assume n17d: a + 1 + d = b + 0 + c
+            n17e: clz(a + 1, b + 0) = clz(c, d)               by apply n14, n17d
+            n17f: tuple(clz(a + 1, b + 0), clz(c, d)) in menor_ZZ or clz(a + 1, b + 0) = clz(c, d)
+                by either n17e
+          n17: tuple(clz(a + 1, b + 0), clz(c, d)) in menor_ZZ or clz(a + 1, b + 0) = clz(c, d)
+              by cases n16, b17a, b17b
+          n18a: tuple(val(mas_ZZ, tuple(clz(a, b), clz(1, 0))), clz(c, d)) in menor_ZZ
+              or clz(a + 1, b + 0) = clz(c, d)
+              by rewrite n12, n17
+          n18b: tuple(val(mas_ZZ, tuple(x, clz(1, 0))), clz(c, d)) in menor_ZZ
+              or clz(a + 1, b + 0) = clz(c, d)
+              by rewrite n5, n18a
+          n18c: tuple(val(mas_ZZ, tuple(x, uno_ZZ)), clz(c, d)) in menor_ZZ or clz(a + 1, b + 0) = clz(c, d)
+              by rewrite n11, n18b
+          n18d: tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ or clz(a + 1, b + 0) = clz(c, d)
+              by rewrite n7, n18c
+          n18e: tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ
+              or val(mas_ZZ, tuple(clz(a, b), clz(1, 0))) = clz(c, d)
+              by rewrite n12, n18d
+          n18f: tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ
+              or val(mas_ZZ, tuple(x, clz(1, 0))) = clz(c, d)
+              by rewrite n5, n18e
+          n18g: tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ
+              or val(mas_ZZ, tuple(x, uno_ZZ)) = clz(c, d)
+              by rewrite n11, n18f
+          n18: tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ or val(mas_ZZ, tuple(x, uno_ZZ)) = y
+              by rewrite n7, n18g
+        n19: tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ or val(mas_ZZ, tuple(x, uno_ZZ)) = y
+            by obtain n3, b6a
+      n20: tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ or val(mas_ZZ, tuple(x, uno_ZZ)) = y
+          by obtain n2, b4a
+    n21: (x in ZZ and y in ZZ) and tuple(x, y) in menor_ZZ
+        -> tuple(val(mas_ZZ, tuple(x, uno_ZZ)), y) in menor_ZZ or val(mas_ZZ, tuple(x, uno_ZZ)) = y
+        by intro b1b
+qed by intro b1a

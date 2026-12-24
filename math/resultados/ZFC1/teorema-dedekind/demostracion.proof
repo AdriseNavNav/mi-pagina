@@ -1,0 +1,83 @@
+# teo:dedekind
+# Teorema (Categoricidad de Dedekind)
+theorem teo_dedekind: forall N, e, s: peano(N, e, s) -> exists! f: (biy(f, omega, N) and val(f, 0) = e)
+    and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+proof
+  box b1a: let N, e, s
+    box b1b: assume n1: peano(N, e, s)
+      n2: (((e in N and app(s, N, N)) and iny(s)) and not e in im(s))
+          and (forall X: (X subset N and e in X) and (forall x: x in X -> val(s, x) in X) -> X = N)
+          by apply def peano(N, e, s), n1
+      n3: e in N                                              by part n2
+      n4: app(s, N, N)                                        by part n2
+      n5a: e in N and app(s, N, N)                            by part n2
+      n5: exists! f: (app(f, omega, N) and val(f, 0) = e)
+          and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+          by apply teo_recursion(e, N, s), n5a
+      box b6a: let f; assume n6:
+          ((app(f, omega, N) and val(f, 0) = e)
+          and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))
+          and (forall g: (app(g, omega, N) and val(g, 0) = e)
+          and (forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n))) -> g = f)
+        n7: (app(f, omega, N) and val(f, 0) = e)
+            and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+            by part n6
+        n8: forall g: (app(g, omega, N) and val(g, 0) = e)
+            and (forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n))) -> g = f
+            by part n6
+        n9a: peano(N, e, s)
+            and ((app(f, omega, N) and val(f, 0) = e)
+            and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))
+            by both n1, n7
+        n9: im(f) = N                                         by apply lema_dedekind_sobre(N, e, s, f), n9a
+        n10: iny(f)                                           by apply lema_dedekind_inyectiva(N, e, s, f), n9a
+        n11: app(f, omega, N)                                 by part n6
+        n12a: app(f, omega, N) and im(f) = N                  by both n11, n9
+        n12: sobre(f, omega, N)                               by apply def sobre(f, omega, N), n12a
+        n13a: iny(f) and sobre(f, omega, N)                   by both n10, n12
+        n13: biy(f, omega, N)                                 by apply def biy(f, omega, N), n13a
+        n14a: val(f, 0) = e                                   by part n6
+        n14b: biy(f, omega, N) and val(f, 0) = e              by both n13, n14a
+        n14c: forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))  by part n6
+        n14: (biy(f, omega, N) and val(f, 0) = e)
+            and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+            by both n14b, n14c
+        box b15a: let g
+          box b15b: assume n15: (biy(g, omega, N) and val(g, 0) = e)
+              and (forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n)))
+            n16: biy(g, omega, N)                             by part n15
+            n17: iny(g) and sobre(g, omega, N)                by apply def biy(g, omega, N), n16
+            n18: sobre(g, omega, N)                           by part n17
+            n19: app(g, omega, N) and im(g) = N               by apply def sobre(g, omega, N), n18
+            n20: app(g, omega, N)                             by part n19
+            n21a: val(g, 0) = e                               by part n15
+            n21b: app(g, omega, N) and val(g, 0) = e          by both n20, n21a
+            n21c: forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n))  by part n15
+            n21: (app(g, omega, N) and val(g, 0) = e)
+                and (forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n)))
+                by both n21b, n21c
+            n22: (app(g, omega, N) and val(g, 0) = e)
+                and (forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n))) -> g = f
+                by n8(g)
+            n23: g = f                                        by apply n22, n21
+          n24: (biy(g, omega, N) and val(g, 0) = e)
+              and (forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n))) -> g = f
+              by intro b15b
+        n25: forall g: (biy(g, omega, N) and val(g, 0) = e)
+            and (forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n))) -> g = f
+            by intro b15a
+        n26: ((biy(f, omega, N) and val(f, 0) = e)
+            and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))
+            and (forall g: (biy(g, omega, N) and val(g, 0) = e)
+            and (forall n: n in omega -> val(g, suc(n)) = val(s, val(g, n))) -> g = f)
+            by both n14, n25
+        n27: exists! f: (biy(f, omega, N) and val(f, 0) = e)
+            and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+            by witness f for n26
+      n28: exists! f: (biy(f, omega, N) and val(f, 0) = e)
+          and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+          by obtain n5, b6a
+    n29: peano(N, e, s) -> exists! f: (biy(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+        by intro b1b
+qed by intro b1a

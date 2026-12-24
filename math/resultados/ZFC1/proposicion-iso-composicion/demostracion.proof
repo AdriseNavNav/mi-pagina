@@ -1,0 +1,80 @@
+# prop:iso-composicion
+# Proposición
+theorem prop_iso_composicion: forall h, A, R, B, Q, k, C, P: isomorfismo(h, A, R, B, Q)
+    and isomorfismo(k, B, Q, C, P) -> isomorfismo(comp(k, h), A, R, C, P)
+proof
+  box b1a: let h, A, R, B, Q, k, C, P
+    box b1b: assume n1: isomorfismo(h, A, R, B, Q) and isomorfismo(k, B, Q, C, P)
+      n2: isomorfismo(h, A, R, B, Q)                          by part n1
+      n3: isomorfismo(k, B, Q, C, P)                          by part n1
+      n4: biy(h, A, B)
+          and (forall x, y: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q))
+          by apply def isomorfismo(h, A, R, B, Q), n2
+      n5: biy(k, B, C)
+          and (forall x, y: x in B and y in B -> (tuple(x, y) in Q <-> tuple(val(k, x), val(k, y)) in P))
+          by apply def isomorfismo(k, B, Q, C, P), n3
+      n6: biy(h, A, B)                                        by part n4
+      n7: biy(k, B, C)                                        by part n5
+      n8: forall x, y: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q)
+          by part n4
+      n9: forall x, y: x in B and y in B -> (tuple(x, y) in Q <-> tuple(val(k, x), val(k, y)) in P)
+          by part n5
+      n10a: biy(h, A, B) and biy(k, B, C)                     by both n6, n7
+      n10: biy(comp(k, h), A, C)                              by apply prop_composicion_biyectiva(h, A, B, k, C), n10a
+      n11: app(h, A, B)                                       by apply lema_iso_aplicacion(h, A, R, B, Q), n2
+      n12: app(k, B, C)                                       by apply lema_iso_aplicacion(k, B, Q, C, P), n3
+      n13: (fun(h) and dom(h) = A) and im(h) subset B         by apply def app(h, A, B), n11
+      n14: (fun(k) and dom(k) = B) and im(k) subset C         by apply def app(k, B, C), n12
+      n15: fun(h)                                             by part n13
+      n16: dom(h) = A                                         by part n13
+      n17: fun(k)                                             by part n14
+      n18: dom(k) = B                                         by part n14
+      box b19a: let x, y
+        box b19b: assume n19: x in A and y in A
+          n20: x in A                                         by part n19
+          n21: y in A                                         by part n19
+          n22a: app(h, A, B) and x in A                       by both n11, n20
+          n22: val(h, x) in B                                 by apply prop_aplicacion_valor(h, A, B, x), n22a
+          n23a: app(h, A, B) and y in A                       by both n11, n21
+          n23: val(h, y) in B                                 by apply prop_aplicacion_valor(h, A, B, y), n23a
+          n24: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q)  by n8(x, y)
+          n25: tuple(x, y) in R <-> tuple(val(h, x), val(h, y)) in Q  by apply n24, n19
+          n26: val(h, x) in B and val(h, y) in B              by both n22, n23
+          n27: val(h, x) in B and val(h, y) in B
+              -> (tuple(val(h, x), val(h, y)) in Q <-> tuple(val(k, val(h, x)), val(k, val(h, y))) in P)
+              by n9(val(h, x), val(h, y))
+          n28: tuple(val(h, x), val(h, y)) in Q <-> tuple(val(k, val(h, x)), val(k, val(h, y))) in P
+              by apply n27, n26
+          n29: x in dom(h)                                    by rewrite n16, n20
+          n30: y in dom(h)                                    by rewrite n16, n21
+          n31: val(h, x) in dom(k)                            by rewrite n18, n22
+          n32: val(h, y) in dom(k)                            by rewrite n18, n23
+          n33a: fun(h) and fun(k)                             by both n15, n17
+          n33b: (fun(h) and fun(k)) and x in dom(h)           by both n33a, n29
+          n33c: ((fun(h) and fun(k)) and x in dom(h)) and val(h, x) in dom(k)  by both n33b, n31
+          n33: val(comp(k, h), x) = val(k, val(h, x))         by apply prop_composicion_valor(h, k, x), n33c
+          n34a: (fun(h) and fun(k)) and y in dom(h)           by both n33a, n30
+          n34b: ((fun(h) and fun(k)) and y in dom(h)) and val(h, y) in dom(k)  by both n34a, n32
+          n34: val(comp(k, h), y) = val(k, val(h, y))         by apply prop_composicion_valor(h, k, y), n34b
+          box b35a: assume n35a: tuple(x, y) in R
+            n35b: tuple(val(h, x), val(h, y)) in Q            by apply n25, n35a
+            n35c: tuple(val(k, val(h, x)), val(k, val(h, y))) in P  by apply n28, n35b
+          box b35b: assume n35d: tuple(val(k, val(h, x)), val(k, val(h, y))) in P
+            n35e: tuple(val(h, x), val(h, y)) in Q            by apply n28, n35d
+            n35f: tuple(x, y) in R                            by apply n25, n35e
+          n35: tuple(x, y) in R <-> tuple(val(k, val(h, x)), val(k, val(h, y))) in P  by iff b35a, b35b
+          n36: tuple(x, y) in R <-> tuple(val(comp(k, h), x), val(k, val(h, y))) in P  by rewrite n33, n35
+          n37: tuple(x, y) in R <-> tuple(val(comp(k, h), x), val(comp(k, h), y)) in P  by rewrite n34, n36
+        n38: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(comp(k, h), x), val(comp(k, h), y)) in P)
+            by intro b19b
+      n39: forall x, y: x in A and y in A
+          -> (tuple(x, y) in R <-> tuple(val(comp(k, h), x), val(comp(k, h), y)) in P)
+          by intro b19a
+      n40a: biy(comp(k, h), A, C)
+          and (forall x, y: x in A and y in A
+          -> (tuple(x, y) in R <-> tuple(val(comp(k, h), x), val(comp(k, h), y)) in P))
+          by both n10, n39
+      n40: isomorfismo(comp(k, h), A, R, C, P)                by apply def isomorfismo(comp(k, h), A, R, C, P), n40a
+    n41: isomorfismo(h, A, R, B, Q) and isomorfismo(k, B, Q, C, P) -> isomorfismo(comp(k, h), A, R, C, P)
+        by intro b1b
+qed by intro b1a

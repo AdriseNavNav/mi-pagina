@@ -1,0 +1,109 @@
+# prop:hom-natural
+# Proposición
+theorem prop_hom_natural: forall A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B, h:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and anillo(B, mas_B, por_B, cero_B, uno_B))
+    and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B) -> forall n:
+    n in omega -> val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B, h
+    box b1b: assume n1:
+        (anillo(A, mas_A, por_A, cero_A, uno_A) and anillo(B, mas_B, por_B, cero_B, uno_B))
+        and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2: nat_en(A, mas_A, cero_A, uno_A, 0) = cero_A
+          by apply prop_natural_anillo_cero(A, mas_A, por_A, cero_A, uno_A), n2a
+      n3a: anillo(B, mas_B, por_B, cero_B, uno_B)             by part n1
+      n3: nat_en(B, mas_B, cero_B, uno_B, 0) = cero_B
+          by apply prop_natural_anillo_cero(B, mas_B, por_B, cero_B, uno_B), n3a
+      n4: val(h, cero_A) = cero_B
+          by apply prop_hom_cero(A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B, h), n1
+      n5a: val(h, nat_en(A, mas_A, cero_A, uno_A, 0)) = cero_B  by rewrite n2, n4
+      n5: val(h, nat_en(A, mas_A, cero_A, uno_A, 0)) = nat_en(B, mas_B, cero_B, uno_B, 0)
+          by rewrite n3, n5a
+      box b6a: let n
+        box b6b: assume n6: n in omega
+            and val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+          n7: val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)  by part n6
+          n8a: n in omega                                     by part n6
+          n8b: anillo(A, mas_A, por_A, cero_A, uno_A) and n in omega  by both n2a, n8a
+          n8: nat_en(A, mas_A, cero_A, uno_A, suc(n)) = val(mas_A,
+              tuple(nat_en(A, mas_A, cero_A, uno_A, n), uno_A))
+              by apply prop_natural_anillo_sucesor(A, mas_A, por_A, cero_A, uno_A, n), n8b
+          n9a: anillo(B, mas_B, por_B, cero_B, uno_B) and n in omega  by both n3a, n8a
+          n9: nat_en(B, mas_B, cero_B, uno_B, suc(n)) = val(mas_B,
+              tuple(nat_en(B, mas_B, cero_B, uno_B, n), uno_B))
+              by apply prop_natural_anillo_sucesor(B, mas_B, por_B, cero_B, uno_B, n), n9a
+          n10a: homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)  by part n1
+          n10b: nat_en(A, mas_A, cero_A, uno_A, n) in A
+              by apply prop_natural_en_anillo(A, mas_A, por_A, cero_A, uno_A, n), n8b
+          n10c: homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)
+              and nat_en(A, mas_A, cero_A, uno_A, n) in A
+              by both n10a, n10b
+          n10d: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+              and uno_A != cero_A)
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+              tuple(x, val(por_A, tuple(y, z))))))
+              and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+              and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+              tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+              by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n2a
+          n10e: uno_A in A                                    by part n10d
+          n10f: (homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B)
+              and nat_en(A, mas_A, cero_A, uno_A, n) in A) and uno_A in A
+              by both n10c, n10e
+          n10: val(h, val(mas_A, tuple(nat_en(A, mas_A, cero_A, uno_A, n), uno_A))) = val(mas_B,
+              tuple(val(h, nat_en(A, mas_A, cero_A, uno_A, n)), val(h, uno_A)))
+              by apply prop_hom_suma(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B,
+                  nat_en(A, mas_A, cero_A, uno_A, n), uno_A), n10f
+          n11: val(h, uno_A) = uno_B
+              by apply prop_hom_uno(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B), n10a
+          n12a: val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = val(mas_B,
+              tuple(val(h, nat_en(A, mas_A, cero_A, uno_A, n)), val(h, uno_A)))
+              by rewrite n8, n10
+          n12b: val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = val(mas_B,
+              tuple(nat_en(B, mas_B, cero_B, uno_B, n), val(h, uno_A)))
+              by rewrite n7, n12a
+          n12c: val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = val(mas_B,
+              tuple(nat_en(B, mas_B, cero_B, uno_B, n), uno_B))
+              by rewrite n11, n12b
+          n12: val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = nat_en(B, mas_B, cero_B, uno_B, suc(n))
+              by rewrite n9, n12c
+        n13: n in omega
+            and val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+            -> val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = nat_en(B, mas_B, cero_B, uno_B, suc(n))
+            by intro b6b
+        box b14a: assume n14a: n in omega
+          box b14b: assume n14b:
+              val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+            n14c: n in omega
+                and val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+                by both n14a, n14b
+            n14d: val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = nat_en(B, mas_B, cero_B, uno_B, suc(n))
+                by apply n13, n14c
+          n14e: val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+              -> val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = nat_en(B, mas_B, cero_B, uno_B, suc(n))
+              by intro b14b
+        n14: n in omega -> val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+            -> val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = nat_en(B, mas_B, cero_B, uno_B, suc(n))
+            by intro b14a
+      n15: forall n: n in omega
+          -> val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+          -> val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = nat_en(B, mas_B, cero_B, uno_B, suc(n))
+          by intro b6a
+      n16a: val(h, nat_en(A, mas_A, cero_A, uno_A, 0)) = nat_en(B, mas_B, cero_B, uno_B, 0)
+          and (forall n: n in omega
+          -> val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+          -> val(h, nat_en(A, mas_A, cero_A, uno_A, suc(n))) = nat_en(B, mas_B, cero_B, uno_B, suc(n)))
+          by both n5, n15
+      n16: forall n: n in omega
+          -> val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+          by apply cor_induccion_esquema{x => val(h, nat_en(A, mas_A, cero_A, uno_A, x)) = nat_en(B,
+              mas_B, cero_B, uno_B, x)}, n16a
+    n17: (anillo(A, mas_A, por_A, cero_A, uno_A) and anillo(B, mas_B, por_B, cero_B, uno_B))
+        and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, B, mas_B, por_B, cero_B, uno_B) -> forall n:
+        n in omega -> val(h, nat_en(A, mas_A, cero_A, uno_A, n)) = nat_en(B, mas_B, cero_B, uno_B, n)
+        by intro b1b
+qed by intro b1a

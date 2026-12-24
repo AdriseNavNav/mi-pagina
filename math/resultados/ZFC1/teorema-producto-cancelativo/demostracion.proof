@@ -1,0 +1,716 @@
+# teo:producto-cancelativo
+# Teorema (Cancelación del producto)
+theorem teo_producto_cancelativo: forall m, n, k:
+    (((m in omega and n in omega) and k in omega) and k != 0) and m * k = n * k -> m = n
+proof
+  box b1a: let m, n, k
+    box b1b: assume n1: (((m in omega and n in omega) and k in omega) and k != 0) and m * k = n * k
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: k in omega                                          by part n1
+      n5: k != 0                                              by part n1
+      n6: m * k = n * k                                       by part n1
+      n7a: m in omega and n in omega                          by part n1
+      n7: (m < n or m = n) or n < m                           by apply teo_tricotomia(m, n), n7a
+      n8a: n in omega and k in omega                          by both n3, n4
+      n8: n * k in omega                                      by apply prop_producto_en_omega(n, k), n8a
+      box b9a: assume n9: m < n
+        n10a: ((m in omega and n in omega) and k in omega) and k != 0  by part n1
+        n10: m < n <-> m * k < n * k                          by apply teo_producto_conserva_orden(m, n, k), n10a
+        n11: m * k < n * k                                    by apply n10, n9
+        n12: n * k < n * k                                    by rewrite n6, n11
+        n13: not n * k < n * k                                by apply teo_orden_irreflexivo(n * k), n8
+        n14: false                                            by apply n13, n12
+      n15: not m < n                                          by intro b9a
+      box b16a: assume n16: n < m
+        n17a: n in omega and m in omega                       by both n3, n2
+        n17b: (n in omega and m in omega) and k in omega      by both n17a, n4
+        n17c: ((n in omega and m in omega) and k in omega) and k != 0  by both n17b, n5
+        n17: n < m <-> n * k < m * k                          by apply teo_producto_conserva_orden(n, m, k), n17c
+        n18: n * k < m * k                                    by apply n17, n16
+        n19: n * k < n * k                                    by rewrite n6, n18
+        n20: not n * k < n * k                                by apply teo_orden_irreflexivo(n * k), n8
+        n21: false                                            by apply n20, n19
+      n22: not n < m                                          by intro b16a
+      box b23a: assume n23a: m < n
+        n23b: false                                           by apply n15, n23a
+        n23c: m = n                                           by absurd n23b
+      box b23b: assume n23d: m = n
+      box b23c: assume n23e: n < m
+        n23f: false                                           by apply n22, n23e
+        n23g: m = n                                           by absurd n23f
+      n23: m = n                                              by cases n7, b23a, b23b, b23c
+    n24: (((m in omega and n in omega) and k in omega) and k != 0) and m * k = n * k -> m = n  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_om_cl: forall x, y: x in omega -> y in omega -> x + y in omega
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        n3a: x in omega and y in omega                        by both n1, n2
+        n3: x + y in omega                                    by apply prop_suma_en_omega(x, y), n3a
+      n4: y in omega -> x + y in omega                        by intro b2a
+    n5: x in omega -> y in omega -> x + y in omega            by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_om_as: forall x, y, z: x in omega -> y in omega -> z in omega -> x + y + z = x + (y + z)
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          n4a: x in omega and y in omega                      by both n1, n2
+          n4b: (x in omega and y in omega) and z in omega     by both n4a, n3
+          n4: x + y + z = x + (y + z)                         by apply teo_suma_asociativa(x, y, z), n4b
+        n5: z in omega -> x + y + z = x + (y + z)             by intro b3a
+      n6: y in omega -> z in omega -> x + y + z = x + (y + z)  by intro b2a
+    n7: x in omega -> y in omega -> z in omega -> x + y + z = x + (y + z)  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_om_co: forall x, y: x in omega -> y in omega -> x + y = y + x
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        n3a: x in omega and y in omega                        by both n1, n2
+        n3: x + y = y + x                                     by apply teo_suma_conmutativa(x, y), n3a
+      n4: y in omega -> x + y = y + x                         by intro b2a
+    n5: x in omega -> y in omega -> x + y = y + x             by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_om_rc: forall x, y, z: x in omega -> y in omega -> z in omega -> x + y + z = x + z + y
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          n4a: x in omega and y in omega                      by both n1, n2
+          n4b: (x in omega and y in omega) and z in omega     by both n4a, n3
+          n4: x + y + z = x + (y + z)                         by apply teo_suma_asociativa(x, y, z), n4b
+          n5a: y in omega and z in omega                      by both n2, n3
+          n5: y + z = z + y                                   by apply teo_suma_conmutativa(y, z), n5a
+          n6a: x in omega and z in omega                      by both n1, n3
+          n6b: (x in omega and z in omega) and y in omega     by both n6a, n2
+          n6: x + z + y = x + (z + y)                         by apply teo_suma_asociativa(x, z, y), n6b
+          n7a: x + y + z = x + (z + y)                        by rewrite n5, n4
+          n7: x + y + z = x + z + y                           by rewrite n6, n7a
+        n8: z in omega -> x + y + z = x + z + y               by intro b3a
+      n9: y in omega -> z in omega -> x + y + z = x + z + y   by intro b2a
+    n10: x in omega -> y in omega -> z in omega -> x + y + z = x + z + y  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_om_nd: forall m: m in omega -> m + 0 = m
+proof
+  box b1a: let x
+    box b1b: assume n1: x in omega
+      n2: x + 0 = x                                           by apply teo_suma_cero(x), n1
+    n3: x in omega -> x + 0 = x                               by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_om_ni: forall n: n in omega -> 0 + n = n
+proof
+  box b1a: let x
+    box b1b: assume n1: x in omega
+      n2: 0 + x = x                                           by apply prop_cero_suma(x), n1
+    n3: x in omega -> 0 + x = x                               by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_om_su: forall x: x in omega -> suc(x) = x + 1
+proof
+  box b1a: let x
+    box b1b: assume n1: x in omega
+      n2: x + 1 = suc(x)                                      by apply prop_suma_uno(x), n1
+      n3a: suc(x) = suc(x)                                    by refl
+      n3: suc(x) = x + 1                                      by rewrite n2, n3a
+    n4: x in omega -> suc(x) = x + 1                          by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_om_ca: forall x, y, z: x in omega -> y in omega -> z in omega -> x + z = y + z -> x = y
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          box b4a: assume n4: x + z = y + z
+            n5a: x in omega and y in omega                    by both n1, n2
+            n5b: (x in omega and y in omega) and z in omega   by both n5a, n3
+            n5c: ((x in omega and y in omega) and z in omega) and x + z = y + z  by both n5b, n4
+            n5: x = y                                         by apply teo_suma_cancelativa(x, y, z), n5c
+          n6: x + z = y + z -> x = y                          by intro b4a
+        n7: z in omega -> x + z = y + z -> x = y              by intro b3a
+      n8: y in omega -> z in omega -> x + z = y + z -> x = y  by intro b2a
+    n9: x in omega -> y in omega -> z in omega -> x + z = y + z -> x = y  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_cl: forall x, y: x in omega -> y in omega -> x * y in omega
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        n3a: x in omega and y in omega                        by both n1, n2
+        n3: x * y in omega                                    by apply prop_producto_en_omega(x, y), n3a
+      n4: y in omega -> x * y in omega                        by intro b2a
+    n5: x in omega -> y in omega -> x * y in omega            by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_as: forall x, y, z: x in omega -> y in omega -> z in omega -> x * y * z = x * (y * z)
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          n4a: x in omega and y in omega                      by both n1, n2
+          n4b: (x in omega and y in omega) and z in omega     by both n4a, n3
+          n4: x * y * z = x * (y * z)                         by apply teo_producto_asociativo(x, y, z), n4b
+        n5: z in omega -> x * y * z = x * (y * z)             by intro b3a
+      n6: y in omega -> z in omega -> x * y * z = x * (y * z)  by intro b2a
+    n7: x in omega -> y in omega -> z in omega -> x * y * z = x * (y * z)  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_co: forall x, y: x in omega -> y in omega -> x * y = y * x
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        n3a: x in omega and y in omega                        by both n1, n2
+        n3: x * y = y * x                                     by apply teo_producto_conmutativo(x, y), n3a
+      n4: y in omega -> x * y = y * x                         by intro b2a
+    n5: x in omega -> y in omega -> x * y = y * x             by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_rc: forall x, y, z: x in omega -> y in omega -> z in omega -> x * y * z = x * z * y
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          n4a: x in omega and y in omega                      by both n1, n2
+          n4b: (x in omega and y in omega) and z in omega     by both n4a, n3
+          n4: x * y * z = x * (y * z)                         by apply teo_producto_asociativo(x, y, z), n4b
+          n5a: y in omega and z in omega                      by both n2, n3
+          n5: y * z = z * y                                   by apply teo_producto_conmutativo(y, z), n5a
+          n6a: x in omega and z in omega                      by both n1, n3
+          n6b: (x in omega and z in omega) and y in omega     by both n6a, n2
+          n6: x * z * y = x * (z * y)                         by apply teo_producto_asociativo(x, z, y), n6b
+          n7a: x * y * z = x * (z * y)                        by rewrite n5, n4
+          n7: x * y * z = x * z * y                           by rewrite n6, n7a
+        n8: z in omega -> x * y * z = x * z * y               by intro b3a
+      n9: y in omega -> z in omega -> x * y * z = x * z * y   by intro b2a
+    n10: x in omega -> y in omega -> z in omega -> x * y * z = x * z * y  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_ud: forall m: m in omega -> m * 1 = m
+proof
+  box b1a: let x
+    box b1b: assume n1: x in omega
+      n2: x * 1 = x                                           by apply prop_producto_uno(x), n1
+    n3: x in omega -> x * 1 = x                               by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_ui: forall m: m in omega -> 1 * m = m
+proof
+  box b1a: let x
+    box b1b: assume n1: x in omega
+      n2: 1 * x = x                                           by apply prop_uno_producto(x), n1
+    n3: x in omega -> 1 * x = x                               by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_cd: forall m: m in omega -> m * 0 = 0
+proof
+  box b1a: let x
+    box b1b: assume n1: x in omega
+      n2: x * 0 = 0                                           by apply teo_producto_cero(x), n1
+    n3: x in omega -> x * 0 = 0                               by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_ci: forall n: n in omega -> 0 * n = 0
+proof
+  box b1a: let x
+    box b1b: assume n1: x in omega
+      n2: 0 * x = 0                                           by apply prop_cero_producto(x), n1
+    n3: x in omega -> 0 * x = 0                               by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_di: forall x, y, z: x in omega -> y in omega -> z in omega -> x * (y + z) = x * y + x * z
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          n4a: x in omega and y in omega                      by both n1, n2
+          n4b: (x in omega and y in omega) and z in omega     by both n4a, n3
+          n4: x * (y + z) = x * y + x * z                     by apply teo_producto_distributivo(x, y, z), n4b
+        n5: z in omega -> x * (y + z) = x * y + x * z         by intro b3a
+      n6: y in omega -> z in omega -> x * (y + z) = x * y + x * z  by intro b2a
+    n7: x in omega -> y in omega -> z in omega -> x * (y + z) = x * y + x * z  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_dd: forall x, y, z: x in omega -> y in omega -> z in omega -> (x + y) * z = x * z + y * z
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          n4a: x in omega and y in omega                      by both n1, n2
+          n4b: (x in omega and y in omega) and z in omega     by both n4a, n3
+          n4: (x + y) * z = x * z + y * z                     by apply cor_distributiva_derecha(x, y, z), n4b
+        n5: z in omega -> (x + y) * z = x * z + y * z         by intro b3a
+      n6: y in omega -> z in omega -> (x + y) * z = x * z + y * z  by intro b2a
+    n7: x in omega -> y in omega -> z in omega -> (x + y) * z = x * z + y * z  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_os_mm: forall x, y, z, w: x in omega -> y in omega -> z in omega -> w in omega -> x < y
+    -> z < w -> x + z < y + w
+proof
+  box b1a: let x, y, z, w
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          box b4a: assume n4: w in omega
+            box b5a: assume n5: x < y
+              box b6a: assume n6: z < w
+                n7a: x in omega and y in omega                by both n1, n2
+                n7b: (x in omega and y in omega) and z in omega  by both n7a, n3
+                n7c: ((x in omega and y in omega) and z in omega) and x < y  by both n7b, n5
+                n7: x + z < y + z                             by apply lema_suma_conserva_menor(x, y, z), n7c
+                n8a: z in omega and w in omega                by both n3, n4
+                n8b: (z in omega and w in omega) and y in omega  by both n8a, n2
+                n8c: ((z in omega and w in omega) and y in omega) and z < w  by both n8b, n6
+                n8: y + z < y + w                             by apply cor_suma_conserva_menor_izq(z, w, y), n8c
+                n9a: y in omega and w in omega                by both n2, n4
+                n9: y + w in omega                            by apply prop_suma_en_omega(y, w), n9a
+                n10: x + z < y + w                            by apply aux_nat_tr(y + w, x + z, y + z), n9, n7, n8
+              n11: z < w -> x + z < y + w                     by intro b6a
+            n12: x < y -> z < w -> x + z < y + w              by intro b5a
+          n13: w in omega -> x < y -> z < w -> x + z < y + w  by intro b4a
+        n14: z in omega -> w in omega -> x < y -> z < w -> x + z < y + w  by intro b3a
+      n15: y in omega -> z in omega -> w in omega -> x < y -> z < w -> x + z < y + w  by intro b2a
+    n16: x in omega -> y in omega -> z in omega -> w in omega -> x < y -> z < w -> x + z < y + w
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_os_dm: forall x, y, z, w: x in omega -> y in omega -> z in omega -> w in omega -> x <= y
+    -> z < w -> x + z < y + w
+proof
+  box b1a: let x, y, z, w
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          box b4a: assume n4: w in omega
+            box b5a: assume n5: x <= y
+              box b6a: assume n6: z < w
+                n7: x < y or x = y                            by apply def <=(x, y), n5
+                box b8a: assume n8: x < y
+                  n9: x + z < y + w                           by apply aux_os_mm(x, y, z, w), n1, n2, n3, n4, n8, n6
+                box b10a: assume n10: x = y
+                  n11a: z in omega and w in omega             by both n3, n4
+                  n11b: (z in omega and w in omega) and y in omega  by both n11a, n2
+                  n11c: ((z in omega and w in omega) and y in omega) and z < w  by both n11b, n6
+                  n11: y + z < y + w                          by apply cor_suma_conserva_menor_izq(z, w, y), n11c
+                  n12: x + z < y + w                          by rewrite n10, n11
+                n13: x + z < y + w                            by cases n7, b8a, b10a
+              n14: z < w -> x + z < y + w                     by intro b6a
+            n15: x <= y -> z < w -> x + z < y + w             by intro b5a
+          n16: w in omega -> x <= y -> z < w -> x + z < y + w  by intro b4a
+        n17: z in omega -> w in omega -> x <= y -> z < w -> x + z < y + w  by intro b3a
+      n18: y in omega -> z in omega -> w in omega -> x <= y -> z < w -> x + z < y + w  by intro b2a
+    n19: x in omega -> y in omega -> z in omega -> w in omega -> x <= y -> z < w -> x + z < y + w
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_os_md: forall x, y, z, w: x in omega -> y in omega -> z in omega -> w in omega -> x < y
+    -> z <= w -> x + z < y + w
+proof
+  box b1a: let x, y, z, w
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          box b4a: assume n4: w in omega
+            box b5a: assume n5: x < y
+              box b6a: assume n6: z <= w
+                n7: z < w or z = w                            by apply def <=(z, w), n6
+                box b8a: assume n8: z < w
+                  n9: x + z < y + w                           by apply aux_os_mm(x, y, z, w), n1, n2, n3, n4, n5, n8
+                box b10a: assume n10: z = w
+                  n11a: x in omega and y in omega             by both n1, n2
+                  n11b: (x in omega and y in omega) and z in omega  by both n11a, n3
+                  n11c: ((x in omega and y in omega) and z in omega) and x < y  by both n11b, n5
+                  n11: x + z < y + z                          by apply lema_suma_conserva_menor(x, y, z), n11c
+                  n12: x + z < y + w                          by rewrite n10, n11
+                n13: x + z < y + w                            by cases n7, b8a, b10a
+              n14: z <= w -> x + z < y + w                    by intro b6a
+            n15: x < y -> z <= w -> x + z < y + w             by intro b5a
+          n16: w in omega -> x < y -> z <= w -> x + z < y + w  by intro b4a
+        n17: z in omega -> w in omega -> x < y -> z <= w -> x + z < y + w  by intro b3a
+      n18: y in omega -> z in omega -> w in omega -> x < y -> z <= w -> x + z < y + w  by intro b2a
+    n19: x in omega -> y in omega -> z in omega -> w in omega -> x < y -> z <= w -> x + z < y + w
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_os_dd: forall x, y, z, w: x in omega -> y in omega -> z in omega -> w in omega -> x <= y
+    -> z <= w -> x + z <= y + w
+proof
+  box b1a: let x, y, z, w
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          box b4a: assume n4: w in omega
+            box b5a: assume n5: x <= y
+              box b6a: assume n6: z <= w
+                n7: z < w or z = w                            by apply def <=(z, w), n6
+                n8: x < y or x = y                            by apply def <=(x, y), n5
+                box b9a: assume n9: z < w
+                  n10: x + z < y + w                          by apply aux_os_dm(x, y, z, w), n1, n2, n3, n4, n5, n9
+                  n11: x + z <= y + w                         by apply aux_ord_md(x + z, y + w), n10
+                box b12a: assume n12: z = w
+                  box b13a: assume n13: x < y
+                    n14: x + z < y + w                        by apply aux_os_md(x, y, z, w), n1, n2, n3, n4, n13, n6
+                    n15: x + z <= y + w                       by apply aux_ord_md(x + z, y + w), n14
+                  box b16a: assume n16: x = y
+                    n17: x + z = x + z                        by refl
+                    n18a: x + z = y + z                       by rewrite n16, n17
+                    n18: x + z = y + w                        by rewrite n12, n18a
+                    n19: x + z <= y + w                       by apply aux_ord_ig(x + z, y + w), n18
+                  n20: x + z <= y + w                         by cases n8, b13a, b16a
+                n21: x + z <= y + w                           by cases n7, b9a, b12a
+              n22: z <= w -> x + z <= y + w                   by intro b6a
+            n23: x <= y -> z <= w -> x + z <= y + w           by intro b5a
+          n24: w in omega -> x <= y -> z <= w -> x + z <= y + w  by intro b4a
+        n25: z in omega -> w in omega -> x <= y -> z <= w -> x + z <= y + w  by intro b3a
+      n26: y in omega -> z in omega -> w in omega -> x <= y -> z <= w -> x + z <= y + w  by intro b2a
+    n27: x in omega -> y in omega -> z in omega -> w in omega -> x <= y -> z <= w -> x + z <= y + w
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_os_fm: forall a, b, x, y: a in omega -> b in omega -> x in omega -> y in omega -> x < y
+    -> a + y = b + x -> a < b
+proof
+  box b1a: let a, b, x, y
+    box b1b: assume n1: a in omega
+      box b2a: assume n2: b in omega
+        box b3a: assume n3: x in omega
+          box b4a: assume n4: y in omega
+            box b5a: assume n5: x < y
+              box b6a: assume n6: a + y = b + x
+                box b7a: assume n7: not a < b
+                  n8: b <= a                                  by apply aux_nat_nm(a, b), n1, n2, n7
+                  n9: b + x < a + y                           by apply aux_os_dm(b, a, x, y), n2, n1, n3, n4, n8, n5
+                  n10: a + y < a + y                          by rewrite n6, n9
+                  n11a: a in omega and y in omega             by both n1, n4
+                  n11: a + y in omega                         by apply prop_suma_en_omega(a, y), n11a
+                  n12: not a + y < a + y                      by apply teo_orden_irreflexivo(a + y), n11
+                  n13: false                                  by apply n12, n10
+                n14: a < b                                    by contradiction b7a
+              n15: a + y = b + x -> a < b                     by intro b6a
+            n16: x < y -> a + y = b + x -> a < b              by intro b5a
+          n17: y in omega -> x < y -> a + y = b + x -> a < b  by intro b4a
+        n18: x in omega -> y in omega -> x < y -> a + y = b + x -> a < b  by intro b3a
+      n19: b in omega -> x in omega -> y in omega -> x < y -> a + y = b + x -> a < b  by intro b2a
+    n20: a in omega -> b in omega -> x in omega -> y in omega -> x < y -> a + y = b + x -> a < b
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_os_fd: forall a, b, x, y: a in omega -> b in omega -> x in omega -> y in omega -> x <= y
+    -> a + y = b + x -> a <= b
+proof
+  box b1a: let a, b, x, y
+    box b1b: assume n1: a in omega
+      box b2a: assume n2: b in omega
+        box b3a: assume n3: x in omega
+          box b4a: assume n4: y in omega
+            box b5a: assume n5: x <= y
+              box b6a: assume n6: a + y = b + x
+                box b7a: assume n7: not a <= b
+                  n8: b < a                                   by apply aux_nat_nd(a, b), n1, n2, n7
+                  n9: b + x < a + y                           by apply aux_os_md(b, a, x, y), n2, n1, n3, n4, n8, n5
+                  n10: a + y < a + y                          by rewrite n6, n9
+                  n11a: a in omega and y in omega             by both n1, n4
+                  n11: a + y in omega                         by apply prop_suma_en_omega(a, y), n11a
+                  n12: not a + y < a + y                      by apply teo_orden_irreflexivo(a + y), n11
+                  n13: false                                  by apply n12, n10
+                n14: a <= b                                   by contradiction b7a
+              n15: a + y = b + x -> a <= b                    by intro b6a
+            n16: x <= y -> a + y = b + x -> a <= b            by intro b5a
+          n17: y in omega -> x <= y -> a + y = b + x -> a <= b  by intro b4a
+        n18: x in omega -> y in omega -> x <= y -> a + y = b + x -> a <= b  by intro b3a
+      n19: b in omega -> x in omega -> y in omega -> x <= y -> a + y = b + x -> a <= b  by intro b2a
+    n20: a in omega -> b in omega -> x in omega -> y in omega -> x <= y -> a + y = b + x -> a <= b
+        by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_rm: forall x, y, z: x in omega -> y in omega -> z in omega -> x < y -> 0 < z -> x * z < y * z
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          box b4a: assume n4: x < y
+            box b5a: assume n5: 0 < z
+              n6: z != 0                                      by apply aux_ord_n0(0, z), n5
+              n7a: x in omega and y in omega                  by both n1, n2
+              n7b: (x in omega and y in omega) and z in omega  by both n7a, n3
+              n7c: ((x in omega and y in omega) and z in omega) and z != 0  by both n7b, n6
+              n7: x * z < y * z                               by apply teo_producto_conserva_orden(x, y, z), n7c, n4
+            n8: 0 < z -> x * z < y * z                        by intro b5a
+          n9: x < y -> 0 < z -> x * z < y * z                 by intro b4a
+        n10: z in omega -> x < y -> 0 < z -> x * z < y * z    by intro b3a
+      n11: y in omega -> z in omega -> x < y -> 0 < z -> x * z < y * z  by intro b2a
+    n12: x in omega -> y in omega -> z in omega -> x < y -> 0 < z -> x * z < y * z  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_rd: forall x, y, z: x in omega -> y in omega -> z in omega -> x <= y -> x * z <= y * z
+proof
+  box b1a: let x, y, z
+    box b1b: assume n1: x in omega
+      box b2a: assume n2: y in omega
+        box b3a: assume n3: z in omega
+          box b4a: assume n4: x <= y
+            n5: x < y or x = y                                by apply def <=(x, y), n4
+            box b6a: assume n6: z = 0
+              n7: x * 0 = 0                                   by apply teo_producto_cero(x), n1
+              n8: y * 0 = 0                                   by apply teo_producto_cero(y), n2
+              n9a: x * z = 0                                  by rewrite n6, n7
+              n9b: x * z = y * 0                              by rewrite n8, n9a
+              n9: x * z = y * z                               by rewrite n6, n9b
+              n10: x * z <= y * z                             by apply aux_ord_ig(x * z, y * z), n9
+            box b11a: assume n11: z != 0
+              box b12a: assume n12: x < y
+                n13a: x in omega and y in omega               by both n1, n2
+                n13b: (x in omega and y in omega) and z in omega  by both n13a, n3
+                n13c: ((x in omega and y in omega) and z in omega) and z != 0  by both n13b, n11
+                n13: x * z < y * z                            by apply teo_producto_conserva_orden(x, y, z), n13c, n12
+                n14: x * z <= y * z                           by apply aux_ord_md(x * z, y * z), n13
+              box b15a: assume n15: x = y
+                n16: x * z = x * z                            by refl
+                n17: x * z = y * z                            by rewrite n15, n16
+                n18: x * z <= y * z                           by apply aux_ord_ig(x * z, y * z), n17
+              n19: x * z <= y * z                             by cases n5, b12a, b15a
+            n20: z = 0 or z != 0                              by ej_tercio_excluso{z = 0}
+            n21: x * z <= y * z                               by cases n20, b6a, b11a
+          n22: x <= y -> x * z <= y * z                       by intro b4a
+        n23: z in omega -> x <= y -> x * z <= y * z           by intro b3a
+      n24: y in omega -> z in omega -> x <= y -> x * z <= y * z  by intro b2a
+    n25: x in omega -> y in omega -> z in omega -> x <= y -> x * z <= y * z  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_op_mm: forall a, b, c, d: a in omega -> b in omega -> c in omega -> d in omega -> a < b
+    -> c < d -> a * d + b * c < a * c + b * d
+proof
+  box b1a: let a, b, c, d
+    box b1b: assume n1: a in omega
+      box b2a: assume n2: b in omega
+        box b3a: assume n3: c in omega
+          box b4a: assume n4: d in omega
+            box b5a: assume n5: a < b
+              box b6a: assume n6: c < d
+                n7: a <= b                                    by apply aux_ord_md(a, b), n5
+                n8: c <= d                                    by apply aux_ord_md(c, d), n6
+                n9a: a in omega and b in omega                by both n1, n2
+                n9b: (a in omega and b in omega) and a <= b   by both n9a, n7
+                n9: b - a in omega and a + (b - a) = b        by apply prop_diferencia_valor(a, b), n9b
+                n10a: c in omega and d in omega               by both n3, n4
+                n10b: (c in omega and d in omega) and c <= d  by both n10a, n8
+                n10: d - c in omega and c + (d - c) = d       by apply prop_diferencia_valor(c, d), n10b
+                n11: b - a in omega                           by part n9
+                n12: a + (b - a) = b                          by part n9
+                n13: d - c in omega                           by part n10
+                n14: c + (d - c) = d                          by part n10
+                n15a: 0 + b + (a + (b - a)) = 0 + b + (a + (b - a))  by refl
+                n15b: 0 + b = b                               by apply aux_om_ni(b), n2
+                n15c: a + (b - a) = b - a + a                 by apply aux_om_co(a, b - a), n1, n11
+                n15d: b + (b - a) + a = b + (b - a + a)       by apply aux_om_as(b, b - a, a), n2, n11, n1
+                n15e: b + (b - a) = b - a + b                 by apply aux_om_co(b, b - a), n2, n11
+                n15f: b - a + b + a = b - a + a + b           by apply aux_om_rc(b - a, b, a), n11, n2, n1
+                n15g: 0 + b + (a + (b - a)) = b + (a + (b - a))  by rewrite n15b, n15a
+                n15h: 0 + b + (a + (b - a)) = b + (b - a + a)  by rewrite n15c, n15g
+                n15i: 0 + b + (a + (b - a)) = b + (b - a) + a  by rewrite n15d, n15h
+                n15j: 0 + b + (a + (b - a)) = b - a + b + a   by rewrite n15e, n15i
+                n15k: 0 + b + (a + (b - a)) = b - a + a + b   by rewrite n15f, n15j
+                n15l: 0 + b + (a + (b - a)) = b - a + a + (a + (b - a))  by rewrite n12, n15k
+                n15m: 0 + b in omega                          by apply aux_om_cl(0, b), prop_cero_en_omega, n2
+                n15n: b - a + a in omega                      by apply aux_om_cl(b - a, a), n11, n1
+                n15o: a + (b - a) in omega                    by apply aux_om_cl(a, b - a), n1, n11
+                n15: 0 + b = b - a + a
+                    by apply aux_om_ca(0 + b, b - a + a, a + (b - a)), n15m, n15n, n15o, n15l
+                n16a: 0 + d + (c + (d - c)) = 0 + d + (c + (d - c))  by refl
+                n16b: 0 + d = d                               by apply aux_om_ni(d), n4
+                n16c: c + (d - c) = d - c + c                 by apply aux_om_co(c, d - c), n3, n13
+                n16d: d + (d - c) + c = d + (d - c + c)       by apply aux_om_as(d, d - c, c), n4, n13, n3
+                n16e: d + (d - c) = d - c + d                 by apply aux_om_co(d, d - c), n4, n13
+                n16f: d - c + d + c = d - c + c + d           by apply aux_om_rc(d - c, d, c), n13, n4, n3
+                n16g: 0 + d + (c + (d - c)) = d + (c + (d - c))  by rewrite n16b, n16a
+                n16h: 0 + d + (c + (d - c)) = d + (d - c + c)  by rewrite n16c, n16g
+                n16i: 0 + d + (c + (d - c)) = d + (d - c) + c  by rewrite n16d, n16h
+                n16j: 0 + d + (c + (d - c)) = d - c + d + c   by rewrite n16e, n16i
+                n16k: 0 + d + (c + (d - c)) = d - c + c + d   by rewrite n16f, n16j
+                n16l: 0 + d + (c + (d - c)) = d - c + c + (c + (d - c))  by rewrite n14, n16k
+                n16m: 0 + d in omega                          by apply aux_om_cl(0, d), prop_cero_en_omega, n4
+                n16n: d - c + c in omega                      by apply aux_om_cl(d - c, c), n13, n3
+                n16o: c + (d - c) in omega                    by apply aux_om_cl(c, d - c), n3, n13
+                n16: 0 + d = d - c + c
+                    by apply aux_om_ca(0 + d, d - c + c, c + (d - c)), n16m, n16n, n16o, n16l
+                n17: 0 in omega                               by prop_cero_en_omega
+                n18: 0 < b - a                                by apply aux_os_fm(0, b - a, a, b), prop_cero_en_omega, n11, n1, n2, n5, n15
+                n19: 0 < d - c                                by apply aux_os_fm(0, d - c, c, d), prop_cero_en_omega, n13, n3, n4, n6, n16
+                n20: 0 * (d - c) < (b - a) * (d - c)
+                    by apply aux_op_rm(0, b - a, d - c), prop_cero_en_omega, n11, n13, n18, n19
+                n21a: a * c + (a + (b - a)) * (c + (d - c)) = a * c + (a + (b - a)) * (c + (d - c))  by refl
+                n21b: a * c + (a + (b - a)) * (c + (d - c)) = a * c + b * (c + (d - c))
+                    by rewrite n12, n21a
+                n21: a * c + (a + (b - a)) * (c + (d - c)) = a * c + b * d  by rewrite n14, n21b
+                n22a: a * (c + (d - c)) + (a + (b - a)) * c = a * (c + (d - c)) + (a + (b - a)) * c  by refl
+                n22b: a * (c + (d - c)) + (a + (b - a)) * c = a * d + (a + (b - a)) * c
+                    by rewrite n14, n22a
+                n22: a * (c + (d - c)) + (a + (b - a)) * c = a * d + b * c  by rewrite n12, n22b
+                box b23a: let x1, x2, x3, x4, s; assume n23a:
+                    (((x1 in omega and x2 in omega) and x3 in omega) and x4 in omega)
+                    and s = x1 * (x2 + x3) + (x1 + x4) * x2 + x4 * x3
+                  n23b: s = x1 * (x2 + x3) + (x1 + x4) * x2 + x4 * x3  by part n23a
+                  n23c: x1 in omega                           by part n23a
+                  n23d: x2 in omega                           by part n23a
+                  n23e: x3 in omega                           by part n23a
+                  n23f: x1 * (x2 + x3) = x1 * x2 + x1 * x3    by apply aux_op_di(x1, x2, x3), n23c, n23d, n23e
+                  n23g: x4 in omega                           by part n23a
+                  n23h: (x1 + x4) * x2 = x1 * x2 + x4 * x2    by apply aux_op_dd(x1, x4, x2), n23c, n23g, n23d
+                  n23i: x4 * x2 = x2 * x4                     by apply aux_op_co(x4, x2), n23g, n23d
+                  n23j: x1 * x2 in omega                      by apply aux_op_cl(x1, x2), n23c, n23d
+                  n23k: x1 * x3 in omega                      by apply aux_op_cl(x1, x3), n23c, n23e
+                  n23l: x1 * x2 + x1 * x3 in omega            by apply aux_om_cl(x1 * x2, x1 * x3), n23j, n23k
+                  n23m: x2 * x4 in omega                      by apply aux_op_cl(x2, x4), n23d, n23g
+                  n23n: x1 * x2 + x1 * x3 + x1 * x2 + x2 * x4 = x1 * x2 + x1 * x3 + (x1 * x2 + x2 * x4)
+                      by apply aux_om_as(x1 * x2 + x1 * x3, x1 * x2, x2 * x4), n23l, n23j, n23m
+                  n23o: x1 * x2 + x1 * x3 + x1 * x2 = x1 * x2 + x1 * x2 + x1 * x3
+                      by apply aux_om_rc(x1 * x2, x1 * x3, x1 * x2), n23j, n23k, n23j
+                  n23p: x4 * x3 = x3 * x4                     by apply aux_op_co(x4, x3), n23g, n23e
+                  n23q: x1 * x2 + x1 * x2 in omega            by apply aux_om_cl(x1 * x2, x1 * x2), n23j, n23j
+                  n23r: x1 * x2 + x1 * x2 + x1 * x3 in omega
+                      by apply aux_om_cl(x1 * x2 + x1 * x2, x1 * x3), n23q, n23k
+                  n23s: x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 in omega
+                      by apply aux_om_cl(x1 * x2 + x1 * x2 + x1 * x3, x2 * x4), n23r, n23m
+                  n23t: x3 * x4 in omega                      by apply aux_op_cl(x3, x4), n23e, n23g
+                  n23u: x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4 in omega
+                      by apply aux_om_cl(x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4, x3 * x4), n23s, n23t
+                  n23v: x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4 + 0 = x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4
+                      by apply aux_om_nd(x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4), n23u
+                  n23w: 0 * x3 = 0                            by apply aux_op_ci(x3), n23e
+                  n23x: x1 * x2 + x1 * x2 + x1 * x3 = x1 * x2 + (x1 * x2 + x1 * x3)
+                      by apply aux_om_as(x1 * x2, x1 * x2, x1 * x3), n23j, n23j, n23k
+                  n23y: x1 * x2 + (x1 * x2 + x1 * x3) + x2 * x4 = x1 * x2 + (x1 * x2 + x1 * x3 + x2 * x4)
+                      by apply aux_om_as(x1 * x2, x1 * x2 + x1 * x3, x2 * x4), n23j, n23l, n23m
+                  n23z: x1 * x2 + x1 * x3 + x2 * x4 in omega
+                      by apply aux_om_cl(x1 * x2 + x1 * x3, x2 * x4), n23l, n23m
+                  n23aa: x1 * x2 + (x1 * x2 + x1 * x3 + x2 * x4) + x3 * x4 = x1 * x2 + (x1 * x2 + x1 * x3
+                      + x2 * x4 + x3 * x4)
+                      by apply aux_om_as(x1 * x2, x1 * x2 + x1 * x3 + x2 * x4, x3 * x4), n23j, n23z, n23t
+                  n23ab: x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4 = x1 * x2 + x1 * x3 + (x2 * x4 + x3 * x4)
+                      by apply aux_om_as(x1 * x2 + x1 * x3, x2 * x4, x3 * x4), n23l, n23m, n23t
+                  n23ac: x4 * (x2 + x3) = x4 * x2 + x4 * x3
+                      by apply aux_op_di(x4, x2, x3), n23g, n23d, n23e
+                  n23ad: x2 + x3 in omega                     by apply aux_om_cl(x2, x3), n23d, n23e
+                  n23ae: (x1 + x4) * (x2 + x3) = x1 * (x2 + x3) + x4 * (x2 + x3)
+                      by apply aux_op_dd(x1, x4, x2 + x3), n23c, n23g, n23ad
+                  n23af: s = x1 * x2 + x1 * x3 + (x1 + x4) * x2 + x4 * x3  by rewrite n23f, n23b
+                  n23ag: s = x1 * x2 + x1 * x3 + (x1 * x2 + x4 * x2) + x4 * x3  by rewrite n23h, n23af
+                  n23ah: s = x1 * x2 + x1 * x3 + (x1 * x2 + x2 * x4) + x4 * x3  by rewrite n23i, n23ag
+                  n23ai: s = x1 * x2 + x1 * x3 + x1 * x2 + x2 * x4 + x4 * x3  by rewrite n23n, n23ah
+                  n23aj: s = x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 + x4 * x3  by rewrite n23o, n23ai
+                  n23ak: s = x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4  by rewrite n23p, n23aj
+                  n23al: s = x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4 + 0  by rewrite n23v, n23ak
+                  n23am: s = x1 * x2 + x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4 + 0 * x3
+                      by rewrite n23w, n23al
+                  n23an: s = x1 * x2 + (x1 * x2 + x1 * x3) + x2 * x4 + x3 * x4 + 0 * x3
+                      by rewrite n23x, n23am
+                  n23ao: s = x1 * x2 + (x1 * x2 + x1 * x3 + x2 * x4) + x3 * x4 + 0 * x3
+                      by rewrite n23y, n23an
+                  n23ap: s = x1 * x2 + (x1 * x2 + x1 * x3 + x2 * x4 + x3 * x4) + 0 * x3
+                      by rewrite n23aa, n23ao
+                  n23aq: s = x1 * x2 + (x1 * x2 + x1 * x3 + (x2 * x4 + x3 * x4)) + 0 * x3
+                      by rewrite n23ab, n23ap
+                  n23ar: s = x1 * x2 + (x1 * x2 + x1 * x3 + (x2 * x4 + x4 * x3)) + 0 * x3
+                      by rewrite n23p, n23aq
+                  n23as: s = x1 * x2 + (x1 * x2 + x1 * x3 + (x4 * x2 + x4 * x3)) + 0 * x3
+                      by rewrite n23i, n23ar
+                  n23at: s = x1 * x2 + (x1 * x2 + x1 * x3 + x4 * (x2 + x3)) + 0 * x3
+                      by rewrite n23ac, n23as
+                  n23au: s = x1 * x2 + (x1 * (x2 + x3) + x4 * (x2 + x3)) + 0 * x3  by rewrite n23f, n23at
+                  n23av: s = x1 * x2 + (x1 + x4) * (x2 + x3) + 0 * x3  by rewrite n23ae, n23au
+                n23aw: forall x1, x2, x3, x4, s:
+                    (((x1 in omega and x2 in omega) and x3 in omega) and x4 in omega)
+                    and s = x1 * (x2 + x3) + (x1 + x4) * x2 + x4 * x3
+                    -> s = x1 * x2 + (x1 + x4) * (x2 + x3) + 0 * x3
+                    by intro b23a
+                n23ax: a in omega and c in omega              by both n1, n3
+                n23ay: (a in omega and c in omega) and d - c in omega  by both n23ax, n13
+                n23az: ((a in omega and c in omega) and d - c in omega) and b - a in omega
+                    by both n23ay, n11
+                n23ba: a * (c + (d - c)) + (a + (b - a)) * c + (b - a) * (d - c) = a * (c + (d - c)) + (a
+                    + (b - a)) * c + (b - a) * (d - c)
+                    by refl
+                n23bb: (((a in omega and c in omega) and d - c in omega) and b - a in omega)
+                    and a * (c + (d - c)) + (a + (b - a)) * c + (b - a) * (d - c) = a * (c + (d - c)) + (a
+                    + (b - a)) * c + (b - a) * (d - c)
+                    by both n23az, n23ba
+                n23: a * (c + (d - c)) + (a + (b - a)) * c + (b - a) * (d - c) = a * c + (a +
+                    (b - a)) * (c + (d - c)) + 0 * (d - c)
+                    by apply n23aw(a, c, d - c, b - a,
+                        a * (c + (d - c)) + (a + (b - a)) * c + (b - a) * (d - c)), n23bb
+                n24a: a * d + b * c + (b - a) * (d - c) = a * c + (a + (b - a)) * (c + (d - c)) + 0 * (d -
+                    c)
+                    by rewrite n22, n23
+                n24: a * d + b * c + (b - a) * (d - c) = a * c + b * d + 0 * (d - c)  by rewrite n21, n24a
+                n25a: a in omega and d in omega               by both n1, n4
+                n25b: a * d in omega                          by apply prop_producto_en_omega(a, d), n25a
+                n25c: b in omega and c in omega               by both n2, n3
+                n25d: b * c in omega                          by apply prop_producto_en_omega(b, c), n25c
+                n25e: a * d in omega and b * c in omega       by both n25b, n25d
+                n25: a * d + b * c in omega                   by apply prop_suma_en_omega(a * d, b * c), n25e
+                n26a: a * c in omega                          by apply prop_producto_en_omega(a, c), n23ax
+                n26b: b in omega and d in omega               by both n2, n4
+                n26c: b * d in omega                          by apply prop_producto_en_omega(b, d), n26b
+                n26d: a * c in omega and b * d in omega       by both n26a, n26c
+                n26: a * c + b * d in omega                   by apply prop_suma_en_omega(a * c, b * d), n26d
+                n27a: 0 in omega and d - c in omega           by both prop_cero_en_omega, n13
+                n27: 0 * (d - c) in omega                     by apply prop_producto_en_omega(0, d - c), n27a
+                n28a: b - a in omega and d - c in omega       by both n11, n13
+                n28: (b - a) * (d - c) in omega               by apply prop_producto_en_omega(b - a, d - c), n28a
+                n29: a * d + b * c < a * c + b * d
+                    by apply aux_os_fm(a * d + b * c, a * c + b * d, 0 * (d - c), (b - a) * (d - c)), n25,
+                        n26, n27, n28, n20, n24
+              n30: c < d -> a * d + b * c < a * c + b * d     by intro b6a
+            n31: a < b -> c < d -> a * d + b * c < a * c + b * d  by intro b5a
+          n32: d in omega -> a < b -> c < d -> a * d + b * c < a * c + b * d  by intro b4a
+        n33: c in omega -> d in omega -> a < b -> c < d -> a * d + b * c < a * c + b * d  by intro b3a
+      n34: b in omega -> c in omega -> d in omega -> a < b -> c < d -> a * d + b * c < a * c + b * d
+          by intro b2a
+    n35: a in omega -> b in omega -> c in omega -> d in omega -> a < b -> c < d
+        -> a * d + b * c < a * c + b * d
+        by intro b1b
+qed by intro b1a

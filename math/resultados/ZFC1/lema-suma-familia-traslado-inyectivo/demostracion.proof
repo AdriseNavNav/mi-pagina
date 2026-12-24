@@ -1,0 +1,59 @@
+# lema:suma-familia-traslado-inyectivo
+# Lema
+theorem lema_suma_familia_traslado_inyectivo: forall K, G, L, p, q:
+    (((forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+    and p in suma_fam(K)) and q in suma_fam(K))
+    and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q)) -> p = q
+proof
+  box b1a: let K, G, L, p, q
+    box b1b: assume n1:
+        (((forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+        and p in suma_fam(K)) and q in suma_fam(K))
+        and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+      n2: forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i))  by part n1
+      n3: p in suma_fam(K)                                    by part n1
+      n4: q in suma_fam(K)                                    by part n1
+      n5: tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q))
+          by part n1
+      n6: (p = tuple(pri(p), seg(p)) and seg(p) in dom(K)) and pri(p) in val(K, seg(p))
+          by apply lema_suma_familia_elemento(p, K), n3
+      n7: (q = tuple(pri(q), seg(q)) and seg(q) in dom(K)) and pri(q) in val(K, seg(q))
+          by apply lema_suma_familia_elemento(q, K), n4
+      n8: p = tuple(pri(p), seg(p))                           by part n6
+      n9: q = tuple(pri(q), seg(q))                           by part n7
+      n10: seg(p) in dom(K)                                   by part n6
+      n11: pri(p) in val(K, seg(p))                           by part n6
+      n12: pri(q) in val(K, seg(q))                           by part n7
+      n13: val(val(G, seg(p)), pri(p)) = val(val(G, seg(q)), pri(q)) and seg(p) = seg(q)
+          by apply teo_par_ordenado(val(val(G, seg(p)), pri(p)), seg(p), val(val(G, seg(q)), pri(q)),
+              seg(q)), n5
+      n14: val(val(G, seg(p)), pri(p)) = val(val(G, seg(q)), pri(q))  by part n13
+      n15: seg(p) = seg(q)                                    by part n13
+      n16: val(val(G, seg(p)), pri(p)) = val(val(G, seg(p)), pri(q))  by rewrite n15, n14
+      n17: pri(q) in val(K, seg(p))                           by rewrite n15, n12
+      n18: seg(p) in dom(K) -> app(val(G, seg(p)), val(K, seg(p)), val(L, seg(p))) and iny(val(G, seg(p)))
+          by n2(seg(p))
+      n19a: app(val(G, seg(p)), val(K, seg(p)), val(L, seg(p))) and iny(val(G, seg(p)))  by apply n18, n10
+      n19: app(val(G, seg(p)), val(K, seg(p)), val(L, seg(p)))  by part n19a
+      n20: iny(val(G, seg(p)))                                by part n19a
+      n21a: (app(val(G, seg(p)), val(K, seg(p)), val(L, seg(p))) and iny(val(G, seg(p))))
+          and pri(p) in val(K, seg(p))
+          by both n19a, n11
+      n21b: ((app(val(G, seg(p)), val(K, seg(p)), val(L, seg(p))) and iny(val(G, seg(p))))
+          and pri(p) in val(K, seg(p))) and pri(q) in val(K, seg(p))
+          by both n21a, n17
+      n21c: (((app(val(G, seg(p)), val(K, seg(p)), val(L, seg(p))) and iny(val(G, seg(p))))
+          and pri(p) in val(K, seg(p))) and pri(q) in val(K, seg(p)))
+          and val(val(G, seg(p)), pri(p)) = val(val(G, seg(p)), pri(q))
+          by both n21b, n16
+      n21: pri(p) = pri(q)
+          by apply lema_inyectiva_cancela(val(G, seg(p)), val(K, seg(p)), val(L, seg(p)), pri(p), pri(q)),
+              n21c
+      n22a: p = tuple(pri(q), seg(p))                         by rewrite n21, n8
+      n22b: p = tuple(pri(q), seg(q))                         by rewrite n15, n22a
+      n22: p = q                                              by rewrite n9, n22b
+    n23: (((forall i: i in dom(K) -> app(val(G, i), val(K, i), val(L, i)) and iny(val(G, i)))
+        and p in suma_fam(K)) and q in suma_fam(K))
+        and tuple(val(val(G, seg(p)), pri(p)), seg(p)) = tuple(val(val(G, seg(q)), pri(q)), seg(q)) -> p = q
+        by intro b1b
+qed by intro b1a

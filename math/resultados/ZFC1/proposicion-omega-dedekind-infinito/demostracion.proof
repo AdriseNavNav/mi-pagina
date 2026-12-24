@@ -1,0 +1,66 @@
+# prop:omega-dedekind-infinito
+# Proposición
+theorem prop_omega_dedekind_infinito: ded_infinito(omega)
+proof
+  n1: exists! s: app(s, omega, omega) and (forall n: n in omega -> val(s, n) = suc(n))
+      by lema_funcion_sucesor
+  n2: 0 in omega                                              by prop_cero_en_omega
+  box b3a: let s; assume n3: (app(s, omega, omega) and (forall n: n in omega -> val(s, n) = suc(n)))
+      and (forall w: app(w, omega, omega) and (forall n: n in omega -> val(w, n) = suc(n)) -> w = s)
+    n4: app(s, omega, omega)                                  by part n3
+    n5: forall n: n in omega -> val(s, n) = suc(n)            by part n3
+    n6: (fun(s) and dom(s) = omega) and im(s) subset omega    by apply def app(s, omega, omega), n4
+    n7: fun(s)                                                by part n6
+    n8: dom(s) = omega                                        by part n6
+    n9: im(s) subset omega                                    by part n6
+    box b10a: let u, v
+      box b10b: assume n10: (u in dom(s) and v in dom(s)) and val(s, u) = val(s, v)
+        n11: u in dom(s)                                      by part n10
+        n12: v in dom(s)                                      by part n10
+        n13: val(s, u) = val(s, v)                            by part n10
+        n14: u in omega                                       by rewrite n8, n11
+        n15: v in omega                                       by rewrite n8, n12
+        n16: u in omega -> val(s, u) = suc(u)                 by n5(u)
+        n17: v in omega -> val(s, v) = suc(v)                 by n5(v)
+        n18: val(s, u) = suc(u)                               by apply n16, n14
+        n19: val(s, v) = suc(v)                               by apply n17, n15
+        n20: suc(u) = val(s, v)                               by rewrite n18, n13
+        n21: suc(u) = suc(v)                                  by rewrite n20, n19
+        n22a: u in omega and v in omega                       by both n14, n15
+        n22b: (u in omega and v in omega) and suc(u) = suc(v)  by both n22a, n21
+        n22: u = v                                            by apply teo_sucesor_inyectivo(u, v), n22b
+      n23: (u in dom(s) and v in dom(s)) and val(s, u) = val(s, v) -> u = v  by intro b10b
+    n24: forall u, v: (u in dom(s) and v in dom(s)) and val(s, u) = val(s, v) -> u = v  by intro b10a
+    n25: iny(s) <-> forall u, v: (u in dom(s) and v in dom(s)) and val(s, u) = val(s, v) -> u = v
+        by apply prop_inyectiva_valores(s), n7
+    n26: iny(s)                                               by apply n25, n24
+    n27a: app(s, omega, omega) and iny(s)                     by both n4, n26
+    n27: biy(s, omega, im(s))                                 by apply lema_inyectiva_imagen(s, omega, omega), n27a
+    n28: exists f: biy(f, omega, im(s))                       by witness s for n27
+    n29: equip(omega, im(s))                                  by apply def equip(omega, im(s)), n28
+    box b30a: assume n30: 0 in im(s)
+      n31: 0 in im(s) <-> exists x: x in dom(s) and 0 = val(s, x)
+          by apply prop_imagen_funcion_elementos(s, 0), n7
+      n32: exists x: x in dom(s) and 0 = val(s, x)            by apply n31, n30
+      box b33a: let x; assume n33: x in dom(s) and 0 = val(s, x)
+        n34: x in dom(s)                                      by part n33
+        n35: 0 = val(s, x)                                    by part n33
+        n36: x in omega                                       by rewrite n8, n34
+        n37: x in omega -> val(s, x) = suc(x)                 by n5(x)
+        n38: val(s, x) = suc(x)                               by apply n37, n36
+        n39: 0 = suc(x)                                       by rewrite n35, n38
+        n40: suc(x) = suc(x)                                  by refl
+        n41: suc(x) = 0                                       by rewrite n39, n40
+        n42: suc(x) != 0                                      by prop_sucesor_no_cero(x)
+        n43: false                                            by apply n42, n41
+      n44: false                                              by obtain n32, b33a
+    n45: not 0 in im(s)                                       by intro b30a
+    box b46a: assume n46: im(s) = omega
+      n47: 0 in im(s)                                         by rewrite n46, n2
+      n48: false                                              by apply n45, n47
+    n49: im(s) != omega                                       by intro b46a
+    n50a: im(s) subset omega and im(s) != omega               by both n9, n49
+    n50: (im(s) subset omega and im(s) != omega) and equip(omega, im(s))  by both n50a, n29
+    n51: exists X: (X subset omega and X != omega) and equip(omega, X)  by witness im(s) for n50
+    n52: ded_infinito(omega)                                  by apply def ded_infinito(omega), n51
+qed by obtain n1, b3a

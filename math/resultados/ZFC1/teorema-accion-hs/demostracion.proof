@@ -1,0 +1,51 @@
+# teo:accion-hs
+# Teorema
+theorem teo_accion_hs: forall F, P, R, h: sis_sim(F, P, R) and h in union(F) -> forall x: her_sim(F, x)
+    -> her_sim(F, accion(h, x))
+proof
+  box b1a: let F, P, R, h
+    box b1b: assume n1: sis_sim(F, P, R) and h in union(F)
+      n2: isomorfismo(h, P, R, P, R) and inversa(h) in union(F)
+          by apply lema_sistema_automorfismo(F, P, R, h), n1
+      n3: isomorfismo(h, P, R, P, R)                          by part n2
+      n4: (app(h, P, P) and fun(h)) and dom(h) = P            by apply lema_automorfismo_aplicacion(h, P, R), n3
+      n5: fun(h)                                              by part n4
+      box b6a: let x
+        box b6b: assume n6: forall y, p: tuple(y, p) in x -> her_sim(F, y) -> her_sim(F, accion(h, y))
+          box b7a: assume n7: her_sim(F, x)
+            n8: nom_sim(F, x)                                 by apply prop_hs_simetrico(F, x), n7
+            n9: (sis_sim(F, P, R) and h in union(F)) and nom_sim(F, x)  by both n1, n8
+            n10: nom_sim(F, accion(h, x))                     by apply prop_accion_simetrico(F, P, R, h, x), n9
+            box b11a: let u, r
+              box b11b: assume n11: tuple(u, r) in accion(h, x)
+                n12: fun(h) and tuple(u, r) in accion(h, x)   by both n5, n11
+                n13: exists y, p: ((tuple(y, p) in x and p in dom(h)) and u = accion(h, y))
+                    and r = val(h, p)
+                    by apply lema_pares_de_la_accion(h, u, r, x), n12
+                box b14a: let y, p; assume n14: ((tuple(y, p) in x and p in dom(h)) and u = accion(h, y))
+                    and r = val(h, p)
+                  n15: tuple(y, p) in x                       by part n14
+                  n16: u = accion(h, y)                       by part n14
+                  n17: her_sim(F, x) and tuple(y, p) in x     by both n7, n15
+                  n18: her_sim(F, y)                          by apply prop_hs_coordenada(F, x, y, p), n17
+                  n19: tuple(y, p) in x -> her_sim(F, y) -> her_sim(F, accion(h, y))  by n6(y, p)
+                  n20: her_sim(F, accion(h, y))               by apply n19, n15, n18
+                  n21: her_sim(F, u)                          by rewrite n16, n20
+                n22: her_sim(F, u)                            by obtain n13, b14a
+              n23: tuple(u, r) in accion(h, x) -> her_sim(F, u)  by intro b11b
+            n24: forall u, r: tuple(u, r) in accion(h, x) -> her_sim(F, u)  by intro b11a
+            n25: nom_sim(F, accion(h, x)) and (forall u, r: tuple(u, r) in accion(h, x) -> her_sim(F, u))
+                by both n10, n24
+            n26: her_sim(F, accion(h, x))                     by apply prop_hs_introduccion(F, accion(h, x)), n25
+          n27: her_sim(F, x) -> her_sim(F, accion(h, x))      by intro b7a
+        n28: (forall y, p: tuple(y, p) in x -> her_sim(F, y) -> her_sim(F, accion(h, y))) -> her_sim(F, x)
+            -> her_sim(F, accion(h, x))
+            by intro b6b
+      n29: forall x: (forall y, p: tuple(y, p) in x -> her_sim(F, y) -> her_sim(F, accion(h, y)))
+          -> her_sim(F, x) -> her_sim(F, accion(h, x))
+          by intro b6a
+      n30: forall x: her_sim(F, x) -> her_sim(F, accion(h, x))
+          by apply teo_induccion_por_nombres{x => her_sim(F, x) -> her_sim(F, accion(h, x))}, n29
+    n31: sis_sim(F, P, R) and h in union(F) -> forall x: her_sim(F, x) -> her_sim(F, accion(h, x))
+        by intro b1b
+qed by intro b1a

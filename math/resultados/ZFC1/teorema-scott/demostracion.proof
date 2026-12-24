@@ -1,0 +1,81 @@
+# teo:scott
+# Teorema (Truco de Scott)
+theorem teo_scott[P(_, _)]: forall s, a, t, b:
+    ((((forall x: P(x, x)) and (forall x, y: P(x, y) -> P(y, x)))
+    and (forall x, y, z: P(x, y) and P(y, z) -> P(x, z)))
+    and (forall u: u in s <-> P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))))
+    and (forall u: u in t <-> P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z)))
+    -> (P(a, b) <-> s = t)
+proof
+  box b1a: let s, a, t, b
+    box b1b: assume n1:
+        ((((forall x: P(x, x)) and (forall x, y: P(x, y) -> P(y, x)))
+        and (forall x, y, z: P(x, y) and P(y, z) -> P(x, z)))
+        and (forall u: u in s <-> P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))))
+        and (forall u: u in t <-> P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z)))
+      n2: forall x: P(x, x)                                   by part n1
+      n3: forall x, y: P(x, y) -> P(y, x)                     by part n1
+      n4: forall x, y, z: P(x, y) and P(y, z) -> P(x, z)      by part n1
+      n5: forall u: u in s <-> P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))  by part n1
+      n6: forall u: u in t <-> P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z))  by part n1
+      box b7a: assume n7: P(a, b)
+        n8: P(a, b) -> P(b, a)                                by n3(a, b)
+        n9: P(b, a)                                           by apply n8, n7
+        box b10a: let u
+          n10: P(u, a) and P(a, b) -> P(u, b)                 by n4(u, a, b)
+          n11: P(u, b) and P(b, a) -> P(u, a)                 by n4(u, b, a)
+          box b12a: assume n12a: P(u, a)
+            n12b: P(u, a) and P(a, b)                         by both n12a, n7
+            n12c: P(u, b)                                     by apply n10, n12b
+          box b12b: assume n12d: P(u, b)
+            n12e: P(u, b) and P(b, a)                         by both n12d, n9
+            n12f: P(u, a)                                     by apply n11, n12e
+          n12: P(u, a) <-> P(u, b)                            by iff b12a, b12b
+        n13: forall u: P(u, a) <-> P(u, b)                    by intro b10a
+        n14: forall u: P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z)) <-> P(u, b)
+            and (forall z: P(z, b) -> rango(u) <= rango(z))
+            by apply lema_clases_iguales_mismos_minimos{x => P(x, a); x => P(x, b)}, n13
+        box b15a: let u
+          n15: P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z)) <-> P(u, b)
+              and (forall z: P(z, b) -> rango(u) <= rango(z))
+              by n14(u)
+          n16: u in s <-> P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))  by n5(u)
+          n17: u in t <-> P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z))  by n6(u)
+          box b18a: assume n18a: u in s
+            n18b: P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))  by apply n16, n18a
+            n18c: P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z))  by apply n15, n18b
+            n18d: u in t                                      by apply n17, n18c
+          box b18b: assume n18e: u in t
+            n18f: P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z))  by apply n17, n18e
+            n18g: P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))  by apply n15, n18f
+            n18h: u in s                                      by apply n16, n18g
+          n18: u in s <-> u in t                              by iff b18a, b18b
+        n19: forall u: u in s <-> u in t                      by intro b15a
+        n20: s = t                                            by apply cor_igualdad_extensional(s, t), n19
+      box b21a: assume n21: s = t
+        n22: P(a, a)                                          by n2(a)
+        n23: exists x: P(x, a)                                by witness a for n22
+        n24: exists u: P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))
+            by apply lema_rango_minimo_en_clase{x => P(x, a)}, n23
+        box b25a: let u; assume n25: P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))
+          n26: u in s <-> P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))  by n5(u)
+          n27: u in s                                         by apply n26, n25
+          n28: u in t                                         by rewrite n21, n27
+          n29: u in t <-> P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z))  by n6(u)
+          n30: P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z))  by apply n29, n28
+          n31: P(u, a)                                        by part n25
+          n32: P(u, b)                                        by part n30
+          n33: P(u, a) -> P(a, u)                             by n3(u, a)
+          n34: P(a, u) and P(u, b) -> P(a, b)                 by n4(a, u, b)
+          n35a: P(a, u)                                       by apply n33, n31
+          n35b: P(a, u) and P(u, b)                           by both n35a, n32
+          n35: P(a, b)                                        by apply n34, n35b
+        n36: P(a, b)                                          by obtain n24, b25a
+      n37: P(a, b) <-> s = t                                  by iff b7a, b21a
+    n38: ((((forall x: P(x, x)) and (forall x, y: P(x, y) -> P(y, x)))
+        and (forall x, y, z: P(x, y) and P(y, z) -> P(x, z)))
+        and (forall u: u in s <-> P(u, a) and (forall z: P(z, a) -> rango(u) <= rango(z))))
+        and (forall u: u in t <-> P(u, b) and (forall z: P(z, b) -> rango(u) <= rango(z)))
+        -> (P(a, b) <-> s = t)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,64 @@
+# teo:buen-orden-omega
+# Teorema (Buen orden de $\omega$)
+theorem teo_buen_orden_omega: forall X: X subset omega and X != empty -> exists m: m in X
+    and (forall x: x in X -> m <= x)
+proof
+  box b1a: let X
+    box b1b: assume n1: X subset omega and X != empty
+      n2: X subset omega                                      by part n1
+      n3: X != empty                                          by part n1
+      n4: forall z: z in X -> z in omega                      by apply def subset(X, omega), n2
+      box b5a: assume n5: not (exists n: n in X and (forall m: m in X -> n <= m))
+        box b6a: let n
+          box b6b: assume n6: n in omega
+            box b7a: assume n7: forall m: m in n -> not m in X
+              box b8a: assume n8: n in X
+                box b9a: let m
+                  box b9b: assume n9: m in X
+                    n10: m in X -> m in omega                 by n4(m)
+                    n11: m in omega                           by apply n10, n9
+                    n12a: m in omega and n in omega           by both n11, n6
+                    n12: (m < n or m = n) or n < m            by apply teo_tricotomia(m, n), n12a
+                    box b13a: assume n13: m < n
+                      n14: m in n                             by apply def <(m, n), n13
+                      n15: m in n -> not m in X               by n7(m)
+                      n16: not m in X                         by apply n15, n14
+                      n17: false                              by apply n16, n9
+                    n18: not m < n                            by intro b13a
+                    box b19a: assume n19a: m < n
+                      n19b: false                             by apply n18, n19a
+                      n19c: m = n or n < m                    by absurd n19b
+                    box b19b: assume n19d: m = n
+                      n19e: m = n or n < m                    by either n19d
+                    box b19c: assume n19f: n < m
+                      n19g: m = n or n < m                    by either n19f
+                    n19: m = n or n < m                       by cases n12, b19a, b19b, b19c
+                    box b20a: assume n20: m = n
+                      n21: n = n                              by refl
+                      n22: n = m                              by rewrite n20, n21
+                      n23: n < m or n = m                     by either n22
+                    box b24a: assume n24: n < m
+                      n25: n < m or n = m                     by either n24
+                    n26: n < m or n = m                       by cases n19, b20a, b24a
+                    n27: n <= m                               by apply def <=(n, m), n26
+                  n28: m in X -> n <= m                       by intro b9b
+                n29: forall m: m in X -> n <= m               by intro b9a
+                n30: n in X and (forall m: m in X -> n <= m)  by both n8, n29
+                n31: exists n: n in X and (forall m: m in X -> n <= m)  by witness n for n30
+                n32: false                                    by apply n5, n31
+              n33: not n in X                                 by intro b8a
+            n34: (forall m: m in n -> not m in X) -> not n in X  by intro b7a
+          n35: n in omega -> (forall m: m in n -> not m in X) -> not n in X  by intro b6b
+        n36: forall n: n in omega -> (forall m: m in n -> not m in X) -> not n in X  by intro b6a
+        n37: forall n: n in omega -> not n in X               by apply teo_induccion_fuerte{x => not x in X}, n36
+        n38: exists z: z in X                                 by apply prop_no_vacio(X), n3
+        box b39a: let z; assume n39: z in X
+          n40: z in X -> z in omega                           by n4(z)
+          n41: z in omega                                     by apply n40, n39
+          n42: z in omega -> not z in X                       by n37(z)
+          n43: not z in X                                     by apply n42, n41
+          n44: false                                          by apply n43, n39
+        n45: false                                            by obtain n38, b39a
+      n46: exists n: n in X and (forall m: m in X -> n <= m)  by contradiction b5a
+    n47: X subset omega and X != empty -> exists n: n in X and (forall m: m in X -> n <= m)  by intro b1b
+qed by intro b1a

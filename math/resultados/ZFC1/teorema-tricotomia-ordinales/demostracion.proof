@@ -1,0 +1,35 @@
+# teo:tricotomia-ordinales
+# Teorema (Tricotomía)
+theorem teo_tricotomia_ordinales: forall alpha, beta: ordinal(alpha) and ordinal(beta)
+    -> (alpha in beta or alpha = beta) or beta in alpha
+proof
+  box b1a: let alpha, beta
+    box b1b: assume n1: ordinal(alpha) and ordinal(beta)
+      n2: cap(alpha, beta) = alpha or cap(alpha, beta) = beta
+          by apply lema_interseccion_es_uno(alpha, beta), n1
+      box b3a: assume n3: cap(alpha, beta) = alpha
+        n4: alpha subset beta                                 by apply prop_inclusion_interseccion(alpha, beta), n3
+        n5: (ordinal(alpha) and ordinal(beta)) and alpha subset beta  by both n1, n4
+        n6: alpha in beta or alpha = beta                     by apply lema_ordinales_inclusion_menor(alpha, beta), n5
+        n7: (alpha in beta or alpha = beta) or beta in alpha  by either n6
+      box b8a: assume n8: cap(alpha, beta) = beta
+        n9: cap(beta, alpha) = cap(alpha, beta)               by prop_interseccion_conmutativa(beta, alpha)
+        n10: cap(beta, alpha) = beta                          by rewrite n8, n9
+        n11: beta subset alpha                                by apply prop_inclusion_interseccion(beta, alpha), n10
+        n12a: ordinal(beta)                                   by part n1
+        n12b: ordinal(alpha)                                  by part n1
+        n12c: ordinal(beta) and ordinal(alpha)                by both n12a, n12b
+        n12: (ordinal(beta) and ordinal(alpha)) and beta subset alpha  by both n12c, n11
+        n13: beta in alpha or beta = alpha                    by apply lema_ordinales_inclusion_menor(beta, alpha), n12
+        n14: beta = alpha -> alpha = beta                     by ej_simetria_igualdad(beta, alpha)
+        box b15a: assume n15a: beta in alpha
+          n15b: (alpha in beta or alpha = beta) or beta in alpha  by either n15a
+        box b15b: assume n15c: beta = alpha
+          n15d: beta = beta                                   by refl
+          n15e: alpha = beta                                  by rewrite n15c, n15d
+          n15f: alpha in beta or alpha = beta                 by either n15e
+          n15g: (alpha in beta or alpha = beta) or beta in alpha  by either n15f
+        n15: (alpha in beta or alpha = beta) or beta in alpha  by cases n13, b15a, b15b
+      n16: (alpha in beta or alpha = beta) or beta in alpha   by cases n2, b3a, b8a
+    n17: ordinal(alpha) and ordinal(beta) -> (alpha in beta or alpha = beta) or beta in alpha  by intro b1b
+qed by intro b1a

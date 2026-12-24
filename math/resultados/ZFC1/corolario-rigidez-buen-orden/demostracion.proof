@@ -1,0 +1,44 @@
+# cor:rigidez-buen-orden
+# Corolario
+theorem cor_rigidez_buen_orden: forall A, R, a:
+    (forall X: X subset A and X != empty -> exists m: m in X
+    and (forall x: x in X -> not tuple(x, m) in R)) and a in A -> not isomorfos(A, R, pred(A, a, R), R)
+proof
+  box b1a: let A, R, a
+    box b1b: assume n1:
+        (forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and a in A
+      n2: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by part n1
+      n3: a in A                                              by part n1
+      n4: pred(A, a, R) subset A                              by lema_segmento_contenido(A, a, R)
+      box b5a: assume n5: isomorfos(A, R, pred(A, a, R), R)
+        n6: exists g: isomorfismo(g, A, R, pred(A, a, R), R)
+            by apply def isomorfos(A, R, pred(A, a, R), R), n5
+        box b7a: let g; assume n7: isomorfismo(g, A, R, pred(A, a, R), R)
+          n8a: (forall Y: Y subset A and Y != empty -> exists m: m in Y
+              and (forall x: x in Y -> not tuple(x, m) in R)) and pred(A, a, R) subset A
+              by both n2, n4
+          n8b: ((forall Y: Y subset A and Y != empty -> exists m: m in Y
+              and (forall x: x in Y -> not tuple(x, m) in R)) and pred(A, a, R) subset A)
+              and isomorfismo(g, A, R, pred(A, a, R), R)
+              by both n8a, n7
+          n8: forall u: u in A -> not tuple(val(g, u), u) in R
+              by apply lema_iso_no_decrece(A, R, pred(A, a, R), g), n8b
+          n9: a in A -> not tuple(val(g, a), a) in R          by n8(a)
+          n10: not tuple(val(g, a), a) in R                   by apply n9, n3
+          n11: app(g, A, pred(A, a, R))                       by apply lema_iso_aplicacion(g, A, R, pred(A, a, R), R), n7
+          n12a: app(g, A, pred(A, a, R)) and a in A           by both n11, n3
+          n12: val(g, a) in pred(A, a, R)                     by apply prop_aplicacion_valor(g, A, pred(A, a, R), a), n12a
+          n13: val(g, a) in pred(A, a, R) <-> val(g, a) in A and tuple(val(g, a), a) in R
+              by prop_segmento_inicial_elementos(A, a, R, val(g, a))
+          n14a: val(g, a) in A and tuple(val(g, a), a) in R   by apply n13, n12
+          n14: tuple(val(g, a), a) in R                       by part n14a
+          n15: false                                          by apply n10, n14
+        n16: false                                            by obtain n6, b7a
+      n17: not isomorfos(A, R, pred(A, a, R), R)              by intro b5a
+    n18: (forall Y: Y subset A and Y != empty -> exists m: m in Y
+        and (forall x: x in Y -> not tuple(x, m) in R)) and a in A -> not isomorfos(A, R, pred(A, a, R), R)
+        by intro b1b
+qed by intro b1a

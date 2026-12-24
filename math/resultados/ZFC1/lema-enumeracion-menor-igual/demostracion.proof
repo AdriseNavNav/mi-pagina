@@ -1,0 +1,126 @@
+# lema:enumeracion-menor-igual
+# Lema
+theorem lema_enumeracion_menor_igual: forall beta, D: ordinal(beta) and D subset beta -> exists alpha, g:
+    ((ordinal(alpha) and alpha <= beta) and biy(g, alpha, D))
+    and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+proof
+  box b1a: let beta, D
+    box b1b: assume n1: ordinal(beta) and D subset beta
+      n2: ordinal(beta)                                       by part n1
+      n3: D subset beta                                       by part n1
+      n4: forall x: x in D -> x in beta                       by apply def subset(D, beta), n3
+      box b5a: let x
+        box b5b: assume n5: x in D
+          n6: x in D -> x in beta                             by n4(x)
+          n7: x in beta                                       by apply n6, n5
+          n8a: ordinal(beta) and x in beta                    by both n2, n7
+          n8: ordinal(x)                                      by apply lem_elemento_ordinal(beta, x), n8a
+        n9: x in D -> ordinal(x)                              by intro b5b
+      n10: forall x: x in D -> ordinal(x)                     by intro b5a
+      n11: exists alpha, g: (ordinal(alpha) and biy(g, alpha, D))
+          and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+          by apply lema_enumeracion_creciente(D), n10
+      box b12a: let alpha; assume n12: exists g: (ordinal(alpha) and biy(g, alpha, D))
+          and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+        box b13a: let g; assume n13: (ordinal(alpha) and biy(g, alpha, D))
+            and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+          n14: ordinal(alpha)                                 by part n13
+          n15: biy(g, alpha, D)                               by part n13
+          n16: forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta)  by part n13
+          n17: iny(g) and sobre(g, alpha, D)                  by apply def biy(g, alpha, D), n15
+          n18: sobre(g, alpha, D)                             by part n17
+          n19: app(g, alpha, D) and im(g) = D                 by apply def sobre(g, alpha, D), n18
+          n20: app(g, alpha, D)                               by part n19
+          box b21a: let xi
+            box b21b: assume n21: xi in alpha
+              n22a: app(g, alpha, D) and xi in alpha          by both n20, n21
+              n22: val(g, xi) in D                            by apply prop_aplicacion_valor(g, alpha, D, xi), n22a
+              n23: val(g, xi) in D -> val(g, xi) in beta      by n4(val(g, xi))
+              n24: val(g, xi) in beta                         by apply n23, n22
+              n25a: ordinal(beta) and val(g, xi) in beta      by both n2, n24
+              n25: ordinal(val(g, xi))                        by apply lem_elemento_ordinal(beta, val(g, xi)), n25a
+            n26: xi in alpha -> ordinal(val(g, xi))           by intro b21b
+          n27: forall xi: xi in alpha -> ordinal(val(g, xi))  by intro b21a
+          box b28a: let xi, eta
+            box b28b: assume n28: xi in eta and eta in alpha
+              n29: xi in eta and eta in alpha -> val(g, xi) in val(g, eta)  by n16(xi, eta)
+              n30: val(g, xi) in val(g, eta)                  by apply n29, n28
+              n31: val(g, xi) < val(g, eta)                   by apply def <(val(g, xi), val(g, eta)), n30
+            n32: xi in eta and eta in alpha -> val(g, xi) < val(g, eta)  by intro b28b
+          n33: forall xi, eta: xi in eta and eta in alpha -> val(g, xi) < val(g, eta)  by intro b28a
+          box b34a: assume n34a: (ordinal(alpha) and (forall xi: xi in alpha -> ordinal(val(g, xi))))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) < val(g, eta))
+            box b34b: let xi
+              n34b: xi in alpha -> ordinal(desc{x => x = val(g, xi)}(g))
+                  by rewrite aux_desc_termino(g, val(g, xi)), n27(xi)
+            n34c: forall xi: xi in alpha -> ordinal(desc{x => x = val(g, xi)}(g))  by intro b34b
+            n34d: ordinal(alpha) and (forall xi: xi in alpha -> ordinal(desc{x => x = val(g, xi)}(g)))
+                by both n14, n34c
+            box b34c: let xi
+              box b34d: let eta
+                n34e: xi in eta and eta in alpha -> desc{x => x = val(g, xi)}(g) < val(g, eta)
+                    by rewrite aux_desc_termino(g, val(g, xi)), n33(xi, eta)
+                n34f: xi in eta and eta in alpha
+                    -> desc{x => x = val(g, xi)}(g) < desc{x => x = val(g, eta)}(g)
+                    by rewrite aux_desc_termino(g, val(g, eta)), n34e
+              n34g: forall eta: xi in eta and eta in alpha
+                  -> desc{x => x = val(g, xi)}(g) < desc{x => x = val(g, eta)}(g)
+                  by intro b34d
+            n34h: forall xi, eta: xi in eta and eta in alpha
+                -> desc{x => x = val(g, xi)}(g) < desc{x => x = val(g, eta)}(g)
+                by intro b34c
+            n34i: (ordinal(alpha) and (forall xi: xi in alpha -> ordinal(desc{x => x = val(g, xi)}(g))))
+                and (forall xi, eta: xi in eta and eta in alpha
+                -> desc{x => x = val(g, xi)}(g) < desc{x => x = val(g, eta)}(g))
+                by both n34d, n34h
+            n34j: forall xi: xi in alpha -> xi <= desc{x => x = val(g, xi)}(g)
+                by apply lema_creciente_no_decrece{x, y => y = val(g, x)}(g, alpha), n34i
+            box b34e: let xi
+              n34k: xi in alpha -> xi <= val(g, xi)           by rewrite aux_desc_termino(g, val(g, xi)), n34j(xi)
+            n34l: forall xi: xi in alpha -> xi <= val(g, xi)  by intro b34e
+          n34m: (ordinal(alpha) and (forall xi: xi in alpha -> ordinal(val(g, xi))))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) < val(g, eta)) -> forall xi:
+              xi in alpha -> xi <= val(g, xi)
+              by intro b34a
+          n34n: ordinal(alpha) and (forall xi: xi in alpha -> ordinal(val(g, xi)))  by both n14, n27
+          n34o: (ordinal(alpha) and (forall xi: xi in alpha -> ordinal(val(g, xi))))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) < val(g, eta))
+              by both n34n, n33
+          n34: forall xi: xi in alpha -> xi <= val(g, xi)     by apply n34m, n34o
+          box b35a: assume n35: not alpha <= beta
+            n36a: beta < alpha                                by apply aux_odn_nd(alpha, beta), n14, n2, n35
+            n36: beta in alpha                                by apply def <(beta, alpha), n36a
+            n37: beta in alpha -> beta <= val(g, beta)        by n34(beta)
+            n38: beta <= val(g, beta)                         by apply n37, n36
+            n39a: app(g, alpha, D) and beta in alpha          by both n20, n36
+            n39: val(g, beta) in D                            by apply prop_aplicacion_valor(g, alpha, D, beta), n39a
+            n40: val(g, beta) in D -> val(g, beta) in beta    by n4(val(g, beta))
+            n41: val(g, beta) in beta                         by apply n40, n39
+            n42a: ordinal(beta) and val(g, beta) in beta      by both n2, n41
+            n42: ordinal(val(g, beta))                        by apply lem_elemento_ordinal(beta, val(g, beta)), n42a
+            n43a: val(g, beta) < beta                         by apply def <(val(g, beta), beta), n41
+            n43b: beta < beta                                 by apply aux_odn_tr_md(beta, beta, val(g, beta)), n2, n38, n43a
+            n43: false                                        by apply aux_odn_irr(beta), n2, n43b
+          n44: alpha <= beta                                  by contradiction b35a
+          n45a: ordinal(alpha) and alpha <= beta              by both n14, n44
+          n45b: (ordinal(alpha) and alpha <= beta) and biy(g, alpha, D)  by both n45a, n15
+          n45: ((ordinal(alpha) and alpha <= beta) and biy(g, alpha, D))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+              by both n45b, n16
+          n46: exists g: ((ordinal(alpha) and alpha <= beta) and biy(g, alpha, D))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+              by witness g for n45
+          n47: exists alpha, g: ((ordinal(alpha) and alpha <= beta) and biy(g, alpha, D))
+              and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+              by witness alpha for n46
+        n48: exists alpha, g: ((ordinal(alpha) and alpha <= beta) and biy(g, alpha, D))
+            and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+            by obtain n12, b13a
+      n49: exists alpha, g: ((ordinal(alpha) and alpha <= beta) and biy(g, alpha, D))
+          and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+          by obtain n11, b12a
+    n50: ordinal(beta) and D subset beta -> exists alpha, g:
+        ((ordinal(alpha) and alpha <= beta) and biy(g, alpha, D))
+        and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))
+        by intro b1b
+qed by intro b1a

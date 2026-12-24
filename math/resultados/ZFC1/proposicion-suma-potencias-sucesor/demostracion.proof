@@ -1,0 +1,90 @@
+# prop:suma-potencias-sucesor
+# Proposición
+theorem prop_suma_potencias_sucesor: forall A, mas_A, por_A, cero_A, uno_A, c, x, n:
+    ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(c, omega, A)) and x in A) and n in omega
+    -> suma_pot(A, mas_A, por_A, cero_A, uno_A, c, suc(n), x) = val(mas_A,
+    tuple(suma_pot(A, mas_A, por_A, cero_A, uno_A, c, n, x),
+    val(por_A, tuple(val(c, n), pot(A, por_A, uno_A, x, n)))))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, c, x, n
+    box b1b: assume n1: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(c, omega, A)) and x in A)
+        and n in omega
+      n2: n in omega                                          by part n1
+      n3a: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(c, omega, A)) and x in A  by part n1
+      n3: app(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), omega, A)
+          and (forall i: i in omega
+          -> val(sep{p => exists i', y: p = tuple(i', y)
+          and y = val(por_A, tuple(val(c, i'), pot(A, por_A, uno_A, x, i')))}(prod(omega, A)),
+          i) = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i))))
+          by apply lema_suma_potencias_terminos(A, mas_A, por_A, cero_A, uno_A, c, x), n3a
+      n4: app(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), omega, A)
+          by part n3
+      n5: forall i: i in omega
+          -> val(sep{p => exists i', y: p = tuple(i', y)
+          and y = val(por_A, tuple(val(c, i'), pot(A, por_A, uno_A, x, i')))}(prod(omega, A)),
+          i) = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))
+          by part n3
+      n6: n in omega
+          -> val(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)),
+          n) = val(por_A, tuple(val(c, n), pot(A, por_A, uno_A, x, n)))
+          by n5(n)
+      n7: val(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)),
+          n) = val(por_A, tuple(val(c, n), pot(A, por_A, uno_A, x, n)))
+          by apply n6, n2
+      n8: suma_pot(A, mas_A, por_A, cero_A, uno_A, c, n, x) = suma_fin(A, mas_A, cero_A,
+          sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), n)
+          by def suma_pot(A, mas_A, por_A, cero_A, uno_A, c, n, x)
+      n9: suma_pot(A, mas_A, por_A, cero_A, uno_A, c, suc(n), x) = suma_fin(A, mas_A, cero_A,
+          sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), suc(n))
+          by def suma_pot(A, mas_A, por_A, cero_A, uno_A, c, suc(n), x)
+      n10a: anillo(A, mas_A, por_A, cero_A, uno_A)            by part n1
+      n10b: grupo(A, mas_A, cero_A)                           by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n10a
+      n10c: grupo(A, mas_A, cero_A)
+          and app(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), omega, A)
+          by both n10b, n4
+      n10d: (grupo(A, mas_A, cero_A)
+          and app(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), omega, A))
+          and n in omega
+          by both n10c, n2
+      n10: suma_fin(A, mas_A, cero_A,
+          sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)),
+          suc(n)) = val(mas_A,
+          tuple(suma_fin(A, mas_A, cero_A,
+          sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), n),
+          val(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), n)))
+          by apply prop_suma_finita_sucesor(A, mas_A, cero_A,
+              sep{p => exists i, y: p = tuple(i, y)
+              and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), n), n10d
+      n11a: suma_pot(A, mas_A, por_A, cero_A, uno_A, c, suc(n), x) = val(mas_A,
+          tuple(suma_fin(A, mas_A, cero_A,
+          sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), n),
+          val(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), n)))
+          by rewrite n10, n9
+      n11b: suma_pot(A, mas_A, por_A, cero_A, uno_A, c, suc(n), x) = val(mas_A,
+          tuple(suma_pot(A, mas_A, por_A, cero_A, uno_A, c, n, x),
+          val(sep{p => exists i, y: p = tuple(i, y)
+          and y = val(por_A, tuple(val(c, i), pot(A, por_A, uno_A, x, i)))}(prod(omega, A)), n)))
+          by rewrite n8, n11a
+      n11: suma_pot(A, mas_A, por_A, cero_A, uno_A, c, suc(n), x) = val(mas_A,
+          tuple(suma_pot(A, mas_A, por_A, cero_A, uno_A, c, n, x),
+          val(por_A, tuple(val(c, n), pot(A, por_A, uno_A, x, n)))))
+          by rewrite n7, n11b
+    n12: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(c, omega, A)) and x in A) and n in omega
+        -> suma_pot(A, mas_A, por_A, cero_A, uno_A, c, suc(n), x) = val(mas_A,
+        tuple(suma_pot(A, mas_A, por_A, cero_A, uno_A, c, n, x),
+        val(por_A, tuple(val(c, n), pot(A, por_A, uno_A, x, n)))))
+        by intro b1b
+qed by intro b1a

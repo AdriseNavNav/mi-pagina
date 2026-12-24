@@ -1,0 +1,64 @@
+# prop:potencia-ordinal-positiva
+# Proposición
+theorem prop_potencia_ordinal_positiva: forall delta, alpha: (ordinal(delta) and 0 < delta)
+    and ordinal(alpha) -> 0 < pot_ord(delta, alpha)
+proof
+  box b1a: let delta, alpha
+    box b1b: assume n1: (ordinal(delta) and 0 < delta) and ordinal(alpha)
+      n2: ordinal(delta)                                      by part n1
+      n3: 0 < delta                                           by part n1
+      n4: ordinal(alpha)                                      by part n1
+      n5: pot_ord(delta, 0) = 1                               by prop_potencia_ordinal_cero(delta)
+      n6a: 0 < 1                                              by rewrite def 1, prop_menor_que_sucesor(0)
+      n6: 0 < pot_ord(delta, 0)                               by rewrite n5, n6a
+      box b7a: let xi
+        box b7b: assume n7: ordinal(xi) and 0 < pot_ord(delta, xi)
+          n8: ordinal(xi)                                     by part n7
+          n9: 0 < pot_ord(delta, xi)                          by part n7
+          n10: pot_ord(delta, suc(xi)) = prod_ord(pot_ord(delta, xi), delta)
+              by apply prop_potencia_ordinal_sucesor(xi, delta), n8
+          n11a: ordinal(delta) and ordinal(xi)                by both n2, n8
+          n11: ordinal(pot_ord(delta, xi))                    by apply prop_potencia_ordinal_cerrada(delta, xi), n11a
+          n12a: ordinal(pot_ord(delta, xi)) and 0 < pot_ord(delta, xi)  by both n11, n9
+          n12b: (ordinal(pot_ord(delta, xi)) and 0 < pot_ord(delta, xi)) and ordinal(delta)
+              by both n12a, n2
+          n12c: ((ordinal(pot_ord(delta, xi)) and 0 < pot_ord(delta, xi)) and ordinal(delta)) and 0 < delta
+              by both n12b, n3
+          n12: 0 < prod_ord(pot_ord(delta, xi), delta)
+              by apply prop_producto_ordinal_positivo(pot_ord(delta, xi), delta), n12c
+          n13: 0 < pot_ord(delta, suc(xi))                    by rewrite n10, n12
+        n14: ordinal(xi) and 0 < pot_ord(delta, xi) -> 0 < pot_ord(delta, suc(xi))  by intro b7b
+      n15: forall xi: ordinal(xi) and 0 < pot_ord(delta, xi) -> 0 < pot_ord(delta, suc(xi))  by intro b7a
+      box b16a: let gamma
+        box b16b: assume n16: limite(gamma) and (forall xi: xi in gamma -> 0 < pot_ord(delta, xi))
+          n17: limite(gamma)                                  by part n16
+          n18: forall y: y in pot_ord(delta, gamma) <-> exists xi: xi in gamma and y in pot_ord(delta, xi)
+              by apply prop_potencia_ordinal_limite(gamma, delta), n17
+          n19: 0 < gamma                                      by apply prop_limite_positivo(gamma), n17
+          n20: 0 in gamma                                     by apply def <(0, gamma), n19
+          n21: 0 in pot_ord(delta, 0)                         by apply def <(0, pot_ord(delta, 0)), n6
+          n22: 0 in gamma and 0 in pot_ord(delta, 0)          by both n20, n21
+          n23: exists xi: xi in gamma and 0 in pot_ord(delta, xi)  by witness 0 for n22
+          n24: 0 in pot_ord(delta, gamma) <-> exists xi: xi in gamma and 0 in pot_ord(delta, xi)  by n18(0)
+          n25: 0 in pot_ord(delta, gamma)                     by apply n24, n23
+          n26: 0 < pot_ord(delta, gamma)                      by apply def <(0, pot_ord(delta, gamma)), n25
+        n27: limite(gamma) and (forall xi: xi in gamma -> 0 < pot_ord(delta, xi))
+            -> 0 < pot_ord(delta, gamma)
+            by intro b16b
+      n28: forall gamma: limite(gamma) and (forall xi: xi in gamma -> 0 < pot_ord(delta, xi))
+          -> 0 < pot_ord(delta, gamma)
+          by intro b16a
+      n29a: 0 < pot_ord(delta, 0)
+          and (forall xi: ordinal(xi) and 0 < pot_ord(delta, xi) -> 0 < pot_ord(delta, suc(xi)))
+          by both n6, n15
+      n29: (0 < pot_ord(delta, 0)
+          and (forall xi: ordinal(xi) and 0 < pot_ord(delta, xi) -> 0 < pot_ord(delta, suc(xi))))
+          and (forall gamma: limite(gamma) and (forall xi: xi in gamma -> 0 < pot_ord(delta, xi))
+          -> 0 < pot_ord(delta, gamma))
+          by both n29a, n28
+      n30: forall xi: ordinal(xi) -> 0 < pot_ord(delta, xi)
+          by apply cor_induccion_transfinita_casos{x => 0 < pot_ord(delta, x)}, n29
+      n31: ordinal(alpha) -> 0 < pot_ord(delta, alpha)        by n30(alpha)
+      n32: 0 < pot_ord(delta, alpha)                          by apply n31, n4
+    n33: (ordinal(delta) and 0 < delta) and ordinal(alpha) -> 0 < pot_ord(delta, alpha)  by intro b1b
+qed by intro b1a

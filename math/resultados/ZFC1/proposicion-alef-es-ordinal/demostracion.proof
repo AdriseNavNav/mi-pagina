@@ -1,0 +1,110 @@
+# prop:alef-es-ordinal
+# Proposición
+theorem prop_alef_es_ordinal: forall beta: ordinal(beta) -> ordinal(alef(beta))
+proof
+  box b1a: let alpha
+    n1: alef(0) = omega                                       by prop_alef_cero
+    n2: ordinal(omega)                                        by prop_omega_ordinal
+    n3: ordinal(alef(0))                                      by rewrite n1, n2
+    box b4a: let xi
+      box b4b: assume n4: ordinal(xi) and ordinal(alef(xi))
+        n5: ordinal(xi)                                       by part n4
+        n6: alef(suc(xi)) = hartogs(alef(xi))                 by apply prop_alef_sucesor(xi), n5
+        n7: ordinal(hartogs(alef(xi)))                        by prop_hartogs_ordinal(alef(xi))
+        n8: ordinal(alef(suc(xi)))                            by rewrite n6, n7
+      n9: ordinal(xi) and ordinal(alef(xi)) -> ordinal(alef(suc(xi)))  by intro b4b
+    n10: forall beta: ordinal(beta) and ordinal(alef(beta)) -> ordinal(alef(suc(beta)))  by intro b4a
+    box b11a: let gamma
+      n11: limite(gamma) -> forall y: y in alef(gamma) <-> exists beta: beta in gamma and y in alef(beta)
+          by prop_alef_limite(gamma)
+    n12: forall gamma: limite(gamma) -> forall y: y in alef(gamma) <-> exists beta: beta in gamma
+        and y in alef(beta)
+        by intro b11a
+    n13a: ordinal(alef(0))
+        and (forall beta: ordinal(beta) and ordinal(alef(beta)) -> ordinal(alef(suc(beta))))
+        by both n3, n10
+    n13: (ordinal(alef(0))
+        and (forall beta: ordinal(beta) and ordinal(alef(beta)) -> ordinal(alef(suc(beta)))))
+        and (forall gamma: limite(gamma) -> forall y: y in alef(gamma) <-> exists beta: beta in gamma
+        and y in alef(beta))
+        by both n13a, n12
+    box b14a: assume n14a:
+        (ordinal(alef(0))
+        and (forall beta: ordinal(beta) and ordinal(alef(beta)) -> ordinal(alef(suc(beta)))))
+        and (forall gamma: limite(gamma) -> forall y: y in alef(gamma) <-> exists beta: beta in gamma
+        and y in alef(beta))
+      n14b: ordinal(desc{x => x = alef(0)}(alpha))            by rewrite aux_desc_termino(alpha, alef(0)), n3
+      box b14b: let beta
+        n14c: ordinal(beta) and ordinal(desc{x => x = alef(beta)}(alpha)) -> ordinal(alef(suc(beta)))
+            by rewrite aux_desc_termino(alpha, alef(beta)), n10(beta)
+        n14d: ordinal(beta) and ordinal(desc{x => x = alef(beta)}(alpha))
+            -> ordinal(desc{x => x = alef(suc(beta))}(alpha))
+            by rewrite aux_desc_termino(alpha, alef(suc(beta))), n14c
+      n14e: forall beta: ordinal(beta) and ordinal(desc{x => x = alef(beta)}(alpha))
+          -> ordinal(desc{x => x = alef(suc(beta))}(alpha))
+          by intro b14b
+      n14f: ordinal(desc{x => x = alef(0)}(alpha))
+          and (forall beta: ordinal(beta) and ordinal(desc{x => x = alef(beta)}(alpha))
+          -> ordinal(desc{x => x = alef(suc(beta))}(alpha)))
+          by both n14b, n14e
+      box b14c: let gamma
+        box b14d: assume n14g: limite(gamma)
+          n14h: forall y: y in alef(gamma) <-> exists beta: beta in gamma and y in alef(beta)
+              by apply n12(gamma), n14g
+          box b14e: let y
+            box b14f: assume n14i: y in desc{x => x = alef(gamma)}(alpha)
+              n14j: y in alef(gamma)                          by rewrite aux_desc_termino(alpha, alef(gamma)), n14i
+              n14k: exists beta: beta in gamma and y in alef(beta)  by apply n14h(y), n14j
+              box b14g: let beta; assume n14l: beta in gamma and y in alef(beta)
+                n14m: beta in gamma                           by part n14l
+                n14n: y in alef(beta)                         by part n14l
+                n14o: y in desc{x => x = alef(beta)}(alpha)
+                    by rewrite aux_desc_termino(alpha, alef(beta)), n14n
+                n14p: beta in gamma and y in desc{x => x = alef(beta)}(alpha)  by both n14m, n14o
+                n14q: exists beta: beta in gamma and y in desc{x => x = alef(beta)}(alpha)
+                    by witness beta for n14p
+              n14r: exists beta: beta in gamma and y in desc{x => x = alef(beta)}(alpha)
+                  by obtain n14k, b14g
+            box b14h: assume n14s: exists beta: beta in gamma and y in desc{x => x = alef(beta)}(alpha)
+              box b14i: let beta; assume n14t: beta in gamma and y in desc{x => x = alef(beta)}(alpha)
+                n14u: beta in gamma                           by part n14t
+                n14v: y in desc{x => x = alef(beta)}(alpha)   by part n14t
+                n14w: y in alef(beta)                         by rewrite aux_desc_termino(alpha, alef(beta)), n14v
+                n14x: beta in gamma and y in alef(beta)       by both n14u, n14w
+                n14y: exists beta: beta in gamma and y in alef(beta)  by witness beta for n14x
+              n14z: exists beta: beta in gamma and y in alef(beta)  by obtain n14s, b14i
+              n14aa: y in alef(gamma)                         by apply n14h(y), n14z
+              n14ab: y in desc{x => x = alef(gamma)}(alpha)
+                  by rewrite aux_desc_termino(alpha, alef(gamma)), n14aa
+            n14ac: y in desc{x => x = alef(gamma)}(alpha) <-> exists beta: beta in gamma
+                and y in desc{x => x = alef(beta)}(alpha)
+                by iff b14f, b14h
+          n14ad: forall y: y in desc{x => x = alef(gamma)}(alpha) <-> exists beta: beta in gamma
+              and y in desc{x => x = alef(beta)}(alpha)
+              by intro b14e
+        n14ae: limite(gamma) -> forall y: y in desc{x => x = alef(gamma)}(alpha) <-> exists beta:
+            beta in gamma and y in desc{x => x = alef(beta)}(alpha)
+            by intro b14d
+      n14af: forall gamma: limite(gamma) -> forall y: y in desc{x => x = alef(gamma)}(alpha)
+          <-> exists beta: beta in gamma and y in desc{x => x = alef(beta)}(alpha)
+          by intro b14c
+      n14ag: (ordinal(desc{x => x = alef(0)}(alpha))
+          and (forall beta: ordinal(beta) and ordinal(desc{x => x = alef(beta)}(alpha))
+          -> ordinal(desc{x => x = alef(suc(beta))}(alpha))))
+          and (forall gamma: limite(gamma) -> forall y: y in desc{x => x = alef(gamma)}(alpha)
+          <-> exists beta: beta in gamma and y in desc{x => x = alef(beta)}(alpha))
+          by both n14f, n14af
+      n14ah: forall beta: ordinal(beta) -> ordinal(desc{x => x = alef(beta)}(alpha))
+          by apply prop_recursion_casos_ordinal{x, y => y = alef(x)}(alpha), n14ag
+      box b14j: let beta
+        n14ai: ordinal(beta) -> ordinal(alef(beta))
+            by rewrite aux_desc_termino(alpha, alef(beta)), n14ah(beta)
+      n14aj: forall beta: ordinal(beta) -> ordinal(alef(beta))  by intro b14j
+    n14ak: (ordinal(alef(0))
+        and (forall beta: ordinal(beta) and ordinal(alef(beta)) -> ordinal(alef(suc(beta)))))
+        and (forall gamma: limite(gamma) -> forall y: y in alef(gamma) <-> exists beta: beta in gamma
+        and y in alef(beta)) -> forall beta: ordinal(beta) -> ordinal(alef(beta))
+        by intro b14a
+    n14: forall beta: ordinal(beta) -> ordinal(alef(beta))    by apply n14ak, n13
+    n15: ordinal(alpha) -> ordinal(alef(alpha))               by n14(alpha)
+qed by intro b1a

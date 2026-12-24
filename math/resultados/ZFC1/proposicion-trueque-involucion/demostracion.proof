@@ -1,0 +1,36 @@
+# prop:trueque-involucion
+# Proposición
+theorem prop_trueque_involucion: forall x: trueque(trueque(x)) = x
+proof
+  n1: trueque(empty) = pair(empty, empty)                     by prop_trueque_vacio
+  n2: trueque(pair(empty, empty)) = empty                     by prop_trueque_unitario_del_vacio
+  box b3a: let x
+    box b3b: assume n3a: x = empty
+      n3b: x = empty or x = pair(empty, empty)                by either n3a
+      n3c: (x = empty or x = pair(empty, empty)) or x != empty and x != pair(empty, empty)  by either n3b
+    box b3c: assume n3d: x != empty
+      box b3d: assume n3e: x = pair(empty, empty)
+        n3f: x = empty or x = pair(empty, empty)              by either n3e
+        n3g: (x = empty or x = pair(empty, empty)) or x != empty and x != pair(empty, empty)  by either n3f
+      box b3e: assume n3h: x != pair(empty, empty)
+        n3i: x != empty and x != pair(empty, empty)           by both n3d, n3h
+        n3j: (x = empty or x = pair(empty, empty)) or x != empty and x != pair(empty, empty)  by either n3i
+      n3k: (x = empty or x = pair(empty, empty)) or x != empty and x != pair(empty, empty)
+          by cases ej_tercio_excluso{x = pair(empty, empty)}, b3d, b3e
+    n3: (x = empty or x = pair(empty, empty)) or x != empty and x != pair(empty, empty)
+        by cases ej_tercio_excluso{x = empty}, b3b, b3c
+    box b4a: assume n4: x = empty or x = pair(empty, empty)
+      box b5a: assume n5: x = empty
+        n6: trueque(x) = pair(empty, empty)                   by rewrite n5, n1
+        n7: trueque(trueque(x)) = empty                       by rewrite n6, n2
+        n8: trueque(trueque(x)) = x                           by rewrite n5, n7
+      box b9a: assume n9: x = pair(empty, empty)
+        n10: trueque(x) = empty                               by rewrite n9, n2
+        n11: trueque(trueque(x)) = pair(empty, empty)         by rewrite n10, n1
+        n12: trueque(trueque(x)) = x                          by rewrite n9, n11
+      n13: trueque(trueque(x)) = x                            by cases n4, b5a, b9a
+    box b14a: assume n14: x != empty and x != pair(empty, empty)
+      n15: trueque(x) = x                                     by apply prop_trueque_de_los_demas(x), n14
+      n16: trueque(trueque(x)) = x                            by rewrite n15, n15
+    n17: trueque(trueque(x)) = x                              by cases n3, b4a, b14a
+qed by intro b3a

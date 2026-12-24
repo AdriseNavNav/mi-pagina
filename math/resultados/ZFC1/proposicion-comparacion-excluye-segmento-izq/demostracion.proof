@@ -1,0 +1,33 @@
+# prop:comparacion-excluye-segmento-izq
+# Proposición
+theorem prop_comparacion_excluye_segmento_izq: forall R, A, B, Q: buen_orden(R, A)
+    and isomorfos(A, R, B, Q) -> not (exists a: a in A and isomorfos(pred(A, a, R), R, B, Q))
+proof
+  box b1a: let R, A, B, Q
+    box b1b: assume n1: buen_orden(R, A) and isomorfos(A, R, B, Q)
+      n2: buen_orden(R, A)                                    by part n1
+      n3: isomorfos(A, R, B, Q)                               by part n1
+      n4: forall Y: Y subset A and Y != empty -> exists m: m in Y
+          and (forall x: x in Y -> not tuple(x, m) in R)
+          by apply prop_buen_orden_bien_fundado(R, A), n2
+      n5: isomorfos(B, Q, A, R)                               by apply cor_isomorfos_simetrica(A, R, B, Q), n3
+      box b6a: assume n6: exists a: a in A and isomorfos(pred(A, a, R), R, B, Q)
+        box b7a: let a; assume n7: a in A and isomorfos(pred(A, a, R), R, B, Q)
+          n8: a in A                                          by part n7
+          n9: isomorfos(pred(A, a, R), R, B, Q)               by part n7
+          n10a: isomorfos(pred(A, a, R), R, B, Q) and isomorfos(B, Q, A, R)  by both n9, n5
+          n10: isomorfos(pred(A, a, R), R, A, R)
+              by apply cor_isomorfos_transitiva(pred(A, a, R), R, B, Q, A, R), n10a
+          n11: isomorfos(A, R, pred(A, a, R), R)
+              by apply cor_isomorfos_simetrica(pred(A, a, R), R, A, R), n10
+          n12a: (forall Y: Y subset A and Y != empty -> exists m: m in Y
+              and (forall x: x in Y -> not tuple(x, m) in R)) and a in A
+              by both n4, n8
+          n12: not isomorfos(A, R, pred(A, a, R), R)          by apply cor_rigidez_buen_orden(A, R, a), n12a
+          n13: false                                          by apply n12, n11
+        n14: false                                            by obtain n6, b7a
+      n15: not (exists a: a in A and isomorfos(pred(A, a, R), R, B, Q))  by intro b6a
+    n16: buen_orden(R, A) and isomorfos(A, R, B, Q)
+        -> not (exists a: a in A and isomorfos(pred(A, a, R), R, B, Q))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,62 @@
+# lema:relacion-de-esquema
+# Lema
+theorem lema_relacion_de_esquema[P(_, _)]: forall F, Z, R:
+    (forall x: x in F -> exists u: u in Z and P(x, u))
+    and (forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y))) -> rel(R)
+    and dom(R) = F
+proof
+  box b1a: let F, Z, R
+    box b1b: assume n1: (forall x: x in F -> exists y: y in Z and P(x, y))
+        and (forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y)))
+      n2: forall x: x in F -> exists y: y in Z and P(x, y)    by part n1
+      n3: forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y))  by part n1
+      box b4a: let p
+        n4: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y))  by n3(p)
+        box b5a: assume n5a: p in R
+          n5b: p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y))  by apply n4, n5a
+          n5c: p in prod(F, Z)                                by part n5b
+        n5: p in R -> p in prod(F, Z)                         by intro b5a
+      n6: forall p: p in R -> p in prod(F, Z)                 by intro b4a
+      n7: R subset prod(F, Z)                                 by apply def subset(R, prod(F, Z)), n6
+      n8: rel(prod(F, Z))                                     by prop_producto_relacion(F, Z)
+      n9a: rel(prod(F, Z)) and R subset prod(F, Z)            by both n8, n7
+      n9: rel(R)                                              by apply prop_subconjunto_relacion(prod(F, Z), R), n9a
+      box b10a: let x
+        box b10b: assume n10: x in dom(R)
+          n11: exists y: tuple(x, y) in R                     by apply prop_dominio_elementos(R, x), n10
+          box b12a: let y; assume n12: tuple(x, y) in R
+            n13: tuple(x, y) in R -> tuple(x, y) in prod(F, Z)  by n6(tuple(x, y))
+            n14: tuple(x, y) in prod(F, Z)                    by apply n13, n12
+            n15: x in F and y in Z                            by apply prop_par_en_producto(F, Z, x, y), n14
+            n16: x in F                                       by part n15
+          n17: x in F                                         by obtain n11, b12a
+        box b18a: assume n18: x in F
+          n19: x in F -> exists y: y in Z and P(x, y)         by n2(x)
+          n20: exists y: y in Z and P(x, y)                   by apply n19, n18
+          box b21a: let y; assume n21: y in Z and P(x, y)
+            n22: y in Z                                       by part n21
+            n23: P(x, y)                                      by part n21
+            n24a: x in F and y in Z                           by both n18, n22
+            n24: tuple(x, y) in prod(F, Z)                    by apply prop_par_en_producto(F, Z, x, y), n24a
+            n25: tuple(x, y) = tuple(x, y)                    by refl
+            n26: tuple(x, y) = tuple(x, y) and P(x, y)        by both n25, n23
+            n27: exists z: tuple(x, y) = tuple(x, z) and P(x, z)  by witness y for n26
+            n28: exists u, z: tuple(x, y) = tuple(u, z) and P(u, z)  by witness x for n27
+            n29: tuple(x, y) in R <-> tuple(x, y) in prod(F, Z)
+                and (exists u, z: tuple(x, y) = tuple(u, z) and P(u, z))
+                by n3(tuple(x, y))
+            n30a: tuple(x, y) in prod(F, Z) and (exists u, z: tuple(x, y) = tuple(u, z) and P(u, z))
+                by both n24, n28
+            n30: tuple(x, y) in R                             by apply n29, n30a
+            n31: exists y: tuple(x, y) in R                   by witness y for n30
+            n32: x in dom(R)                                  by apply prop_dominio_elementos(R, x), n31
+          n33: x in dom(R)                                    by obtain n20, b21a
+        n34: x in dom(R) <-> x in F                           by iff b10b, b18a
+      n35: forall x: x in dom(R) <-> x in F                   by intro b10a
+      n36: dom(R) = F                                         by apply cor_igualdad_extensional(dom(R), F), n35
+      n37: rel(R) and dom(R) = F                              by both n9, n36
+    n38: (forall x: x in F -> exists y: y in Z and P(x, y))
+        and (forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y)))
+        -> rel(R) and dom(R) = F
+        by intro b1b
+qed by intro b1a

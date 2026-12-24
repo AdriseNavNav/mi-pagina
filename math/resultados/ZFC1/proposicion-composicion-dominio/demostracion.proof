@@ -1,0 +1,32 @@
+# prop:composicion-dominio
+# Proposición
+theorem prop_composicion_dominio: forall f, g: fun(f) and im(f) subset dom(g) -> dom(comp(g, f)) = dom(f)
+proof
+  box b1a: let f, g
+    box b1b: assume n1: fun(f) and im(f) subset dom(g)
+      n2: fun(f)                                              by part n1
+      n3: im(f) subset dom(g)                                 by part n1
+      n4: forall z: z in im(f) -> z in dom(g)                 by apply def subset(im(f), dom(g)), n3
+      n5: dom(comp(g, f)) subset dom(f)                       by lema_composicion_dominio_contenido(g, f)
+      box b6a: let x
+        box b6b: assume n6: x in dom(f)
+          n7a: fun(f) and x in dom(f)                         by both n2, n6
+          n7: tuple(x, val(f, x)) in f                        by apply prop_valor_par(f, x), n7a
+          n8: val(f, x) in im(f)                              by apply prop_valor_en_imagen(f, x), n7a
+          n9: val(f, x) in im(f) -> val(f, x) in dom(g)       by n4(val(f, x))
+          n10: val(f, x) in dom(g)                            by apply n9, n8
+          n11: exists z: tuple(val(f, x), z) in g             by apply prop_dominio_elementos(g, val(f, x)), n10
+          box b12a: let z; assume n12: tuple(val(f, x), z) in g
+            n13: tuple(x, val(f, x)) in f and tuple(val(f, x), z) in g  by both n7, n12
+            n14: exists u: tuple(x, u) in f and tuple(u, z) in g  by witness val(f, x) for n13
+            n15: tuple(x, z) in comp(g, f)                    by apply prop_composicion_par(g, f, x, z), n14
+            n16: exists v: tuple(x, v) in comp(g, f)          by witness z for n15
+            n17: x in dom(comp(g, f))                         by apply prop_dominio_elementos(comp(g, f), x), n16
+          n18: x in dom(comp(g, f))                           by obtain n11, b12a
+        n19: x in dom(f) -> x in dom(comp(g, f))              by intro b6b
+      n20: forall x: x in dom(f) -> x in dom(comp(g, f))      by intro b6a
+      n21: dom(f) subset dom(comp(g, f))                      by apply def subset(dom(f), dom(comp(g, f))), n20
+      n22a: dom(comp(g, f)) subset dom(f) and dom(f) subset dom(comp(g, f))  by both n5, n21
+      n22: dom(comp(g, f)) = dom(f)                           by apply teo_doble_inclusion(dom(comp(g, f)), dom(f)), n22a
+    n23: fun(f) and im(f) subset dom(g) -> dom(comp(g, f)) = dom(f)  by intro b1b
+qed by intro b1a

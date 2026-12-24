@@ -1,0 +1,79 @@
+# cor:fundacion-DC
+# Corolario
+theorem cor_fundacion_DC: DC
+    and not (exists f: (fun(f) and dom(f) = omega)
+    and (forall n: n in omega -> val(f, suc(n)) in val(f, n))) -> forall a: (exists q: q in a)
+    -> exists y: y in a and not (exists z: z in y and z in a)
+proof
+  box b1a: assume n1: DC
+      and not (exists f: (fun(f) and dom(f) = omega)
+      and (forall n: n in omega -> val(f, suc(n)) in val(f, n)))
+    n2: DC                                                    by part n1
+    n3: not (exists f: (fun(f) and dom(f) = omega)
+        and (forall n: n in omega -> val(f, suc(n)) in val(f, n)))
+        by part n1
+    box b4a: let a
+      box b4b: assume n4: exists x: x in a
+        box b5a: assume n5: exists f: app(f, omega, a)
+            and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in pert(a))
+          box b6a: let f; assume n6: app(f, omega, a)
+              and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in pert(a))
+            n7: app(f, omega, a)                              by part n6
+            n8: forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in pert(a)  by part n6
+            n9: (fun(f) and dom(f) = omega) and im(f) subset a  by apply def app(f, omega, a), n7
+            box b10a: let n
+              box b10b: assume n10: n in omega
+                n11: n in omega -> tuple(val(f, suc(n)), val(f, n)) in pert(a)  by n8(n)
+                n12: tuple(val(f, suc(n)), val(f, n)) in pert(a)
+                    <-> (val(f, suc(n)) in a and val(f, n) in a) and val(f, suc(n)) in val(f, n)
+                    by prop_pertenencia_par(val(f, suc(n)), val(f, n), a)
+                n13a: tuple(val(f, suc(n)), val(f, n)) in pert(a)  by apply n11, n10
+                n13b: (val(f, suc(n)) in a and val(f, n) in a) and val(f, suc(n)) in val(f, n)
+                    by apply n12, n13a
+                n13: val(f, suc(n)) in val(f, n)              by part n13b
+              n14: n in omega -> val(f, suc(n)) in val(f, n)  by intro b10b
+            n15: forall n: n in omega -> val(f, suc(n)) in val(f, n)  by intro b10a
+            n16a: fun(f) and dom(f) = omega                   by part n9
+            n16: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, suc(n)) in val(f, n))
+                by both n16a, n15
+            n17: exists f: (fun(f) and dom(f) = omega)
+                and (forall n: n in omega -> val(f, suc(n)) in val(f, n))
+                by witness f for n16
+            n18: false                                        by apply n3, n17
+          n19: false                                          by obtain n5, b6a
+        n20: not (exists f: app(f, omega, a)
+            and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in pert(a)))
+            by intro b5a
+        n21a: DC and not (exists f: app(f, omega, a)
+            and (forall n: n in omega -> tuple(val(f, suc(n)), val(f, n)) in pert(a)))
+            by both n2, n20
+        n21: bien_fundada(pert(a), a)                         by apply prop_DC_implica_bien_fundada(a, pert(a)), n21a
+        n22: a subset a                                       by prop_inclusion_reflexiva(a)
+        n23: a != empty                                       by apply prop_no_vacio(a), n4
+        n24a: bien_fundada(pert(a), a) and a subset a         by both n21, n22
+        n24b: (bien_fundada(pert(a), a) and a subset a) and a != empty  by both n24a, n23
+        n24: exists m: m in a and (forall x: x in a -> not tuple(x, m) in pert(a))
+            by apply prop_bien_fundada_minimal(pert(a), a, a), n24b
+        box b25a: let x; assume n25: x in a and (forall z: z in a -> not tuple(z, x) in pert(a))
+          n26: x in a                                         by part n25
+          n27: forall z: z in a -> not tuple(z, x) in pert(a)  by part n25
+          box b28a: assume n28: exists z: z in x and z in a
+            box b29a: let z; assume n29: z in x and z in a
+              n30: z in a -> not tuple(z, x) in pert(a)       by n27(z)
+              n31: tuple(z, x) in pert(a) <-> (z in a and x in a) and z in x
+                  by prop_pertenencia_par(z, x, a)
+              n32a: z in x                                    by part n29
+              n32b: z in a                                    by part n29
+              n32c: z in a and x in a                         by both n32b, n26
+              n32d: (z in a and x in a) and z in x            by both n32c, n32a
+              n32e: tuple(z, x) in pert(a)                    by apply n31, n32d
+              n32: false                                      by apply n30, n32b, n32e
+            n33: false                                        by obtain n28, b29a
+          n34: not (exists z: z in x and z in a)              by intro b28a
+          n35: x in a and not (exists z: z in x and z in a)   by both n26, n34
+          n36: exists x: x in a and not (exists z: z in x and z in a)  by witness x for n35
+        n37: exists x: x in a and not (exists z: z in x and z in a)  by obtain n24, b25a
+      n38: (exists x: x in a) -> exists x: x in a and not (exists z: z in x and z in a)  by intro b4b
+    n39: forall a: (exists q: q in a) -> exists y: y in a and not (exists z: z in y and z in a)
+        by intro b4a
+qed by intro b1a

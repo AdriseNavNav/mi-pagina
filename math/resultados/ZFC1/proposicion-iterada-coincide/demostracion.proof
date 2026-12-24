@@ -1,0 +1,109 @@
+# prop:iterada-coincide
+# Proposición
+theorem prop_iterada_coincide: forall g, A, e, s, t:
+    ((app(g, prod(A, A), A) and e in A) and app(s, omega, A))
+    and ((app(g, prod(A, A), A) and e in A) and app(t, omega, A)) -> forall n: n in omega
+    -> (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+    -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n)
+proof
+  box b1a: let g, A, e, s, t
+    box b1b: assume n1: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A))
+        and ((app(g, prod(A, A), A) and e in A) and app(t, omega, A))
+      n2: (app(g, prod(A, A), A) and e in A) and app(s, omega, A)  by part n1
+      n3: (app(g, prod(A, A), A) and e in A) and app(t, omega, A)  by part n1
+      n4: iterada(A, g, e, s, 0) = e                          by apply prop_iterada_cero(g, A, e, s), n2
+      n5: iterada(A, g, e, t, 0) = e                          by apply prop_iterada_cero(g, A, e, t), n3
+      n6: iterada(A, g, e, s, 0) = iterada(A, g, e, t, 0)     by rewrite n5, n4
+      box b7a: assume n7a: forall k: k in omega -> k < 0 -> val(s, k) = val(t, k)
+        n7b: iterada(A, g, e, s, 0) = iterada(A, g, e, t, 0)  by n6
+      n7: (forall k: k in omega -> k < 0 -> val(s, k) = val(t, k))
+          -> iterada(A, g, e, s, 0) = iterada(A, g, e, t, 0)
+          by intro b7a
+      box b8a: let n
+        box b8b: assume n8: n in omega
+            and ((forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+            -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n))
+          n9: n in omega                                      by part n8
+          box b10a: assume n10: forall k: k in omega -> k < suc(n) -> val(s, k) = val(t, k)
+            box b11a: let k
+              box b11b: assume n11: k in omega
+                box b12a: assume n12: k < n
+                  n13a: suc(n) in omega                       by apply prop_sucesor_en_omega(n), n9
+                  n13: k < suc(n)                             by apply aux_nat_tr(suc(n), k, n), n13a, n12, prop_menor_que_sucesor(n)
+                  n14: k in omega -> k < suc(n) -> val(s, k) = val(t, k)  by n10(k)
+                  n15: val(s, k) = val(t, k)                  by apply n14, n11, n13
+                n16: k < n -> val(s, k) = val(t, k)           by intro b12a
+              n17: k in omega -> k < n -> val(s, k) = val(t, k)  by intro b11b
+            n18: forall k: k in omega -> k < n -> val(s, k) = val(t, k)  by intro b11a
+            n19a: (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+                -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n)
+                by part n8
+            n19: iterada(A, g, e, s, n) = iterada(A, g, e, t, n)  by apply n19a, n18
+            n20: n < suc(n)                                   by prop_menor_que_sucesor(n)
+            n21: n in omega -> n < suc(n) -> val(s, n) = val(t, n)  by n10(n)
+            n22: val(s, n) = val(t, n)                        by apply n21, n9, n20
+            n23a: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A)) and n in omega  by both n2, n9
+            n23: iterada(A, g, e, s, suc(n)) = val(g, tuple(iterada(A, g, e, s, n), val(s, n)))
+                by apply prop_iterada_sucesor(g, A, e, s, n), n23a
+            n24a: ((app(g, prod(A, A), A) and e in A) and app(t, omega, A)) and n in omega  by both n3, n9
+            n24: iterada(A, g, e, t, suc(n)) = val(g, tuple(iterada(A, g, e, t, n), val(t, n)))
+                by apply prop_iterada_sucesor(g, A, e, t, n), n24a
+            n25a: iterada(A, g, e, t, suc(n)) = val(g, tuple(iterada(A, g, e, s, n), val(t, n)))
+                by rewrite n19, n24
+            n25: iterada(A, g, e, t, suc(n)) = val(g, tuple(iterada(A, g, e, s, n), val(s, n)))
+                by rewrite n22, n25a
+            n26: iterada(A, g, e, s, suc(n)) = iterada(A, g, e, t, suc(n))  by rewrite n25, n23
+          n27: (forall k: k in omega -> k < suc(n) -> val(s, k) = val(t, k))
+              -> iterada(A, g, e, s, suc(n)) = iterada(A, g, e, t, suc(n))
+              by intro b10a
+        n28: n in omega
+            and ((forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+            -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n))
+            -> (forall k: k in omega -> k < suc(n) -> val(s, k) = val(t, k))
+            -> iterada(A, g, e, s, suc(n)) = iterada(A, g, e, t, suc(n))
+            by intro b8b
+        box b29a: assume n29a: n in omega
+          box b29b: assume n29b: (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+              -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n)
+            n29c: n in omega
+                and ((forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+                -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n))
+                by both n29a, n29b
+            n29d: (forall k: k in omega -> k < suc(n) -> val(s, k) = val(t, k))
+                -> iterada(A, g, e, s, suc(n)) = iterada(A, g, e, t, suc(n))
+                by apply n28, n29c
+          n29e: ((forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+              -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n))
+              -> (forall k: k in omega -> k < suc(n) -> val(s, k) = val(t, k))
+              -> iterada(A, g, e, s, suc(n)) = iterada(A, g, e, t, suc(n))
+              by intro b29b
+        n29: n in omega
+            -> ((forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+            -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n))
+            -> (forall k: k in omega -> k < suc(n) -> val(s, k) = val(t, k))
+            -> iterada(A, g, e, s, suc(n)) = iterada(A, g, e, t, suc(n))
+            by intro b29a
+      n30: forall n: n in omega
+          -> ((forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+          -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n))
+          -> (forall k: k in omega -> k < suc(n) -> val(s, k) = val(t, k))
+          -> iterada(A, g, e, s, suc(n)) = iterada(A, g, e, t, suc(n))
+          by intro b8a
+      n31a: ((forall k: k in omega -> k < 0 -> val(s, k) = val(t, k))
+          -> iterada(A, g, e, s, 0) = iterada(A, g, e, t, 0))
+          and (forall n: n in omega
+          -> ((forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+          -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n))
+          -> (forall k: k in omega -> k < suc(n) -> val(s, k) = val(t, k))
+          -> iterada(A, g, e, s, suc(n)) = iterada(A, g, e, t, suc(n)))
+          by both n7, n30
+      n31: forall n: n in omega -> (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+          -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n)
+          by apply cor_induccion_esquema{x => (forall k: k in omega -> k < x -> val(s, k) = val(t, k))
+              -> iterada(A, g, e, s, x) = iterada(A, g, e, t, x)}, n31a
+    n32: ((app(g, prod(A, A), A) and e in A) and app(s, omega, A))
+        and ((app(g, prod(A, A), A) and e in A) and app(t, omega, A)) -> forall n: n in omega
+        -> (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+        -> iterada(A, g, e, s, n) = iterada(A, g, e, t, n)
+        by intro b1b
+qed by intro b1a

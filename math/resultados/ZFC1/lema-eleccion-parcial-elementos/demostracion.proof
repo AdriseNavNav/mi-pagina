@@ -1,0 +1,57 @@
+# lema:eleccion-parcial-elementos
+# Lema
+theorem lema_eleccion_parcial_elementos: forall f, x:
+    f in sep{x' => exists y: y subset x and elec(x', y)}(power(prod(x, union(x)))) <-> exists y:
+    y subset x and elec(f, y)
+proof
+  box b1a: let f, x
+    n1: f in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))
+        <-> f in power(prod(x, union(x))) and (exists y: y subset x and elec(f, y))
+        by prop_separacion_elementos{x' => exists y: y subset x and elec(x', y)}(power(prod(x, union(x))),
+            f)
+    box b2a: assume n2: exists y: y subset x and elec(f, y)
+      box b3a: let y; assume n3: y subset x and elec(f, y)
+        n4: y subset x                                        by part n3
+        n5: elec(f, y)                                        by part n3
+        n6: (fun(f) and dom(f) = y) and (forall w: w in y -> val(f, w) in w)  by apply def elec(f, y), n5
+        n7: fun(f)                                            by part n6
+        n8: dom(f) = y                                        by part n6
+        n9: forall w: w in y -> val(f, w) in w                by part n6
+        n10: forall w: w in y -> w in x                       by apply def subset(y, x), n4
+        box b11a: let p
+          box b11b: assume n11: p in f
+            n12a: fun(f) and p in f                           by both n7, n11
+            n12: exists a: a in dom(f) and p = tuple(a, val(f, a))  by apply prop_funcion_pares(f, p), n12a
+            box b13a: let a; assume n13: a in dom(f) and p = tuple(a, val(f, a))
+              n14: a in dom(f)                                by part n13
+              n15: p = tuple(a, val(f, a))                    by part n13
+              n16: a in y                                     by rewrite n8, n14
+              n17: a in y -> val(f, a) in a                   by n9(a)
+              n18: a in y -> a in x                           by n10(a)
+              n19: a in x                                     by apply n18, n16
+              n20: val(f, a) in a                             by apply n17, n16
+              n21: a in x and val(f, a) in a                  by both n19, n20
+              n22: exists w: w in x and val(f, a) in w        by witness a for n21
+              n23: val(f, a) in union(x)                      by apply prop_union_general_elementos(x, val(f, a)), n22
+              n24a: a in x and val(f, a) in union(x)          by both n19, n23
+              n24: tuple(a, val(f, a)) in prod(x, union(x))
+                  by apply prop_par_en_producto(x, union(x), a, val(f, a)), n24a
+              n25: p in prod(x, union(x))                     by rewrite n15, n24
+            n26: p in prod(x, union(x))                       by obtain n12, b13a
+          n27: p in f -> p in prod(x, union(x))               by intro b11b
+        n28: forall p: p in f -> p in prod(x, union(x))       by intro b11a
+        n29: f subset prod(x, union(x))                       by apply def subset(f, prod(x, union(x))), n28
+        n30: f in power(prod(x, union(x)))                    by apply prop_potencia_elementos(prod(x, union(x)), f), n29
+      n31: f in power(prod(x, union(x)))                      by obtain n2, b3a
+    n32: (exists y: y subset x and elec(f, y)) -> f in power(prod(x, union(x)))  by intro b2a
+    box b33a: assume n33a: f in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))
+      n33b: f in power(prod(x, union(x))) and (exists y: y subset x and elec(f, y))  by apply n1, n33a
+      n33c: exists y: y subset x and elec(f, y)               by part n33b
+    box b33b: assume n33d: exists y: y subset x and elec(f, y)
+      n33e: f in power(prod(x, union(x)))                     by apply n32, n33d
+      n33f: f in power(prod(x, union(x))) and (exists y: y subset x and elec(f, y))  by both n33e, n33d
+      n33g: f in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x))))  by apply n1, n33f
+    n33: f in sep{f => exists y: y subset x and elec(f, y)}(power(prod(x, union(x)))) <-> exists y:
+        y subset x and elec(f, y)
+        by iff b33a, b33b
+qed by intro b1a

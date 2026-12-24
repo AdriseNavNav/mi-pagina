@@ -1,0 +1,59 @@
+# lema:minimo-positivo
+# Lema
+theorem lema_minimo_positivo: forall A, mas_A, cero_A, menor_A, a, b:
+    (grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, a) in menor_A) and tuple(cero_A, b) in menor_A
+    -> exists d: (tuple(cero_A, d) in menor_A and (tuple(d, a) in menor_A or d = a))
+    and (tuple(d, b) in menor_A or d = b)
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, a, b
+    box b1b: assume n1: (grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, a) in menor_A)
+        and tuple(cero_A, b) in menor_A
+      n2: tuple(cero_A, a) in menor_A                         by part n1
+      n3: tuple(cero_A, b) in menor_A                         by part n1
+      n4: (tuple(a, b) in menor_A or a = b) or not (tuple(a, b) in menor_A or a = b)
+          by ej_tercio_excluso{tuple(a, b) in menor_A or a = b}
+      box b5a: assume n5: tuple(a, b) in menor_A or a = b
+        n6a: a = a                                            by refl
+        n6: tuple(a, a) in menor_A or a = a                   by either n6a
+        n7a: tuple(cero_A, a) in menor_A and (tuple(a, a) in menor_A or a = a)  by both n2, n6
+        n7: (tuple(cero_A, a) in menor_A and (tuple(a, a) in menor_A or a = a))
+            and (tuple(a, b) in menor_A or a = b)
+            by both n7a, n5
+        n8: exists d: (tuple(cero_A, d) in menor_A and (tuple(d, a) in menor_A or d = a))
+            and (tuple(d, b) in menor_A or d = b)
+            by witness a for n7
+      box b9a: assume n9: not (tuple(a, b) in menor_A or a = b)
+        n10a: grupo_ord(A, mas_A, cero_A, menor_A)            by part n1
+        n10b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+            and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+            by apply def grupo_ord(A, mas_A, cero_A, menor_A), n10a
+        n10c: ord_total(menor_A, A)                           by part n10b
+        n10d: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, a) in menor_A  by part n1
+        n10e: cero_A in A and a in A
+            by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A, a), n10d
+        n10f: a in A                                          by part n10e
+        n10g: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, b) in menor_A  by both n10a, n3
+        n10h: cero_A in A and b in A
+            by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A, b), n10g
+        n10i: b in A                                          by part n10h
+        n10j: tuple(b, a) in menor_A                          by apply aux_tot_nd(menor_A, A, a, b), n10c, n10f, n10i, n9
+        n10: tuple(b, a) in menor_A or b = a                  by either n10j
+        n11a: b = b                                           by refl
+        n11: tuple(b, b) in menor_A or b = b                  by either n11a
+        n12a: tuple(cero_A, b) in menor_A and (tuple(b, a) in menor_A or b = a)  by both n3, n10
+        n12: (tuple(cero_A, b) in menor_A and (tuple(b, a) in menor_A or b = a))
+            and (tuple(b, b) in menor_A or b = b)
+            by both n12a, n11
+        n13: exists d: (tuple(cero_A, d) in menor_A and (tuple(d, a) in menor_A or d = a))
+            and (tuple(d, b) in menor_A or d = b)
+            by witness b for n12
+      n14: exists d: (tuple(cero_A, d) in menor_A and (tuple(d, a) in menor_A or d = a))
+          and (tuple(d, b) in menor_A or d = b)
+          by cases n4, b5a, b9a
+    n15: (grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, a) in menor_A)
+        and tuple(cero_A, b) in menor_A -> exists d:
+        (tuple(cero_A, d) in menor_A and (tuple(d, a) in menor_A or d = a))
+        and (tuple(d, b) in menor_A or d = b)
+        by intro b1b
+qed by intro b1a

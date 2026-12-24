@@ -1,0 +1,31 @@
+# teo:csb
+# Teorema (Cantor--Schröder--Bernstein)
+theorem teo_csb: forall A, B: dominado(A, B) and dominado(B, A) -> equip(A, B)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: dominado(A, B) and dominado(B, A)
+      n2: dominado(A, B)                                      by part n1
+      n3: dominado(B, A)                                      by part n1
+      n4: exists f: app(f, A, B) and iny(f)                   by apply def dominado(A, B), n2
+      n5: exists g: app(g, B, A) and iny(g)                   by apply def dominado(B, A), n3
+      box b6a: let f; assume n6: app(f, A, B) and iny(f)
+        box b7a: let g; assume n7: app(g, B, A) and iny(g)
+          n8: app(g, B, A)                                    by part n7
+          n9: exists C: C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C)))
+              by apply lema_csb_punto_fijo(g, B, A, f), n8
+          box b10a: let C; assume n10: C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C)))
+            n11a: (app(f, A, B) and iny(f)) and app(g, B, A)  by both n6, n8
+            n11b: iny(g)                                      by part n7
+            n11c: ((app(f, A, B) and iny(f)) and app(g, B, A)) and iny(g)  by both n11a, n11b
+            n11d: (((app(f, A, B) and iny(f)) and app(g, B, A)) and iny(g))
+                and (C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C))))
+                by both n11c, n10
+            n11: biy(restr(f, C) cup restr(inversa(g), dif(A, C)), A, B)
+                by apply lema_csb_biyeccion(f, A, B, g, C), n11d
+            n12: exists u: biy(u, A, B)                       by witness restr(f, C) cup restr(inversa(g), dif(A, C)) for n11
+          n13: exists u: biy(u, A, B)                         by obtain n9, b10a
+        n14: exists u: biy(u, A, B)                           by obtain n5, b7a
+      n15: exists u: biy(u, A, B)                             by obtain n4, b6a
+      n16: equip(A, B)                                        by apply def equip(A, B), n15
+    n17: dominado(A, B) and dominado(B, A) -> equip(A, B)     by intro b1b
+qed by intro b1a

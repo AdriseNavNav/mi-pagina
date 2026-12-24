@@ -1,0 +1,47 @@
+# teo:L-union
+# Teorema
+theorem teo_L_union: forall x: construible(x) -> exists y: construible(y)
+    and (forall z: construible(z) -> forall w: construible(w) -> z in w and w in x -> z in y)
+proof
+  box b1a: let x
+    box b1b: assume n1: construible(x)
+      n2: exists alpha: ordinal(alpha) and x in nic(alpha)    by apply def construible(x), n1
+      box b3a: let alpha; assume n3: ordinal(alpha) and x in nic(alpha)
+        n4: ordinal(alpha)                                    by part n3
+        n5: x in nic(alpha)                                   by part n3
+        n6: trans(nic(alpha))                                 by apply teo_niveles_construibles_transitivos(alpha), n4
+        n7: construible(nic(alpha))                           by apply prop_nivel_construible_es_construible(alpha), n4
+        box b8a: let z
+          box b8b: assume n8: construible(z)
+            box b9a: let w
+              box b9b: assume n9: construible(w)
+                box b10a: assume n10: z in w and w in x
+                  n11: z in w                                 by part n10
+                  n12: w in x                                 by part n10
+                  n13a: trans(nic(alpha)) and x in nic(alpha)  by both n6, n5
+                  n13b: (trans(nic(alpha)) and x in nic(alpha)) and w in x  by both n13a, n12
+                  n13: w in nic(alpha)                        by apply lema_transitivo_elemento(nic(alpha), x, w), n13b
+                  n14a: trans(nic(alpha)) and w in nic(alpha)  by both n6, n13
+                  n14b: (trans(nic(alpha)) and w in nic(alpha)) and z in w  by both n14a, n11
+                  n14: z in nic(alpha)                        by apply lema_transitivo_elemento(nic(alpha), w, z), n14b
+                n15: z in w and w in x -> z in nic(alpha)     by intro b10a
+              n16: construible(w) -> z in w and w in x -> z in nic(alpha)  by intro b9b
+            n17: forall w: construible(w) -> z in w and w in x -> z in nic(alpha)  by intro b9a
+          n18: construible(z) -> forall w: construible(w) -> z in w and w in x -> z in nic(alpha)
+              by intro b8b
+        n19: forall z: construible(z) -> forall w: construible(w) -> z in w and w in x -> z in nic(alpha)
+            by intro b8a
+        n20: construible(nic(alpha))
+            and (forall z: construible(z) -> forall w: construible(w) -> z in w and w in x
+            -> z in nic(alpha))
+            by both n7, n19
+        n21: exists y: construible(y)
+            and (forall z: construible(z) -> forall w: construible(w) -> z in w and w in x -> z in y)
+            by witness nic(alpha) for n20
+      n22: exists y: construible(y)
+          and (forall z: construible(z) -> forall w: construible(w) -> z in w and w in x -> z in y)
+          by obtain n2, b3a
+    n23: construible(x) -> exists y: construible(y)
+        and (forall z: construible(z) -> forall w: construible(w) -> z in w and w in x -> z in y)
+        by intro b1b
+qed by intro b1a

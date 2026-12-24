@@ -1,0 +1,32 @@
+# lema:aplicacion-extensional
+# Lema (Aplicaciones con los mismos valores)
+theorem lema_aplicacion_extensional: forall f, A, B, g, C: (app(f, A, B) and app(g, A, C))
+    and (forall x: x in A -> val(f, x) = val(g, x)) -> f = g
+proof
+  box b1a: let f, A, B, g, C
+    box b1b: assume n1: (app(f, A, B) and app(g, A, C)) and (forall x: x in A -> val(f, x) = val(g, x))
+      n2: app(f, A, B)                                        by part n1
+      n3: app(g, A, C)                                        by part n1
+      n4: forall x: x in A -> val(f, x) = val(g, x)           by part n1
+      n5: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n6: (fun(g) and dom(g) = A) and im(g) subset C          by apply def app(g, A, C), n3
+      n7: dom(f) = A                                          by part n5
+      n8: dom(g) = A                                          by part n6
+      n9: dom(f) = dom(g)                                     by rewrite n8, n7
+      box b10a: let x
+        box b10b: assume n10: x in dom(f)
+          n11: x in A                                         by rewrite n7, n10
+          n12: x in A -> val(f, x) = val(g, x)                by n4(x)
+          n13: val(f, x) = val(g, x)                          by apply n12, n11
+        n14: x in dom(f) -> val(f, x) = val(g, x)             by intro b10b
+      n15: forall x: x in dom(f) -> val(f, x) = val(g, x)     by intro b10a
+      n16a: fun(f)                                            by part n5
+      n16b: fun(g)                                            by part n6
+      n16: fun(f) and fun(g)                                  by both n16a, n16b
+      n17a: (fun(f) and fun(g)) and dom(f) = dom(g)           by both n16, n9
+      n17b: ((fun(f) and fun(g)) and dom(f) = dom(g)) and (forall x: x in dom(f) -> val(f, x) = val(g, x))
+          by both n17a, n15
+      n17: f = g                                              by apply teo_ext_funciones(f, g), n17b
+    n18: (app(f, A, B) and app(g, A, C)) and (forall x: x in A -> val(f, x) = val(g, x)) -> f = g
+        by intro b1b
+qed by intro b1a

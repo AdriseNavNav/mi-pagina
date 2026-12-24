@@ -1,0 +1,69 @@
+# prop:racional-cuerpo-positivo
+# Proposición
+theorem prop_racional_cuerpo_positivo: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x:
+    cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(cero_QQ, x) in menor_QQ
+    -> tuple(cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x
+    box b1b: assume n1: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+        and tuple(cero_QQ, x) in menor_QQ
+      n2a: tuple(cero_QQ, x) in menor_QQ                      by part n1
+      n2b: grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and tuple(cero_QQ, x) in menor_QQ
+          by both teo_Q_grupo_ordenado, n2a
+      n2c: cero_QQ in QQ and x in QQ
+          by apply prop_grupoord_elementos(QQ, mas_QQ, cero_QQ, menor_QQ, cero_QQ, x), n2b
+      n2d: x in QQ                                            by part n2c
+      n2: exists a, b: (a in ZZ and b in ZZ_pos) and x = clq(a, b)  by apply prop_Q_representantes(x), n2d
+      box b3a: let a, b; assume n3: (a in ZZ and b in ZZ_pos) and x = clq(a, b)
+        n4: x = clq(a, b)                                     by part n3
+        n5: tuple(cero_QQ, x) in menor_QQ                     by n2a
+        n6: tuple(cero_QQ, clq(a, b)) in menor_QQ             by rewrite n4, n2a
+        n7a: a in ZZ and b in ZZ_pos                          by part n3
+        n7: tuple(cero_ZZ, a) in menor_ZZ                     by apply prop_clq_positivo(a, b), n7a, n6
+        n8a: b in ZZ_pos                                      by part n3
+        n8: tuple(cero_ZZ, b) in menor_ZZ                     by apply lema_positivo_mayor_cero(b), n8a
+        n9a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+        n9b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+            by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n9a
+        n9c: a in ZZ                                          by part n3
+        n9d: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and a in ZZ  by both n9b, n9c
+        n9e: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and a in ZZ)
+            and tuple(cero_ZZ, a) in menor_ZZ
+            by both n9d, n7
+        n9: tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, a)) in menor_A
+            by apply prop_entero_anillo_positivo(A, mas_A, por_A, cero_A, uno_A, menor_A, a), n9e
+        n10a: b in ZZ                                         by apply lema_positivo_entero(b), n8a
+        n10b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and b in ZZ  by both n9b, n10a
+        n10c: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and b in ZZ)
+            and tuple(cero_ZZ, b) in menor_ZZ
+            by both n10b, n8
+        n10: tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, b)) in menor_A
+            by apply prop_entero_anillo_positivo(A, mas_A, por_A, cero_A, uno_A, menor_A, b), n10c
+        n11a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+            and tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, a)) in menor_A
+            by both n9a, n9
+        n11b: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+            and tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, a)) in menor_A)
+            and tuple(cero_A, ent_en(A, mas_A, cero_A, uno_A, b)) in menor_A
+            by both n11a, n10
+        n11: tuple(cero_A,
+            val(por_A,
+            tuple(ent_en(A, mas_A, cero_A, uno_A, a),
+            inverso(A, por_A, uno_A, ent_en(A, mas_A, cero_A, uno_A, b))))) in menor_A
+            by apply prop_cociente_positivo(A, mas_A, por_A, cero_A, uno_A, menor_A,
+                ent_en(A, mas_A, cero_A, uno_A, a), ent_en(A, mas_A, cero_A, uno_A, b)), n11b
+        n12a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and a in ZZ  by both n9a, n9c
+        n12b: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and a in ZZ) and b in ZZ_pos
+            by both n12a, n8a
+        n12: rac_en(A, mas_A, por_A, cero_A, uno_A, clq(a, b)) = val(por_A,
+            tuple(ent_en(A, mas_A, cero_A, uno_A, a),
+            inverso(A, por_A, uno_A, ent_en(A, mas_A, cero_A, uno_A, b))))
+            by apply prop_racional_cuerpo_valor(A, mas_A, por_A, cero_A, uno_A, menor_A, a, b), n12b
+        n13a: tuple(cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, clq(a, b))) in menor_A
+            by rewrite n12, n11
+        n13: tuple(cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A  by rewrite n4, n13a
+      n14: tuple(cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A  by obtain n2, b3a
+    n15: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(cero_QQ, x) in menor_QQ
+        -> tuple(cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+        by intro b1b
+qed by intro b1a

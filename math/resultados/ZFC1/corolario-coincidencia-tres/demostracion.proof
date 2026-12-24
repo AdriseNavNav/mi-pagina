@@ -1,0 +1,85 @@
+# cor:coincidencia-tres
+# Corolario
+theorem cor_coincidencia_tres: forall c, s, M, x, y, z, E:
+    (((c in cod_form(suc(2)) and s in finseq(M)) and x in M) and y in M) and z in M
+    -> (satisface(M, E, c, anadir(anadir(anadir(s, x), y), z))
+    <-> satisface(M, E, c, anadir(anadir(anadir(empty, x), y), z)))
+proof
+  box b1a: let c, s, M, x, y, z, E
+    box b1b: assume n1: (((c in cod_form(suc(2)) and s in finseq(M)) and x in M) and y in M) and z in M
+      n2: c in cod_form(suc(2))                               by part n1
+      n3: s in finseq(M)                                      by part n1
+      n4: x in M                                              by part n1
+      n5: y in M                                              by part n1
+      n6: z in M                                              by part n1
+      n7: empty in finseq(M)                                  by lema_sucesion_vacia(M)
+      n8a: s in finseq(M) and x in M                          by both n3, n4
+      n8: anadir(s, x) in finseq(M)                           by apply prop_anadir_sucesion(s, M, x), n8a
+      n9a: empty in finseq(M) and x in M                      by both n7, n4
+      n9: anadir(empty, x) in finseq(M)                       by apply prop_anadir_sucesion(empty, M, x), n9a
+      n10a: anadir(s, x) in finseq(M) and y in M              by both n8, n5
+      n10: anadir(anadir(s, x), y) in finseq(M)               by apply prop_anadir_sucesion(anadir(s, x), M, y), n10a
+      n11a: anadir(empty, x) in finseq(M) and y in M          by both n9, n5
+      n11: anadir(anadir(empty, x), y) in finseq(M)
+          by apply prop_anadir_sucesion(anadir(empty, x), M, y), n11a
+      n12a: (s in finseq(M) and x in M) and y in M            by both n8a, n5
+      n12: (2 subset dom(anadir(anadir(s, x), y)) and 2 subset dom(anadir(anadir(empty, x), y)))
+          and (forall i: i in 2 -> valv(anadir(anadir(s, x), y), i) = valv(anadir(anadir(empty, x), y), i))
+          by apply lema_coincidencia_uno_dos(s, M, x, y), n12a
+      n13: 2 in omega                                         by prop_dos_en_omega
+      n14a: 2 in omega and anadir(anadir(s, x), y) in finseq(M)  by both n13, n10
+      n14b: (2 in omega and anadir(anadir(s, x), y) in finseq(M))
+          and anadir(anadir(empty, x), y) in finseq(M)
+          by both n14a, n11
+      n14c: ((2 in omega and anadir(anadir(s, x), y) in finseq(M))
+          and anadir(anadir(empty, x), y) in finseq(M)) and z in M
+          by both n14b, n6
+      n14: (((2 in omega and anadir(anadir(s, x), y) in finseq(M))
+          and anadir(anadir(empty, x), y) in finseq(M)) and z in M)
+          and ((2 subset dom(anadir(anadir(s, x), y)) and 2 subset dom(anadir(anadir(empty, x), y)))
+          and (forall i: i in 2 -> valv(anadir(anadir(s, x), y), i) = valv(anadir(anadir(empty, x), y), i)))
+          by both n14c, n12
+      n15: (suc(2) subset dom(anadir(anadir(anadir(s, x), y), z))
+          and suc(2) subset dom(anadir(anadir(anadir(empty, x), y), z)))
+          and (forall i: i in suc(2)
+          -> valv(anadir(anadir(anadir(s, x), y), z), i) = valv(anadir(anadir(anadir(empty, x), y), z), i))
+          by apply lema_coincidencia_anadir(2, anadir(anadir(s, x), y), M, anadir(anadir(empty, x), y),
+              z), n14
+      n16a: anadir(anadir(s, x), y) in finseq(M) and z in M   by both n10, n6
+      n16: anadir(anadir(anadir(s, x), y), z) in finseq(M)
+          by apply prop_anadir_sucesion(anadir(anadir(s, x), y), M, z), n16a
+      n17a: anadir(anadir(empty, x), y) in finseq(M) and z in M  by both n11, n6
+      n17: anadir(anadir(anadir(empty, x), y), z) in finseq(M)
+          by apply prop_anadir_sucesion(anadir(anadir(empty, x), y), M, z), n17a
+      n18: forall s, t: (s in finseq(M) and t in finseq(M))
+          and ((suc(2) subset dom(s) and suc(2) subset dom(t))
+          and (forall i: i in suc(2) -> valv(s, i) = valv(t, i)))
+          -> (satisface(M, E, c, s) <-> satisface(M, E, c, t))
+          by apply teo_coincidencia_codigos(c, suc(2), M, E), n2
+      n19: (anadir(anadir(anadir(s, x), y), z) in finseq(M)
+          and anadir(anadir(anadir(empty, x), y), z) in finseq(M))
+          and ((suc(2) subset dom(anadir(anadir(anadir(s, x), y), z))
+          and suc(2) subset dom(anadir(anadir(anadir(empty, x), y), z)))
+          and (forall i: i in suc(2)
+          -> valv(anadir(anadir(anadir(s, x), y), z), i) = valv(anadir(anadir(anadir(empty, x), y), z),
+          i))) -> (satisface(M, E, c, anadir(anadir(anadir(s, x), y), z))
+          <-> satisface(M, E, c, anadir(anadir(anadir(empty, x), y), z)))
+          by n18(anadir(anadir(anadir(s, x), y), z), anadir(anadir(anadir(empty, x), y), z))
+      n20a: anadir(anadir(anadir(s, x), y), z) in finseq(M)
+          and anadir(anadir(anadir(empty, x), y), z) in finseq(M)
+          by both n16, n17
+      n20b: (anadir(anadir(anadir(s, x), y), z) in finseq(M)
+          and anadir(anadir(anadir(empty, x), y), z) in finseq(M))
+          and ((suc(2) subset dom(anadir(anadir(anadir(s, x), y), z))
+          and suc(2) subset dom(anadir(anadir(anadir(empty, x), y), z)))
+          and (forall i: i in suc(2)
+          -> valv(anadir(anadir(anadir(s, x), y), z), i) = valv(anadir(anadir(anadir(empty, x), y), z), i)))
+          by both n20a, n15
+      n20: satisface(M, E, c, anadir(anadir(anadir(s, x), y), z))
+          <-> satisface(M, E, c, anadir(anadir(anadir(empty, x), y), z))
+          by apply n19, n20b
+    n21: (((c in cod_form(suc(2)) and s in finseq(M)) and x in M) and y in M) and z in M
+        -> (satisface(M, E, c, anadir(anadir(anadir(s, x), y), z))
+        <-> satisface(M, E, c, anadir(anadir(anadir(empty, x), y), z)))
+        by intro b1b
+qed by intro b1a

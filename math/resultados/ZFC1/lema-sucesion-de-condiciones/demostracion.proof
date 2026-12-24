@@ -1,0 +1,348 @@
+# lema:sucesion-de-condiciones
+# Lema
+theorem lema_sucesion_de_condiciones: forall P, p, D, R: (dominado(P, omega) and p in P)
+    and (forall n: n in omega -> conj_denso(val(D, n), P, R)) -> exists f:
+    ((fun(f) and dom(f) = omega) and val(f, 0) = p)
+    and (forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(D, n))
+    and tuple(val(f, suc(n)), val(f, n)) in R)
+proof
+  box b1a: let P, p, D, R
+    box b1b: assume n1: (dominado(P, omega) and p in P)
+        and (forall n: n in omega -> conj_denso(val(D, n), P, R))
+      n2: dominado(P, omega)                                  by part n1
+      n3: p in P                                              by part n1
+      n4: forall n: n in omega -> conj_denso(val(D, n), P, R)  by part n1
+      n5: ordinal(omega)                                      by prop_omega_ordinal
+      n6a: ordinal(omega) and dominado(P, omega)              by both n5, n2
+      n6: exists R: buen_orden(R, P)                          by apply lema_buen_orden_por_dominacion(omega, P), n6a
+      n7: union(dif(power(P), pair(empty, empty))) = union(power(P))  by lema_union_sin_vacio(power(P))
+      n8: union(power(P)) = P                                 by prop_union_potencia(P)
+      n9: union(dif(power(P), pair(empty, empty))) = P        by rewrite n7, n8
+      box b10a: let B; assume n10: buen_orden(B, P)
+        n11: buen_orden(B, union(dif(power(P), pair(empty, empty))))  by rewrite n9, n10
+        n12: not empty in dif(power(P), pair(empty, empty))   by lema_partes_sin_vacio(P)
+        n13a: buen_orden(B, union(dif(power(P), pair(empty, empty))))
+            and not empty in dif(power(P), pair(empty, empty))
+            by both n11, n12
+        n13: exists f: elec(f, dif(power(P), pair(empty, empty)))
+            by apply prop_buen_orden_eleccion(B, dif(power(P), pair(empty, empty))), n13a
+      n14: exists f: elec(f, dif(power(P), pair(empty, empty)))  by obtain n6, b10a
+      box b15a: let c; assume n15: elec(c, dif(power(P), pair(empty, empty)))
+        box b16a: assume n16a: ordinal(omega)
+          n16b: exists! f:
+              (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+              and (forall gamma: suc(gamma) in omega
+              -> val(f,
+              suc(gamma)) = desc{x => x = val(c,
+              sep{x' => x' in val(D, gamma) and tuple(x', val(f, gamma)) in R}(P))}(c)))
+              and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta))))
+              by apply teo_recursion_tres_casos{x, y,
+                  z => z = val(c, sep{x' => x' in val(D, x) and tuple(x', y) in R}(P))}(c, omega, p), n16a
+          box b16b: let f; assume n16c:
+              ((((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+              and (forall gamma: suc(gamma) in omega
+              -> val(f,
+              suc(gamma)) = desc{x => x = val(c,
+              sep{x' => x' in val(D, gamma) and tuple(x', val(f, gamma)) in R}(P))}(c)))
+              and (forall zeta: zeta in omega and limite(zeta)
+              -> val(f, zeta) = union(im(restr(f, zeta)))))
+              and (forall y:
+              (((fun(y) and dom(y) = omega) and (0 in omega -> val(y, 0) = p))
+              and (forall gamma: suc(gamma) in omega
+              -> val(y,
+              suc(gamma)) = desc{x => x = val(c,
+              sep{x' => x' in val(D, gamma) and tuple(x', val(y, gamma)) in R}(P))}(c)))
+              and (forall zeta: zeta in omega and limite(zeta)
+              -> val(y, zeta) = union(im(restr(y, zeta)))) -> y = f)
+            n16d: (fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p)  by part n16c
+            n16e: forall gamma: suc(gamma) in omega
+                -> val(f,
+                suc(gamma)) = desc{x => x = val(c,
+                sep{x' => x' in val(D, gamma) and tuple(x', val(f, gamma)) in R}(P))}(c)
+                by part n16c
+            box b16c: let gamma
+              n16f: suc(gamma) in omega
+                  -> val(f, suc(gamma)) = val(c,
+                  sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))
+                  by rewrite aux_desc_termino(c,
+                      val(c, sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))), n16e(gamma)
+            n16g: forall gamma: suc(gamma) in omega
+                -> val(f, suc(gamma)) = val(c,
+                sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))
+                by intro b16c
+            n16h: ((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+                and (forall gamma: suc(gamma) in omega
+                -> val(f, suc(gamma)) = val(c,
+                sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P)))
+                by both n16d, n16g
+            n16i: forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))
+                by part n16c
+            n16j: (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+                and (forall gamma: suc(gamma) in omega
+                -> val(f, suc(gamma)) = val(c,
+                sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))))
+                and (forall zeta: zeta in omega and limite(zeta)
+                -> val(f, zeta) = union(im(restr(f, zeta))))
+                by both n16h, n16i
+            n16k: forall y:
+                (((fun(y) and dom(y) = omega) and (0 in omega -> val(y, 0) = p))
+                and (forall gamma: suc(gamma) in omega
+                -> val(y,
+                suc(gamma)) = desc{x => x = val(c,
+                sep{x' => x' in val(D, gamma) and tuple(x', val(y, gamma)) in R}(P))}(c)))
+                and (forall zeta: zeta in omega and limite(zeta)
+                -> val(y, zeta) = union(im(restr(y, zeta)))) -> y = f
+                by part n16c
+            box b16d: let g
+              box b16e: assume n16l:
+                  (((fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = p))
+                  and (forall gamma: suc(gamma) in omega
+                  -> val(g, suc(gamma)) = val(c,
+                  sep{x => x in val(D, gamma) and tuple(x, val(g, gamma)) in R}(P))))
+                  and (forall zeta: zeta in omega and limite(zeta)
+                  -> val(g, zeta) = union(im(restr(g, zeta))))
+                n16m: (fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = p)  by part n16l
+                n16n: forall gamma: suc(gamma) in omega
+                    -> val(g, suc(gamma)) = val(c,
+                    sep{x => x in val(D, gamma) and tuple(x, val(g, gamma)) in R}(P))
+                    by part n16l
+                box b16f: let gamma
+                  n16o: suc(gamma) in omega
+                      -> val(g,
+                      suc(gamma)) = desc{x => x = val(c,
+                      sep{x' => x' in val(D, gamma) and tuple(x', val(g, gamma)) in R}(P))}(c)
+                      by rewrite aux_desc_termino(c,
+                          val(c, sep{x => x in val(D, gamma) and tuple(x, val(g, gamma)) in R}(P))),
+                          n16n(gamma)
+                n16p: forall gamma: suc(gamma) in omega
+                    -> val(g,
+                    suc(gamma)) = desc{x => x = val(c,
+                    sep{x' => x' in val(D, gamma) and tuple(x', val(g, gamma)) in R}(P))}(c)
+                    by intro b16f
+                n16q: ((fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = p))
+                    and (forall gamma: suc(gamma) in omega
+                    -> val(g,
+                    suc(gamma)) = desc{x => x = val(c,
+                    sep{x' => x' in val(D, gamma) and tuple(x', val(g, gamma)) in R}(P))}(c))
+                    by both n16m, n16p
+                n16r: forall zeta: zeta in omega and limite(zeta)
+                    -> val(g, zeta) = union(im(restr(g, zeta)))
+                    by part n16l
+                n16s: (((fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = p))
+                    and (forall gamma: suc(gamma) in omega
+                    -> val(g,
+                    suc(gamma)) = desc{x => x = val(c,
+                    sep{x' => x' in val(D, gamma) and tuple(x', val(g, gamma)) in R}(P))}(c)))
+                    and (forall zeta: zeta in omega and limite(zeta)
+                    -> val(g, zeta) = union(im(restr(g, zeta))))
+                    by both n16q, n16r
+                n16t: g = f                                   by apply n16k(g), n16s
+              n16u: (((fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = p))
+                  and (forall gamma: suc(gamma) in omega
+                  -> val(g, suc(gamma)) = val(c,
+                  sep{x => x in val(D, gamma) and tuple(x, val(g, gamma)) in R}(P))))
+                  and (forall zeta: zeta in omega and limite(zeta)
+                  -> val(g, zeta) = union(im(restr(g, zeta)))) -> g = f
+                  by intro b16e
+            n16v: forall g:
+                (((fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = p))
+                and (forall gamma: suc(gamma) in omega
+                -> val(g, suc(gamma)) = val(c,
+                sep{x => x in val(D, gamma) and tuple(x, val(g, gamma)) in R}(P))))
+                and (forall zeta: zeta in omega and limite(zeta)
+                -> val(g, zeta) = union(im(restr(g, zeta)))) -> g = f
+                by intro b16d
+            n16w: ((((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+                and (forall gamma: suc(gamma) in omega
+                -> val(f, suc(gamma)) = val(c,
+                sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))))
+                and (forall zeta: zeta in omega and limite(zeta)
+                -> val(f, zeta) = union(im(restr(f, zeta)))))
+                and (forall g:
+                (((fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = p))
+                and (forall gamma: suc(gamma) in omega
+                -> val(g, suc(gamma)) = val(c,
+                sep{x => x in val(D, gamma) and tuple(x, val(g, gamma)) in R}(P))))
+                and (forall zeta: zeta in omega and limite(zeta)
+                -> val(g, zeta) = union(im(restr(g, zeta)))) -> g = f)
+                by both n16j, n16v
+            n16x: exists! f:
+                (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+                and (forall gamma: suc(gamma) in omega
+                -> val(f, suc(gamma)) = val(c,
+                sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))))
+                and (forall zeta: zeta in omega and limite(zeta)
+                -> val(f, zeta) = union(im(restr(f, zeta))))
+                by witness f for n16w
+          n16y: exists! f:
+              (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+              and (forall gamma: suc(gamma) in omega
+              -> val(f, suc(gamma)) = val(c,
+              sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))))
+              and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta))))
+              by obtain n16b, b16b
+        n16z: ordinal(omega) -> exists! f:
+            (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+            and (forall gamma: suc(gamma) in omega
+            -> val(f, suc(gamma)) = val(c,
+            sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))))
+            and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta))))
+            by intro b16a
+        n16: exists! f:
+            (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+            and (forall gamma: suc(gamma) in omega
+            -> val(f, suc(gamma)) = val(c,
+            sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))))
+            and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta))))
+            by apply n16z, n5
+        box b17a: let f; assume n17:
+            ((((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+            and (forall gamma: suc(gamma) in omega
+            -> val(f, suc(gamma)) = val(c,
+            sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))))
+            and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))))
+            and (forall g:
+            (((fun(g) and dom(g) = omega) and (0 in omega -> val(g, 0) = p))
+            and (forall gamma: suc(gamma) in omega
+            -> val(g, suc(gamma)) = val(c,
+            sep{x => x in val(D, gamma) and tuple(x, val(g, gamma)) in R}(P))))
+            and (forall zeta: zeta in omega and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta))))
+            -> g = f)
+          n18: (((fun(f) and dom(f) = omega) and (0 in omega -> val(f, 0) = p))
+              and (forall gamma: suc(gamma) in omega
+              -> val(f, suc(gamma)) = val(c,
+              sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))))
+              and (forall zeta: zeta in omega and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta))))
+              by part n17
+          n19: fun(f) and dom(f) = omega                      by part n17
+          n20: 0 in omega -> val(f, 0) = p                    by part n17
+          n21: forall gamma: suc(gamma) in omega
+              -> val(f, suc(gamma)) = val(c,
+              sep{x => x in val(D, gamma) and tuple(x, val(f, gamma)) in R}(P))
+              by part n17
+          n22: 0 in omega                                     by prop_cero_en_omega
+          n23: val(f, 0) = p                                  by apply n20, n22
+          box b24a: let n
+            box b24b: assume n24: n in omega and val(f, n) in P
+              n25: n in omega                                 by part n24
+              n26: val(f, n) in P                             by part n24
+              n27: n in omega -> conj_denso(val(D, n), P, R)  by n4(n)
+              n28: conj_denso(val(D, n), P, R)                by apply n27, n25
+              n29: val(D, n) subset P
+                  and (forall p: p in P -> exists d: d in val(D, n) and tuple(d, p) in R)
+                  by apply def conj_denso(val(D, n), P, R), n28
+              n30: val(D, n) subset P                         by part n29
+              n31: forall p: p in P -> exists d: d in val(D, n) and tuple(d, p) in R  by part n29
+              n32: val(f, n) in P -> exists d: d in val(D, n) and tuple(d, val(f, n)) in R
+                  by n31(val(f, n))
+              n33: exists d: d in val(D, n) and tuple(d, val(f, n)) in R  by apply n32, n26
+              box b34a: let d; assume n34: d in val(D, n) and tuple(d, val(f, n)) in R
+                n35: d in val(D, n)                           by part n34
+                n36a: val(D, n) subset P and d in val(D, n)   by both n30, n35
+                n36: d in P                                   by apply lema_elemento_de_contenido(val(D, n), P, d), n36a
+                n37: d in P and (d in val(D, n) and tuple(d, val(f, n)) in R)  by both n36, n34
+                n38: d in sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P)
+                    by apply prop_separacion_elementos{x => x in val(D, n)
+                        and tuple(x, val(f, n)) in R}(P, d), n37
+                n39: exists x: x in sep{x' => x' in val(D, n) and tuple(x', val(f, n)) in R}(P)
+                    by witness d for n38
+                n40: sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P) != empty
+                    by apply prop_no_vacio(sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P)), n39
+              n41: sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P) != empty  by obtain n33, b34a
+              n42: sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P) subset P
+                  by lema_separacion_contenida{x, y => x in val(D, n) and tuple(x, val(f, n)) in R}(P)
+              n43a: elec(c, dif(power(P), pair(empty, empty)))
+                  and sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P) subset P
+                  by both n15, n42
+              n43b: (elec(c, dif(power(P), pair(empty, empty)))
+                  and sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P) subset P)
+                  and sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P) != empty
+                  by both n43a, n41
+              n43: val(c, sep{x => x in val(D, n)
+                  and tuple(x, val(f, n)) in R}(P)) in sep{x => x in val(D, n)
+                  and tuple(x, val(f, n)) in R}(P)
+                  by apply lema_eleccion_partes(c, P,
+                      sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P)), n43b
+              n44: suc(n) in omega
+                  -> val(f, suc(n)) = val(c, sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P))
+                  by n21(n)
+              n45: suc(n) in omega                            by apply prop_sucesor_en_omega(n), n25
+              n46: val(f, suc(n)) = val(c, sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P))
+                  by apply n44, n45
+              n47: val(f, suc(n)) in sep{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P)
+                  by rewrite n46, n43
+              n48: val(f, suc(n)) in P
+                  and (val(f, suc(n)) in val(D, n) and tuple(val(f, suc(n)), val(f, n)) in R)
+                  by apply prop_separacion_elementos{x => x in val(D, n) and tuple(x, val(f, n)) in R}(P,
+                      val(f, suc(n))), n47
+            n49: n in omega and val(f, n) in P -> val(f, suc(n)) in P
+                and (val(f, suc(n)) in val(D, n) and tuple(val(f, suc(n)), val(f, n)) in R)
+                by intro b24b
+          n50: forall n: n in omega and val(f, n) in P -> val(f, suc(n)) in P
+              and (val(f, suc(n)) in val(D, n) and tuple(val(f, suc(n)), val(f, n)) in R)
+              by intro b24a
+          box b51a: let n
+            n51: n in omega and val(f, n) in P -> val(f, suc(n)) in P
+                and (val(f, suc(n)) in val(D, n) and tuple(val(f, suc(n)), val(f, n)) in R)
+                by n50(n)
+            box b52a: assume n52a: n in omega
+              box b52b: assume n52b: val(f, n) in P
+                n52c: n in omega and val(f, n) in P           by both n52a, n52b
+                n52d: val(f, suc(n)) in P
+                    and (val(f, suc(n)) in val(D, n) and tuple(val(f, suc(n)), val(f, n)) in R)
+                    by apply n51, n52c
+                n52e: val(f, suc(n)) in P                     by part n52d
+              n52f: val(f, n) in P -> val(f, suc(n)) in P     by intro b52b
+            n52: n in omega -> val(f, n) in P -> val(f, suc(n)) in P  by intro b52a
+          n53: forall n: n in omega -> val(f, n) in P -> val(f, suc(n)) in P  by intro b51a
+          n54: val(f, 0) in P                                 by rewrite n23, n3
+          n55a: val(f, 0) in P and (forall n: n in omega -> val(f, n) in P -> val(f, suc(n)) in P)
+              by both n54, n53
+          n55: forall n: n in omega -> val(f, n) in P
+              by apply cor_induccion_esquema{x => val(f, x) in P}, n55a
+          box b56a: let n
+            box b56b: assume n56: n in omega
+              n57: n in omega -> val(f, n) in P               by n55(n)
+              n58: n in omega and val(f, n) in P -> val(f, suc(n)) in P
+                  and (val(f, suc(n)) in val(D, n) and tuple(val(f, suc(n)), val(f, n)) in R)
+                  by n50(n)
+              n59a: val(f, n) in P                            by apply n57, n56
+              n59b: n in omega and val(f, n) in P             by both n56, n59a
+              n59c: val(f, suc(n)) in P
+                  and (val(f, suc(n)) in val(D, n) and tuple(val(f, suc(n)), val(f, n)) in R)
+                  by apply n58, n59b
+              n59d: val(f, suc(n)) in val(D, n)               by part n59c
+              n59e: val(f, n) in P and val(f, suc(n)) in val(D, n)  by both n59a, n59d
+              n59f: tuple(val(f, suc(n)), val(f, n)) in R     by part n59c
+              n59: (val(f, n) in P and val(f, suc(n)) in val(D, n))
+                  and tuple(val(f, suc(n)), val(f, n)) in R
+                  by both n59e, n59f
+            n60: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(D, n))
+                and tuple(val(f, suc(n)), val(f, n)) in R
+                by intro b56b
+          n61: forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(D, n))
+              and tuple(val(f, suc(n)), val(f, n)) in R
+              by intro b56a
+          n62a: (fun(f) and dom(f) = omega) and val(f, 0) = p  by both n19, n23
+          n62: ((fun(f) and dom(f) = omega) and val(f, 0) = p)
+              and (forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(D, n))
+              and tuple(val(f, suc(n)), val(f, n)) in R)
+              by both n62a, n61
+          n63: exists f: ((fun(f) and dom(f) = omega) and val(f, 0) = p)
+              and (forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(D, n))
+              and tuple(val(f, suc(n)), val(f, n)) in R)
+              by witness f for n62
+        n64: exists f: ((fun(f) and dom(f) = omega) and val(f, 0) = p)
+            and (forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(D, n))
+            and tuple(val(f, suc(n)), val(f, n)) in R)
+            by obtain n16, b17a
+      n65: exists f: ((fun(f) and dom(f) = omega) and val(f, 0) = p)
+          and (forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(D, n))
+          and tuple(val(f, suc(n)), val(f, n)) in R)
+          by obtain n14, b15a
+    n66: (dominado(P, omega) and p in P) and (forall n: n in omega -> conj_denso(val(D, n), P, R))
+        -> exists f: ((fun(f) and dom(f) = omega) and val(f, 0) = p)
+        and (forall n: n in omega -> (val(f, n) in P and val(f, suc(n)) in val(D, n))
+        and tuple(val(f, suc(n)), val(f, n)) in R)
+        by intro b1b
+qed by intro b1a

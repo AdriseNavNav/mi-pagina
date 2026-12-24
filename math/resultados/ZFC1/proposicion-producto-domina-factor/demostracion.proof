@@ -1,0 +1,26 @@
+# prop:producto-domina-factor
+# Proposición
+theorem prop_producto_domina_factor: forall B, A: B != empty -> dominado(A, prod(A, B))
+proof
+  box b1a: let B, A
+    box b1b: assume n1: B != empty
+      n2: exists b: b in B                                    by apply prop_no_vacio(B), n1
+      box b3a: let b; assume n3: b in B
+        n4: equip(prod(A, pair(b, b)), A)                     by lema_producto_unitario_equipotente(A, b)
+        n5: equip(A, prod(A, pair(b, b)))                     by apply prop_equipotencia_simetrica(prod(A, pair(b, b)), A), n4
+        n6: dominado(A, prod(A, pair(b, b)))
+            by apply prop_equipotencia_dominacion(A, prod(A, pair(b, b))), n5
+        n7: pair(b, b) subset B                               by apply lema_unitario_contenido(b, B), n3
+        n8: A subset A                                        by prop_inclusion_reflexiva(A)
+        n9a: A subset A and pair(b, b) subset B               by both n8, n7
+        n9: prod(A, pair(b, b)) subset prod(A, B)
+            by apply prop_producto_monotonia(A, pair(b, b), A, B), n9a
+        n10: dominado(prod(A, pair(b, b)), prod(A, B))
+            by apply prop_inclusion_dominacion(prod(A, pair(b, b)), prod(A, B)), n9
+        n11a: dominado(A, prod(A, pair(b, b))) and dominado(prod(A, pair(b, b)), prod(A, B))
+            by both n6, n10
+        n11: dominado(A, prod(A, B))
+            by apply prop_dominacion_transitiva(A, prod(A, pair(b, b)), prod(A, B)), n11a
+      n12: dominado(A, prod(A, B))                            by obtain n2, b3a
+    n13: B != empty -> dominado(A, prod(A, B))                by intro b1b
+qed by intro b1a

@@ -1,0 +1,68 @@
+# lema:satisface-incompatibilidad-par
+# Lema
+theorem lema_satisface_incompatibilidad_par: forall a, b, s, M, E: (a in niv(omega) and b in niv(omega))
+    and s in finseq(M)
+    -> (satisface(M, E, cod_inc(pair(a, b)), s) <-> not (satisface(M, E, a, s) and satisface(M, E, b, s)))
+proof
+  box b1a: let a, b, s, M, E
+    box b1b: assume n1: (a in niv(omega) and b in niv(omega)) and s in finseq(M)
+      n2: a in niv(omega) and b in niv(omega)                 by part n1
+      n3: s in finseq(M)                                      by part n1
+      n4: pair(a, b) in niv(omega)                            by apply cor_par_hereditario(a, b), n2
+      n5a: pair(a, b) in niv(omega) and s in finseq(M)        by both n4, n3
+      n5: satisface(M, E, cod_inc(pair(a, b)), s) <-> exists c: c in pair(a, b)
+          and not satisface(M, E, c, s)
+          by apply prop_satisface_incompatibilidad(pair(a, b), s, M, E), n5a
+      box b6a: assume n6: satisface(M, E, cod_inc(pair(a, b)), s)
+        n7: exists c: c in pair(a, b) and not satisface(M, E, c, s)  by apply n5, n6
+        box b8a: let c; assume n8: c in pair(a, b) and not satisface(M, E, c, s)
+          n9: c in pair(a, b)                                 by part n8
+          n10: not satisface(M, E, c, s)                      by part n8
+          n11: c = a or c = b                                 by apply prop_par_elementos(a, b, c), n9
+          box b12a: assume n12: c = a
+            n13: not satisface(M, E, a, s)                    by rewrite n12, n10
+            box b14a: assume n14a: satisface(M, E, a, s) and satisface(M, E, b, s)
+              n14b: satisface(M, E, a, s)                     by part n14a
+              n14c: false                                     by apply n13, n14b
+            n14: not (satisface(M, E, a, s) and satisface(M, E, b, s))  by intro b14a
+          box b15a: assume n15: c = b
+            n16: not satisface(M, E, b, s)                    by rewrite n15, n10
+            box b17a: assume n17a: satisface(M, E, a, s) and satisface(M, E, b, s)
+              n17b: satisface(M, E, b, s)                     by part n17a
+              n17c: false                                     by apply n16, n17b
+            n17: not (satisface(M, E, a, s) and satisface(M, E, b, s))  by intro b17a
+          n18: not (satisface(M, E, a, s) and satisface(M, E, b, s))  by cases n11, b12a, b15a
+        n19: not (satisface(M, E, a, s) and satisface(M, E, b, s))  by obtain n7, b8a
+      box b20a: assume n20: not (satisface(M, E, a, s) and satisface(M, E, b, s))
+        n21: a in pair(a, b) and b in pair(a, b)              by prop_par_pertenece(a, b)
+        n22a: a in pair(a, b)                                 by part n21
+        n22b: b in pair(a, b)                                 by part n21
+        box b22a: assume n22c: satisface(M, E, a, s)
+          box b22b: assume n22d: satisface(M, E, b, s)
+            n22e: satisface(M, E, a, s) and satisface(M, E, b, s)  by both n22c, n22d
+            n22f: false                                       by apply n20, n22e
+          n22g: not satisface(M, E, b, s)                     by intro b22b
+          n22h: b in pair(a, b) and not satisface(M, E, b, s)  by both n22b, n22g
+          n22i: a in pair(a, b) and not satisface(M, E, a, s) or b in pair(a, b)
+              and not satisface(M, E, b, s)
+              by either n22h
+        box b22c: assume n22j: not satisface(M, E, a, s)
+          n22k: a in pair(a, b) and not satisface(M, E, a, s)  by both n22a, n22j
+          n22l: a in pair(a, b) and not satisface(M, E, a, s) or b in pair(a, b)
+              and not satisface(M, E, b, s)
+              by either n22k
+        n22: a in pair(a, b) and not satisface(M, E, a, s) or b in pair(a, b) and not satisface(M, E, b, s)
+            by cases ej_tercio_excluso{satisface(M, E, a, s)}, b22a, b22c
+        box b23a: assume n23: a in pair(a, b) and not satisface(M, E, a, s)
+          n24: exists c: c in pair(a, b) and not satisface(M, E, c, s)  by witness a for n23
+        box b25a: assume n25: b in pair(a, b) and not satisface(M, E, b, s)
+          n26: exists c: c in pair(a, b) and not satisface(M, E, c, s)  by witness b for n25
+        n27: exists c: c in pair(a, b) and not satisface(M, E, c, s)  by cases n22, b23a, b25a
+        n28: satisface(M, E, cod_inc(pair(a, b)), s)          by apply n5, n27
+      n29: satisface(M, E, cod_inc(pair(a, b)), s) <-> not (satisface(M, E, a, s) and satisface(M, E, b, s))
+          by iff b6a, b20a
+    n30: (a in niv(omega) and b in niv(omega)) and s in finseq(M)
+        -> (satisface(M, E, cod_inc(pair(a, b)), s)
+        <-> not (satisface(M, E, a, s) and satisface(M, E, b, s)))
+        by intro b1b
+qed by intro b1a

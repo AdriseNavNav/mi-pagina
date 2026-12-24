@@ -1,0 +1,45 @@
+# lema:imagen-parcial-dominada
+# Lema
+theorem lema_imagen_parcial_dominada: forall kappa, f, A, B, C:
+    ((ordinal(kappa) and app(f, A, B)) and C subset A) and dominado(C, kappa)
+    -> dominado(imagen(f, C), kappa)
+proof
+  box b1a: let kappa, f, A, B, C
+    box b1b: assume n1: ((ordinal(kappa) and app(f, A, B)) and C subset A) and dominado(C, kappa)
+      n2: ordinal(kappa)                                      by part n1
+      n3: app(f, A, B)                                        by part n1
+      n4: C subset A                                          by part n1
+      n5: dominado(C, kappa)                                  by part n1
+      n6a: app(f, A, B) and C subset A                        by both n3, n4
+      n6: app(restr(f, C), C, B)                              by apply prop_restriccion_aplicacion(f, A, B, C), n6a
+      n7: (fun(restr(f, C)) and dom(restr(f, C)) = C) and im(restr(f, C)) subset B
+          by apply def app(restr(f, C), C, B), n6
+      n8: fun(restr(f, C)) and dom(restr(f, C)) = C           by part n7
+      n9: app(restr(f, C), C, im(restr(f, C)))                by apply lema_funcion_sobre_imagen(restr(f, C), C), n8
+      n10: im(restr(f, C)) = im(restr(f, C))                  by refl
+      n11: app(restr(f, C), C, im(restr(f, C))) and im(restr(f, C)) = im(restr(f, C))  by both n9, n10
+      n12: sobre(restr(f, C), C, im(restr(f, C)))             by apply def sobre(restr(f, C), C, im(restr(f, C))), n11
+      n13a: ordinal(kappa) and dominado(C, kappa)             by both n2, n5
+      n13b: (ordinal(kappa) and dominado(C, kappa)) and sobre(restr(f, C), C, im(restr(f, C)))
+          by both n13a, n12
+      n13: dominado(im(restr(f, C)), kappa)
+          by apply prop_sobreyeccion_ordinal_dominado(kappa, C, restr(f, C), im(restr(f, C))), n13b
+      box b14a: let y
+        n14: y in im(restr(f, C)) <-> exists u: u in C and tuple(u, y) in f
+            by lema_imagen_restriccion(y, f, C)
+        n15: y in imagen(f, C) <-> exists u: u in C and tuple(u, y) in f
+            by prop_imagen_conjunto_elementos(f, C, y)
+        box b16a: assume n16a: y in im(restr(f, C))
+          n16b: exists u: u in C and tuple(u, y) in f         by apply n14, n16a
+          n16c: y in imagen(f, C)                             by apply n15, n16b
+        box b16b: assume n16d: y in imagen(f, C)
+          n16e: exists u: u in C and tuple(u, y) in f         by apply n15, n16d
+          n16f: y in im(restr(f, C))                          by apply n14, n16e
+        n16: y in im(restr(f, C)) <-> y in imagen(f, C)       by iff b16a, b16b
+      n17: forall y: y in im(restr(f, C)) <-> y in imagen(f, C)  by intro b14a
+      n18: im(restr(f, C)) = imagen(f, C)                     by apply Ext(im(restr(f, C)), imagen(f, C)), n17
+      n19: dominado(imagen(f, C), kappa)                      by rewrite n18, n13
+    n20: ((ordinal(kappa) and app(f, A, B)) and C subset A) and dominado(C, kappa)
+        -> dominado(imagen(f, C), kappa)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,36 @@
+# prop:imagen-del-colapso-transitiva
+# Proposición
+theorem prop_imagen_del_colapso_transitiva: forall F, A, R: colapso(F, A, R) -> trans(im(F))
+proof
+  box b1a: let F, A, R
+    box b1b: assume n1: colapso(F, A, R)
+      n2: fun(F) and dom(F) = A                               by apply lema_colapso_funcion(F, A, R), n1
+      n3: fun(F)                                              by part n2
+      n4: dom(F) = A                                          by part n2
+      box b5a: let y, z
+        box b5b: assume n5: z in y and y in im(F)
+          n6: z in y                                          by part n5
+          n7: y in im(F)                                      by part n5
+          n8: exists a: a in dom(F) and y = val(F, a)         by apply prop_imagen_funcion_elementos(F, y), n3, n7
+          box b9a: let a; assume n9: a in dom(F) and y = val(F, a)
+            n10: a in dom(F)                                  by part n9
+            n11: y = val(F, a)                                by part n9
+            n12: a in A                                       by rewrite n4, n10
+            n13: z in val(F, a)                               by rewrite n11, n6
+            n14a: colapso(F, A, R) and a in A                 by both n1, n12
+            n14: exists b: (b in A and tuple(b, a) in R) and z = val(F, b)
+                by apply prop_colapso_elementos(F, A, R, a, z), n14a, n13
+            box b15a: let b; assume n15: (b in A and tuple(b, a) in R) and z = val(F, b)
+              n16: b in A                                     by part n15
+              n17: z = val(F, b)                              by part n15
+              n18: b in dom(F)                                by rewrite n4, n16
+              n19a: fun(F) and b in dom(F)                    by both n3, n18
+              n19: val(F, b) in im(F)                         by apply prop_valor_en_imagen(F, b), n19a
+              n20: z in im(F)                                 by rewrite n17, n19
+            n21: z in im(F)                                   by obtain n14, b15a
+          n22: z in im(F)                                     by obtain n8, b9a
+        n23: z in y and y in im(F) -> z in im(F)              by intro b5b
+      n24: forall y, z: z in y and y in im(F) -> z in im(F)   by intro b5a
+      n25: trans(im(F))                                       by apply def trans(im(F)), n24
+    n26: colapso(F, A, R) -> trans(im(F))                     by intro b1b
+qed by intro b1a

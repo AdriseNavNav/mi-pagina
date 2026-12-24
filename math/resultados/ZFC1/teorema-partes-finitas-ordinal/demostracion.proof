@@ -1,0 +1,43 @@
+# teo:partes-finitas-ordinal
+# Teorema
+theorem teo_partes_finitas_ordinal: forall kappa, A: (ordinal(kappa) and omega <= kappa)
+    and dominado(A, kappa) -> dominado(sep{x => finito(x)}(power(A)), kappa)
+proof
+  box b1a: let kappa, A
+    box b1b: assume n1: (ordinal(kappa) and omega <= kappa) and dominado(A, kappa)
+      n2: ordinal(kappa)                                      by part n1
+      n3: dominado(finseq(A), kappa)                          by apply teo_sucesiones_finitas_ordinal(kappa, A), n1
+      box b4a: let y
+        box b4b: assume n4: y in sep{x => finito(x)}(power(A))
+          n5: y in power(A) and finito(y)
+              by apply prop_separacion_elementos{x => finito(x)}(power(A), y), n4
+          n6: y in power(A)                                   by part n5
+          n7: finito(y)                                       by part n5
+          n8: y subset A                                      by apply prop_potencia_elementos(A, y), n6
+          n9a: finito(y) and y subset A                       by both n7, n8
+          n9: exists x: x in finseq(A) and y = im(x)          by apply lema_finito_imagen_sucesion(y, A), n9a
+        n10: y in sep{x => finito(x)}(power(A)) -> exists x: x in finseq(A) and y = im(x)  by intro b4b
+      n11: forall y: y in sep{x => finito(x)}(power(A)) -> exists x: x in finseq(A) and y = im(x)
+          by intro b4a
+      box b12a: let x, y, z
+        box b12b: assume n12: (x in finseq(A) and y = im(x)) and z = im(x)
+          n13: y = im(x)                                      by part n12
+          n14: z = im(x)                                      by part n12
+          n15: y = z                                          by rewrite n14, n13
+        n16: (x in finseq(A) and y = im(x)) and z = im(x) -> y = z  by intro b12b
+      n17: forall x, y, z: (x in finseq(A) and y = im(x)) and z = im(x) -> y = z  by intro b12a
+      n18a: ordinal(kappa) and dominado(finseq(A), kappa)     by both n2, n3
+      n18b: (ordinal(kappa) and dominado(finseq(A), kappa))
+          and (forall y: y in sep{x => finito(x)}(power(A)) -> exists x: x in finseq(A) and y = im(x))
+          by both n18a, n11
+      n18c: ((ordinal(kappa) and dominado(finseq(A), kappa))
+          and (forall y: y in sep{x => finito(x)}(power(A)) -> exists x: x in finseq(A) and y = im(x)))
+          and (forall x, y, z: (x in finseq(A) and y = im(x)) and z = im(x) -> y = z)
+          by both n18b, n17
+      n18: dominado(sep{x => finito(x)}(power(A)), kappa)
+          by apply teo_imagen_dominada{x, y => y = im(x)}(kappa, finseq(A),
+              sep{x => finito(x)}(power(A))), n18c
+    n19: (ordinal(kappa) and omega <= kappa) and dominado(A, kappa)
+        -> dominado(sep{x => finito(x)}(power(A)), kappa)
+        by intro b1b
+qed by intro b1a

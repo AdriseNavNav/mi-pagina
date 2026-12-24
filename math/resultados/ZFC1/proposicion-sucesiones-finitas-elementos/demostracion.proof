@@ -1,0 +1,47 @@
+# prop:sucesiones-finitas-elementos
+# Proposición
+theorem prop_sucesiones_finitas_elementos: forall s, A: s in finseq(A) <-> exists n: n in omega
+    and app(s, n, A)
+proof
+  box b1a: let s, A
+    n1: finseq(A) = sep{t => exists n: n in omega and app(t, n, A)}(power(prod(omega, A)))  by def finseq(A)
+    n2: s in sep{t => exists n: n in omega and app(t, n, A)}(power(prod(omega, A)))
+        <-> s in power(prod(omega, A)) and (exists n: n in omega and app(s, n, A))
+        by prop_separacion_elementos{x => exists n: n in omega and app(x, n, A)}(power(prod(omega, A)), s)
+    n3: s in finseq(A) <-> s in power(prod(omega, A)) and (exists n: n in omega and app(s, n, A))
+        by rewrite n1, n2
+    box b4a: assume n4: exists n: n in omega and app(s, n, A)
+      box b5a: let n; assume n5: n in omega and app(s, n, A)
+        n6: n in omega                                        by part n5
+        n7: app(s, n, A)                                      by part n5
+        n8: (fun(s) and dom(s) = n) and im(s) subset A        by apply def app(s, n, A), n7
+        n9: fun(s)                                            by part n8
+        n10: dom(s) = n                                       by part n8
+        n11: im(s) subset A                                   by part n8
+        n12: rel(s) and (forall a, b, c: tuple(a, b) in s and tuple(a, c) in s -> b = c)
+            by apply def fun(s), n9
+        n13: rel(s)                                           by part n12
+        n14: s subset prod(dom(s), im(s))                     by apply prop_relacion_en_producto(s), n13
+        n15: s subset prod(n, im(s))                          by rewrite n10, n14
+        n16: trans(omega)                                     by teo_omega_transitivo
+        n17: forall y: y in omega -> y subset omega           by apply prop_transitivo_subconjuntos(omega), n16
+        n18: n in omega -> n subset omega                     by n17(n)
+        n19: n subset omega                                   by apply n18, n6
+        n20a: n subset omega and im(s) subset A               by both n19, n11
+        n20: prod(n, im(s)) subset prod(omega, A)
+            by apply prop_producto_monotonia(n, im(s), omega, A), n20a
+        n21a: s subset prod(n, im(s)) and prod(n, im(s)) subset prod(omega, A)  by both n15, n20
+        n21: s subset prod(omega, A)
+            by apply prop_inclusion_transitiva(s, prod(n, im(s)), prod(omega, A)), n21a
+        n22: s in power(prod(omega, A))                       by apply prop_potencia_elementos(prod(omega, A), s), n21
+      n23: s in power(prod(omega, A))                         by obtain n4, b5a
+    n24: (exists n: n in omega and app(s, n, A)) -> s in power(prod(omega, A))  by intro b4a
+    box b25a: assume n25a: s in finseq(A)
+      n25b: s in power(prod(omega, A)) and (exists n: n in omega and app(s, n, A))  by apply n3, n25a
+      n25c: exists n: n in omega and app(s, n, A)             by part n25b
+    box b25b: assume n25d: exists n: n in omega and app(s, n, A)
+      n25e: s in power(prod(omega, A))                        by apply n24, n25d
+      n25f: s in power(prod(omega, A)) and (exists n: n in omega and app(s, n, A))  by both n25e, n25d
+      n25g: s in finseq(A)                                    by apply n3, n25f
+    n25: s in finseq(A) <-> exists n: n in omega and app(s, n, A)  by iff b25a, b25b
+qed by intro b1a

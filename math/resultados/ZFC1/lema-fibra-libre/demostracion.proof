@@ -1,0 +1,79 @@
+# lema:fibra-libre
+# Lema
+theorem lema_fibra_libre: forall g, D: (app(g, prod(RR, RR), RR) and iny(g)) and dominado(D, omega)
+    -> exists x: x in RR and (forall y: y in RR -> not val(g, tuple(x, y)) in D)
+proof
+  box b1a: let g, D
+    box b1b: assume n1: (app(g, prod(RR, RR), RR) and iny(g)) and dominado(D, omega)
+      n2: app(g, prod(RR, RR), RR) and iny(g)                 by part n1
+      n3: dominado(D, omega)                                  by part n1
+      box b4a: assume n4: not (exists x: x in RR and (forall y: y in RR -> not val(g, tuple(x, y)) in D))
+        n5: forall x: not (x in RR and (forall y: y in RR -> not val(g, tuple(x, y)) in D))
+            by apply prop_der_neg_exists{x => x in RR
+                and (forall y: y in RR -> not val(g, tuple(x, y)) in D)}, n4
+        box b6a: let a
+          box b6b: assume n6: a in RR
+            n7: not (a in RR and (forall y: y in RR -> not val(g, tuple(a, y)) in D))  by n5(a)
+            box b8a: assume n8a: forall y: y in RR -> not val(g, tuple(a, y)) in D
+              n8b: a in RR and (forall y: y in RR -> not val(g, tuple(a, y)) in D)  by both n6, n8a
+              n8c: false                                      by apply n7, n8b
+            n8: not (forall y: y in RR -> not val(g, tuple(a, y)) in D)  by intro b8a
+            n9: exists y: not (y in RR -> not val(g, tuple(a, y)) in D)
+                by apply prop_der_neg_forall{x => x in RR -> not val(g, tuple(a, x)) in D}, n8
+            box b10a: let b; assume n10: not (b in RR -> not val(g, tuple(a, b)) in D)
+              n11: val(g, tuple(a, b)) = val(g, tuple(a, b))  by refl
+              box b12a: assume n12a: not b in RR
+                box b12b: assume n12b: b in RR
+                  n12c: false                                 by apply n12a, n12b
+                  n12d: not val(g, tuple(a, b)) in D          by absurd n12c
+                n12e: b in RR -> not val(g, tuple(a, b)) in D  by intro b12b
+                n12f: false                                   by apply n10, n12e
+              n12g: b in RR                                   by contradiction b12a
+              n12h: a in RR and b in RR                       by both n6, n12g
+              n12: (a in RR and b in RR) and val(g, tuple(a, b)) = val(g, tuple(a, b))  by both n12h, n11
+              n13: exists w: (a in RR and w in RR) and val(g, tuple(a, w)) = val(g, tuple(a, b))
+                  by witness b for n12
+              box b14a: assume n14a: not val(g, tuple(a, b)) in D
+                box b14b: assume n14b: b in RR
+                  n14c: not val(g, tuple(a, b)) in D          by n14a
+                n14d: b in RR -> not val(g, tuple(a, b)) in D  by intro b14b
+                n14e: false                                   by apply n10, n14d
+              n14f: val(g, tuple(a, b)) in D                  by contradiction b14a
+              n14: val(g, tuple(a, b)) in D
+                  and (exists w: (a in RR and w in RR) and val(g, tuple(a, w)) = val(g, tuple(a, b)))
+                  by both n14f, n13
+              n15: exists d: d in D and (exists w: (a in RR and w in RR) and val(g, tuple(a, w)) = d)
+                  by witness val(g, tuple(a, b)) for n14
+            n16: exists d: d in D and (exists w: (a in RR and w in RR) and val(g, tuple(a, w)) = d)
+                by obtain n9, b10a
+          n17: a in RR -> exists d: d in D and (exists w: (a in RR and w in RR) and val(g, tuple(a, w)) = d)
+              by intro b6b
+        n18: forall x: x in RR -> exists d: d in D
+            and (exists w: (x in RR and w in RR) and val(g, tuple(x, w)) = d)
+            by intro b6a
+        n19: forall d, x, z: (d in D and (exists w: (x in RR and w in RR) and val(g, tuple(x, w)) = d))
+            and (exists w: (z in RR and w in RR) and val(g, tuple(z, w)) = d) -> x = z
+            by apply lema_fibra_libre_unico(g, D), n2
+        n20: ordinal(omega)                                   by prop_omega_ordinal
+        n21a: ordinal(omega) and dominado(D, omega)           by both n20, n3
+        n21b: (ordinal(omega) and dominado(D, omega))
+            and (forall x: x in RR -> exists d: d in D
+            and (exists w: (x in RR and w in RR) and val(g, tuple(x, w)) = d))
+            by both n21a, n18
+        n21c: ((ordinal(omega) and dominado(D, omega))
+            and (forall x: x in RR -> exists d: d in D
+            and (exists w: (x in RR and w in RR) and val(g, tuple(x, w)) = d)))
+            and (forall d, x, z:
+            (d in D and (exists w: (x in RR and w in RR) and val(g, tuple(x, w)) = d))
+            and (exists w: (z in RR and w in RR) and val(g, tuple(z, w)) = d) -> x = z)
+            by both n21b, n19
+        n21: dominado(RR, omega)
+            by apply teo_imagen_dominada{x, y => exists w: (y in RR and w in RR)
+                and val(g, tuple(y, w)) = x}(omega, D, RR), n21c
+        n22: not dominado(RR, omega)                          by cor_R_no_numerable
+        n23: false                                            by apply n22, n21
+      n24: exists x: x in RR and (forall y: y in RR -> not val(g, tuple(x, y)) in D)  by contradiction b4a
+    n25: (app(g, prod(RR, RR), RR) and iny(g)) and dominado(D, omega) -> exists x: x in RR
+        and (forall y: y in RR -> not val(g, tuple(x, y)) in D)
+        by intro b1b
+qed by intro b1a

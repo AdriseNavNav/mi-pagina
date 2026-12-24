@@ -1,0 +1,37 @@
+# prop:pegado-valor
+# Proposición
+theorem prop_pegado_valor: forall F, f, x:
+    (((forall f': f' in F -> fun(f'))
+    and (forall f', g, x': ((f' in F and g in F) and x' in dom(f')) and x' in dom(g)
+    -> val(f', x') = val(g, x'))) and f in F) and x in dom(f) -> val(union(F), x) = val(f, x)
+proof
+  box b1a: let F, f, x
+    box b1b: assume n1:
+        (((forall f': f' in F -> fun(f'))
+        and (forall f', g, x': ((f' in F and g in F) and x' in dom(f')) and x' in dom(g)
+        -> val(f', x') = val(g, x'))) and f in F) and x in dom(f)
+      n2: (forall f: f in F -> fun(f))
+          and (forall f, g, x: ((f in F and g in F) and x in dom(f)) and x in dom(g)
+          -> val(f, x) = val(g, x))
+          by part n1
+      n3: f in F                                              by part n1
+      n4: x in dom(f)                                         by part n1
+      n5: forall f: f in F -> fun(f)                          by part n1
+      n6: forall f, g, x: ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x)
+          by part n1
+      n7: fun(union(F))                                       by apply teo_pegado(F), n2
+      n8: f in F -> fun(f)                                    by n5(f)
+      n9: fun(f)                                              by apply n8, n3
+      n10a: fun(f) and x in dom(f)                            by both n9, n4
+      n10: tuple(x, val(f, x)) in f                           by apply prop_valor_par(f, x), n10a
+      n11: f in F and tuple(x, val(f, x)) in f                by both n3, n10
+      n12: exists g: g in F and tuple(x, val(f, x)) in g      by witness f for n11
+      n13: tuple(x, val(f, x)) in union(F)
+          by apply prop_union_general_elementos(F, tuple(x, val(f, x))), n12
+      n14a: fun(union(F)) and tuple(x, val(f, x)) in union(F)  by both n7, n13
+      n14: val(union(F), x) = val(f, x)                       by apply prop_valor_caracterizacion(union(F), x, val(f, x)), n14a
+    n15: (((forall f': f' in F -> fun(f'))
+        and (forall f', g, x': ((f' in F and g in F) and x' in dom(f')) and x' in dom(g)
+        -> val(f', x') = val(g, x'))) and f in F) and x in dom(f) -> val(union(F), x) = val(f, x)
+        by intro b1b
+qed by intro b1a

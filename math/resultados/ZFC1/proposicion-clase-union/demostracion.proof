@@ -1,0 +1,35 @@
+# prop:clase-union
+# Proposición
+theorem prop_clase_union[M(_)]: (forall x: M(x) -> M(union(x))) -> forall x: M(x) -> exists y: M(y)
+    and (forall z: M(z) -> forall w: M(w) -> z in w and w in x -> z in y)
+proof
+  box b1a: assume n1: forall x: M(x) -> M(union(x))
+    box b2a: let x
+      box b2b: assume n2: M(x)
+        n3: M(x) -> M(union(x))                               by n1(x)
+        n4: M(union(x))                                       by apply n3, n2
+        box b5a: let z
+          box b5b: assume n5: M(z)
+            box b6a: let w
+              box b6b: assume n6: M(w)
+                box b7a: assume n7: z in w and w in x
+                  n8a: w in x                                 by part n7
+                  n8b: z in w                                 by part n7
+                  n8: w in x and z in w                       by both n8a, n8b
+                  n9: exists w: w in x and z in w             by witness w for n8
+                  n10: z in union(x)                          by apply prop_union_general_elementos(x, z), n9
+                n11: z in w and w in x -> z in union(x)       by intro b7a
+              n12: M(w) -> z in w and w in x -> z in union(x)  by intro b6b
+            n13: forall w: M(w) -> z in w and w in x -> z in union(x)  by intro b6a
+          n14: M(z) -> forall w: M(w) -> z in w and w in x -> z in union(x)  by intro b5b
+        n15: forall z: M(z) -> forall w: M(w) -> z in w and w in x -> z in union(x)  by intro b5a
+        n16: M(union(x)) and (forall z: M(z) -> forall w: M(w) -> z in w and w in x -> z in union(x))
+            by both n4, n15
+        n17: exists y: M(y) and (forall z: M(z) -> forall w: M(w) -> z in w and w in x -> z in y)
+            by witness union(x) for n16
+      n18: M(x) -> exists y: M(y) and (forall z: M(z) -> forall w: M(w) -> z in w and w in x -> z in y)
+          by intro b2b
+    n19: forall x: M(x) -> exists y: M(y)
+        and (forall z: M(z) -> forall w: M(w) -> z in w and w in x -> z in y)
+        by intro b2a
+qed by intro b1a

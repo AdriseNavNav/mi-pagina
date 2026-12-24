@@ -1,0 +1,64 @@
+# prop:rango-de-par
+# Proposición
+theorem prop_rango_de_par: forall x, y: bien_fundado(x) and bien_fundado(y)
+    -> rango(pair(x, y)) = suc(rango(x) cup rango(y))
+proof
+  box b1a: let x, y
+    box b1b: assume n1: bien_fundado(x) and bien_fundado(y)
+      n2: bien_fundado(pair(x, y))                            by apply prop_par_bien_fundado(x, y), n1
+      n3: x in pair(x, y) and y in pair(x, y)                 by prop_par_pertenece(x, y)
+      n4: x in pair(x, y)                                     by part n3
+      n5: y in pair(x, y)                                     by part n3
+      n6a: bien_fundado(pair(x, y)) and x in pair(x, y)       by both n2, n4
+      n6: rango(x) in rango(pair(x, y))                       by apply prop_rango_de_elemento(pair(x, y), x), n6a
+      n7a: bien_fundado(pair(x, y)) and y in pair(x, y)       by both n2, n5
+      n7: rango(y) in rango(pair(x, y))                       by apply prop_rango_de_elemento(pair(x, y), y), n7a
+      n8: rango(x) < rango(pair(x, y))                        by apply def <(rango(x), rango(pair(x, y))), n6
+      n9: rango(y) < rango(pair(x, y))                        by apply def <(rango(y), rango(pair(x, y))), n7
+      n10: ordinal(rango(pair(x, y)))                         by prop_rango_ordinal(pair(x, y))
+      n11a: ordinal(rango(pair(x, y))) and rango(x) < rango(pair(x, y))  by both n10, n8
+      n11b: (ordinal(rango(pair(x, y))) and rango(x) < rango(pair(x, y))) and rango(y) < rango(pair(x, y))
+          by both n11a, n9
+      n11: (rango(x) cup rango(y)) < rango(pair(x, y))
+          by apply cor_union_dos_ordinales_menor(rango(pair(x, y)), rango(x), rango(y)), n11b
+      n12: ordinal(rango(x))                                  by prop_rango_ordinal(x)
+      n13: ordinal(rango(y))                                  by prop_rango_ordinal(y)
+      n14a: ordinal(rango(x)) and ordinal(rango(y))           by both n12, n13
+      n14: ordinal(rango(x) cup rango(y))                     by apply prop_union_dos_ordinales(rango(x), rango(y)), n14a
+      n15: rango(x) <= (rango(x) cup rango(y)) and rango(y) <= (rango(x) cup rango(y))
+          by apply prop_union_dos_ordinales_cotas(rango(x), rango(y)), n14a
+      n16: rango(x) <= (rango(x) cup rango(y))                by part n15
+      n17: rango(y) <= (rango(x) cup rango(y))                by part n15
+      n18a: (rango(x) cup rango(y)) < suc(rango(x) cup rango(y))
+          by prop_menor_que_sucesor(rango(x) cup rango(y))
+      n18b: ordinal(suc(rango(x) cup rango(y)))               by apply prop_sucesor_ordinal(rango(x) cup rango(y)), n14
+      n18c: rango(x) < suc(rango(x) cup rango(y))
+          by apply aux_odn_tr_md(suc(rango(x) cup rango(y)), rango(x), rango(x) cup rango(y)), n18b, n16,
+              n18a
+      n18: rango(x) in suc(rango(x) cup rango(y))
+          by apply def <(rango(x), suc(rango(x) cup rango(y))), n18c
+      n19a: rango(y) < suc(rango(x) cup rango(y))
+          by apply aux_odn_tr_md(suc(rango(x) cup rango(y)), rango(y), rango(x) cup rango(y)), n18b, n17,
+              n18a
+      n19: rango(y) in suc(rango(x) cup rango(y))
+          by apply def <(rango(y), suc(rango(x) cup rango(y))), n19a
+      box b20a: let z
+        box b20b: assume n20: z in pair(x, y)
+          n21: z = x or z = y                                 by apply prop_par_elementos(x, y, z), n20
+          box b22a: assume n22: z = x
+            n23: rango(z) in suc(rango(x) cup rango(y))       by rewrite n22, n18
+          box b24a: assume n24: z = y
+            n25: rango(z) in suc(rango(x) cup rango(y))       by rewrite n24, n19
+          n26: rango(z) in suc(rango(x) cup rango(y))         by cases n21, b22a, b24a
+        n27: z in pair(x, y) -> rango(z) in suc(rango(x) cup rango(y))  by intro b20b
+      n28: forall z: z in pair(x, y) -> rango(z) in suc(rango(x) cup rango(y))  by intro b20a
+      n29: ordinal(suc(rango(x) cup rango(y)))                by n18b
+      n30a: bien_fundado(pair(x, y)) and ordinal(suc(rango(x) cup rango(y)))  by both n2, n18b
+      n30: rango(pair(x, y)) <= suc(rango(x) cup rango(y))
+          by apply teo_rango_menor_igual(pair(x, y), suc(rango(x) cup rango(y))), n30a, n28
+      n31a: suc(rango(x) cup rango(y)) <= rango(pair(x, y))
+          by apply aux_odn_suc(rango(pair(x, y)), rango(x) cup rango(y)), n10, n11
+      n31: rango(pair(x, y)) = suc(rango(x) cup rango(y))
+          by apply aux_odn_anti(suc(rango(x) cup rango(y)), rango(pair(x, y))), n18b, n30, n31a
+    n32: bien_fundado(x) and bien_fundado(y) -> rango(pair(x, y)) = suc(rango(x) cup rango(y))  by intro b1b
+qed by intro b1a

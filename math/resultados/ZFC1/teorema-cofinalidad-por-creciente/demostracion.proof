@@ -1,0 +1,53 @@
+# teo:cofinalidad-por-creciente
+# Teorema
+theorem teo_cofinalidad_por_creciente: forall lambda, beta, f:
+    ((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+    and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta))
+    -> cofinalidad(lambda) = cofinalidad(beta)
+proof
+  box b1a: let lambda, beta, f
+    box b1b: assume n1: ((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+        and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta))
+      n2: ordinal(lambda)                                     by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: ordinal(cofinalidad(lambda))                        by apply prop_cofinalidad_ordinal(lambda), n2
+      n5: ordinal(cofinalidad(beta))                          by apply prop_cofinalidad_ordinal(beta), n3
+      n6: exists g: cofinal(g, cofinalidad(beta), beta)       by apply prop_cofinalidad_alcanzada(beta), n3
+      box b7a: let g; assume n7: cofinal(g, cofinalidad(beta), beta)
+        n8: (((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+            and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta)))
+            and cofinal(g, cofinalidad(beta), beta)
+            by both n1, n7
+        n9: cofinal(comp(f, g), cofinalidad(beta), lambda)
+            by apply lema_cofinal_composicion(lambda, beta, f, g, cofinalidad(beta)), n8
+        n10a: ordinal(lambda) and ordinal(cofinalidad(beta))  by both n2, n5
+        n10b: (ordinal(lambda) and ordinal(cofinalidad(beta)))
+            and cofinal(comp(f, g), cofinalidad(beta), lambda)
+            by both n10a, n9
+        n10: cofinalidad(lambda) <= cofinalidad(beta)
+            by apply prop_cofinalidad_minima(lambda, cofinalidad(beta), comp(f, g)), n10b
+      n11: cofinalidad(lambda) <= cofinalidad(beta)           by obtain n6, b7a
+      n12: exists g: cofinal(g, cofinalidad(lambda), lambda)
+          by apply prop_cofinalidad_alcanzada(lambda), n2
+      box b13a: let g; assume n13: cofinal(g, cofinalidad(lambda), lambda)
+        n14: (((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+            and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta)))
+            and cofinal(g, cofinalidad(lambda), lambda)
+            by both n1, n13
+        n15: exists p: cofinal(p, cofinalidad(lambda), beta)
+            by apply lema_cofinal_retroceso(lambda, beta, f, g, cofinalidad(lambda)), n14
+        box b16a: let p; assume n16: cofinal(p, cofinalidad(lambda), beta)
+          n17a: ordinal(beta) and ordinal(cofinalidad(lambda))  by both n3, n4
+          n17b: (ordinal(beta) and ordinal(cofinalidad(lambda))) and cofinal(p, cofinalidad(lambda), beta)
+              by both n17a, n16
+          n17: cofinalidad(beta) <= cofinalidad(lambda)
+              by apply prop_cofinalidad_minima(beta, cofinalidad(lambda), p), n17b
+        n18: cofinalidad(beta) <= cofinalidad(lambda)         by obtain n15, b16a
+      n19: cofinalidad(beta) <= cofinalidad(lambda)           by obtain n12, b13a
+      n20: cofinalidad(lambda) = cofinalidad(beta)
+          by apply aux_odn_anti(cofinalidad(beta), cofinalidad(lambda)), n5, n11, n19
+    n21: ((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+        and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta))
+        -> cofinalidad(lambda) = cofinalidad(beta)
+        by intro b1b
+qed by intro b1a

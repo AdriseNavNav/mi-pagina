@@ -1,0 +1,47 @@
+# prop:producto-positivos-cierre
+# Proposición
+theorem prop_producto_positivos_cierre: forall x, y: x in RR_pos and y in RR_pos -> por_pos(x, y) in RR_pos
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x in RR_pos and y in RR_pos
+      n2: x in RR_pos                                         by part n1
+      n3: y in RR_pos                                         by part n1
+      n4: sep{r => exists s, t:
+          (((s in x and t in y) and tuple(cero_QQ, s) in menor_QQ) and tuple(cero_QQ, t) in menor_QQ)
+          and tuple(r, val(por_QQ, tuple(s, t))) in menor_QQ}(QQ) in RR
+          by apply lema_producto_positivos_corte(x, y), n1
+      n5: por_pos(x, y) = sep{r => exists s, t:
+          (((s in x and t in y) and tuple(cero_QQ, s) in menor_QQ) and tuple(cero_QQ, t) in menor_QQ)
+          and tuple(r, val(por_QQ, tuple(s, t))) in menor_QQ}(QQ)
+          by def por_pos(x, y)
+      n6: por_pos(x, y) in RR                                 by rewrite n5, n4
+      n7a: x in RR and cero_QQ in x                           by apply lema_reales_positivos_cero(x), n2
+      n7: cero_QQ in x                                        by part n7a
+      n8a: y in RR and cero_QQ in y                           by apply lema_reales_positivos_cero(y), n3
+      n8: cero_QQ in y                                        by part n8a
+      n9: exists s: s in x and tuple(cero_QQ, s) in menor_QQ  by apply lema_real_sube(x, cero_QQ), n7a
+      n10: exists t: t in y and tuple(cero_QQ, t) in menor_QQ  by apply lema_real_sube(y, cero_QQ), n8a
+      box b11a: let s; assume n11: s in x and tuple(cero_QQ, s) in menor_QQ
+        n12: tuple(cero_QQ, s) in menor_QQ                    by part n11
+        box b13a: let t; assume n13: t in y and tuple(cero_QQ, t) in menor_QQ
+          n14: tuple(cero_QQ, t) in menor_QQ                  by part n13
+          n15: tuple(cero_QQ, val(por_QQ, tuple(s, t))) in menor_QQ
+              by apply aux_ao_pp(QQ, mas_QQ, por_QQ, cero_QQ, uno_QQ, menor_QQ, s, t),
+                  teo_Q_anillo_ordenado, n12, n14
+          n16a: s in x                                        by part n11
+          n16b: t in y                                        by part n13
+          n16c: s in x and t in y                             by both n16a, n16b
+          n16d: (s in x and t in y) and tuple(cero_QQ, s) in menor_QQ  by both n16c, n12
+          n16e: ((s in x and t in y) and tuple(cero_QQ, s) in menor_QQ) and tuple(cero_QQ, t) in menor_QQ
+              by both n16d, n14
+          n16f: (((s in x and t in y) and tuple(cero_QQ, s) in menor_QQ)
+              and tuple(cero_QQ, t) in menor_QQ) and tuple(cero_QQ, val(por_QQ, tuple(s, t))) in menor_QQ
+              by both n16e, n15
+          n16: cero_QQ in por_pos(x, y)
+              by apply lema_producto_positivos_pertenece(s, x, t, y, cero_QQ), n16f
+        n17: cero_QQ in por_pos(x, y)                         by obtain n10, b13a
+      n18: cero_QQ in por_pos(x, y)                           by obtain n9, b11a
+      n19: por_pos(x, y) in RR and cero_QQ in por_pos(x, y)   by both n6, n18
+      n20: por_pos(x, y) in RR_pos                            by apply lema_reales_positivos_cero(por_pos(x, y)), n19
+    n21: x in RR_pos and y in RR_pos -> por_pos(x, y) in RR_pos  by intro b1b
+qed by intro b1a

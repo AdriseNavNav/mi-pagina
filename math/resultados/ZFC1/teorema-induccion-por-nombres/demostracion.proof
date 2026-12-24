@@ -1,0 +1,45 @@
+# teo:induccion-por-nombres
+# Teorema (Inducción por nombres)
+theorem teo_induccion_por_nombres[P(_)]: (forall x: (forall y, p: tuple(y, p) in x -> P(y)) -> P(x))
+    -> forall x: P(x)
+proof
+  box b1a: assume n1: forall x: (forall y, p: tuple(y, p) in x -> P(y)) -> P(x)
+    box b2a: let alpha
+      box b2b: assume n2: ordinal(alpha)
+          and (forall beta: beta in alpha -> forall u: rango(u) = beta -> P(u))
+        n3: forall beta: beta in alpha -> forall u: rango(u) = beta -> P(u)  by part n2
+        box b4a: let u
+          box b4b: assume n4: rango(u) = alpha
+            box b5a: let y, p
+              box b5b: assume n5: tuple(y, p) in u
+                n6: rango(y) in rango(u)                      by apply lema_rango_de_coordenada(y, p, u), n5
+                n7: rango(y) in alpha                         by rewrite n4, n6
+                n8: rango(y) in alpha -> forall u: rango(u) = rango(y) -> P(u)  by n3(rango(y))
+                n9: forall u: rango(u) = rango(y) -> P(u)     by apply n8, n7
+                n10: rango(y) = rango(y) -> P(y)              by n9(y)
+                n11: rango(y) = rango(y)                      by refl
+                n12: P(y)                                     by apply n10, n11
+              n13: tuple(y, p) in u -> P(y)                   by intro b5b
+            n14: forall y, p: tuple(y, p) in u -> P(y)        by intro b5a
+            n15: (forall y, p: tuple(y, p) in u -> P(y)) -> P(u)  by n1(u)
+            n16: P(u)                                         by apply n15, n14
+          n17: rango(u) = alpha -> P(u)                       by intro b4b
+        n18: forall u: rango(u) = alpha -> P(u)               by intro b4a
+      n19: ordinal(alpha) and (forall beta: beta in alpha -> forall u: rango(u) = beta -> P(u))
+          -> forall u: rango(u) = alpha -> P(u)
+          by intro b2b
+    n20: forall alpha: ordinal(alpha)
+        and (forall beta: beta in alpha -> forall u: rango(u) = beta -> P(u)) -> forall u:
+        rango(u) = alpha -> P(u)
+        by intro b2a
+    n21: forall alpha: ordinal(alpha) -> forall u: rango(u) = alpha -> P(u)
+        by apply teo_induccion_transfinita{x => forall u: rango(u) = x -> P(u)}, n20
+    box b22a: let x
+      n22: ordinal(rango(x))                                  by prop_rango_ordinal(x)
+      n23: ordinal(rango(x)) -> forall u: rango(u) = rango(x) -> P(u)  by n21(rango(x))
+      n24: forall u: rango(u) = rango(x) -> P(u)              by apply n23, n22
+      n25: rango(x) = rango(x) -> P(x)                        by n24(x)
+      n26: rango(x) = rango(x)                                by refl
+      n27: P(x)                                               by apply n25, n26
+    n28: forall x: P(x)                                       by intro b22a
+qed by intro b1a

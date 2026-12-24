@@ -1,0 +1,71 @@
+# prop:fuerza-pertenencia-densa
+# Proposición
+theorem prop_fuerza_pertenencia_densa: forall P, R, p, x, y: (ord_cond(P, R) and p in P)
+    and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in fuer_per(R, x, y))
+    -> p in fuer_per(R, x, y)
+proof
+  box b1a: let P, R, p, x, y
+    box b1b: assume n1: (ord_cond(P, R) and p in P)
+        and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in fuer_per(R, x, y))
+      n2: ord_cond(P, R)                                      by part n1
+      n3: p in P                                              by part n1
+      n4: forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in fuer_per(R, x, y)  by part n1
+      box b5a: let q
+        box b5b: assume n5: tuple(q, p) in R
+          n6: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in fuer_per(R, x, y)  by n4(q)
+          n7: exists s: tuple(s, q) in R and s in fuer_per(R, x, y)  by apply n6, n5
+          box b8a: let u; assume n8: tuple(u, q) in R and u in fuer_per(R, x, y)
+            n9: tuple(u, q) in R                              by part n8
+            n10: u in fuer_per(R, x, y)                       by part n8
+            n11: u in P and (forall q: tuple(q, u) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d))
+                by apply prop_fuerza_pertenencia(P, R, u, x, y), n2, n10
+            n12: u in P                                       by part n11
+            n13: forall q: tuple(q, u) in R -> exists s, d, t:
+                ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+                by part n11
+            n14a: ord_cond(P, R) and u in P                   by both n2, n12
+            n14: tuple(u, u) in R                             by apply prop_condicion_reflexiva(P, R, u), n14a
+            n15: tuple(u, u) in R -> exists s, d, t:
+                ((tuple(s, u) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+                by n13(u)
+            n16: exists s, d, t: ((tuple(s, u) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                and s in fuer_ig(R, x, d)
+                by apply n15, n14
+            box b17a: let s, d, t; assume n17:
+                ((tuple(s, u) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+              n18: tuple(s, u) in R                           by part n17
+              n19a: ord_cond(P, R) and tuple(s, u) in R       by both n2, n18
+              n19b: (ord_cond(P, R) and tuple(s, u) in R) and tuple(u, q) in R  by both n19a, n9
+              n19: tuple(s, q) in R                           by apply prop_condicion_transitiva(P, R, s, u, q), n19b
+              n20a: tuple(d, t) in y                          by part n17
+              n20b: tuple(s, q) in R and tuple(d, t) in y     by both n19, n20a
+              n20c: tuple(s, t) in R                          by part n17
+              n20d: (tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R  by both n20b, n20c
+              n20e: s in fuer_ig(R, x, d)                     by part n17
+              n20: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+                  by both n20d, n20e
+              n21: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                  and s in fuer_ig(R, x, d)
+                  by witness s, d, t for n20
+            n22: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+                and s in fuer_ig(R, x, d)
+                by obtain n16, b17a
+          n23: exists s, d, t: ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)
+              by obtain n7, b8a
+        n24: tuple(q, p) in R -> exists s, d, t:
+            ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+            by intro b5b
+      n25: forall q: tuple(q, p) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)
+          by intro b5a
+      n26: p in P and (forall q: tuple(q, p) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d))
+          by both n3, n25
+      n27: p in fuer_per(R, x, y)                             by apply prop_fuerza_pertenencia(P, R, p, x, y), n2, n26
+    n28: (ord_cond(P, R) and p in P)
+        and (forall q: tuple(q, p) in R -> exists s: tuple(s, q) in R and s in fuer_per(R, x, y))
+        -> p in fuer_per(R, x, y)
+        by intro b1b
+qed by intro b1a

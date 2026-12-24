@@ -1,0 +1,33 @@
+# prop:union-de-disjuntos-equipotente
+# Proposición
+theorem prop_union_de_disjuntos_equipotente: forall X, A, Y, B: (equip(X, A) and equip(Y, B))
+    and cap(X, Y) = empty -> equip(X cup Y, uniondis(A, B))
+proof
+  box b1a: let X, A, Y, B
+    box b1b: assume n1: (equip(X, A) and equip(Y, B)) and cap(X, Y) = empty
+      n2: equip(X, A)                                         by part n1
+      n3: equip(Y, B)                                         by part n1
+      n4: cap(X, Y) = empty                                   by part n1
+      n5: equip(prod(A, pair(0, 0)), A)                       by lema_producto_unitario_equipotente(A, 0)
+      n6: equip(prod(B, pair(1, 1)), B)                       by lema_producto_unitario_equipotente(B, 1)
+      n7: equip(A, prod(A, pair(0, 0)))                       by apply prop_equipotencia_simetrica(prod(A, pair(0, 0)), A), n5
+      n8: equip(B, prod(B, pair(1, 1)))                       by apply prop_equipotencia_simetrica(prod(B, pair(1, 1)), B), n6
+      n9a: equip(X, A) and equip(A, prod(A, pair(0, 0)))      by both n2, n7
+      n9: equip(X, prod(A, pair(0, 0)))
+          by apply prop_equipotencia_transitiva(X, A, prod(A, pair(0, 0))), n9a
+      n10a: equip(Y, B) and equip(B, prod(B, pair(1, 1)))     by both n3, n8
+      n10: equip(Y, prod(B, pair(1, 1)))
+          by apply prop_equipotencia_transitiva(Y, B, prod(B, pair(1, 1))), n10a
+      n11: cap(prod(A, pair(0, 0)), prod(B, pair(1, 1))) = empty  by lema_copias_suma_disjuntas(A, B)
+      n12a: equip(X, prod(A, pair(0, 0))) and equip(Y, prod(B, pair(1, 1)))  by both n9, n10
+      n12b: (equip(X, prod(A, pair(0, 0))) and equip(Y, prod(B, pair(1, 1)))) and cap(X, Y) = empty
+          by both n12a, n4
+      n12c: ((equip(X, prod(A, pair(0, 0))) and equip(Y, prod(B, pair(1, 1)))) and cap(X, Y) = empty)
+          and cap(prod(A, pair(0, 0)), prod(B, pair(1, 1))) = empty
+          by both n12b, n11
+      n12: equip(X cup Y, prod(A, pair(0, 0)) cup prod(B, pair(1, 1)))
+          by apply lema_union_disjuntos_equipotente(X, prod(A, pair(0, 0)), Y, prod(B, pair(1, 1))), n12c
+      n13: uniondis(A, B) = (prod(A, pair(0, 0)) cup prod(B, pair(1, 1)))  by def uniondis(A, B)
+      n14: equip(X cup Y, uniondis(A, B))                     by rewrite n13, n12
+    n15: (equip(X, A) and equip(Y, B)) and cap(X, Y) = empty -> equip(X cup Y, uniondis(A, B))  by intro b1b
+qed by intro b1a

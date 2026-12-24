@@ -1,0 +1,77 @@
+# teo:formula-hausdorff
+# Teorema (Fórmula de Hausdorff)
+theorem teo_formula_hausdorff: forall kappa, lambda:
+    ((cardinal(kappa) and omega <= kappa) and cardinal(lambda)) and lambda != 0
+    -> pot_card(hartogs(kappa), lambda) = prod_card(pot_card(kappa, lambda), hartogs(kappa))
+proof
+  box b1a: let kappa, lambda
+    box b1b: assume n1: ((cardinal(kappa) and omega <= kappa) and cardinal(lambda)) and lambda != 0
+      n2: cardinal(kappa)                                     by part n1
+      n3: omega <= kappa                                      by part n1
+      n4: cardinal(lambda)                                    by part n1
+      n5: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n6: ordinal(lambda)                                     by apply prop_cardinal_es_ordinal(lambda), n4
+      n7: cardinal(pot_card(hartogs(kappa), lambda))
+          by prop_potencia_cardinal_es_cardinal(hartogs(kappa), lambda)
+      n8: cardinal(prod_card(pot_card(kappa, lambda), hartogs(kappa)))
+          by prop_producto_cardinal_es_cardinal(pot_card(kappa, lambda), hartogs(kappa))
+      n9: prod_card(pot_card(kappa, lambda), hartogs(kappa)) <= pot_card(hartogs(kappa), lambda)
+          by apply lema_hausdorff_cota_inferior(kappa, lambda), n1
+      box b10a: assume n10: lambda <= kappa
+        n11a: (cardinal(kappa) and omega <= kappa) and cardinal(lambda)  by part n1
+        n11b: ((cardinal(kappa) and omega <= kappa) and cardinal(lambda)) and lambda <= kappa
+            by both n11a, n10
+        n11: pot_card(hartogs(kappa), lambda) <= prod_card(pot_card(kappa, lambda), hartogs(kappa))
+            by apply lema_hausdorff_cota_superior(kappa, lambda), n11b
+        n12a: ordinal(prod_card(pot_card(kappa, lambda), hartogs(kappa)))
+            by apply prop_cardinal_es_ordinal(prod_card(pot_card(kappa, lambda), hartogs(kappa))), n8
+        n12: pot_card(hartogs(kappa), lambda) = prod_card(pot_card(kappa, lambda), hartogs(kappa))
+            by apply aux_odn_anti(prod_card(pot_card(kappa, lambda), hartogs(kappa)),
+                pot_card(hartogs(kappa), lambda)), n12a, n11, n9
+      box b13a: assume n13: kappa < lambda
+        n14a: (cardinal(kappa) and omega <= kappa) and cardinal(lambda)  by part n1
+        n14b: ((cardinal(kappa) and omega <= kappa) and cardinal(lambda)) and kappa < lambda
+            by both n14a, n13
+        n14: pot_card(hartogs(kappa), lambda) = pot_card(2, lambda)
+            and pot_card(kappa, lambda) = pot_card(2, lambda)
+            by apply lema_hausdorff_exponente_grande(kappa, lambda), n14b
+        n15: pot_card(hartogs(kappa), lambda) = pot_card(2, lambda)  by part n14
+        n16: pot_card(kappa, lambda) = pot_card(2, lambda)    by part n14
+        n17: cardinal(pot_card(kappa, lambda))                by prop_potencia_cardinal_es_cardinal(kappa, lambda)
+        n18: cardinal(hartogs(kappa))                         by prop_hartogs_es_cardinal(kappa)
+        n19: kappa < hartogs(kappa)                           by apply prop_cardinal_siguiente_mayor(kappa), n5
+        n20a: 0 <= kappa                                      by apply aux_odn_cero(kappa), n5
+        n20b: 0 < hartogs(kappa)
+            by apply aux_odn_tr_md(hartogs(kappa), 0, kappa), prop_hartogs_ordinal(kappa), n20a, n19
+        n20: hartogs(kappa) != 0                              by apply aux_odn_en(hartogs(kappa), 0), prop_hartogs_ordinal(kappa), n20b
+        n21a: cardinal(pot_card(kappa, lambda)) and cardinal(hartogs(kappa))  by both n17, n18
+        n21b: (cardinal(pot_card(kappa, lambda)) and cardinal(hartogs(kappa))) and hartogs(kappa) != 0
+            by both n21a, n20
+        n21: pot_card(kappa, lambda) <= prod_card(pot_card(kappa, lambda), hartogs(kappa))
+            by apply lema_producto_cardinal_domina_factor(pot_card(kappa, lambda), hartogs(kappa)), n21b
+        n22a: pot_card(2, lambda) <= prod_card(pot_card(kappa, lambda), hartogs(kappa))  by rewrite n16, n21
+        n22: pot_card(hartogs(kappa), lambda) <= prod_card(pot_card(kappa, lambda), hartogs(kappa))
+            by rewrite n15, n22a
+        n23a: ordinal(prod_card(pot_card(kappa, lambda), hartogs(kappa)))
+            by apply prop_cardinal_es_ordinal(prod_card(pot_card(kappa, lambda), hartogs(kappa))), n8
+        n23: pot_card(hartogs(kappa), lambda) = prod_card(pot_card(kappa, lambda), hartogs(kappa))
+            by apply aux_odn_anti(prod_card(pot_card(kappa, lambda), hartogs(kappa)),
+                pot_card(hartogs(kappa), lambda)), n23a, n22, n9
+      box b24a: assume n24a: not (lambda <= kappa or kappa < lambda)
+        box b24b: assume n24b: lambda <= kappa
+          n24c: lambda <= kappa or kappa < lambda             by either n24b
+          n24d: false                                         by apply n24a, n24c
+        n24e: not lambda <= kappa                             by intro b24b
+        box b24c: assume n24f: kappa < lambda
+          n24g: lambda <= kappa or kappa < lambda             by either n24f
+          n24h: false                                         by apply n24a, n24g
+        n24i: not kappa < lambda                              by intro b24c
+        n24j: lambda <= kappa                                 by apply aux_odn_nm(kappa, lambda), n5, n6, n24i
+        n24k: false                                           by apply n24e, n24j
+      n24: lambda <= kappa or kappa < lambda                  by contradiction b24a
+      n25: pot_card(hartogs(kappa), lambda) = prod_card(pot_card(kappa, lambda), hartogs(kappa))
+          by cases n24, b10a, b13a
+    n26: ((cardinal(kappa) and omega <= kappa) and cardinal(lambda)) and lambda != 0
+        -> pot_card(hartogs(kappa), lambda) = prod_card(pot_card(kappa, lambda), hartogs(kappa))
+        by intro b1b
+qed by intro b1a

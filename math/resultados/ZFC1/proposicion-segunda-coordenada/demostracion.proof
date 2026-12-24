@@ -1,0 +1,40 @@
+# prop:segunda-coordenada
+# Proposición
+theorem prop_segunda_coordenada: forall a, b: seg(tuple(a, b)) = b
+proof
+  box b1a: let a, b
+    n1: seg(tuple(a, b)) = seg(tuple(a, b))                   by refl
+    n2: seg(tuple(a, b)) = seg(tuple(a, b)) <-> (exists! z: exists c: tuple(a, b) = tuple(c, z))
+        and (exists c: tuple(a, b) = tuple(c, seg(tuple(a, b))))
+        or not (exists! z: exists c: tuple(a, b) = tuple(c, z)) and seg(tuple(a, b)) = empty
+        by def seg(tuple(a, b), seg(tuple(a, b)))
+    n3: (exists! z: exists c: tuple(a, b) = tuple(c, z))
+        and (exists c: tuple(a, b) = tuple(c, seg(tuple(a, b))))
+        or not (exists! z: exists c: tuple(a, b) = tuple(c, z)) and seg(tuple(a, b)) = empty
+        by apply n2, n1
+    n4: tuple(a, b) = tuple(a, b)                             by refl
+    n5: exists c: tuple(a, b) = tuple(c, b)                   by witness a for n4
+    box b6a: let z
+      box b6b: assume n6: exists c: tuple(a, b) = tuple(c, z)
+        box b7a: let c; assume n7: tuple(a, b) = tuple(c, z)
+          n8: a = c and b = z                                 by apply teo_par_ordenado(a, b, c, z), n7
+          n9: b = z                                           by part n8
+          n10a: z = z                                         by refl
+          n10: z = b                                          by rewrite n9, n10a
+        n11: z = b                                            by obtain n6, b7a
+      n12: (exists c: tuple(a, b) = tuple(c, z)) -> z = b     by intro b6b
+    n13: forall z: (exists c: tuple(a, b) = tuple(c, z)) -> z = b  by intro b6a
+    n14a: ((exists! z: exists c: tuple(a, b) = tuple(c, z))
+        and (exists c: tuple(a, b) = tuple(c, seg(tuple(a, b))))
+        or not (exists! z: exists c: tuple(a, b) = tuple(c, z)) and seg(tuple(a, b)) = empty)
+        and (exists c: tuple(a, b) = tuple(c, b))
+        by both n3, n5
+    n14b: (((exists! z: exists c: tuple(a, b) = tuple(c, z))
+        and (exists c: tuple(a, b) = tuple(c, seg(tuple(a, b))))
+        or not (exists! z: exists c: tuple(a, b) = tuple(c, z)) and seg(tuple(a, b)) = empty)
+        and (exists c: tuple(a, b) = tuple(c, b)))
+        and (forall z: (exists c: tuple(a, b) = tuple(c, z)) -> z = b)
+        by both n14a, n13
+    n14: seg(tuple(a, b)) = b
+        by apply lema_descripcion_valor{x => exists c: tuple(a, b) = tuple(c, x)}(seg(tuple(a, b)), b), n14b
+qed by intro b1a

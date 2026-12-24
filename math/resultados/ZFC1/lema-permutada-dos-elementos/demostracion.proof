@@ -1,0 +1,43 @@
+# lema:permutada-dos-elementos
+# Lema
+theorem lema_permutada_dos_elementos[T(_, _)]: forall c, w, y, z:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+    -> ((forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z) <-> w = desc{x => T(pair(y, z), x)}(c))
+proof
+  box b1a: let c, w, y, z
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      n2: (forall u: u in desc{x => T(w, x)}(c) <-> u in pair(y, z)) <-> w = desc{x => T(pair(y, z), x)}(c)
+          by apply lema_permutada_codigo{x, y => T(x, y)}(c, w, pair(y, z)), n1
+      box b3a: assume n3: forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z
+        box b4a: let u
+          n4: u in desc{x => T(w, x)}(c) <-> u = y or u = z   by n3(u)
+          n5: u in pair(y, z) <-> u = y or u = z              by prop_par_elementos(y, z, u)
+          box b6a: assume n6a: u in desc{x => T(w, x)}(c)
+            n6b: u = y or u = z                               by apply n4, n6a
+            n6c: u in pair(y, z)                              by apply n5, n6b
+          box b6b: assume n6d: u in pair(y, z)
+            n6e: u = y or u = z                               by apply n5, n6d
+            n6f: u in desc{x => T(w, x)}(c)                   by apply n4, n6e
+          n6: u in desc{x => T(w, x)}(c) <-> u in pair(y, z)  by iff b6a, b6b
+        n7: forall u: u in desc{x => T(w, x)}(c) <-> u in pair(y, z)  by intro b4a
+        n8: w = desc{x => T(pair(y, z), x)}(c)                by apply n2, n7
+      box b9a: assume n9: w = desc{x => T(pair(y, z), x)}(c)
+        n10: forall u: u in desc{x => T(w, x)}(c) <-> u in pair(y, z)  by apply n2, n9
+        box b11a: let u
+          n11: u in desc{x => T(w, x)}(c) <-> u in pair(y, z)  by n10(u)
+          n12: u in pair(y, z) <-> u = y or u = z             by prop_par_elementos(y, z, u)
+          box b13a: assume n13a: u in desc{x => T(w, x)}(c)
+            n13b: u in pair(y, z)                             by apply n11, n13a
+            n13c: u = y or u = z                              by apply n12, n13b
+          box b13b: assume n13d: u = y or u = z
+            n13e: u in pair(y, z)                             by apply n12, n13d
+            n13f: u in desc{x => T(w, x)}(c)                  by apply n11, n13e
+          n13: u in desc{x => T(w, x)}(c) <-> u = y or u = z  by iff b13a, b13b
+        n14: forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z  by intro b11a
+      n15: (forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z) <-> w = desc{x => T(pair(y, z), x)}(c)
+          by iff b3a, b9a
+    n16: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x)
+        -> ((forall u: u in desc{x => T(w, x)}(c) <-> u = y or u = z)
+        <-> w = desc{x => T(pair(y, z), x)}(c))
+        by intro b1b
+qed by intro b1a

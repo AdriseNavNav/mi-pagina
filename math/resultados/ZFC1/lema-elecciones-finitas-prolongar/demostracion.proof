@@ -1,0 +1,109 @@
+# lema:elecciones-finitas-prolongar
+# Lema
+theorem lema_elecciones_finitas_prolongar: forall A, s:
+    ((fun(A) and dom(A) = omega) and (forall n: n in omega -> val(A, n) != empty))
+    and s in sep{x => forall i: i in dom(x) -> val(x, i) in val(A, i)}(finseq(union(im(A)))) -> exists t:
+    (t in sep{x => forall i: i in dom(x) -> val(x, i) in val(A, i)}(finseq(union(im(A))))
+    and dom(t) = suc(dom(s))) and s subset t
+proof
+  box b1a: let A, s
+    box b1b: assume n1: ((fun(A) and dom(A) = omega) and (forall n: n in omega -> val(A, n) != empty))
+        and s in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+      n2: fun(A)                                              by part n1
+      n3: dom(A) = omega                                      by part n1
+      n4: forall n: n in omega -> val(A, n) != empty          by part n1
+      n5: s in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))  by part n1
+      n6: (exists n: n in omega and app(s, n, union(im(A))))
+          and (forall i: i in dom(s) -> val(s, i) in val(A, i))
+          by apply lema_elecciones_finitas(s, A), n5
+      n7: exists n: n in omega and app(s, n, union(im(A)))    by part n6
+      n8: forall i: i in dom(s) -> val(s, i) in val(A, i)     by part n6
+      box b9a: let n; assume n9: n in omega and app(s, n, union(im(A)))
+        n10: n in omega                                       by part n9
+        n11: app(s, n, union(im(A)))                          by part n9
+        n12: dom(s) = n                                       by apply lema_aplicacion_dominio(s, n, union(im(A))), n11
+        n13: n in omega -> val(A, n) != empty                 by n4(n)
+        n14: val(A, n) != empty                               by apply n13, n10
+        n15: exists a: a in val(A, n)                         by apply prop_no_vacio(val(A, n)), n14
+        box b16a: let a; assume n16: a in val(A, n)
+          n17: n in dom(A)                                    by rewrite n3, n10
+          n18a: fun(A) and n in dom(A)                        by both n2, n17
+          n18: val(A, n) in im(A)                             by apply prop_valor_en_imagen(A, n), n18a
+          n19: val(A, n) in im(A) and a in val(A, n)          by both n18, n16
+          n20: exists w: w in im(A) and a in w                by witness val(A, n) for n19
+          n21: a in union(im(A))                              by apply prop_union_general_elementos(im(A), a), n20
+          n22: not n in n                                     by apply teo_natural_no_pertenece(n), n10
+          n23a: app(s, n, union(im(A))) and not n in n        by both n11, n22
+          n23b: (app(s, n, union(im(A))) and not n in n) and a in union(im(A))  by both n23a, n21
+          n23: app(s cup prod(pair(n, n), pair(a, a)), n cup pair(n, n), union(im(A)))
+              by apply lema_extension_aplicacion(s, n, union(im(A)), n, a), n23b
+          n24: suc(n) = (n cup pair(n, n))                    by def suc(n)
+          n25: app(s cup prod(pair(n, n), pair(a, a)), suc(n), union(im(A)))  by rewrite n24, n23
+          n26: suc(n) in omega                                by apply prop_sucesor_en_omega(n), n10
+          n27: suc(n) in omega and app(s cup prod(pair(n, n), pair(a, a)), suc(n), union(im(A)))
+              by both n26, n25
+          n28: exists j: j in omega and app(s cup prod(pair(n, n), pair(a, a)), j, union(im(A)))
+              by witness suc(n) for n27
+          n29: dom(s cup prod(pair(n, n), pair(a, a))) = suc(n)
+              by apply lema_aplicacion_dominio(s cup prod(pair(n, n), pair(a, a)), suc(n), union(im(A))),
+                  n25
+          box b30a: let i
+            box b30b: assume n30: i in dom(s cup prod(pair(n, n), pair(a, a)))
+              n31: i in suc(n)                                by rewrite n29, n30
+              n32: i in n or i = n                            by apply prop_sucesor_elementos(n, i), n31
+              box b33a: assume n33: i in n
+                n34a: ((app(s, n, union(im(A))) and not n in n) and a in union(im(A))) and i in n
+                    by both n23b, n33
+                n34: val(s cup prod(pair(n, n), pair(a, a)), i) = val(s, i)
+                    by apply lema_extension_valor_viejo(s, n, union(im(A)), n, a, i), n34a
+                n35: i in dom(s)                              by rewrite n12, n33
+                n36: i in dom(s) -> val(s, i) in val(A, i)    by n8(i)
+                n37: val(s, i) in val(A, i)                   by apply n36, n35
+                n38: val(s cup prod(pair(n, n), pair(a, a)), i) in val(A, i)  by rewrite n34, n37
+              box b39a: assume n39: i = n
+                n40: val(s cup prod(pair(n, n), pair(a, a)), n) = a
+                    by apply lema_extension_valor_nuevo(s, n, union(im(A)), n, a), n23b
+                n41a: val(s cup prod(pair(n, n), pair(a, a)), n) in val(A, n)  by rewrite n40, n16
+                n41: val(s cup prod(pair(n, n), pair(a, a)), i) in val(A, i)  by rewrite n39, n41a
+              n42: val(s cup prod(pair(n, n), pair(a, a)), i) in val(A, i)  by cases n32, b33a, b39a
+            n43: i in dom(s cup prod(pair(n, n), pair(a, a)))
+                -> val(s cup prod(pair(n, n), pair(a, a)), i) in val(A, i)
+                by intro b30b
+          n44: forall i: i in dom(s cup prod(pair(n, n), pair(a, a)))
+              -> val(s cup prod(pair(n, n), pair(a, a)), i) in val(A, i)
+              by intro b30a
+          n45a: (exists j: j in omega and app(s cup prod(pair(n, n), pair(a, a)), j, union(im(A))))
+              and (forall i: i in dom(s cup prod(pair(n, n), pair(a, a)))
+              -> val(s cup prod(pair(n, n), pair(a, a)), i) in val(A, i))
+              by both n28, n44
+          n45: (s cup prod(pair(n, n), pair(a, a))) in sep{s => forall i: i in dom(s)
+              -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+              by apply lema_elecciones_finitas(s cup prod(pair(n, n), pair(a, a)), A), n45a
+          n46: dom(s cup prod(pair(n, n), pair(a, a))) = suc(dom(s))  by rewrite n12, n29
+          n47: s subset (s cup prod(pair(n, n), pair(a, a)))  by prop_union_contiene(s, prod(pair(n, n), pair(a, a)))
+          n48a: (s cup prod(pair(n, n), pair(a, a))) in sep{s => forall i: i in dom(s)
+              -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+              and dom(s cup prod(pair(n, n), pair(a, a))) = suc(dom(s))
+              by both n45, n46
+          n48: ((s cup prod(pair(n, n), pair(a, a))) in sep{s => forall i: i in dom(s)
+              -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+              and dom(s cup prod(pair(n, n), pair(a, a))) = suc(dom(s)))
+              and s subset (s cup prod(pair(n, n), pair(a, a)))
+              by both n48a, n47
+          n49: exists t:
+              (t in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+              and dom(t) = suc(dom(s))) and s subset t
+              by witness s cup prod(pair(n, n), pair(a, a)) for n48
+        n50: exists t:
+            (t in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+            and dom(t) = suc(dom(s))) and s subset t
+            by obtain n15, b16a
+      n51: exists t: (t in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+          and dom(t) = suc(dom(s))) and s subset t
+          by obtain n7, b9a
+    n52: ((fun(A) and dom(A) = omega) and (forall n: n in omega -> val(A, n) != empty))
+        and s in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+        -> exists t: (t in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+        and dom(t) = suc(dom(s))) and s subset t
+        by intro b1b
+qed by intro b1a

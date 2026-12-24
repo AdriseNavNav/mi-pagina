@@ -1,0 +1,43 @@
+# teo:WF-fundacion
+# Teorema
+theorem teo_WF_fundacion: forall x: bien_fundado(x) -> (exists y: bien_fundado(y) and y in x) -> exists y:
+    bien_fundado(y) and (y in x and not (exists z: bien_fundado(z) and (z in y and z in x)))
+proof
+  box b1a: let x
+    box b1b: assume n1: bien_fundado(x)
+      box b2a: assume n2: exists y: bien_fundado(y) and y in x
+        box b3a: let y; assume n3: bien_fundado(y) and y in x
+          n4: y in x                                          by part n3
+          n5: exists y: y in x                                by witness y for n4
+        n6: exists y: y in x                                  by obtain n2, b3a
+        n7a: bien_fundado(x) and (exists y: y in x)           by both n1, n6
+        n7: exists y: y in x and not (exists z: z in y and z in x)
+            by apply teo_bien_fundado_minimal(x), n7a
+        box b8a: let y; assume n8: y in x and not (exists z: z in y and z in x)
+          n9: y in x                                          by part n8
+          n10: not (exists z: z in y and z in x)              by part n8
+          n11a: bien_fundado(x) and y in x                    by both n1, n9
+          n11: bien_fundado(y)                                by apply prop_elemento_bien_fundado(x, y), n11a
+          box b12a: assume n12: exists z: bien_fundado(z) and (z in y and z in x)
+            box b13a: let z; assume n13: bien_fundado(z) and (z in y and z in x)
+              n14: z in y and z in x                          by part n13
+              n15: exists z: z in y and z in x                by witness z for n14
+            n16: exists z: z in y and z in x                  by obtain n12, b13a
+            n17: false                                        by apply n10, n16
+          n18: not (exists z: bien_fundado(z) and (z in y and z in x))  by intro b12a
+          n19a: y in x and not (exists z: bien_fundado(z) and (z in y and z in x))  by both n9, n18
+          n19: bien_fundado(y) and (y in x and not (exists z: bien_fundado(z) and (z in y and z in x)))
+              by both n11, n19a
+          n20: exists y: bien_fundado(y)
+              and (y in x and not (exists z: bien_fundado(z) and (z in y and z in x)))
+              by witness y for n19
+        n21: exists y: bien_fundado(y)
+            and (y in x and not (exists z: bien_fundado(z) and (z in y and z in x)))
+            by obtain n7, b8a
+      n22: (exists y: bien_fundado(y) and y in x) -> exists y: bien_fundado(y)
+          and (y in x and not (exists z: bien_fundado(z) and (z in y and z in x)))
+          by intro b2a
+    n23: bien_fundado(x) -> (exists y: bien_fundado(y) and y in x) -> exists y: bien_fundado(y)
+        and (y in x and not (exists z: bien_fundado(z) and (z in y and z in x)))
+        by intro b1b
+qed by intro b1a

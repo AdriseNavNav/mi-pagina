@@ -1,0 +1,62 @@
+# lema:producto-conserva-menor
+# Lema
+theorem lema_producto_conserva_menor: forall m, n, k: ((m in omega and n in omega) and k in omega)
+    and m < n -> m * suc(k) < n * suc(k)
+proof
+  box b1a: let m, n, k
+    box b1b: assume n1: ((m in omega and n in omega) and k in omega) and m < n
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: k in omega                                          by part n1
+      n5: m < n                                               by part n1
+      n6: m * 1 = m                                           by apply prop_producto_uno(m), n2
+      n7: n * 1 = n                                           by apply prop_producto_uno(n), n3
+      n8: 1 = suc(0)                                          by def 1
+      n9: m * suc(0) = m                                      by rewrite n8, n6
+      n10: n * suc(0) = n                                     by rewrite n8, n7
+      n11: m * suc(0) < n                                     by rewrite n9, n5
+      n12: m * suc(0) < n * suc(0)                            by rewrite n10, n11
+      box b13a: let j
+        box b13b: assume n13: j in omega
+          box b14a: assume n14: m * suc(j) < n * suc(j)
+            n15: suc(j) in omega                              by apply prop_sucesor_en_omega(j), n13
+            n16a: m in omega and suc(j) in omega              by both n2, n15
+            n16: m * suc(suc(j)) = m * suc(j) + m             by apply teo_producto_sucesor(m, suc(j)), n16a
+            n17a: n in omega and suc(j) in omega              by both n3, n15
+            n17: n * suc(suc(j)) = n * suc(j) + n             by apply teo_producto_sucesor(n, suc(j)), n17a
+            n18: m * suc(j) in omega                          by apply prop_producto_en_omega(m, suc(j)), n16a
+            n19: n * suc(j) in omega                          by apply prop_producto_en_omega(n, suc(j)), n17a
+            n20: m * suc(j) in omega and n * suc(j) in omega  by both n18, n19
+            n21a: (m * suc(j) in omega and n * suc(j) in omega) and m in omega  by both n20, n2
+            n21b: ((m * suc(j) in omega and n * suc(j) in omega) and m in omega) and m * suc(j) < n * suc(j)
+                by both n21a, n14
+            n21: m * suc(j) + m < n * suc(j) + m
+                by apply lema_suma_conserva_menor(m * suc(j), n * suc(j), m), n21b
+            n22a: m in omega and n in omega                   by part n1
+            n22b: (m in omega and n in omega) and n * suc(j) in omega  by both n22a, n19
+            n22c: ((m in omega and n in omega) and n * suc(j) in omega) and m < n  by both n22b, n5
+            n22: n * suc(j) + m < n * suc(j) + n
+                by apply cor_suma_conserva_menor_izq(m, n, n * suc(j)), n22c
+            n23a: n * suc(j) in omega and n in omega          by both n19, n3
+            n23: n * suc(j) + n in omega                      by apply prop_suma_en_omega(n * suc(j), n), n23a
+            n24a: n * suc(j) + n in omega and m * suc(j) + m < n * suc(j) + m  by both n23, n21
+            n24b: (n * suc(j) + n in omega and m * suc(j) + m < n * suc(j) + m)
+                and n * suc(j) + m < n * suc(j) + n
+                by both n24a, n22
+            n24: m * suc(j) + m < n * suc(j) + n
+                by apply teo_orden_transitivo(n * suc(j) + n, m * suc(j) + m, n * suc(j) + m), n24b
+            n25: m * suc(suc(j)) < n * suc(j) + n             by rewrite n16, n24
+            n26: m * suc(suc(j)) < n * suc(suc(j))            by rewrite n17, n25
+          n27: m * suc(j) < n * suc(j) -> m * suc(suc(j)) < n * suc(suc(j))  by intro b14a
+        n28: j in omega -> m * suc(j) < n * suc(j) -> m * suc(suc(j)) < n * suc(suc(j))  by intro b13b
+      n29: forall j: j in omega -> m * suc(j) < n * suc(j) -> m * suc(suc(j)) < n * suc(suc(j))
+          by intro b13a
+      n30a: m * suc(0) < n * suc(0)
+          and (forall j: j in omega -> m * suc(j) < n * suc(j) -> m * suc(suc(j)) < n * suc(suc(j)))
+          by both n12, n29
+      n30: forall j: j in omega -> m * suc(j) < n * suc(j)
+          by apply cor_induccion_esquema{x => m * suc(x) < n * suc(x)}, n30a
+      n31: k in omega -> m * suc(k) < n * suc(k)              by n30(k)
+      n32: m * suc(k) < n * suc(k)                            by apply n31, n4
+    n33: ((m in omega and n in omega) and k in omega) and m < n -> m * suc(k) < n * suc(k)  by intro b1b
+qed by intro b1a

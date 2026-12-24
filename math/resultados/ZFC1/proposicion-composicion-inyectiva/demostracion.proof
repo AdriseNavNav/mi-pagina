@@ -1,0 +1,49 @@
+# prop:composicion-inyectiva
+# Proposición
+theorem prop_composicion_inyectiva: forall f, g: iny(f) and iny(g) -> iny(comp(g, f))
+proof
+  box b1a: let f, g
+    box b1b: assume n1: iny(f) and iny(g)
+      n2: iny(f)                                              by part n1
+      n3: iny(g)                                              by part n1
+      n4: fun(f) and (forall u, c, b: tuple(u, b) in f and tuple(c, b) in f -> u = c)
+          by apply def iny(f), n2
+      n5: fun(g) and (forall u, v, w: tuple(u, w) in g and tuple(v, w) in g -> u = v)
+          by apply def iny(g), n3
+      n6: forall u, c, b: tuple(u, b) in f and tuple(c, b) in f -> u = c  by part n4
+      n7: forall u, v, w: tuple(u, w) in g and tuple(v, w) in g -> u = v  by part n5
+      n8: fun(f)                                              by part n4
+      n9: fun(g)                                              by part n5
+      n10a: fun(f) and fun(g)                                 by both n8, n9
+      n10: fun(comp(g, f))                                    by apply teo_composicion_funciones(f, g), n10a
+      box b11a: let x, y, z
+        box b11b: assume n11: tuple(x, z) in comp(g, f) and tuple(y, z) in comp(g, f)
+          n12: tuple(x, z) in comp(g, f)                      by part n11
+          n13: tuple(y, z) in comp(g, f)                      by part n11
+          n14: exists u: tuple(x, u) in f and tuple(u, z) in g
+              by apply prop_composicion_par(g, f, x, z), n12
+          n15: exists u: tuple(y, u) in f and tuple(u, z) in g
+              by apply prop_composicion_par(g, f, y, z), n13
+          box b16a: let u; assume n16: tuple(x, u) in f and tuple(u, z) in g
+            box b17a: let v; assume n17: tuple(y, v) in f and tuple(v, z) in g
+              n18: tuple(u, z) in g and tuple(v, z) in g -> u = v  by n7(u, v, z)
+              n19a: tuple(u, z) in g                          by part n16
+              n19b: tuple(v, z) in g                          by part n17
+              n19c: tuple(u, z) in g and tuple(v, z) in g     by both n19a, n19b
+              n19: u = v                                      by apply n18, n19c
+              n20: tuple(y, v) in f                           by part n17
+              n21: tuple(y, u) in f                           by rewrite n19, n20
+              n22: tuple(x, u) in f and tuple(y, u) in f -> x = y  by n6(x, y, u)
+              n23a: tuple(x, u) in f                          by part n16
+              n23b: tuple(x, u) in f and tuple(y, u) in f     by both n23a, n21
+              n23: x = y                                      by apply n22, n23b
+            n24: x = y                                        by obtain n15, b17a
+          n25: x = y                                          by obtain n14, b16a
+        n26: tuple(x, z) in comp(g, f) and tuple(y, z) in comp(g, f) -> x = y  by intro b11b
+      n27: forall x, y, z: tuple(x, z) in comp(g, f) and tuple(y, z) in comp(g, f) -> x = y  by intro b11a
+      n28a: fun(comp(g, f))
+          and (forall x, y, z: tuple(x, z) in comp(g, f) and tuple(y, z) in comp(g, f) -> x = y)
+          by both n10, n27
+      n28: iny(comp(g, f))                                    by apply def iny(comp(g, f)), n28a
+    n29: iny(f) and iny(g) -> iny(comp(g, f))                 by intro b1b
+qed by intro b1a

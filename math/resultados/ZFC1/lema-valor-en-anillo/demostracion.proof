@@ -1,0 +1,47 @@
+# lema:valor-en-anillo
+# Lema
+theorem lema_valor_en_anillo: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p, x:
+    ((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P) and x in A
+    -> val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) in A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p, x
+    box b1b: assume n1:
+        ((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and x in A
+      n2a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n2b: p in P                                             by part n1
+      n2c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n2a, n2b
+      n2: exists n: n in omega and grado_men(cero_A, p, n)
+          by apply prop_polinomio_grado_menor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, p), n2c
+      box b3a: let n; assume n3: n in omega and grado_men(cero_A, p, n)
+        n4a: anillo(A, mas_A, por_A, cero_A, uno_A)           by part n1
+        n4b: app(p, omega, A)
+            by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                uno_A, p), n2c
+        n4c: anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)  by both n4a, n4b
+        n4d: x in A                                           by part n1
+        n4e: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and x in A  by both n4c, n4d
+        n4f: n in omega                                       by part n3
+        n4g: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and x in A) and n in omega
+            by both n4e, n4f
+        n4h: grado_men(cero_A, p, n)                          by part n3
+        n4i: (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and x in A) and n in omega)
+            and grado_men(cero_A, p, n)
+            by both n4g, n4h
+        n4: val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) = suma_pot(A, mas_A, por_A, cero_A, uno_A, p, n,
+            x)
+            by apply prop_valor_polinomio(A, mas_A, por_A, cero_A, uno_A, p, x, n), n4i
+        n5: n in omega                                        by n4f
+        n6: suma_pot(A, mas_A, por_A, cero_A, uno_A, p, n, x) in A
+            by apply prop_suma_potencias_cerrada(A, mas_A, por_A, cero_A, uno_A, p, x, n), n4g
+        n7: val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) in A  by rewrite n4, n6
+      n8: val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) in A  by obtain n2, b3a
+    n9: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and x in A -> val_pol(A, mas_A, por_A, cero_A, uno_A, p, x) in A
+        by intro b1b
+qed by intro b1a

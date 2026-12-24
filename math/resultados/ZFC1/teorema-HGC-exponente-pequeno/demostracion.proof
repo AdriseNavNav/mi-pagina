@@ -1,0 +1,72 @@
+# teo:HGC-exponente-pequeno
+# Teorema
+theorem teo_HGC_exponente_pequeno: forall kappa, lambda:
+    (((HGC and cardinal(kappa)) and cardinal(lambda)) and omega <= lambda) and lambda < cofinalidad(kappa)
+    -> pot_card(kappa, lambda) = kappa
+proof
+  box b1a: let kappa, lambda
+    box b1b: assume n1: (((HGC and cardinal(kappa)) and cardinal(lambda)) and omega <= lambda)
+        and lambda < cofinalidad(kappa)
+      n2: HGC                                                 by part n1
+      n3: cardinal(kappa)                                     by part n1
+      n4: cardinal(lambda)                                    by part n1
+      n5: omega <= lambda                                     by part n1
+      n6: lambda < cofinalidad(kappa)                         by part n1
+      n7: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n3
+      n8: ordinal(lambda)                                     by apply prop_cardinal_es_ordinal(lambda), n4
+      n9: ordinal(cofinalidad(kappa))                         by apply prop_cofinalidad_ordinal(kappa), n7
+      n10: cofinalidad(kappa) <= kappa                        by apply cor_cofinalidad_menor_igual(kappa), n7
+      n11: lambda < kappa                                     by apply aux_odn_tr_dm(kappa, lambda, cofinalidad(kappa)), n7, n6, n10
+      n12a: omega < kappa                                     by apply aux_odn_tr_md(kappa, omega, lambda), n7, n5, n11
+      n12: omega <= kappa                                     by apply aux_ord_md(omega, kappa), n12a
+      box b13a: let i
+        box b13b: assume n13: i in kappa
+          n14: i < kappa                                      by apply def <(i, kappa), n13
+          n15a: ((HGC and cardinal(kappa)) and cardinal(lambda)) and omega <= lambda  by part n1
+          n15b: (((HGC and cardinal(kappa)) and cardinal(lambda)) and omega <= lambda) and lambda < kappa
+              by both n15a, n11
+          n15c: ((((HGC and cardinal(kappa)) and cardinal(lambda)) and omega <= lambda)
+              and lambda < kappa) and i < kappa
+              by both n15b, n14
+          n15: dominado(funcs(lambda, i), kappa)
+              by apply lema_HGC_funciones_hacia_ordinal(kappa, lambda, i), n15c
+        n16: i in kappa -> dominado(funcs(lambda, i), kappa)  by intro b13b
+      n17: forall i: i in kappa -> dominado(funcs(lambda, i), kappa)  by intro b13a
+      n18a: ordinal(kappa) and ordinal(lambda)                by both n7, n8
+      n18b: (ordinal(kappa) and ordinal(lambda)) and lambda < cofinalidad(kappa)  by both n18a, n6
+      n18: ((ordinal(kappa) and ordinal(lambda)) and lambda < cofinalidad(kappa))
+          and (forall i: i in kappa -> dominado(funcs(lambda, i), kappa))
+          by both n18b, n17
+      n19: dominado(funcs(lambda, kappa), prod(kappa, kappa))
+          by apply lema_funciones_bajo_cofinalidad(kappa, lambda, kappa), n18
+      n20a: ordinal(kappa) and omega <= kappa                 by both n7, n12
+      n20: equip(prod(kappa, kappa), kappa)                   by apply teo_hessenberg(kappa), n20a
+      n21: dominado(prod(kappa, kappa), kappa)
+          by apply prop_equipotencia_dominacion(prod(kappa, kappa), kappa), n20
+      n22a: dominado(funcs(lambda, kappa), prod(kappa, kappa)) and dominado(prod(kappa, kappa), kappa)
+          by both n19, n21
+      n22: dominado(funcs(lambda, kappa), kappa)
+          by apply prop_dominacion_transitiva(funcs(lambda, kappa), prod(kappa, kappa), kappa), n22a
+      n23a: ordinal(kappa) and dominado(funcs(lambda, kappa), kappa)  by both n7, n22
+      n23: card(funcs(lambda, kappa)) <= kappa
+          by apply prop_cardinal_dominado_cota(kappa, funcs(lambda, kappa)), n23a
+      n24: pot_card(kappa, lambda) = card(funcs(lambda, kappa))  by def pot_card(kappa, lambda)
+      n25: pot_card(kappa, lambda) <= kappa                   by rewrite n24, n23
+      n26: kappa != 0                                         by apply lema_infinito_no_cero(kappa), n20a
+      n27: 1 in omega                                         by prop_uno_en_omega
+      n28a: 1 < omega                                         by apply def <(1, omega), n27
+      n28b: 1 < lambda                                        by apply aux_odn_tr_dm(lambda, 1, omega), n8, n28a, n5
+      n28: 1 <= lambda                                        by apply aux_ord_md(1, lambda), n28b
+      n29a: cardinal(lambda) and 1 <= lambda                  by both n4, n28
+      n29b: (cardinal(lambda) and 1 <= lambda) and kappa != 0  by both n29a, n26
+      n29: pot_card(kappa, 1) <= pot_card(kappa, lambda)
+          by apply prop_potencia_cardinal_monotona_exponente(lambda, 1, kappa), n29b
+      n30: pot_card(kappa, 1) = kappa                         by apply prop_potencia_cardinal_uno(kappa), n3
+      n31: kappa <= pot_card(kappa, lambda)                   by rewrite n30, n29
+      n32: cardinal(pot_card(kappa, lambda))                  by prop_potencia_cardinal_es_cardinal(kappa, lambda)
+      n33: pot_card(kappa, lambda) = kappa
+          by apply aux_odn_anti(kappa, pot_card(kappa, lambda)), n7, n25, n31
+    n34: (((HGC and cardinal(kappa)) and cardinal(lambda)) and omega <= lambda)
+        and lambda < cofinalidad(kappa) -> pot_card(kappa, lambda) = kappa
+        by intro b1b
+qed by intro b1a

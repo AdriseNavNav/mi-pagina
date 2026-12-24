@@ -1,0 +1,66 @@
+# lema:verdad-inclusion
+# Lema
+theorem lema_verdad_inclusion: forall G, P, R, p, x, y:
+    ((filtro_cond(G, P, R) and p in G)
+    and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+    -> q in fuer_per(R, c, y)))
+    and (forall c, r: tuple(c, r) in x
+    -> (valn(G, c) in valn(G, y) <-> exists p': p' in G and p' in fuer_per(R, c, y)))
+    -> valn(G, x) subset valn(G, y)
+proof
+  box b1a: let G, P, R, p, x, y
+    box b1b: assume n1:
+        ((filtro_cond(G, P, R) and p in G)
+        and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+        -> q in fuer_per(R, c, y)))
+        and (forall c, r: tuple(c, r) in x
+        -> (valn(G, c) in valn(G, y) <-> exists p': p' in G and p' in fuer_per(R, c, y)))
+      n2: filtro_cond(G, P, R)                                by part n1
+      n3: p in G                                              by part n1
+      n4: forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+          -> q in fuer_per(R, c, y)
+          by part n1
+      n5: forall c, r: tuple(c, r) in x
+          -> (valn(G, c) in valn(G, y) <-> exists p: p in G and p in fuer_per(R, c, y))
+          by part n1
+      box b6a: let z
+        box b6b: assume n6: z in valn(G, x)
+          n7: exists c, r: (r in G and tuple(c, r) in x) and z = valn(G, c)
+              by apply prop_valor_nombre_elementos(z, G, x), n6
+          box b8a: let c, r; assume n8: (r in G and tuple(c, r) in x) and z = valn(G, c)
+            n9: r in G                                        by part n8
+            n10: tuple(c, r) in x                             by part n8
+            n11: z = valn(G, c)                               by part n8
+            n12a: filtro_cond(G, P, R) and p in G             by part n1
+            n12b: (filtro_cond(G, P, R) and p in G) and r in G  by both n12a, n9
+            n12: exists q: (q in G and tuple(q, p) in R) and tuple(q, r) in R
+                by apply lema_filtro_cota_comun(G, P, R, p, r), n12b
+            box b13a: let q; assume n13: (q in G and tuple(q, p) in R) and tuple(q, r) in R
+              n14: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R -> q in fuer_per(R, c, y)
+                  by n4(c, r, q)
+              n15a: q in G                                    by part n13
+              n15b: tuple(q, p) in R                          by part n13
+              n15c: tuple(c, r) in x and tuple(q, p) in R     by both n10, n15b
+              n15d: tuple(q, r) in R                          by part n13
+              n15e: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R  by both n15c, n15d
+              n15f: q in fuer_per(R, c, y)                    by apply n14, n15e
+              n15: q in G and q in fuer_per(R, c, y)          by both n15a, n15f
+              n16: exists p: p in G and p in fuer_per(R, c, y)  by witness q for n15
+            n17: exists p: p in G and p in fuer_per(R, c, y)  by obtain n12, b13a
+            n18: tuple(c, r) in x
+                -> (valn(G, c) in valn(G, y) <-> exists p: p in G and p in fuer_per(R, c, y))
+                by n5(c, r)
+            n19: valn(G, c) in valn(G, y)                     by apply n18, n10, n17
+            n20: z in valn(G, y)                              by rewrite n11, n19
+          n21: z in valn(G, y)                                by obtain n7, b8a
+        n22: z in valn(G, x) -> z in valn(G, y)               by intro b6b
+      n23: forall z: z in valn(G, x) -> z in valn(G, y)       by intro b6a
+      n24: valn(G, x) subset valn(G, y)                       by apply def subset(valn(G, x), valn(G, y)), n23
+    n25: ((filtro_cond(G, P, R) and p in G)
+        and (forall c, r, q: (tuple(c, r) in x and tuple(q, p) in R) and tuple(q, r) in R
+        -> q in fuer_per(R, c, y)))
+        and (forall c, r: tuple(c, r) in x
+        -> (valn(G, c) in valn(G, y) <-> exists p': p' in G and p' in fuer_per(R, c, y)))
+        -> valn(G, x) subset valn(G, y)
+        by intro b1b
+qed by intro b1a

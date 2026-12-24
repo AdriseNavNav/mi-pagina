@@ -1,0 +1,38 @@
+# prop:ordinal-menor-igual-inclusion
+# Proposición
+theorem prop_ordinal_menor_igual_inclusion: forall alpha, beta: ordinal(alpha) and ordinal(beta)
+    -> (alpha <= beta <-> alpha subset beta)
+proof
+  box b1a: let alpha, beta
+    box b1b: assume n1: ordinal(alpha) and ordinal(beta)
+      n2: alpha < beta <-> alpha in beta                      by def <(alpha, beta)
+      n3: alpha <= beta <-> alpha < beta or alpha = beta      by def <=(alpha, beta)
+      box b4a: assume n4: alpha <= beta
+        n5a: alpha < beta or alpha = beta                     by apply n3, n4
+        box b5a: assume n5b: alpha < beta
+          n5c: alpha in beta                                  by apply n2, n5b
+          n5d: alpha in beta or alpha = beta                  by either n5c
+        box b5b: assume n5e: alpha = beta
+          n5f: alpha in beta or alpha = beta                  by either n5e
+        n5: alpha in beta or alpha = beta                     by cases n5a, b5a, b5b
+        box b6a: assume n6: alpha in beta
+          n7a: ordinal(beta)                                  by part n1
+          n7: ordinal(beta) and alpha in beta                 by both n7a, n6
+          n8: alpha subset beta                               by apply lema_ordinal_contiene_elementos(beta, alpha), n7
+        box b9a: assume n9: alpha = beta
+          n10: alpha subset alpha                             by prop_inclusion_reflexiva(alpha)
+          n11: alpha subset beta                              by rewrite n9, n10
+        n12: alpha subset beta                                by cases n5, b6a, b9a
+      box b13a: assume n13: alpha subset beta
+        n14: (ordinal(alpha) and ordinal(beta)) and alpha subset beta  by both n1, n13
+        n15: alpha in beta or alpha = beta                    by apply lema_ordinales_inclusion_menor(alpha, beta), n14
+        box b16a: assume n16a: alpha in beta
+          n16b: alpha < beta                                  by apply n2, n16a
+          n16c: alpha < beta or alpha = beta                  by either n16b
+        box b16b: assume n16d: alpha = beta
+          n16e: alpha < beta or alpha = beta                  by either n16d
+        n16f: alpha < beta or alpha = beta                    by cases n15, b16a, b16b
+        n16: alpha <= beta                                    by apply n3, n16f
+      n17: alpha <= beta <-> alpha subset beta                by iff b4a, b13a
+    n18: ordinal(alpha) and ordinal(beta) -> (alpha <= beta <-> alpha subset beta)  by intro b1b
+qed by intro b1a

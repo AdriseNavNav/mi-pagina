@@ -1,0 +1,41 @@
+# lema:subconjunto-par-uno
+# Lema
+theorem lema_subconjunto_par_uno: forall a, b, z: (z subset pair(a, b) and a in z) and not b in z
+    -> z = pair(a, a)
+proof
+  box b1a: let a, b, z
+    box b1b: assume n1: (z subset pair(a, b) and a in z) and not b in z
+      n2: z subset pair(a, b)                                 by part n1
+      n3: a in z                                              by part n1
+      n4: not b in z                                          by part n1
+      n5: forall w: w in z -> w in pair(a, b)                 by apply def subset(z, pair(a, b)), n2
+      box b6a: let w
+        n6: w in z -> w in pair(a, b)                         by n5(w)
+        n7: w in pair(a, b) <-> w = a or w = b                by prop_par_elementos(a, b, w)
+        n8: w in pair(a, a) <-> w = a                         by prop_unitario_elementos(a, w)
+        box b9a: assume n9: w = a
+          n10: w in z                                         by rewrite n9, n3
+        n11: w = a -> w in z                                  by intro b9a
+        box b12a: assume n12: w = b
+          box b13a: assume n13: w in z
+            n14: b in z                                       by rewrite n12, n13
+            n15: false                                        by apply n4, n14
+          n16: not w in z                                     by intro b13a
+        n17: w = b -> not w in z                              by intro b12a
+        box b18a: assume n18a: w in z
+          n18b: w in pair(a, b)                               by apply n6, n18a
+          n18c: w = a or w = b                                by apply n7, n18b
+          box b18b: assume n18d: w = a
+          box b18c: assume n18e: w = b
+            n18f: false                                       by apply n17, n18e, n18a
+            n18g: w = a                                       by absurd n18f
+          n18h: w = a                                         by cases n18c, b18b, b18c
+          n18i: w in pair(a, a)                               by apply n8, n18h
+        box b18d: assume n18j: w in pair(a, a)
+          n18k: w = a                                         by apply n8, n18j
+          n18l: w in z                                        by apply n11, n18k
+        n18: w in z <-> w in pair(a, a)                       by iff b18a, b18d
+      n19: forall w: w in z <-> w in pair(a, a)               by intro b6a
+      n20: z = pair(a, a)                                     by apply Ext(z, pair(a, a)), n19
+    n21: (z subset pair(a, b) and a in z) and not b in z -> z = pair(a, a)  by intro b1b
+qed by intro b1a

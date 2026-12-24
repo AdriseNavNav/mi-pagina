@@ -1,0 +1,69 @@
+# prop:buen-orden-eleccion
+# Proposición
+theorem prop_buen_orden_eleccion: forall R, x: buen_orden(R, union(x)) and not empty in x -> exists f:
+    elec(f, x)
+proof
+  box b1a: let R, x
+    box b1b: assume n1: buen_orden(R, union(x)) and not empty in x
+      box b2a: let y
+        box b2b: assume n2: y in x
+          n3a: (buen_orden(R, union(x)) and not empty in x) and y in x  by both n1, n2
+          n3: exists! m: m in y and (forall z: z in y -> m = z or tuple(m, z) in R)
+              by apply lema_miembro_minimo_unico(R, x, y), n3a
+        n4: y in x -> exists! m: m in y and (forall z: z in y -> m = z or tuple(m, z) in R)  by intro b2b
+      n5: forall y: y in x -> exists! m: m in y and (forall z: z in y -> m = z or tuple(m, z) in R)
+          by intro b2a
+      box b6a: let y, m
+        box b6b: assume n6: y in x and (m in y and (forall z: z in y -> m = z or tuple(m, z) in R))
+          n7: y in x                                          by part n6
+          n8: m in y                                          by part n6
+          n9: y in x and m in y                               by both n7, n8
+          n10: exists w: w in x and m in w                    by witness y for n9
+          n11: m in union(x)                                  by apply prop_union_general_elementos(x, m), n10
+        n12: y in x and (m in y and (forall z: z in y -> m = z or tuple(m, z) in R)) -> m in union(x)
+            by intro b6b
+      n13: forall y, m: y in x and (m in y and (forall z: z in y -> m = z or tuple(m, z) in R))
+          -> m in union(x)
+          by intro b6a
+      n14a: (forall y: y in x -> exists! m: m in y and (forall z: z in y -> m = z or tuple(m, z) in R))
+          and (forall y, m: y in x and (m in y and (forall z: z in y -> m = z or tuple(m, z) in R))
+          -> m in union(x))
+          by both n5, n13
+      n14: exists! f: app(f, x, union(x))
+          and (forall y: y in x -> val(f, y) in y
+          and (forall z: z in y -> val(f, y) = z or tuple(val(f, y), z) in R))
+          by apply lem_funcion_termino{x, y => y in x
+              and (forall z: z in x -> y = z or tuple(y, z) in R)}(x, union(x)), n14a
+      box b15a: let g; assume n15:
+          (app(g, x, union(x))
+          and (forall y: y in x -> val(g, y) in y
+          and (forall z: z in y -> val(g, y) = z or tuple(val(g, y), z) in R)))
+          and (forall f: app(f, x, union(x))
+          and (forall y: y in x -> val(f, y) in y
+          and (forall z: z in y -> val(f, y) = z or tuple(val(f, y), z) in R)) -> f = g)
+        n16: app(g, x, union(x))
+            and (forall y: y in x -> val(g, y) in y
+            and (forall z: z in y -> val(g, y) = z or tuple(val(g, y), z) in R))
+            by part n15
+        n17: app(g, x, union(x))                              by part n15
+        n18: forall y: y in x -> val(g, y) in y
+            and (forall z: z in y -> val(g, y) = z or tuple(val(g, y), z) in R)
+            by part n15
+        n19: (fun(g) and dom(g) = x) and im(g) subset union(x)  by apply def app(g, x, union(x)), n17
+        box b20a: let y
+          box b20b: assume n20: y in x
+            n21: y in x -> val(g, y) in y
+                and (forall z: z in y -> val(g, y) = z or tuple(val(g, y), z) in R)
+                by n18(y)
+            n22a: val(g, y) in y and (forall z: z in y -> val(g, y) = z or tuple(val(g, y), z) in R)
+                by apply n21, n20
+            n22: val(g, y) in y                               by part n22a
+          n23: y in x -> val(g, y) in y                       by intro b20b
+        n24: forall y: y in x -> val(g, y) in y               by intro b20a
+        n25a: fun(g) and dom(g) = x                           by part n19
+        n25: (fun(g) and dom(g) = x) and (forall y: y in x -> val(g, y) in y)  by both n25a, n24
+        n26: elec(g, x)                                       by apply def elec(g, x), n25
+        n27: exists f: elec(f, x)                             by witness g for n26
+      n28: exists f: elec(f, x)                               by obtain n14, b15a
+    n29: buen_orden(R, union(x)) and not empty in x -> exists f: elec(f, x)  by intro b1b
+qed by intro b1a

@@ -1,0 +1,274 @@
+# teo:subconjunto-simetrico
+# Teorema
+theorem teo_subconjunto_simetrico[P1(_, _)]: forall F, P, R, E, b:
+    (((sis_sim(F, P, R) and E in F)
+    and (forall h: h in E -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))))
+    and (forall y: y in b -> her_sim(F, y)))
+    and (forall h, u, r: (h in E and u in b) and r in P -> (P1(u, r) <-> P1(accion(h, u), val(h, r))))
+    -> her_sim(F, sep{x => exists y, p: x = tuple(y, p) and P1(y, p)}(prod(b, P)))
+proof
+  box b1a: let F, P, R, E, b
+    box b1b: assume n1:
+        (((sis_sim(F, P, R) and E in F)
+        and (forall h: h in E -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))))
+        and (forall y: y in b -> her_sim(F, y)))
+        and (forall h, u, r: (h in E and u in b) and r in P -> (P1(u, r) <-> P1(accion(h, u), val(h, r))))
+      n2: sis_sim(F, P, R)                                    by part n1
+      n3: E in F                                              by part n1
+      n4: forall h: h in E -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))
+          by part n1
+      n5: forall y: y in b -> her_sim(F, y)                   by part n1
+      n6: forall h, u, r: (h in E and u in b) and r in P -> (P1(u, r) <-> P1(accion(h, u), val(h, r)))
+          by part n1
+      n7: ord_cond(P, R)                                      by apply lema_sistema_orden(F, P, R), n2
+      box b8a: let u, r
+        box b8b: assume n8: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+          n9: tuple(u, r) in prod(b, P) and (exists y, p: tuple(u, r) = tuple(y, p) and P1(y, p))
+              by apply prop_separacion_elementos{x => exists y, p: x = tuple(y, p)
+                  and P1(y, p)}(prod(b, P), tuple(u, r)), n8
+          n10: tuple(u, r) in prod(b, P)                      by part n9
+          n11: u in b and r in P                              by apply prop_par_en_producto(b, P, u, r), n10
+          n12: exists y, p: tuple(u, r) = tuple(y, p) and P1(y, p)  by part n9
+          box b13a: let y, p; assume n13: tuple(u, r) = tuple(y, p) and P1(y, p)
+            n14: tuple(u, r) = tuple(y, p)                    by part n13
+            n15: P1(y, p)                                     by part n13
+            n16: u = y and r = p                              by apply teo_par_ordenado(u, r, y, p), n14
+            n17: u = y                                        by part n16
+            n18: r = p                                        by part n16
+            n19a: P1(u, p)                                    by rewrite n17, n15
+            n19: P1(u, r)                                     by rewrite n18, n19a
+          n20: P1(u, r)                                       by obtain n12, b13a
+          n21: (u in b and r in P) and P1(u, r)               by both n11, n20
+        n22: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+            -> (u in b and r in P) and P1(u, r)
+            by intro b8b
+      n23: forall u, r: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+          -> (u in b and r in P) and P1(u, r)
+          by intro b8a
+      box b24a: let u, r
+        box b24b: assume n24: (u in b and r in P) and P1(u, r)
+          n25: u in b and r in P                              by part n24
+          n26: P1(u, r)                                       by part n24
+          n27: tuple(u, r) in prod(b, P)                      by apply prop_par_en_producto(b, P, u, r), n25
+          n28: tuple(u, r) = tuple(u, r)                      by refl
+          n29: tuple(u, r) = tuple(u, r) and P1(u, r)         by both n28, n26
+          n30: exists y, p: tuple(u, r) = tuple(y, p) and P1(y, p)  by witness u, r for n29
+          n31: tuple(u, r) in prod(b, P) and (exists y, p: tuple(u, r) = tuple(y, p) and P1(y, p))
+              by both n27, n30
+          n32: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+              by apply prop_separacion_elementos{x => exists y, p: x = tuple(y, p)
+                  and P1(y, p)}(prod(b, P), tuple(u, r)), n31
+        n33: (u in b and r in P) and P1(u, r)
+            -> tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+            by intro b24b
+      n34: forall u, r: (u in b and r in P) and P1(u, r)
+          -> tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+          by intro b24a
+      box b35a: let h
+        box b35b: assume n35: h in E
+          n36a: sis_sim(F, P, R) and E in F                   by part n1
+          n36: (sis_sim(F, P, R) and E in F) and h in E       by both n36a, n35
+          n37: h in union(F) and isomorfismo(h, P, R, P, R)
+              by apply lema_elemento_del_sistema(F, P, R, E, h), n36
+          n38: isomorfismo(h, P, R, P, R)                     by part n37
+          n39: ord_cond(P, R) and isomorfismo(h, P, R, P, R)  by both n7, n38
+          n40: (app(h, P, P) and fun(h)) and dom(h) = P       by apply lema_automorfismo_aplicacion(h, P, R), n38
+          n41: app(h, P, P)                                   by part n40
+          n42: fun(h)                                         by part n40
+          n43: dom(h) = P                                     by part n40
+          n44: h in E -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))  by n4(h)
+          n45: accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))  by apply n44, n35
+          box b46a: let z
+            box b46b: assume n46:
+                z in accion(h, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+              n47: exists u, r:
+                  (tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                  and r in dom(h)) and z = tuple(accion(h, u), val(h, r))
+                  by apply prop_accion_elementos(h, z,
+                      sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))), n42, n46
+              box b48a: let u, r; assume n48:
+                  (tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                  and r in dom(h)) and z = tuple(accion(h, u), val(h, r))
+                n49: z = tuple(accion(h, u), val(h, r))       by part n48
+                n50: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                    -> (u in b and r in P) and P1(u, r)
+                    by n23(u, r)
+                n51a: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                    by part n48
+                n51: (u in b and r in P) and P1(u, r)         by apply n50, n51a
+                n52: (h in E and u in b) and r in P -> (P1(u, r) <-> P1(accion(h, u), val(h, r)))
+                    by n6(h, u, r)
+                n53a: u in b                                  by part n51
+                n53b: h in E and u in b                       by both n35, n53a
+                n53c: r in P                                  by part n51
+                n53d: (h in E and u in b) and r in P          by both n53b, n53c
+                n53e: P1(u, r)                                by part n51
+                n53: P1(accion(h, u), val(h, r))              by apply n52, n53d, n53e
+                n54: u in b                                   by n53a
+                n55: r in P                                   by n53c
+                n56: tuple(accion(h, u), empty) = tuple(accion(h, u), empty)  by refl
+                n57: u in b and tuple(accion(h, u), empty) = tuple(accion(h, u), empty)  by both n53a, n56
+                n58: exists y: y in b and tuple(accion(h, u), empty) = tuple(accion(h, y), empty)
+                    by witness u for n57
+                n59: tuple(accion(h, u), empty) in accion(h, prod(b, pair(empty, empty)))
+                    by apply lema_accion_en_nombres_con_vacio(P, R, h, tuple(accion(h, u), empty), b),
+                        n39, n58
+                n60: tuple(accion(h, u), empty) in prod(b, pair(empty, empty))  by rewrite n45, n59
+                n61: accion(h, u) in b and empty in pair(empty, empty)
+                    by apply prop_par_en_producto(b, pair(empty, empty), accion(h, u), empty), n60
+                n62a: app(h, P, P) and r in P                 by both n41, n53c
+                n62: val(h, r) in P                           by apply prop_aplicacion_valor(h, P, P, r), n62a
+                n63a: accion(h, u) in b                       by part n61
+                n63b: accion(h, u) in b and val(h, r) in P    by both n63a, n62
+                n63: (accion(h, u) in b and val(h, r) in P) and P1(accion(h, u), val(h, r))
+                    by both n63b, n53
+                n64: (accion(h, u) in b and val(h, r) in P) and P1(accion(h, u), val(h, r))
+                    -> tuple(accion(h, u), val(h, r)) in sep{w => exists y, p: w = tuple(y, p)
+                    and P1(y, p)}(prod(b, P))
+                    by n34(accion(h, u), val(h, r))
+                n65: tuple(accion(h, u), val(h, r)) in sep{w => exists y, p: w = tuple(y, p)
+                    and P1(y, p)}(prod(b, P))
+                    by apply n64, n63
+                n66: z in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                    by rewrite n49, n65
+              n67: z in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))  by obtain n47, b48a
+            box b68a: assume n68: z in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+              n69: z in prod(b, P) and (exists y, p: z = tuple(y, p) and P1(y, p))
+                  by apply prop_separacion_elementos{x => exists y, p: x = tuple(y, p)
+                      and P1(y, p)}(prod(b, P), z), n68
+              n70: z in prod(b, P)                            by part n69
+              n71: exists u, r: (u in b and r in P) and z = tuple(u, r)
+                  by apply prop_producto_elementos(b, P, z), n70
+              box b72a: let u, r; assume n72: (u in b and r in P) and z = tuple(u, r)
+                n73: u in b                                   by part n72
+                n74: r in P                                   by part n72
+                n75: z = tuple(u, r)                          by part n72
+                n76: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                    by rewrite n75, n68
+                n77: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                    -> (u in b and r in P) and P1(u, r)
+                    by n23(u, r)
+                n78: (u in b and r in P) and P1(u, r)         by apply n77, n76
+                n79: P1(u, r)                                 by part n78
+                n80: empty in pair(empty, empty)              by prop_unitario_pertenece(empty)
+                n81: u in b and empty in pair(empty, empty)   by both n73, n80
+                n82: tuple(u, empty) in prod(b, pair(empty, empty))
+                    by apply prop_par_en_producto(b, pair(empty, empty), u, empty), n81
+                n83: tuple(u, empty) in accion(h, prod(b, pair(empty, empty)))  by rewrite n45, n82
+                n84: exists y: y in b and tuple(u, empty) = tuple(accion(h, y), empty)
+                    by apply lema_accion_en_nombres_con_vacio(P, R, h, tuple(u, empty), b), n39, n83
+                n85: isomorfismo(h, P, R, P, R) and r in P    by both n38, n74
+                n86: exists p: p in P and r = val(h, p)       by apply lema_automorfismo_sobre(h, P, R, r), n85
+                box b87a: let v; assume n87: v in b and tuple(u, empty) = tuple(accion(h, v), empty)
+                  n88: v in b                                 by part n87
+                  n89: tuple(u, empty) = tuple(accion(h, v), empty)  by part n87
+                  n90: u = accion(h, v) and empty = empty
+                      by apply teo_par_ordenado(u, empty, accion(h, v), empty), n89
+                  n91: u = accion(h, v)                       by part n90
+                  box b92a: let q; assume n92: q in P and r = val(h, q)
+                    n93: q in P                               by part n92
+                    n94: r = val(h, q)                        by part n92
+                    n95a: P1(accion(h, v), r)                 by rewrite n91, n79
+                    n95: P1(accion(h, v), val(h, q))          by rewrite n94, n95a
+                    n96: (h in E and v in b) and q in P -> (P1(v, q) <-> P1(accion(h, v), val(h, q)))
+                        by n6(h, v, q)
+                    n97a: v in b and q in P                   by both n88, n93
+                    n97b: h in E and v in b                   by both n35, n88
+                    n97c: (h in E and v in b) and q in P      by both n97b, n93
+                    n97d: P1(v, q)                            by apply n96, n97c, n95
+                    n97: (v in b and q in P) and P1(v, q)     by both n97a, n97d
+                    n98: (v in b and q in P) and P1(v, q)
+                        -> tuple(v, q) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                        by n34(v, q)
+                    n99: tuple(v, q) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                        by apply n98, n97
+                    n100: q in dom(h)                         by rewrite n43, n93
+                    n101a: fun(h)
+                        and tuple(v, q) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                        by both n42, n99
+                    n101: (fun(h)
+                        and tuple(v, q) in sep{w => exists y, p: w = tuple(y, p)
+                        and P1(y, p)}(prod(b, P))) and q in dom(h)
+                        by both n101a, n100
+                    n102: tuple(accion(h, v), val(h, q)) in accion(h,
+                        sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+                        by apply lema_par_en_accion(h, v, q,
+                            sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))), n101
+                    n103a: tuple(u, val(h, q)) in accion(h,
+                        sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+                        by rewrite n91, n102
+                    n103b: tuple(u, r) in accion(h,
+                        sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+                        by rewrite n94, n103a
+                    n103: z in accion(h, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+                        by rewrite n75, n103b
+                  n104: z in accion(h, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+                      by obtain n86, b92a
+                n105: z in accion(h, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+                    by obtain n84, b87a
+              n106: z in accion(h, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+                  by obtain n71, b72a
+            n107: z in accion(h, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+                <-> z in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+                by iff b46b, b68a
+          n108: forall z: z in accion(h, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+              <-> z in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+              by intro b46a
+          n109: accion(h,
+              sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))) = sep{w => exists y, p:
+              w = tuple(y, p) and P1(y, p)}(prod(b, P))
+              by apply cor_igualdad_extensional(accion(h,
+                  sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))),
+                  sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))), n108
+        n110: h in E -> accion(h,
+            sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))) = sep{w => exists y, p:
+            w = tuple(y, p) and P1(y, p)}(prod(b, P))
+            by intro b35b
+      n111: forall h: h in E
+          -> accion(h,
+          sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))) = sep{w => exists y, p:
+          w = tuple(y, p) and P1(y, p)}(prod(b, P))
+          by intro b35a
+      n112: E in F and (forall h: h in E
+          -> accion(h,
+          sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))) = sep{w => exists y, p:
+          w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+          by both n3, n111
+      n113: exists E: E in F
+          and (forall h: h in E
+          -> accion(h,
+          sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))) = sep{w => exists y, p:
+          w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+          by witness E for n112
+      n114: nom_sim(F, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+          by apply def nom_sim(F, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))), n113
+      box b115a: let u, r
+        box b115b: assume n115:
+            tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+          n116: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+              -> (u in b and r in P) and P1(u, r)
+              by n23(u, r)
+          n117: u in b -> her_sim(F, u)                       by n5(u)
+          n118a: (u in b and r in P) and P1(u, r)             by apply n116, n115
+          n118b: u in b                                       by part n118a
+          n118: her_sim(F, u)                                 by apply n117, n118b
+        n119: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+            -> her_sim(F, u)
+            by intro b115b
+      n120: forall u, r: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+          -> her_sim(F, u)
+          by intro b115a
+      n121: nom_sim(F, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+          and (forall u, r: tuple(u, r) in sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))
+          -> her_sim(F, u))
+          by both n114, n120
+      n122: her_sim(F, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+          by apply prop_hs_introduccion(F,
+              sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P))), n121
+    n123: (((sis_sim(F, P, R) and E in F)
+        and (forall h: h in E -> accion(h, prod(b, pair(empty, empty))) = prod(b, pair(empty, empty))))
+        and (forall y: y in b -> her_sim(F, y)))
+        and (forall h, u, r: (h in E and u in b) and r in P -> (P1(u, r) <-> P1(accion(h, u), val(h, r))))
+        -> her_sim(F, sep{w => exists y, p: w = tuple(y, p) and P1(y, p)}(prod(b, P)))
+        by intro b1b
+qed by intro b1a

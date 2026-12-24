@@ -1,0 +1,27 @@
+# prop:dominacion-sobreyeccion
+# Proposición
+theorem prop_dominacion_sobreyeccion: forall A, B: dominado(A, B) and A != empty -> exists g: sobre(g, B, A)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: dominado(A, B) and A != empty
+      n2: dominado(A, B)                                      by part n1
+      n3: A != empty                                          by part n1
+      n4: exists f: app(f, A, B) and iny(f)                   by apply def dominado(A, B), n2
+      box b5a: let f; assume n5: app(f, A, B) and iny(f)
+        n6: app(f, A, B)                                      by part n5
+        n7: iny(f)                                            by part n5
+        n8a: app(f, A, B) and A != empty                      by both n6, n3
+        n8: iny(f) <-> exists g: app(g, B, A) and comp(g, f) = id(A)
+            by apply teo_inversas_laterales(f, A, B), n8a
+        n9: exists g: app(g, B, A) and comp(g, f) = id(A)     by apply n8, n7
+        box b10a: let g; assume n10: app(g, B, A) and comp(g, f) = id(A)
+          n11a: app(g, B, A)                                  by part n10
+          n11b: app(g, B, A) and app(f, A, B)                 by both n11a, n6
+          n11c: comp(g, f) = id(A)                            by part n10
+          n11d: (app(g, B, A) and app(f, A, B)) and comp(g, f) = id(A)  by both n11b, n11c
+          n11: sobre(g, B, A)                                 by apply prop_inversa_derecha_sobreyectiva(g, B, A, f), n11d
+          n12: exists g: sobre(g, B, A)                       by witness g for n11
+        n13: exists g: sobre(g, B, A)                         by obtain n9, b10a
+      n14: exists g: sobre(g, B, A)                           by obtain n4, b5a
+    n15: dominado(A, B) and A != empty -> exists g: sobre(g, B, A)  by intro b1b
+qed by intro b1a

@@ -1,0 +1,69 @@
+# lema:orden-inducido-estricto
+# Lema
+theorem lema_orden_inducido_estricto: forall g, B, A, R: app(g, B, A) and ord_estricto(R, A)
+    -> ord_estricto(ord_ind(R, g, B), B)
+proof
+  box b1a: let g, B, A, R
+    box b1b: assume n1: app(g, B, A) and ord_estricto(R, A)
+      n2: app(g, B, A)                                        by part n1
+      n3: ord_estricto(R, A)                                  by part n1
+      n4: (R subset prod(A, A) and irreflexiva(R, A)) and transitiva(R)  by apply def ord_estricto(R, A), n3
+      n5: irreflexiva(R, A)                                   by part n4
+      n6: forall a: a in A -> not tuple(a, a) in R            by apply def irreflexiva(R, A), n5
+      n7: transitiva(R)                                       by part n4
+      n8: forall a, b, c: tuple(a, b) in R and tuple(b, c) in R -> tuple(a, c) in R
+          by apply def transitiva(R), n7
+      box b9a: let x
+        box b9b: assume n9: x in B
+          n10a: app(g, B, A) and x in B                       by both n2, n9
+          n10: val(g, x) in A                                 by apply prop_aplicacion_valor(g, B, A, x), n10a
+          n11: val(g, x) in A -> not tuple(val(g, x), val(g, x)) in R  by n6(val(g, x))
+          n12: tuple(x, x) in ord_ind(R, g, B) <-> (x in B and x in B) and tuple(val(g, x), val(g, x)) in R
+              by prop_orden_inducido_par(x, x, R, g, B)
+          box b13a: assume n13a: tuple(x, x) in ord_ind(R, g, B)
+            n13b: (x in B and x in B) and tuple(val(g, x), val(g, x)) in R  by apply n12, n13a
+            n13c: tuple(val(g, x), val(g, x)) in R            by part n13b
+            n13d: false                                       by apply n11, n10, n13c
+          n13: not tuple(x, x) in ord_ind(R, g, B)            by intro b13a
+        n14: x in B -> not tuple(x, x) in ord_ind(R, g, B)    by intro b9b
+      n15: forall x: x in B -> not tuple(x, x) in ord_ind(R, g, B)  by intro b9a
+      n16: irreflexiva(ord_ind(R, g, B), B)                   by apply def irreflexiva(ord_ind(R, g, B), B), n15
+      box b17a: let x, y, z
+        box b17b: assume n17: tuple(x, y) in ord_ind(R, g, B) and tuple(y, z) in ord_ind(R, g, B)
+          n18: tuple(x, y) in ord_ind(R, g, B) <-> (x in B and y in B) and tuple(val(g, x), val(g, y)) in R
+              by prop_orden_inducido_par(x, y, R, g, B)
+          n19: tuple(y, z) in ord_ind(R, g, B) <-> (y in B and z in B) and tuple(val(g, y), val(g, z)) in R
+              by prop_orden_inducido_par(y, z, R, g, B)
+          n20: tuple(val(g, x), val(g, y)) in R and tuple(val(g, y), val(g, z)) in R
+              -> tuple(val(g, x), val(g, z)) in R
+              by n8(val(g, x), val(g, y), val(g, z))
+          n21: tuple(x, z) in ord_ind(R, g, B) <-> (x in B and z in B) and tuple(val(g, x), val(g, z)) in R
+              by prop_orden_inducido_par(x, z, R, g, B)
+          n22a: tuple(x, y) in ord_ind(R, g, B)               by part n17
+          n22b: tuple(y, z) in ord_ind(R, g, B)               by part n17
+          n22c: (x in B and y in B) and tuple(val(g, x), val(g, y)) in R  by apply n18, n22a
+          n22d: x in B                                        by part n22c
+          n22e: (y in B and z in B) and tuple(val(g, y), val(g, z)) in R  by apply n19, n22b
+          n22f: z in B                                        by part n22e
+          n22g: x in B and z in B                             by both n22d, n22f
+          n22h: tuple(val(g, x), val(g, y)) in R              by part n22c
+          n22i: tuple(val(g, y), val(g, z)) in R              by part n22e
+          n22j: tuple(val(g, x), val(g, y)) in R and tuple(val(g, y), val(g, z)) in R  by both n22h, n22i
+          n22k: tuple(val(g, x), val(g, z)) in R              by apply n20, n22j
+          n22l: (x in B and z in B) and tuple(val(g, x), val(g, z)) in R  by both n22g, n22k
+          n22: tuple(x, z) in ord_ind(R, g, B)                by apply n21, n22l
+        n23: tuple(x, y) in ord_ind(R, g, B) and tuple(y, z) in ord_ind(R, g, B)
+            -> tuple(x, z) in ord_ind(R, g, B)
+            by intro b17b
+      n24: forall x, y, z: tuple(x, y) in ord_ind(R, g, B) and tuple(y, z) in ord_ind(R, g, B)
+          -> tuple(x, z) in ord_ind(R, g, B)
+          by intro b17a
+      n25: transitiva(ord_ind(R, g, B))                       by apply def transitiva(ord_ind(R, g, B)), n24
+      n26: ord_ind(R, g, B) subset prod(B, B)                 by lema_orden_inducido_contenido(R, g, B)
+      n27a: ord_ind(R, g, B) subset prod(B, B) and irreflexiva(ord_ind(R, g, B), B)  by both n26, n16
+      n27: (ord_ind(R, g, B) subset prod(B, B) and irreflexiva(ord_ind(R, g, B), B))
+          and transitiva(ord_ind(R, g, B))
+          by both n27a, n25
+      n28: ord_estricto(ord_ind(R, g, B), B)                  by apply def ord_estricto(ord_ind(R, g, B), B), n27
+    n29: app(g, B, A) and ord_estricto(R, A) -> ord_estricto(ord_ind(R, g, B), B)  by intro b1b
+qed by intro b1a

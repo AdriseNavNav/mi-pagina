@@ -1,0 +1,49 @@
+# lema:particion-transitiva
+# Lema
+theorem lema_particion_transitiva: forall Pi, A: particion(Pi, A) -> transitiva(rel_part(Pi))
+proof
+  box b1a: let Pi, A
+    box b1b: assume n1: particion(Pi, A)
+      n2: (not empty in Pi and union(Pi) = A)
+          and (forall X, Y: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty)
+          by apply def particion(Pi, A), n1
+      n3: forall X, Y: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty  by part n2
+      box b4a: let a, b, c
+        box b4b: assume n4: tuple(a, b) in rel_part(Pi) and tuple(b, c) in rel_part(Pi)
+          n5: tuple(a, b) in rel_part(Pi)                     by part n4
+          n6: tuple(b, c) in rel_part(Pi)                     by part n4
+          n7: exists X: (X in Pi and a in X) and b in X       by apply prop_relacion_particion_par(Pi, a, b), n5
+          n8: exists Y: (Y in Pi and b in Y) and c in Y       by apply prop_relacion_particion_par(Pi, b, c), n6
+          box b9a: let X; assume n9: (X in Pi and a in X) and b in X
+            box b10a: let Y; assume n10: (Y in Pi and b in Y) and c in Y
+              n11: (X in Pi and Y in Pi) and X != Y -> cap(X, Y) = empty  by n3(X, Y)
+              n12: b in X                                     by part n9
+              n13: b in Y                                     by part n10
+              n14a: b in X and b in Y                         by both n12, n13
+              n14: b in cap(X, Y)                             by apply prop_interseccion_elementos(X, Y, b), n14a
+              n15: not b in empty                             by prop_vacio_sin_elementos(b)
+              box b16a: assume n16: X != Y
+                n17a: X in Pi                                 by part n9
+                n17b: Y in Pi                                 by part n10
+                n17c: X in Pi and Y in Pi                     by both n17a, n17b
+                n17d: (X in Pi and Y in Pi) and X != Y        by both n17c, n16
+                n17: cap(X, Y) = empty                        by apply n11, n17d
+                n18: b in empty                               by rewrite n17, n14
+                n19: false                                    by apply n15, n18
+              n20: X = Y                                      by contradiction b16a
+              n21: c in Y                                     by part n10
+              n22: c in X                                     by rewrite n20, n21
+              n23a: X in Pi and a in X                        by part n9
+              n23: (X in Pi and a in X) and c in X            by both n23a, n22
+              n24: exists Z: (Z in Pi and a in Z) and c in Z  by witness X for n23
+              n25: tuple(a, c) in rel_part(Pi)                by apply prop_relacion_particion_par(Pi, a, c), n24
+            n26: tuple(a, c) in rel_part(Pi)                  by obtain n8, b10a
+          n27: tuple(a, c) in rel_part(Pi)                    by obtain n7, b9a
+        n28: tuple(a, b) in rel_part(Pi) and tuple(b, c) in rel_part(Pi) -> tuple(a, c) in rel_part(Pi)
+            by intro b4b
+      n29: forall a, b, c: tuple(a, b) in rel_part(Pi) and tuple(b, c) in rel_part(Pi)
+          -> tuple(a, c) in rel_part(Pi)
+          by intro b4a
+      n30: transitiva(rel_part(Pi))                           by apply def transitiva(rel_part(Pi)), n29
+    n31: particion(Pi, A) -> transitiva(rel_part(Pi))         by intro b1b
+qed by intro b1a

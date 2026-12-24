@@ -1,0 +1,32 @@
+# teo:reemplazo-exacto
+# Teorema (Reemplazo, forma exacta)
+theorem teo_reemplazo_exacto[P(_, _)]: forall A: (forall x: x in A -> exists! y: P(x, y)) -> exists! B:
+    forall y: y in B <-> exists x: x in A and P(x, y)
+proof
+  box b1_16: let A
+    box b1_15: assume n1: forall x: x in A -> exists! y: P(x, y)
+      n2: (forall x: x in A -> exists! y: P(x, y)) -> exists b: forall x: x in A -> exists y: y in b
+          and P(x, y)
+          by Reem{x, y => P(x, y)}(A)
+      n3: exists b: forall x: x in A -> exists y: y in b and P(x, y)    by apply n2, n1
+      box b4_13: let b; assume n4: forall x: x in A -> exists y: y in b and P(x, y)
+        n5a: (forall x: x in A -> exists! y: P(x, y)) and (forall x: x in A -> exists y: y in b and P(x, y))
+            by both n1, n4
+        n5: forall x, y: x in A and P(x, y) -> y in b
+            by apply lema_reemplazo_cota{x, y => P(x, y)}(A, b), n5a
+        box b6_11: let y
+          box b6_10: assume n6: exists x: x in A and P(x, y)
+            box b7_9: let x; assume n7: x in A and P(x, y)
+              n8: x in A and P(x, y) -> y in b                by n5(x, y)
+              n9: y in b                                      by apply n8, n7
+            n10: y in b                                       by obtain n6, b7_9
+          n11: (exists x: x in A and P(x, y)) -> y in b       by intro b6_10
+        n12: forall y: (exists x: x in A and P(x, y)) -> y in b    by intro b6_11
+        n13: exists a: forall y: (exists x: x in A and P(x, y)) -> y in a    by witness b for n12
+      n14: exists a: forall y: (exists x: x in A and P(x, y)) -> y in a    by obtain n3, b4_13
+      n15: exists! B: forall y: y in B <-> exists x: x in A and P(x, y)
+          by apply teo_separacion_acotada{y => exists x: x in A and P(x, y)}, n14
+    n16: (forall x: x in A -> exists! y: P(x, y)) -> exists! B: forall y: y in B <-> exists x: x in A
+        and P(x, y)
+        by intro b1_15
+qed by intro b1_16

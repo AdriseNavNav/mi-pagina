@@ -1,0 +1,95 @@
+# lema:valor-fuera-de-un-finito
+# Lema
+theorem lema_valor_fuera_de_un_finito: forall G, e, f:
+    ((empty in G and finito(e)) and app(f, omega, valn(G, nom_filas))) and iny(f) -> exists k, n:
+    ((k in omega and n in omega) and not n in e) and val(f, k) = valn(G, nom_fila(n))
+proof
+  box b1a: let G, e, f
+    box b1b: assume n1: ((empty in G and finito(e)) and app(f, omega, valn(G, nom_filas))) and iny(f)
+      n2: empty in G                                          by part n1
+      n3: finito(e)                                           by part n1
+      n4: app(f, omega, valn(G, nom_filas))                   by part n1
+      n5: iny(f)                                              by part n1
+      n6: (fun(f) and dom(f) = omega) and im(f) subset valn(G, nom_filas)
+          by apply def app(f, omega, valn(G, nom_filas)), n4
+      n7: fun(f)                                              by part n6
+      n8: fun(f) and dom(f) = omega                           by part n6
+      n9: dom(f) = omega                                      by part n6
+      n10: app(f, omega, im(f))                               by apply lema_funcion_sobre_imagen(f, omega), n8
+      n11: app(f, omega, im(f)) and iny(f)                    by both n10, n5
+      n12: exists g: app(g, omega, im(f)) and iny(g)          by witness f for n11
+      box b13a: assume n13:
+          not (exists k, n: ((k in omega and n in omega) and not n in e)
+          and val(f, k) = valn(G, nom_fila(n)))
+        box b14a: let q
+          box b14b: assume n14: q in im(f)
+            n15: exists k: k in dom(f) and q = val(f, k)
+                by apply prop_imagen_funcion_elementos(f, q), n7, n14
+            box b16a: let k; assume n16: k in dom(f) and q = val(f, k)
+              n17: k in dom(f)                                by part n16
+              n18: q = val(f, k)                              by part n16
+              n19: k in omega                                 by rewrite n9, n17
+              n20a: app(f, omega, valn(G, nom_filas)) and k in omega  by both n4, n19
+              n20: val(f, k) in valn(G, nom_filas)
+                  by apply prop_aplicacion_valor(f, omega, valn(G, nom_filas), k), n20a
+              n21: exists n: n in omega and val(f, k) = valn(G, nom_fila(n))
+                  by apply prop_valor_del_conjunto_de_filas(G, val(f, k)), n2, n20
+              box b22a: let n; assume n22: n in omega and val(f, k) = valn(G, nom_fila(n))
+                n23: val(f, k) = valn(G, nom_fila(n))         by part n22
+                box b24a: assume n24: not n in e
+                  n25a: n in omega                            by part n22
+                  n25b: k in omega and n in omega             by both n19, n25a
+                  n25c: (k in omega and n in omega) and not n in e  by both n25b, n24
+                  n25: ((k in omega and n in omega) and not n in e) and val(f, k) = valn(G, nom_fila(n))
+                      by both n25c, n23
+                  n26: exists k, n: ((k in omega and n in omega) and not n in e)
+                      and val(f, k) = valn(G, nom_fila(n))
+                      by witness k, n for n25
+                  n27: false                                  by apply n13, n26
+                n28: n in e                                   by contradiction b24a
+                n29: q = valn(G, nom_fila(n))                 by rewrite n23, n18
+                n30: n in e and q = valn(G, nom_fila(n))      by both n28, n29
+                n31: exists r: r in e and q = valn(G, nom_fila(r))  by witness n for n30
+              n32: exists r: r in e and q = valn(G, nom_fila(r))  by obtain n21, b22a
+            n33: exists r: r in e and q = valn(G, nom_fila(r))  by obtain n15, b16a
+          n34: q in im(f) -> exists r: r in e and q = valn(G, nom_fila(r))  by intro b14b
+        n35: forall q: q in im(f) -> exists r: r in e and q = valn(G, nom_fila(r))  by intro b14a
+        n36: finito(e) and (forall q: q in im(f) -> exists r: r in e and q = valn(G, nom_fila(r)))
+            by both n3, n35
+        box b37a: assume n37a: finito(e)
+            and (forall q: q in im(f) -> exists r: r in e and q = valn(G, nom_fila(r)))
+          box b37b: let q
+            box b37c: assume n37b: q in im(f)
+              n37c: exists r: r in e and q = valn(G, nom_fila(r))  by apply n35(q), n37b
+              box b37d: let x; assume n37d: x in e and q = valn(G, nom_fila(x))
+                n37e: x in e                                  by part n37d
+                n37f: q = valn(G, nom_fila(x))                by part n37d
+                n37g: q = desc{x' => x' = valn(G, nom_fila(x))}(G)
+                    by rewrite aux_desc_termino(G, valn(G, nom_fila(x))), n37f
+                n37h: x in e and q = desc{x' => x' = valn(G, nom_fila(x))}(G)  by both n37e, n37g
+                n37i: exists x: x in e and q = desc{x' => x' = valn(G, nom_fila(x))}(G)
+                    by witness x for n37h
+              n37j: exists x: x in e and q = desc{x' => x' = valn(G, nom_fila(x))}(G)  by obtain n37c, b37d
+            n37k: q in im(f) -> exists x: x in e and q = desc{x' => x' = valn(G, nom_fila(x))}(G)
+                by intro b37c
+          n37l: forall q: q in im(f) -> exists x: x in e and q = desc{x' => x' = valn(G, nom_fila(x))}(G)
+              by intro b37b
+          n37m: finito(e)
+              and (forall q: q in im(f) -> exists x: x in e
+              and q = desc{x' => x' = valn(G, nom_fila(x))}(G))
+              by both n3, n37l
+          n37n: finito(im(f))
+              by apply lema_finito_por_termino{x, y => y = valn(G, nom_fila(x))}(G, e, im(f)), n37m
+        n37o: finito(e) and (forall q: q in im(f) -> exists r: r in e and q = valn(G, nom_fila(r)))
+            -> finito(im(f))
+            by intro b37a
+        n37: finito(im(f))                                    by apply n37o, n36
+        n38: not dominado(omega, im(f))                       by apply lema_finito_no_domina_omega(im(f)), n37
+        n39: dominado(omega, im(f))                           by apply def dominado(omega, im(f)), n12
+        n40: false                                            by apply n38, n39
+      n41: exists k, n: ((k in omega and n in omega) and not n in e) and val(f, k) = valn(G, nom_fila(n))
+          by contradiction b13a
+    n42: ((empty in G and finito(e)) and app(f, omega, valn(G, nom_filas))) and iny(f) -> exists k, n:
+        ((k in omega and n in omega) and not n in e) and val(f, k) = valn(G, nom_fila(n))
+        by intro b1b
+qed by intro b1a

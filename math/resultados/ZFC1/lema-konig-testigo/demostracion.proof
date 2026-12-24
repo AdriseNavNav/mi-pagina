@@ -1,0 +1,85 @@
+# lema:konig-testigo
+# Lema
+theorem lema_konig_testigo: forall K, L, p:
+    (((fun(K) and fun(L)) and dom(K) = dom(L))
+    and (forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i))) and val(K, i) < val(L, i)))
+    and p in suma_fam(K) -> exists g: g in prod_gen(L)
+    and (val(g, seg(p)) = pri(p) and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j)))
+proof
+  box b1a: let K, L, p
+    box b1b: assume n1:
+        (((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i)))
+        and val(K, i) < val(L, i))) and p in suma_fam(K)
+      n2: fun(L)                                              by part n1
+      n3: dom(K) = dom(L)                                     by part n1
+      n4: forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i))) and val(K, i) < val(L, i)
+          by part n1
+      n5: p in suma_fam(K)                                    by part n1
+      n6: (p = tuple(pri(p), seg(p)) and seg(p) in dom(K)) and pri(p) in val(K, seg(p))
+          by apply lema_suma_familia_elemento(p, K), n5
+      n7: seg(p) in dom(K)                                    by part n6
+      n8: pri(p) in val(K, seg(p))                            by part n6
+      n9: exists g: ((fun(g) and dom(g) = dom(K)) and val(g, seg(p)) = pri(p))
+          and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))
+          by apply lema_funcion_modificada(seg(p), K, pri(p)), n7
+      box b10a: let g; assume n10: ((fun(g) and dom(g) = dom(K)) and val(g, seg(p)) = pri(p))
+          and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))
+        n11: fun(g)                                           by part n10
+        n12: dom(g) = dom(K)                                  by part n10
+        n13: val(g, seg(p)) = pri(p)                          by part n10
+        n14: forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j)  by part n10
+        n15: dom(g) = dom(L)                                  by rewrite n12, n3
+        box b16a: let i
+          box b16b: assume n16: i in dom(L)
+            n17: i in dom(K)                                  by rewrite n3, n16
+            n18: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i))) and val(K, i) < val(L, i)
+                by n4(i)
+            n19a: (ordinal(val(K, i)) and cardinal(val(L, i))) and val(K, i) < val(L, i)  by apply n18, n17
+            n19: ordinal(val(K, i))                           by part n19a
+            n20: cardinal(val(L, i))                          by part n19a
+            n21: val(K, i) < val(L, i)                        by part n19a
+            box b22a: assume n22: i = seg(p)
+              n23: val(g, i) = pri(p)                         by rewrite n22, n13
+              n24a: val(g, i) in val(K, seg(p))               by rewrite n23, n8
+              n24: val(g, i) in val(K, i)                     by rewrite n22, n24a
+              n25a: ordinal(val(K, i)) and val(g, i) in val(K, i)  by both n19, n24
+              n25: ordinal(val(g, i))                         by apply lem_elemento_ordinal(val(K, i), val(g, i)), n25a
+              n26a: val(g, i) < val(K, i)                     by apply def <(val(g, i), val(K, i)), n24
+              n26b: ordinal(val(L, i))                        by apply prop_cardinal_es_ordinal(val(L, i)), n20
+              n26c: val(g, i) < val(L, i)
+                  by apply aux_odn_tr(val(L, i), val(g, i), val(K, i)), n26b, n26a, n21
+              n26: val(g, i) in val(L, i)                     by apply def <(val(g, i), val(L, i)), n26c
+            box b27a: assume n27: i != seg(p)
+              n28: i in dom(K) and i != seg(p) -> val(g, i) = val(K, i)  by n14(i)
+              n29a: i in dom(K) and i != seg(p)               by both n17, n27
+              n29: val(g, i) = val(K, i)                      by apply n28, n29a
+              n30: val(K, i) in val(L, i)                     by apply def <(val(K, i), val(L, i)), n21
+              n31: val(g, i) in val(L, i)                     by rewrite n29, n30
+            n32: i = seg(p) or i != seg(p)                    by ej_tercio_excluso{i = seg(p)}
+            n33: val(g, i) in val(L, i)                       by cases n32, b22a, b27a
+          n34: i in dom(L) -> val(g, i) in val(L, i)          by intro b16b
+        n35: forall i: i in dom(L) -> val(g, i) in val(L, i)  by intro b16a
+        n36a: fun(g) and dom(g) = dom(L)                      by both n11, n15
+        n36: (fun(g) and dom(g) = dom(L)) and (forall i: i in dom(L) -> val(g, i) in val(L, i))
+            by both n36a, n35
+        n37: g in prod_gen(L)                                 by apply prop_producto_general_elementos(L, g), n2, n36
+        n38a: val(g, seg(p)) = pri(p) and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))
+            by both n13, n14
+        n38: g in prod_gen(L)
+            and (val(g, seg(p)) = pri(p)
+            and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j)))
+            by both n37, n38a
+        n39: exists g: g in prod_gen(L)
+            and (val(g, seg(p)) = pri(p)
+            and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j)))
+            by witness g for n38
+      n40: exists g: g in prod_gen(L)
+          and (val(g, seg(p)) = pri(p) and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j)))
+          by obtain n9, b10a
+    n41: (((fun(K) and fun(L)) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i)))
+        and val(K, i) < val(L, i))) and p in suma_fam(K) -> exists g: g in prod_gen(L)
+        and (val(g, seg(p)) = pri(p) and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j)))
+        by intro b1b
+qed by intro b1a

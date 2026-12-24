@@ -1,0 +1,66 @@
+# prop:acotada-sucesiones-finitas
+# Proposición
+theorem prop_acotada_sucesiones_finitas: forall A, z: z = finseq(A)
+    <-> (forall s: s in z -> exists n: n in omega and app(s, n, A))
+    and (empty in z and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z))
+proof
+  box b1a: let A, z
+    box b1b: assume n1: z = finseq(A)
+      box b2a: let s
+        box b2b: assume n2: s in z
+          n3: s in finseq(A)                                  by rewrite n1, n2
+          n4: exists n: n in omega and app(s, n, A)           by apply prop_sucesiones_finitas_elementos(s, A), n3
+        n5: s in z -> exists n: n in omega and app(s, n, A)   by intro b2b
+        box b6a: assume n6: s in z
+          n7: s in finseq(A)                                  by rewrite n1, n6
+          box b8a: let x
+            box b8b: assume n8: x in A
+              n9a: s in finseq(A) and x in A                  by both n7, n8
+              n9: anadir(s, x) in finseq(A)                   by apply prop_anadir_sucesion(s, A, x), n9a
+              n10: anadir(s, x) in z                          by rewrite n1, n9
+            n11: x in A -> anadir(s, x) in z                  by intro b8b
+          n12: forall x: x in A -> anadir(s, x) in z          by intro b8a
+        n13: s in z -> forall x: x in A -> anadir(s, x) in z  by intro b6a
+        n14: (s in z -> exists n: n in omega and app(s, n, A))
+            and (s in z -> forall x: x in A -> anadir(s, x) in z)
+            by both n5, n13
+      n15: forall s: (s in z -> exists n: n in omega and app(s, n, A))
+          and (s in z -> forall x: x in A -> anadir(s, x) in z)
+          by intro b2a
+      box b16a: let s
+        n16: (s in z -> exists n: n in omega and app(s, n, A))
+            and (s in z -> forall x: x in A -> anadir(s, x) in z)
+            by n15(s)
+        n17: s in z -> exists n: n in omega and app(s, n, A)  by part n16
+      n18: forall s: s in z -> exists n: n in omega and app(s, n, A)  by intro b16a
+      box b19a: let s
+        n19: (s in z -> exists n: n in omega and app(s, n, A))
+            and (s in z -> forall x: x in A -> anadir(s, x) in z)
+            by n15(s)
+        n20: s in z -> forall x: x in A -> anadir(s, x) in z  by part n19
+      n21: forall s: s in z -> forall x: x in A -> anadir(s, x) in z  by intro b19a
+      n22: empty in finseq(A)                                 by lema_sucesion_vacia(A)
+      n23: empty in z                                         by rewrite n1, n22
+      n24a: empty in z and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z)  by both n23, n21
+      n24: (forall s: s in z -> exists n: n in omega and app(s, n, A))
+          and (empty in z and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z))
+          by both n18, n24a
+    box b25a: assume n25: (forall s: s in z -> exists n: n in omega and app(s, n, A))
+        and (empty in z and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z))
+      n26: forall s: s in z -> exists n: n in omega and app(s, n, A)  by part n25
+      n27: empty in z and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z)  by part n25
+      n28: finseq(A) subset z                                 by apply lema_sucesiones_minimas(z, A), n27
+      box b29a: let s
+        box b29b: assume n29: s in z
+          n30: s in z -> exists n: n in omega and app(s, n, A)  by n26(s)
+          n31: exists n: n in omega and app(s, n, A)          by apply n30, n29
+          n32: s in finseq(A)                                 by apply prop_sucesiones_finitas_elementos(s, A), n31
+        n33: s in z -> s in finseq(A)                         by intro b29b
+      n34: forall s: s in z -> s in finseq(A)                 by intro b29a
+      n35: z subset finseq(A)                                 by apply def subset(z, finseq(A)), n34
+      n36a: z subset finseq(A) and finseq(A) subset z         by both n35, n28
+      n36: z = finseq(A)                                      by apply teo_doble_inclusion(z, finseq(A)), n36a
+    n37: z = finseq(A) <-> (forall s: s in z -> exists n: n in omega and app(s, n, A))
+        and (empty in z and (forall s: s in z -> forall x: x in A -> anadir(s, x) in z))
+        by iff b1b, b25a
+qed by intro b1a

@@ -1,0 +1,38 @@
+# prop:suma-ordinal-natural
+# Proposición
+theorem prop_suma_ordinal_natural: forall m, n: m in omega and n in omega -> suma_ord(m, n) = m + n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m in omega and n in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: suma_ord(m, 0) = m                                  by prop_suma_ordinal_cero(m)
+      n5: m + 0 = m                                           by apply teo_suma_cero(m), n2
+      n6: suma_ord(m, 0) = m + 0                              by rewrite n5, n4
+      box b7a: let k
+        box b7b: assume n7: k in omega and suma_ord(m, k) = m + k
+          n8: k in omega                                      by part n7
+          n9: suma_ord(m, k) = m + k                          by part n7
+          n10: ordinal(k)                                     by apply prop_natural_ordinal(k), n8
+          n11: suma_ord(m, suc(k)) = suc(suma_ord(m, k))      by apply prop_suma_ordinal_sucesor(k, m), n10
+          n12a: m in omega and k in omega                     by both n2, n8
+          n12: m + suc(k) = suc(m + k)                        by apply teo_suma_sucesor(m, k), n12a
+          n13a: suma_ord(m, suc(k)) = suc(m + k)              by rewrite n9, n11
+          n13: suma_ord(m, suc(k)) = m + suc(k)               by rewrite n12, n13a
+        n14: k in omega and suma_ord(m, k) = m + k -> suma_ord(m, suc(k)) = m + suc(k)  by intro b7b
+        box b15a: assume n15a: k in omega
+          box b15b: assume n15b: suma_ord(m, k) = m + k
+            n15c: k in omega and suma_ord(m, k) = m + k       by both n15a, n15b
+            n15d: suma_ord(m, suc(k)) = m + suc(k)            by apply n14, n15c
+          n15e: suma_ord(m, k) = m + k -> suma_ord(m, suc(k)) = m + suc(k)  by intro b15b
+        n15: k in omega -> suma_ord(m, k) = m + k -> suma_ord(m, suc(k)) = m + suc(k)  by intro b15a
+      n16: forall k: k in omega -> suma_ord(m, k) = m + k -> suma_ord(m, suc(k)) = m + suc(k)  by intro b7a
+      n17a: suma_ord(m, 0) = m + 0
+          and (forall k: k in omega -> suma_ord(m, k) = m + k -> suma_ord(m, suc(k)) = m + suc(k))
+          by both n6, n16
+      n17: forall k: k in omega -> suma_ord(m, k) = m + k
+          by apply cor_induccion_esquema{x => suma_ord(m, x) = m + x}, n17a
+      n18: n in omega -> suma_ord(m, n) = m + n               by n17(n)
+      n19: suma_ord(m, n) = m + n                             by apply n18, n3
+    n20: m in omega and n in omega -> suma_ord(m, n) = m + n  by intro b1b
+qed by intro b1a

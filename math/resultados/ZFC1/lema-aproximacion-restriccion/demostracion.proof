@@ -1,0 +1,54 @@
+# lema:aproximacion-restriccion
+# Lema
+theorem lema_aproximacion_restriccion[P(_, _)]: forall gamma, h, delta:
+    (ordinal(gamma)
+    and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+    and gamma subset delta -> (fun(restr(h, gamma)) and dom(restr(h, gamma)) = gamma)
+    and (forall xi: xi in gamma -> P(restr(restr(h, gamma), xi), val(restr(h, gamma), xi)))
+proof
+  box b1a: let gamma, h, delta
+    box b1b: assume n1:
+        (ordinal(gamma)
+        and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+        and gamma subset delta
+      n2: (fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))
+          by part n1
+      n3: gamma subset delta                                  by part n1
+      n4: fun(h)                                              by part n1
+      n5: dom(h) = delta                                      by part n1
+      n6: forall xi: xi in delta -> P(restr(h, xi), val(h, xi))  by part n1
+      n7: fun(restr(h, gamma))                                by apply prop_restriccion_funcion(h, gamma), n4
+      n8: gamma subset dom(h)                                 by rewrite n5, n3
+      n9: dom(restr(h, gamma)) = gamma                        by apply lema_restriccion_dominio_parte(gamma, h), n8
+      n10: forall z: z in gamma -> z in delta                 by apply def subset(gamma, delta), n3
+      box b11a: let beta
+        box b11b: assume n11: beta in gamma
+          n12: beta in gamma -> beta in delta                 by n10(beta)
+          n13: beta in delta                                  by apply n12, n11
+          n14: beta in delta -> P(restr(h, beta), val(h, beta))  by n6(beta)
+          n15: P(restr(h, beta), val(h, beta))                by apply n14, n13
+          n16: beta in dom(h)                                 by rewrite n5, n13
+          n17a: fun(h) and beta in dom(h)                     by both n4, n16
+          n17: (fun(h) and beta in dom(h)) and beta in gamma  by both n17a, n11
+          n18: val(restr(h, gamma), beta) = val(h, beta)
+              by apply prop_restriccion_valor(h, beta, gamma), n17
+          n19a: beta < gamma                                  by apply def <(beta, gamma), n11
+          n19b: beta <= gamma                                 by apply aux_ord_md(beta, gamma), n19a
+          n19c: ordinal(gamma)                                by part n1
+          n19: beta subset gamma                              by apply aux_odn_dsub(gamma, beta), n19c, n19b
+          n20: restr(restr(h, gamma), beta) = restr(h, beta)
+              by apply lema_restriccion_iterada(beta, gamma, h), n19
+          n21a: P(restr(restr(h, gamma), beta), val(h, beta))  by rewrite n20, n15
+          n21: P(restr(restr(h, gamma), beta), val(restr(h, gamma), beta))  by rewrite n18, n21a
+        n22: beta in gamma -> P(restr(restr(h, gamma), beta), val(restr(h, gamma), beta))  by intro b11b
+      n23: forall xi: xi in gamma -> P(restr(restr(h, gamma), xi), val(restr(h, gamma), xi))  by intro b11a
+      n24a: fun(restr(h, gamma)) and dom(restr(h, gamma)) = gamma  by both n7, n9
+      n24: (fun(restr(h, gamma)) and dom(restr(h, gamma)) = gamma)
+          and (forall xi: xi in gamma -> P(restr(restr(h, gamma), xi), val(restr(h, gamma), xi)))
+          by both n24a, n23
+    n25: (ordinal(gamma)
+        and ((fun(h) and dom(h) = delta) and (forall xi: xi in delta -> P(restr(h, xi), val(h, xi)))))
+        and gamma subset delta -> (fun(restr(h, gamma)) and dom(restr(h, gamma)) = gamma)
+        and (forall xi: xi in gamma -> P(restr(restr(h, gamma), xi), val(restr(h, gamma), xi)))
+        by intro b1b
+qed by intro b1a

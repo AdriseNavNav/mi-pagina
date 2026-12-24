@@ -1,0 +1,96 @@
+# prop:potencia-anillo-potencia
+# Proposición (Potencia de una potencia)
+theorem prop_potencia_anillo_potencia: forall A, mas_A, por_A, cero_A, uno_A, x, m:
+    (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and m in omega -> forall n: n in omega
+    -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, x, m
+    box b1b: assume n1: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and m in omega
+      n2: m in omega                                          by part n1
+      n3a: anillo(A, mas_A, por_A, cero_A, uno_A) and x in A  by part n1
+      n3: pot(A, por_A, uno_A, x, 0) = uno_A
+          by apply prop_potencia_anillo_cero(A, mas_A, por_A, cero_A, uno_A, x), n3a
+      n4: m * 0 = 0                                           by apply teo_producto_cero(m), n2
+      n5a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n5b: pot(A, por_A, uno_A, x, m) in A
+          by apply prop_potencia_en_anillo(A, mas_A, por_A, cero_A, uno_A, x, m), n1
+      n5c: anillo(A, mas_A, por_A, cero_A, uno_A) and pot(A, por_A, uno_A, x, m) in A  by both n5a, n5b
+      n5: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), 0) = uno_A
+          by apply prop_potencia_anillo_cero(A, mas_A, por_A, cero_A, uno_A, pot(A, por_A, uno_A, x, m)),
+              n5c
+      n6a: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), 0) = pot(A, por_A, uno_A, x, 0)
+          by rewrite n3, n5
+      n6: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), 0) = pot(A, por_A, uno_A, x, m * 0)
+          by rewrite n4, n6a
+      box b7a: let n
+        box b7b: assume n7: n in omega
+            and pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+          n8: n in omega                                      by part n7
+          n9: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+              by part n7
+          n10a: m in omega and n in omega                     by both n2, n8
+          n10: m * suc(n) = m * n + m                         by apply teo_producto_sucesor(m, n), n10a
+          n11a: (anillo(A, mas_A, por_A, cero_A, uno_A) and pot(A, por_A, uno_A, x, m) in A) and n in omega
+              by both n5c, n8
+          n11: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = val(por_A,
+              tuple(pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n), pot(A, por_A, uno_A, x, m)))
+              by apply prop_potencia_anillo_sucesor(A, mas_A, por_A, cero_A, uno_A,
+                  pot(A, por_A, uno_A, x, m), n), n11a
+          n12a: m * n in omega                                by apply prop_producto_en_omega(m, n), n10a
+          n12b: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and m * n in omega  by both n3a, n12a
+          n12c: forall n': n' in omega
+              -> pot(A, por_A, uno_A, x, m * n + n') = val(por_A,
+              tuple(pot(A, por_A, uno_A, x, m * n), pot(A, por_A, uno_A, x, n')))
+              by apply prop_potencia_anillo_suma(A, mas_A, por_A, cero_A, uno_A, x, m * n), n12b
+          n12: pot(A, por_A, uno_A, x, m * n + m) = val(por_A,
+              tuple(pot(A, por_A, uno_A, x, m * n), pot(A, por_A, uno_A, x, m)))
+              by apply n12c(m), n2
+          n13a: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = val(por_A,
+              tuple(pot(A, por_A, uno_A, x, m * n), pot(A, por_A, uno_A, x, m)))
+              by rewrite n9, n11
+          n13b: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = pot(A, por_A, uno_A, x,
+              m * n + m)
+              by rewrite n12, n13a
+          n13: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = pot(A, por_A, uno_A, x,
+              m * suc(n))
+              by rewrite n10, n13b
+        n14: n in omega
+            and pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+            -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = pot(A, por_A, uno_A, x,
+            m * suc(n))
+            by intro b7b
+        box b15a: assume n15a: n in omega
+          box b15b: assume n15b:
+              pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+            n15c: n in omega
+                and pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+                by both n15a, n15b
+            n15d: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = pot(A, por_A, uno_A, x,
+                m * suc(n))
+                by apply n14, n15c
+          n15e: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+              -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = pot(A, por_A, uno_A, x,
+              m * suc(n))
+              by intro b15b
+        n15: n in omega
+            -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+            -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = pot(A, por_A, uno_A, x,
+            m * suc(n))
+            by intro b15a
+      n16: forall n: n in omega
+          -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+          -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = pot(A, por_A, uno_A, x, m * suc(n))
+          by intro b7a
+      n17a: pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), 0) = pot(A, por_A, uno_A, x, m * 0)
+          and (forall n: n in omega
+          -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+          -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), suc(n)) = pot(A, por_A, uno_A, x, m * suc(n)))
+          by both n6, n16
+      n17: forall n: n in omega
+          -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+          by apply cor_induccion_esquema{x' => pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m),
+              x') = pot(A, por_A, uno_A, x, m * x')}, n17a
+    n18: (anillo(A, mas_A, por_A, cero_A, uno_A) and x in A) and m in omega -> forall n: n in omega
+        -> pot(A, por_A, uno_A, pot(A, por_A, uno_A, x, m), n) = pot(A, por_A, uno_A, x, m * n)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,84 @@
+# teo:cambio-base-composicion
+# Teorema (Composición de cambios de base)
+theorem teo_cambio_base_composicion: forall b, a, n, d:
+    (((b in omega and 1 < b) and a in omega) and b <= a) and n in omega
+    -> cam_base(a, d, cam_base(b, a, n)) = cam_base(b, d, n)
+proof
+  box b1a: let b, a, n, d
+    box b1b: assume n1: (((b in omega and 1 < b) and a in omega) and b <= a) and n in omega
+      n2: ((b in omega and 1 < b) and a in omega) and b <= a  by part n1
+      n3: n in omega                                          by part n1
+      n4: b in omega and 1 < b                                by part n1
+      n5: b in omega                                          by part n1
+      n6: 1 < b                                               by part n1
+      n7: a in omega                                          by part n1
+      n8: b <= a                                              by part n1
+      n9: ordinal(b)                                          by apply prop_natural_ordinal(b), n5
+      n10: ordinal(a)                                         by apply prop_natural_ordinal(a), n7
+      n11: 1 < a                                              by apply aux_nat_tr_dm(a, 1, b), n7, n6, n8
+      n12a: ordinal(b) and 1 < b                              by both n9, n6
+      n12: cam_base(b, a, 0) = 0                              by apply prop_cambio_base_cero(b, a), n12a
+      n13a: ordinal(a) and 1 < a                              by both n10, n11
+      n13: cam_base(a, d, 0) = 0                              by apply prop_cambio_base_cero(a, d), n13a
+      n14: cam_base(b, d, 0) = 0                              by apply prop_cambio_base_cero(b, d), n12a
+      n15a: cam_base(a, d, cam_base(b, a, 0)) = 0             by rewrite n12, n13
+      n15: cam_base(a, d, cam_base(b, a, 0)) = cam_base(b, d, 0)  by rewrite n14, n15a
+      box b16a: let e, c, r
+        box b16b: assume n16:
+            (((e in omega and r in omega) and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+            and cam_base(a, d, cam_base(b, a, e)) = cam_base(b, d, e))
+            and cam_base(a, d, cam_base(b, a, r)) = cam_base(b, d, r)
+          n17a: e in omega                                    by part n16
+          n17b: (((b in omega and 1 < b) and a in omega) and b <= a) and e in omega  by both n2, n17a
+          n17c: r in omega                                    by part n16
+          n17d: ((((b in omega and 1 < b) and a in omega) and b <= a) and e in omega) and r in omega
+              by both n17b, n17c
+          n17e: ((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)  by part n16
+          n17f: (((((b in omega and 1 < b) and a in omega) and b <= a) and e in omega) and r in omega)
+              and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e))
+              by both n17d, n17e
+          n17g: cam_base(a, d, cam_base(b, a, e)) = cam_base(b, d, e)  by part n16
+          n17h: ((((((b in omega and 1 < b) and a in omega) and b <= a) and e in omega) and r in omega)
+              and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+              and cam_base(a, d, cam_base(b, a, e)) = cam_base(b, d, e)
+              by both n17f, n17g
+          n17i: cam_base(a, d, cam_base(b, a, r)) = cam_base(b, d, r)  by part n16
+          n17j: (((((((b in omega and 1 < b) and a in omega) and b <= a) and e in omega) and r in omega)
+              and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+              and cam_base(a, d, cam_base(b, a, e)) = cam_base(b, d, e))
+              and cam_base(a, d, cam_base(b, a, r)) = cam_base(b, d, r)
+              by both n17h, n17i
+          n17: cam_base(a, d, cam_base(b, a, suma_ord(prod_ord(pot_ord(b, e), c), r))) = cam_base(b, d,
+              suma_ord(prod_ord(pot_ord(b, e), c), r))
+              by apply lema_cambio_base_composicion_paso(b, a, e, r, c, d), n17j
+        n18: (((e in omega and r in omega) and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+            and cam_base(a, d, cam_base(b, a, e)) = cam_base(b, d, e))
+            and cam_base(a, d, cam_base(b, a, r)) = cam_base(b, d, r)
+            -> cam_base(a, d, cam_base(b, a, suma_ord(prod_ord(pot_ord(b, e), c), r))) = cam_base(b, d,
+            suma_ord(prod_ord(pot_ord(b, e), c), r))
+            by intro b16b
+      n19: forall e, c, r:
+          (((e in omega and r in omega) and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+          and cam_base(a, d, cam_base(b, a, e)) = cam_base(b, d, e))
+          and cam_base(a, d, cam_base(b, a, r)) = cam_base(b, d, r)
+          -> cam_base(a, d, cam_base(b, a, suma_ord(prod_ord(pot_ord(b, e), c), r))) = cam_base(b, d,
+          suma_ord(prod_ord(pot_ord(b, e), c), r))
+          by intro b16a
+      n20a: (b in omega and 1 < b) and cam_base(a, d, cam_base(b, a, 0)) = cam_base(b, d, 0)
+          by both n4, n15
+      n20b: ((b in omega and 1 < b) and cam_base(a, d, cam_base(b, a, 0)) = cam_base(b, d, 0))
+          and (forall e, c, r:
+          (((e in omega and r in omega) and (((ordinal(e) and 0 < c) and c < b) and r < pot_ord(b, e)))
+          and cam_base(a, d, cam_base(b, a, e)) = cam_base(b, d, e))
+          and cam_base(a, d, cam_base(b, a, r)) = cam_base(b, d, r)
+          -> cam_base(a, d, cam_base(b, a, suma_ord(prod_ord(pot_ord(b, e), c), r))) = cam_base(b, d,
+          suma_ord(prod_ord(pot_ord(b, e), c), r)))
+          by both n20a, n19
+      n20: forall n: n in omega -> cam_base(a, d, cam_base(b, a, n)) = cam_base(b, d, n)
+          by apply teo_induccion_base{x => cam_base(a, d, cam_base(b, a, x)) = cam_base(b, d, x)}(b), n20b
+      n21: n in omega -> cam_base(a, d, cam_base(b, a, n)) = cam_base(b, d, n)  by n20(n)
+      n22: cam_base(a, d, cam_base(b, a, n)) = cam_base(b, d, n)  by apply n21, n3
+    n23: (((b in omega and 1 < b) and a in omega) and b <= a) and n in omega
+        -> cam_base(a, d, cam_base(b, a, n)) = cam_base(b, d, n)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,70 @@
+# lema:correspondencia-equipotencia
+# Lema
+theorem lema_correspondencia_equipotencia[P(_, _)]: forall A, B:
+    (((forall x: x in A -> exists y: y in B and P(x, y))
+    and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z))
+    and (forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z))
+    and (forall y: y in B -> exists x: x in A and P(x, y)) -> equip(A, B)
+proof
+  box b1a: let A, B
+    box b1b: assume n1:
+        (((forall x: x in A -> exists y: y in B and P(x, y))
+        and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z))
+        and (forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z))
+        and (forall y: y in B -> exists x: x in A and P(x, y))
+      n2: (forall x: x in A -> exists y: y in B and P(x, y))
+          and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z)
+          by part n1
+      n3: forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z  by part n1
+      n4: forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z  by part n1
+      n5: forall y: y in B -> exists x: x in A and P(x, y)    by part n1
+      n6: exists f: app(f, A, B) and (forall x: x in A -> P(x, val(f, x)))
+          by apply lema_correspondencia_funcion{x, y => P(x, y)}(A, B), n2
+      box b7a: let f; assume n7: app(f, A, B) and (forall x: x in A -> P(x, val(f, x)))
+        n8: app(f, A, B)                                      by part n7
+        n9: forall x: x in A -> P(x, val(f, x))               by part n7
+        n10a: (forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+            and app(f, A, B)
+            by both n4, n8
+        n10b: ((forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+            and app(f, A, B)) and (forall x: x in A -> P(x, val(f, x)))
+            by both n10a, n9
+        n10: iny(f)                                           by apply lema_correspondencia_valores_distintos{x, y => P(x, y)}(A, B, f), n10b
+        box b11a: let y
+          box b11b: assume n11: y in B
+            n12: y in B -> exists x: x in A and P(x, y)       by n5(y)
+            n13: exists x: x in A and P(x, y)                 by apply n12, n11
+            box b14a: let x; assume n14: x in A and P(x, y)
+              n15: x in A                                     by part n14
+              n16: x in A -> P(x, val(f, x))                  by n9(x)
+              n17a: app(f, A, B) and x in A                   by both n8, n15
+              n17: val(f, x) in B                             by apply prop_aplicacion_valor(f, A, B, x), n17a
+              n18: (((x in A and val(f, x) in B) and y in B) and P(x, val(f, x))) and P(x, y)
+                  -> val(f, x) = y
+                  by n3(x, val(f, x), y)
+              n19a: x in A and val(f, x) in B                 by both n15, n17
+              n19b: (x in A and val(f, x) in B) and y in B    by both n19a, n11
+              n19c: P(x, val(f, x))                           by apply n16, n15
+              n19d: ((x in A and val(f, x) in B) and y in B) and P(x, val(f, x))  by both n19b, n19c
+              n19e: P(x, y)                                   by part n14
+              n19f: (((x in A and val(f, x) in B) and y in B) and P(x, val(f, x))) and P(x, y)
+                  by both n19d, n19e
+              n19: val(f, x) = y                              by apply n18, n19f
+              n20: x in A and val(f, x) = y                   by both n15, n19
+              n21: exists x: x in A and val(f, x) = y         by witness x for n20
+            n22: exists x: x in A and val(f, x) = y           by obtain n13, b14a
+          n23: y in B -> exists x: x in A and val(f, x) = y   by intro b11b
+        n24: forall y: y in B -> exists x: x in A and val(f, x) = y  by intro b11a
+        n25a: app(f, A, B) and (forall y: y in B -> exists x: x in A and val(f, x) = y)  by both n8, n24
+        n25: sobre(f, A, B)                                   by apply lema_sobreyectiva_de_valores(f, A, B), n25a
+        n26a: iny(f) and sobre(f, A, B)                       by both n10, n25
+        n26: biy(f, A, B)                                     by apply def biy(f, A, B), n26a
+        n27: exists f: biy(f, A, B)                           by witness f for n26
+        n28: equip(A, B)                                      by apply def equip(A, B), n27
+      n29: equip(A, B)                                        by obtain n6, b7a
+    n30: (((forall x: x in A -> exists y: y in B and P(x, y))
+        and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z))
+        and (forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z))
+        and (forall y: y in B -> exists x: x in A and P(x, y)) -> equip(A, B)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,91 @@
+# lema:creciente-comparacion
+# Lema
+theorem lema_creciente_comparacion: forall A, mas_A, cero_A, menor_A, x, m, n:
+    ((((grupo_ord(A, mas_A, cero_A, menor_A) and app(x, omega, A))
+    and (forall k: k in omega -> tuple(val(x, k), val(x, suc(k))) in menor_A
+    or val(x, k) = val(x, suc(k)))) and m in omega) and n in omega) and m <= n
+    -> tuple(val(x, m), val(x, n)) in menor_A or val(x, m) = val(x, n)
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, x, m, n
+    box b1b: assume n1:
+        ((((grupo_ord(A, mas_A, cero_A, menor_A) and app(x, omega, A))
+        and (forall k: k in omega -> tuple(val(x, k), val(x, suc(k))) in menor_A
+        or val(x, k) = val(x, suc(k)))) and m in omega) and n in omega) and m <= n
+      n2: forall k: k in omega -> tuple(val(x, k), val(x, suc(k))) in menor_A or val(x, k) = val(x, suc(k))
+          by part n1
+      n3: m <= n                                              by part n1
+      n4a: m in omega                                         by part n1
+      n4: m + 0 = m                                           by apply aux_om_nd(m), n4a
+      n5a: val(x, m) = val(x, m)                              by refl
+      n5: tuple(val(x, m), val(x, m)) in menor_A or val(x, m) = val(x, m)  by either n5a
+      n6: tuple(val(x, m), val(x, m + 0)) in menor_A or val(x, m) = val(x, m + 0)  by rewrite n4, n5
+      box b7a: let j
+        box b7b: assume n7: j in omega
+            and (tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j))
+          n8: j in omega                                      by part n7
+          n9: tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j)  by part n7
+          n10a: m in omega and j in omega                     by both n4a, n8
+          n10: m + j in omega                                 by apply prop_suma_en_omega(m, j), n10a
+          n11: m + j in omega -> tuple(val(x, m + j), val(x, suc(m + j))) in menor_A
+              or val(x, m + j) = val(x, suc(m + j))
+              by n2(m + j)
+          n12: tuple(val(x, m + j), val(x, suc(m + j))) in menor_A or val(x, m + j) = val(x, suc(m + j))
+              by apply n11, n10
+          n13a: suc(m + j) = m + j + 1                        by apply aux_om_su(m + j), n10
+          n13b: suc(j) = j + 1                                by apply aux_om_su(j), n8
+          n13c: m + j + 1 = m + (j + 1)                       by apply aux_om_as(m, j, 1), n4a, n8, prop_uno_en_omega
+          n13d: suc(m + j) = m + (j + 1)                      by rewrite n13a, n13c
+          n13: suc(m + j) = m + suc(j)                        by rewrite n13b, n13d
+          n14: tuple(val(x, m + j), val(x, m + suc(j))) in menor_A or val(x, m + j) = val(x, m + suc(j))
+              by rewrite n13, n12
+          n15a: grupo_ord(A, mas_A, cero_A, menor_A)          by part n1
+          n15b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+              and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+              by apply def grupo_ord(A, mas_A, cero_A, menor_A), n15a
+          n15c: ord_total(menor_A, A)                         by part n15b
+          n15: tuple(val(x, m), val(x, m + suc(j))) in menor_A or val(x, m) = val(x, m + suc(j))
+              by apply aux_tot_tr_d(menor_A, A, val(x, m), val(x, m + j), val(x, m + suc(j))), n15c, n9, n14
+        n16: j in omega and (tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j))
+            -> tuple(val(x, m), val(x, m + suc(j))) in menor_A or val(x, m) = val(x, m + suc(j))
+            by intro b7b
+        box b17a: assume n17a: j in omega
+          box b17b: assume n17b: tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j)
+            n17c: j in omega and (tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j))
+                by both n17a, n17b
+            n17d: tuple(val(x, m), val(x, m + suc(j))) in menor_A or val(x, m) = val(x, m + suc(j))
+                by apply n16, n17c
+          n17e: tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j)
+              -> tuple(val(x, m), val(x, m + suc(j))) in menor_A or val(x, m) = val(x, m + suc(j))
+              by intro b17b
+        n17: j in omega -> tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j)
+            -> tuple(val(x, m), val(x, m + suc(j))) in menor_A or val(x, m) = val(x, m + suc(j))
+            by intro b17a
+      n18: forall j: j in omega -> tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j)
+          -> tuple(val(x, m), val(x, m + suc(j))) in menor_A or val(x, m) = val(x, m + suc(j))
+          by intro b7a
+      n19a: (tuple(val(x, m), val(x, m + 0)) in menor_A or val(x, m) = val(x, m + 0))
+          and (forall j: j in omega -> tuple(val(x, m), val(x, m + j)) in menor_A
+          or val(x, m) = val(x, m + j) -> tuple(val(x, m), val(x, m + suc(j))) in menor_A
+          or val(x, m) = val(x, m + suc(j)))
+          by both n6, n18
+      n19: forall j: j in omega -> tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j)
+          by apply cor_induccion_esquema{x' => tuple(val(x, m), val(x, m + x')) in menor_A
+              or val(x, m) = val(x, m + x')}, n19a
+      n20a: n in omega                                        by part n1
+      n20b: m in omega and n in omega                         by both n4a, n20a
+      n20: exists j: j in omega and m + j = n                 by apply teo_menor_igual_suma(m, n), n20b, n3
+      box b21a: let j; assume n21: j in omega and m + j = n
+        n22: j in omega                                       by part n21
+        n23: m + j = n                                        by part n21
+        n24: j in omega -> tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j)
+            by n19(j)
+        n25: tuple(val(x, m), val(x, m + j)) in menor_A or val(x, m) = val(x, m + j)  by apply n24, n22
+        n26: tuple(val(x, m), val(x, n)) in menor_A or val(x, m) = val(x, n)  by rewrite n23, n25
+      n27: tuple(val(x, m), val(x, n)) in menor_A or val(x, m) = val(x, n)  by obtain n20, b21a
+    n28: ((((grupo_ord(A, mas_A, cero_A, menor_A) and app(x, omega, A))
+        and (forall k: k in omega -> tuple(val(x, k), val(x, suc(k))) in menor_A
+        or val(x, k) = val(x, suc(k)))) and m in omega) and n in omega) and m <= n
+        -> tuple(val(x, m), val(x, n)) in menor_A or val(x, m) = val(x, n)
+        by intro b1b
+qed by intro b1a

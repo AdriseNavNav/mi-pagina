@@ -1,0 +1,375 @@
+%======================================================================
+%  Capítulo 1 --- Introducción
+%======================================================================
+\chapter{Por qué una teoría formal de conjuntos}\label{cap:introduccion}
+
+La teoría de conjuntos desempeña en la matemática contemporánea un doble
+papel. Por un lado, es una rama de la matemática con problemas propios
+(el tamaño de los conjuntos infinitos, la estructura de los ordinales, la
+hipótesis del continuo\ldots). Por otro lado, proporciona un \emph{fundamento}:
+todos los objetos de la matemática usual (números, funciones, espacios,
+estructuras algebraicas) pueden construirse como conjuntos, y todas sus
+propiedades pueden demostrarse a partir de unos pocos axiomas sobre la
+relación de pertenencia.
+
+Este libro desarrolla ese fundamento de manera \emph{formal}. Empezaremos
+construyendo un lenguaje formal, $\Lin$, con un único símbolo no lógico, la
+pertenencia $\in$; daremos a sus fórmulas un significado preciso
+(su interpretación en estructuras) y un cálculo deductivo; y sobre esa base
+enunciaremos los axiomas de Zermelo--Fraenkel con el axioma de elección
+($\ZFC$), cada uno en el momento en que dispongamos de las nociones necesarias
+para escribirlo, y siempre acompañado de su fórmula en el lenguaje formal.
+A partir de los axiomas construiremos los números naturales, enteros,
+racionales, reales y complejos, y desarrollaremos la teoría de ordinales y
+cardinales.
+
+Este primer capítulo es informal: explica por qué hace falta tanto
+cuidado y qué significa exactamente «formal» en lo que sigue.
+
+\section{Conjuntos ingenuos}\label{sec:ingenuos}
+
+Georg Cantor, creador de la teoría de conjuntos, la presentó en 1895 con la
+siguiente definición \parencite{Cantor1895}:
+
+\begin{quote}
+\emph{Por un conjunto entendemos toda reunión $M$ de objetos $m$
+determinados y bien distinguidos de nuestra intuición o de nuestro
+pensamiento (que se llaman los elementos de $M$) en un todo.}
+\end{quote}
+
+Dos principios parecen desprenderse de esta idea:
+
+\begin{enumerate}
+  \item \textbf{Extensionalidad}: un conjunto queda determinado por sus
+        elementos; si $A$ y $B$ tienen exactamente los mismos elementos,
+        entonces $A=B$.
+  \item \textbf{Comprensión}: toda propiedad $P$ determina un conjunto, el
+        de los objetos que tienen la propiedad $P$:
+        \[
+          \setof{x}{P(x)}.
+        \]
+\end{enumerate}
+
+Gottlob Frege tomó un principio equivalente a la comprensión (su «ley
+básica V») como uno de los axiomas de su sistema lógico para fundamentar la
+aritmética \parencite{Frege1893}. En junio de 1902, cuando el segundo volumen
+de su obra estaba en imprenta, Bertrand Russell le escribió una carta
+mostrándole que el sistema era contradictorio
+\parencites{Russell1903}[pp.~124--128]{vanHeijenoort1967}. Ernst Zermelo había
+encontrado el mismo argumento poco antes, sin publicarlo.
+
+\section{Las paradojas}\label{sec:paradojas}
+
+\subsection{La paradoja de Russell}
+
+Consideremos la propiedad «$x$ no es elemento de sí mismo», es decir,
+$x\notin x$. Por el principio de comprensión existiría el conjunto
+\[
+  R=\setof{x}{x\notin x}.
+\]
+Preguntémonos si $R\in R$. Por la definición de $R$, para todo objeto $y$
+se tiene $y\in R$ si y solo si $y\notin y$. Tomando $y=R$:
+\[
+  R\in R \sii R\notin R,
+\]
+lo cual es imposible: si $R\in R$, entonces $R\notin R$; y si $R\notin R$,
+entonces $R\in R$.
+
+Conviene observar desde ahora que el razonamiento no utiliza ninguna
+propiedad de la pertenencia: para cualquier relación binaria $E$ no existe
+un objeto $r$ tal que, para todo $y$, se tenga $y\mathrel{E}r$ si y solo si
+no $y\mathrel{E}y$ (la «paradoja del barbero» es el caso en que $y\mathrel{E}r$
+significa «$r$ afeita a $y$»). En el \cref{cap:semantica} veremos que la
+sentencia
+\[
+  \neg\exists y\,\forall x\,(x\in y\leftrightarrow \neg\, x\in x)
+\]
+es \emph{lógicamente válida}, y en el \cref{cap:deduccion} la derivaremos en
+el cálculo formal. La paradoja de Russell no es, pues, una paradoja de la
+teoría de conjuntos, sino de la lógica: muestra que el principio de
+comprensión irrestricto es lógicamente inconsistente.
+
+\subsection{La paradoja de Cantor}
+
+Cantor demostró que ningún conjunto $A$ puede ponerse en correspondencia
+biyectiva con el conjunto $\pow(A)$ de todos sus subconjuntos (lo probaremos
+en el \cref{teo:cantor}): si $f$ asignase a cada $a\in A$ un subconjunto
+$f(a)\subseteq A$, el conjunto $D=\setof{a\in A}{a\notin f(a)}$ no sería
+de la forma $f(a)$ para ningún $a$. Si existiese el conjunto $U$ de
+\emph{todos} los conjuntos, tendríamos $\pow(U)\subseteq U$, y una aplicación
+sobreyectiva de $U$ en $\pow(U)$ es fácil de construir (enviar cada
+subconjunto de $U$ en sí mismo y lo demás en $\vacio$), en contra del
+teorema de Cantor. La diagonal de Cantor aplicada a la identidad reproduce,
+de hecho, el conjunto de Russell.
+
+\subsection{La paradoja de Burali-Forti}
+
+Los ordinales (que estudiaremos en el \cref{cap:ordinales}) son los «tipos»
+de los conjuntos bien ordenados. Están ellos mismos bien ordenados, de modo
+que, si formasen un conjunto, este tendría un ordinal $\Omega$; pero $\Omega$
+sería mayor que todos los ordinales, incluido él mismo
+\parencite{BuraliForti1897}. Veremos (\cref{teo:burali-forti}) que, en $\ZFC$,
+la «colección de todos los ordinales» no es un conjunto.
+
+\subsection{Paradojas semánticas}
+
+Otras paradojas, como la de Berry («el menor número natural que no puede
+definirse con menos de cien palabras» se acaba de definir con menos de cien
+palabras) o la de Richard, dependen de la noción de \emph{definibilidad en el
+lenguaje}. Desaparecen en cuanto se distingue con precisión entre el
+lenguaje formal del que hablamos y el lenguaje en el que hablamos de él: la
+palabra «definible» no es una palabra del lenguaje formal. Esta distinción
+entre \emph{lenguaje objeto} y \emph{metalenguaje} es una de las ideas
+centrales de este libro (\cref{sec:teoria-metateoria}).
+
+\section{La respuesta axiomática}\label{sec:respuesta-axiomatica}
+
+La solución que ha prevalecido fue propuesta por Zermelo en 1908
+\parencite{Zermelo1908}: renunciar a la comprensión irrestricta y postular
+solo aquellos principios de existencia de conjuntos que parecen seguros y
+suficientes para la matemática. El axioma clave de Zermelo es el de
+\emph{separación}: dada una propiedad $P$ y un conjunto $A$ \emph{ya
+existente}, existe el conjunto $\setof{x\in A}{P(x)}$. Con él, el argumento
+de Russell deja de ser una contradicción y se convierte en un teorema: para
+todo conjunto $A$, el conjunto $\setof{x\in A}{x\notin x}$ no es elemento
+de $A$; por tanto, ningún conjunto contiene a todos los conjuntos
+(\cref{cor:no-universal}).
+
+Los axiomas de Zermelo de 1908 eran siete: extensionalidad, conjuntos
+elementales (vacío, unitarios y pares), separación, conjunto potencia, unión,
+elección e infinitud. Su noción de «propiedad definida» era imprecisa;
+Abraham Fraenkel y Thoralf Skolem la precisaron en 1922 ---Skolem, mediante las
+fórmulas de un lenguaje de primer orden---, y ambos añadieron el axioma de
+\emph{reemplazo} \parencites{Fraenkel1922}{Skolem1922}. John von Neumann
+introdujo los ordinales que llevan su nombre \parencite{vonNeumann1923} y la
+idea de restringir el universo a los conjuntos bien fundados
+\parencite{vonNeumann1925}; Zermelo incorporó el axioma de \emph{fundación} y
+describió los modelos naturales de la teoría en 1930 \parencite{Zermelo1930}. El resultado es el sistema que hoy
+se denomina $\ZF$ (Zermelo--Fraenkel) y, con el axioma de elección, $\ZFC$.
+
+\subsection*{La concepción iterativa}
+
+Los axiomas de $\ZFC$ no son arbitrarios. Responden a una imagen de cómo se
+«forman» los conjuntos, la \emph{concepción iterativa}: se parte de nada;
+en cada etapa se forman todos los conjuntos cuyos elementos se han formado en
+etapas anteriores; y el proceso continúa a lo largo de todos los ordinales:
+\[
+  V_0=\vacio,\qquad V_{\alpha+1}=\pow(V_\alpha),\qquad
+  V_\lambda=\textstyle\bigcup_{\beta<\lambda}V_\beta \ (\lambda\text{ límite}).
+\]
+Un conjunto nunca es elemento de sí mismo ni de un conjunto formado antes que
+él; la colección de todos los conjuntos no se forma en ninguna
+etapa y, por tanto, no es un conjunto. En el \cref{cap:fundacion} daremos a
+esta imagen un sentido preciso dentro de la propia teoría: el axioma de
+fundación equivale, en presencia de los demás, a que todo conjunto aparece
+en algún $V_\alpha$.
+
+\section{Teoría y metateoría}\label{sec:teoria-metateoria}
+
+\subsection{Lenguaje objeto y metalenguaje}
+
+Una \dfn{teoría formal} consta de un lenguaje formal (un conjunto de símbolos
+y unas reglas precisas para formar expresiones), de un conjunto de
+\emph{axiomas} (ciertas expresiones del lenguaje) y de unas reglas de
+deducción, que permiten obtener \emph{teoremas} a partir de los axiomas de
+manera puramente sintáctica, es decir, atendiendo solo a la forma de las
+expresiones.
+
+Al estudiar una teoría formal hay que distinguir dos niveles:
+\begin{itemize}
+  \item El \dfn{lenguaje objeto}: el lenguaje formal $\Lin$, cuyas
+        expresiones son sucesiones finitas de símbolos como
+        $\forall$, $v_0$, $\in$, $\neg$\ldots
+  \item El \dfn{metalenguaje}: el español, enriquecido con notación
+        matemática, en el que \emph{hablamos} del lenguaje objeto, definimos
+        sus fórmulas, describimos sus estructuras y demostramos resultados
+        sobre él.
+\end{itemize}
+Las letras $x,y,z,\dots$ que usaremos para denotar variables del lenguaje
+formal, y las letras $\varphi,\psi,\chi,\dots$ para denotar fórmulas, son
+\dfn[metavariable]{metavariables}: pertenecen al metalenguaje y recorren las expresiones del
+lenguaje objeto. Así, cuando escribamos «para toda fórmula $\varphi$, la
+expresión $\varphi\to\varphi$ es un teorema», estaremos haciendo una
+afirmación del metalenguaje sobre infinitas expresiones del lenguaje objeto.
+
+\subsection{La metateoría}
+
+Para estudiar el lenguaje formal necesitamos razonar sobre él, y ese
+razonamiento tiene lugar en una \dfn{metateoría}. ¿Qué suponemos en ella?
+
+\begin{itemize}
+  \item Para la \emph{sintaxis} (definir fórmulas, derivaciones, verificar
+        que algo es una derivación) basta una matemática finitaria muy
+        elemental: manipulación de sucesiones finitas de símbolos e
+        inducción sobre su longitud. Nadie duda de estos razonamientos, y
+        son los mismos que realizaría un programa de ordenador que comprobase
+        derivaciones.
+  \item Para la \emph{semántica} (estructuras, verdad, consecuencia
+        lógica) y para teoremas como el de completitud de Gödel usaremos
+        una teoría de conjuntos informal: la matemática habitual.
+\end{itemize}
+
+Puede parecer circular fundamentar la teoría de conjuntos usando teoría de
+conjuntos. No lo es, por dos razones. En primer lugar, la parte puramente
+deductiva (qué es un axioma, qué es una demostración, qué es un teorema de
+$\ZFC$) es finitaria y no presupone conjuntos infinitos. En segundo lugar, la
+semántica no pretende \emph{justificar} los axiomas, sino \emph{analizar} su
+significado; el análisis puede hacerse en una teoría de conjuntos informal o
+en la propia $\ZFC$, y en los \cref{cap:metamatematica,cap:incompletitud} veremos
+cómo $\ZFC$ puede hablar de sus propios modelos.
+
+\subsection{Teoremas y metateoremas}
+
+Distinguiremos cuidadosamente entre:
+\begin{itemize}
+  \item \dfn[teorema]{Teoremas} de una teoría $T$: sentencias $\sigma$ del lenguaje
+        formal tales que $T\der\sigma$, es decir, derivables a partir de los
+        axiomas de $T$. Por ejemplo, la sentencia $\forall x\,\neg(x\in x)$
+        es un teorema de $\ZFC$.
+  \item \dfn[metateorema]{Metateoremas}: afirmaciones del metalenguaje \emph{sobre} el
+        sistema formal, demostradas en la metateoría. Por ejemplo, el
+        teorema de completitud («toda sentencia verdadera en todos los
+        modelos de $T$ es derivable en $T$») o el principio de inducción
+        transfinita, que es en realidad un \emph{esquema}: para cada fórmula
+        $\varphi$, cierta sentencia construida a partir de $\varphi$ es un
+        teorema de $\ZFC$.
+\end{itemize}
+El nombre de cada resultado dice a cuál de las dos clases pertenece:
+\begin{itemize}
+  \item \emph{Teorema}, \emph{Lema}, \emph{Proposición}, \emph{Corolario} y
+        \emph{Ejemplo} son teoremas de la teoría que se esté considerando
+        (con frecuencia, esquemas de teoremas): su enunciado se escribe como
+        una fórmula y su demostración como una derivación, que puede
+        comprobar un programa. También las \emph{reglas derivadas} llevan su
+        derivación. Una \emph{Definición} introduce un símbolo o una
+        abreviatura del lenguaje formal, y su contenido es también una
+        fórmula.
+  \item \emph{Metateorema}, \emph{Metalema}, \emph{Metaproposición},
+        \emph{Metacorolario}, \emph{Metadefinición} y \emph{Metaejemplo}
+        hablan del lenguaje, de las derivaciones, de las teorías o de sus
+        modelos. No son fórmulas del lenguaje formal, y por eso no tienen
+        enunciado formal ni derivación: se justifican en la metateoría.
+\end{itemize}
+
+\subsection{¿Qué significa «demostración formal» en este libro?}
+
+Una \emph{derivación formal} es un objeto combinatorio: una sucesión
+(o un árbol) de fórmulas, cada una de las cuales es un axioma, una hipótesis
+o se obtiene de las anteriores mediante una regla del cálculo. Las
+derivaciones formales de resultados no triviales son enormes, y escribirlas
+todas sería tan inútil como escribir un programa directamente en código
+máquina. Adoptamos el compromiso habitual en la lógica matemática, haciéndolo
+explícito:
+
+\begin{enumerate}
+  \item Todo enunciado importante va acompañado de su \emph{formalización}:
+        la sentencia de $\Lin$ (con abreviaturas cuyo significado se ha
+        fijado con precisión) que lo expresa.
+  \item Las demostraciones se escriben primero en lenguaje natural,
+        completas y sin omitir pasos, intercalando las fórmulas relevantes,
+        de manera que cada paso corresponde a una aplicación de una regla
+        del cálculo o de una regla derivada. En el
+        \cref{sec:reglas-derivadas} describimos esta correspondencia
+        (por ejemplo, «sea $x$ arbitrario» corresponde a la introducción
+        del cuantificador universal).
+  \item Cada demostración de un teorema de la teoría termina con un recuadro
+        amarillo, \textsf{Derivación formal}, que contiene una derivación
+        completa en el cálculo de deducción natural del
+        \cref{cap:deduccion}. Para no repetir lo ya hecho, una línea puede
+        citar un axioma, una definición o un resultado anterior, en las
+        formas precisas que permite el \cref{mlem:uso-resultados};
+        reemplazando cada cita por la derivación del resultado citado se
+        obtendría una derivación a partir de los axiomas. Todas estas
+        derivaciones han sido comprobadas por un programa de ordenador
+        (\cref{sec:verificacion}), que también las ha compuesto
+        tipográficamente.
+  \item Los metateoremas, metalemas, metaproposiciones y metacorolarios se
+        demuestran en la metateoría, también con todos sus pasos. Cuando un metateorema es una regla derivada del cálculo,
+        se da además la derivación formal que la justifica.
+  \item El teorema de corrección y el de completitud
+        (\cref{cap:deduccion}) garantizan que la noción sintáctica de
+        derivabilidad coincide con la noción semántica de consecuencia
+        lógica; esto justifica, en particular, razonar semánticamente cuando
+        resulte más claro.
+\end{enumerate}
+
+Dos decisiones técnicas distinguen esta presentación de otras. La primera es
+que la lógica admite \emph{estructuras vacías} (\cref{mprop:estructura-vacia}):
+que exista algún conjunto no es una verdad lógica, sino lo que afirma un
+axioma, el de existencia (\cref{sec:existencia}). La segunda es que los axiomas
+de par, unión, potencia y reemplazo se enuncian siempre en su versión
+\emph{débil}, que solo afirma que existe un conjunto que contiene a los
+elementos deseados; el conjunto exacto se obtiene después con el esquema de
+separación (\cref{mdef:teorias-ZF}). También el axioma de elección se enuncia en
+una forma débil (\cref{sec:eleccion-axioma}).
+
+\section{Plan del libro}\label{sec:plan}
+
+\begin{description}
+  \item[Parte I. El lenguaje formal y su interpretación.] Lenguajes de
+    primer orden (\cref{cap:lenguaje}), semántica de Tarski
+    (\cref{cap:semantica}), el cálculo de deducción natural con los teoremas
+    de corrección, completitud y compacidad (\cref{cap:deduccion}) y las
+    extensiones por definiciones, que justifican el uso de símbolos
+    definidos y de términos de clase (\cref{cap:definiciones}).
+  \item[Parte II. Los axiomas y la teoría elemental.] Los axiomas de
+    extensionalidad, existencia, separación, par, unión, potencia y
+    fundación (los de par, unión, potencia y reemplazo, en sus versiones
+    débiles); pares
+    ordenados, relaciones y funciones; el axioma de elección y el esquema de
+    reemplazo; el axioma de infinitud, los números naturales y el teorema de
+    recursión; conjuntos finitos y numerables, el teorema de Cantor y el de
+    Cantor--Schröder--Bernstein.
+  \item[Parte III. Los sistemas numéricos.] Construcción de $\ZZ$, $\QQ$,
+    $\RR$ (por cortaduras de Dedekind) y $\CC$; la unicidad del cuerpo
+    ordenado completo; elementos de análisis real; el teorema fundamental del
+    álgebra; los cuaterniones y los octoniones.
+  \item[Parte IV. Ordinales, elección, cardinales y el universo.] Ordinales
+    y recursión transfinita, aritmética ordinal y forma normal de Cantor, el
+    teorema de Goodstein; equivalencias del axioma de elección (Zermelo, Zorn)
+    y aplicaciones; cardinales, aritmética cardinal y el teorema de König;
+    fundación y la jerarquía acumulativa; y, finalmente, la metamatemática de
+    $\ZFC$: relativización, modelos e independencia de varios axiomas
+    (\cref{cap:metamatematica}), los teoremas de incompletitud
+    (\cref{cap:incompletitud}), el universo construible
+    (\cref{cap:construible}) y el método de forcing (\cref{cap:forcing}), con la
+    independencia del axioma de elección y de la hipótesis del continuo.
+\end{description}
+
+El \cref{ap:axiomas} reúne todos los axiomas de $\ZFC$ escritos en el
+lenguaje primitivo $\Lin$, y el \cref{ap:deduccion} resume las reglas del
+cálculo deductivo.
+
+\subsection*{Sobre las referencias}
+
+La exposición sigue, en lo esencial, la tradición de los textos clásicos de
+\textcite{Kunen1980,Kunen2011}, \textcite{Jech2003}, \textcite{Enderton1977}
+y \textcite{HrbacekJech1999} para la teoría de conjuntos, y de
+\textcite{Enderton2001}, \textcite{vanDalen2013} y
+\textcite{EbbinghausFlumThomas1994} para la lógica. Las fuentes históricas
+pueden consultarse en la antología de \textcite{vanHeijenoort1967}, y una
+historia detallada de la teoría de conjuntos se encuentra en
+\textcite{Ferreiros2007}.
+
+\section*{Ejercicios}\markright{Ejercicios}
+\addcontentsline{toc}{section}{Ejercicios}
+
+\begin{ejercicio}
+Muestre que no existe un conjunto $G$ tal que, para todo conjunto $x$,
+$x\in G$ si y solo si $x$ no pertenece a ningún elemento de $x$
+(es decir, $\neg\exists y\,(x\in y\wedge y\in x)$). \emph{Indicación}: pregunte si
+$G\in G$.
+\end{ejercicio}
+
+\begin{ejercicio}
+Pruebe, sin usar ninguna propiedad de los conjuntos, que en cualquier
+pueblo no puede haber un barbero que afeite exactamente a quienes no se
+afeitan a sí mismos. Relacione el argumento con la sentencia
+$\neg\exists y\,\forall x\,(x\in y\leftrightarrow\neg\,x\in x)$.
+\end{ejercicio}
+
+\begin{ejercicio}
+Explique por qué la paradoja de Berry no puede reproducirse en el lenguaje
+formal $\Lin$: ¿qué palabra de su enunciado no corresponde a ninguna
+fórmula del lenguaje objeto?
+\end{ejercicio}

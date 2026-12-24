@@ -1,0 +1,42 @@
+# lema:automorfismo-vacia
+# Lema
+theorem lema_automorfismo_vacia: forall P, R, h: ord_cond(P, R) and isomorfismo(h, P, R, P, R)
+    -> val(h, empty) = empty
+proof
+  box b1a: let P, R, h
+    box b1b: assume n1: ord_cond(P, R) and isomorfismo(h, P, R, P, R)
+      n2: ord_cond(P, R)                                      by part n1
+      n3: isomorfismo(h, P, R, P, R)                          by part n1
+      n4: empty in P                                          by apply prop_condicion_vacia(P, R), n2
+      n5: (app(h, P, P) and fun(h)) and dom(h) = P            by apply lema_automorfismo_aplicacion(h, P, R), n3
+      n6: app(h, P, P)                                        by part n5
+      n7a: app(h, P, P) and empty in P                        by both n6, n4
+      n7: val(h, empty) in P                                  by apply prop_aplicacion_valor(h, P, P, empty), n7a
+      n8: ord_cond(P, R) and val(h, empty) in P               by both n2, n7
+      n9: tuple(val(h, empty), empty) in R                    by apply prop_condicion_bajo_vacia(P, R, val(h, empty)), n8
+      n10: isomorfismo(h, P, R, P, R) and empty in P          by both n3, n4
+      n11: exists p: p in P and empty = val(h, p)             by apply lema_automorfismo_sobre(h, P, R, empty), n10
+      box b12a: let p; assume n12: p in P and empty = val(h, p)
+        n13: p in P                                           by part n12
+        n14: empty = val(h, p)                                by part n12
+        n15: ord_cond(P, R) and p in P                        by both n2, n13
+        n16: tuple(p, empty) in R                             by apply prop_condicion_bajo_vacia(P, R, p), n15
+        n17: (ord_cond(P, R) and isomorfismo(h, P, R, P, R)) and tuple(p, empty) in R  by both n1, n16
+        n18: tuple(val(h, p), val(h, empty)) in R             by apply lema_automorfismo_orden(P, R, h, p, empty), n17
+        n19a: val(h, p) = val(h, p)                           by refl
+        n19: val(h, p) = empty                                by rewrite n14, n19a
+        n20: tuple(empty, val(h, empty)) in R                 by rewrite n19, n18
+        n21: (ord_parcial(R, P) and empty in P) and (forall x: x in P -> tuple(x, empty) in R)
+            by apply def ord_cond(P, R), n2
+        n22: ord_parcial(R, P)                                by part n21
+        n23: ((R subset prod(P, P) and reflexiva(R, P)) and antisimetrica(R)) and transitiva(R)
+            by apply def ord_parcial(R, P), n22
+        n24: antisimetrica(R)                                 by part n23
+        n25: forall x, b: tuple(x, b) in R and tuple(b, x) in R -> x = b  by apply def antisimetrica(R), n24
+        n26: tuple(val(h, empty), empty) in R and tuple(empty, val(h, empty)) in R -> val(h, empty) = empty
+            by n25(val(h, empty), empty)
+        n27a: tuple(val(h, empty), empty) in R and tuple(empty, val(h, empty)) in R  by both n9, n20
+        n27: val(h, empty) = empty                            by apply n26, n27a
+      n28: val(h, empty) = empty                              by obtain n11, b12a
+    n29: ord_cond(P, R) and isomorfismo(h, P, R, P, R) -> val(h, empty) = empty  by intro b1b
+qed by intro b1a

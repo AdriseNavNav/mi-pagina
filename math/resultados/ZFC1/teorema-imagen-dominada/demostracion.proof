@@ -1,0 +1,136 @@
+# teo:imagen-dominada
+# Teorema
+theorem teo_imagen_dominada[P(_, _)]: forall kappa, A, B:
+    ((ordinal(kappa) and dominado(A, kappa)) and (forall y: y in B -> exists x: x in A and P(x, y)))
+    and (forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z) -> dominado(B, kappa)
+proof
+  box b1a: let kappa, A, B
+    box b1b: assume n1:
+        ((ordinal(kappa) and dominado(A, kappa)) and (forall y: y in B -> exists x: x in A and P(x, y)))
+        and (forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z)
+      n2: ordinal(kappa)                                      by part n1
+      n3: dominado(A, kappa)                                  by part n1
+      n4: forall y: y in B -> exists x: x in A and P(x, y)    by part n1
+      n5: forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z  by part n1
+      n6: exists f: app(f, A, kappa) and iny(f)               by apply def dominado(A, kappa), n3
+      box b7a: let j; assume n7: app(j, A, kappa) and iny(j)
+        n8: app(j, A, kappa)                                  by part n7
+        n9: iny(j)                                            by part n7
+        n10: (fun(j) and dom(j) = A) and im(j) subset kappa   by apply def app(j, A, kappa), n8
+        n11: dom(j) = A                                       by part n10
+        box b12a: let y
+          box b12b: assume n12: y in B
+            n13: y in B -> exists x: x in A and P(x, y)       by n4(y)
+            n14: exists x: x in A and P(x, y)                 by apply n13, n12
+            box b15a: let x; assume n15: x in A and P(x, y)
+              n16: x in A                                     by part n15
+              n17a: app(j, A, kappa) and x in A               by both n8, n16
+              n17: val(j, x) in kappa                         by apply prop_aplicacion_valor(j, A, kappa, x), n17a
+              n18a: ordinal(kappa) and val(j, x) in kappa     by both n2, n17
+              n18: ordinal(val(j, x))                         by apply lem_elemento_ordinal(kappa, val(j, x)), n18a
+              n19: val(j, x) = val(j, x)                      by refl
+              n20a: x in A and val(j, x) = val(j, x)          by both n16, n19
+              n20b: P(x, y)                                   by part n15
+              n20: (x in A and val(j, x) = val(j, x)) and P(x, y)  by both n20a, n20b
+              n21: exists u: (u in A and val(j, x) = val(j, u)) and P(u, y)  by witness x for n20
+              n22: ordinal(val(j, x)) and (exists u: (u in A and val(j, x) = val(j, u)) and P(u, y))
+                  by both n18, n21
+              n23: exists m: ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y))
+                  by witness val(j, x) for n22
+            n24: exists m: ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y))
+                by obtain n14, b15a
+            n25: exists! m: (ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y)))
+                and (forall beta: beta in m -> not (exists u: (u in A and beta = val(j, u)) and P(u, y)))
+                by apply cor_minimo_ordinal_unico{x => exists u: (u in A and x = val(j, u)) and P(u, y)},
+                    n24
+          n26: y in B -> exists! m: (ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y)))
+              and (forall beta: beta in m -> not (exists u: (u in A and beta = val(j, u)) and P(u, y)))
+              by intro b12b
+        n27: forall y: y in B -> exists! m:
+            (ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y)))
+            and (forall beta: beta in m -> not (exists u: (u in A and beta = val(j, u)) and P(u, y)))
+            by intro b12a
+        box b28a: let y, m
+          box b28b: assume n28: y in B
+              and ((ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y)))
+              and (forall beta: beta in m -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+            n29: exists u: (u in A and m = val(j, u)) and P(u, y)  by part n28
+            box b30a: let x; assume n30: (x in A and m = val(j, x)) and P(x, y)
+              n31: x in A                                     by part n30
+              n32: m = val(j, x)                              by part n30
+              n33a: app(j, A, kappa) and x in A               by both n8, n31
+              n33: val(j, x) in kappa                         by apply prop_aplicacion_valor(j, A, kappa, x), n33a
+              n34: m in kappa                                 by rewrite n32, n33
+            n35: m in kappa                                   by obtain n29, b30a
+          n36: y in B and ((ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y)))
+              and (forall beta: beta in m -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+              -> m in kappa
+              by intro b28b
+        n37: forall y, m: y in B
+            and ((ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y)))
+            and (forall beta: beta in m -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+            -> m in kappa
+            by intro b28a
+        n38a: (forall y: y in B -> exists! m:
+            (ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y)))
+            and (forall beta: beta in m -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+            and (forall y, m: y in B
+            and ((ordinal(m) and (exists u: (u in A and m = val(j, u)) and P(u, y)))
+            and (forall beta: beta in m -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+            -> m in kappa)
+            by both n27, n37
+        n38: exists! f: app(f, B, kappa)
+            and (forall y: y in B
+            -> (ordinal(val(f, y)) and (exists u: (u in A and val(f, y) = val(j, u)) and P(u, y)))
+            and (forall beta: beta in val(f, y)
+            -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+            by apply lem_funcion_termino{x,
+                y => (ordinal(y) and (exists u: (u in A and y = val(j, u)) and P(u, x)))
+                and (forall beta: beta in y
+                -> not (exists u: (u in A and beta = val(j, u)) and P(u, x)))}(B, kappa), n38a
+        box b39a: let g; assume n39:
+            (app(g, B, kappa)
+            and (forall y: y in B
+            -> (ordinal(val(g, y)) and (exists u: (u in A and val(g, y) = val(j, u)) and P(u, y)))
+            and (forall beta: beta in val(g, y)
+            -> not (exists u: (u in A and beta = val(j, u)) and P(u, y)))))
+            and (forall f: app(f, B, kappa)
+            and (forall y: y in B
+            -> (ordinal(val(f, y)) and (exists u: (u in A and val(f, y) = val(j, u)) and P(u, y)))
+            and (forall beta: beta in val(f, y)
+            -> not (exists u: (u in A and beta = val(j, u)) and P(u, y)))) -> f = g)
+          n40: app(g, B, kappa)
+              and (forall y: y in B
+              -> (ordinal(val(g, y)) and (exists u: (u in A and val(g, y) = val(j, u)) and P(u, y)))
+              and (forall beta: beta in val(g, y)
+              -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+              by part n39
+          n41: app(g, B, kappa)                               by part n39
+          n42: forall y: y in B
+              -> (ordinal(val(g, y)) and (exists u: (u in A and val(g, y) = val(j, u)) and P(u, y)))
+              and (forall beta: beta in val(g, y)
+              -> not (exists u: (u in A and beta = val(j, u)) and P(u, y)))
+              by part n39
+          n43a: iny(j) and dom(j) = A                         by both n9, n11
+          n43b: (forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z) and (iny(j) and dom(j) = A)
+              by both n5, n43a
+          n43c: ((forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z) and (iny(j) and dom(j) = A))
+              and app(g, B, kappa)
+              by both n43b, n41
+          n43d: (((forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z) and (iny(j) and dom(j) = A))
+              and app(g, B, kappa))
+              and (forall y: y in B
+              -> (ordinal(val(g, y)) and (exists u: (u in A and val(g, y) = val(j, u)) and P(u, y)))
+              and (forall beta: beta in val(g, y)
+              -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+              by both n43c, n42
+          n43: iny(g)                                         by apply lema_minimos_inyectiva{x, y => P(x, y)}(A, j, g, B, kappa), n43d
+          n44: app(g, B, kappa) and iny(g)                    by both n41, n43
+          n45: exists f: app(f, B, kappa) and iny(f)          by witness g for n44
+          n46: dominado(B, kappa)                             by apply def dominado(B, kappa), n45
+        n47: dominado(B, kappa)                               by obtain n38, b39a
+      n48: dominado(B, kappa)                                 by obtain n6, b7a
+    n49: ((ordinal(kappa) and dominado(A, kappa)) and (forall y: y in B -> exists x: x in A and P(x, y)))
+        and (forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z) -> dominado(B, kappa)
+        by intro b1b
+qed by intro b1a

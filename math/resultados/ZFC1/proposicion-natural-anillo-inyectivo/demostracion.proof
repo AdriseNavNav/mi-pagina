@@ -1,0 +1,69 @@
+# prop:natural-anillo-inyectivo
+# Proposición
+theorem prop_natural_anillo_inyectivo: forall A, mas_A, por_A, cero_A, uno_A, menor_A, m, n:
+    ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and m in omega) and n in omega)
+    and nat_en(A, mas_A, cero_A, uno_A, m) = nat_en(A, mas_A, cero_A, uno_A, n) -> m = n
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, m, n
+    box b1b: assume n1:
+        ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and m in omega) and n in omega)
+        and nat_en(A, mas_A, cero_A, uno_A, m) = nat_en(A, mas_A, cero_A, uno_A, n)
+      n2: nat_en(A, mas_A, cero_A, uno_A, m) = nat_en(A, mas_A, cero_A, uno_A, n)  by part n1
+      n3a: m in omega                                         by part n1
+      n3b: n in omega                                         by part n1
+      n3c: m in omega and n in omega                          by both n3a, n3b
+      n3: (m < n or m = n) or n < m                           by apply teo_tricotomia(m, n), n3c
+      box b4a: assume n4: m != n
+        box b5a: assume n5a: m < n
+          n5b: m < n or n < m                                 by either n5a
+        box b5b: assume n5c: m = n
+          n5d: false                                          by apply n4, n5c
+          n5e: m < n or n < m                                 by absurd n5d
+        box b5c: assume n5f: n < m
+          n5g: m < n or n < m                                 by either n5f
+        n5: m < n or n < m                                    by cases n3, b5a, b5b, b5c
+        box b6a: assume n6: m < n
+          n7a: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and m in omega) and n in omega
+              by part n1
+          n7b: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and m in omega) and n in omega)
+              and m < n
+              by both n7a, n6
+          n7: tuple(nat_en(A, mas_A, cero_A, uno_A, m), nat_en(A, mas_A, cero_A, uno_A, n)) in menor_A
+              by apply prop_natural_anillo_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, m, n), n7b
+          n8a: tuple(nat_en(A, mas_A, cero_A, uno_A, m), nat_en(A, mas_A, cero_A, uno_A, m)) in menor_A
+              by rewrite n2, n7
+          n8b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+          n8c: grupo_ord(A, mas_A, cero_A, menor_A)
+              by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n8b
+          n8d: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+              and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+              by apply def grupo_ord(A, mas_A, cero_A, menor_A), n8c
+          n8e: ord_total(menor_A, A)                          by part n8d
+          n8: false                                           by apply aux_tot_irr(menor_A, A, nat_en(A, mas_A, cero_A, uno_A, m)), n8e, n8a
+        box b9a: assume n9: n < m
+          n10a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+          n10b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and n in omega  by both n10a, n3b
+          n10c: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and n in omega) and m in omega
+              by both n10b, n3a
+          n10d: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and n in omega) and m in omega)
+              and n < m
+              by both n10c, n9
+          n10: tuple(nat_en(A, mas_A, cero_A, uno_A, n), nat_en(A, mas_A, cero_A, uno_A, m)) in menor_A
+              by apply prop_natural_anillo_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, n, m), n10d
+          n11a: tuple(nat_en(A, mas_A, cero_A, uno_A, n), nat_en(A, mas_A, cero_A, uno_A, n)) in menor_A
+              by rewrite n2, n10
+          n11b: grupo_ord(A, mas_A, cero_A, menor_A)
+              by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n10a
+          n11c: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+              and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+              -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+              by apply def grupo_ord(A, mas_A, cero_A, menor_A), n11b
+          n11d: ord_total(menor_A, A)                         by part n11c
+          n11: false                                          by apply aux_tot_irr(menor_A, A, nat_en(A, mas_A, cero_A, uno_A, n)), n11d, n11a
+        n12: false                                            by cases n5, b6a, b9a
+      n13: m = n                                              by contradiction b4a
+    n14: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and m in omega) and n in omega)
+        and nat_en(A, mas_A, cero_A, uno_A, m) = nat_en(A, mas_A, cero_A, uno_A, n) -> m = n
+        by intro b1b
+qed by intro b1a

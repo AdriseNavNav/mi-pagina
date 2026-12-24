@@ -1,0 +1,68 @@
+# cor:producto-cardinal-maximo
+# Corolario
+theorem cor_producto_cardinal_maximo: forall kappa, lambda:
+    (((cardinal(kappa) and cardinal(lambda)) and (omega <= kappa or omega <= lambda)) and kappa != 0)
+    and lambda != 0 -> prod_card(kappa, lambda) = (kappa cup lambda)
+proof
+  box b1a: let kappa, lambda
+    box b1b: assume n1:
+        (((cardinal(kappa) and cardinal(lambda)) and (omega <= kappa or omega <= lambda)) and kappa != 0)
+        and lambda != 0
+      n2: cardinal(kappa)                                     by part n1
+      n3: cardinal(lambda)                                    by part n1
+      n4: omega <= kappa or omega <= lambda                   by part n1
+      n5: kappa != 0                                          by part n1
+      n6: lambda != 0                                         by part n1
+      n7: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n8: ordinal(lambda)                                     by apply prop_cardinal_es_ordinal(lambda), n3
+      box b9a: assume n9: kappa <= lambda
+        box b10a: assume n10: omega <= kappa
+          n11: omega <= lambda                                by apply aux_odn_tr_d(lambda, omega, kappa), n8, n10, n9
+        n12: omega <= kappa -> omega <= lambda                by intro b10a
+        box b13a: assume n13a: omega <= kappa
+          n13b: omega <= lambda                               by apply n12, n13a
+        box b13b: assume n13c: omega <= lambda
+        n13: omega <= lambda                                  by cases n4, b13a, b13b
+        n14a: cardinal(lambda) and omega <= lambda            by both n3, n13
+        n14b: (cardinal(lambda) and omega <= lambda) and cardinal(kappa)  by both n14a, n2
+        n14c: ((cardinal(lambda) and omega <= lambda) and cardinal(kappa)) and kappa <= lambda
+            by both n14b, n9
+        n14: (((cardinal(lambda) and omega <= lambda) and cardinal(kappa)) and kappa <= lambda)
+            and kappa != 0
+            by both n14c, n5
+        n15: prod_card(lambda, kappa) = lambda                by apply teo_producto_cardinal_infinito(lambda, kappa), n14
+        n16: prod_card(kappa, lambda) = prod_card(lambda, kappa)
+            by prop_producto_cardinal_conmutativa(kappa, lambda)
+        n17a: ordinal(lambda) and kappa <= lambda             by both n8, n9
+        n17: (kappa cup lambda) = lambda                      by apply prop_union_dos_ordinales_mayor(lambda, kappa), n17a
+        n18a: prod_card(kappa, lambda) = lambda               by rewrite n15, n16
+        n18: prod_card(kappa, lambda) = (kappa cup lambda)    by rewrite n17, n18a
+      box b19a: assume n19: not kappa <= lambda
+        n20a: lambda < kappa                                  by apply aux_odn_nd(kappa, lambda), n7, n8, n19
+        n20: lambda <= kappa                                  by apply aux_ord_md(lambda, kappa), n20a
+        box b21a: assume n21: omega <= lambda
+          n22: omega <= kappa                                 by apply aux_odn_tr_d(kappa, omega, lambda), n7, n21, n20
+        n23: omega <= lambda -> omega <= kappa                by intro b21a
+        box b24a: assume n24a: omega <= kappa
+        box b24b: assume n24b: omega <= lambda
+          n24c: omega <= kappa                                by apply n23, n24b
+        n24: omega <= kappa                                   by cases n4, b24a, b24b
+        n25a: cardinal(kappa) and omega <= kappa              by both n2, n24
+        n25b: (cardinal(kappa) and omega <= kappa) and cardinal(lambda)  by both n25a, n3
+        n25c: ((cardinal(kappa) and omega <= kappa) and cardinal(lambda)) and lambda <= kappa
+            by both n25b, n20
+        n25: (((cardinal(kappa) and omega <= kappa) and cardinal(lambda)) and lambda <= kappa)
+            and lambda != 0
+            by both n25c, n6
+        n26: prod_card(kappa, lambda) = kappa                 by apply teo_producto_cardinal_infinito(kappa, lambda), n25
+        n27a: ordinal(kappa) and lambda <= kappa              by both n7, n20
+        n27: (lambda cup kappa) = kappa                       by apply prop_union_dos_ordinales_mayor(kappa, lambda), n27a
+        n28: (kappa cup lambda) = (lambda cup kappa)          by prop_union_conmutativa(kappa, lambda)
+        n29a: prod_card(kappa, lambda) = (lambda cup kappa)   by rewrite n27, n26
+        n29: prod_card(kappa, lambda) = (kappa cup lambda)    by rewrite n28, n29a
+      n30: kappa <= lambda or not kappa <= lambda             by ej_tercio_excluso{kappa <= lambda}
+      n31: prod_card(kappa, lambda) = (kappa cup lambda)      by cases n30, b9a, b19a
+    n32: (((cardinal(kappa) and cardinal(lambda)) and (omega <= kappa or omega <= lambda)) and kappa != 0)
+        and lambda != 0 -> prod_card(kappa, lambda) = (kappa cup lambda)
+        by intro b1b
+qed by intro b1a

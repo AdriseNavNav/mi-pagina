@@ -1,0 +1,54 @@
+# prop:relacion-particion-par
+# Proposición
+theorem prop_relacion_particion_par: forall Pi, a, b: tuple(a, b) in rel_part(Pi) <-> exists X:
+    (X in Pi and a in X) and b in X
+proof
+  box b1a: let Pi, a, b
+    n1: rel_part(Pi) = sep{p => exists X: X in Pi and p in prod(X, X)}(prod(union(Pi), union(Pi)))
+        by def rel_part(Pi)
+    n2: tuple(a, b) in sep{p => exists X: X in Pi and p in prod(X, X)}(prod(union(Pi), union(Pi)))
+        <-> tuple(a, b) in prod(union(Pi), union(Pi)) and (exists X: X in Pi and tuple(a, b) in prod(X, X))
+        by prop_separacion_elementos{x => exists X: X in Pi
+            and x in prod(X, X)}(prod(union(Pi), union(Pi)), tuple(a, b))
+    n3: tuple(a, b) in rel_part(Pi) <-> tuple(a, b) in prod(union(Pi), union(Pi))
+        and (exists X: X in Pi and tuple(a, b) in prod(X, X))
+        by rewrite n1, n2
+    box b4a: assume n4: tuple(a, b) in rel_part(Pi)
+      n5a: tuple(a, b) in prod(union(Pi), union(Pi)) and (exists X: X in Pi and tuple(a, b) in prod(X, X))
+          by apply n3, n4
+      n5: exists X: X in Pi and tuple(a, b) in prod(X, X)     by part n5a
+      box b6a: let X; assume n6: X in Pi and tuple(a, b) in prod(X, X)
+        n7: X in Pi                                           by part n6
+        n8: tuple(a, b) in prod(X, X)                         by part n6
+        n9: a in X and b in X                                 by apply prop_par_en_producto(X, X, a, b), n8
+        n10a: a in X                                          by part n9
+        n10b: X in Pi and a in X                              by both n7, n10a
+        n10c: b in X                                          by part n9
+        n10: (X in Pi and a in X) and b in X                  by both n10b, n10c
+        n11: exists X: (X in Pi and a in X) and b in X        by witness X for n10
+      n12: exists X: (X in Pi and a in X) and b in X          by obtain n5, b6a
+    box b13a: assume n13: exists X: (X in Pi and a in X) and b in X
+      box b14a: let X; assume n14: (X in Pi and a in X) and b in X
+        n15: X in Pi                                          by part n14
+        n16: a in X                                           by part n14
+        n17: b in X                                           by part n14
+        n18: X in Pi and a in X                               by part n14
+        n19: exists W: W in Pi and a in W                     by witness X for n18
+        n20: a in union(Pi)                                   by apply prop_union_general_elementos(Pi, a), n19
+        n21: X in Pi and b in X                               by both n15, n17
+        n22: exists W: W in Pi and b in W                     by witness X for n21
+        n23: b in union(Pi)                                   by apply prop_union_general_elementos(Pi, b), n22
+        n24a: a in union(Pi) and b in union(Pi)               by both n20, n23
+        n24: tuple(a, b) in prod(union(Pi), union(Pi))
+            by apply prop_par_en_producto(union(Pi), union(Pi), a, b), n24a
+        n25a: a in X and b in X                               by both n16, n17
+        n25: tuple(a, b) in prod(X, X)                        by apply prop_par_en_producto(X, X, a, b), n25a
+        n26: X in Pi and tuple(a, b) in prod(X, X)            by both n15, n25
+        n27: exists X: X in Pi and tuple(a, b) in prod(X, X)  by witness X for n26
+        n28a: tuple(a, b) in prod(union(Pi), union(Pi))
+            and (exists X: X in Pi and tuple(a, b) in prod(X, X))
+            by both n24, n27
+        n28: tuple(a, b) in rel_part(Pi)                      by apply n3, n28a
+      n29: tuple(a, b) in rel_part(Pi)                        by obtain n13, b14a
+    n30: tuple(a, b) in rel_part(Pi) <-> exists X: (X in Pi and a in X) and b in X  by iff b4a, b13a
+qed by intro b1a

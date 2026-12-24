@@ -1,0 +1,62 @@
+# prop:interseccion-general-vacia
+# Proposición
+theorem prop_interseccion_general_vacia: inter(empty) = empty
+proof
+  n1: forall x, y: y = inter(x) <-> (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w)
+      and (forall z: z in y <-> forall w: w in x -> z in w)
+      or not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) and y = empty
+      by def inter
+  box b2a: assume n2a: forall x, y: y = inter(x)
+      <-> (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w)
+      and (forall z: z in y <-> forall w: w in x -> z in w)
+      or not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) and y = empty
+    box b2b: let xbar
+      n2b: forall y: y = desc{x => x = inter(xbar)}(empty)
+          <-> (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w)
+          and (forall z: z in y <-> forall w: w in xbar -> z in w)
+          or not (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w) and y = empty
+          by rewrite aux_desc_termino(empty, inter(xbar)), n2a(xbar)
+    n2c: forall xbar, y: y = desc{x => x = inter(xbar)}(empty)
+        <-> (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w)
+        and (forall z: z in y <-> forall w: w in xbar -> z in w)
+        or not (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w) and y = empty
+        by intro b2b
+    n2d: forall xbar: not (exists! z: forall z': z' in z <-> forall w: w in xbar -> z' in w)
+        -> desc{x => x = inter(xbar)}(empty) = empty
+        by apply prop_descripcion_defecto{x, y => forall u: u in y <-> forall w: w in x -> u in w; x,
+            y => y = inter(x)}(empty, empty), n2c
+    box b2c: let x
+      n2e: not (exists! y: forall z: z in y <-> forall w: w in x -> z in w) -> inter(x) = empty
+          by rewrite aux_desc_termino(empty, inter(x)), n2d(x)
+    n2f: forall x: not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) -> inter(x) = empty
+        by intro b2c
+  n2g: (forall x, y: y = inter(x) <-> (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w)
+      and (forall z: z in y <-> forall w: w in x -> z in w)
+      or not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) and y = empty) -> forall x:
+      not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) -> inter(x) = empty
+      by intro b2a
+  n2: forall x: not (exists! z: forall z': z' in z <-> forall w: w in x -> z' in w) -> inter(x) = empty
+      by apply n2g, n1
+  box b3a: assume n3: exists! y: forall z: z in y <-> forall w: w in empty -> z in w
+    box b4a: let y; assume n4: (forall z: z in y <-> forall w: w in empty -> z in w)
+        and (forall v: (forall z: z in v <-> forall w: w in empty -> z in w) -> v = y)
+      n5: forall z: z in y <-> forall w: w in empty -> z in w  by part n4
+      box b6a: let u
+        n6: u in y <-> forall w: w in empty -> u in w         by n5(u)
+        box b7a: let w
+          box b7b: assume n7: w in empty
+            n8: not w in empty                                by prop_vacio_sin_elementos(w)
+            n9: false                                         by apply n8, n7
+            n10: u in w                                       by absurd n9
+          n11: w in empty -> u in w                           by intro b7b
+        n12: forall w: w in empty -> u in w                   by intro b7a
+        n13: u in y                                           by apply n6, n12
+      n14: forall u: u in y                                   by intro b6a
+      n15: exists a: forall x: x in a                         by witness y for n14
+      n16: not (exists a: forall x: x in a)                   by cor_no_universal
+      n17: false                                              by apply n16, n15
+    n18: false                                                by obtain n3, b4a
+  n19: not (exists! y: forall z: z in y <-> forall w: w in empty -> z in w)  by intro b3a
+  n20: not (exists! y: forall z: z in y <-> forall w: w in empty -> z in w) -> inter(empty) = empty
+      by n2(empty)
+qed by apply n20, n19

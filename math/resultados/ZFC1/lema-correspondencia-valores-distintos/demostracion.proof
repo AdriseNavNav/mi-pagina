@@ -1,0 +1,42 @@
+# lema:correspondencia-valores-distintos
+# Lema
+theorem lema_correspondencia_valores_distintos[P(_, _)]: forall A, B, f:
+    ((forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+    and app(f, A, B)) and (forall x: x in A -> P(x, val(f, x))) -> iny(f)
+proof
+  box b1a: let A, B, f
+    box b1b: assume n1:
+        ((forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+        and app(f, A, B)) and (forall x: x in A -> P(x, val(f, x)))
+      n2: forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z  by part n1
+      n3: app(f, A, B)                                        by part n1
+      n4: forall x: x in A -> P(x, val(f, x))                 by part n1
+      box b5a: let a, c
+        box b5b: assume n5: (a in A and c in A) and val(f, a) = val(f, c)
+          n6: a in A                                          by part n5
+          n7: val(f, a) = val(f, c)                           by part n5
+          n8: a in A -> P(a, val(f, a))                       by n4(a)
+          n9: c in A -> P(c, val(f, c))                       by n4(c)
+          n10: P(a, val(f, a))                                by apply n8, n6
+          n11a: c in A                                        by part n5
+          n11: P(c, val(f, c))                                by apply n9, n11a
+          n12: P(c, val(f, a))                                by rewrite n7, n11
+          n13a: app(f, A, B) and a in A                       by both n3, n6
+          n13: val(f, a) in B                                 by apply prop_aplicacion_valor(f, A, B, a), n13a
+          n14: (((a in A and c in A) and val(f, a) in B) and P(a, val(f, a))) and P(c, val(f, a)) -> a = c
+              by n2(a, c, val(f, a))
+          n15a: a in A and c in A                             by part n5
+          n15b: (a in A and c in A) and val(f, a) in B        by both n15a, n13
+          n15c: ((a in A and c in A) and val(f, a) in B) and P(a, val(f, a))  by both n15b, n10
+          n15d: (((a in A and c in A) and val(f, a) in B) and P(a, val(f, a))) and P(c, val(f, a))
+              by both n15c, n12
+          n15: a = c                                          by apply n14, n15d
+        n16: (a in A and c in A) and val(f, a) = val(f, c) -> a = c  by intro b5b
+      n17: forall a, c: (a in A and c in A) and val(f, a) = val(f, c) -> a = c  by intro b5a
+      n18a: app(f, A, B) and (forall a, c: (a in A and c in A) and val(f, a) = val(f, c) -> a = c)
+          by both n3, n17
+      n18: iny(f)                                             by apply lema_inyectiva_de_valores(f, A, B), n18a
+    n19: ((forall x, z, y: (((x in A and z in A) and y in B) and P(x, y)) and P(z, y) -> x = z)
+        and app(f, A, B)) and (forall x: x in A -> P(x, val(f, x))) -> iny(f)
+        by intro b1b
+qed by intro b1a

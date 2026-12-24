@@ -1,0 +1,149 @@
+# lema:anticadena-sin-un-par
+# Lema
+theorem lema_anticadena_sin_un_par: forall A, I, w: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+    -> anticadena(sep{x => not w in x and (x cup pair(w, w)) in A}(fun_fin(I)), fun_fin(I),
+    ord_inv(fun_fin(I)))
+proof
+  box b1a: let A, I, w
+    box b1b: assume n1: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+      n2: A subset fun_fin(I)
+          and (forall p, q: (p in A and q in A) and p != q -> not compatibles(p, q, ord_inv(fun_fin(I))))
+          by apply def anticadena(A, fun_fin(I), ord_inv(fun_fin(I))), n1
+      n3: A subset fun_fin(I)                                 by part n2
+      n4: forall p, q: (p in A and q in A) and p != q -> not compatibles(p, q, ord_inv(fun_fin(I)))
+          by part n2
+      n5: sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) subset fun_fin(I)
+          by lema_separacion_contenida{x, y => not w in x and (x cup pair(w, w)) in A}(fun_fin(I))
+      box b6a: let p, q
+        box b6b: assume n6:
+            (p in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+            and q in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))) and p != q
+          n7: p in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))  by part n6
+          n8: q in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))  by part n6
+          n9: p != q                                          by part n6
+          n10: p in fun_fin(I) and (not w in p and (p cup pair(w, w)) in A)
+              by apply prop_separacion_elementos{x => not w in x and (x cup pair(w, w)) in A}(fun_fin(I),
+                  p), n7
+          n11: q in fun_fin(I) and (not w in q and (q cup pair(w, w)) in A)
+              by apply prop_separacion_elementos{x => not w in x and (x cup pair(w, w)) in A}(fun_fin(I),
+                  q), n8
+          n12: not w in p                                     by part n10
+          n13: not w in q                                     by part n11
+          box b14a: assume n14: (p cup pair(w, w)) = (q cup pair(w, w))
+            n15: dif(p cup pair(w, w), pair(w, w)) = p        by apply lema_quitar_lo_anadido(w, p), n12
+            n16: dif(q cup pair(w, w), pair(w, w)) = q        by apply lema_quitar_lo_anadido(w, q), n13
+            n17a: dif(p cup pair(w, w), pair(w, w)) = q       by rewrite n14, n16
+            n17: p = q                                        by rewrite n15, n17a
+            n18: false                                        by apply n9, n17
+          n19: (p cup pair(w, w)) != (q cup pair(w, w))       by intro b14a
+          n20: ((p cup pair(w, w)) in A and (q cup pair(w, w)) in A)
+              and (p cup pair(w, w)) != (q cup pair(w, w))
+              -> not compatibles(p cup pair(w, w), q cup pair(w, w), ord_inv(fun_fin(I)))
+              by n4(p cup pair(w, w), q cup pair(w, w))
+          n21a: (p cup pair(w, w)) in A                       by part n10
+          n21b: (q cup pair(w, w)) in A                       by part n11
+          n21c: (p cup pair(w, w)) in A and (q cup pair(w, w)) in A  by both n21a, n21b
+          n21d: ((p cup pair(w, w)) in A and (q cup pair(w, w)) in A)
+              and (p cup pair(w, w)) != (q cup pair(w, w))
+              by both n21c, n19
+          n21: not compatibles(p cup pair(w, w), q cup pair(w, w), ord_inv(fun_fin(I)))  by apply n20, n21d
+          n22: (p cup pair(w, w)) in A                        by n21a
+          n23: (q cup pair(w, w)) in A                        by n21b
+          n24a: A subset fun_fin(I) and (p cup pair(w, w)) in A  by both n3, n21a
+          n24: (p cup pair(w, w)) in fun_fin(I)
+              by apply lema_elemento_de_contenido(A, fun_fin(I), p cup pair(w, w)), n24a
+          n25a: A subset fun_fin(I) and (q cup pair(w, w)) in A  by both n3, n21b
+          n25: (q cup pair(w, w)) in fun_fin(I)
+              by apply lema_elemento_de_contenido(A, fun_fin(I), q cup pair(w, w)), n25a
+          n26a: (p cup pair(w, w)) in fun_fin(I) and (q cup pair(w, w)) in fun_fin(I)  by both n24, n25
+          n26: ((p cup pair(w, w)) in fun_fin(I) and (q cup pair(w, w)) in fun_fin(I))
+              and not compatibles(p cup pair(w, w), q cup pair(w, w), ord_inv(fun_fin(I)))
+              by both n26a, n21
+          n27: exists i, k, l: (tuple(i, k) in (p cup pair(w, w)) and tuple(i, l) in (q cup pair(w, w)))
+              and k != l
+              by apply lema_incompatibles_difieren(p cup pair(w, w), I, q cup pair(w, w)), n26
+          box b28a: let i, k, l; assume n28:
+              (tuple(i, k) in (p cup pair(w, w)) and tuple(i, l) in (q cup pair(w, w))) and k != l
+            n29: k != l                                       by part n28
+            n30: tuple(i, k) in (p cup pair(w, w))            by part n28
+            n31: tuple(i, l) in (q cup pair(w, w))            by part n28
+            n32: tuple(i, k) in p or tuple(i, k) in pair(w, w)
+                by apply prop_union_elementos(p, pair(w, w), tuple(i, k)), n30
+            n33: tuple(i, l) in q or tuple(i, l) in pair(w, w)
+                by apply prop_union_elementos(q, pair(w, w), tuple(i, l)), n31
+            n34: ((p cup pair(w, w)) subset prod(I, 2) and finito(p cup pair(w, w)))
+                and fun(p cup pair(w, w))
+                by apply prop_funciones_finitas_elementos(p cup pair(w, w), I), n24
+            n35: ((q cup pair(w, w)) subset prod(I, 2) and finito(q cup pair(w, w)))
+                and fun(q cup pair(w, w))
+                by apply prop_funciones_finitas_elementos(q cup pair(w, w), I), n25
+            n36: fun(p cup pair(w, w))                        by part n34
+            n37: fun(q cup pair(w, w))                        by part n35
+            n38: pair(w, w) subset (p cup pair(w, w))         by cor_union_contiene_der(p, pair(w, w))
+            n39: pair(w, w) subset (q cup pair(w, w))         by cor_union_contiene_der(q, pair(w, w))
+            box b40a: assume n40: tuple(i, k) in pair(w, w)
+              n41: tuple(i, k) = w                            by apply prop_unitario_elementos(w, tuple(i, k)), n40
+              n42a: pair(w, w) subset (q cup pair(w, w)) and tuple(i, k) in pair(w, w)  by both n39, n40
+              n42: tuple(i, k) in (q cup pair(w, w))
+                  by apply lema_elemento_de_contenido(pair(w, w), q cup pair(w, w), tuple(i, k)), n42a
+              n43a: fun(q cup pair(w, w)) and tuple(i, k) in (q cup pair(w, w))  by both n37, n42
+              n43: val(q cup pair(w, w), i) = k
+                  by apply prop_valor_caracterizacion(q cup pair(w, w), i, k), n43a
+              n44a: fun(q cup pair(w, w)) and tuple(i, l) in (q cup pair(w, w))  by both n37, n31
+              n44: val(q cup pair(w, w), i) = l
+                  by apply prop_valor_caracterizacion(q cup pair(w, w), i, l), n44a
+              n45: k = l                                      by rewrite n43, n44
+              n46: false                                      by apply n29, n45
+            n47: not tuple(i, k) in pair(w, w)                by intro b40a
+            box b48a: assume n48: tuple(i, l) in pair(w, w)
+              n49a: pair(w, w) subset (p cup pair(w, w)) and tuple(i, l) in pair(w, w)  by both n38, n48
+              n49: tuple(i, l) in (p cup pair(w, w))
+                  by apply lema_elemento_de_contenido(pair(w, w), p cup pair(w, w), tuple(i, l)), n49a
+              n50a: fun(p cup pair(w, w)) and tuple(i, l) in (p cup pair(w, w))  by both n36, n49
+              n50: val(p cup pair(w, w), i) = l
+                  by apply prop_valor_caracterizacion(p cup pair(w, w), i, l), n50a
+              n51a: fun(p cup pair(w, w)) and tuple(i, k) in (p cup pair(w, w))  by both n36, n30
+              n51: val(p cup pair(w, w), i) = k
+                  by apply prop_valor_caracterizacion(p cup pair(w, w), i, k), n51a
+              n52: k = l                                      by rewrite n51, n50
+              n53: false                                      by apply n29, n52
+            n54: not tuple(i, l) in pair(w, w)                by intro b48a
+            box b55a: assume n55a: tuple(i, k) in p
+            box b55b: assume n55b: tuple(i, k) in pair(w, w)
+              n55c: false                                     by apply n47, n55b
+              n55d: tuple(i, k) in p                          by absurd n55c
+            n55e: tuple(i, k) in p                            by cases n32, b55a, b55b
+            box b55c: assume n55f: tuple(i, l) in q
+            box b55d: assume n55g: tuple(i, l) in pair(w, w)
+              n55h: false                                     by apply n54, n55g
+              n55i: tuple(i, l) in q                          by absurd n55h
+            n55j: tuple(i, l) in q                            by cases n33, b55c, b55d
+            n55k: tuple(i, k) in p and tuple(i, l) in q       by both n55e, n55j
+            n55: (tuple(i, k) in p and tuple(i, l) in q) and k != l  by both n55k, n29
+            n56: not compatibles(p, q, ord_inv(fun_fin(I)))
+                by apply lema_difieren_incompatibles(i, k, p, l, q, I), n55
+          n57: not compatibles(p, q, ord_inv(fun_fin(I)))     by obtain n27, b28a
+        n58: (p in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+            and q in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))) and p != q
+            -> not compatibles(p, q, ord_inv(fun_fin(I)))
+            by intro b6b
+      n59: forall p, q:
+          (p in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+          and q in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))) and p != q
+          -> not compatibles(p, q, ord_inv(fun_fin(I)))
+          by intro b6a
+      n60: sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)) subset fun_fin(I)
+          and (forall p, q:
+          (p in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))
+          and q in sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I))) and p != q
+          -> not compatibles(p, q, ord_inv(fun_fin(I))))
+          by both n5, n59
+      n61: anticadena(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)), fun_fin(I),
+          ord_inv(fun_fin(I)))
+          by apply def anticadena(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)),
+              fun_fin(I), ord_inv(fun_fin(I))), n60
+    n62: anticadena(A, fun_fin(I), ord_inv(fun_fin(I)))
+        -> anticadena(sep{r => not w in r and (r cup pair(w, w)) in A}(fun_fin(I)), fun_fin(I),
+        ord_inv(fun_fin(I)))
+        by intro b1b
+qed by intro b1a

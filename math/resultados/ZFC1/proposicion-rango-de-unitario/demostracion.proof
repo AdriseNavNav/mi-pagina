@@ -1,0 +1,30 @@
+# prop:rango-de-unitario
+# Proposición
+theorem prop_rango_de_unitario: forall x: bien_fundado(x) -> rango(pair(x, x)) = suc(rango(x))
+proof
+  box b1a: let x
+    box b1b: assume n1: bien_fundado(x)
+      n2: x in pair(x, x)                                     by prop_unitario_pertenece(x)
+      n3: bien_fundado(pair(x, x))                            by apply prop_unitario_bien_fundado(x), n1
+      n4a: bien_fundado(pair(x, x)) and x in pair(x, x)       by both n3, n2
+      n4: rango(x) in rango(pair(x, x))                       by apply prop_rango_de_elemento(pair(x, x), x), n4a
+      n5: ordinal(rango(x))                                   by prop_rango_ordinal(x)
+      n6: ordinal(rango(pair(x, x)))                          by prop_rango_ordinal(pair(x, x))
+      n7: ordinal(suc(rango(x)))                              by apply prop_sucesor_ordinal(rango(x)), n5
+      box b8a: let y
+        box b8b: assume n8: y in pair(x, x)
+          n9: y = x                                           by apply prop_unitario_elementos(x, y), n8
+          n10: rango(x) in suc(rango(x))
+              by apply def <(rango(x), suc(rango(x))), prop_menor_que_sucesor(rango(x))
+          n11: rango(y) in suc(rango(x))                      by rewrite n9, n10
+        n12: y in pair(x, x) -> rango(y) in suc(rango(x))     by intro b8b
+      n13: forall y: y in pair(x, x) -> rango(y) in suc(rango(x))  by intro b8a
+      n14a: bien_fundado(pair(x, x)) and ordinal(suc(rango(x)))  by both n3, n7
+      n14: rango(pair(x, x)) <= suc(rango(x))
+          by apply teo_rango_menor_igual(pair(x, x), suc(rango(x))), n14a, n13
+      n15a: rango(x) < rango(pair(x, x))                      by apply def <(rango(x), rango(pair(x, x))), n4
+      n15b: suc(rango(x)) <= rango(pair(x, x))                by apply aux_odn_suc(rango(pair(x, x)), rango(x)), n6, n15a
+      n15: rango(pair(x, x)) = suc(rango(x))
+          by apply aux_odn_anti(suc(rango(x)), rango(pair(x, x))), n7, n14, n15b
+    n16: bien_fundado(x) -> rango(pair(x, x)) = suc(rango(x))  by intro b1b
+qed by intro b1a

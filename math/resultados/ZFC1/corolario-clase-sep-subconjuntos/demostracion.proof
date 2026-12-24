@@ -1,0 +1,18 @@
+# cor:clase-sep-subconjuntos
+# Corolario
+theorem cor_clase_sep_subconjuntos[P(_, _), M(_)]: (forall x: M(x) -> forall y: y subset x -> M(y))
+    -> forall a: M(a) -> exists b: M(b) and (forall x: M(x) -> (x in b <-> x in a and P(x, a)))
+proof
+  box b1a: assume n1: forall x: M(x) -> forall y: y subset x -> M(y)
+    box b2a: let a
+      box b2b: assume n2: M(a)
+        n3: M(a) -> forall y: y subset a -> M(y)              by n1(a)
+        n4: forall y: y subset a -> M(y)                      by apply n3, n2
+        n5: sep{x => P(x, a)}(a) subset a                     by lema_separacion_contenida{x, y => P(x, y)}(a)
+        n6: sep{x => P(x, a)}(a) subset a -> M(sep{x => P(x, a)}(a))  by n4(sep{x => P(x, a)}(a))
+        n7: M(sep{x => P(x, a)}(a))                           by apply n6, n5
+      n8: M(a) -> M(sep{x => P(x, a)}(a))                     by intro b2b
+    n9: forall a: M(a) -> M(sep{x => P(x, a)}(a))             by intro b2a
+    n10: forall a: M(a) -> exists b: M(b) and (forall x: M(x) -> (x in b <-> x in a and P(x, a)))
+        by apply prop_clase_sep{x, y => P(x, y); x => M(x)}, n9
+qed by intro b1a

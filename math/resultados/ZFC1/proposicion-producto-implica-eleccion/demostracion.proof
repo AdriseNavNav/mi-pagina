@@ -1,0 +1,36 @@
+# prop:producto-implica-eleccion
+# Proposición
+theorem prop_producto_implica_eleccion:
+    (forall A: fun(A) and (forall i: i in dom(A) -> val(A, i) != empty) -> prod_gen(A) != empty)
+    -> forall x: not empty in x -> exists f: elec(f, x)
+proof
+  box b1a: assume n1: forall A: fun(A) and (forall i: i in dom(A) -> val(A, i) != empty)
+      -> prod_gen(A) != empty
+    box b2a: let x
+      box b2b: assume n2: not empty in x
+        n3: fun(id(x))                                        by prop_identidad_funcion(x)
+        n4: dom(id(x)) = x                                    by prop_identidad_dominio(x)
+        box b5a: let i
+          box b5b: assume n5: i in dom(id(x))
+            n6: i in x                                        by rewrite n4, n5
+            n7: val(id(x), i) = i                             by apply prop_identidad_valor(i, x), n6
+            box b8a: assume n8: i = empty
+              n9: empty in x                                  by rewrite n8, n6
+              n10: false                                      by apply n2, n9
+            n11: i != empty                                   by intro b8a
+            n12: val(id(x), i) != empty                       by rewrite n7, n11
+          n13: i in dom(id(x)) -> val(id(x), i) != empty      by intro b5b
+        n14: forall i: i in dom(id(x)) -> val(id(x), i) != empty  by intro b5a
+        n15: fun(id(x)) and (forall i: i in dom(id(x)) -> val(id(x), i) != empty)
+            -> prod_gen(id(x)) != empty
+            by n1(id(x))
+        n16a: fun(id(x)) and (forall i: i in dom(id(x)) -> val(id(x), i) != empty)  by both n3, n14
+        n16: prod_gen(id(x)) != empty                         by apply n15, n16a
+        n17: exists z: z in prod_gen(id(x))                   by apply prop_no_vacio(prod_gen(id(x))), n16
+        box b18a: let f; assume n18: f in prod_gen(id(x))
+          n19: elec(f, x)                                     by apply lema_producto_identidad_eleccion(f, x), n18
+          n20: exists f: elec(f, x)                           by witness f for n19
+        n21: exists f: elec(f, x)                             by obtain n17, b18a
+      n22: not empty in x -> exists f: elec(f, x)             by intro b2b
+    n23: forall x: not empty in x -> exists f: elec(f, x)     by intro b2a
+qed by intro b1a

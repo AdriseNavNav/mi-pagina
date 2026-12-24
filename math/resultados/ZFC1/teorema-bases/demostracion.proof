@@ -1,0 +1,82 @@
+# teo:bases
+# Teorema (Existencia de bases)
+theorem teo_bases: forall V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, X:
+    esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+    and lin_indep(X, V, mas_V, por_V, cero_V, K) -> exists B: X subset B
+    and base(B, V, mas_V, por_V, cero_V, K)
+proof
+  box b1a: let V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K, X
+    box b1b: assume n1: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and lin_indep(X, V, mas_V, por_V, cero_V, K)
+      n2: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)  by part n1
+      n3: lin_indep(X, V, mas_V, por_V, cero_V, K)            by part n1
+      box b4a: let Y
+        box b4b: assume n4: lin_indep(Y, V, mas_V, por_V, cero_V, K)
+          n5: Y subset V
+              and (forall x: x in Y -> not x in generado(V, mas_V, por_V, cero_V, K, dif(Y, pair(x, x))))
+              by apply def lin_indep(Y, V, mas_V, por_V, cero_V, K), n4
+          n6: Y subset V                                      by part n5
+        n7: lin_indep(Y, V, mas_V, por_V, cero_V, K) -> Y subset V  by intro b4b
+      n8: forall Y: lin_indep(Y, V, mas_V, por_V, cero_V, K) -> Y subset V  by intro b4a
+      box b9a: let C
+        box b9b: assume n9: (C != empty and cadena_inc(C))
+            and (forall Y: Y in C -> lin_indep(Y, V, mas_V, por_V, cero_V, K))
+          n10: C != empty                                     by part n9
+          n11: cadena_inc(C)                                  by part n9
+          n12: forall Y: Y in C -> lin_indep(Y, V, mas_V, por_V, cero_V, K)  by part n9
+          n13a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty
+              by both n2, n10
+          n13b: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty)
+              and cadena_inc(C)
+              by both n13a, n11
+          n13c: ((esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K) and C != empty)
+              and cadena_inc(C)) and (forall Y: Y in C -> lin_indep(Y, V, mas_V, por_V, cero_V, K))
+              by both n13b, n12
+          n13: lin_indep(union(C), V, mas_V, por_V, cero_V, K)
+              by apply prop_union_cadena_independientes(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K,
+                  uno_K, C), n13c
+        n14: (C != empty and cadena_inc(C))
+            and (forall Y: Y in C -> lin_indep(Y, V, mas_V, por_V, cero_V, K))
+            -> lin_indep(union(C), V, mas_V, por_V, cero_V, K)
+            by intro b9b
+      n15: forall C: (C != empty and cadena_inc(C))
+          and (forall Y: Y in C -> lin_indep(Y, V, mas_V, por_V, cero_V, K))
+          -> lin_indep(union(C), V, mas_V, por_V, cero_V, K)
+          by intro b9a
+      n16a: lin_indep(X, V, mas_V, por_V, cero_V, K)
+          and (forall Y: lin_indep(Y, V, mas_V, por_V, cero_V, K) -> Y subset V)
+          by both n3, n8
+      n16b: (lin_indep(X, V, mas_V, por_V, cero_V, K)
+          and (forall Y: lin_indep(Y, V, mas_V, por_V, cero_V, K) -> Y subset V))
+          and (forall C: (C != empty and cadena_inc(C))
+          and (forall Y: Y in C -> lin_indep(Y, V, mas_V, por_V, cero_V, K))
+          -> lin_indep(union(C), V, mas_V, por_V, cero_V, K))
+          by both n16a, n15
+      n16: exists M: X subset M
+          and (lin_indep(M, V, mas_V, por_V, cero_V, K)
+          and (forall Y: lin_indep(Y, V, mas_V, por_V, cero_V, K) and M subset Y -> Y = M))
+          by apply cor_zorn_propiedad{x => lin_indep(x, V, mas_V, por_V, cero_V, K)}(X, V), n16b
+      box b17a: let B; assume n17: X subset B
+          and (lin_indep(B, V, mas_V, por_V, cero_V, K)
+          and (forall Y: lin_indep(Y, V, mas_V, por_V, cero_V, K) and B subset Y -> Y = B))
+        n18: X subset B                                       by part n17
+        n19: lin_indep(B, V, mas_V, por_V, cero_V, K)         by part n17
+        n20: forall Y: lin_indep(Y, V, mas_V, por_V, cero_V, K) and B subset Y -> Y = B  by part n17
+        n21a: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+            and lin_indep(B, V, mas_V, por_V, cero_V, K)
+            by both n2, n19
+        n21b: (esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+            and lin_indep(B, V, mas_V, por_V, cero_V, K))
+            and (forall Y: lin_indep(Y, V, mas_V, por_V, cero_V, K) and B subset Y -> Y = B)
+            by both n21a, n20
+        n21: base(B, V, mas_V, por_V, cero_V, K)
+            by apply prop_independiente_maximal(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K,
+                B), n21b
+        n22: X subset B and base(B, V, mas_V, por_V, cero_V, K)  by both n18, n21
+        n23: exists B: X subset B and base(B, V, mas_V, por_V, cero_V, K)  by witness B for n22
+      n24: exists B: X subset B and base(B, V, mas_V, por_V, cero_V, K)  by obtain n16, b17a
+    n25: esp_vec(V, mas_V, por_V, cero_V, K, mas_K, por_K, cero_K, uno_K)
+        and lin_indep(X, V, mas_V, por_V, cero_V, K) -> exists B: X subset B
+        and base(B, V, mas_V, por_V, cero_V, K)
+        by intro b1b
+qed by intro b1a

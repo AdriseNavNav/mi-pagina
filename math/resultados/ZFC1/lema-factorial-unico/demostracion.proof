@@ -1,0 +1,75 @@
+# lema:factorial-unico
+# Lema
+theorem lema_factorial_unico: forall n: exists! y: exists f:
+    ((app(f, omega, omega) and val(f, 0) = 1)
+    and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and y = val(f, n)
+proof
+  box b1a: let n
+    n1: exists! f: (app(f, omega, omega) and val(f, 0) = 1)
+        and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))
+        by lema_factorial_recursion
+    box b2a: let g; assume n2:
+        ((app(g, omega, omega) and val(g, 0) = 1)
+        and (forall k: k in omega -> val(g, suc(k)) = val(g, k) * suc(k)))
+        and (forall f: (app(f, omega, omega) and val(f, 0) = 1)
+        and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k)) -> f = g)
+      n3: (app(g, omega, omega) and val(g, 0) = 1)
+          and (forall k: k in omega -> val(g, suc(k)) = val(g, k) * suc(k))
+          by part n2
+      n4: forall f: (app(f, omega, omega) and val(f, 0) = 1)
+          and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k)) -> f = g
+          by part n2
+      n5: val(g, n) = val(g, n)                               by refl
+      n6: ((app(g, omega, omega) and val(g, 0) = 1)
+          and (forall k: k in omega -> val(g, suc(k)) = val(g, k) * suc(k))) and val(g, n) = val(g, n)
+          by both n3, n5
+      n7: exists f:
+          ((app(f, omega, omega) and val(f, 0) = 1)
+          and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and val(g, n) = val(f, n)
+          by witness g for n6
+      box b8a: let w
+        box b8b: assume n8: exists f:
+            ((app(f, omega, omega) and val(f, 0) = 1)
+            and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and w = val(f, n)
+          box b9a: let f; assume n9:
+              ((app(f, omega, omega) and val(f, 0) = 1)
+              and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and w = val(f, n)
+            n10: (app(f, omega, omega) and val(f, 0) = 1)
+                and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))
+                by part n9
+            n11: w = val(f, n)                                by part n9
+            n12: (app(f, omega, omega) and val(f, 0) = 1)
+                and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k)) -> f = g
+                by n4(f)
+            n13: f = g                                        by apply n12, n10
+            n14: w = val(g, n)                                by rewrite n13, n11
+          n15: w = val(g, n)                                  by obtain n8, b9a
+        n16: (exists f:
+            ((app(f, omega, omega) and val(f, 0) = 1)
+            and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and w = val(f, n))
+            -> w = val(g, n)
+            by intro b8b
+      n17: forall w:
+          (exists f:
+          ((app(f, omega, omega) and val(f, 0) = 1)
+          and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and w = val(f, n))
+          -> w = val(g, n)
+          by intro b8a
+      n18: (exists f:
+          ((app(f, omega, omega) and val(f, 0) = 1)
+          and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and val(g, n) = val(f, n))
+          and (forall w:
+          (exists f:
+          ((app(f, omega, omega) and val(f, 0) = 1)
+          and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and w = val(f, n))
+          -> w = val(g, n))
+          by both n7, n17
+      n19: exists! y: exists f:
+          ((app(f, omega, omega) and val(f, 0) = 1)
+          and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and y = val(f, n)
+          by witness val(g, n) for n18
+    n20: exists! y: exists f:
+        ((app(f, omega, omega) and val(f, 0) = 1)
+        and (forall k: k in omega -> val(f, suc(k)) = val(f, k) * suc(k))) and y = val(f, n)
+        by obtain n1, b2a
+qed by intro b1a

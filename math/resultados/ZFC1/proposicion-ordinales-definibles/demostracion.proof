@@ -1,0 +1,43 @@
+# prop:ordinales-definibles
+# Proposición
+theorem prop_ordinales_definibles: forall A: trans(A) -> sep{x => ordinal(x)}(A) in definibles(A)
+proof
+  box b1a: let A
+    box b1b: assume n1: trans(A)
+      n2: cod_ord in niv(omega)                               by prop_codigo_ordinal_hereditario
+      n3: empty in finseq(A)                                  by lema_sucesion_vacia(A)
+      n4: sep{x => ordinal(x)}(A) subset A                    by lema_separacion_contenida{x, y => ordinal(x)}(A)
+      box b5a: let x
+        box b5b: assume n5: x in A
+          n6a: trans(A) and empty in finseq(A)                by both n1, n3
+          n6b: (trans(A) and empty in finseq(A)) and x in A   by both n6a, n5
+          n6: satisface(A, pert(A), cod_ord, anadir(empty, x)) <-> ordinal(x)
+              by apply prop_satisface_ordinal(A, empty, x), n6b
+          n7: x in sep{x => ordinal(x)}(A) <-> x in A and ordinal(x)
+              by prop_separacion_elementos{x => ordinal(x)}(A, x)
+          box b8a: assume n8a: x in sep{x => ordinal(x)}(A)
+            n8b: x in A and ordinal(x)                        by apply n7, n8a
+            n8c: ordinal(x)                                   by part n8b
+            n8d: satisface(A, pert(A), cod_ord, anadir(empty, x))  by apply n6, n8c
+          box b8b: assume n8e: satisface(A, pert(A), cod_ord, anadir(empty, x))
+            n8f: ordinal(x)                                   by apply n6, n8e
+            n8g: x in A and ordinal(x)                        by both n5, n8f
+            n8h: x in sep{x => ordinal(x)}(A)                 by apply n7, n8g
+          n8: x in sep{x => ordinal(x)}(A) <-> satisface(A, pert(A), cod_ord, anadir(empty, x))
+              by iff b8a, b8b
+        n9: x in A -> (x in sep{x => ordinal(x)}(A) <-> satisface(A, pert(A), cod_ord, anadir(empty, x)))
+            by intro b5b
+      n10: forall x: x in A
+          -> (x in sep{x' => ordinal(x')}(A) <-> satisface(A, pert(A), cod_ord, anadir(empty, x)))
+          by intro b5a
+      n11a: cod_ord in niv(omega) and empty in finseq(A)      by both n2, n3
+      n11b: (cod_ord in niv(omega) and empty in finseq(A)) and sep{x => ordinal(x)}(A) subset A
+          by both n11a, n4
+      n11: ((cod_ord in niv(omega) and empty in finseq(A)) and sep{x => ordinal(x)}(A) subset A)
+          and (forall x: x in A
+          -> (x in sep{x' => ordinal(x')}(A) <-> satisface(A, pert(A), cod_ord, anadir(empty, x))))
+          by both n11b, n10
+      n12: sep{x => ordinal(x)}(A) in definibles(A)
+          by apply lema_definible_por_codigo(cod_ord, empty, A, sep{x => ordinal(x)}(A)), n11
+    n13: trans(A) -> sep{x => ordinal(x)}(A) in definibles(A)  by intro b1b
+qed by intro b1a

@@ -1,0 +1,50 @@
+# lema:recursion-dominio
+# Lema
+theorem lema_recursion_dominio: forall F, A, a, g:
+    (F subset prod(omega, A)
+    and (tuple(0, a) in F and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+    and (forall R: R subset prod(omega, A)
+    and (tuple(0, a) in R and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R))
+    -> F subset R) -> dom(F) = omega
+proof
+  box b1a: let F, A, a, g
+    box b1b: assume n1:
+        (F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+      n2: F subset prod(omega, A)                             by part n1
+      n3: forall n: n in omega -> exists! x: tuple(n, x) in F
+          by apply lema_recursion_valores(F, A, a, g), n1
+      n4: forall z: z in F -> z in prod(omega, A)             by apply def subset(F, prod(omega, A)), n2
+      box b5a: let u
+        box b5b: assume n5: u in dom(F)
+          n6: exists b: tuple(u, b) in F                      by apply prop_dominio_elementos(F, u), n5
+          box b7a: let b; assume n7: tuple(u, b) in F
+            n8: tuple(u, b) in F -> tuple(u, b) in prod(omega, A)  by n4(tuple(u, b))
+            n9: tuple(u, b) in prod(omega, A)                 by apply n8, n7
+            n10: u in omega and b in A                        by apply prop_par_en_producto(omega, A, u, b), n9
+            n11: u in omega                                   by part n10
+          n12: u in omega                                     by obtain n6, b7a
+        box b13a: assume n13: u in omega
+          n14: u in omega -> exists! x: tuple(u, x) in F      by n3(u)
+          n15: exists! x: tuple(u, x) in F                    by apply n14, n13
+          box b16a: let x; assume n16: tuple(u, x) in F and (forall y: tuple(u, y) in F -> y = x)
+            n17: tuple(u, x) in F                             by part n16
+            n18: exists b: tuple(u, b) in F                   by witness x for n17
+            n19: u in dom(F)                                  by apply prop_dominio_elementos(F, u), n18
+          n20: u in dom(F)                                    by obtain n15, b16a
+        n21: u in dom(F) <-> u in omega                       by iff b5b, b13a
+      n22: forall u: u in dom(F) <-> u in omega               by intro b5a
+      n23: dom(F) = omega                                     by apply Ext(dom(F), omega), n22
+    n24: (F subset prod(omega, A)
+        and (tuple(0, a) in F
+        and (forall n, x: tuple(n, x) in F -> tuple(suc(n), val(g, tuple(n, x))) in F)))
+        and (forall R: R subset prod(omega, A)
+        and (tuple(0, a) in R
+        and (forall n, x: tuple(n, x) in R -> tuple(suc(n), val(g, tuple(n, x))) in R)) -> F subset R)
+        -> dom(F) = omega
+        by intro b1b
+qed by intro b1a

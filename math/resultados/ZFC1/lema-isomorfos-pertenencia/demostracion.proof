@@ -1,0 +1,59 @@
+# lema:isomorfos-pertenencia
+# Lema
+theorem lema_isomorfos_pertenencia: forall C, D, A, R: C subset D
+    -> (isomorfos(A, R, C, pert(D)) <-> isomorfos(A, R, C, pert(C)))
+proof
+  box b1a: let C, D, A, R
+    box b1b: assume n1: C subset D
+      n2: forall z: z in C -> z in D                          by apply def subset(C, D), n1
+      box b3a: let x, y
+        n3: x in C -> x in D                                  by n2(x)
+        n4: y in C -> y in D                                  by n2(y)
+        n5: tuple(x, y) in pert(C) <-> (x in C and y in C) and x in y  by prop_pertenencia_par(x, y, C)
+        n6: tuple(x, y) in pert(D) <-> (x in D and y in D) and x in y  by prop_pertenencia_par(x, y, D)
+        box b7a: assume n7a: x in C and y in C
+          box b7b: assume n7b: tuple(x, y) in pert(D)
+            n7c: (x in D and y in D) and x in y               by apply n6, n7b
+            n7d: x in y                                       by part n7c
+            n7e: (x in C and y in C) and x in y               by both n7a, n7d
+            n7f: tuple(x, y) in pert(C)                       by apply n5, n7e
+          box b7c: assume n7g: tuple(x, y) in pert(C)
+            n7h: x in C                                       by part n7a
+            n7i: x in D                                       by apply n3, n7h
+            n7j: y in C                                       by part n7a
+            n7k: y in D                                       by apply n4, n7j
+            n7l: x in D and y in D                            by both n7i, n7k
+            n7m: (x in C and y in C) and x in y               by apply n5, n7g
+            n7n: x in y                                       by part n7m
+            n7o: (x in D and y in D) and x in y               by both n7l, n7n
+            n7p: tuple(x, y) in pert(D)                       by apply n6, n7o
+          n7q: tuple(x, y) in pert(D) <-> tuple(x, y) in pert(C)  by iff b7b, b7c
+        n7: x in C and y in C -> (tuple(x, y) in pert(D) <-> tuple(x, y) in pert(C))  by intro b7a
+      n8: forall x, y: x in C and y in C -> (tuple(x, y) in pert(D) <-> tuple(x, y) in pert(C))
+          by intro b3a
+      box b9a: let x, y
+        n9: x in C and y in C -> (tuple(x, y) in pert(D) <-> tuple(x, y) in pert(C))  by n8(x, y)
+        box b10a: assume n10a: x in C and y in C
+          box b10b: assume n10b: tuple(x, y) in pert(C)
+            n10c: tuple(x, y) in pert(D)                      by apply n9, n10a, n10b
+          box b10c: assume n10d: tuple(x, y) in pert(D)
+            n10e: tuple(x, y) in pert(C)                      by apply n9, n10a, n10d
+          n10f: tuple(x, y) in pert(C) <-> tuple(x, y) in pert(D)  by iff b10b, b10c
+        n10: x in C and y in C -> (tuple(x, y) in pert(C) <-> tuple(x, y) in pert(D))  by intro b10a
+      n11: forall x, y: x in C and y in C -> (tuple(x, y) in pert(C) <-> tuple(x, y) in pert(D))
+          by intro b9a
+      box b12a: assume n12: isomorfos(A, R, C, pert(D))
+        n13a: isomorfos(A, R, C, pert(D))
+            and (forall x, y: x in C and y in C -> (tuple(x, y) in pert(D) <-> tuple(x, y) in pert(C)))
+            by both n12, n8
+        n13: isomorfos(A, R, C, pert(C))
+            by apply lema_isomorfos_relacion_parte(A, R, C, pert(D), pert(C)), n13a
+      box b14a: assume n14: isomorfos(A, R, C, pert(C))
+        n15a: isomorfos(A, R, C, pert(C))
+            and (forall x, y: x in C and y in C -> (tuple(x, y) in pert(C) <-> tuple(x, y) in pert(D)))
+            by both n14, n11
+        n15: isomorfos(A, R, C, pert(D))
+            by apply lema_isomorfos_relacion_parte(A, R, C, pert(C), pert(D)), n15a
+      n16: isomorfos(A, R, C, pert(D)) <-> isomorfos(A, R, C, pert(C))  by iff b12a, b14a
+    n17: C subset D -> (isomorfos(A, R, C, pert(D)) <-> isomorfos(A, R, C, pert(C)))  by intro b1b
+qed by intro b1a

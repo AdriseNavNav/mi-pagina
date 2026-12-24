@@ -1,0 +1,139 @@
+# prop:permutada-infinitud
+# Proposición
+theorem prop_permutada_infinitud[T(_, _)]: forall c:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> exists x:
+    (exists e: e in desc{x' => T(x, x')}(c) and (forall z: not z in desc{x' => T(e, x')}(c)))
+    and (forall y: y in desc{x' => T(x, x')}(c) -> exists s: s in desc{x' => T(x, x')}(c)
+    and (forall z: z in desc{x' => T(s, x')}(c) <-> z in desc{x' => T(y, x')}(c) or z = y))
+proof
+  box b1a: let c
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      n2: exists f: ((fun(f) and dom(f) = omega) and val(f, 0) = desc{x => T(empty, x)}(c))
+          and (forall n: n in omega
+          -> val(f,
+          suc(n)) = desc{x => T(desc{x' => T(val(f, n), x')}(c) cup pair(val(f, n), val(f, n)), x)}(c))
+          by lema_permutada_sucesion{x, y => T(x, y)}(c)
+      box b3a: let f; assume n3: ((fun(f) and dom(f) = omega) and val(f, 0) = desc{x => T(empty, x)}(c))
+          and (forall n: n in omega
+          -> val(f,
+          suc(n)) = desc{x => T(desc{x' => T(val(f, n), x')}(c) cup pair(val(f, n), val(f, n)), x)}(c))
+        n4: fun(f)                                            by part n3
+        n5: dom(f) = omega                                    by part n3
+        n6: val(f, 0) = desc{x => T(empty, x)}(c)             by part n3
+        n7: forall n: n in omega
+            -> val(f,
+            suc(n)) = desc{x => T(desc{x' => T(val(f, n), x')}(c) cup pair(val(f, n), val(f, n)), x)}(c)
+            by part n3
+        n8: desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c) = im(f)  by n1(im(f))
+        n9: 0 in omega                                        by prop_cero_en_omega
+        n10: 0 in dom(f)                                      by rewrite n5, n9
+        n11a: fun(f) and 0 in dom(f)                          by both n4, n10
+        n11: val(f, 0) in im(f)                               by apply prop_valor_en_imagen(f, 0), n11a
+        n12: desc{x => T(empty, x)}(c) in im(f)               by rewrite n6, n11
+        n13: desc{x => T(empty, x)}(c) in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+            by rewrite n8, n12
+        n14: forall z: not z in empty                         by prop_vacio_sin_elementos
+        n15: desc{x => T(desc{x' => T(empty, x')}(c), x)}(c) = empty  by n1(empty)
+        n16: forall z: not z in desc{x => T(desc{x' => T(empty, x')}(c), x)}(c)  by rewrite n15, n14
+        n17: desc{x => T(empty, x)}(c) in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+            and (forall z: not z in desc{x => T(desc{x' => T(empty, x')}(c), x)}(c))
+            by both n13, n16
+        n18: exists e: e in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+            and (forall z: not z in desc{x => T(e, x)}(c))
+            by witness desc{x => T(empty, x)}(c) for n17
+        box b19a: let y
+          box b19b: assume n19: y in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+            n20: y in im(f)                                   by rewrite n8, n19
+            n21: exists n: n in dom(f) and y = val(f, n)
+                by apply prop_imagen_funcion_elementos(f, y), n4, n20
+            box b22a: let n; assume n22: n in dom(f) and y = val(f, n)
+              n23: n in dom(f)                                by part n22
+              n24: y = val(f, n)                              by part n22
+              n25: n in omega                                 by rewrite n5, n23
+              n26: suc(n) in omega                            by apply prop_sucesor_en_omega(n), n25
+              n27: suc(n) in dom(f)                           by rewrite n5, n26
+              n28a: fun(f) and suc(n) in dom(f)               by both n4, n27
+              n28: val(f, suc(n)) in im(f)                    by apply prop_valor_en_imagen(f, suc(n)), n28a
+              n29: val(f, suc(n)) in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)  by rewrite n8, n28
+              n30: n in omega
+                  -> val(f,
+                  suc(n)) = desc{x => T(desc{x' => T(val(f, n), x')}(c) cup pair(val(f, n), val(f, n)),
+                  x)}(c)
+                  by n7(n)
+              n31: val(f, suc(n)) = desc{x => T(desc{x' => T(val(f, n), x')}(c) cup pair(val(f, n),
+                  val(f, n)), x)}(c)
+                  by apply n30, n25
+              n32: val(f, suc(n)) = desc{x => T(desc{x' => T(y, x')}(c) cup pair(y, y), x)}(c)
+                  by rewrite n24, n31
+              n33: desc{x => T(desc{x' => T(desc{x'' => T(y, x'')}(c) cup pair(y, y), x')}(c),
+                  x)}(c) = (desc{x => T(y, x)}(c) cup pair(y, y))
+                  by n1(desc{x => T(y, x)}(c) cup pair(y, y))
+              n34: desc{x => T(val(f, suc(n)), x)}(c) = (desc{x => T(y, x)}(c) cup pair(y, y))
+                  by rewrite n32, n33
+              box b35a: let z
+                n35: z in (desc{x => T(y, x)}(c) cup pair(y, y)) <-> z in desc{x => T(y, x)}(c)
+                    or z in pair(y, y)
+                    by prop_union_elementos(desc{x => T(y, x)}(c), pair(y, y), z)
+                n36: z in pair(y, y) <-> z = y                by prop_unitario_elementos(y, z)
+                box b37a: assume n37a: z in (desc{x => T(y, x)}(c) cup pair(y, y))
+                  n37b: z in desc{x => T(y, x)}(c) or z in pair(y, y)  by apply n35, n37a
+                  box b37b: assume n37c: z in desc{x => T(y, x)}(c)
+                    n37d: z in desc{x => T(y, x)}(c) or z = y  by either n37c
+                  box b37c: assume n37e: z in pair(y, y)
+                    n37f: z = y                               by apply n36, n37e
+                    n37g: z in desc{x => T(y, x)}(c) or z = y  by either n37f
+                  n37h: z in desc{x => T(y, x)}(c) or z = y   by cases n37b, b37b, b37c
+                box b37d: assume n37i: z in desc{x => T(y, x)}(c) or z = y
+                  box b37e: assume n37j: z in desc{x => T(y, x)}(c)
+                    n37k: z in desc{x => T(y, x)}(c) or z in pair(y, y)  by either n37j
+                  box b37f: assume n37l: z = y
+                    n37m: z in pair(y, y)                     by apply n36, n37l
+                    n37n: z in desc{x => T(y, x)}(c) or z in pair(y, y)  by either n37m
+                  n37o: z in desc{x => T(y, x)}(c) or z in pair(y, y)  by cases n37i, b37e, b37f
+                  n37p: z in (desc{x => T(y, x)}(c) cup pair(y, y))  by apply n35, n37o
+                n37: z in (desc{x => T(y, x)}(c) cup pair(y, y)) <-> z in desc{x => T(y, x)}(c) or z = y
+                    by iff b37a, b37d
+                n38: z in desc{x => T(val(f, suc(n)), x)}(c) <-> z in desc{x => T(y, x)}(c) or z = y
+                    by rewrite n34, n37
+              n39: forall z: z in desc{x => T(val(f, suc(n)), x)}(c) <-> z in desc{x => T(y, x)}(c) or z = y
+                  by intro b35a
+              n40: val(f, suc(n)) in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+                  and (forall z: z in desc{x => T(val(f, suc(n)), x)}(c) <-> z in desc{x => T(y, x)}(c)
+                  or z = y)
+                  by both n29, n39
+              n41: exists s: s in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+                  and (forall z: z in desc{x => T(s, x)}(c) <-> z in desc{x => T(y, x)}(c) or z = y)
+                  by witness val(f, suc(n)) for n40
+            n42: exists s: s in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+                and (forall z: z in desc{x => T(s, x)}(c) <-> z in desc{x => T(y, x)}(c) or z = y)
+                by obtain n21, b22a
+          n43: y in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c) -> exists s:
+              s in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+              and (forall z: z in desc{x => T(s, x)}(c) <-> z in desc{x => T(y, x)}(c) or z = y)
+              by intro b19b
+        n44: forall y: y in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c) -> exists s:
+            s in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+            and (forall z: z in desc{x => T(s, x)}(c) <-> z in desc{x => T(y, x)}(c) or z = y)
+            by intro b19a
+        n45: (exists e: e in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+            and (forall z: not z in desc{x => T(e, x)}(c)))
+            and (forall y: y in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c) -> exists s:
+            s in desc{x => T(desc{x' => T(im(f), x')}(c), x)}(c)
+            and (forall z: z in desc{x => T(s, x)}(c) <-> z in desc{x => T(y, x)}(c) or z = y))
+            by both n18, n44
+        n46: exists x:
+            (exists e: e in desc{x' => T(x, x')}(c) and (forall z: not z in desc{x' => T(e, x')}(c)))
+            and (forall y: y in desc{x' => T(x, x')}(c) -> exists s: s in desc{x' => T(x, x')}(c)
+            and (forall z: z in desc{x' => T(s, x')}(c) <-> z in desc{x' => T(y, x')}(c) or z = y))
+            by witness desc{x => T(im(f), x)}(c) for n45
+      n47: exists x:
+          (exists e: e in desc{x' => T(x, x')}(c) and (forall z: not z in desc{x' => T(e, x')}(c)))
+          and (forall y: y in desc{x' => T(x, x')}(c) -> exists s: s in desc{x' => T(x, x')}(c)
+          and (forall z: z in desc{x' => T(s, x')}(c) <-> z in desc{x' => T(y, x')}(c) or z = y))
+          by obtain n2, b3a
+    n48: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> exists x:
+        (exists e: e in desc{x' => T(x, x')}(c) and (forall z: not z in desc{x' => T(e, x')}(c)))
+        and (forall y: y in desc{x' => T(x, x')}(c) -> exists s: s in desc{x' => T(x, x')}(c)
+        and (forall z: z in desc{x' => T(s, x')}(c) <-> z in desc{x' => T(y, x')}(c) or z = y))
+        by intro b1b
+qed by intro b1a

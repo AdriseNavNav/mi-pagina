@@ -1,0 +1,44 @@
+# lema:equipotente-a-unitario
+# Lema
+theorem lema_equipotente_a_unitario: forall A, a: equip(A, pair(a, a)) -> exists c: A = pair(c, c)
+proof
+  box b1a: let A, a
+    box b1b: assume n1: equip(A, pair(a, a))
+      n2: equip(pair(a, a), A)                                by apply prop_equipotencia_simetrica(A, pair(a, a)), n1
+      n3: exists f: biy(f, pair(a, a), A)                     by apply def equip(pair(a, a), A), n2
+      box b4a: let f; assume n4: biy(f, pair(a, a), A)
+        n5: iny(f) and sobre(f, pair(a, a), A)                by apply def biy(f, pair(a, a), A), n4
+        n6: sobre(f, pair(a, a), A)                           by part n5
+        n7: app(f, pair(a, a), A) and im(f) = A               by apply def sobre(f, pair(a, a), A), n6
+        n8: app(f, pair(a, a), A)                             by part n7
+        n9: im(f) = A                                         by part n7
+        n10: (fun(f) and dom(f) = pair(a, a)) and im(f) subset A  by apply def app(f, pair(a, a), A), n8
+        n11: fun(f)                                           by part n10
+        n12: dom(f) = pair(a, a)                              by part n10
+        n13: a in pair(a, a)                                  by prop_unitario_pertenece(a)
+        box b14a: let y
+          box b14b: assume n14: y in A
+            n15: y in im(f)                                   by rewrite n9, n14
+            n16: exists x: x in dom(f) and y = val(f, x)
+                by apply prop_imagen_funcion_elementos(f, y), n11, n15
+            box b17a: let x; assume n17: x in dom(f) and y = val(f, x)
+              n18: x in dom(f)                                by part n17
+              n19: x in pair(a, a)                            by rewrite n12, n18
+              n20: x = a                                      by apply prop_unitario_elementos(a, x), n19
+              n21: y = val(f, x)                              by part n17
+              n22: y = val(f, a)                              by rewrite n20, n21
+            n23: y = val(f, a)                                by obtain n16, b17a
+            n24: y in pair(val(f, a), val(f, a))              by apply prop_unitario_elementos(val(f, a), y), n23
+          box b25a: assume n25: y in pair(val(f, a), val(f, a))
+            n26: y = val(f, a)                                by apply prop_unitario_elementos(val(f, a), y), n25
+            n27a: app(f, pair(a, a), A) and a in pair(a, a)   by both n8, n13
+            n27: val(f, a) in A                               by apply prop_aplicacion_valor(f, pair(a, a), A, a), n27a
+            n28: y in A                                       by rewrite n26, n27
+          n29: y in A <-> y in pair(val(f, a), val(f, a))     by iff b14b, b25a
+        n30: forall y: y in A <-> y in pair(val(f, a), val(f, a))  by intro b14a
+        n31: A = pair(val(f, a), val(f, a))
+            by apply cor_igualdad_extensional(A, pair(val(f, a), val(f, a))), n30
+        n32: exists c: A = pair(c, c)                         by witness val(f, a) for n31
+      n33: exists c: A = pair(c, c)                           by obtain n3, b4a
+    n34: equip(A, pair(a, a)) -> exists c: A = pair(c, c)     by intro b1b
+qed by intro b1a

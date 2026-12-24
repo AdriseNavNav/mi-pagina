@@ -1,0 +1,52 @@
+# teo:inversas-laterales
+# Teorema (Inversas por la izquierda)
+theorem teo_inversas_laterales: forall f, A, B: app(f, A, B) and A != empty
+    -> (iny(f) <-> exists g: app(g, B, A) and comp(g, f) = id(A))
+proof
+  box b1a: let f, A, B
+    box b1b: assume n1: app(f, A, B) and A != empty
+      n2: app(f, A, B)                                        by part n1
+      n3: A != empty                                          by part n1
+      n4: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n5: dom(f) = A                                          by part n4
+      n6: im(f) subset B                                      by part n4
+      box b7a: assume n7: iny(f)
+        n8: exists z: z in A                                  by apply prop_no_vacio(A), n3
+        box b9a: let e; assume n9: e in A
+          n10: fun(inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+              by apply lema_inversa_izq_funcion(f, B, e), n7
+          n11: dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) = B
+              by apply lema_inversa_izq_dominio(f, B, e), n6
+          n12a: dom(f) = A and e in A                         by both n5, n9
+          n12: im(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) subset A
+              by apply lema_inversa_izq_imagen(f, A, e, B), n12a
+          n13a: fun(inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+              and dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) = B
+              by both n10, n11
+          n13b: (fun(inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+              and dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) = B)
+              and im(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) subset A
+              by both n13a, n12
+          n13: app(inversa(f) cup prod(dif(B, im(f)), pair(e, e)), B, A)
+              by apply def app(inversa(f) cup prod(dif(B, im(f)), pair(e, e)), B, A), n13b
+          n14a: iny(f) and dom(f) = A                         by both n7, n5
+          n14: comp(inversa(f) cup prod(dif(B, im(f)), pair(e, e)), f) = id(A)
+              by apply lema_inversa_izq_composicion(f, A, B, e), n14a
+          n15: app(inversa(f) cup prod(dif(B, im(f)), pair(e, e)), B, A)
+              and comp(inversa(f) cup prod(dif(B, im(f)), pair(e, e)), f) = id(A)
+              by both n13, n14
+          n16: exists g: app(g, B, A) and comp(g, f) = id(A)
+              by witness inversa(f) cup prod(dif(B, im(f)), pair(e, e)) for n15
+        n17: exists g: app(g, B, A) and comp(g, f) = id(A)    by obtain n8, b9a
+      box b18a: assume n18: exists g: app(g, B, A) and comp(g, f) = id(A)
+        box b19a: let g; assume n19: app(g, B, A) and comp(g, f) = id(A)
+          n20: app(g, B, A)                                   by part n19
+          n21: comp(g, f) = id(A)                             by part n19
+          n22a: app(f, A, B) and app(g, B, A)                 by both n2, n20
+          n22b: (app(f, A, B) and app(g, B, A)) and comp(g, f) = id(A)  by both n22a, n21
+          n22: iny(f)                                         by apply prop_inversa_izquierda_inyectiva(f, A, B, g), n22b
+        n23: iny(f)                                           by obtain n18, b19a
+      n24: iny(f) <-> exists g: app(g, B, A) and comp(g, f) = id(A)  by iff b7a, b18a
+    n25: app(f, A, B) and A != empty -> (iny(f) <-> exists g: app(g, B, A) and comp(g, f) = id(A))
+        by intro b1b
+qed by intro b1a

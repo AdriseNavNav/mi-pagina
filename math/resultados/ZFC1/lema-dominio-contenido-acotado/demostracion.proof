@@ -1,0 +1,81 @@
+# lema:dominio-contenido-acotado
+# Lema
+theorem lema_dominio_contenido_acotado: forall R, A: dom(R) subset A <-> forall p: p in R -> forall u:
+    u in p -> forall a: a in u -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+proof
+  box b1a: let R, A
+    box b1b: assume n1: dom(R) subset A
+      box b2a: let p
+        box b2b: assume n2: p in R
+          box b3a: let u
+            box b3b: assume n3: u in p
+              box b4a: let a
+                box b4b: assume n4: a in u
+                  box b5a: assume n5: exists u: u in p and (exists y: y in u and p = tuple(a, y))
+                    n6: p in R and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+                        by both n2, n5
+                    n7: exists p: p in R and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+                        by witness p for n6
+                    n8: a in dom(R)                           by apply prop_acotada_en_dominio(R, a), n7
+                    n9a: dom(R) subset A and a in dom(R)      by both n1, n8
+                    n9: a in A                                by apply lema_elemento_de_contenido(dom(R), A, a), n9a
+                  n10: (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> a in A  by intro b5a
+                n11: a in u -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+                    by intro b4b
+              n12: forall a: a in u -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y)))
+                  -> a in A
+                  by intro b4a
+            n13: u in p -> forall a: a in u
+                -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+                by intro b3b
+          n14: forall u: u in p -> forall a: a in u
+              -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+              by intro b3a
+        n15: p in R -> forall u: u in p -> forall a: a in u
+            -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+            by intro b2b
+      n16: forall p: p in R -> forall u: u in p -> forall a: a in u
+          -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+          by intro b2a
+    box b17a: assume n17: forall p: p in R -> forall u: u in p -> forall a: a in u
+        -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+      box b18a: let a
+        box b18b: assume n18: a in dom(R)
+          n19: exists p: p in R and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+              by apply prop_acotada_en_dominio(R, a), n18
+          box b20a: let p; assume n20: p in R
+              and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+            n21: p in R                                       by part n20
+            n22: exists u: u in p and (exists y: y in u and p = tuple(a, y))  by part n20
+            n23: exists b: p = tuple(a, b)                    by apply lema_primera_componente_acotada(p, a), n22
+            box b24a: let b; assume n24: p = tuple(a, b)
+              n25: exists u: u in p and (a in u and b in u)
+                  by apply lema_componentes_acotadas(p, a, b), n24
+              box b26a: let u; assume n26: u in p and (a in u and b in u)
+                n27: p in R -> forall u: u in p -> forall a: a in u
+                    -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+                    by n17(p)
+                n28: forall u: u in p -> forall a: a in u
+                    -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+                    by apply n27, n21
+                n29: u in p -> forall a: a in u
+                    -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+                    by n28(u)
+                n30a: u in p                                  by part n26
+                n30: forall a: a in u -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y)))
+                    -> a in A
+                    by apply n29, n30a
+                n31: a in u -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+                    by n30(a)
+                n32a: a in u                                  by part n26
+                n32: a in A                                   by apply n31, n32a, n22
+              n33: a in A                                     by obtain n25, b26a
+            n34: a in A                                       by obtain n23, b24a
+          n35: a in A                                         by obtain n19, b20a
+        n36: a in dom(R) -> a in A                            by intro b18b
+      n37: forall a: a in dom(R) -> a in A                    by intro b18a
+      n38: dom(R) subset A                                    by apply def subset(dom(R), A), n37
+    n39: dom(R) subset A <-> forall p: p in R -> forall u: u in p -> forall a: a in u
+        -> (exists u': u' in p and (exists y: y in u' and p = tuple(a, y))) -> a in A
+        by iff b1b, b17a
+qed by intro b1a

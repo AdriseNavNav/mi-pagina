@@ -1,0 +1,74 @@
+# prop:valor-nombre-elementos
+# Proposición (Elementos del valor de un nombre)
+theorem prop_valor_nombre_elementos: forall z, G, x: z in valn(G, x) <-> exists y, p:
+    (p in G and tuple(y, p) in x) and z = valn(G, y)
+proof
+  box b1a: let z, G, x
+    box b1b: let f; assume n1a: (fun(f) and dom(f) = niv(rango(x)))
+        and (forall x': x' in niv(rango(x)) -> val(f, x') = desc{x => x = valn(G, x')}(z))
+      n1b: fun(f) and dom(f) = niv(rango(x))                  by part n1a
+      n1c: forall x': x' in niv(rango(x)) -> val(f, x') = desc{x => x = valn(G, x')}(z)  by part n1a
+      box b1c: let y
+        n1d: y in niv(rango(x)) -> val(f, y) = valn(G, y)
+            by rewrite aux_desc_termino(z, valn(G, y)), n1c(y)
+      n1e: forall y: y in niv(rango(x)) -> val(f, y) = valn(G, y)  by intro b1c
+      n1f: (fun(f) and dom(f) = niv(rango(x))) and (forall y: y in niv(rango(x)) -> val(f, y) = valn(G, y))
+          by both n1b, n1e
+      n1g: exists f: (fun(f) and dom(f) = niv(rango(x)))
+          and (forall y: y in niv(rango(x)) -> val(f, y) = valn(G, y))
+          by witness f for n1f
+    n1: exists f: (fun(f) and dom(f) = niv(rango(x)))
+        and (forall y: y in niv(rango(x)) -> val(f, y) = valn(G, y))
+        by obtain lema_funcion_de_termino{x, y => y = valn(G, x)}(z, niv(rango(x))), b1b
+    box b2a: let F; assume n2: (fun(F) and dom(F) = niv(rango(x)))
+        and (forall y: y in niv(rango(x)) -> val(F, y) = valn(G, y))
+      n3: fun(F)                                              by part n2
+      n4: dom(F) = niv(rango(x))                              by part n2
+      n5: forall y: y in niv(rango(x)) -> val(F, y) = valn(G, y)  by part n2
+      n6: valn(G, x) = sep{x' => exists c, p: (p in G and tuple(c, p) in x) and x' = val(F, c)}(im(F))
+          by apply lema_valor_nombre_ecuacion(F, x, G), n2
+      box b7a: assume n7: z in valn(G, x)
+        n8: z in sep{x' => exists c, p: (p in G and tuple(c, p) in x) and x' = val(F, c)}(im(F))
+            by rewrite n6, n7
+        n9: z in im(F) and (exists y, p: (p in G and tuple(y, p) in x) and z = val(F, y))
+            by apply prop_separacion_elementos{x' => exists c, p: (p in G and tuple(c, p) in x)
+                and x' = val(F, c)}(im(F), z), n8
+        n10: exists y, p: (p in G and tuple(y, p) in x) and z = val(F, y)  by part n9
+        box b11a: let y, p; assume n11: (p in G and tuple(y, p) in x) and z = val(F, y)
+          n12: tuple(y, p) in x                               by part n11
+          n13: z = val(F, y)                                  by part n11
+          n14: y in niv(rango(x))                             by apply lema_coordenada_en_nivel(y, p, x), n12
+          n15: y in niv(rango(x)) -> val(F, y) = valn(G, y)   by n5(y)
+          n16: val(F, y) = valn(G, y)                         by apply n15, n14
+          n17: z = valn(G, y)                                 by rewrite n13, n16
+          n18a: p in G and tuple(y, p) in x                   by part n11
+          n18: (p in G and tuple(y, p) in x) and z = valn(G, y)  by both n18a, n17
+          n19: exists y, p: (p in G and tuple(y, p) in x) and z = valn(G, y)  by witness y, p for n18
+        n20: exists y, p: (p in G and tuple(y, p) in x) and z = valn(G, y)  by obtain n10, b11a
+      box b21a: assume n21: exists y, p: (p in G and tuple(y, p) in x) and z = valn(G, y)
+        box b22a: let y, p; assume n22: (p in G and tuple(y, p) in x) and z = valn(G, y)
+          n23: tuple(y, p) in x                               by part n22
+          n24: z = valn(G, y)                                 by part n22
+          n25: y in niv(rango(x))                             by apply lema_coordenada_en_nivel(y, p, x), n23
+          n26: y in niv(rango(x)) -> val(F, y) = valn(G, y)   by n5(y)
+          n27: val(F, y) = valn(G, y)                         by apply n26, n25
+          n28: z = val(F, y)                                  by rewrite n27, n24
+          n29: y in dom(F)                                    by rewrite n4, n25
+          n30a: fun(F) and y in dom(F)                        by both n3, n29
+          n30: val(F, y) in im(F)                             by apply prop_valor_en_imagen(F, y), n30a
+          n31: z in im(F)                                     by rewrite n28, n30
+          n32a: p in G and tuple(y, p) in x                   by part n22
+          n32: (p in G and tuple(y, p) in x) and z = val(F, y)  by both n32a, n28
+          n33: exists y, p: (p in G and tuple(y, p) in x) and z = val(F, y)  by witness y, p for n32
+          n34: z in im(F) and (exists y, p: (p in G and tuple(y, p) in x) and z = val(F, y))
+              by both n31, n33
+          n35: z in sep{x' => exists c, p: (p in G and tuple(c, p) in x) and x' = val(F, c)}(im(F))
+              by apply prop_separacion_elementos{x' => exists c, p: (p in G and tuple(c, p) in x)
+                  and x' = val(F, c)}(im(F), z), n34
+          n36: z in valn(G, x)                                by rewrite n6, n35
+        n37: z in valn(G, x)                                  by obtain n21, b22a
+      n38: z in valn(G, x) <-> exists y, p: (p in G and tuple(y, p) in x) and z = valn(G, y)
+          by iff b7a, b21a
+    n39: z in valn(G, x) <-> exists y, p: (p in G and tuple(y, p) in x) and z = valn(G, y)
+        by obtain n1, b2a
+qed by intro b1a

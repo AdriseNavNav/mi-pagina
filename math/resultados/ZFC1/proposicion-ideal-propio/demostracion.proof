@@ -1,0 +1,56 @@
+# prop:ideal-propio
+# Proposición
+theorem prop_ideal_propio: forall A, mas_A, por_A, cero_A, uno_A, I:
+    anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(I, A, mas_A, por_A, cero_A, uno_A)
+    -> (I != A <-> not uno_A in I)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, I
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(I, A, mas_A, por_A, cero_A, uno_A)
+      n2: anillo(A, mas_A, por_A, cero_A, uno_A)              by part n1
+      n3: ideal(I, A, mas_A, por_A, cero_A, uno_A)            by part n1
+      n4: ((I subset A and cero_A in I)
+          and (forall x, y: x in I and y in I -> val(mas_A, tuple(x, y)) in I))
+          and (forall a, x: a in A and x in I -> val(por_A, tuple(a, x)) in I)
+          by apply def ideal(I, A, mas_A, por_A, cero_A, uno_A), n3
+      n5: I subset A                                          by part n4
+      n6: forall a, x: a in A and x in I -> val(por_A, tuple(a, x)) in I  by part n4
+      box b7a: assume n7: I != A
+        box b8a: assume n8: uno_A in I
+          box b9a: let a
+            box b9b: assume n9: a in A
+              n10: a in A and uno_A in I -> val(por_A, tuple(a, uno_A)) in I  by n6(a, uno_A)
+              n11a: a in A and uno_A in I                     by both n9, n8
+              n11: val(por_A, tuple(a, uno_A)) in I           by apply n10, n11a
+              n12a: anillo(A, mas_A, por_A, cero_A, uno_A) and a in A  by both n2, n9
+              n12: val(por_A, tuple(a, uno_A)) = a
+                  by apply prop_anillo_unidad(A, mas_A, por_A, cero_A, uno_A, a), n12a
+              n13: a in I                                     by rewrite n12, n11
+            n14: a in A -> a in I                             by intro b9b
+          n15: forall a: a in A -> a in I                     by intro b9a
+          n16: A subset I                                     by apply def subset(A, I), n15
+          n17a: I subset A and A subset I                     by both n5, n16
+          n17: I = A                                          by apply teo_doble_inclusion(I, A), n17a
+          n18: false                                          by apply n7, n17
+        n19: not uno_A in I                                   by intro b8a
+      box b20a: assume n20: not uno_A in I
+        box b21a: assume n21: I = A
+          n22a: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+              and uno_A != cero_A)
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+              tuple(x, val(por_A, tuple(y, z))))))
+              and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+              and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+              tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+              by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n2
+          n22: uno_A in A                                     by part n22a
+          n23: uno_A in I                                     by rewrite n21, n22
+          n24: false                                          by apply n20, n23
+        n25: I != A                                           by intro b21a
+      n26: I != A <-> not uno_A in I                          by iff b7a, b20a
+    n27: anillo(A, mas_A, por_A, cero_A, uno_A) and ideal(I, A, mas_A, por_A, cero_A, uno_A)
+        -> (I != A <-> not uno_A in I)
+        by intro b1b
+qed by intro b1a

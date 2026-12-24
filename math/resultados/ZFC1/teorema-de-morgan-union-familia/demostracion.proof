@@ -1,0 +1,52 @@
+# teo:de-morgan-union-familia
+# Teorema (De Morgan para familias)
+theorem teo_de_morgan_union_familia: forall U, F: F subset power(U) and F != empty
+    -> dif(U, union(F)) = inter(sep{x => dif(U, x) in F}(power(U)))
+proof
+  box b1a: let U, F
+    box b1b: assume n1: F subset power(U) and F != empty
+      n2: F subset power(U)                                   by part n1
+      n3: F != empty                                          by part n1
+      n4: exists A: A in F                                    by apply prop_no_vacio(F), n3
+      box b5a: let A; assume n5: A in F
+        n6a: F subset power(U) and A in F                     by both n2, n5
+        n6: dif(U, A) in sep{B => dif(U, B) in F}(power(U))   by apply lema_complemento_familia(U, F, A), n6a
+        n7: exists v: v in sep{B => dif(U, B) in F}(power(U))  by witness dif(U, A) for n6
+        n8: sep{B => dif(U, B) in F}(power(U)) != empty
+            by apply prop_no_vacio(sep{B => dif(U, B) in F}(power(U))), n7
+        n9: forall z: z in inter(sep{B => dif(U, B) in F}(power(U))) <-> forall B:
+            B in sep{B' => dif(U, B') in F}(power(U)) -> z in B
+            by apply prop_interseccion_general_elementos(sep{B => dif(U, B) in F}(power(U))), n8
+        box b10a: let z
+          n10: z in inter(sep{B => dif(U, B) in F}(power(U))) <-> forall B:
+              B in sep{B' => dif(U, B') in F}(power(U)) -> z in B
+              by n9(z)
+          n11: z in dif(U, union(F)) <-> z in U and not z in union(F)
+              by prop_diferencia_elementos(U, union(F), z)
+          n12: z in U and not z in union(F) -> forall B: B in sep{B' => dif(U, B') in F}(power(U)) -> z in B
+              by lema_de_morgan_union_ida(U, F, z)
+          box b13a: assume n13: forall B: B in sep{B' => dif(U, B') in F}(power(U)) -> z in B
+            n14a: (F subset power(U) and A in F)
+                and (forall B: B in sep{B' => dif(U, B') in F}(power(U)) -> z in B)
+                by both n6a, n13
+            n14: z in U and not z in union(F)                 by apply lema_de_morgan_union_vuelta(U, F, A, z), n14a
+          n15: (forall B: B in sep{B' => dif(U, B') in F}(power(U)) -> z in B) -> z in U
+              and not z in union(F)
+              by intro b13a
+          box b16a: assume n16a: z in dif(U, union(F))
+            n16b: z in U and not z in union(F)                by apply n11, n16a
+            n16c: forall B: B in sep{B' => dif(U, B') in F}(power(U)) -> z in B  by apply n12, n16b
+            n16d: z in inter(sep{B => dif(U, B) in F}(power(U)))  by apply n10, n16c
+          box b16b: assume n16e: z in inter(sep{B => dif(U, B) in F}(power(U)))
+            n16f: forall B: B in sep{B' => dif(U, B') in F}(power(U)) -> z in B  by apply n10, n16e
+            n16g: z in U and not z in union(F)                by apply n15, n16f
+            n16h: z in dif(U, union(F))                       by apply n11, n16g
+          n16: z in dif(U, union(F)) <-> z in inter(sep{B => dif(U, B) in F}(power(U)))  by iff b16a, b16b
+        n17: forall z: z in dif(U, union(F)) <-> z in inter(sep{B => dif(U, B) in F}(power(U)))
+            by intro b10a
+        n18: dif(U, union(F)) = inter(sep{B => dif(U, B) in F}(power(U)))
+            by apply Ext(dif(U, union(F)), inter(sep{B => dif(U, B) in F}(power(U)))), n17
+      n19: dif(U, union(F)) = inter(sep{B => dif(U, B) in F}(power(U)))  by obtain n4, b5a
+    n20: F subset power(U) and F != empty -> dif(U, union(F)) = inter(sep{B => dif(U, B) in F}(power(U)))
+        by intro b1b
+qed by intro b1a

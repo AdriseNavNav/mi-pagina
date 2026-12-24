@@ -1,0 +1,57 @@
+# lema:valor-menor-existe
+# Lema
+theorem lema_valor_menor_existe: forall f, Q, w: (app(f, Q, RR) and w in Q)
+    and not (exists d: d in Q
+    and (forall z: z in Q -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)))
+    -> exists e: e in Q and tuple(val(f, e), val(f, w)) in menor_RR
+proof
+  box b1a: let f, Q, w
+    box b1b: assume n1: (app(f, Q, RR) and w in Q)
+        and not (exists d: d in Q
+        and (forall z: z in Q -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)))
+      n2: w in Q                                              by part n1
+      n3: not (exists d: d in Q
+          and (forall z: z in Q -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)))
+          by part n1
+      n4a: app(f, Q, RR) and w in Q                           by part n1
+      n4: val(f, w) in RR                                     by apply prop_aplicacion_valor(f, Q, RR, w), n4a
+      box b5a: assume n5: not (exists e: e in Q and tuple(val(f, e), val(f, w)) in menor_RR)
+        box b6a: let z
+          box b6b: assume n6: z in Q
+            n7a: app(f, Q, RR)                                by part n1
+            n7b: app(f, Q, RR) and z in Q                     by both n7a, n6
+            n7: val(f, z) in RR                               by apply prop_aplicacion_valor(f, Q, RR, z), n7b
+            n8a: grupo_ord(RR, mas_RR, cero_RR, menor_RR) and val(f, z) in RR
+                by both teo_R_grupo_ordenado, n7
+            n8b: (grupo_ord(RR, mas_RR, cero_RR, menor_RR) and val(f, z) in RR) and val(f, w) in RR
+                by both n8a, n4
+            n8: tuple(val(f, z), val(f, w)) in menor_RR
+                or (tuple(val(f, w), val(f, z)) in menor_RR or val(f, w) = val(f, z))
+                by apply prop_grupoord_comparacion(RR, mas_RR, cero_RR, menor_RR, val(f, z), val(f, w)), n8b
+            box b9a: assume n9: tuple(val(f, z), val(f, w)) in menor_RR
+              n10: z in Q and tuple(val(f, z), val(f, w)) in menor_RR  by both n6, n9
+              n11: exists e: e in Q and tuple(val(f, e), val(f, w)) in menor_RR  by witness z for n10
+              n12: false                                      by apply n5, n11
+            n13: not tuple(val(f, z), val(f, w)) in menor_RR  by intro b9a
+            box b14a: assume n14a: tuple(val(f, z), val(f, w)) in menor_RR
+              n14b: false                                     by apply n13, n14a
+              n14c: tuple(val(f, w), val(f, z)) in menor_RR or val(f, w) = val(f, z)  by absurd n14b
+            box b14b: assume n14d: tuple(val(f, w), val(f, z)) in menor_RR or val(f, w) = val(f, z)
+            n14: tuple(val(f, w), val(f, z)) in menor_RR or val(f, w) = val(f, z)  by cases n8, b14a, b14b
+          n15: z in Q -> tuple(val(f, w), val(f, z)) in menor_RR or val(f, w) = val(f, z)  by intro b6b
+        n16: forall z: z in Q -> tuple(val(f, w), val(f, z)) in menor_RR or val(f, w) = val(f, z)
+            by intro b6a
+        n17: w in Q and (forall z: z in Q -> tuple(val(f, w), val(f, z)) in menor_RR
+            or val(f, w) = val(f, z))
+            by both n2, n16
+        n18: exists d: d in Q
+            and (forall z: z in Q -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z))
+            by witness w for n17
+        n19: false                                            by apply n3, n18
+      n20: exists e: e in Q and tuple(val(f, e), val(f, w)) in menor_RR  by contradiction b5a
+    n21: (app(f, Q, RR) and w in Q)
+        and not (exists d: d in Q
+        and (forall z: z in Q -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)))
+        -> exists e: e in Q and tuple(val(f, e), val(f, w)) in menor_RR
+        by intro b1b
+qed by intro b1a

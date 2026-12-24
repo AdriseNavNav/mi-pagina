@@ -1,0 +1,49 @@
+# lema:quitar-identidad-transitiva
+# Lema
+theorem lema_quitar_identidad_transitiva: forall R, A: ord_parcial(R, A) -> transitiva(dif(R, id(A)))
+proof
+  box b1a: let R, A
+    box b1b: assume n1: ord_parcial(R, A)
+      n2: ((R subset prod(A, A) and reflexiva(R, A)) and antisimetrica(R)) and transitiva(R)
+          by apply def ord_parcial(R, A), n1
+      n3: antisimetrica(R)                                    by part n2
+      n4: transitiva(R)                                       by part n2
+      n5: forall u, b: tuple(u, b) in R and tuple(b, u) in R -> u = b  by apply def antisimetrica(R), n3
+      n6: forall u, v, w: tuple(u, v) in R and tuple(v, w) in R -> tuple(u, w) in R
+          by apply def transitiva(R), n4
+      box b7a: let a, b, c
+        box b7b: assume n7: tuple(a, b) in dif(R, id(A)) and tuple(b, c) in dif(R, id(A))
+          n8: tuple(a, b) in dif(R, id(A))                    by part n7
+          n9: tuple(b, c) in dif(R, id(A))                    by part n7
+          n10: tuple(a, b) in R and not tuple(a, b) in id(A)
+              by apply prop_diferencia_elementos(R, id(A), tuple(a, b)), n8
+          n11: tuple(b, c) in R and not tuple(b, c) in id(A)
+              by apply prop_diferencia_elementos(R, id(A), tuple(b, c)), n9
+          n12: tuple(a, b) in R                               by part n10
+          n13: not tuple(a, b) in id(A)                       by part n10
+          n14: tuple(b, c) in R                               by part n11
+          n15: tuple(a, b) in R and tuple(b, c) in R -> tuple(a, c) in R  by n6(a, b, c)
+          n16a: tuple(a, b) in R and tuple(b, c) in R         by both n12, n14
+          n16: tuple(a, c) in R                               by apply n15, n16a
+          box b17a: assume n17: tuple(a, c) in id(A)
+            n18: a in A and a = c                             by apply prop_identidad_par(A, a, c), n17
+            n19: a = c                                        by part n18
+            n20: a in A                                       by part n18
+            n21: tuple(b, a) in R                             by rewrite n19, n14
+            n22: tuple(a, b) in R and tuple(b, a) in R -> a = b  by n5(a, b)
+            n23a: tuple(a, b) in R and tuple(b, a) in R       by both n12, n21
+            n23: a = b                                        by apply n22, n23a
+            n24: a in A and a = b                             by both n20, n23
+            n25: tuple(a, b) in id(A)                         by apply prop_identidad_par(A, a, b), n24
+            n26: false                                        by apply n13, n25
+          n27: not tuple(a, c) in id(A)                       by intro b17a
+          n28: tuple(a, c) in R and not tuple(a, c) in id(A)  by both n16, n27
+          n29: tuple(a, c) in dif(R, id(A))                   by apply prop_diferencia_elementos(R, id(A), tuple(a, c)), n28
+        n30: tuple(a, b) in dif(R, id(A)) and tuple(b, c) in dif(R, id(A)) -> tuple(a, c) in dif(R, id(A))
+            by intro b7b
+      n31: forall a, b, c: tuple(a, b) in dif(R, id(A)) and tuple(b, c) in dif(R, id(A))
+          -> tuple(a, c) in dif(R, id(A))
+          by intro b7a
+      n32: transitiva(dif(R, id(A)))                          by apply def transitiva(dif(R, id(A))), n31
+    n33: ord_parcial(R, A) -> transitiva(dif(R, id(A)))       by intro b1b
+qed by intro b1a

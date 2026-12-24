@@ -1,0 +1,156 @@
+# prop:partes-finitas-numerables
+# Proposición (Subconjuntos finitos)
+theorem prop_partes_finitas_numerables: forall X: dominado(X, omega)
+    -> dominado(sep{x => finito(x)}(power(X)), omega)
+proof
+  box b1a: let X
+    box b1b: assume n1: dominado(X, omega)
+      n2: dominado(finseq(X), omega)                          by apply prop_sucesiones_dominadas(X), n1
+      n3: empty subset X                                      by prop_vacio_subconjunto(X)
+      n4: finito(empty)                                       by prop_vacio_finito
+      n5a: finito(empty) and empty subset X                   by both n4, n3
+      n5: exists s: s in finseq(X) and empty = im(s)          by apply lema_finito_imagen_sucesion(empty, X), n5a
+      box b6a: let s; assume n6: s in finseq(X) and empty = im(s)
+        n7: s in finseq(X)                                    by part n6
+        n8: exists s: s in finseq(X)                          by witness s for n7
+        n9: finseq(X) != empty                                by apply prop_no_vacio(finseq(X)), n8
+      n10: finseq(X) != empty                                 by obtain n5, b6a
+      n11: exists s: sobre(s, omega, finseq(X))               by apply cor_sobreyeccion_omega(finseq(X)), n10, n2
+      box b12a: let t; assume n12: sobre(t, omega, finseq(X))
+        n13: app(t, omega, finseq(X)) and im(t) = finseq(X)   by apply def sobre(t, omega, finseq(X)), n12
+        n14: app(t, omega, finseq(X))                         by part n13
+        n15: im(t) = finseq(X)                                by part n13
+        n16: (fun(t) and dom(t) = omega) and im(t) subset finseq(X)
+            by apply def app(t, omega, finseq(X)), n14
+        n17: fun(t)                                           by part n16
+        n18: dom(t) = omega                                   by part n16
+        box b19a: let n
+          box b19b: assume n19: n in omega
+            n20a: app(t, omega, finseq(X)) and n in omega     by both n14, n19
+            n20: val(t, n) in finseq(X)                       by apply prop_aplicacion_valor(t, omega, finseq(X), n), n20a
+            n21: exists j: j in omega and app(val(t, n), j, X)
+                by apply prop_sucesiones_finitas_elementos(val(t, n), X), n20
+            box b22a: let j; assume n22: j in omega and app(val(t, n), j, X)
+              n23: app(val(t, n), j, X)                       by part n22
+              n24: (fun(val(t, n)) and dom(val(t, n)) = j) and im(val(t, n)) subset X
+                  by apply def app(val(t, n), j, X), n23
+              n25: im(val(t, n)) subset X                     by part n24
+              n26: im(val(t, n)) in power(X)                  by apply prop_potencia_elementos(X, im(val(t, n))), n25
+            n27: im(val(t, n)) in power(X)                    by obtain n21, b22a
+          n28: n in omega -> im(val(t, n)) in power(X)        by intro b19b
+        n29: forall n: n in omega -> im(val(t, n)) in power(X)  by intro b19a
+        box b30a: assume n30a: forall n: n in omega -> im(val(t, n)) in power(X)
+          box b30b: let x
+            n30b: x in omega -> desc{x' => x' = im(val(t, x))}(t) in power(X)
+                by rewrite aux_desc_termino(t, im(val(t, x))), n30a(x)
+          n30c: forall x: x in omega -> desc{x' => x' = im(val(t, x))}(t) in power(X)  by intro b30b
+          n30d: exists! f: app(f, omega, power(X))
+              and (forall x: x in omega -> val(f, x) = desc{x' => x' = im(val(t, x))}(t))
+              by apply lema_funcion_explicita{x, y => y = im(val(t, x))}(t, omega, power(X)), n30c
+          box b30c: let f; assume n30e:
+              (app(f, omega, power(X))
+              and (forall x: x in omega -> val(f, x) = desc{x' => x' = im(val(t, x))}(t)))
+              and (forall y: app(y, omega, power(X))
+              and (forall x: x in omega -> val(y, x) = desc{x' => x' = im(val(t, x))}(t)) -> y = f)
+            n30f: app(f, omega, power(X))                     by part n30e
+            n30g: forall x: x in omega -> val(f, x) = desc{x' => x' = im(val(t, x))}(t)  by part n30e
+            box b30d: let k
+              n30h: k in omega -> val(f, k) = im(val(t, k))
+                  by rewrite aux_desc_termino(t, im(val(t, k))), n30g(k)
+            n30i: forall k: k in omega -> val(f, k) = im(val(t, k))  by intro b30d
+            n30j: app(f, omega, power(X)) and (forall k: k in omega -> val(f, k) = im(val(t, k)))
+                by both n30f, n30i
+            n30k: forall y: app(y, omega, power(X))
+                and (forall x: x in omega -> val(y, x) = desc{x' => x' = im(val(t, x))}(t)) -> y = f
+                by part n30e
+            box b30e: let w
+              box b30f: assume n30l: app(w, omega, power(X))
+                  and (forall k: k in omega -> val(w, k) = im(val(t, k)))
+                n30m: app(w, omega, power(X))                 by part n30l
+                n30n: forall k: k in omega -> val(w, k) = im(val(t, k))  by part n30l
+                box b30g: let x
+                  n30o: x in omega -> val(w, x) = desc{x' => x' = im(val(t, x))}(t)
+                      by rewrite aux_desc_termino(t, im(val(t, x))), n30n(x)
+                n30p: forall x: x in omega -> val(w, x) = desc{x' => x' = im(val(t, x))}(t)  by intro b30g
+                n30q: app(w, omega, power(X))
+                    and (forall x: x in omega -> val(w, x) = desc{x' => x' = im(val(t, x))}(t))
+                    by both n30m, n30p
+                n30r: w = f                                   by apply n30k(w), n30q
+              n30s: app(w, omega, power(X)) and (forall k: k in omega -> val(w, k) = im(val(t, k))) -> w = f
+                  by intro b30f
+            n30t: forall w: app(w, omega, power(X))
+                and (forall k: k in omega -> val(w, k) = im(val(t, k))) -> w = f
+                by intro b30e
+            n30u: (app(f, omega, power(X)) and (forall k: k in omega -> val(f, k) = im(val(t, k))))
+                and (forall w: app(w, omega, power(X))
+                and (forall k: k in omega -> val(w, k) = im(val(t, k))) -> w = f)
+                by both n30j, n30t
+            n30v: exists! f: app(f, omega, power(X)) and (forall k: k in omega -> val(f, k) = im(val(t, k)))
+                by witness f for n30u
+          n30w: exists! f: app(f, omega, power(X)) and (forall k: k in omega -> val(f, k) = im(val(t, k)))
+              by obtain n30d, b30c
+        n30x: (forall n: n in omega -> im(val(t, n)) in power(X)) -> exists! f: app(f, omega, power(X))
+            and (forall k: k in omega -> val(f, k) = im(val(t, k)))
+            by intro b30a
+        n30: exists! f: app(f, omega, power(X)) and (forall k: k in omega -> val(f, k) = im(val(t, k)))
+            by apply n30x, n29
+        box b31a: let f; assume n31:
+            (app(f, omega, power(X)) and (forall k: k in omega -> val(f, k) = im(val(t, k))))
+            and (forall w: app(w, omega, power(X)) and (forall k: k in omega -> val(w, k) = im(val(t, k)))
+            -> w = f)
+          n32: app(f, omega, power(X))                        by part n31
+          n33: forall k: k in omega -> val(f, k) = im(val(t, k))  by part n31
+          n34: (fun(f) and dom(f) = omega) and im(f) subset power(X)
+              by apply def app(f, omega, power(X)), n32
+          n35: fun(f)                                         by part n34
+          n36: dom(f) = omega                                 by part n34
+          n37: im(f) = im(f)                                  by refl
+          n38: im(f) subset im(f)                             by prop_inclusion_reflexiva(im(f))
+          n39a: fun(f) and dom(f) = omega                     by part n34
+          n39: (fun(f) and dom(f) = omega) and im(f) subset im(f)  by both n39a, n38
+          n40: app(f, omega, im(f))                           by apply def app(f, omega, im(f)), n39
+          n41: app(f, omega, im(f)) and im(f) = im(f)         by both n40, n37
+          n42: sobre(f, omega, im(f))                         by apply def sobre(f, omega, im(f)), n41
+          n43: dominado(im(f), omega)                         by apply prop_sobreyeccion_omega_dominado(f, im(f)), n42
+          box b44a: let F
+            box b44b: assume n44: F in sep{F => finito(F)}(power(X))
+              n45: F in power(X) and finito(F)
+                  by apply prop_separacion_elementos{x => finito(x)}(power(X), F), n44
+              n46: F in power(X)                              by part n45
+              n47: F subset X                                 by apply prop_potencia_elementos(X, F), n46
+              n48: finito(F)                                  by part n45
+              n49a: finito(F) and F subset X                  by both n48, n47
+              n49: exists s: s in finseq(X) and F = im(s)     by apply lema_finito_imagen_sucesion(F, X), n49a
+              box b50a: let s; assume n50: s in finseq(X) and F = im(s)
+                n51: s in finseq(X)                           by part n50
+                n52: F = im(s)                                by part n50
+                n53: s in im(t)                               by rewrite n15, n51
+                n54: exists n: n in dom(t) and s = val(t, n)
+                    by apply prop_imagen_funcion_elementos(t, s), n17, n53
+                box b55a: let n; assume n55: n in dom(t) and s = val(t, n)
+                  n56: n in dom(t)                            by part n55
+                  n57: s = val(t, n)                          by part n55
+                  n58: n in omega                             by rewrite n18, n56
+                  n59: n in omega -> val(f, n) = im(val(t, n))  by n33(n)
+                  n60: val(f, n) = im(val(t, n))              by apply n59, n58
+                  n61: n in dom(f)                            by rewrite n36, n58
+                  n62a: fun(f) and n in dom(f)                by both n35, n61
+                  n62: val(f, n) in im(f)                     by apply prop_valor_en_imagen(f, n), n62a
+                  n63a: im(val(t, n)) in im(f)                by rewrite n60, n62
+                  n63b: im(s) in im(f)                        by rewrite n57, n63a
+                  n63: F in im(f)                             by rewrite n52, n63b
+                n64: F in im(f)                               by obtain n54, b55a
+              n65: F in im(f)                                 by obtain n49, b50a
+            n66: F in sep{F => finito(F)}(power(X)) -> F in im(f)  by intro b44b
+          n67: forall F: F in sep{F' => finito(F')}(power(X)) -> F in im(f)  by intro b44a
+          n68: sep{F => finito(F)}(power(X)) subset im(f)
+              by apply def subset(sep{F => finito(F)}(power(X)), im(f)), n67
+          n69: dominado(sep{F => finito(F)}(power(X)), im(f))
+              by apply prop_inclusion_dominacion(sep{F => finito(F)}(power(X)), im(f)), n68
+          n70a: dominado(sep{F => finito(F)}(power(X)), im(f)) and dominado(im(f), omega)  by both n69, n43
+          n70: dominado(sep{F => finito(F)}(power(X)), omega)
+              by apply prop_dominacion_transitiva(sep{F => finito(F)}(power(X)), im(f), omega), n70a
+        n71: dominado(sep{F => finito(F)}(power(X)), omega)   by obtain n30, b31a
+      n72: dominado(sep{F => finito(F)}(power(X)), omega)     by obtain n11, b12a
+    n73: dominado(X, omega) -> dominado(sep{F => finito(F)}(power(X)), omega)  by intro b1b
+qed by intro b1a

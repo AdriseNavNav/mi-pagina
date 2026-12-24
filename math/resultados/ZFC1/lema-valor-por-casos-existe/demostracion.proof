@@ -1,0 +1,67 @@
+# lema:valor-por-casos-existe
+# Lema
+theorem lema_valor_por_casos_existe: forall g, A, C, h, B, x: (app(g, A, C) and app(h, B, C))
+    and x in uniondis(A, B) -> exists y: y in C
+    and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+proof
+  box b1a: let g, A, C, h, B, x
+    box b1b: assume n1: (app(g, A, C) and app(h, B, C)) and x in uniondis(A, B)
+      n2: app(g, A, C)                                        by part n1
+      n3: app(h, B, C)                                        by part n1
+      n4: x in uniondis(A, B)                                 by part n1
+      n5: (exists a: a in A and x = tuple(a, 0)) or (exists b: b in B and x = tuple(b, 1))
+          by apply prop_union_disjunta_elementos(x, A, B), n4
+      box b6a: assume n6: exists a: a in A and x = tuple(a, 0)
+        box b7a: let a; assume n7: a in A and x = tuple(a, 0)
+          n8: a in A                                          by part n7
+          n9: x = tuple(a, 0)                                 by part n7
+          n10: pri(tuple(a, 0)) = a                           by prop_primera_coordenada(a, 0)
+          n11: seg(tuple(a, 0)) = 0                           by prop_segunda_coordenada(a, 0)
+          n12: seg(x) = 0                                     by rewrite n9, n11
+          n13: pri(x) = a                                     by rewrite n9, n10
+          n14a: app(g, A, C) and a in A                       by both n2, n8
+          n14: val(g, a) in C                                 by apply prop_aplicacion_valor(g, A, C, a), n14a
+          n15: val(g, pri(x)) in C                            by rewrite n13, n14
+          n16: val(g, pri(x)) = val(g, pri(x))                by refl
+          n17a: seg(x) = 0 and val(g, pri(x)) = val(g, pri(x))  by both n12, n16
+          n17b: seg(x) = 0 and val(g, pri(x)) = val(g, pri(x)) or seg(x) = 1
+              and val(g, pri(x)) = val(h, pri(x))
+              by either n17a
+          n17: val(g, pri(x)) in C
+              and (seg(x) = 0 and val(g, pri(x)) = val(g, pri(x)) or seg(x) = 1
+              and val(g, pri(x)) = val(h, pri(x)))
+              by both n15, n17b
+          n18: exists y: y in C and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+              by witness val(g, pri(x)) for n17
+        n19: exists y: y in C and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+            by obtain n6, b7a
+      box b20a: assume n20: exists b: b in B and x = tuple(b, 1)
+        box b21a: let b; assume n21: b in B and x = tuple(b, 1)
+          n22: b in B                                         by part n21
+          n23: x = tuple(b, 1)                                by part n21
+          n24: pri(tuple(b, 1)) = b                           by prop_primera_coordenada(b, 1)
+          n25: seg(tuple(b, 1)) = 1                           by prop_segunda_coordenada(b, 1)
+          n26: seg(x) = 1                                     by rewrite n23, n25
+          n27: pri(x) = b                                     by rewrite n23, n24
+          n28a: app(h, B, C) and b in B                       by both n3, n22
+          n28: val(h, b) in C                                 by apply prop_aplicacion_valor(h, B, C, b), n28a
+          n29: val(h, pri(x)) in C                            by rewrite n27, n28
+          n30: val(h, pri(x)) = val(h, pri(x))                by refl
+          n31a: seg(x) = 1 and val(h, pri(x)) = val(h, pri(x))  by both n26, n30
+          n31b: seg(x) = 0 and val(h, pri(x)) = val(g, pri(x)) or seg(x) = 1
+              and val(h, pri(x)) = val(h, pri(x))
+              by either n31a
+          n31: val(h, pri(x)) in C
+              and (seg(x) = 0 and val(h, pri(x)) = val(g, pri(x)) or seg(x) = 1
+              and val(h, pri(x)) = val(h, pri(x)))
+              by both n29, n31b
+          n32: exists y: y in C and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+              by witness val(h, pri(x)) for n31
+        n33: exists y: y in C and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+            by obtain n20, b21a
+      n34: exists y: y in C and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+          by cases n5, b6a, b20a
+    n35: (app(g, A, C) and app(h, B, C)) and x in uniondis(A, B) -> exists y: y in C
+        and (seg(x) = 0 and y = val(g, pri(x)) or seg(x) = 1 and y = val(h, pri(x)))
+        by intro b1b
+qed by intro b1a

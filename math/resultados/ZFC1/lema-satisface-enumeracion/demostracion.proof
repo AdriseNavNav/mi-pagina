@@ -1,0 +1,77 @@
+# lema:satisface-enumeracion
+# Lema
+theorem lema_satisface_enumeracion: forall s, A, x, Y, E:
+    ((s in finseq(A) and x in A) and Y in niv(omega))
+    and (forall b: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i))))
+    -> (x in im(s) <-> satisface(A, E, cod_inc(Y), anadir(s, x)))
+proof
+  box b1a: let s, A, x, Y, E
+    box b1b: assume n1: ((s in finseq(A) and x in A) and Y in niv(omega))
+        and (forall b: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i))))
+      n2: s in finseq(A)                                      by part n1
+      n3: x in A                                              by part n1
+      n4: Y in niv(omega)                                     by part n1
+      n5: forall b: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i)))  by part n1
+      n6a: s in finseq(A) and x in A                          by part n1
+      n6: anadir(s, x) in finseq(A)                           by apply prop_anadir_sucesion(s, A, x), n6a
+      n7a: Y in niv(omega) and anadir(s, x) in finseq(A)      by both n4, n6
+      n7: satisface(A, E, cod_inc(Y), anadir(s, x)) <-> exists b: b in Y
+          and not satisface(A, E, b, anadir(s, x))
+          by apply prop_satisface_incompatibilidad(Y, anadir(s, x), A, E), n7a
+      n8: x in im(s) <-> exists i: i in dom(s) and x = valv(s, i)
+          by apply lema_valores_de_variables(s, A, x), n2
+      box b9a: assume n9: x in im(s)
+        n10: exists i: i in dom(s) and x = valv(s, i)         by apply n8, n9
+        box b11a: let i; assume n11: i in dom(s) and x = valv(s, i)
+          n12: i in dom(s)                                    by part n11
+          n13a: (s in finseq(A) and x in A) and i in dom(s)   by both n6a, n12
+          n13: satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x)) <-> x != valv(s, i)
+              by apply lema_satisface_codigo_igualdad(s, A, x, i, E), n13a
+          box b14a: assume n14a: satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x))
+            n14b: x = valv(s, i)                              by part n11
+            n14c: false                                       by apply n13, n14a, n14b
+          n14: not satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x))  by intro b14a
+          n15: cod_neg(cod_ig(0, suc(i))) = cod_neg(cod_ig(0, suc(i)))  by refl
+          n16: i in dom(s) and cod_neg(cod_ig(0, suc(i))) = cod_neg(cod_ig(0, suc(i)))  by both n12, n15
+          n17: exists j: j in dom(s) and cod_neg(cod_ig(0, suc(i))) = cod_neg(cod_ig(0, suc(j)))
+              by witness i for n16
+          n18: cod_neg(cod_ig(0, suc(i))) in Y <-> exists j: j in dom(s)
+              and cod_neg(cod_ig(0, suc(i))) = cod_neg(cod_ig(0, suc(j)))
+              by n5(cod_neg(cod_ig(0, suc(i))))
+          n19: cod_neg(cod_ig(0, suc(i))) in Y                by apply n18, n17
+          n20: cod_neg(cod_ig(0, suc(i))) in Y
+              and not satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x))
+              by both n19, n14
+          n21: exists b: b in Y and not satisface(A, E, b, anadir(s, x))
+              by witness cod_neg(cod_ig(0, suc(i))) for n20
+        n22: exists b: b in Y and not satisface(A, E, b, anadir(s, x))  by obtain n10, b11a
+        n23: satisface(A, E, cod_inc(Y), anadir(s, x))        by apply n7, n22
+      box b24a: assume n24: satisface(A, E, cod_inc(Y), anadir(s, x))
+        n25: exists b: b in Y and not satisface(A, E, b, anadir(s, x))  by apply n7, n24
+        box b26a: let b; assume n26: b in Y and not satisface(A, E, b, anadir(s, x))
+          n27: b in Y                                         by part n26
+          n28: not satisface(A, E, b, anadir(s, x))           by part n26
+          n29: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i)))  by n5(b)
+          n30: exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i)))  by apply n29, n27
+          box b31a: let i; assume n31: i in dom(s) and b = cod_neg(cod_ig(0, suc(i)))
+            n32: i in dom(s)                                  by part n31
+            n33: b = cod_neg(cod_ig(0, suc(i)))               by part n31
+            n34: not satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x))  by rewrite n33, n28
+            n35a: (s in finseq(A) and x in A) and i in dom(s)  by both n6a, n32
+            n35: satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x)) <-> x != valv(s, i)
+                by apply lema_satisface_codigo_igualdad(s, A, x, i, E), n35a
+            box b36a: assume n36a: x != valv(s, i)
+              n36b: satisface(A, E, cod_neg(cod_ig(0, suc(i))), anadir(s, x))  by apply n35, n36a
+              n36c: false                                     by apply n34, n36b
+            n36: x = valv(s, i)                               by contradiction b36a
+            n37: i in dom(s) and x = valv(s, i)               by both n32, n36
+            n38: exists i: i in dom(s) and x = valv(s, i)     by witness i for n37
+          n39: exists i: i in dom(s) and x = valv(s, i)       by obtain n30, b31a
+        n40: exists i: i in dom(s) and x = valv(s, i)         by obtain n25, b26a
+        n41: x in im(s)                                       by apply n8, n40
+      n42: x in im(s) <-> satisface(A, E, cod_inc(Y), anadir(s, x))  by iff b9a, b24a
+    n43: ((s in finseq(A) and x in A) and Y in niv(omega))
+        and (forall b: b in Y <-> exists i: i in dom(s) and b = cod_neg(cod_ig(0, suc(i))))
+        -> (x in im(s) <-> satisface(A, E, cod_inc(Y), anadir(s, x)))
+        by intro b1b
+qed by intro b1a

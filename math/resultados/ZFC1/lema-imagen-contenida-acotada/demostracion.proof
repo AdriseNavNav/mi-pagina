@@ -1,0 +1,81 @@
+# lema:imagen-contenida-acotada
+# Lema
+theorem lema_imagen_contenida_acotada: forall R, B: im(R) subset B <-> forall p: p in R -> forall u:
+    u in p -> forall b: b in u -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+proof
+  box b1a: let R, B
+    box b1b: assume n1: im(R) subset B
+      box b2a: let p
+        box b2b: assume n2: p in R
+          box b3a: let u
+            box b3b: assume n3: u in p
+              box b4a: let b
+                box b4b: assume n4: b in u
+                  box b5a: assume n5: exists u: u in p and (exists x: x in u and p = tuple(x, b))
+                    n6: p in R and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+                        by both n2, n5
+                    n7: exists p: p in R and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+                        by witness p for n6
+                    n8: b in im(R)                            by apply prop_acotada_en_imagen(R, b), n7
+                    n9a: im(R) subset B and b in im(R)        by both n1, n8
+                    n9: b in B                                by apply lema_elemento_de_contenido(im(R), B, b), n9a
+                  n10: (exists u: u in p and (exists x: x in u and p = tuple(x, b))) -> b in B  by intro b5a
+                n11: b in u -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+                    by intro b4b
+              n12: forall b: b in u -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b)))
+                  -> b in B
+                  by intro b4a
+            n13: u in p -> forall b: b in u
+                -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+                by intro b3b
+          n14: forall u: u in p -> forall b: b in u
+              -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+              by intro b3a
+        n15: p in R -> forall u: u in p -> forall b: b in u
+            -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+            by intro b2b
+      n16: forall p: p in R -> forall u: u in p -> forall b: b in u
+          -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+          by intro b2a
+    box b17a: assume n17: forall p: p in R -> forall u: u in p -> forall b: b in u
+        -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+      box b18a: let b
+        box b18b: assume n18: b in im(R)
+          n19: exists p: p in R and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+              by apply prop_acotada_en_imagen(R, b), n18
+          box b20a: let p; assume n20: p in R
+              and (exists u: u in p and (exists x: x in u and p = tuple(x, b)))
+            n21: p in R                                       by part n20
+            n22: exists u: u in p and (exists x: x in u and p = tuple(x, b))  by part n20
+            n23: exists a: p = tuple(a, b)                    by apply lema_segunda_componente_acotada(p, b), n22
+            box b24a: let a; assume n24: p = tuple(a, b)
+              n25: exists u: u in p and (a in u and b in u)
+                  by apply lema_componentes_acotadas(p, a, b), n24
+              box b26a: let u; assume n26: u in p and (a in u and b in u)
+                n27: p in R -> forall u: u in p -> forall b: b in u
+                    -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+                    by n17(p)
+                n28: forall u: u in p -> forall b: b in u
+                    -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+                    by apply n27, n21
+                n29: u in p -> forall b: b in u
+                    -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+                    by n28(u)
+                n30a: u in p                                  by part n26
+                n30: forall b: b in u -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b)))
+                    -> b in B
+                    by apply n29, n30a
+                n31: b in u -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+                    by n30(b)
+                n32a: b in u                                  by part n26
+                n32: b in B                                   by apply n31, n32a, n22
+              n33: b in B                                     by obtain n25, b26a
+            n34: b in B                                       by obtain n23, b24a
+          n35: b in B                                         by obtain n19, b20a
+        n36: b in im(R) -> b in B                             by intro b18b
+      n37: forall b: b in im(R) -> b in B                     by intro b18a
+      n38: im(R) subset B                                     by apply def subset(im(R), B), n37
+    n39: im(R) subset B <-> forall p: p in R -> forall u: u in p -> forall b: b in u
+        -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+        by iff b1b, b17a
+qed by intro b1a

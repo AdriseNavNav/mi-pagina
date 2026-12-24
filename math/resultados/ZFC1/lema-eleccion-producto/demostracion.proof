@@ -1,0 +1,40 @@
+# lema:eleccion-producto
+# Lema
+theorem lema_eleccion_producto: forall A, g: fun(A) and elec(g, im(A)) -> comp(g, A) in prod_gen(A)
+proof
+  box b1a: let A, g
+    box b1b: assume n1: fun(A) and elec(g, im(A))
+      n2: fun(A)                                              by part n1
+      n3: elec(g, im(A))                                      by part n1
+      n4: fun(g) and dom(g) = im(A)                           by apply lema_eleccion_funcion(g, im(A)), n3
+      n5: fun(g)                                              by part n4
+      n6: dom(g) = im(A)                                      by part n4
+      n7a: fun(A) and fun(g)                                  by both n2, n5
+      n7: fun(comp(g, A))                                     by apply teo_composicion_funciones(A, g), n7a
+      n8: im(A) subset im(A)                                  by prop_inclusion_reflexiva(im(A))
+      n9: im(A) subset dom(g)                                 by rewrite n6, n8
+      n10a: fun(A) and im(A) subset dom(g)                    by both n2, n9
+      n10: dom(comp(g, A)) = dom(A)                           by apply prop_composicion_dominio(A, g), n10a
+      box b11a: let i
+        box b11b: assume n11: i in dom(A)
+          n12a: fun(A) and i in dom(A)                        by both n2, n11
+          n12: val(A, i) in im(A)                             by apply prop_valor_en_imagen(A, i), n12a
+          n13: val(A, i) in dom(g)                            by rewrite n6, n12
+          n14a: (fun(A) and fun(g)) and i in dom(A)           by both n7a, n11
+          n14b: ((fun(A) and fun(g)) and i in dom(A)) and val(A, i) in dom(g)  by both n14a, n13
+          n14: val(comp(g, A), i) = val(g, val(A, i))         by apply prop_composicion_valor(A, g, i), n14b
+          n15a: elec(g, im(A)) and val(A, i) in im(A)         by both n3, n12
+          n15: val(g, val(A, i)) in val(A, i)                 by apply lema_eleccion_valor(g, im(A), val(A, i)), n15a
+          n16: val(comp(g, A), i) in val(A, i)                by rewrite n14, n15
+        n17: i in dom(A) -> val(comp(g, A), i) in val(A, i)   by intro b11b
+      n18: forall i: i in dom(A) -> val(comp(g, A), i) in val(A, i)  by intro b11a
+      n19: comp(g, A) in prod_gen(A) <-> (fun(comp(g, A)) and dom(comp(g, A)) = dom(A))
+          and (forall i: i in dom(A) -> val(comp(g, A), i) in val(A, i))
+          by apply prop_producto_general_elementos(A, comp(g, A)), n2
+      n20a: fun(comp(g, A)) and dom(comp(g, A)) = dom(A)      by both n7, n10
+      n20b: (fun(comp(g, A)) and dom(comp(g, A)) = dom(A))
+          and (forall i: i in dom(A) -> val(comp(g, A), i) in val(A, i))
+          by both n20a, n18
+      n20: comp(g, A) in prod_gen(A)                          by apply n19, n20b
+    n21: fun(A) and elec(g, im(A)) -> comp(g, A) in prod_gen(A)  by intro b1b
+qed by intro b1a

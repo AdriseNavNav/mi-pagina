@@ -1,0 +1,158 @@
+# teo:raices
+# Teorema (Raíces $n$-ésimas)
+theorem teo_raices: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, n:
+    (((completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A)
+    and (tuple(cero_A, x) in menor_A or cero_A = x)) and n in omega) and n != 0 -> exists! z:
+    (z in A and (tuple(cero_A, z) in menor_A or cero_A = z)) and pot(A, por_A, uno_A, z, n) = x
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, n
+    box b1b: assume n1:
+        (((completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A)
+        and (tuple(cero_A, x) in menor_A or cero_A = x)) and n in omega) and n != 0
+      n2: tuple(cero_A, x) in menor_A or cero_A = x           by part n1
+      n3a: n in omega                                         by part n1
+      n3b: n != 0                                             by part n1
+      n3: n in omega and n != 0                               by both n3a, n3b
+      n4: exists m: m in omega and n = suc(m)                 by apply cor_predecesor_existe(n), n3
+      box b5a: let m; assume n5: m in omega and n = suc(m)
+        n6: n = suc(m)                                        by part n5
+        box b7a: assume n7: tuple(cero_A, x) in menor_A
+          n8a: completo(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+          n8b: m in omega                                     by part n5
+          n8c: completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and m in omega  by both n8a, n8b
+          n8d: (completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and m in omega)
+              and tuple(cero_A, x) in menor_A
+              by both n8c, n7
+          n8: exists y: tuple(cero_A, y) in menor_A and pot(A, por_A, uno_A, y, suc(m)) = x
+              by apply lema_raiz_positiva(A, mas_A, por_A, cero_A, uno_A, menor_A, m, x), n8d
+          box b9a: let y; assume n9: tuple(cero_A, y) in menor_A and pot(A, por_A, uno_A, y, suc(m)) = x
+            n10: tuple(cero_A, y) in menor_A                  by part n9
+            n11: pot(A, por_A, uno_A, y, suc(m)) = x          by part n9
+            n12: pot(A, por_A, uno_A, y, n) = x               by rewrite n6, n11
+            n13a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+                by apply prop_completo_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n8a
+            n13b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+                by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n13a
+            n13c: grupo_ord(A, mas_A, cero_A, menor_A)
+                by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n13b
+            n13d: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(cero_A, y) in menor_A  by both n13c, n10
+            n13e: cero_A in A and y in A
+                by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, cero_A, y), n13d
+            n13: y in A                                       by part n13e
+            n14a: tuple(cero_A, y) in menor_A or cero_A = y   by either n10
+            n14b: y in A and (tuple(cero_A, y) in menor_A or cero_A = y)  by both n13, n14a
+            n14: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y)) and pot(A, por_A, uno_A, y, n) = x
+                by both n14b, n12
+            n15: exists y: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y))
+                and pot(A, por_A, uno_A, y, n) = x
+                by witness y for n14
+          n16: exists y: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y))
+              and pot(A, por_A, uno_A, y, n) = x
+              by obtain n8, b9a
+        box b17a: assume n17: cero_A = x
+          n18a: completo(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+          n18b: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+              by apply prop_completo_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n18a
+          n18c: cuerpo(A, mas_A, por_A, cero_A, uno_A)
+              by apply prop_cuerpoord_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n18b
+          n18d: anillo(A, mas_A, por_A, cero_A, uno_A)
+              by apply prop_cuerpo_anillo(A, mas_A, por_A, cero_A, uno_A), n18c
+          n18e: grupo(A, mas_A, cero_A)                       by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n18d
+          n18f: ((((app(mas_A, prod(A, A), A) and cero_A in A)
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(mas_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+              tuple(x, val(mas_A, tuple(y, z))))))
+              and (forall x, y: x in A and y in A -> val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))))
+              and (forall x: x in A -> val(mas_A, tuple(x, cero_A)) = x))
+              and (forall x: x in A -> exists y: y in A and val(mas_A, tuple(x, y)) = cero_A)
+              by apply def grupo(A, mas_A, cero_A), n18e
+          n18g: cero_A in A                                   by part n18f
+          n18h: anillo(A, mas_A, por_A, cero_A, uno_A) and cero_A in A  by both n18d, n18g
+          n18i: m in omega                                    by part n5
+          n18j: (anillo(A, mas_A, por_A, cero_A, uno_A) and cero_A in A) and m in omega  by both n18h, n18i
+          n18k: pot(A, por_A, uno_A, cero_A, suc(m)) = val(por_A,
+              tuple(pot(A, por_A, uno_A, cero_A, m), cero_A))
+              by apply prop_potencia_anillo_sucesor(A, mas_A, por_A, cero_A, uno_A, cero_A, m), n18j
+          n18l: pot(A, por_A, uno_A, cero_A, m) in A
+              by apply prop_potencia_en_anillo(A, mas_A, por_A, cero_A, uno_A, cero_A, m), n18j
+          n18m: val(por_A, tuple(pot(A, por_A, uno_A, cero_A, m), cero_A)) = cero_A
+              by apply aux_an_cd(A, mas_A, por_A, cero_A, uno_A, pot(A, por_A, uno_A, cero_A, m)), n18d,
+                  n18l
+          n18: pot(A, por_A, uno_A, cero_A, suc(m)) = cero_A  by rewrite n18k, n18m
+          n19a: pot(A, por_A, uno_A, cero_A, suc(m)) = x      by rewrite n18, n17
+          n19: pot(A, por_A, uno_A, cero_A, n) = x            by rewrite n6, n19a
+          n20: cero_A in A                                    by n18g
+          n21: cero_A = cero_A                                by refl
+          n22a: tuple(cero_A, cero_A) in menor_A or cero_A = cero_A  by either n21
+          n22b: cero_A in A and (tuple(cero_A, cero_A) in menor_A or cero_A = cero_A)  by both n18g, n22a
+          n22: (cero_A in A and (tuple(cero_A, cero_A) in menor_A or cero_A = cero_A))
+              and pot(A, por_A, uno_A, cero_A, n) = x
+              by both n22b, n19
+          n23: exists y: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y))
+              and pot(A, por_A, uno_A, y, n) = x
+              by witness cero_A for n22
+        n24: exists y: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y))
+            and pot(A, por_A, uno_A, y, n) = x
+            by cases n2, b7a, b17a
+      n25: exists y: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y))
+          and pot(A, por_A, uno_A, y, n) = x
+          by obtain n4, b5a
+      box b26a: let y; assume n26: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y))
+          and pot(A, por_A, uno_A, y, n) = x
+        box b27a: let z
+          box b27b: assume n27: (z in A and (tuple(cero_A, z) in menor_A or cero_A = z))
+              and pot(A, por_A, uno_A, z, n) = x
+            n28: pot(A, por_A, uno_A, z, n) = x               by part n27
+            n29: pot(A, por_A, uno_A, y, n) = x               by part n26
+            n30: pot(A, por_A, uno_A, z, n) = pot(A, por_A, uno_A, y, n)  by rewrite n29, n28
+            n31a: completo(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+            n31b: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+                by apply prop_completo_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n31a
+            n31c: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+                by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n31b
+            n31d: z in A                                      by part n27
+            n31e: y in A                                      by part n26
+            n31f: z in A and y in A                           by both n31d, n31e
+            n31g: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and (z in A and y in A)
+                by both n31c, n31f
+            n31h: tuple(cero_A, z) in menor_A or cero_A = z   by part n27
+            n31i: tuple(cero_A, y) in menor_A or cero_A = y   by part n26
+            n31j: (tuple(cero_A, z) in menor_A or cero_A = z)
+                and (tuple(cero_A, y) in menor_A or cero_A = y)
+                by both n31h, n31i
+            n31k: (anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and (z in A and y in A))
+                and ((tuple(cero_A, z) in menor_A or cero_A = z)
+                and (tuple(cero_A, y) in menor_A or cero_A = y))
+                by both n31g, n31j
+            n31l: ((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and (z in A and y in A))
+                and ((tuple(cero_A, z) in menor_A or cero_A = z)
+                and (tuple(cero_A, y) in menor_A or cero_A = y))) and (n in omega and n != 0)
+                by both n31k, n3
+            n31m: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and (z in A and y in A))
+                and ((tuple(cero_A, z) in menor_A or cero_A = z)
+                and (tuple(cero_A, y) in menor_A or cero_A = y))) and (n in omega and n != 0))
+                and pot(A, por_A, uno_A, z, n) = pot(A, por_A, uno_A, y, n)
+                by both n31l, n30
+            n31: z = y
+                by apply prop_potencia_inyectiva(A, mas_A, por_A, cero_A, uno_A, menor_A, z, y, n), n31m
+          n32: (z in A and (tuple(cero_A, z) in menor_A or cero_A = z)) and pot(A, por_A, uno_A, z, n) = x
+              -> z = y
+              by intro b27b
+        n33: forall z: (z in A and (tuple(cero_A, z) in menor_A or cero_A = z))
+            and pot(A, por_A, uno_A, z, n) = x -> z = y
+            by intro b27a
+        n34: ((y in A and (tuple(cero_A, y) in menor_A or cero_A = y)) and pot(A, por_A, uno_A, y, n) = x)
+            and (forall z: (z in A and (tuple(cero_A, z) in menor_A or cero_A = z))
+            and pot(A, por_A, uno_A, z, n) = x -> z = y)
+            by both n26, n33
+        n35: exists! y: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y))
+            and pot(A, por_A, uno_A, y, n) = x
+            by witness y for n34
+      n36: exists! y: (y in A and (tuple(cero_A, y) in menor_A or cero_A = y))
+          and pot(A, por_A, uno_A, y, n) = x
+          by obtain n25, b26a
+    n37: (((completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A)
+        and (tuple(cero_A, x) in menor_A or cero_A = x)) and n in omega) and n != 0 -> exists! y:
+        (y in A and (tuple(cero_A, y) in menor_A or cero_A = y)) and pot(A, por_A, uno_A, y, n) = x
+        by intro b1b
+qed by intro b1a

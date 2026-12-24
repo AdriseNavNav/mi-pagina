@@ -1,0 +1,56 @@
+# lema:matrices-equivalentes
+# Lema
+theorem lema_matrices_equivalentes[P(_, _, _, _), Q(_, _, _, _)]: forall M:
+    (forall p, a, b, u: ((p in M and a in M) and b in M) and u in M -> (P(p, a, b, u) <-> Q(p, a, b, u)))
+    -> ((forall p: p in M -> forall a: a in M -> exists b: b in M and (forall u: u in M -> P(p, a, b, u)))
+    <-> forall p: p in M -> forall a: a in M -> exists b: b in M and (forall u: u in M -> Q(p, a, b, u)))
+proof
+  box b1a: let M
+    box b1b: assume n1: forall p, a, b, u: ((p in M and a in M) and b in M) and u in M
+        -> (P(p, a, b, u) <-> Q(p, a, b, u))
+      box b2a: let p
+        box b2b: assume n2: p in M
+          box b3a: let a
+            box b3b: assume n3: a in M
+              n4a: (forall p', a, b, u: ((p' in M and a in M) and b in M) and u in M
+                  -> (P(p', a, b, u) <-> Q(p', a, b, u))) and p in M
+                  by both n1, n2
+              n4: ((forall p', a', b, u: ((p' in M and a' in M) and b in M) and u in M
+                  -> (P(p', a', b, u) <-> Q(p', a', b, u))) and p in M) and a in M
+                  by both n4a, n3
+              n5: (exists b: b in M and (forall u: u in M -> P(p, a, b, u))) <-> exists b: b in M
+                  and (forall u: u in M -> Q(p, a, b, u))
+                  by apply lema_matrices_equivalentes_interior{x, y, z, u => P(x, y, z, u); x, y, z,
+                      u => Q(x, y, z, u)}(M, p, a), n4
+            n6: a in M -> ((exists b: b in M and (forall u: u in M -> P(p, a, b, u))) <-> exists b: b in M
+                and (forall u: u in M -> Q(p, a, b, u)))
+                by intro b3b
+          n7: forall a: a in M
+              -> ((exists b: b in M and (forall u: u in M -> P(p, a, b, u))) <-> exists b: b in M
+              and (forall u: u in M -> Q(p, a, b, u)))
+              by intro b3a
+          n8: (forall a: a in M -> exists b: b in M and (forall u: u in M -> P(p, a, b, u))) <-> forall a:
+              a in M -> exists b: b in M and (forall u: u in M -> Q(p, a, b, u))
+              by apply lema_universales_acotados_equivalentes{x => exists b: b in M
+                  and (forall u: u in M -> P(p, x, b, u)); x => exists b: b in M
+                  and (forall u: u in M -> Q(p, x, b, u))}(M), n7
+        n9: p in M -> ((forall a: a in M -> exists b: b in M and (forall u: u in M -> P(p, a, b, u)))
+            <-> forall a: a in M -> exists b: b in M and (forall u: u in M -> Q(p, a, b, u)))
+            by intro b2b
+      n10: forall p: p in M
+          -> ((forall a: a in M -> exists b: b in M and (forall u: u in M -> P(p, a, b, u))) <-> forall a:
+          a in M -> exists b: b in M and (forall u: u in M -> Q(p, a, b, u)))
+          by intro b2a
+      n11: (forall p: p in M -> forall a: a in M -> exists b: b in M
+          and (forall u: u in M -> P(p, a, b, u))) <-> forall p: p in M -> forall a: a in M -> exists b:
+          b in M and (forall u: u in M -> Q(p, a, b, u))
+          by apply lema_universales_acotados_equivalentes{x => forall a: a in M -> exists b: b in M
+              and (forall u: u in M -> P(x, a, b, u)); x => forall a: a in M -> exists b: b in M
+              and (forall u: u in M -> Q(x, a, b, u))}(M), n10
+    n12: (forall p, a, b, u: ((p in M and a in M) and b in M) and u in M
+        -> (P(p, a, b, u) <-> Q(p, a, b, u)))
+        -> ((forall p: p in M -> forall a: a in M -> exists b: b in M
+        and (forall u: u in M -> P(p, a, b, u))) <-> forall p: p in M -> forall a: a in M -> exists b:
+        b in M and (forall u: u in M -> Q(p, a, b, u)))
+        by intro b1b
+qed by intro b1a

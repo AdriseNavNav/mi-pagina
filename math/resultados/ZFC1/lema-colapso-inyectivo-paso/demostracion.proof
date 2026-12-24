@@ -1,0 +1,72 @@
+# lema:colapso-inyectivo-paso
+# Lema
+theorem lema_colapso_inyectivo_paso: forall F, A, R, x, y:
+    (((colapso(F, A, R) and x in A) and y in A) and val(F, x) = val(F, y))
+    and (forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w) -> z = w)
+    -> pred(A, x, R) = pred(A, y, R)
+proof
+  box b1a: let F, A, R, x, y
+    box b1b: assume n1: (((colapso(F, A, R) and x in A) and y in A) and val(F, x) = val(F, y))
+        and (forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w) -> z = w)
+      n2: colapso(F, A, R)                                    by part n1
+      n3: x in A                                              by part n1
+      n4: y in A                                              by part n1
+      n5: val(F, x) = val(F, y)                               by part n1
+      n6: forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w) -> z = w
+          by part n1
+      box b7a: let z
+        box b7b: assume n7: z in A
+          box b8a: assume n8: tuple(z, x) in R
+            n9a: colapso(F, A, R) and x in A                  by part n1
+            n9b: (colapso(F, A, R) and x in A) and z in A     by both n9a, n7
+            n9c: ((colapso(F, A, R) and x in A) and z in A) and tuple(z, x) in R  by both n9b, n8
+            n9: val(F, z) in val(F, x)                        by apply lema_colapso_conserva(F, A, R, x, z), n9c
+            n10: val(F, z) in val(F, y)                       by rewrite n5, n9
+            n11a: colapso(F, A, R) and y in A                 by both n2, n4
+            n11: exists b: (b in A and tuple(b, y) in R) and val(F, z) = val(F, b)
+                by apply prop_colapso_elementos(F, A, R, y, val(F, z)), n11a, n10
+            box b12a: let b; assume n12: (b in A and tuple(b, y) in R) and val(F, z) = val(F, b)
+              n13: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w) -> z = w
+                  by n6(z)
+              n14a: z in A and tuple(z, x) in R               by both n7, n8
+              n14: forall w: w in A and val(F, z) = val(F, w) -> z = w  by apply n13, n14a
+              n15: b in A and val(F, z) = val(F, b) -> z = b  by n14(b)
+              n16a: b in A                                    by part n12
+              n16b: val(F, z) = val(F, b)                     by part n12
+              n16c: b in A and val(F, z) = val(F, b)          by both n16a, n16b
+              n16: z = b                                      by apply n15, n16c
+              n17: tuple(b, y) in R                           by part n12
+              n18: tuple(z, y) in R                           by rewrite n16, n17
+            n19: tuple(z, y) in R                             by obtain n11, b12a
+          box b20a: assume n20: tuple(z, y) in R
+            n21a: colapso(F, A, R) and y in A                 by both n2, n4
+            n21b: (colapso(F, A, R) and y in A) and z in A    by both n21a, n7
+            n21c: ((colapso(F, A, R) and y in A) and z in A) and tuple(z, y) in R  by both n21b, n20
+            n21: val(F, z) in val(F, y)                       by apply lema_colapso_conserva(F, A, R, y, z), n21c
+            n22: val(F, z) in val(F, x)                       by rewrite n5, n21
+            n23a: colapso(F, A, R) and x in A                 by part n1
+            n23: exists b: (b in A and tuple(b, x) in R) and val(F, z) = val(F, b)
+                by apply prop_colapso_elementos(F, A, R, x, val(F, z)), n23a, n22
+            box b24a: let b; assume n24: (b in A and tuple(b, x) in R) and val(F, z) = val(F, b)
+              n25: b in A and tuple(b, x) in R -> forall w: w in A and val(F, b) = val(F, w) -> b = w
+                  by n6(b)
+              n26a: b in A and tuple(b, x) in R               by part n24
+              n26: forall w: w in A and val(F, b) = val(F, w) -> b = w  by apply n25, n26a
+              n27: val(F, z) = val(F, b)                      by part n24
+              n28a: val(F, b) = val(F, b)                     by refl
+              n28: val(F, b) = val(F, z)                      by rewrite n27, n28a
+              n29: z in A and val(F, b) = val(F, z) -> b = z  by n26(z)
+              n30a: z in A and val(F, b) = val(F, z)          by both n7, n28
+              n30: b = z                                      by apply n29, n30a
+              n31: tuple(b, x) in R                           by part n24
+              n32: tuple(z, x) in R                           by rewrite n30, n31
+            n33: tuple(z, x) in R                             by obtain n23, b24a
+          n34: tuple(z, x) in R <-> tuple(z, y) in R          by iff b8a, b20a
+        n35: z in A -> (tuple(z, x) in R <-> tuple(z, y) in R)  by intro b7b
+      n36: forall z: z in A -> (tuple(z, x) in R <-> tuple(z, y) in R)  by intro b7a
+      n37: pred(A, x, R) = pred(A, y, R)                      by apply lema_segmentos_iguales_elementos(A, x, R, y), n36
+    n38: (((colapso(F, A, R) and x in A) and y in A) and val(F, x) = val(F, y))
+        and (forall z: z in A and tuple(z, x) in R -> forall w: w in A and val(F, z) = val(F, w) -> z = w)
+        -> pred(A, x, R) = pred(A, y, R)
+        by intro b1b
+qed by intro b1a

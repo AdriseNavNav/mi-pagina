@@ -1,0 +1,45 @@
+# lem:menor-sucesor-menor-igual
+# Lema
+theorem lem_menor_sucesor_menor_igual: forall n, m: n in omega and m < n -> suc(m) <= n
+proof
+  box b1a: let n, m
+    box b1b: assume n1: m < 0
+      n2: m in 0                                              by apply def <(m, 0), n1
+      n3: not m in 0                                          by prop_cero_sin_elementos(m)
+      n4: false                                               by apply n3, n2
+      n5: suc(m) <= 0                                         by absurd n4
+    n6: m < 0 -> suc(m) <= 0                                  by intro b1b
+    box b7a: let k
+      box b7b: assume n7: k in omega
+        box b8a: assume n8: m < k -> suc(m) <= k
+          box b9a: assume n9: m < suc(k)
+            n10: m <= k                                       by apply prop_menor_sucesor(m, k), n9
+            n11: m < k or m = k                               by apply def <=(m, k), n10
+            box b12a: assume n12: m < k
+              n13: suc(m) <= k                                by apply n8, n12
+              n14: suc(m) < suc(k)                            by apply prop_menor_sucesor(suc(m), k), n13
+              n15: suc(m) < suc(k) or suc(m) = suc(k)         by either n14
+              n16: suc(m) <= suc(k)                           by apply def <=(suc(m), suc(k)), n15
+            box b17a: assume n17: m = k
+              n18: suc(m) = suc(m)                            by refl
+              n19: suc(m) = suc(k)                            by rewrite n17, n18
+              n20: suc(m) < suc(k) or suc(m) = suc(k)         by either n19
+              n21: suc(m) <= suc(k)                           by apply def <=(suc(m), suc(k)), n20
+            n22: suc(m) <= suc(k)                             by cases n11, b12a, b17a
+          n23: m < suc(k) -> suc(m) <= suc(k)                 by intro b9a
+        n24: (m < k -> suc(m) <= k) -> m < suc(k) -> suc(m) <= suc(k)  by intro b8a
+      n25: k in omega -> (m < k -> suc(m) <= k) -> m < suc(k) -> suc(m) <= suc(k)  by intro b7b
+    n26: forall k: k in omega -> (m < k -> suc(m) <= k) -> m < suc(k) -> suc(m) <= suc(k)  by intro b7a
+    n27a: (m < 0 -> suc(m) <= 0)
+        and (forall k: k in omega -> (m < k -> suc(m) <= k) -> m < suc(k) -> suc(m) <= suc(k))
+        by both n6, n26
+    n27: forall k: k in omega -> m < k -> suc(m) <= k
+        by apply cor_induccion_esquema{x => m < x -> suc(m) <= x}, n27a
+    box b28a: assume n28: n in omega and m < n
+      n29: n in omega                                         by part n28
+      n30: m < n                                              by part n28
+      n31: n in omega -> m < n -> suc(m) <= n                 by n27(n)
+      n32: m < n -> suc(m) <= n                               by apply n31, n29
+      n33: suc(m) <= n                                        by apply n32, n30
+    n34: n in omega and m < n -> suc(m) <= n                  by intro b28a
+qed by intro b1a

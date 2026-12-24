@@ -1,0 +1,52 @@
+# lema:nivel-construible-anterior
+# Lema
+theorem lema_nivel_construible_anterior: forall alpha, x: ordinal(alpha) and x in nic(alpha)
+    -> exists beta: beta in alpha and x in nic(suc(beta))
+proof
+  box b1a: let alpha, x
+    box b1b: assume n1: ordinal(alpha) and x in nic(alpha)
+      n2: ordinal(alpha)                                      by part n1
+      n3: x in nic(alpha)                                     by part n1
+      n4: (alpha = 0 or (exists beta: ordinal(beta) and alpha = suc(beta))) or limite(alpha)
+          by apply prop_cero_sucesor_limite(alpha), n2
+      box b5a: assume n5: alpha = 0 or (exists beta: ordinal(beta) and alpha = suc(beta))
+        box b6a: assume n6: alpha = 0
+          n7: nic(0) = empty                                  by prop_construible_cero
+          n8a: x in nic(0)                                    by rewrite n6, n3
+          n8: x in empty                                      by rewrite n7, n8a
+          n9: forall z: not z in empty                        by prop_vacio_sin_elementos
+          n10: not x in empty                                 by n9(x)
+          n11: false                                          by apply n10, n8
+          n12: exists beta: beta in alpha and x in nic(suc(beta))  by absurd n11
+        box b13a: assume n13: exists beta: ordinal(beta) and alpha = suc(beta)
+          box b14a: let beta; assume n14: ordinal(beta) and alpha = suc(beta)
+            n15: ordinal(beta)                                by part n14
+            n16: alpha = suc(beta)                            by part n14
+            n17a: beta < alpha                                by rewrite n16, prop_menor_que_sucesor(beta)
+            n17: beta in alpha                                by apply def <(beta, alpha), n17a
+            n18: x in nic(suc(beta))                          by rewrite n16, n3
+            n19: beta in alpha and x in nic(suc(beta))        by both n17, n18
+            n20: exists beta: beta in alpha and x in nic(suc(beta))  by witness beta for n19
+          n21: exists beta: beta in alpha and x in nic(suc(beta))  by obtain n13, b14a
+        n22: exists beta: beta in alpha and x in nic(suc(beta))  by cases n5, b6a, b13a
+      box b23a: assume n23: limite(alpha)
+        n24: forall x: x in nic(alpha) <-> exists beta: beta in alpha and x in nic(beta)
+            by apply prop_construible_limite(alpha), n23
+        n25: x in nic(alpha) <-> exists beta: beta in alpha and x in nic(beta)  by n24(x)
+        n26: exists beta: beta in alpha and x in nic(beta)    by apply n25, n3
+        box b27a: let beta; assume n27: beta in alpha and x in nic(beta)
+          n28: beta in alpha                                  by part n27
+          n29: x in nic(beta)                                 by part n27
+          n30a: ordinal(alpha) and beta in alpha              by both n2, n28
+          n30: ordinal(beta)                                  by apply lem_elemento_ordinal(alpha, beta), n30a
+          n31: nic(beta) subset nic(suc(beta))
+              by apply prop_nivel_construible_contenido_en_sucesor(beta), n30
+          n32a: nic(beta) subset nic(suc(beta)) and x in nic(beta)  by both n31, n29
+          n32: x in nic(suc(beta))                            by apply lema_elemento_de_contenido(nic(beta), nic(suc(beta)), x), n32a
+          n33: beta in alpha and x in nic(suc(beta))          by both n28, n32
+          n34: exists beta: beta in alpha and x in nic(suc(beta))  by witness beta for n33
+        n35: exists beta: beta in alpha and x in nic(suc(beta))  by obtain n26, b27a
+      n36: exists beta: beta in alpha and x in nic(suc(beta))  by cases n4, b5a, b23a
+    n37: ordinal(alpha) and x in nic(alpha) -> exists beta: beta in alpha and x in nic(suc(beta))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,109 @@
+# lema:comparacion-operaciones
+# Lema
+theorem lema_comparacion_operaciones[U(_, _), T(_, _)]: forall c:
+    (((forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+    beta in gamma and y in desc{x => U(beta, x)}(c))
+    and (forall gamma: limite(gamma) -> forall y: y in desc{x => T(gamma, x)}(c) <-> exists u: u in gamma
+    and y in desc{x => T(u, x)}(c))) and desc{x => U(0, x)}(c) subset desc{x => T(0, x)}(c))
+    and (forall beta: ordinal(beta) and desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+    -> desc{x => U(suc(beta), x)}(c) subset desc{x => T(suc(beta), x)}(c)) -> forall beta: ordinal(beta)
+    -> desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+proof
+  box b1a: let c
+    box b1b: assume n1:
+        (((forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => T(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => T(beta, x)}(c)))
+        and desc{x => U(0, x)}(c) subset desc{x => T(0, x)}(c))
+        and (forall beta: ordinal(beta) and desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+        -> desc{x => U(suc(beta), x)}(c) subset desc{x => T(suc(beta), x)}(c))
+      n2: forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => U(beta, x)}(c)
+          by part n1
+      n3: forall gamma: limite(gamma) -> forall y: y in desc{x => T(gamma, x)}(c) <-> exists beta:
+          beta in gamma and y in desc{x => T(beta, x)}(c)
+          by part n1
+      box b4a: let beta
+        box b4b: assume n4: limite(beta)
+            and (forall gamma: gamma in beta -> desc{x => U(gamma, x)}(c) subset desc{x => T(gamma, x)}(c))
+          n5: forall gamma: gamma in beta -> desc{x => U(gamma, x)}(c) subset desc{x => T(gamma, x)}(c)
+              by part n4
+          n6: limite(beta) -> forall y: y in desc{x => U(beta, x)}(c) <-> exists gamma: gamma in beta
+              and y in desc{x => U(gamma, x)}(c)
+              by n2(beta)
+          n7a: limite(beta)                                   by part n4
+          n7: forall y: y in desc{x => U(beta, x)}(c) <-> exists gamma: gamma in beta
+              and y in desc{x => U(gamma, x)}(c)
+              by apply n6, n7a
+          n8: limite(beta) -> forall y: y in desc{x => T(beta, x)}(c) <-> exists gamma: gamma in beta
+              and y in desc{x => T(gamma, x)}(c)
+              by n3(beta)
+          n9: forall y: y in desc{x => T(beta, x)}(c) <-> exists gamma: gamma in beta
+              and y in desc{x => T(gamma, x)}(c)
+              by apply n8, n7a
+          box b10a: let y
+            box b10b: assume n10: y in desc{x => U(beta, x)}(c)
+              n11: y in desc{x => U(beta, x)}(c) <-> exists gamma: gamma in beta
+                  and y in desc{x => U(gamma, x)}(c)
+                  by n7(y)
+              n12: exists gamma: gamma in beta and y in desc{x => U(gamma, x)}(c)  by apply n11, n10
+              box b13a: let gamma; assume n13: gamma in beta and y in desc{x => U(gamma, x)}(c)
+                n14: y in desc{x => U(gamma, x)}(c)           by part n13
+                n15: gamma in beta -> desc{x => U(gamma, x)}(c) subset desc{x => T(gamma, x)}(c)
+                    by n5(gamma)
+                n16a: gamma in beta                           by part n13
+                n16: desc{x => U(gamma, x)}(c) subset desc{x => T(gamma, x)}(c)  by apply n15, n16a
+                n17: forall z: z in desc{x => U(gamma, x)}(c) -> z in desc{x => T(gamma, x)}(c)
+                    by apply def subset(desc{x => U(gamma, x)}(c), desc{x => T(gamma, x)}(c)), n16
+                n18: y in desc{x => U(gamma, x)}(c) -> y in desc{x => T(gamma, x)}(c)  by n17(y)
+                n19: y in desc{x => T(gamma, x)}(c)           by apply n18, n14
+                n20: gamma in beta and y in desc{x => T(gamma, x)}(c)  by both n16a, n19
+                n21: exists gamma: gamma in beta and y in desc{x => T(gamma, x)}(c)
+                    by witness gamma for n20
+              n22: exists gamma: gamma in beta and y in desc{x => T(gamma, x)}(c)  by obtain n12, b13a
+              n23: y in desc{x => T(beta, x)}(c) <-> exists gamma: gamma in beta
+                  and y in desc{x => T(gamma, x)}(c)
+                  by n9(y)
+              n24: y in desc{x => T(beta, x)}(c)              by apply n23, n22
+            n25: y in desc{x => U(beta, x)}(c) -> y in desc{x => T(beta, x)}(c)  by intro b10b
+          n26: forall y: y in desc{x => U(beta, x)}(c) -> y in desc{x => T(beta, x)}(c)  by intro b10a
+          n27: desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+              by apply def subset(desc{x => U(beta, x)}(c), desc{x => T(beta, x)}(c)), n26
+        n28: limite(beta)
+            and (forall gamma: gamma in beta
+            -> desc{x => U(gamma, x)}(c) subset desc{x => T(gamma, x)}(c))
+            -> desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+            by intro b4b
+      n29: forall beta: limite(beta)
+          and (forall gamma: gamma in beta -> desc{x => U(gamma, x)}(c) subset desc{x => T(gamma, x)}(c))
+          -> desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+          by intro b4a
+      n30a: desc{x => U(0, x)}(c) subset desc{x => T(0, x)}(c)  by part n1
+      n30b: forall beta: ordinal(beta) and desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+          -> desc{x => U(suc(beta), x)}(c) subset desc{x => T(suc(beta), x)}(c)
+          by part n1
+      n30c: desc{x => U(0, x)}(c) subset desc{x => T(0, x)}(c)
+          and (forall beta: ordinal(beta) and desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+          -> desc{x => U(suc(beta), x)}(c) subset desc{x => T(suc(beta), x)}(c))
+          by both n30a, n30b
+      n30: (desc{x => U(0, x)}(c) subset desc{x => T(0, x)}(c)
+          and (forall beta: ordinal(beta) and desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+          -> desc{x => U(suc(beta), x)}(c) subset desc{x => T(suc(beta), x)}(c)))
+          and (forall beta: limite(beta)
+          and (forall gamma: gamma in beta -> desc{x => U(gamma, x)}(c) subset desc{x => T(gamma, x)}(c))
+          -> desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c))
+          by both n30c, n29
+      n31: forall beta: ordinal(beta) -> desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+          by apply cor_induccion_transfinita_casos{x => desc{x' => U(x, x')}(c) subset desc{x' => T(x,
+              x')}(c)}, n30
+    n32: (((forall gamma: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => U(beta, x)}(c))
+        and (forall gamma: limite(gamma) -> forall y: y in desc{x => T(gamma, x)}(c) <-> exists beta:
+        beta in gamma and y in desc{x => T(beta, x)}(c)))
+        and desc{x => U(0, x)}(c) subset desc{x => T(0, x)}(c))
+        and (forall beta: ordinal(beta) and desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+        -> desc{x => U(suc(beta), x)}(c) subset desc{x => T(suc(beta), x)}(c)) -> forall beta:
+        ordinal(beta) -> desc{x => U(beta, x)}(c) subset desc{x => T(beta, x)}(c)
+        by intro b1b
+qed by intro b1a

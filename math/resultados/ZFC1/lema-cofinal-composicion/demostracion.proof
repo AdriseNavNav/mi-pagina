@@ -1,0 +1,87 @@
+# lema:cofinal-composicion
+# Lema
+theorem lema_cofinal_composicion: forall lambda, beta, f, g, delta:
+    (((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+    and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta)))
+    and cofinal(g, delta, beta) -> cofinal(comp(f, g), delta, lambda)
+proof
+  box b1a: let lambda, beta, f, g, delta
+    box b1b: assume n1:
+        (((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+        and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta)))
+        and cofinal(g, delta, beta)
+      n2: ordinal(lambda)                                     by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: cofinal(f, beta, lambda)                            by part n1
+      n5: forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta)  by part n1
+      n6: cofinal(g, delta, beta)                             by part n1
+      n7: app(f, beta, lambda)                                by apply lema_cofinal_aplicacion(f, beta, lambda), n4
+      n8: app(g, delta, beta)                                 by apply lema_cofinal_aplicacion(g, delta, beta), n6
+      n9a: app(g, delta, beta) and app(f, beta, lambda)       by both n8, n7
+      n9: app(comp(f, g), delta, lambda)
+          by apply prop_composicion_aplicacion(g, delta, beta, f, lambda), n9a
+      box b10a: let gamma
+        box b10b: assume n10: gamma in lambda
+          n11a: cofinal(f, beta, lambda) and gamma in lambda  by both n4, n10
+          n11: exists xi: xi in beta and gamma <= val(f, xi)
+              by apply lema_cofinal_alcanza(f, beta, lambda, gamma), n11a
+          box b12a: let xi; assume n12: xi in beta and gamma <= val(f, xi)
+            n13: xi in beta                                   by part n12
+            n14a: cofinal(g, delta, beta) and xi in beta      by both n6, n13
+            n14: exists zeta: zeta in delta and xi <= val(g, zeta)
+                by apply lema_cofinal_alcanza(g, delta, beta, xi), n14a
+            box b15a: let zeta; assume n15: zeta in delta and xi <= val(g, zeta)
+              n16: zeta in delta                              by part n15
+              n17a: app(g, delta, beta) and zeta in delta     by both n8, n16
+              n17: val(g, zeta) in beta                       by apply prop_aplicacion_valor(g, delta, beta, zeta), n17a
+              n18a: ordinal(lambda) and ordinal(beta)         by part n1
+              n18b: (ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda)  by both n18a, n7
+              n18c: ((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+                  and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta))
+                  by both n18b, n5
+              n18d: (((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+                  and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta)))
+                  and gamma in lambda
+                  by both n18c, n10
+              n18e: ((((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+                  and (forall xi', eta: xi' in eta and eta in beta -> val(f, xi') in val(f, eta)))
+                  and gamma in lambda) and xi in beta
+                  by both n18d, n13
+              n18f: gamma <= val(f, xi)                       by part n12
+              n18g: (((((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+                  and (forall xi', eta: xi' in eta and eta in beta -> val(f, xi') in val(f, eta)))
+                  and gamma in lambda) and xi in beta) and gamma <= val(f, xi)
+                  by both n18e, n18f
+              n18h: ((((((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+                  and (forall xi', eta: xi' in eta and eta in beta -> val(f, xi') in val(f, eta)))
+                  and gamma in lambda) and xi in beta) and gamma <= val(f, xi)) and val(g, zeta) in beta
+                  by both n18g, n17
+              n18i: xi <= val(g, zeta)                        by part n15
+              n18: (((((((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+                  and (forall xi', eta: xi' in eta and eta in beta -> val(f, xi') in val(f, eta)))
+                  and gamma in lambda) and xi in beta) and gamma <= val(f, xi)) and val(g, zeta) in beta)
+                  and xi <= val(g, zeta)
+                  by both n18h, n18i
+              n19: gamma <= val(f, val(g, zeta))
+                  by apply lema_creciente_conserva_cota(lambda, beta, f, gamma, xi, val(g, zeta)), n18
+              n20a: (app(g, delta, beta) and app(f, beta, lambda)) and zeta in delta  by both n9a, n16
+              n20: val(comp(f, g), zeta) = val(f, val(g, zeta))
+                  by apply lema_composicion_valor_aplicacion(g, delta, beta, f, lambda, zeta), n20a
+              n21: gamma <= val(comp(f, g), zeta)             by rewrite n20, n19
+              n22: zeta in delta and gamma <= val(comp(f, g), zeta)  by both n16, n21
+              n23: exists zeta: zeta in delta and gamma <= val(comp(f, g), zeta)  by witness zeta for n22
+            n24: exists zeta: zeta in delta and gamma <= val(comp(f, g), zeta)  by obtain n14, b15a
+          n25: exists zeta: zeta in delta and gamma <= val(comp(f, g), zeta)  by obtain n11, b12a
+        n26: gamma in lambda -> exists zeta: zeta in delta and gamma <= val(comp(f, g), zeta)  by intro b10b
+      n27: forall gamma: gamma in lambda -> exists zeta: zeta in delta and gamma <= val(comp(f, g), zeta)
+          by intro b10a
+      n28: app(comp(f, g), delta, lambda)
+          and (forall gamma: gamma in lambda -> exists zeta: zeta in delta
+          and gamma <= val(comp(f, g), zeta))
+          by both n9, n27
+      n29: cofinal(comp(f, g), delta, lambda)                 by apply def cofinal(comp(f, g), delta, lambda), n28
+    n30: (((ordinal(lambda) and ordinal(beta)) and cofinal(f, beta, lambda))
+        and (forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta)))
+        and cofinal(g, delta, beta) -> cofinal(comp(f, g), delta, lambda)
+        by intro b1b
+qed by intro b1a

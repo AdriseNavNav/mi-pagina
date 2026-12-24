@@ -1,0 +1,88 @@
+# prop:generico-no-pertenece
+# Proposición
+theorem prop_generico_no_pertenece: forall P, R, G, M:
+    (ord_cond(P, R)
+    and (forall p: p in P -> exists q, r: (tuple(q, p) in R and tuple(r, p) in R)
+    and not compatibles(q, r, R))) and generico(G, P, R, M) -> not dif(P, G) in M
+proof
+  box b1a: let P, R, G, M
+    box b1b: assume n1:
+        (ord_cond(P, R)
+        and (forall p: p in P -> exists q, r: (tuple(q, p) in R and tuple(r, p) in R)
+        and not compatibles(q, r, R))) and generico(G, P, R, M)
+      n2: ord_cond(P, R)                                      by part n1
+      n3: forall p: p in P -> exists q, r: (tuple(q, p) in R and tuple(r, p) in R)
+          and not compatibles(q, r, R)
+          by part n1
+      n4: generico(G, P, R, M)                                by part n1
+      n5: filtro_cond(G, P, R)                                by apply lema_generico_filtro(G, P, R, M), n4
+      n6: dif(P, G) subset P                                  by lema_diferencia_contenida(P, G)
+      box b7a: let p
+        box b7b: assume n7: p in P
+          n8: p in P -> exists q, r: (tuple(q, p) in R and tuple(r, p) in R) and not compatibles(q, r, R)
+              by n3(p)
+          n9: exists q, r: (tuple(q, p) in R and tuple(r, p) in R) and not compatibles(q, r, R)
+              by apply n8, n7
+          box b10a: let q, r; assume n10: (tuple(q, p) in R and tuple(r, p) in R)
+              and not compatibles(q, r, R)
+            n11: tuple(q, p) in R                             by part n10
+            n12: tuple(r, p) in R                             by part n10
+            n13a: ord_cond(P, R) and tuple(q, p) in R         by both n2, n11
+            n13: q in P and p in P                            by apply lema_condiciones_relacionadas(P, R, q, p), n13a
+            n14a: ord_cond(P, R) and tuple(r, p) in R         by both n2, n12
+            n14: r in P and p in P                            by apply lema_condiciones_relacionadas(P, R, r, p), n14a
+            box b15a: assume n15: q in G and r in G
+              n16a: q in G                                    by part n15
+              n16b: filtro_cond(G, P, R) and q in G           by both n5, n16a
+              n16c: r in G                                    by part n15
+              n16d: (filtro_cond(G, P, R) and q in G) and r in G  by both n16b, n16c
+              n16: compatibles(q, r, R)                       by apply prop_filtro_compatibles(G, P, R, q, r), n16d
+              n17a: not compatibles(q, r, R)                  by part n10
+              n17: false                                      by apply n17a, n16
+            n18: not (q in G and r in G)                      by intro b15a
+            n19a: q in P                                      by part n13
+            n19b: r in P                                      by part n14
+            box b19a: assume n19c: q in G
+              box b19b: assume n19d: r in G
+                n19e: q in G and r in G                       by both n19c, n19d
+                n19f: false                                   by apply n18, n19e
+              n19g: not r in G                                by intro b19b
+              n19h: r in P and not r in G                     by both n19b, n19g
+              n19i: q in P and not q in G or r in P and not r in G  by either n19h
+            box b19c: assume n19j: not q in G
+              n19k: q in P and not q in G                     by both n19a, n19j
+              n19l: q in P and not q in G or r in P and not r in G  by either n19k
+            n19: q in P and not q in G or r in P and not r in G
+                by cases ej_tercio_excluso{q in G}, b19a, b19c
+            box b20a: assume n20: q in P and not q in G
+              n21: q in dif(P, G)                             by apply prop_diferencia_elementos(P, G, q), n20
+              n22: q in dif(P, G) and tuple(q, p) in R        by both n21, n11
+              n23: exists d: d in dif(P, G) and tuple(d, p) in R  by witness q for n22
+            box b24a: assume n24: r in P and not r in G
+              n25: r in dif(P, G)                             by apply prop_diferencia_elementos(P, G, r), n24
+              n26: r in dif(P, G) and tuple(r, p) in R        by both n25, n12
+              n27: exists d: d in dif(P, G) and tuple(d, p) in R  by witness r for n26
+            n28: exists d: d in dif(P, G) and tuple(d, p) in R  by cases n19, b20a, b24a
+          n29: exists d: d in dif(P, G) and tuple(d, p) in R  by obtain n9, b10a
+        n30: p in P -> exists d: d in dif(P, G) and tuple(d, p) in R  by intro b7b
+      n31: forall p: p in P -> exists d: d in dif(P, G) and tuple(d, p) in R  by intro b7a
+      n32: dif(P, G) subset P and (forall p: p in P -> exists d: d in dif(P, G) and tuple(d, p) in R)
+          by both n6, n31
+      n33: conj_denso(dif(P, G), P, R)                        by apply def conj_denso(dif(P, G), P, R), n32
+      box b34a: assume n34: dif(P, G) in M
+        n35a: generico(G, P, R, M) and dif(P, G) in M         by both n4, n34
+        n35b: (generico(G, P, R, M) and dif(P, G) in M) and conj_denso(dif(P, G), P, R)  by both n35a, n33
+        n35: exists p: p in dif(P, G) and p in G              by apply lema_generico_corta(G, P, R, M, dif(P, G)), n35b
+        box b36a: let p; assume n36: p in dif(P, G) and p in G
+          n37: p in dif(P, G)                                 by part n36
+          n38: p in P and not p in G                          by apply prop_diferencia_elementos(P, G, p), n37
+          n39a: not p in G                                    by part n38
+          n39b: p in G                                        by part n36
+          n39: false                                          by apply n39a, n39b
+        n40: false                                            by obtain n35, b36a
+      n41: not dif(P, G) in M                                 by intro b34a
+    n42: (ord_cond(P, R)
+        and (forall p: p in P -> exists q, r: (tuple(q, p) in R and tuple(r, p) in R)
+        and not compatibles(q, r, R))) and generico(G, P, R, M) -> not dif(P, G) in M
+        by intro b1b
+qed by intro b1a

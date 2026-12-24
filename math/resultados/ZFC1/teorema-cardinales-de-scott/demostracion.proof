@@ -1,0 +1,36 @@
+# teo:cardinales-de-scott
+# Teorema (Cardinales sin el axioma de elección)
+theorem teo_cardinales_de_scott: forall A, B: equip(A, B) <-> scott(A) = scott(B)
+proof
+  box b1a: let A, B
+    box b1b: let x
+      n1: equip(x, x)                                         by prop_equipotencia_reflexiva(x)
+    n2: forall x: equip(x, x)                                 by intro b1b
+    box b3a: let x, y
+      n3: equip(x, y) -> equip(y, x)                          by prop_equipotencia_simetrica(x, y)
+    n4: forall x, B: equip(x, B) -> equip(B, x)               by intro b3a
+    box b5a: let x, y, z
+      n5: equip(x, y) and equip(y, z) -> equip(x, z)          by prop_equipotencia_transitiva(x, y, z)
+    n6: forall x, B, C: equip(x, B) and equip(B, C) -> equip(x, C)  by intro b5a
+    n7a: (forall x: equip(x, x)) and (forall x, B: equip(x, B) -> equip(B, x))  by both n2, n4
+    n7: ((forall x: equip(x, x)) and (forall x, B: equip(x, B) -> equip(B, x)))
+        and (forall x, B, C: equip(x, B) and equip(B, C) -> equip(x, C))
+        by both n7a, n6
+    n8: scott(A) = scott(A)                                   by refl
+    n9: forall u: u in scott(A) <-> equip(u, A) and (forall z: equip(z, A) -> rango(u) <= rango(z))
+        by apply def scott(A, scott(A)), n8
+    n10: scott(B) = scott(B)                                  by refl
+    n11: forall u: u in scott(B) <-> equip(u, B) and (forall z: equip(z, B) -> rango(u) <= rango(z))
+        by apply def scott(B, scott(B)), n10
+    n12a: (((forall x: equip(x, x)) and (forall x, B: equip(x, B) -> equip(B, x)))
+        and (forall x, B, C: equip(x, B) and equip(B, C) -> equip(x, C)))
+        and (forall u: u in scott(A) <-> equip(u, A) and (forall z: equip(z, A) -> rango(u) <= rango(z)))
+        by both n7, n9
+    n12b: ((((forall x: equip(x, x)) and (forall x, B': equip(x, B') -> equip(B', x)))
+        and (forall x, B', C: equip(x, B') and equip(B', C) -> equip(x, C)))
+        and (forall u: u in scott(A) <-> equip(u, A) and (forall z: equip(z, A) -> rango(u) <= rango(z))))
+        and (forall u: u in scott(B) <-> equip(u, B) and (forall z: equip(z, B) -> rango(u) <= rango(z)))
+        by both n12a, n11
+    n12: equip(A, B) <-> scott(A) = scott(B)
+        by apply teo_scott{x, y => equip(x, y)}(scott(A), A, scott(B), B), n12b
+qed by intro b1a

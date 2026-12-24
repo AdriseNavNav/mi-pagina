@@ -1,0 +1,54 @@
+# lema:producto-biyecciones
+# Lema
+theorem lema_producto_biyecciones: forall f, A, C, g, B, D: biy(f, A, C) and biy(g, B, D)
+    -> equip(prod(A, B), prod(C, D))
+proof
+  box b1a: let f, A, C, g, B, D
+    box b1b: assume n1: biy(f, A, C) and biy(g, B, D)
+      n2: biy(f, A, C)                                        by part n1
+      n3: biy(g, B, D)                                        by part n1
+      n4: (app(f, A, C) and iny(f)) and im(f) = C             by apply lema_biyectiva_partes(f, A, C), n2
+      n5: (app(g, B, D) and iny(g)) and im(g) = D             by apply lema_biyectiva_partes(g, B, D), n3
+      n6a: app(f, A, C) and iny(f)                            by part n4
+      n6b: app(g, B, D)                                       by part n5
+      n6c: (app(f, A, C) and iny(f)) and app(g, B, D)         by both n6a, n6b
+      n6d: iny(g)                                             by part n5
+      n6: ((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g)  by both n6c, n6d
+      n7a: app(f, A, C)                                       by part n4
+      n7b: im(f) = C                                          by part n4
+      n7: app(f, A, C) and im(f) = C                          by both n7a, n7b
+      n8a: im(g) = D                                          by part n5
+      n8: app(g, B, D) and im(g) = D                          by both n6b, n8a
+      n9: sobre(f, A, C)                                      by apply def sobre(f, A, C), n7
+      n10: sobre(g, B, D)                                     by apply def sobre(g, B, D), n8
+      n11: sobre(f, A, C) and sobre(g, B, D)                  by both n9, n10
+      n12: app(f, A, C) and app(g, B, D)                      by both n7a, n6b
+      n13: exists h: app(h, prod(A, B), prod(C, D))
+          and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+          by apply lema_producto_aplicaciones(f, A, C, g, B, D), n12
+      box b14a: let k; assume n14: app(k, prod(A, B), prod(C, D))
+          and (forall a, b: a in A and b in B -> val(k, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+        n15: app(k, prod(A, B), prod(C, D))                   by part n14
+        n16a: (((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g)) and app(k, prod(A, B), prod(C, D))
+            by both n6, n15
+        n16b: forall a, b: a in A and b in B -> val(k, tuple(a, b)) = tuple(val(f, a), val(g, b))
+            by part n14
+        n16c: ((((app(f, A, C) and iny(f)) and app(g, B, D)) and iny(g))
+            and app(k, prod(A, B), prod(C, D)))
+            and (forall a, b: a in A and b in B -> val(k, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+            by both n16a, n16b
+        n16: iny(k)                                           by apply lema_producto_inyectiva(f, A, C, g, B, D, k), n16c
+        n17a: (sobre(f, A, C) and sobre(g, B, D))
+            and (app(k, prod(A, B), prod(C, D))
+            and (forall a, b: a in A and b in B -> val(k, tuple(a, b)) = tuple(val(f, a), val(g, b))))
+            by both n11, n14
+        n17: im(k) = prod(C, D)                               by apply lema_producto_sobreyectiva(f, A, C, g, B, D, k), n17a
+        n18a: app(k, prod(A, B), prod(C, D)) and iny(k)       by both n15, n16
+        n18b: (app(k, prod(A, B), prod(C, D)) and iny(k)) and im(k) = prod(C, D)  by both n18a, n17
+        n18: biy(k, prod(A, B), prod(C, D))
+            by apply lema_biyectiva_de_partes(k, prod(A, B), prod(C, D)), n18b
+        n19: exists h: biy(h, prod(A, B), prod(C, D))         by witness k for n18
+        n20: equip(prod(A, B), prod(C, D))                    by apply def equip(prod(A, B), prod(C, D)), n19
+      n21: equip(prod(A, B), prod(C, D))                      by obtain n13, b14a
+    n22: biy(f, A, C) and biy(g, B, D) -> equip(prod(A, B), prod(C, D))  by intro b1b
+qed by intro b1a

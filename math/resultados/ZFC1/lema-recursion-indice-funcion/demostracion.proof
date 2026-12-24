@@ -1,0 +1,133 @@
+# lema:recursion-indice-funcion
+# Lema
+theorem lema_recursion_indice_funcion[P(_, _, _)]: forall A:
+    (forall n, x: n in omega and x in A -> exists! y: P(n, x, y))
+    and (forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A) -> exists G:
+    app(G, prod(omega, A), A) and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))
+proof
+  box b1a: let A
+    box b1b: assume n1: (forall n, x: n in omega and x in A -> exists! y: P(n, x, y))
+        and (forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A)
+      n2: forall n, x: n in omega and x in A -> exists! y: P(n, x, y)  by part n1
+      n3: forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A  by part n1
+      box b4a: let p
+        box b4b: assume n4: p in prod(omega, A)
+          n5: exists m, z: (m in omega and z in A) and p = tuple(m, z)
+              by apply prop_producto_elementos(omega, A, p), n4
+          box b6a: let m; assume n6: exists z: (m in omega and z in A) and p = tuple(m, z)
+            n7: forall x: m in omega and x in A -> exists! y: P(m, x, y)  by n2(m)
+            box b8a: let z; assume n8: (m in omega and z in A) and p = tuple(m, z)
+              n9: m in omega and z in A                       by part n8
+              n10: p = tuple(m, z)                            by part n8
+              n11: m in omega and z in A -> exists! y: P(m, z, y)  by n7(z)
+              n12: exists! y: P(m, z, y)                      by apply n11, n9
+              box b13a: let w; assume n13: P(m, z, w) and (forall y: P(m, z, y) -> y = w)
+                n14: P(m, z, w)                               by part n13
+                n15: forall y: P(m, z, y) -> y = w            by part n13
+                n16: p = tuple(m, z) and P(m, z, w)           by both n10, n14
+                n17: exists j: p = tuple(m, j) and P(m, j, w)  by witness z for n16
+                n18: exists i, j: p = tuple(i, j) and P(i, j, w)  by witness m for n17
+                box b19a: let y
+                  box b19b: assume n19: exists i, j: p = tuple(i, j) and P(i, j, y)
+                    box b20a: let i; assume n20: exists j: p = tuple(i, j) and P(i, j, y)
+                      box b21a: let j; assume n21: p = tuple(i, j) and P(i, j, y)
+                        n22: p = tuple(i, j)                  by part n21
+                        n23: P(i, j, y)                       by part n21
+                        n24: tuple(m, z) = tuple(i, j)        by rewrite n10, n22
+                        n25: m = i and z = j                  by apply teo_par_ordenado(m, z, i, j), n24
+                        n26: m = i                            by part n25
+                        n27: z = j                            by part n25
+                        n28: P(m, j, y)                       by rewrite n26, n23
+                        n29: P(m, z, y)                       by rewrite n27, n28
+                        n30: P(m, z, y) -> y = w              by n15(y)
+                        n31: y = w                            by apply n30, n29
+                      n32: y = w                              by obtain n20, b21a
+                    n33: y = w                                by obtain n19, b20a
+                  n34: (exists i, j: p = tuple(i, j) and P(i, j, y)) -> y = w  by intro b19b
+                n35: forall y: (exists i, j: p = tuple(i, j) and P(i, j, y)) -> y = w  by intro b19a
+                n36: (exists i, j: p = tuple(i, j) and P(i, j, w))
+                    and (forall y: (exists i, j: p = tuple(i, j) and P(i, j, y)) -> y = w)
+                    by both n18, n35
+                n37: exists! y: exists i, j: p = tuple(i, j) and P(i, j, y)  by witness w for n36
+              n38: exists! y: exists i, j: p = tuple(i, j) and P(i, j, y)  by obtain n12, b13a
+            n39: exists! y: exists i, j: p = tuple(i, j) and P(i, j, y)  by obtain n6, b8a
+          n40: exists! y: exists i, j: p = tuple(i, j) and P(i, j, y)  by obtain n5, b6a
+        n41: p in prod(omega, A) -> exists! y: exists i, j: p = tuple(i, j) and P(i, j, y)  by intro b4b
+      n42: forall p: p in prod(omega, A) -> exists! y: exists i, j: p = tuple(i, j) and P(i, j, y)
+          by intro b4a
+      box b43a: let p, y
+        box b43b: assume n43: p in prod(omega, A) and (exists i, j: p = tuple(i, j) and P(i, j, y))
+          n44: p in prod(omega, A)                            by part n43
+          n45: exists i, j: p = tuple(i, j) and P(i, j, y)    by part n43
+          box b46a: let i; assume n46: exists j: p = tuple(i, j) and P(i, j, y)
+            box b47a: let j; assume n47: p = tuple(i, j) and P(i, j, y)
+              n48: p = tuple(i, j)                            by part n47
+              n49: P(i, j, y)                                 by part n47
+              n50: tuple(i, j) in prod(omega, A)              by rewrite n48, n44
+              n51: i in omega and j in A                      by apply prop_par_en_producto(omega, A, i, j), n50
+              n52: forall x, y: (i in omega and x in A) and P(i, x, y) -> y in A  by n3(i)
+              n53: forall y: (i in omega and j in A) and P(i, j, y) -> y in A  by n52(j)
+              n54: (i in omega and j in A) and P(i, j, y) -> y in A  by n53(y)
+              n55: (i in omega and j in A) and P(i, j, y)     by both n51, n49
+              n56: y in A                                     by apply n54, n55
+            n57: y in A                                       by obtain n46, b47a
+          n58: y in A                                         by obtain n45, b46a
+        n59: p in prod(omega, A) and (exists i, j: p = tuple(i, j) and P(i, j, y)) -> y in A  by intro b43b
+      n60: forall p, y: p in prod(omega, A) and (exists i, j: p = tuple(i, j) and P(i, j, y)) -> y in A
+          by intro b43a
+      n61a: (forall p: p in prod(omega, A) -> exists! y: exists i, j: p = tuple(i, j) and P(i, j, y))
+          and (forall p, y: p in prod(omega, A) and (exists i, j: p = tuple(i, j) and P(i, j, y)) -> y in A)
+          by both n42, n60
+      n61: exists! G: app(G, prod(omega, A), A)
+          and (forall u: u in prod(omega, A) -> exists i, j: u = tuple(i, j) and P(i, j, val(G, u)))
+          by apply lem_funcion_termino{x, y => exists i, j: x = tuple(i, j)
+              and P(i, j, y)}(prod(omega, A), A), n61a
+      box b62a: let G; assume n62:
+          (app(G, prod(omega, A), A)
+          and (forall u: u in prod(omega, A) -> exists i, j: u = tuple(i, j) and P(i, j, val(G, u))))
+          and (forall v: app(v, prod(omega, A), A)
+          and (forall u: u in prod(omega, A) -> exists i, j: u = tuple(i, j) and P(i, j, val(v, u)))
+          -> v = G)
+        n63: app(G, prod(omega, A), A)
+            and (forall u: u in prod(omega, A) -> exists i, j: u = tuple(i, j) and P(i, j, val(G, u)))
+            by part n62
+        n64: app(G, prod(omega, A), A)                        by part n62
+        n65: forall u: u in prod(omega, A) -> exists i, j: u = tuple(i, j) and P(i, j, val(G, u))
+            by part n62
+        box b66a: let n, x
+          box b66b: assume n66: n in omega and x in A
+            n67: n in omega                                   by part n66
+            n68: x in A                                       by part n66
+            n69: tuple(n, x) in prod(omega, A)                by apply prop_par_en_producto(omega, A, n, x), n66
+            n70: tuple(n, x) in prod(omega, A) -> exists i, j: tuple(n, x) = tuple(i, j)
+                and P(i, j, val(G, tuple(n, x)))
+                by n65(tuple(n, x))
+            n71: exists i, j: tuple(n, x) = tuple(i, j) and P(i, j, val(G, tuple(n, x)))  by apply n70, n69
+            box b72a: let i; assume n72: exists j: tuple(n, x) = tuple(i, j)
+                and P(i, j, val(G, tuple(n, x)))
+              box b73a: let j; assume n73: tuple(n, x) = tuple(i, j) and P(i, j, val(G, tuple(n, x)))
+                n74: tuple(n, x) = tuple(i, j)                by part n73
+                n75: P(i, j, val(G, tuple(n, x)))             by part n73
+                n76: n = i and x = j                          by apply teo_par_ordenado(n, x, i, j), n74
+                n77: n = i                                    by part n76
+                n78: x = j                                    by part n76
+                n79: P(n, j, val(G, tuple(n, x)))             by rewrite n77, n75
+                n80: P(n, x, val(G, tuple(n, x)))             by rewrite n78, n79
+              n81: P(n, x, val(G, tuple(n, x)))               by obtain n72, b73a
+            n82: P(n, x, val(G, tuple(n, x)))                 by obtain n71, b72a
+          n83: n in omega and x in A -> P(n, x, val(G, tuple(n, x)))  by intro b66b
+        n84: forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x)))  by intro b66a
+        n85: app(G, prod(omega, A), A)
+            and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))
+            by both n64, n84
+        n86: exists G: app(G, prod(omega, A), A)
+            and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))
+            by witness G for n85
+      n87: exists G: app(G, prod(omega, A), A)
+          and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))
+          by obtain n61, b62a
+    n88: (forall n, x: n in omega and x in A -> exists! y: P(n, x, y))
+        and (forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A) -> exists G:
+        app(G, prod(omega, A), A) and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))
+        by intro b1b
+qed by intro b1a

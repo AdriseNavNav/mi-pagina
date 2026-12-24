@@ -1,0 +1,113 @@
+# lema:plegado-inyectivo
+# Lema
+theorem lema_plegado_inyectivo: forall J, u, v, P, Q:
+    ((((app(J, prod(omega, omega), omega) and iny(J)) and app(u, omega, omega)) and app(v, omega, omega))
+    and ((app(P, omega, omega) and val(P, 0) = 0)
+    and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+    and ((app(Q, omega, omega) and val(Q, 0) = 0)
+    and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k))))) -> forall n:
+    n in omega -> val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i)
+proof
+  box b1a: let J, u, v, P, Q
+    box b1b: assume n1:
+        ((((app(J, prod(omega, omega), omega) and iny(J)) and app(u, omega, omega))
+        and app(v, omega, omega))
+        and ((app(P, omega, omega) and val(P, 0) = 0)
+        and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+        and ((app(Q, omega, omega) and val(Q, 0) = 0)
+        and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k)))))
+      box b2a: let i
+        box b2b: assume n2: i < 0
+          n3: i in 0                                          by apply def <(i, 0), n2
+          n4: not i in 0                                      by prop_cero_sin_elementos(i)
+          n5: false                                           by apply n4, n3
+          n6: val(u, i) = val(v, i)                           by absurd n5
+        n7: i < 0 -> val(u, i) = val(v, i)                    by intro b2b
+        box b8a: assume n8a: i in omega
+          n8b: i < 0 -> val(u, i) = val(v, i)                 by n7
+        n8: i in omega -> i < 0 -> val(u, i) = val(v, i)      by intro b8a
+      n9: forall i: i in omega -> i < 0 -> val(u, i) = val(v, i)  by intro b2a
+      box b10a: assume n10a: val(P, 0) = val(Q, 0)
+        n10b: forall i: i in omega -> i < 0 -> val(u, i) = val(v, i)  by n9
+      n10: val(P, 0) = val(Q, 0) -> forall i: i in omega -> i < 0 -> val(u, i) = val(v, i)  by intro b10a
+      box b11a: let n
+        box b11b: assume n11: n in omega
+            and (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+          n12: n in omega                                     by part n11
+          n13: val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i)  by part n11
+          box b14a: assume n14: val(P, suc(n)) = val(Q, suc(n))
+            n15a: (((((app(J, prod(omega, omega), omega) and iny(J)) and app(u, omega, omega))
+                and app(v, omega, omega))
+                and ((app(P, omega, omega) and val(P, 0) = 0)
+                and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+                and ((app(Q, omega, omega) and val(Q, 0) = 0)
+                and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k))))))
+                and n in omega
+                by both n1, n12
+            n15b: ((((((app(J, prod(omega, omega), omega) and iny(J)) and app(u, omega, omega))
+                and app(v, omega, omega))
+                and ((app(P, omega, omega) and val(P, 0) = 0)
+                and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+                and ((app(Q, omega, omega) and val(Q, 0) = 0)
+                and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k))))))
+                and n in omega) and val(P, suc(n)) = val(Q, suc(n))
+                by both n15a, n14
+            n15: val(P, n) = val(Q, n) and val(u, n) = val(v, n)
+                by apply lema_plegado_paso(J, u, v, P, Q, n), n15b
+            n16: val(P, n) = val(Q, n)                        by part n15
+            n17: val(u, n) = val(v, n)                        by part n15
+            n18: forall i: i in omega -> i < n -> val(u, i) = val(v, i)  by apply n13, n16
+            n19a: n in omega and (forall i: i in omega -> i < n -> val(u, i) = val(v, i))  by both n12, n18
+            n19b: (n in omega and (forall i: i in omega -> i < n -> val(u, i) = val(v, i)))
+                and val(u, n) = val(v, n)
+                by both n19a, n17
+            n19: forall i: i in omega -> i < suc(n) -> val(u, i) = val(v, i)
+                by apply lema_coinciden_sucesor(n, u, v), n19b
+          n20: val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+              -> val(u, i) = val(v, i)
+              by intro b14a
+        n21: n in omega
+            and (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+            -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+            -> val(u, i) = val(v, i)
+            by intro b11b
+        box b22a: assume n22a: n in omega
+          box b22b: assume n22b: val(P, n) = val(Q, n) -> forall i: i in omega -> i < n
+              -> val(u, i) = val(v, i)
+            n22c: n in omega
+                and (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+                by both n22a, n22b
+            n22d: val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+                -> val(u, i) = val(v, i)
+                by apply n21, n22c
+          n22e: (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+              -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+              -> val(u, i) = val(v, i)
+              by intro b22b
+        n22: n in omega
+            -> (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+            -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+            -> val(u, i) = val(v, i)
+            by intro b22a
+      n23: forall n: n in omega
+          -> (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+          -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n) -> val(u, i) = val(v, i)
+          by intro b11a
+      n24a: (val(P, 0) = val(Q, 0) -> forall i: i in omega -> i < 0 -> val(u, i) = val(v, i))
+          and (forall n: n in omega
+          -> (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+          -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n) -> val(u, i) = val(v, i))
+          by both n10, n23
+      n24: forall n: n in omega -> val(P, n) = val(Q, n) -> forall i: i in omega -> i < n
+          -> val(u, i) = val(v, i)
+          by apply cor_induccion_esquema{x => val(P, x) = val(Q, x) -> forall i: i in omega -> i < x
+              -> val(u, i) = val(v, i)}, n24a
+    n25: ((((app(J, prod(omega, omega), omega) and iny(J)) and app(u, omega, omega))
+        and app(v, omega, omega))
+        and ((app(P, omega, omega) and val(P, 0) = 0)
+        and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+        and ((app(Q, omega, omega) and val(Q, 0) = 0)
+        and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k))))) -> forall n:
+        n in omega -> val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i)
+        by intro b1b
+qed by intro b1a

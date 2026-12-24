@@ -1,0 +1,74 @@
+# lema:isomorfismo-es-colapso
+# Lema
+theorem lema_isomorfismo_es_colapso: forall M, h, A, R: trans(M) and isomorfismo(h, A, R, M, pert(M))
+    -> colapso(h, A, R)
+proof
+  box b1a: let M, h, A, R
+    box b1b: assume n1: trans(M) and isomorfismo(h, A, R, M, pert(M))
+      n2: trans(M)                                            by part n1
+      n3: isomorfismo(h, A, R, M, pert(M))                    by part n1
+      n4: app(h, A, M)                                        by apply lema_iso_aplicacion(h, A, R, M, pert(M)), n3
+      n5: (fun(h) and dom(h) = A) and im(h) subset M          by apply def app(h, A, M), n4
+      n6: fun(h)                                              by part n5
+      n7: dom(h) = A                                          by part n5
+      n8: iny(h) and im(h) = M                                by apply lema_iso_inyectiva(h, A, R, M, pert(M)), n3
+      n9: im(h) = M                                           by part n8
+      box b10a: let a
+        box b10b: assume n10: a in A
+          n11a: app(h, A, M) and a in A                       by both n4, n10
+          n11: val(h, a) in M                                 by apply prop_aplicacion_valor(h, A, M, a), n11a
+          box b12a: let z
+            box b12b: assume n12: z in val(h, a)
+              n13a: trans(M) and val(h, a) in M               by both n2, n11
+              n13b: (trans(M) and val(h, a) in M) and z in val(h, a)  by both n13a, n12
+              n13: z in M                                     by apply lema_transitivo_elemento(M, val(h, a), z), n13b
+              n14: z in im(h)                                 by rewrite n9, n13
+              n15: exists b: b in dom(h) and z = val(h, b)
+                  by apply prop_imagen_funcion_elementos(h, z), n6, n14
+              box b16a: let b; assume n16: b in dom(h) and z = val(h, b)
+                n17: b in dom(h)                              by part n16
+                n18: z = val(h, b)                            by part n16
+                n19: b in A                                   by rewrite n7, n17
+                n20: val(h, b) in val(h, a)                   by rewrite n18, n12
+                n21a: isomorfismo(h, A, R, M, pert(M)) and a in A  by both n3, n10
+                n21b: (isomorfismo(h, A, R, M, pert(M)) and a in A) and b in A  by both n21a, n19
+                n21: tuple(b, a) in R <-> val(h, b) in val(h, a)
+                    by apply lema_isomorfismo_transitivo_pertenencia(h, A, R, M, a, b), n21b
+                n22a: tuple(b, a) in R                        by apply n21, n20
+                n22: b in A and tuple(b, a) in R              by both n19, n22a
+                n23: b in pred(A, a, R)                       by apply prop_segmento_inicial_elementos(A, a, R, b), n22
+                n24a: fun(h) and b in dom(h)                  by both n6, n17
+                n24b: (fun(h) and b in dom(h)) and b in pred(A, a, R)  by both n24a, n23
+                n24: val(h, b) in im(restr(h, pred(A, a, R)))
+                    by apply lema_valor_anterior(h, b, pred(A, a, R)), n24b
+                n25: z in im(restr(h, pred(A, a, R)))         by rewrite n18, n24
+              n26: z in im(restr(h, pred(A, a, R)))           by obtain n15, b16a
+            box b27a: assume n27: z in im(restr(h, pred(A, a, R)))
+              n28a: fun(h) and z in im(restr(h, pred(A, a, R)))  by both n6, n27
+              n28: exists b: (b in pred(A, a, R) and b in dom(h)) and z = val(h, b)
+                  by apply lema_imagen_anteriores(h, z, pred(A, a, R)), n28a
+              box b29a: let b; assume n29: (b in pred(A, a, R) and b in dom(h)) and z = val(h, b)
+                n30: b in pred(A, a, R)                       by part n29
+                n31: z = val(h, b)                            by part n29
+                n32: b in A and tuple(b, a) in R              by apply prop_segmento_inicial_elementos(A, a, R, b), n30
+                n33: b in A                                   by part n32
+                n34a: isomorfismo(h, A, R, M, pert(M)) and a in A  by both n3, n10
+                n34b: (isomorfismo(h, A, R, M, pert(M)) and a in A) and b in A  by both n34a, n33
+                n34: tuple(b, a) in R <-> val(h, b) in val(h, a)
+                    by apply lema_isomorfismo_transitivo_pertenencia(h, A, R, M, a, b), n34b
+                n35a: tuple(b, a) in R                        by part n32
+                n35: val(h, b) in val(h, a)                   by apply n34, n35a
+                n36: z in val(h, a)                           by rewrite n31, n35
+              n37: z in val(h, a)                             by obtain n28, b29a
+            n38: z in val(h, a) <-> z in im(restr(h, pred(A, a, R)))  by iff b12b, b27a
+          n39: forall z: z in val(h, a) <-> z in im(restr(h, pred(A, a, R)))  by intro b12a
+          n40: val(h, a) = im(restr(h, pred(A, a, R)))
+              by apply cor_igualdad_extensional(val(h, a), im(restr(h, pred(A, a, R)))), n39
+        n41: a in A -> val(h, a) = im(restr(h, pred(A, a, R)))  by intro b10b
+      n42: forall a: a in A -> val(h, a) = im(restr(h, pred(A, a, R)))  by intro b10a
+      n43a: fun(h) and dom(h) = A                             by part n5
+      n43b: (fun(h) and dom(h) = A) and (forall a: a in A -> val(h, a) = im(restr(h, pred(A, a, R))))
+          by both n43a, n42
+      n43: colapso(h, A, R)                                   by apply def colapso(h, A, R), n43b
+    n44: trans(M) and isomorfismo(h, A, R, M, pert(M)) -> colapso(h, A, R)  by intro b1b
+qed by intro b1a

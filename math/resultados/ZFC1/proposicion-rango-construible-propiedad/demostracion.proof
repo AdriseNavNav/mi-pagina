@@ -1,0 +1,68 @@
+# prop:rango-construible-propiedad
+# Proposición
+theorem prop_rango_construible_propiedad: forall x: construible(x) -> x in nic(suc(rango_L(x)))
+    and (forall beta: beta in rango_L(x) -> not x in nic(suc(beta)))
+proof
+  box b1a: let x
+    box b1b: assume n1: construible(x)
+      n2: exists alpha: ordinal(alpha) and x in nic(alpha)    by apply def construible(x), n1
+      box b3a: let alpha; assume n3: ordinal(alpha) and x in nic(alpha)
+        n4: ordinal(alpha)                                    by part n3
+        n5: exists beta: beta in alpha and x in nic(suc(beta))
+            by apply lema_nivel_construible_anterior(alpha, x), n3
+        box b6a: let beta; assume n6: beta in alpha and x in nic(suc(beta))
+          n7: beta in alpha                                   by part n6
+          n8: x in nic(suc(beta))                             by part n6
+          n9a: ordinal(alpha) and beta in alpha               by both n4, n7
+          n9: ordinal(beta)                                   by apply lem_elemento_ordinal(alpha, beta), n9a
+          n10: ordinal(beta) and x in nic(suc(beta))          by both n9, n8
+          n11: exists beta: ordinal(beta) and x in nic(suc(beta))  by witness beta for n10
+        n12: exists beta: ordinal(beta) and x in nic(suc(beta))  by obtain n5, b6a
+      n13: exists beta: ordinal(beta) and x in nic(suc(beta))  by obtain n2, b3a
+      n14: exists! z: (ordinal(z) and x in nic(suc(z)))
+          and (forall beta: beta in z -> not x in nic(suc(beta)))
+          by apply cor_minimo_ordinal_unico{x' => x in nic(suc(x'))}, n13
+      n15: rango_L(x) = rango_L(x)                            by refl
+      n16: (exists! z: (ordinal(z) and x in nic(suc(z)))
+          and (forall beta: beta in z -> not x in nic(suc(beta))))
+          and ((ordinal(rango_L(x)) and x in nic(suc(rango_L(x))))
+          and (forall beta: beta in rango_L(x) -> not x in nic(suc(beta))))
+          or not (exists! z: (ordinal(z) and x in nic(suc(z)))
+          and (forall beta: beta in z -> not x in nic(suc(beta)))) and rango_L(x) = empty
+          by apply def rango_L(x, rango_L(x)), n15
+      box b17a: assume n17a:
+          (exists! z: (ordinal(z) and x in nic(suc(z)))
+          and (forall beta: beta in z -> not x in nic(suc(beta))))
+          and ((ordinal(rango_L(x)) and x in nic(suc(rango_L(x))))
+          and (forall beta: beta in rango_L(x) -> not x in nic(suc(beta))))
+        n17b: x in nic(suc(rango_L(x)))                       by part n17a
+      box b17b: assume n17c:
+          not (exists! z: (ordinal(z) and x in nic(suc(z)))
+          and (forall beta: beta in z -> not x in nic(suc(beta)))) and rango_L(x) = empty
+        n17d: not (exists! z: (ordinal(z) and x in nic(suc(z)))
+            and (forall beta: beta in z -> not x in nic(suc(beta))))
+            by part n17c
+        n17e: false                                           by apply n17d, n14
+        n17f: x in nic(suc(rango_L(x)))                       by absurd n17e
+      n17g: x in nic(suc(rango_L(x)))                         by cases n16, b17a, b17b
+      box b17c: assume n17h:
+          (exists! z: (ordinal(z) and x in nic(suc(z)))
+          and (forall beta: beta in z -> not x in nic(suc(beta))))
+          and ((ordinal(rango_L(x)) and x in nic(suc(rango_L(x))))
+          and (forall beta: beta in rango_L(x) -> not x in nic(suc(beta))))
+        n17i: forall beta: beta in rango_L(x) -> not x in nic(suc(beta))  by part n17h
+      box b17d: assume n17j:
+          not (exists! z: (ordinal(z) and x in nic(suc(z)))
+          and (forall beta: beta in z -> not x in nic(suc(beta)))) and rango_L(x) = empty
+        n17k: not (exists! z: (ordinal(z) and x in nic(suc(z)))
+            and (forall beta: beta in z -> not x in nic(suc(beta))))
+            by part n17j
+        n17l: false                                           by apply n17k, n14
+        n17m: forall beta: beta in rango_L(x) -> not x in nic(suc(beta))  by absurd n17l
+      n17n: forall beta: beta in rango_L(x) -> not x in nic(suc(beta))  by cases n16, b17c, b17d
+      n17: x in nic(suc(rango_L(x))) and (forall beta: beta in rango_L(x) -> not x in nic(suc(beta)))
+          by both n17g, n17n
+    n18: construible(x) -> x in nic(suc(rango_L(x)))
+        and (forall beta: beta in rango_L(x) -> not x in nic(suc(beta)))
+        by intro b1b
+qed by intro b1a

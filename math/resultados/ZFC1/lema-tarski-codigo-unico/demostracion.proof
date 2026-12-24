@@ -1,0 +1,87 @@
+# lema:tarski-codigo-unico
+# Lema
+theorem lema_tarski_codigo_unico: forall f, A, kappa, a, xi, b:
+    ((app(f, prod(uniondis(A, kappa), uniondis(A, kappa)), uniondis(A, kappa)) and iny(f))
+    and (a in A
+    and (exists alpha: alpha in kappa and val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = tuple(xi, 1))))
+    and (b in A
+    and (exists alpha: alpha in kappa and val(f, tuple(tuple(b, 0), tuple(alpha, 1))) = tuple(xi, 1)))
+    -> a = b
+proof
+  box b1a: let f, A, kappa, a, xi, b
+    box b1b: assume n1:
+        ((app(f, prod(uniondis(A, kappa), uniondis(A, kappa)), uniondis(A, kappa)) and iny(f))
+        and (a in A
+        and (exists alpha: alpha in kappa
+        and val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = tuple(xi, 1))))
+        and (b in A
+        and (exists alpha: alpha in kappa and val(f, tuple(tuple(b, 0), tuple(alpha, 1))) = tuple(xi, 1)))
+      n2: app(f, prod(uniondis(A, kappa), uniondis(A, kappa)), uniondis(A, kappa)) and iny(f)  by part n1
+      n3: a in A and (exists alpha: alpha in kappa
+          and val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = tuple(xi, 1))
+          by part n1
+      n4: b in A and (exists alpha: alpha in kappa
+          and val(f, tuple(tuple(b, 0), tuple(alpha, 1))) = tuple(xi, 1))
+          by part n1
+      n5: a in A                                              by part n1
+      n6: exists alpha: alpha in kappa and val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = tuple(xi, 1)
+          by part n1
+      n7: b in A                                              by part n1
+      n8: exists alpha: alpha in kappa and val(f, tuple(tuple(b, 0), tuple(alpha, 1))) = tuple(xi, 1)
+          by part n1
+      n9: tuple(a, 0) in uniondis(A, kappa)                   by apply lema_union_disjunta_izquierda(a, A, kappa), n5
+      n10: tuple(b, 0) in uniondis(A, kappa)                  by apply lema_union_disjunta_izquierda(b, A, kappa), n7
+      box b11a: let alpha; assume n11: alpha in kappa
+          and val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = tuple(xi, 1)
+        n12: alpha in kappa                                   by part n11
+        n13: val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = tuple(xi, 1)  by part n11
+        n14: tuple(alpha, 1) in uniondis(A, kappa)
+            by apply lema_union_disjunta_derecha(alpha, A, kappa), n12
+        n15a: tuple(a, 0) in uniondis(A, kappa) and tuple(alpha, 1) in uniondis(A, kappa)  by both n9, n14
+        n15: tuple(tuple(a, 0), tuple(alpha, 1)) in prod(uniondis(A, kappa), uniondis(A, kappa))
+            by apply prop_par_en_producto(uniondis(A, kappa), uniondis(A, kappa), tuple(a, 0),
+                tuple(alpha, 1)), n15a
+        box b16a: let beta; assume n16: beta in kappa
+            and val(f, tuple(tuple(b, 0), tuple(beta, 1))) = tuple(xi, 1)
+          n17: beta in kappa                                  by part n16
+          n18: val(f, tuple(tuple(b, 0), tuple(beta, 1))) = tuple(xi, 1)  by part n16
+          n19: tuple(beta, 1) in uniondis(A, kappa)
+              by apply lema_union_disjunta_derecha(beta, A, kappa), n17
+          n20a: tuple(b, 0) in uniondis(A, kappa) and tuple(beta, 1) in uniondis(A, kappa)  by both n10, n19
+          n20: tuple(tuple(b, 0), tuple(beta, 1)) in prod(uniondis(A, kappa), uniondis(A, kappa))
+              by apply prop_par_en_producto(uniondis(A, kappa), uniondis(A, kappa), tuple(b, 0),
+                  tuple(beta, 1)), n20a
+          n21: val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = val(f, tuple(tuple(b, 0), tuple(beta, 1)))
+              by rewrite n18, n13
+          n22a: (app(f, prod(uniondis(A, kappa), uniondis(A, kappa)), uniondis(A, kappa)) and iny(f))
+              and tuple(tuple(a, 0), tuple(alpha, 1)) in prod(uniondis(A, kappa), uniondis(A, kappa))
+              by both n2, n15
+          n22b: ((app(f, prod(uniondis(A, kappa), uniondis(A, kappa)), uniondis(A, kappa)) and iny(f))
+              and tuple(tuple(a, 0), tuple(alpha, 1)) in prod(uniondis(A, kappa), uniondis(A, kappa)))
+              and tuple(tuple(b, 0), tuple(beta, 1)) in prod(uniondis(A, kappa), uniondis(A, kappa))
+              by both n22a, n20
+          n22c: (((app(f, prod(uniondis(A, kappa), uniondis(A, kappa)), uniondis(A, kappa)) and iny(f))
+              and tuple(tuple(a, 0), tuple(alpha, 1)) in prod(uniondis(A, kappa), uniondis(A, kappa)))
+              and tuple(tuple(b, 0), tuple(beta, 1)) in prod(uniondis(A, kappa), uniondis(A, kappa)))
+              and val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = val(f, tuple(tuple(b, 0), tuple(beta, 1)))
+              by both n22b, n21
+          n22: tuple(tuple(a, 0), tuple(alpha, 1)) = tuple(tuple(b, 0), tuple(beta, 1))
+              by apply lema_inyectiva_cancela(f, prod(uniondis(A, kappa), uniondis(A, kappa)),
+                  uniondis(A, kappa), tuple(tuple(a, 0), tuple(alpha, 1)),
+                  tuple(tuple(b, 0), tuple(beta, 1))), n22c
+          n23: tuple(a, 0) = tuple(b, 0) and tuple(alpha, 1) = tuple(beta, 1)
+              by apply teo_par_ordenado(tuple(a, 0), tuple(alpha, 1), tuple(b, 0), tuple(beta, 1)), n22
+          n24: tuple(a, 0) = tuple(b, 0)                      by part n23
+          n25: a = b and 0 = 0                                by apply teo_par_ordenado(a, 0, b, 0), n24
+          n26: a = b                                          by part n25
+        n27: a = b                                            by obtain n8, b16a
+      n28: a = b                                              by obtain n6, b11a
+    n29: ((app(f, prod(uniondis(A, kappa), uniondis(A, kappa)), uniondis(A, kappa)) and iny(f))
+        and (a in A
+        and (exists alpha: alpha in kappa
+        and val(f, tuple(tuple(a, 0), tuple(alpha, 1))) = tuple(xi, 1))))
+        and (b in A
+        and (exists alpha: alpha in kappa and val(f, tuple(tuple(b, 0), tuple(alpha, 1))) = tuple(xi, 1)))
+        -> a = b
+        by intro b1b
+qed by intro b1a

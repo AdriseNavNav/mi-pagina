@@ -1,0 +1,35 @@
+# prop:fuerza-pertenencia
+# Proposición
+theorem prop_fuerza_pertenencia: forall P, R, p, x, y: ord_cond(P, R)
+    -> (p in fuer_per(R, x, y) <-> p in P
+    and (forall q: tuple(q, p) in R -> exists s, d, t:
+    ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)))
+proof
+  box b1a: let P, R, p, x, y
+    box b1b: assume n1: ord_cond(P, R)
+      n2: fuer_per(R, x, y) = sep{p => forall q: tuple(q, p) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)}(dom(R))
+          by def fuer_per(R, x, y)
+      n3: p in sep{p => forall q: tuple(q, p) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+          and s in fuer_ig(R, x, d)}(dom(R)) <-> p in dom(R)
+          and (forall q: tuple(q, p) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d))
+          by prop_separacion_elementos{x' => forall q: tuple(q, x') in R -> exists s, d, t:
+              ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R)
+              and s in fuer_ig(R, x, d)}(dom(R), p)
+      n4: dom(R) = P                                          by apply lema_dominio_de_condiciones(P, R), n1
+      n5a: p in fuer_per(R, x, y) <-> p in dom(R)
+          and (forall q: tuple(q, p) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d))
+          by rewrite n2, n3
+      n5: p in fuer_per(R, x, y) <-> p in P
+          and (forall q: tuple(q, p) in R -> exists s, d, t:
+          ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d))
+          by rewrite n4, n5a
+    n6: ord_cond(P, R)
+        -> (p in fuer_per(R, x, y) <-> p in P
+        and (forall q: tuple(q, p) in R -> exists s, d, t:
+        ((tuple(s, q) in R and tuple(d, t) in y) and tuple(s, t) in R) and s in fuer_ig(R, x, d)))
+        by intro b1b
+qed by intro b1a

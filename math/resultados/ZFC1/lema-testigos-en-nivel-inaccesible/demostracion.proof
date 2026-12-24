@@ -1,0 +1,81 @@
+# lema:testigos-en-nivel-inaccesible
+# Lema
+theorem lema_testigos_en_nivel_inaccesible[P(_, _)]: forall kappa, a: inaccesible(kappa)
+    and a in niv(kappa) -> exists b: b in niv(kappa)
+    and (forall x: x in a -> (exists y: y in niv(kappa) and P(x, y)) -> exists y: y in b and P(x, y))
+proof
+  box b1a: let kappa, a
+    box b1b: assume n1: inaccesible(kappa) and a in niv(kappa)
+      n2: inaccesible(kappa)                                  by part n1
+      n3: a in niv(kappa)                                     by part n1
+      n4: a subset niv(kappa) and dominado_est(a, kappa)
+          by apply teo_nivel_inaccesible_elementos(kappa, a), n2, n3
+      n5: dominado_est(a, kappa)                              by part n4
+      box b6a: let x
+        box b6b: assume n6: x in sep{x => exists y: y in niv(kappa) and P(x, y)}(a)
+          n7: x in a and (exists y: y in niv(kappa) and P(x, y))
+              by apply prop_separacion_elementos{x => exists y: y in niv(kappa) and P(x, y)}(a, x), n6
+          n8: exists y: y in niv(kappa) and P(x, y)           by part n7
+        n9: x in sep{x => exists y: y in niv(kappa) and P(x, y)}(a) -> exists y: y in niv(kappa) and P(x, y)
+            by intro b6b
+      n10: forall x: x in sep{x' => exists y: y in niv(kappa) and P(x', y)}(a) -> exists y:
+          y in niv(kappa) and P(x, y)
+          by intro b6a
+      n11: exists g: app(g, sep{x => exists y: y in niv(kappa) and P(x, y)}(a), niv(kappa))
+          and (forall x: x in sep{x' => exists y: y in niv(kappa) and P(x', y)}(a) -> P(x, val(g, x)))
+          by apply teo_eleccion_esquema{x,
+              y => P(x, y)}(sep{x => exists y: y in niv(kappa) and P(x, y)}(a), niv(kappa)), n10
+      box b12a: let g; assume n12: app(g, sep{x => exists y: y in niv(kappa) and P(x, y)}(a), niv(kappa))
+          and (forall x: x in sep{x' => exists y: y in niv(kappa) and P(x', y)}(a) -> P(x, val(g, x)))
+        n13: app(g, sep{x => exists y: y in niv(kappa) and P(x, y)}(a), niv(kappa))  by part n12
+        n14: forall x: x in sep{x' => exists y: y in niv(kappa) and P(x', y)}(a) -> P(x, val(g, x))
+            by part n12
+        n15: (fun(g) and dom(g) = sep{x => exists y: y in niv(kappa) and P(x, y)}(a))
+            and im(g) subset niv(kappa)
+            by apply def app(g, sep{x => exists y: y in niv(kappa) and P(x, y)}(a), niv(kappa)), n13
+        n16: fun(g)                                           by part n15
+        n17: dom(g) = sep{x => exists y: y in niv(kappa) and P(x, y)}(a)  by part n15
+        n18: im(g) subset niv(kappa)                          by part n15
+        n19: sep{x => exists y: y in niv(kappa) and P(x, y)}(a) subset a
+            by lema_separacion_contenida{x, y => exists y: y in niv(kappa) and P(x, y)}(a)
+        n20: dom(g) subset a                                  by rewrite n17, n19
+        n21a: inaccesible(kappa) and fun(g)                   by both n2, n16
+        n21b: (inaccesible(kappa) and fun(g)) and dom(g) subset a  by both n21a, n20
+        n21c: ((inaccesible(kappa) and fun(g)) and dom(g) subset a) and dominado_est(a, kappa)
+            by both n21b, n5
+        n21: dominado_est(im(g), kappa)                       by apply lema_imagen_bajo_inaccesible(kappa, g, a), n21c
+        n22a: im(g) subset niv(kappa) and dominado_est(im(g), kappa)  by both n18, n21
+        n22: im(g) in niv(kappa)                              by apply teo_nivel_inaccesible_elementos(kappa, im(g)), n2, n22a
+        box b23a: let x
+          box b23b: assume n23: x in a
+            box b24a: assume n24: exists y: y in niv(kappa) and P(x, y)
+              n25: x in a and (exists y: y in niv(kappa) and P(x, y))  by both n23, n24
+              n26: x in sep{x => exists y: y in niv(kappa) and P(x, y)}(a)
+                  by apply prop_separacion_elementos{x => exists y: y in niv(kappa) and P(x, y)}(a, x), n25
+              n27: x in sep{x => exists y: y in niv(kappa) and P(x, y)}(a) -> P(x, val(g, x))  by n14(x)
+              n28: P(x, val(g, x))                            by apply n27, n26
+              n29: x in dom(g)                                by rewrite n17, n26
+              n30a: fun(g) and x in dom(g)                    by both n16, n29
+              n30: val(g, x) in im(g)                         by apply prop_valor_en_imagen(g, x), n30a
+              n31: val(g, x) in im(g) and P(x, val(g, x))     by both n30, n28
+              n32: exists y: y in im(g) and P(x, y)           by witness val(g, x) for n31
+            n33: (exists y: y in niv(kappa) and P(x, y)) -> exists y: y in im(g) and P(x, y)  by intro b24a
+          n34: x in a -> (exists y: y in niv(kappa) and P(x, y)) -> exists y: y in im(g) and P(x, y)
+              by intro b23b
+        n35: forall x: x in a -> (exists y: y in niv(kappa) and P(x, y)) -> exists y: y in im(g) and P(x, y)
+            by intro b23a
+        n36: im(g) in niv(kappa)
+            and (forall x: x in a -> (exists y: y in niv(kappa) and P(x, y)) -> exists y: y in im(g)
+            and P(x, y))
+            by both n22, n35
+        n37: exists b: b in niv(kappa)
+            and (forall x: x in a -> (exists y: y in niv(kappa) and P(x, y)) -> exists y: y in b
+            and P(x, y))
+            by witness im(g) for n36
+      n38: exists b: b in niv(kappa)
+          and (forall x: x in a -> (exists y: y in niv(kappa) and P(x, y)) -> exists y: y in b and P(x, y))
+          by obtain n11, b12a
+    n39: inaccesible(kappa) and a in niv(kappa) -> exists b: b in niv(kappa)
+        and (forall x: x in a -> (exists y: y in niv(kappa) and P(x, y)) -> exists y: y in b and P(x, y))
+        by intro b1b
+qed by intro b1a

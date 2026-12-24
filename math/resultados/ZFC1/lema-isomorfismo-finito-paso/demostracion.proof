@@ -1,0 +1,233 @@
+# lema:isomorfismo-finito-paso
+# Lema (Extensión de un isomorfismo finito)
+theorem lema_isomorfismo_finito_paso: forall R, A, Q, B, p, a, b:
+    ((ord_denso(R, A) and ord_denso(Q, B))
+    and ((p subset prod(A, B) and finito(p))
+    and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and (a in A and b in B) -> exists q:
+    ((q subset prod(A, B) and finito(q))
+    and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+    -> (tuple(x, u) in R <-> tuple(y, v) in Q))) and ((p subset q and a in dom(q)) and b in im(q))
+proof
+  box b1a: let R, A, Q, B, p, a, b
+    box b1b: assume n1:
+        ((ord_denso(R, A) and ord_denso(Q, B))
+        and ((p subset prod(A, B) and finito(p))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and (a in A and b in B)
+      n2: ord_denso(R, A)                                     by part n1
+      n3: ord_denso(Q, B)                                     by part n1
+      n4: p subset prod(A, B)                                 by part n1
+      n5: finito(p)                                           by part n1
+      n6: forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by part n1
+      n7: a in A                                              by part n1
+      n8: b in B                                              by part n1
+      n9: ord_total(R, A)                                     by apply lema_denso_total(R, A), n2
+      n10: ord_total(Q, B)                                    by apply lema_denso_total(Q, B), n3
+      n11a: finito(p) and p subset prod(A, B)                 by both n5, n4
+      n11: finito(im(p))                                      by apply lema_imagen_relacion_finita(p, A, B), n11a
+      n12a: ord_total(R, A) and ord_denso(Q, B)               by both n9, n3
+      n12b: p subset prod(A, B) and finito(im(p))             by both n4, n11
+      n12c: (p subset prod(A, B) and finito(im(p)))
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+          by both n12b, n6
+      n12d: (ord_total(R, A) and ord_denso(Q, B))
+          and ((p subset prod(A, B) and finito(im(p)))
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+          by both n12a, n12c
+      n12e: ((ord_total(R, A) and ord_denso(Q, B))
+          and ((p subset prod(A, B) and finito(im(p)))
+          and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and a in A
+          by both n12d, n7
+      n12: exists d: d in B
+          and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, d) in Q)
+          and (tuple(a, x) in R <-> tuple(d, y) in Q))
+          by apply lema_isomorfismo_finito_ida(R, A, Q, B, p, a), n12e
+      box b13a: let d; assume n13: d in B
+          and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, d) in Q)
+          and (tuple(a, x) in R <-> tuple(d, y) in Q))
+        n14: d in B                                           by part n13
+        n15: forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, d) in Q)
+            and (tuple(a, x) in R <-> tuple(d, y) in Q)
+            by part n13
+        n16a: p subset prod(A, B) and a in A                  by both n4, n7
+        n16b: (p subset prod(A, B) and a in A) and d in B     by both n16a, n14
+        n16: (p cup pair(tuple(a, d), tuple(a, d))) subset prod(A, B)
+            by apply lema_producto_anadir_par(p, A, B, a, d), n16b
+        n17: finito(p cup pair(tuple(a, d), tuple(a, d)))     by apply lema_finito_anadir(p, tuple(a, d)), n5
+        n18a: ord_total(R, A) and ord_total(Q, B)             by both n9, n10
+        n18b: (ord_total(R, A) and ord_total(Q, B))
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+            by both n18a, n6
+        n18c: ((ord_total(R, A) and ord_total(Q, B))
+            and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+            and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, d) in Q)
+            and (tuple(a, x) in R <-> tuple(d, y) in Q))
+            by both n18b, n15
+        n18: forall x, y, u, v: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+            and tuple(u, v) in (p cup pair(tuple(a, d), tuple(a, d)))
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+            by apply lema_isomorfismo_finito_anadir(R, A, Q, B, p, a, d), n18c
+        n19a: finito(p cup pair(tuple(a, d), tuple(a, d)))
+            and (p cup pair(tuple(a, d), tuple(a, d))) subset prod(A, B)
+            by both n17, n16
+        n19: finito(dom(p cup pair(tuple(a, d), tuple(a, d))))
+            by apply lema_dominio_relacion_finita(p cup pair(tuple(a, d), tuple(a, d)), A, B), n19a
+        n20a: ord_denso(R, A) and ord_total(Q, B)             by both n2, n10
+        n20b: (p cup pair(tuple(a, d), tuple(a, d))) subset prod(A, B)
+            and finito(dom(p cup pair(tuple(a, d), tuple(a, d))))
+            by both n16, n19
+        n20c: ((p cup pair(tuple(a, d), tuple(a, d))) subset prod(A, B)
+            and finito(dom(p cup pair(tuple(a, d), tuple(a, d)))))
+            and (forall x, y, u, v: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+            and tuple(u, v) in (p cup pair(tuple(a, d), tuple(a, d)))
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+            by both n20b, n18
+        n20d: (ord_denso(R, A) and ord_total(Q, B))
+            and (((p cup pair(tuple(a, d), tuple(a, d))) subset prod(A, B)
+            and finito(dom(p cup pair(tuple(a, d), tuple(a, d)))))
+            and (forall x, y, u, v: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+            and tuple(u, v) in (p cup pair(tuple(a, d), tuple(a, d)))
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+            by both n20a, n20c
+        n20e: ((ord_denso(R, A) and ord_total(Q, B))
+            and (((p cup pair(tuple(a, d), tuple(a, d))) subset prod(A, B)
+            and finito(dom(p cup pair(tuple(a, d), tuple(a, d)))))
+            and (forall x, y, u, v: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+            and tuple(u, v) in (p cup pair(tuple(a, d), tuple(a, d)))
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and b in B
+            by both n20d, n8
+        n20: exists c: c in A
+            and (forall x, y: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+            -> (tuple(x, c) in R <-> tuple(y, b) in Q) and (tuple(c, x) in R <-> tuple(b, y) in Q))
+            by apply lema_isomorfismo_finito_vuelta(R, A, Q, B, p cup pair(tuple(a, d), tuple(a, d)), b),
+                n20e
+        box b21a: let c; assume n21: c in A
+            and (forall x, y: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+            -> (tuple(x, c) in R <-> tuple(y, b) in Q) and (tuple(c, x) in R <-> tuple(b, y) in Q))
+          n22: c in A                                         by part n21
+          n23: forall x, y: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+              -> (tuple(x, c) in R <-> tuple(y, b) in Q) and (tuple(c, x) in R <-> tuple(b, y) in Q)
+              by part n21
+          n24a: (p cup pair(tuple(a, d), tuple(a, d))) subset prod(A, B) and c in A  by both n16, n22
+          n24b: ((p cup pair(tuple(a, d), tuple(a, d))) subset prod(A, B) and c in A) and b in B
+              by both n24a, n8
+          n24: ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b))) subset prod(A, B)
+              by apply lema_producto_anadir_par(p cup pair(tuple(a, d), tuple(a, d)), A, B, c, b), n24b
+          n25: finito((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              by apply lema_finito_anadir(p cup pair(tuple(a, d), tuple(a, d)), tuple(c, b)), n17
+          n26a: (ord_total(R, A) and ord_total(Q, B))
+              and (forall x, y, u, v: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+              and tuple(u, v) in (p cup pair(tuple(a, d), tuple(a, d)))
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+              by both n18a, n18
+          n26b: ((ord_total(R, A) and ord_total(Q, B))
+              and (forall x, y, u, v: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+              and tuple(u, v) in (p cup pair(tuple(a, d), tuple(a, d)))
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              and (forall x, y: tuple(x, y) in (p cup pair(tuple(a, d), tuple(a, d)))
+              -> (tuple(x, c) in R <-> tuple(y, b) in Q) and (tuple(c, x) in R <-> tuple(b, y) in Q))
+              by both n26a, n23
+          n26: forall x, y, u, v:
+              tuple(x, y) in ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              and tuple(u,
+              v) in ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+              by apply lema_isomorfismo_finito_anadir(R, A, Q, B, p cup pair(tuple(a, d), tuple(a, d)), c,
+                  b), n26b
+          n27: p subset (p cup pair(tuple(a, d), tuple(a, d)))
+              by prop_union_contiene(p, pair(tuple(a, d), tuple(a, d)))
+          n28: (p cup pair(tuple(a, d),
+              tuple(a, d))) subset ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b),
+              tuple(c, b)))
+              by prop_union_contiene(p cup pair(tuple(a, d), tuple(a, d)), pair(tuple(c, b), tuple(c, b)))
+          n29a: p subset (p cup pair(tuple(a, d), tuple(a, d)))
+              and (p cup pair(tuple(a, d),
+              tuple(a, d))) subset ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b),
+              tuple(c, b)))
+              by both n27, n28
+          n29: p subset ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              by apply prop_inclusion_transitiva(p, p cup pair(tuple(a, d), tuple(a, d)),
+                  (p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b))), n29a
+          n30: a in dom(p cup pair(tuple(a, d), tuple(a, d)))
+              and d in im(p cup pair(tuple(a, d), tuple(a, d)))
+              by lema_par_en_anadido(a, p, d)
+          n31: a in dom(p cup pair(tuple(a, d), tuple(a, d)))  by part n30
+          n32: dom((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b),
+              tuple(c, b))) = (dom(p cup pair(tuple(a, d), tuple(a, d))) cup dom(pair(tuple(c, b),
+              tuple(c, b))))
+              by prop_dominio_union(p cup pair(tuple(a, d), tuple(a, d)), pair(tuple(c, b), tuple(c, b)))
+          n33: a in dom(p cup pair(tuple(a, d), tuple(a, d))) or a in dom(pair(tuple(c, b), tuple(c, b)))
+              by either n31
+          n34: a in (dom(p cup pair(tuple(a, d), tuple(a, d))) cup dom(pair(tuple(c, b), tuple(c, b))))
+              by apply prop_union_elementos(dom(p cup pair(tuple(a, d), tuple(a, d))),
+                  dom(pair(tuple(c, b), tuple(c, b))), a), n33
+          n35: a in dom((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              by rewrite n32, n34
+          n36: c in dom((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              and b in im((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              by lema_par_en_anadido(c, p cup pair(tuple(a, d), tuple(a, d)), b)
+          n37a: ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b))) subset prod(A,
+              B) and finito((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              by both n24, n25
+          n37b: (((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b),
+              tuple(c, b))) subset prod(A, B)
+              and finito((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b))))
+              and (forall x, y, u, v:
+              tuple(x, y) in ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              and tuple(u,
+              v) in ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+              by both n37a, n26
+          n37c: p subset ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              and a in dom((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              by both n29, n35
+          n37d: b in im((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              by part n36
+          n37e: (p subset ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              and a in dom((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b))))
+              and b in im((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              by both n37c, n37d
+          n37: ((((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b),
+              tuple(c, b))) subset prod(A, B)
+              and finito((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b))))
+              and (forall x, y, u, v:
+              tuple(x, y) in ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              and tuple(u,
+              v) in ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q)))
+              and ((p subset ((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)))
+              and a in dom((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b))))
+              and b in im((p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b))))
+              by both n37b, n37e
+          n38: exists q:
+              ((q subset prod(A, B) and finito(q))
+              and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+              -> (tuple(x, u) in R <-> tuple(y, v) in Q))) and ((p subset q and a in dom(q)) and b in im(q))
+              by witness (p cup pair(tuple(a, d), tuple(a, d))) cup pair(tuple(c, b), tuple(c, b)) for n37
+        n39: exists q:
+            ((q subset prod(A, B) and finito(q))
+            and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q))) and ((p subset q and a in dom(q)) and b in im(q))
+            by obtain n20, b21a
+      n40: exists q:
+          ((q subset prod(A, B) and finito(q))
+          and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q))) and ((p subset q and a in dom(q)) and b in im(q))
+          by obtain n12, b13a
+    n41: ((ord_denso(R, A) and ord_denso(Q, B))
+        and ((p subset prod(A, B) and finito(p))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and (a in A and b in B) -> exists q:
+        ((q subset prod(A, B) and finito(q))
+        and (forall x, y, u, v: tuple(x, y) in q and tuple(u, v) in q
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q))) and ((p subset q and a in dom(q)) and b in im(q))
+        by intro b1b
+qed by intro b1a

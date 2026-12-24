@@ -1,0 +1,59 @@
+# lema:konig-testigo-inyectivo
+# Lema
+theorem lema_konig_testigo_inyectivo: forall K, L, p, q, g:
+    ((((forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i))) and val(K, i) < val(L, i))
+    and p in suma_fam(K)) and q in suma_fam(K))
+    and (val(g, seg(p)) = pri(p) and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))))
+    and (val(g, seg(q)) = pri(q) and (forall j: j in dom(K) and j != seg(q) -> val(g, j) = val(K, j)))
+    -> p = q
+proof
+  box b1a: let K, L, p, q, g
+    box b1b: assume n1:
+        ((((forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i)))
+        and val(K, i) < val(L, i)) and p in suma_fam(K)) and q in suma_fam(K))
+        and (val(g, seg(p)) = pri(p)
+        and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))))
+        and (val(g, seg(q)) = pri(q) and (forall j: j in dom(K) and j != seg(q) -> val(g, j) = val(K, j)))
+      n2: forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i))) and val(K, i) < val(L, i)
+          by part n1
+      n3: p in suma_fam(K)                                    by part n1
+      n4: q in suma_fam(K)                                    by part n1
+      n5: val(g, seg(p)) = pri(p)                             by part n1
+      n6: val(g, seg(q)) = pri(q)                             by part n1
+      n7: forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j)  by part n1
+      n8: (p = tuple(pri(p), seg(p)) and seg(p) in dom(K)) and pri(p) in val(K, seg(p))
+          by apply lema_suma_familia_elemento(p, K), n3
+      n9: (q = tuple(pri(q), seg(q)) and seg(q) in dom(K)) and pri(q) in val(K, seg(q))
+          by apply lema_suma_familia_elemento(q, K), n4
+      n10: p = tuple(pri(p), seg(p))                          by part n8
+      n11: q = tuple(pri(q), seg(q))                          by part n9
+      n12: seg(q) in dom(K)                                   by part n9
+      n13: pri(q) in val(K, seg(q))                           by part n9
+      box b14a: assume n14: seg(q) != seg(p)
+        n15: seg(q) in dom(K) and seg(q) != seg(p) -> val(g, seg(q)) = val(K, seg(q))  by n7(seg(q))
+        n16a: seg(q) in dom(K) and seg(q) != seg(p)           by both n12, n14
+        n16: val(g, seg(q)) = val(K, seg(q))                  by apply n15, n16a
+        n17: pri(q) = val(K, seg(q))                          by rewrite n6, n16
+        n18: val(K, seg(q)) in val(K, seg(q))                 by rewrite n17, n13
+        n19: seg(q) in dom(K) -> (ordinal(val(K, seg(q))) and cardinal(val(L, seg(q))))
+            and val(K, seg(q)) < val(L, seg(q))
+            by n2(seg(q))
+        n20a: (ordinal(val(K, seg(q))) and cardinal(val(L, seg(q)))) and val(K, seg(q)) < val(L, seg(q))
+            by apply n19, n12
+        n20: ordinal(val(K, seg(q)))                          by part n20a
+        n21a: val(K, seg(q)) < val(K, seg(q))                 by apply def <(val(K, seg(q)), val(K, seg(q))), n18
+        n21: false                                            by apply aux_odn_irr(val(K, seg(q))), n20, n21a
+      n22: seg(q) = seg(p)                                    by contradiction b14a
+      n23a: val(g, seg(q)) = pri(p)                           by rewrite n22, n5
+      n23: pri(q) = pri(p)                                    by rewrite n6, n23a
+      n24a: p = tuple(pri(q), seg(p))                         by rewrite n23, n10
+      n24b: p = tuple(pri(q), seg(q))                         by rewrite n22, n24a
+      n24: p = q                                              by rewrite n11, n24b
+    n25: ((((forall i: i in dom(K) -> (ordinal(val(K, i)) and cardinal(val(L, i)))
+        and val(K, i) < val(L, i)) and p in suma_fam(K)) and q in suma_fam(K))
+        and (val(g, seg(p)) = pri(p)
+        and (forall j: j in dom(K) and j != seg(p) -> val(g, j) = val(K, j))))
+        and (val(g, seg(q)) = pri(q) and (forall j: j in dom(K) and j != seg(q) -> val(g, j) = val(K, j)))
+        -> p = q
+        by intro b1b
+qed by intro b1a

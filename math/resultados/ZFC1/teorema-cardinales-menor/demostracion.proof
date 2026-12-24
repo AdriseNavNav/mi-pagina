@@ -1,0 +1,43 @@
+# teo:cardinales-menor
+# Teorema
+theorem teo_cardinales_menor: forall A, B: dominado_est(A, B) <-> card(A) < card(B)
+proof
+  box b1a: let A, B
+    n1: dominado_est(A, B) <-> dominado(A, B) and not equip(A, B)  by def dominado_est(A, B)
+    n2: dominado(A, B) <-> card(A) <= card(B)                 by teo_cardinales_menor_igual(A, B)
+    n3: equip(A, B) <-> card(A) = card(B)                     by teo_cardinales_iguales(A, B)
+    n4: card(A) <= card(B) <-> card(A) < card(B) or card(A) = card(B)  by def <=(card(A), card(B))
+    n5: cardinal(card(B))                                     by prop_cardinal_de_conjunto_es_cardinal(B)
+    box b6a: assume n6: card(A) < card(B) and card(A) = card(B)
+      n7: card(A) < card(B)                                   by part n6
+      n8: card(A) = card(B)                                   by part n6
+      n9a: card(A) < card(A)                                  by rewrite n8, n7
+      n9b: ordinal(card(A))
+          by apply prop_cardinal_es_ordinal(card(A)), prop_cardinal_de_conjunto_es_cardinal(A)
+      n9: false                                               by apply aux_odn_irr(card(A)), n9b, n9a
+    n10: not (card(A) < card(B) and card(A) = card(B))        by intro b6a
+    box b11a: assume n11a: dominado_est(A, B)
+      n11b: dominado(A, B) and not equip(A, B)                by apply n1, n11a
+      n11c: dominado(A, B)                                    by part n11b
+      n11d: card(A) <= card(B)                                by apply n2, n11c
+      n11e: card(A) < card(B) or card(A) = card(B)            by apply n4, n11d
+      n11f: not equip(A, B)                                   by part n11b
+      box b11b: assume n11g: card(A) < card(B)
+      box b11c: assume n11h: card(A) = card(B)
+        n11i: equip(A, B)                                     by apply n3, n11h
+        n11j: false                                           by apply n11f, n11i
+        n11k: card(A) < card(B)                               by absurd n11j
+      n11l: card(A) < card(B)                                 by cases n11e, b11b, b11c
+    box b11d: assume n11m: card(A) < card(B)
+      n11n: card(A) < card(B) or card(A) = card(B)            by either n11m
+      n11o: card(A) <= card(B)                                by apply n4, n11n
+      n11p: dominado(A, B)                                    by apply n2, n11o
+      box b11e: assume n11q: equip(A, B)
+        n11r: card(A) = card(B)                               by apply n3, n11q
+        n11s: card(A) < card(B) and card(A) = card(B)         by both n11m, n11r
+        n11t: false                                           by apply n10, n11s
+      n11u: not equip(A, B)                                   by intro b11e
+      n11v: dominado(A, B) and not equip(A, B)                by both n11p, n11u
+      n11w: dominado_est(A, B)                                by apply n1, n11v
+    n11: dominado_est(A, B) <-> card(A) < card(B)             by iff b11a, b11d
+qed by intro b1a

@@ -1,0 +1,78 @@
+# lema:inversa-izq-dominio
+# Lema
+theorem lema_inversa_izq_dominio: forall f, B, e: im(f) subset B
+    -> dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) = B
+proof
+  box b1a: let f, B, e
+    box b1b: assume n1: im(f) subset B
+      n2: forall z: z in im(f) -> z in B                      by apply def subset(im(f), B), n1
+      box b3a: let y
+        n3: y in dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) <-> exists x:
+            tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+            by prop_dominio_elementos(inversa(f) cup prod(dif(B, im(f)), pair(e, e)), y)
+        box b4a: assume n4: y in dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+          n5: exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))  by apply n3, n4
+          box b6a: let x; assume n6: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+            n7: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e))) <-> tuple(x, y) in f
+                or (y in B and not y in im(f)) and x = e
+                by lema_inversa_izq_par(y, x, f, B, e)
+            box b8a: assume n8: tuple(x, y) in f
+              n9: x in dom(f) and y in im(f)                  by apply prop_componentes_dominio_imagen(f, x, y), n8
+              n10: y in im(f)                                 by part n9
+              n11: y in im(f) -> y in B                       by n2(y)
+              n12: y in B                                     by apply n11, n10
+            n13: tuple(x, y) in f -> y in B                   by intro b8a
+            n14a: tuple(x, y) in f or (y in B and not y in im(f)) and x = e  by apply n7, n6
+            box b14a: assume n14b: tuple(x, y) in f
+              n14c: y in B                                    by apply n13, n14b
+            box b14b: assume n14d: (y in B and not y in im(f)) and x = e
+              n14e: y in B                                    by part n14d
+            n14: y in B                                       by cases n14a, b14a, b14b
+          n15: y in B                                         by obtain n5, b6a
+        box b16a: assume n16: y in B
+          box b17a: assume n17: y in im(f)
+            n18: exists x: tuple(x, y) in f                   by apply prop_imagen_elementos(f, y), n17
+            box b19a: let x; assume n19: tuple(x, y) in f
+              n20: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e))) <-> tuple(x, y) in f
+                  or (y in B and not y in im(f)) and x = e
+                  by lema_inversa_izq_par(y, x, f, B, e)
+              n21a: tuple(x, y) in f or (y in B and not y in im(f)) and x = e  by either n19
+              n21: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))  by apply n20, n21a
+              n22: exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+                  by witness x for n21
+            n23: exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+                by obtain n18, b19a
+          n24: y in im(f) -> exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+              by intro b17a
+          box b25a: assume n25: not y in im(f)
+            n26: e = e                                        by refl
+            n27: tuple(y, e) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e))) <-> tuple(e, y) in f
+                or (y in B and not y in im(f)) and e = e
+                by lema_inversa_izq_par(y, e, f, B, e)
+            n28a: y in B and not y in im(f)                   by both n16, n25
+            n28b: (y in B and not y in im(f)) and e = e       by both n28a, n26
+            n28c: tuple(e, y) in f or (y in B and not y in im(f)) and e = e  by either n28b
+            n28: tuple(y, e) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))  by apply n27, n28c
+            n29: exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+                by witness e for n28
+          n30: not y in im(f) -> exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+              by intro b25a
+          box b31a: assume n31a:
+              not (exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e))))
+            box b31b: assume n31b: not y in im(f)
+              n31c: exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+                  by apply n30, n31b
+              n31d: false                                     by apply n31a, n31c
+            n31e: y in im(f)                                  by contradiction b31b
+            n31f: exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+                by apply n24, n31e
+            n31g: false                                       by apply n31a, n31f
+          n31: exists x: tuple(y, x) in (inversa(f) cup prod(dif(B, im(f)), pair(e, e)))
+              by contradiction b31a
+          n32: y in dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e)))  by apply n3, n31
+        n33: y in dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) <-> y in B  by iff b4a, b16a
+      n34: forall y: y in dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) <-> y in B  by intro b3a
+      n35: dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) = B
+          by apply Ext(dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))), B), n34
+    n36: im(f) subset B -> dom(inversa(f) cup prod(dif(B, im(f)), pair(e, e))) = B  by intro b1b
+qed by intro b1a

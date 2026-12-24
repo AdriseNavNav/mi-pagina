@@ -1,0 +1,34 @@
+# prop:rango-de-real
+# Proposición
+theorem prop_rango_de_real: forall x: x in RR -> rango(x) = rango(QQ)
+proof
+  box b1a: let x
+    box b1b: assume n1: x in RR
+      n2: bien_fundado(RR)                                    by prop_reales_bien_fundados
+      n3a: bien_fundado(RR) and x in RR                       by both n2, n1
+      n3: bien_fundado(x)                                     by apply prop_elemento_bien_fundado(RR, x), n3a
+      n4: exists q: q in x                                    by apply lema_real_no_vacio(x), n1
+      n5: x != empty                                          by apply prop_no_vacio(x), n4
+      n6: x subset QQ                                         by apply lema_real_parte_de_Q(x), n1
+      n7: ordinal(omega)                                      by prop_omega_ordinal
+      n8a: ordinal(suc(omega))                                by apply prop_sucesor_ordinal(omega), n7
+      n8b: ordinal(suc(suc(omega)))                           by apply prop_sucesor_ordinal(suc(omega)), n8a
+      n8: ordinal(suc(suc(suc(omega))))                       by apply prop_sucesor_ordinal(suc(suc(omega))), n8b
+      box b9a: let q
+        box b9b: assume n9: q in x
+          n10a: x subset QQ and q in x                        by both n6, n9
+          n10: q in QQ                                        by apply lema_elemento_de_contenido(x, QQ, q), n10a
+          n11: rango(q) = suc(suc(suc(omega)))                by apply prop_rango_de_racional(q), n10
+        n12: q in x -> rango(q) = suc(suc(suc(omega)))        by intro b9b
+      n13: forall q: q in x -> rango(q) = suc(suc(suc(omega)))  by intro b9a
+      n14a: bien_fundado(x) and x != empty                    by both n3, n5
+      n14b: (bien_fundado(x) and x != empty) and ordinal(suc(suc(suc(omega))))  by both n14a, n8
+      n14c: ((bien_fundado(x) and x != empty) and ordinal(suc(suc(suc(omega)))))
+          and (forall q: q in x -> rango(q) = suc(suc(suc(omega))))
+          by both n14b, n13
+      n14: rango(x) = suc(suc(suc(suc(omega))))
+          by apply lema_rango_homogeneo(x, suc(suc(suc(omega)))), n14c
+      n15: rango(QQ) = suc(suc(suc(suc(omega))))              by teo_rango_de_Q
+      n16: rango(x) = rango(QQ)                               by rewrite n15, n14
+    n17: x in RR -> rango(x) = rango(QQ)                      by intro b1b
+qed by intro b1a

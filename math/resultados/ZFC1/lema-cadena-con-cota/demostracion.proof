@@ -1,0 +1,96 @@
+# lema:cadena-con-cota
+# Lema
+theorem lema_cadena_con_cota: forall R, P, C, p:
+    (((ord_parcial(R, P) and C subset P) and cadena(C, R)) and p in P)
+    and (forall x: x in C -> tuple(x, p) in R) -> (C cup pair(p, p)) subset P
+    and cadena(C cup pair(p, p), R)
+proof
+  box b1a: let R, P, C, p
+    box b1b: assume n1: (((ord_parcial(R, P) and C subset P) and cadena(C, R)) and p in P)
+        and (forall x: x in C -> tuple(x, p) in R)
+      n2: ord_parcial(R, P)                                   by part n1
+      n3: C subset P                                          by part n1
+      n4: cadena(C, R)                                        by part n1
+      n5: p in P                                              by part n1
+      n6: forall x: x in C -> tuple(x, p) in R                by part n1
+      n7: pair(p, p) subset P                                 by apply lema_unitario_contenido(p, P), n5
+      n8a: C subset P and pair(p, p) subset P                 by both n3, n7
+      n8: (C cup pair(p, p)) subset P                         by apply prop_union_minima(C, pair(p, p), P), n8a
+      n9: ((R subset prod(P, P) and reflexiva(R, P)) and antisimetrica(R)) and transitiva(R)
+          by apply def ord_parcial(R, P), n2
+      n10: reflexiva(R, P)                                    by part n9
+      n11: forall a: a in P -> tuple(a, a) in R               by apply def reflexiva(R, P), n10
+      n12: p in P -> tuple(p, p) in R                         by n11(p)
+      n13: tuple(p, p) in R                                   by apply n12, n5
+      n14: forall x, y: x in C and y in C -> tuple(x, y) in R or tuple(y, x) in R
+          by apply def cadena(C, R), n4
+      box b15a: let x
+        box b15b: assume n15: x in (C cup pair(p, p))
+          n16: x in C or x in pair(p, p)                      by apply prop_union_elementos(C, pair(p, p), x), n15
+          n17: x in pair(p, p) <-> x = p                      by prop_unitario_elementos(p, x)
+          n18: x in C -> tuple(x, p) in R                     by n6(x)
+          box b19a: assume n19: x = p
+            n20: tuple(x, p) in R                             by rewrite n19, n13
+          n21: x = p -> tuple(x, p) in R                      by intro b19a
+          box b22a: assume n22a: x in C
+            n22b: tuple(x, p) in R                            by apply n18, n22a
+          box b22b: assume n22c: x in pair(p, p)
+            n22d: x = p                                       by apply n17, n22c
+            n22e: tuple(x, p) in R                            by apply n21, n22d
+          n22f: tuple(x, p) in R                              by cases n16, b22a, b22b
+          box b22c: assume n22g: x in C
+            n22h: x in C or x = p                             by either n22g
+          box b22d: assume n22i: x in pair(p, p)
+            n22j: x = p                                       by apply n17, n22i
+            n22k: x in C or x = p                             by either n22j
+          n22l: x in C or x = p                               by cases n16, b22c, b22d
+          n22: tuple(x, p) in R and (x in C or x = p)         by both n22f, n22l
+        n23: x in (C cup pair(p, p)) -> tuple(x, p) in R and (x in C or x = p)  by intro b15b
+      n24: forall x: x in (C cup pair(p, p)) -> tuple(x, p) in R and (x in C or x = p)  by intro b15a
+      box b25a: let x, y
+        box b25b: assume n25: x in (C cup pair(p, p)) and y in (C cup pair(p, p))
+          n26: x in (C cup pair(p, p)) -> tuple(x, p) in R and (x in C or x = p)  by n24(x)
+          n27: y in (C cup pair(p, p)) -> tuple(y, p) in R and (y in C or y = p)  by n24(y)
+          n28: x in C and y in C -> tuple(x, y) in R or tuple(y, x) in R  by n14(x, y)
+          box b29a: assume n29: y = p
+            n30a: x in (C cup pair(p, p))                     by part n25
+            n30b: tuple(x, p) in R and (x in C or x = p)      by apply n26, n30a
+            n30: tuple(x, p) in R                             by part n30b
+            n31: tuple(x, y) in R                             by rewrite n29, n30
+          n32: y = p -> tuple(x, y) in R                      by intro b29a
+          box b33a: assume n33: x = p
+            n34a: y in (C cup pair(p, p))                     by part n25
+            n34b: tuple(y, p) in R and (y in C or y = p)      by apply n27, n34a
+            n34: tuple(y, p) in R                             by part n34b
+            n35: tuple(y, x) in R                             by rewrite n33, n34
+          n36: x = p -> tuple(y, x) in R                      by intro b33a
+          n37a: x in (C cup pair(p, p))                       by part n25
+          n37b: y in (C cup pair(p, p))                       by part n25
+          n37c: tuple(x, p) in R and (x in C or x = p)        by apply n26, n37a
+          n37d: tuple(y, p) in R and (y in C or y = p)        by apply n27, n37b
+          n37e: x in C or x = p                               by part n37c
+          n37f: y in C or y = p                               by part n37d
+          box b37a: assume n37g: x in C
+            box b37b: assume n37h: y in C
+              n37i: x in C and y in C                         by both n37g, n37h
+              n37j: tuple(x, y) in R or tuple(y, x) in R      by apply n28, n37i
+            box b37c: assume n37k: y = p
+              n37l: tuple(x, y) in R                          by apply n32, n37k
+              n37m: tuple(x, y) in R or tuple(y, x) in R      by either n37l
+            n37n: tuple(x, y) in R or tuple(y, x) in R        by cases n37f, b37b, b37c
+          box b37d: assume n37o: x = p
+            n37p: tuple(y, x) in R                            by apply n36, n37o
+            n37q: tuple(x, y) in R or tuple(y, x) in R        by either n37p
+          n37: tuple(x, y) in R or tuple(y, x) in R           by cases n37e, b37a, b37d
+        n38: x in (C cup pair(p, p)) and y in (C cup pair(p, p)) -> tuple(x, y) in R or tuple(y, x) in R
+            by intro b25b
+      n39: forall x, y: x in (C cup pair(p, p)) and y in (C cup pair(p, p)) -> tuple(x, y) in R
+          or tuple(y, x) in R
+          by intro b25a
+      n40: cadena(C cup pair(p, p), R)                        by apply def cadena(C cup pair(p, p), R), n39
+      n41: (C cup pair(p, p)) subset P and cadena(C cup pair(p, p), R)  by both n8, n40
+    n42: (((ord_parcial(R, P) and C subset P) and cadena(C, R)) and p in P)
+        and (forall x: x in C -> tuple(x, p) in R) -> (C cup pair(p, p)) subset P
+        and cadena(C cup pair(p, p), R)
+        by intro b1b
+qed by intro b1a

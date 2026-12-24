@@ -1,0 +1,47 @@
+# prop:construibles-en-un-nivel
+# Proposición
+theorem prop_construibles_en_un_nivel: forall A: (forall y: y in A -> construible(y)) -> exists alpha:
+    ordinal(alpha) and A subset nic(alpha)
+proof
+  box b1a: let A
+    box b1b: assume n1: forall x: x in A -> construible(x)
+      box b2a: let x
+        box b2b: assume n2: x in A
+          n3: x in A -> construible(x)                        by n1(x)
+          n4: construible(x)                                  by apply n3, n2
+          n5: exists y: ordinal(y) and x in nic(y)            by apply def construible(x), n4
+        n6: x in A -> exists y: ordinal(y) and x in nic(y)    by intro b2b
+      n7: forall x: x in A -> exists alpha: ordinal(alpha) and x in nic(alpha)  by intro b2a
+      n8: exists delta: ordinal(delta)
+          and (forall x: x in A -> exists beta: beta in delta and x in nic(beta))
+          by apply lema_cota_de_testigos_ordinales{x, y => x in nic(y)}(A), n7
+      box b9a: let delta; assume n9: ordinal(delta)
+          and (forall x: x in A -> exists y: y in delta and x in nic(y))
+        n10: ordinal(delta)                                   by part n9
+        n11: forall x: x in A -> exists y: y in delta and x in nic(y)  by part n9
+        box b12a: let x
+          box b12b: assume n12: x in A
+            n13: x in A -> exists y: y in delta and x in nic(y)  by n11(x)
+            n14: exists y: y in delta and x in nic(y)         by apply n13, n12
+            box b15a: let y; assume n15: y in delta and x in nic(y)
+              n16: y in delta                                 by part n15
+              n17: x in nic(y)                                by part n15
+              n18a: ordinal(delta) and y in delta             by both n10, n16
+              n18: ordinal(y)                                 by apply lem_elemento_ordinal(delta, y), n18a
+              n19a: y < delta                                 by apply def <(y, delta), n16
+              n19: y <= delta                                 by apply aux_ord_md(y, delta), n19a
+              n20a: ordinal(y) and ordinal(delta)             by both n18, n10
+              n20b: (ordinal(y) and ordinal(delta)) and y <= delta  by both n20a, n19
+              n20: nic(y) subset nic(delta)                   by apply teo_niveles_construibles_crecientes(y, delta), n20b
+              n21a: nic(y) subset nic(delta) and x in nic(y)  by both n20, n17
+              n21: x in nic(delta)                            by apply lema_elemento_de_contenido(nic(y), nic(delta), x), n21a
+            n22: x in nic(delta)                              by obtain n14, b15a
+          n23: x in A -> x in nic(delta)                      by intro b12b
+        n24: forall x: x in A -> x in nic(delta)              by intro b12a
+        n25: A subset nic(delta)                              by apply def subset(A, nic(delta)), n24
+        n26: ordinal(delta) and A subset nic(delta)           by both n10, n25
+        n27: exists alpha: ordinal(alpha) and A subset nic(alpha)  by witness delta for n26
+      n28: exists alpha: ordinal(alpha) and A subset nic(alpha)  by obtain n8, b9a
+    n29: (forall x: x in A -> construible(x)) -> exists alpha: ordinal(alpha) and A subset nic(alpha)
+        by intro b1b
+qed by intro b1a

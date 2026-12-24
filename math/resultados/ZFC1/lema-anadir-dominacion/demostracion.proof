@@ -1,0 +1,53 @@
+# lema:anadir-dominacion
+# Lema
+theorem lema_anadir_dominacion: forall n, Y, X, c: (n in omega and dominado(Y, n))
+    and X subset (Y cup pair(c, c)) -> dominado(X, suc(n))
+proof
+  box b1a: let n, Y, X, c
+    box b1b: assume n1: (n in omega and dominado(Y, n)) and X subset (Y cup pair(c, c))
+      n2: dominado(Y, n)                                      by part n1
+      n3: X subset (Y cup pair(c, c))                         by part n1
+      n4: dominado(X, Y cup pair(c, c))                       by apply prop_inclusion_dominacion(X, Y cup pair(c, c)), n3
+      n5: c in Y or not c in Y                                by ej_tercio_excluso{c in Y}
+      box b6a: assume n6: c in Y
+        n7: (Y cup pair(c, c)) = Y                            by apply lema_anadir_pertenece(c, Y), n6
+        n8: dominado(X, Y)                                    by rewrite n7, n4
+        n9a: dominado(X, Y) and dominado(Y, n)                by both n8, n2
+        n9: dominado(X, n)                                    by apply prop_dominacion_transitiva(X, Y, n), n9a
+        n10: n <= suc(n)                                      by apply aux_ord_md(n, suc(n)), prop_menor_que_sucesor(n)
+        n11a: n in omega                                      by part n1
+        n11b: suc(n) in omega                                 by apply prop_sucesor_en_omega(n), n11a
+        n11c: n in omega and suc(n) in omega                  by both n11a, n11b
+        n11: n subset suc(n)                                  by apply cor_menor_igual_inclusion(n, suc(n)), n11c, n10
+        n12: dominado(n, suc(n))                              by apply prop_inclusion_dominacion(n, suc(n)), n11
+        n13a: dominado(X, n) and dominado(n, suc(n))          by both n9, n12
+        n13: dominado(X, suc(n))                              by apply prop_dominacion_transitiva(X, n, suc(n)), n13a
+      box b14a: assume n14: not c in Y
+        n15a: n in omega and dominado(Y, n)                   by part n1
+        n15: exists m: m in omega and (m <= n and equip(Y, m))  by apply prop_dominado_natural(n, Y), n15a
+        box b16a: let m; assume n16: m in omega and (m <= n and equip(Y, m))
+          n17: m in omega                                     by part n16
+          n18: m <= n                                         by part n16
+          n19: equip(Y, m)                                    by part n16
+          n20a: equip(Y, m) and m in omega                    by both n19, n17
+          n20b: (equip(Y, m) and m in omega) and not c in Y   by both n20a, n14
+          n20: equip(Y cup pair(c, c), suc(m))                by apply lema_anadir_elemento(Y, m, c), n20b
+          n21: dominado(Y cup pair(c, c), suc(m))
+              by apply prop_equipotencia_dominacion(Y cup pair(c, c), suc(m)), n20
+          n22a: n in omega                                    by part n1
+          n22b: suc(n) in omega                               by apply prop_sucesor_en_omega(n), n22a
+          n22c: m < suc(n)                                    by apply aux_nat_tr_md(suc(n), m, n), n22b, n18, prop_menor_que_sucesor(n)
+          n22: suc(m) <= suc(n)                               by apply aux_nat_suc(suc(n), m), n22b, n22c
+          n23a: suc(m) in omega                               by apply prop_sucesor_en_omega(m), n17
+          n23b: suc(m) in omega and suc(n) in omega           by both n23a, n22b
+          n23: suc(m) subset suc(n)                           by apply cor_menor_igual_inclusion(suc(m), suc(n)), n23b, n22
+          n24: dominado(suc(m), suc(n))                       by apply prop_inclusion_dominacion(suc(m), suc(n)), n23
+          n25a: dominado(X, Y cup pair(c, c)) and dominado(Y cup pair(c, c), suc(m))  by both n4, n21
+          n25: dominado(X, suc(m))                            by apply prop_dominacion_transitiva(X, Y cup pair(c, c), suc(m)), n25a
+          n26a: dominado(X, suc(m)) and dominado(suc(m), suc(n))  by both n25, n24
+          n26: dominado(X, suc(n))                            by apply prop_dominacion_transitiva(X, suc(m), suc(n)), n26a
+        n27: dominado(X, suc(n))                              by obtain n15, b16a
+      n28: dominado(X, suc(n))                                by cases n5, b6a, b14a
+    n29: (n in omega and dominado(Y, n)) and X subset (Y cup pair(c, c)) -> dominado(X, suc(n))
+        by intro b1b
+qed by intro b1a

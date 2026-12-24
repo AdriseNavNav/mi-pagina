@@ -1,0 +1,91 @@
+# lema:bet-limite-cardinal
+# Lema
+theorem lema_bet_limite_cardinal: forall lambda: limite(lambda)
+    and (forall beta: beta in lambda -> cardinal(bet(beta))) -> cardinal(bet(lambda))
+proof
+  box b1a: let lambda
+    box b1b: assume n1: limite(lambda) and (forall beta: beta in lambda -> cardinal(bet(beta)))
+      n2: limite(lambda)                                      by part n1
+      n3: forall beta: beta in lambda -> cardinal(bet(beta))  by part n1
+      n4: forall y: y in bet(lambda) <-> exists beta: beta in lambda and y in bet(beta)
+          by apply prop_bet_limite(lambda), n2
+      box b5a: let f; assume n5a: (fun(f) and dom(f) = lambda)
+          and (forall x: x in lambda -> val(f, x) = desc{x' => x' = bet(x)}(lambda))
+        n5b: fun(f) and dom(f) = lambda                       by part n5a
+        n5c: forall x: x in lambda -> val(f, x) = desc{x' => x' = bet(x)}(lambda)  by part n5a
+        box b5b: let x
+          n5d: x in lambda -> val(f, x) = bet(x)              by rewrite aux_desc_termino(lambda, bet(x)), n5c(x)
+        n5e: forall x: x in lambda -> val(f, x) = bet(x)      by intro b5b
+        n5f: (fun(f) and dom(f) = lambda) and (forall x: x in lambda -> val(f, x) = bet(x))
+            by both n5b, n5e
+        n5g: exists f: (fun(f) and dom(f) = lambda) and (forall x: x in lambda -> val(f, x) = bet(x))
+            by witness f for n5f
+      n5: exists f: (fun(f) and dom(f) = lambda) and (forall x: x in lambda -> val(f, x) = bet(x))
+          by obtain lema_funcion_de_termino{x, y => y = bet(x)}(lambda, lambda), b5a
+      box b6a: let f; assume n6: (fun(f) and dom(f) = lambda)
+          and (forall x: x in lambda -> val(f, x) = bet(x))
+        n7: fun(f)                                            by part n6
+        n8: dom(f) = lambda                                   by part n6
+        n9: forall x: x in lambda -> val(f, x) = bet(x)       by part n6
+        box b10a: let x
+          box b10b: assume n10: x in im(f)
+            n11: exists a: a in dom(f) and x = val(f, a)
+                by apply prop_imagen_funcion_elementos(f, x), n7, n10
+            box b12a: let a; assume n12: a in dom(f) and x = val(f, a)
+              n13: a in dom(f)                                by part n12
+              n14: x = val(f, a)                              by part n12
+              n15: a in lambda                                by rewrite n8, n13
+              n16: a in lambda -> val(f, a) = bet(a)          by n9(a)
+              n17: val(f, a) = bet(a)                         by apply n16, n15
+              n18: a in lambda -> cardinal(bet(a))            by n3(a)
+              n19: cardinal(bet(a))                           by apply n18, n15
+              n20a: cardinal(val(f, a))                       by rewrite n17, n19
+              n20: cardinal(x)                                by rewrite n14, n20a
+            n21: cardinal(x)                                  by obtain n11, b12a
+          n22: x in im(f) -> cardinal(x)                      by intro b10b
+        n23: forall x: x in im(f) -> cardinal(x)              by intro b10a
+        n24: cardinal(union(im(f)))                           by apply teo_supremo_de_cardinales(im(f)), n23
+        box b25a: let y
+          n25: y in bet(lambda) <-> exists beta: beta in lambda and y in bet(beta)  by n4(y)
+          n26: y in union(im(f)) <-> exists i: i in dom(f) and y in val(f, i)
+              by apply prop_union_familia_elementos(f, y), n7
+          box b27a: assume n27: exists beta: beta in lambda and y in bet(beta)
+            box b28a: let beta; assume n28: beta in lambda and y in bet(beta)
+              n29: beta in lambda                             by part n28
+              n30: y in bet(beta)                             by part n28
+              n31: beta in lambda -> val(f, beta) = bet(beta)  by n9(beta)
+              n32: val(f, beta) = bet(beta)                   by apply n31, n29
+              n33: y in val(f, beta)                          by rewrite n32, n30
+              n34: beta in dom(f)                             by rewrite n8, n29
+              n35: beta in dom(f) and y in val(f, beta)       by both n34, n33
+              n36: exists i: i in dom(f) and y in val(f, i)   by witness beta for n35
+            n37: exists i: i in dom(f) and y in val(f, i)     by obtain n27, b28a
+          box b38a: assume n38: exists i: i in dom(f) and y in val(f, i)
+            box b39a: let i; assume n39: i in dom(f) and y in val(f, i)
+              n40: i in dom(f)                                by part n39
+              n41: y in val(f, i)                             by part n39
+              n42: i in lambda                                by rewrite n8, n40
+              n43: i in lambda -> val(f, i) = bet(i)          by n9(i)
+              n44: val(f, i) = bet(i)                         by apply n43, n42
+              n45: y in bet(i)                                by rewrite n44, n41
+              n46: i in lambda and y in bet(i)                by both n42, n45
+              n47: exists beta: beta in lambda and y in bet(beta)  by witness i for n46
+            n48: exists beta: beta in lambda and y in bet(beta)  by obtain n38, b39a
+          n49: (exists beta: beta in lambda and y in bet(beta)) <-> exists i: i in dom(f) and y in val(f, i)
+              by iff b27a, b38a
+          box b50a: assume n50a: y in bet(lambda)
+            n50b: exists beta: beta in lambda and y in bet(beta)  by apply n25, n50a
+            n50c: exists i: i in dom(f) and y in val(f, i)    by apply n49, n50b
+            n50d: y in union(im(f))                           by apply n26, n50c
+          box b50b: assume n50e: y in union(im(f))
+            n50f: exists i: i in dom(f) and y in val(f, i)    by apply n26, n50e
+            n50g: exists beta: beta in lambda and y in bet(beta)  by apply n49, n50f
+            n50h: y in bet(lambda)                            by apply n25, n50g
+          n50: y in bet(lambda) <-> y in union(im(f))         by iff b50a, b50b
+        n51: forall y: y in bet(lambda) <-> y in union(im(f))  by intro b25a
+        n52: bet(lambda) = union(im(f))                       by apply cor_igualdad_extensional(bet(lambda), union(im(f))), n51
+        n53: cardinal(bet(lambda))                            by rewrite n52, n24
+      n54: cardinal(bet(lambda))                              by obtain n5, b6a
+    n55: limite(lambda) and (forall beta: beta in lambda -> cardinal(bet(beta))) -> cardinal(bet(lambda))
+        by intro b1b
+qed by intro b1a

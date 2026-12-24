@@ -1,0 +1,60 @@
+# lema:sucesion-decreciente
+# Lema
+theorem lema_sucesion_decreciente: forall P, R, f, m, k:
+    ((ord_cond(P, R)
+    and (forall n: n in omega -> val(f, n) in P and tuple(val(f, suc(n)), val(f, n)) in R))
+    and m in omega) and k in omega -> tuple(val(f, m + k), val(f, m)) in R
+proof
+  box b1a: let P, R, f, m, k
+    box b1b: assume n1:
+        ((ord_cond(P, R)
+        and (forall n: n in omega -> val(f, n) in P and tuple(val(f, suc(n)), val(f, n)) in R))
+        and m in omega) and k in omega
+      n2: ord_cond(P, R)                                      by part n1
+      n3: forall n: n in omega -> val(f, n) in P and tuple(val(f, suc(n)), val(f, n)) in R  by part n1
+      n4: m in omega                                          by part n1
+      n5: k in omega                                          by part n1
+      n6: m in omega -> val(f, m) in P and tuple(val(f, suc(m)), val(f, m)) in R  by n3(m)
+      n7a: val(f, m) in P and tuple(val(f, suc(m)), val(f, m)) in R  by apply n6, n4
+      n7: val(f, m) in P                                      by part n7a
+      n8a: ord_cond(P, R) and val(f, m) in P                  by both n2, n7
+      n8: tuple(val(f, m), val(f, m)) in R                    by apply prop_condicion_reflexiva(P, R, val(f, m)), n8a
+      n9: m + 0 = m                                           by apply teo_suma_cero(m), n4
+      n10: tuple(val(f, m + 0), val(f, m)) in R               by rewrite n9, n8
+      box b11a: let j
+        box b11b: assume n11: j in omega
+          box b12a: assume n12: tuple(val(f, m + j), val(f, m)) in R
+            n13a: m in omega and j in omega                   by both n4, n11
+            n13: m + suc(j) = suc(m + j)                      by apply teo_suma_sucesor(m, j), n13a
+            n14: m + j in omega                               by apply prop_suma_en_omega(m, j), n13a
+            n15: m + j in omega -> val(f, m + j) in P and tuple(val(f, suc(m + j)), val(f, m + j)) in R
+                by n3(m + j)
+            n16a: val(f, m + j) in P and tuple(val(f, suc(m + j)), val(f, m + j)) in R  by apply n15, n14
+            n16: tuple(val(f, suc(m + j)), val(f, m + j)) in R  by part n16a
+            n17a: ord_cond(P, R) and tuple(val(f, suc(m + j)), val(f, m + j)) in R  by both n2, n16
+            n17b: (ord_cond(P, R) and tuple(val(f, suc(m + j)), val(f, m + j)) in R)
+                and tuple(val(f, m + j), val(f, m)) in R
+                by both n17a, n12
+            n17: tuple(val(f, suc(m + j)), val(f, m)) in R
+                by apply prop_condicion_transitiva(P, R, val(f, suc(m + j)), val(f, m + j), val(f, m)), n17b
+            n18: tuple(val(f, m + suc(j)), val(f, m)) in R    by rewrite n13, n17
+          n19: tuple(val(f, m + j), val(f, m)) in R -> tuple(val(f, m + suc(j)), val(f, m)) in R
+              by intro b12a
+        n20: j in omega -> tuple(val(f, m + j), val(f, m)) in R -> tuple(val(f, m + suc(j)), val(f, m)) in R
+            by intro b11b
+      n21: forall k: k in omega -> tuple(val(f, m + k), val(f, m)) in R
+          -> tuple(val(f, m + suc(k)), val(f, m)) in R
+          by intro b11a
+      n22a: tuple(val(f, m + 0), val(f, m)) in R
+          and (forall k: k in omega -> tuple(val(f, m + k), val(f, m)) in R
+          -> tuple(val(f, m + suc(k)), val(f, m)) in R)
+          by both n10, n21
+      n22: forall k: k in omega -> tuple(val(f, m + k), val(f, m)) in R
+          by apply cor_induccion_esquema{x => tuple(val(f, m + x), val(f, m)) in R}, n22a
+      n23: k in omega -> tuple(val(f, m + k), val(f, m)) in R  by n22(k)
+      n24: tuple(val(f, m + k), val(f, m)) in R               by apply n23, n5
+    n25: ((ord_cond(P, R)
+        and (forall n: n in omega -> val(f, n) in P and tuple(val(f, suc(n)), val(f, n)) in R))
+        and m in omega) and k in omega -> tuple(val(f, m + k), val(f, m)) in R
+        by intro b1b
+qed by intro b1a

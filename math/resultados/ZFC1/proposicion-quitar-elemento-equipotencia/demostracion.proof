@@ -1,0 +1,42 @@
+# prop:quitar-elemento-equipotencia
+# Proposición
+theorem prop_quitar_elemento_equipotencia: forall A, n, b: (equip(A, suc(n)) and n in omega) and b in A
+    -> equip(dif(A, pair(b, b)), n)
+proof
+  box b1a: let A, n, b
+    box b1b: assume n1: (equip(A, suc(n)) and n in omega) and b in A
+      n2: equip(A, suc(n))                                    by part n1
+      n3: n in omega                                          by part n1
+      n4: b in A                                              by part n1
+      n5: dominado(A, suc(n))                                 by apply prop_equipotencia_dominacion(A, suc(n)), n2
+      n6a: dominado(A, suc(n)) and b in A                     by both n5, n4
+      n6: dominado(dif(A, pair(b, b)), n)                     by apply prop_quitar_elemento_dominacion(A, n, b), n6a
+      n7a: n in omega and dominado(dif(A, pair(b, b)), n)     by both n3, n6
+      n7: exists m: m in omega and (m <= n and equip(dif(A, pair(b, b)), m))
+          by apply prop_dominado_natural(n, dif(A, pair(b, b))), n7a
+      n8: not b in dif(A, pair(b, b))                         by lema_no_en_quitado(b, A)
+      n9: (dif(A, pair(b, b)) cup pair(b, b)) = A             by apply lema_quitar_poner(b, A), n4
+      n10: suc(n) in omega                                    by apply prop_sucesor_en_omega(n), n3
+      box b11a: let m; assume n11: m in omega and (m <= n and equip(dif(A, pair(b, b)), m))
+        n12: m in omega                                       by part n11
+        n13: equip(dif(A, pair(b, b)), m)                     by part n11
+        n14a: equip(dif(A, pair(b, b)), m) and m in omega     by both n13, n12
+        n14b: (equip(dif(A, pair(b, b)), m) and m in omega) and not b in dif(A, pair(b, b))
+            by both n14a, n8
+        n14: equip(dif(A, pair(b, b)) cup pair(b, b), suc(m))
+            by apply lema_anadir_elemento(dif(A, pair(b, b)), m, b), n14b
+        n15: equip(A, suc(m))                                 by rewrite n9, n14
+        n16: equip(suc(m), A)                                 by apply prop_equipotencia_simetrica(A, suc(m)), n15
+        n17a: equip(suc(m), A) and equip(A, suc(n))           by both n16, n2
+        n17: equip(suc(m), suc(n))                            by apply prop_equipotencia_transitiva(suc(m), A, suc(n)), n17a
+        n18: suc(m) in omega                                  by apply prop_sucesor_en_omega(m), n12
+        n19a: suc(m) in omega and suc(n) in omega             by both n18, n10
+        n19b: (suc(m) in omega and suc(n) in omega) and equip(suc(m), suc(n))  by both n19a, n17
+        n19: suc(m) = suc(n)                                  by apply cor_naturales_equipotentes(suc(m), suc(n)), n19b
+        n20a: m in omega and n in omega                       by both n12, n3
+        n20b: (m in omega and n in omega) and suc(m) = suc(n)  by both n20a, n19
+        n20: m = n                                            by apply teo_sucesor_inyectivo(m, n), n20b
+        n21: equip(dif(A, pair(b, b)), n)                     by rewrite n20, n13
+      n22: equip(dif(A, pair(b, b)), n)                       by obtain n7, b11a
+    n23: (equip(A, suc(n)) and n in omega) and b in A -> equip(dif(A, pair(b, b)), n)  by intro b1b
+qed by intro b1a

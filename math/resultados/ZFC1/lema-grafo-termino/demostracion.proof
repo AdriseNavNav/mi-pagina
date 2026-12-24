@@ -1,0 +1,46 @@
+# lema:grafo-termino
+# Lema
+theorem lema_grafo_termino[T(_, _)]: forall c, A, B: (forall x: x in A -> desc{x' => T(x, x')}(c) in B)
+    -> app(sep{x => exists x', y: x = tuple(x', y) and y = desc{x'' => T(x', x'')}(c)}(prod(A, B)), A, B)
+    and (forall x: x in A
+    -> val(sep{x' => exists x'', y: x' = tuple(x'', y) and y = desc{x''' => T(x'', x''')}(c)}(prod(A, B)),
+    x) = desc{x' => T(x, x')}(c))
+proof
+  box b1a: let c, A, B
+    box b1b: assume n1: forall x: x in A -> desc{x' => T(x, x')}(c) in B
+      box b2a: let x
+        n2: exists! y: y = desc{x' => T(x, x')}(c)            by lema_existe_unico_termino(desc{x' => T(x, x')}(c))
+        box b3a: assume n3a: x in A
+          n3b: exists! y: y = desc{x' => T(x, x')}(c)         by n2
+        n3: x in A -> exists! y: y = desc{x' => T(x, x')}(c)  by intro b3a
+      n4: forall x: x in A -> exists! y: y = desc{x' => T(x, x')}(c)  by intro b2a
+      box b5a: let x, y
+        box b5b: assume n5: x in A and y = desc{x' => T(x, x')}(c)
+          n6: x in A                                          by part n5
+          n7: y = desc{x' => T(x, x')}(c)                     by part n5
+          n8: x in A -> desc{x' => T(x, x')}(c) in B          by n1(x)
+          n9: desc{x' => T(x, x')}(c) in B                    by apply n8, n6
+          n10: y in B                                         by rewrite n7, n9
+        n11: x in A and y = desc{x' => T(x, x')}(c) -> y in B  by intro b5b
+      n12: forall x, y: x in A and y = desc{x' => T(x, x')}(c) -> y in B  by intro b5a
+      n13a: (forall x: x in A -> exists! y: y = desc{x' => T(x, x')}(c))
+          and (forall x, y: x in A and y = desc{x' => T(x, x')}(c) -> y in B)
+          by both n4, n12
+      n13: app(sep{p => exists x, y: p = tuple(x, y) and y = desc{x' => T(x, x')}(c)}(prod(A, B)), A, B)
+          by apply lema_grafo_funcion{x, y => y = desc{x' => T(x, x')}(c)}(A, B), n13a
+      n14: forall x: x in A
+          -> val(sep{p => exists x', y: p = tuple(x', y) and y = desc{x'' => T(x', x'')}(c)}(prod(A, B)),
+          x) = desc{x' => T(x, x')}(c)
+          by apply lema_grafo_valor{x, y => y = desc{x' => T(x, x')}(c)}(A, B), n13a
+      n15: app(sep{p => exists x, y: p = tuple(x, y) and y = desc{x' => T(x, x')}(c)}(prod(A, B)), A, B)
+          and (forall x: x in A
+          -> val(sep{p => exists x', y: p = tuple(x', y) and y = desc{x'' => T(x', x'')}(c)}(prod(A, B)),
+          x) = desc{x' => T(x, x')}(c))
+          by both n13, n14
+    n16: (forall x: x in A -> desc{x' => T(x, x')}(c) in B)
+        -> app(sep{p => exists x, y: p = tuple(x, y) and y = desc{x' => T(x, x')}(c)}(prod(A, B)), A, B)
+        and (forall x: x in A
+        -> val(sep{p => exists x', y: p = tuple(x', y) and y = desc{x'' => T(x', x'')}(c)}(prod(A, B)),
+        x) = desc{x' => T(x, x')}(c))
+        by intro b1b
+qed by intro b1a

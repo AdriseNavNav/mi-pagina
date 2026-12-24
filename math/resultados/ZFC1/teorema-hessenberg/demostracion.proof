@@ -1,0 +1,57 @@
+# teo:hessenberg
+# Teorema (Teorema de Hessenberg, 1906)
+theorem teo_hessenberg: forall alpha: ordinal(alpha) and omega <= alpha -> equip(prod(alpha, alpha), alpha)
+proof
+  box b1a: let alpha
+    box b1b: let gamma
+      box b1c: assume n1: ordinal(gamma)
+          and (forall beta: beta in gamma -> omega <= beta -> equip(prod(beta, beta), beta))
+        n2: ordinal(gamma)                                    by part n1
+        n3: forall beta: beta in gamma -> omega <= beta -> equip(prod(beta, beta), beta)  by part n1
+        box b4a: assume n4: omega <= gamma
+          box b5a: assume n5: cardinal(gamma)
+            n6a: cardinal(gamma) and omega <= gamma           by both n5, n4
+            n6: (cardinal(gamma) and omega <= gamma)
+                and (forall beta: beta in gamma -> omega <= beta -> equip(prod(beta, beta), beta))
+                by both n6a, n3
+            n7: dominado(prod(gamma, gamma), gamma)           by apply lema_hessenberg_cardinal(gamma), n6
+          box b8a: assume n8: not cardinal(gamma)
+            n9a: ordinal(gamma) and omega <= gamma            by both n2, n4
+            n9b: (ordinal(gamma) and omega <= gamma)
+                and (forall beta: beta in gamma -> omega <= beta -> equip(prod(beta, beta), beta))
+                by both n9a, n3
+            n9: ((ordinal(gamma) and omega <= gamma)
+                and (forall beta: beta in gamma -> omega <= beta -> equip(prod(beta, beta), beta)))
+                and not cardinal(gamma)
+                by both n9b, n8
+            n10: dominado(prod(gamma, gamma), gamma)          by apply lema_hessenberg_no_cardinal(gamma), n9
+          n11: cardinal(gamma) or not cardinal(gamma)         by ej_tercio_excluso{cardinal(gamma)}
+          n12: dominado(prod(gamma, gamma), gamma)            by cases n11, b5a, b8a
+          n13: 0 in omega                                     by prop_cero_en_omega
+          n14a: 0 < omega                                     by apply def <(0, omega), n13
+          n14b: 0 < gamma                                     by apply aux_odn_tr_dm(gamma, 0, omega), n2, n14a, n4
+          n14: 0 in gamma                                     by apply def <(0, gamma), n14b
+          n15: exists x: x in gamma                           by witness 0 for n14
+          n16: gamma != empty                                 by apply prop_no_vacio(gamma), n15
+          n17: dominado(gamma, prod(gamma, gamma))            by apply prop_producto_domina_factor(gamma, gamma), n16
+          n18a: dominado(prod(gamma, gamma), gamma) and dominado(gamma, prod(gamma, gamma))
+              by both n12, n17
+          n18: equip(prod(gamma, gamma), gamma)               by apply teo_csb(prod(gamma, gamma), gamma), n18a
+        n19: omega <= gamma -> equip(prod(gamma, gamma), gamma)  by intro b4a
+      n20: ordinal(gamma)
+          and (forall beta: beta in gamma -> omega <= beta -> equip(prod(beta, beta), beta))
+          -> omega <= gamma -> equip(prod(gamma, gamma), gamma)
+          by intro b1c
+    n21: forall gamma: ordinal(gamma)
+        and (forall beta: beta in gamma -> omega <= beta -> equip(prod(beta, beta), beta))
+        -> omega <= gamma -> equip(prod(gamma, gamma), gamma)
+        by intro b1b
+    n22: forall alpha: ordinal(alpha) -> omega <= alpha -> equip(prod(alpha, alpha), alpha)
+        by apply teo_induccion_transfinita{x => omega <= x -> equip(prod(x, x), x)}, n21
+    n23: ordinal(alpha) -> omega <= alpha -> equip(prod(alpha, alpha), alpha)  by n22(alpha)
+    box b24a: assume n24a: ordinal(alpha) and omega <= alpha
+      n24b: ordinal(alpha)                                    by part n24a
+      n24c: omega <= alpha                                    by part n24a
+      n24d: equip(prod(alpha, alpha), alpha)                  by apply n23, n24b, n24c
+    n24: ordinal(alpha) and omega <= alpha -> equip(prod(alpha, alpha), alpha)  by intro b24a
+qed by intro b1a

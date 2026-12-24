@@ -1,0 +1,137 @@
+# prop:racional-cuerpo-creciente
+# Proposición
+theorem prop_racional_cuerpo_creciente: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y:
+    cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_QQ
+    -> tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+    rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y
+    box b1b: assume n1: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_QQ
+      n2: tuple(x, y) in menor_QQ                             by part n1
+      n3a: grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and tuple(x, y) in menor_QQ
+          by both teo_Q_grupo_ordenado, n2
+      n3b: x in QQ and y in QQ                                by apply prop_grupoord_elementos(QQ, mas_QQ, cero_QQ, menor_QQ, x, y), n3a
+      n3c: y in QQ                                            by part n3b
+      n3d: val(mas_QQ, tuple(cero_QQ, y)) = y                 by apply aux_gr_ni(QQ, mas_QQ, cero_QQ, y), teo_Q_grupo, n3c
+      n3e: x in QQ                                            by part n3b
+      n3f: val(mas_QQ, tuple(val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x))), x)) = y
+          by apply aux_gr_ce(QQ, mas_QQ, cero_QQ, y, x), teo_Q_grupo, n3c, n3e
+      n3g: val(mas_QQ, tuple(cero_QQ, y)) = val(mas_QQ,
+          tuple(val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x))), x))
+          by rewrite n3f, n3d
+      n3h: opuesto(QQ, mas_QQ, cero_QQ, x) in QQ
+          by apply aux_gr_op(QQ, mas_QQ, cero_QQ, x), teo_Q_grupo, n3e
+      n3i: val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x))) in QQ
+          by apply aux_gr_cl(QQ, mas_QQ, cero_QQ, y, opuesto(QQ, mas_QQ, cero_QQ, x)), teo_Q_grupo, n3c, n3h
+      n3: tuple(cero_QQ, val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x)))) in menor_QQ
+          by apply aux_go_fm(QQ, mas_QQ, cero_QQ, menor_QQ, cero_QQ,
+              val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x))), x, y), teo_Q_grupo_ordenado,
+              prop_cero_en_Q, n3i, n2, n3g
+      n4a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n4b: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          and tuple(cero_QQ, val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x)))) in menor_QQ
+          by both n4a, n3
+      n4: tuple(cero_A,
+          rac_en(A, mas_A, por_A, cero_A, uno_A,
+          val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x))))) in menor_A
+          by apply prop_racional_cuerpo_positivo(A, mas_A, por_A, cero_A, uno_A, menor_A,
+              val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x)))), n4b
+      n5a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in QQ  by both n4a, n3c
+      n5b: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in QQ) and x in QQ  by both n5a, n3e
+      n5: rac_en(A, mas_A, por_A, cero_A, uno_A,
+          val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x)))) = val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          opuesto(A, mas_A, cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x))))
+          by apply prop_racional_cuerpo_resta(A, mas_A, por_A, cero_A, uno_A, menor_A, y, x), n5b
+      n6a: cuerpo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_cuerpoord_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n6b: anillo(A, mas_A, por_A, cero_A, uno_A)
+          by apply prop_cuerpo_anillo(A, mas_A, por_A, cero_A, uno_A), n6a
+      n6c: grupo(A, mas_A, cero_A)                            by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n6b
+      n6d: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n6e: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n6d
+      box b6a: let x1, x2, s; assume n6f: (x1 in A and x2 in A)
+          and s = val(mas_A, tuple(x2, val(mas_A, tuple(x1, opuesto(A, mas_A, cero_A, x2)))))
+        n6g: s = val(mas_A, tuple(x2, val(mas_A, tuple(x1, opuesto(A, mas_A, cero_A, x2)))))  by part n6f
+        n6h: x2 in A                                          by part n6f
+        n6i: x1 in A                                          by part n6f
+        n6j: opuesto(A, mas_A, cero_A, x2) in A               by apply aux_gr_op(A, mas_A, cero_A, x2), n6c, n6h
+        n6k: val(mas_A, tuple(val(mas_A, tuple(x2, x1)), opuesto(A, mas_A, cero_A, x2))) = val(mas_A,
+            tuple(x2, val(mas_A, tuple(x1, opuesto(A, mas_A, cero_A, x2)))))
+            by apply aux_gr_as(A, mas_A, cero_A, x2, x1, opuesto(A, mas_A, cero_A, x2)), n6c, n6h, n6i, n6j
+        n6l: val(mas_A, tuple(x2, x1)) = val(mas_A, tuple(x1, x2))
+            by apply aux_gr_co(A, mas_A, cero_A, x2, x1), n6c, n6h, n6i
+        n6m: val(mas_A, tuple(val(mas_A, tuple(x1, x2)), opuesto(A, mas_A, cero_A, x2))) = x1
+            by apply aux_gr_cd(A, mas_A, cero_A, x1, x2), n6c, n6i, n6h
+        n6n: val(mas_A, tuple(x1, cero_A)) = x1               by apply aux_gr_nd(A, mas_A, cero_A, x1), n6c, n6i
+        n6o: s = val(mas_A, tuple(val(mas_A, tuple(x2, x1)), opuesto(A, mas_A, cero_A, x2)))
+            by rewrite n6k, n6g
+        n6p: s = val(mas_A, tuple(val(mas_A, tuple(x1, x2)), opuesto(A, mas_A, cero_A, x2)))
+            by rewrite n6l, n6o
+        n6q: s = x1                                           by rewrite n6m, n6p
+        n6r: s = val(mas_A, tuple(x1, cero_A))                by rewrite n6n, n6q
+      n6s: forall x1, x2, s: (x1 in A and x2 in A)
+          and s = val(mas_A, tuple(x2, val(mas_A, tuple(x1, opuesto(A, mas_A, cero_A, x2)))))
+          -> s = val(mas_A, tuple(x1, cero_A))
+          by intro b6a
+      n6t: rac_en(A, mas_A, por_A, cero_A, uno_A, y) in A
+          by apply prop_racional_en_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A, y), n5a
+      n6u: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in QQ  by both n4a, n3e
+      n6v: rac_en(A, mas_A, por_A, cero_A, uno_A, x) in A
+          by apply prop_racional_en_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A, x), n6u
+      n6w: rac_en(A, mas_A, por_A, cero_A, uno_A, y) in A and rac_en(A, mas_A, por_A, cero_A, uno_A, x) in A
+          by both n6t, n6v
+      n6x: val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          opuesto(A, mas_A, cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)))))) = val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          opuesto(A, mas_A, cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x))))))
+          by refl
+      n6y: (rac_en(A, mas_A, por_A, cero_A, uno_A, y) in A
+          and rac_en(A, mas_A, por_A, cero_A, uno_A, x) in A)
+          and val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          opuesto(A, mas_A, cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)))))) = val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          opuesto(A, mas_A, cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x))))))
+          by both n6w, n6x
+      n6z: val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          opuesto(A, mas_A, cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x)))))) = val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y), cero_A))
+          by apply n6s(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+              rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+              val(mas_A,
+              tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+              val(mas_A,
+              tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+              opuesto(A, mas_A, cero_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x))))))), n6y
+      n6aa: val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          rac_en(A, mas_A, por_A, cero_A, uno_A,
+          val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x)))))) = val(mas_A,
+          tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y), cero_A))
+          by rewrite n5, n6z
+      n6: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+          by apply aux_go_fm(A, mas_A, cero_A, menor_A, rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+              rac_en(A, mas_A, por_A, cero_A, uno_A, y), cero_A,
+              rac_en(A, mas_A, por_A, cero_A, uno_A,
+              val(mas_QQ, tuple(y, opuesto(QQ, mas_QQ, cero_QQ, x))))), n6e, n6v, n6t, n4, n6aa
+    n7: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_QQ
+        -> tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+        rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+        by intro b1b
+qed by intro b1a

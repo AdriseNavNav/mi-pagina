@@ -1,0 +1,100 @@
+# lema:continuas-dominan
+# Lema
+theorem lema_continuas_dominan:
+    dominado(RR, sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR)))
+proof
+  n1: RR subset RR                                            by prop_inclusion_reflexiva(RR)
+  box b2a: let c
+    box b2b: assume n2: c in RR
+      n3: app(prod(RR, pair(c, c)), RR, RR)                   by apply lema_constante_aplicacion(c, RR, RR), n2
+      box b4a: let x
+        box b4b: assume n4: x in RR
+          n5: val(prod(RR, pair(c, c)), x) = c                by apply lema_constante_valor(x, RR, c), n4
+        n6: x in RR -> val(prod(RR, pair(c, c)), x) = c       by intro b4b
+      n7: forall x: x in RR -> val(prod(RR, pair(c, c)), x) = c  by intro b4a
+      box b8a: let a
+        box b8b: assume n8: a in RR
+          n9a: app(prod(RR, pair(c, c)), RR, RR) and RR subset RR  by both n3, n1
+          n9b: (app(prod(RR, pair(c, c)), RR, RR) and RR subset RR) and a in RR  by both n9a, n8
+          n9c: ((app(prod(RR, pair(c, c)), RR, RR) and RR subset RR) and a in RR)
+              and (forall x: x in RR -> val(prod(RR, pair(c, c)), x) = c)
+              by both n9b, n7
+          n9: continua(prod(RR, pair(c, c)), RR, a)
+              by apply prop_continua_constante(prod(RR, pair(c, c)), RR, a, c), n9c
+        n10: a in RR -> continua(prod(RR, pair(c, c)), RR, a)  by intro b8b
+      n11: forall a: a in RR -> continua(prod(RR, pair(c, c)), RR, a)  by intro b8a
+      n12: prod(RR, pair(c, c)) in funcs(RR, RR)
+          by apply prop_conjunto_funciones_elementos(prod(RR, pair(c, c)), RR, RR), n3
+      n13: prod(RR, pair(c, c)) in funcs(RR, RR)
+          and (forall a: a in RR -> continua(prod(RR, pair(c, c)), RR, a))
+          by both n12, n11
+      n14: prod(RR, pair(c, c)) in sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR))
+          by apply prop_separacion_elementos{x => forall x': x' in RR
+              -> continua(x, RR, x')}(funcs(RR, RR), prod(RR, pair(c, c))), n13
+    n15: c in RR -> prod(RR, pair(c, c)) in sep{x => forall x': x' in RR
+        -> continua(x, RR, x')}(funcs(RR, RR))
+        by intro b2b
+  n16: forall c: c in RR
+      -> prod(RR, pair(c, c)) in sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR))
+      by intro b2a
+  box b17a: let c, d
+    box b17b: assume n17: (c in RR and d in RR) and prod(RR, pair(c, c)) = prod(RR, pair(d, d))
+      n18: prod(RR, pair(c, c)) = prod(RR, pair(d, d))        by part n17
+      n19: cero_RR in RR                                      by prop_cero_en_R
+      n20: val(prod(RR, pair(c, c)), cero_RR) = c             by apply lema_constante_valor(cero_RR, RR, c), n19
+      n21: val(prod(RR, pair(d, d)), cero_RR) = d             by apply lema_constante_valor(cero_RR, RR, d), n19
+      n22a: val(prod(RR, pair(c, c)), cero_RR) = d            by rewrite n18, n21
+      n22: c = d                                              by rewrite n20, n22a
+    n23: (c in RR and d in RR) and prod(RR, pair(c, c)) = prod(RR, pair(d, d)) -> c = d  by intro b17b
+  n24: forall c, d: (c in RR and d in RR) and prod(RR, pair(c, c)) = prod(RR, pair(d, d)) -> c = d
+      by intro b17a
+  box b25a: assume n25a:
+      (forall c: c in RR
+      -> prod(RR, pair(c, c)) in sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR)))
+      and (forall c, d: (c in RR and d in RR) and prod(RR, pair(c, c)) = prod(RR, pair(d, d)) -> c = d)
+    box b25b: let x
+      n25b: x in RR
+          -> desc{x' => x' = prod(RR, pair(x, x))}(empty) in sep{x => forall x': x' in RR
+          -> continua(x, RR, x')}(funcs(RR, RR))
+          by rewrite aux_desc_termino(empty, prod(RR, pair(x, x))), n16(x)
+    n25c: forall x: x in RR
+        -> desc{x' => x' = prod(RR, pair(x, x))}(empty) in sep{x' => forall x'': x'' in RR
+        -> continua(x', RR, x'')}(funcs(RR, RR))
+        by intro b25b
+    box b25c: let x
+      box b25d: let z
+        n25d: (x in RR and z in RR)
+            and desc{x' => x' = prod(RR, pair(x, x))}(empty) = prod(RR, pair(z, z)) -> x = z
+            by rewrite aux_desc_termino(empty, prod(RR, pair(x, x))), n24(x, z)
+        n25e: (x in RR and z in RR)
+            and desc{x' => x' = prod(RR, pair(x, x))}(empty) = desc{x => x = prod(RR, pair(z, z))}(empty)
+            -> x = z
+            by rewrite aux_desc_termino(empty, prod(RR, pair(z, z))), n25d
+      n25f: forall z: (x in RR and z in RR)
+          and desc{x' => x' = prod(RR, pair(x, x))}(empty) = desc{x => x = prod(RR, pair(z, z))}(empty)
+          -> x = z
+          by intro b25d
+    n25g: forall x, z: (x in RR and z in RR)
+        and desc{x' => x' = prod(RR, pair(x, x))}(empty) = desc{x' => x' = prod(RR, pair(z, z))}(empty)
+        -> x = z
+        by intro b25c
+    n25h: (forall x: x in RR
+        -> desc{x' => x' = prod(RR, pair(x, x))}(empty) in sep{x' => forall x'': x'' in RR
+        -> continua(x', RR, x'')}(funcs(RR, RR)))
+        and (forall x, z: (x in RR and z in RR)
+        and desc{x' => x' = prod(RR, pair(x, x))}(empty) = desc{x' => x' = prod(RR, pair(z, z))}(empty)
+        -> x = z)
+        by both n25c, n25g
+    n25i: dominado(RR, sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR)))
+        by apply lema_inyeccion_explicita{x, y => y = prod(RR, pair(x, x))}(empty, RR,
+            sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR))), n25h
+  n25j: (forall c: c in RR
+      -> prod(RR, pair(c, c)) in sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR)))
+      and (forall c, d: (c in RR and d in RR) and prod(RR, pair(c, c)) = prod(RR, pair(d, d)) -> c = d)
+      -> dominado(RR, sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR)))
+      by intro b25a
+  n25k: (forall c: c in RR
+      -> prod(RR, pair(c, c)) in sep{x => forall x': x' in RR -> continua(x, RR, x')}(funcs(RR, RR)))
+      and (forall c, d: (c in RR and d in RR) and prod(RR, pair(c, c)) = prod(RR, pair(d, d)) -> c = d)
+      by both n16, n24
+qed by apply n25j, n25k

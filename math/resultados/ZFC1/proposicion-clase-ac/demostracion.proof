@@ -1,0 +1,113 @@
+# prop:clase-ac
+# Proposición
+theorem prop_clase_ac[M(_)]: (forall x: M(x) -> forall y: y in x -> M(y))
+    and (forall x: M(x) -> forall f: f subset prod(x, union(x)) -> M(f)) -> forall x: M(x)
+    -> not empty in x -> exists f: M(f)
+    and (fun(f) and (forall y: M(y) -> y in x -> exists z: M(z) and (z in y and tuple(y, z) in f)))
+proof
+  box b1a: assume n1: (forall x: M(x) -> forall y: y in x -> M(y))
+      and (forall x: M(x) -> forall f: f subset prod(x, union(x)) -> M(f))
+    n2: forall x: M(x) -> forall y: y in x -> M(y)            by part n1
+    n3: forall x: M(x) -> forall f: f subset prod(x, union(x)) -> M(f)  by part n1
+    box b4a: let x
+      box b4b: assume n4: M(x)
+        box b5a: assume n5: not empty in x
+          n6: exists f: fun(f) and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+              by apply AC(x), n5
+          box b7a: let f; assume n7: fun(f) and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+            n8: fun(f)                                        by part n7
+            n9: forall y: y in x -> exists z: z in y and tuple(y, z) in f  by part n7
+            box b10a: let p
+              n10: p in cap(f, prod(x, union(x))) <-> p in f and p in prod(x, union(x))
+                  by prop_interseccion_elementos(f, prod(x, union(x)), p)
+            n11: forall p: p in cap(f, prod(x, union(x))) <-> p in f and p in prod(x, union(x))
+                by intro b10a
+            box b12a: let p
+              box b12b: assume n12: p in cap(f, prod(x, union(x)))
+                n13: p in cap(f, prod(x, union(x))) <-> p in f and p in prod(x, union(x))  by n11(p)
+                n14a: p in f and p in prod(x, union(x))       by apply n13, n12
+                n14: p in f                                   by part n14a
+              n15: p in cap(f, prod(x, union(x))) -> p in f   by intro b12b
+            n16: forall p: p in cap(f, prod(x, union(x))) -> p in f  by intro b12a
+            n17: cap(f, prod(x, union(x))) subset f           by apply def subset(cap(f, prod(x, union(x))), f), n16
+            n18a: fun(f) and cap(f, prod(x, union(x))) subset f  by both n8, n17
+            n18: fun(cap(f, prod(x, union(x))))
+                by apply prop_subconjunto_funcion(f, cap(f, prod(x, union(x)))), n18a
+            box b19a: let p
+              box b19b: assume n19: p in cap(f, prod(x, union(x)))
+                n20: p in cap(f, prod(x, union(x))) <-> p in f and p in prod(x, union(x))  by n11(p)
+                n21a: p in f and p in prod(x, union(x))       by apply n20, n19
+                n21: p in prod(x, union(x))                   by part n21a
+              n22: p in cap(f, prod(x, union(x))) -> p in prod(x, union(x))  by intro b19b
+            n23: forall p: p in cap(f, prod(x, union(x))) -> p in prod(x, union(x))  by intro b19a
+            n24: cap(f, prod(x, union(x))) subset prod(x, union(x))
+                by apply def subset(cap(f, prod(x, union(x))), prod(x, union(x))), n23
+            n25: M(x) -> forall f: f subset prod(x, union(x)) -> M(f)  by n3(x)
+            n26: forall f: f subset prod(x, union(x)) -> M(f)  by apply n25, n4
+            n27: cap(f, prod(x, union(x))) subset prod(x, union(x)) -> M(cap(f, prod(x, union(x))))
+                by n26(cap(f, prod(x, union(x))))
+            n28: M(cap(f, prod(x, union(x))))                 by apply n27, n24
+            box b29a: let y
+              box b29b: assume n29: M(y)
+                box b30a: assume n30: y in x
+                  n31: y in x -> exists z: z in y and tuple(y, z) in f  by n9(y)
+                  n32: exists z: z in y and tuple(y, z) in f  by apply n31, n30
+                  box b33a: let z; assume n33: z in y and tuple(y, z) in f
+                    n34: z in y                               by part n33
+                    n35: tuple(y, z) in f                     by part n33
+                    n36: M(y) -> forall z: z in y -> M(z)     by n2(y)
+                    n37: forall z: z in y -> M(z)             by apply n36, n29
+                    n38: z in y -> M(z)                       by n37(z)
+                    n39: M(z)                                 by apply n38, n34
+                    n40: y in x and z in y                    by both n30, n34
+                    n41: exists y: y in x and z in y          by witness y for n40
+                    n42: z in union(x)                        by apply prop_union_general_elementos(x, z), n41
+                    n43: y in x and z in union(x)             by both n30, n42
+                    n44: tuple(y, z) in prod(x, union(x))
+                        by apply prop_par_en_producto(x, union(x), y, z), n43
+                    n45: tuple(y, z) in cap(f, prod(x, union(x))) <-> tuple(y, z) in f
+                        and tuple(y, z) in prod(x, union(x))
+                        by n11(tuple(y, z))
+                    n46a: tuple(y, z) in f and tuple(y, z) in prod(x, union(x))  by both n35, n44
+                    n46b: tuple(y, z) in cap(f, prod(x, union(x)))  by apply n45, n46a
+                    n46c: z in y and tuple(y, z) in cap(f, prod(x, union(x)))  by both n34, n46b
+                    n46: M(z) and (z in y and tuple(y, z) in cap(f, prod(x, union(x))))  by both n39, n46c
+                    n47: exists z: M(z) and (z in y and tuple(y, z) in cap(f, prod(x, union(x))))
+                        by witness z for n46
+                  n48: exists z: M(z) and (z in y and tuple(y, z) in cap(f, prod(x, union(x))))
+                      by obtain n32, b33a
+                n49: y in x -> exists z: M(z) and (z in y and tuple(y, z) in cap(f, prod(x, union(x))))
+                    by intro b30a
+              n50: M(y) -> y in x -> exists z: M(z)
+                  and (z in y and tuple(y, z) in cap(f, prod(x, union(x))))
+                  by intro b29b
+            n51: forall y: M(y) -> y in x -> exists z: M(z)
+                and (z in y and tuple(y, z) in cap(f, prod(x, union(x))))
+                by intro b29a
+            n52a: fun(cap(f, prod(x, union(x))))
+                and (forall y: M(y) -> y in x -> exists z: M(z)
+                and (z in y and tuple(y, z) in cap(f, prod(x, union(x)))))
+                by both n18, n51
+            n52: M(cap(f, prod(x, union(x))))
+                and (fun(cap(f, prod(x, union(x))))
+                and (forall y: M(y) -> y in x -> exists z: M(z)
+                and (z in y and tuple(y, z) in cap(f, prod(x, union(x))))))
+                by both n28, n52a
+            n53: exists f: M(f)
+                and (fun(f)
+                and (forall y: M(y) -> y in x -> exists z: M(z) and (z in y and tuple(y, z) in f)))
+                by witness cap(f, prod(x, union(x))) for n52
+          n54: exists f: M(f)
+              and (fun(f)
+              and (forall y: M(y) -> y in x -> exists z: M(z) and (z in y and tuple(y, z) in f)))
+              by obtain n6, b7a
+        n55: not empty in x -> exists f: M(f)
+            and (fun(f) and (forall y: M(y) -> y in x -> exists z: M(z) and (z in y and tuple(y, z) in f)))
+            by intro b5a
+      n56: M(x) -> not empty in x -> exists f: M(f)
+          and (fun(f) and (forall y: M(y) -> y in x -> exists z: M(z) and (z in y and tuple(y, z) in f)))
+          by intro b4b
+    n57: forall x: M(x) -> not empty in x -> exists f: M(f)
+        and (fun(f) and (forall y: M(y) -> y in x -> exists z: M(z) and (z in y and tuple(y, z) in f)))
+        by intro b4a
+qed by intro b1a

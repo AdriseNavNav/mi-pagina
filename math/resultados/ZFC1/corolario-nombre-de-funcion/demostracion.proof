@@ -1,0 +1,94 @@
+# cor:nombre-de-funcion
+# Corolario
+theorem cor_nombre_de_funcion: forall G, e: empty in G
+    -> (fun(valn(G, nom_fun(e))) and dom(valn(G, nom_fun(e))) = dom(e))
+    and (forall u: u in dom(e) -> val(valn(G, nom_fun(e)), u) = valn(G, val(e, u)))
+proof
+  box b1a: let G, e
+    box b1b: assume n1: empty in G
+      box b2a: let f; assume n2a: (fun(f) and dom(f) = dom(e))
+          and (forall x: x in dom(e) -> val(f, x) = desc{x' => x' = valn(G, val(e, x))}(G))
+        n2b: fun(f) and dom(f) = dom(e)                       by part n2a
+        n2c: forall x: x in dom(e) -> val(f, x) = desc{x' => x' = valn(G, val(e, x))}(G)  by part n2a
+        box b2b: let u
+          n2d: u in dom(e) -> val(f, u) = valn(G, val(e, u))
+              by rewrite aux_desc_termino(G, valn(G, val(e, u))), n2c(u)
+        n2e: forall u: u in dom(e) -> val(f, u) = valn(G, val(e, u))  by intro b2b
+        n2f: (fun(f) and dom(f) = dom(e)) and (forall u: u in dom(e) -> val(f, u) = valn(G, val(e, u)))
+            by both n2b, n2e
+        n2g: exists f: (fun(f) and dom(f) = dom(e))
+            and (forall u: u in dom(e) -> val(f, u) = valn(G, val(e, u)))
+            by witness f for n2f
+      n2: exists f: (fun(f) and dom(f) = dom(e))
+          and (forall u: u in dom(e) -> val(f, u) = valn(G, val(e, u)))
+          by obtain lema_funcion_de_termino{x, y => y = valn(G, val(e, x))}(G, dom(e)), b2a
+      box b3a: let f; assume n3: (fun(f) and dom(f) = dom(e))
+          and (forall u: u in dom(e) -> val(f, u) = valn(G, val(e, u)))
+        n4: fun(f)                                            by part n3
+        n5: dom(f) = dom(e)                                   by part n3
+        n6: forall u: u in dom(e) -> val(f, u) = valn(G, val(e, u))  by part n3
+        box b7a: let w
+          n7: w in valn(G, nom_fun(e)) <-> exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))
+              by apply prop_valor_nombre_de_funcion(G, w, e), n1
+          box b8a: assume n8: w in f
+            n9a: fun(f) and w in f                            by both n4, n8
+            n9: exists u: u in dom(f) and w = tuple(u, val(f, u))  by apply prop_funcion_pares(f, w), n9a
+          box b10a: assume n10: exists u: u in dom(f) and w = tuple(u, val(f, u))
+            box b11a: let u; assume n11: u in dom(f) and w = tuple(u, val(f, u))
+              n12: u in dom(f)                                by part n11
+              n13: w = tuple(u, val(f, u))                    by part n11
+              n14a: fun(f) and u in dom(f)                    by both n4, n12
+              n14: tuple(u, val(f, u)) in f                   by apply prop_valor_par(f, u), n14a
+              n15: w in f                                     by rewrite n13, n14
+            n16: w in f                                       by obtain n10, b11a
+          n17: w in f <-> exists u: u in dom(f) and w = tuple(u, val(f, u))  by iff b8a, b10a
+          box b18a: assume n18: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))
+            box b19a: let u; assume n19: u in dom(e) and w = tuple(u, valn(G, val(e, u)))
+              n20: u in dom(e)                                by part n19
+              n21: w = tuple(u, valn(G, val(e, u)))           by part n19
+              n22: u in dom(e) -> val(f, u) = valn(G, val(e, u))  by n6(u)
+              n23: val(f, u) = valn(G, val(e, u))             by apply n22, n20
+              n24: w = tuple(u, val(f, u))                    by rewrite n23, n21
+              n25: u in dom(f)                                by rewrite n5, n20
+              n26: u in dom(f) and w = tuple(u, val(f, u))    by both n25, n24
+              n27: exists u: u in dom(f) and w = tuple(u, val(f, u))  by witness u for n26
+            n28: exists u: u in dom(f) and w = tuple(u, val(f, u))  by obtain n18, b19a
+          box b29a: assume n29: exists u: u in dom(f) and w = tuple(u, val(f, u))
+            box b30a: let u; assume n30: u in dom(f) and w = tuple(u, val(f, u))
+              n31: u in dom(f)                                by part n30
+              n32: w = tuple(u, val(f, u))                    by part n30
+              n33: u in dom(e)                                by rewrite n5, n31
+              n34: u in dom(e) -> val(f, u) = valn(G, val(e, u))  by n6(u)
+              n35: val(f, u) = valn(G, val(e, u))             by apply n34, n33
+              n36: w = tuple(u, valn(G, val(e, u)))           by rewrite n35, n32
+              n37: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by both n33, n36
+              n38: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by witness u for n37
+            n39: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by obtain n29, b30a
+          n40: (exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))) <-> exists u: u in dom(f)
+              and w = tuple(u, val(f, u))
+              by iff b18a, b29a
+          box b41a: assume n41a: w in f
+            n41b: exists u: u in dom(f) and w = tuple(u, val(f, u))  by apply n17, n41a
+            n41c: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by apply n40, n41b
+            n41d: w in valn(G, nom_fun(e))                    by apply n7, n41c
+          box b41b: assume n41e: w in valn(G, nom_fun(e))
+            n41f: exists u: u in dom(e) and w = tuple(u, valn(G, val(e, u)))  by apply n7, n41e
+            n41g: exists u: u in dom(f) and w = tuple(u, val(f, u))  by apply n40, n41f
+            n41h: w in f                                      by apply n17, n41g
+          n41: w in f <-> w in valn(G, nom_fun(e))            by iff b41a, b41b
+        n42: forall w: w in f <-> w in valn(G, nom_fun(e))    by intro b7a
+        n43: f = valn(G, nom_fun(e))                          by apply cor_igualdad_extensional(f, valn(G, nom_fun(e))), n42
+        n44a: fun(valn(G, nom_fun(e)))                        by rewrite n43, n4
+        n44b: dom(valn(G, nom_fun(e))) = dom(e)               by rewrite n43, n5
+        n44c: fun(valn(G, nom_fun(e))) and dom(valn(G, nom_fun(e))) = dom(e)  by both n44a, n44b
+        n44d: forall u: u in dom(e) -> val(valn(G, nom_fun(e)), u) = valn(G, val(e, u))  by rewrite n43, n6
+        n44: (fun(valn(G, nom_fun(e))) and dom(valn(G, nom_fun(e))) = dom(e))
+            and (forall u: u in dom(e) -> val(valn(G, nom_fun(e)), u) = valn(G, val(e, u)))
+            by both n44c, n44d
+      n45: (fun(valn(G, nom_fun(e))) and dom(valn(G, nom_fun(e))) = dom(e))
+          and (forall u: u in dom(e) -> val(valn(G, nom_fun(e)), u) = valn(G, val(e, u)))
+          by obtain n2, b3a
+    n46: empty in G -> (fun(valn(G, nom_fun(e))) and dom(valn(G, nom_fun(e))) = dom(e))
+        and (forall u: u in dom(e) -> val(valn(G, nom_fun(e)), u) = valn(G, val(e, u)))
+        by intro b1b
+qed by intro b1a

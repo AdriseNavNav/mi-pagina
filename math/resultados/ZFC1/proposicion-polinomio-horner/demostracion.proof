@@ -1,0 +1,175 @@
+# prop:polinomio-horner
+# Proposición (Regla de Horner)
+theorem prop_polinomio_horner: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p:
+    (anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P
+    -> p = val(mas_P,
+    tuple(monomio(A, cero_A, val(p, 0), 0), val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p)))))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p
+    box b1b: assume n1:
+        (anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P
+      n2: p in P                                              by part n1
+      n3: 0 in omega                                          by prop_cero_en_omega
+      n4a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n4b: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n4a, n2
+      n4c: app(p, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p), n4b
+      n4d: app(p, omega, A) and 0 in omega                    by both n4c, n3
+      n4: val(p, 0) in A                                      by apply prop_aplicacion_valor(p, omega, A, 0), n4d
+      n5a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n5b: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n5a
+      n5: uno_A in A                                          by part n5b
+      n6a: grupo(A, mas_A, cero_A)                            by part n5b
+      n6b: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n6a, n4a
+      n6c: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and val(p, 0) in A
+          by both n6b, n4
+      n6d: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+          and val(p, 0) in A) and 0 in omega
+          by both n6c, n3
+      n6e: monomio(A, cero_A, val(p, 0), 0) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              val(p, 0), 0), n6d
+      n6f: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, val(p, 0), 0) in P
+          by both n4a, n6e
+      n6g: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A
+          by both n6b, n5
+      n6h: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and 1 in omega
+          by both n6g, prop_uno_en_omega
+      n6i: monomio(A, cero_A, uno_A, 1) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              uno_A, 1), n6h
+      n6j: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, uno_A, 1) in P
+          by both n4a, n6i
+      n6k: desplazada(p) in P
+          by apply lema_polinomio_desplazado_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, p), n4b
+      n6l: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, uno_A, 1) in P) and desplazada(p) in P
+          by both n6j, n6k
+      n6m: val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))) in P
+          by apply lema_polinomio_producto_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, monomio(A, cero_A, uno_A, 1), desplazada(p)), n6l
+      n6n: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, val(p, 0), 0) in P)
+          and val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))) in P
+          by both n6f, n6m
+      n6: val(mas_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))) in P
+          by apply lema_polinomio_suma_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              monomio(A, cero_A, val(p, 0), 0),
+              val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p)))), n6n
+      box b7a: let n
+        box b7b: assume n7: n in omega
+          n8: n = 0 or (exists m: m in omega and n = suc(m))  by apply lem_cero_o_sucesor(n), n7
+          box b9a: assume n9: n = 0
+            n10: val(val(mas_P,
+                tuple(monomio(A, cero_A, val(p, 0), 0),
+                val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), 0) = val(p, 0)
+                by apply lema_polinomio_horner_cero(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P,
+                    cero_P, uno_P, p), n1
+            n11a: val(p, n) = val(p, n)                       by refl
+            n11b: val(p, n) = val(p, 0)                       by rewrite n9, n11a
+            n11c: val(p, n) = val(val(mas_P,
+                tuple(monomio(A, cero_A, val(p, 0), 0),
+                val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), 0)
+                by rewrite n10, n11b
+            n11: val(p, n) = val(val(mas_P,
+                tuple(monomio(A, cero_A, val(p, 0), 0),
+                val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), n)
+                by rewrite n9, n11c
+          box b12a: assume n12: exists m: m in omega and n = suc(m)
+            box b13a: let m; assume n13: m in omega and n = suc(m)
+              n14: m in omega                                 by part n13
+              n15: n = suc(m)                                 by part n13
+              n16a: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+                  and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+                  and p in P) and m in omega
+                  by both n1, n14
+              n16: val(val(mas_P,
+                  tuple(monomio(A, cero_A, val(p, 0), 0),
+                  val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), suc(m)) = val(p, suc(m))
+                  by apply lema_polinomio_horner_sucesor(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P,
+                      cero_P, uno_P, p, m), n16a
+              n17a: val(p, n) = val(p, n)                     by refl
+              n17b: val(p, n) = val(p, suc(m))                by rewrite n15, n17a
+              n17c: val(p, n) = val(val(mas_P,
+                  tuple(monomio(A, cero_A, val(p, 0), 0),
+                  val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), suc(m))
+                  by rewrite n16, n17b
+              n17: val(p, n) = val(val(mas_P,
+                  tuple(monomio(A, cero_A, val(p, 0), 0),
+                  val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), n)
+                  by rewrite n15, n17c
+            n18: val(p, n) = val(val(mas_P,
+                tuple(monomio(A, cero_A, val(p, 0), 0),
+                val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), n)
+                by obtain n12, b13a
+          n19: val(p, n) = val(val(mas_P,
+              tuple(monomio(A, cero_A, val(p, 0), 0),
+              val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), n)
+              by cases n8, b9a, b12a
+        n20: n in omega
+            -> val(p,
+            n) = val(val(mas_P,
+            tuple(monomio(A, cero_A, val(p, 0), 0),
+            val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), n)
+            by intro b7b
+      n21: forall n: n in omega
+          -> val(p,
+          n) = val(val(mas_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), n)
+          by intro b7a
+      n22a: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+          and val(mas_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))) in P
+          by both n4b, n6
+      n22b: ((polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P)
+          and val(mas_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))) in P)
+          and (forall n: n in omega
+          -> val(p,
+          n) = val(val(mas_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), n))
+          by both n22a, n21
+      n22: p = val(mas_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p)))))
+          by apply prop_polinomios_iguales(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p, val(mas_P,
+              tuple(monomio(A, cero_A, val(p, 0), 0),
+              val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p)))))), n22b
+    n23: (anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P
+        -> p = val(mas_P,
+        tuple(monomio(A, cero_A, val(p, 0), 0),
+        val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p)))))
+        by intro b1b
+qed by intro b1a

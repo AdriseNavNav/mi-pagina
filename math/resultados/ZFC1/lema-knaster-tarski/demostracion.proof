@@ -1,0 +1,106 @@
+# lem:knaster-tarski
+# Lema (Knaster--Tarski)
+theorem lem_knaster_tarski: forall H, A: app(H, power(A), power(A))
+    and (forall X, Y: X subset Y and Y subset A -> val(H, X) subset val(H, Y)) -> exists C: C subset A
+    and val(H, C) = C
+proof
+  box b1a: let H, A
+    box b1b: assume n1: app(H, power(A), power(A))
+        and (forall X, Y: X subset Y and Y subset A -> val(H, X) subset val(H, Y))
+      n2: app(H, power(A), power(A))                          by part n1
+      n3: forall X, Y: X subset Y and Y subset A -> val(H, X) subset val(H, Y)  by part n1
+      box b4a: let Z
+        box b4b: assume n4: Z in sep{Z => Z subset val(H, Z)}(power(A))
+          n5: Z in power(A) and Z subset val(H, Z)
+              by apply prop_separacion_elementos{x => x subset val(H, x)}(power(A), Z), n4
+          n6: Z in power(A)                                   by part n5
+          n7: Z subset A                                      by apply prop_potencia_elementos(A, Z), n6
+        n8: Z in sep{Z => Z subset val(H, Z)}(power(A)) -> Z subset A  by intro b4b
+      n9: forall Z: Z in sep{Z' => Z' subset val(H, Z')}(power(A)) -> Z subset A  by intro b4a
+      n10: union(sep{Z => Z subset val(H, Z)}(power(A))) subset A
+          by apply prop_union_minima_general(sep{Z => Z subset val(H, Z)}(power(A)), A), n9
+      n11: union(sep{Z => Z subset val(H, Z)}(power(A))) in power(A)
+          by apply prop_potencia_elementos(A, union(sep{Z => Z subset val(H, Z)}(power(A)))), n10
+      n12a: app(H, power(A), power(A)) and union(sep{Z => Z subset val(H, Z)}(power(A))) in power(A)
+          by both n2, n11
+      n12: val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) in power(A)
+          by apply prop_aplicacion_valor(H, power(A), power(A),
+              union(sep{Z => Z subset val(H, Z)}(power(A)))), n12a
+      n13: val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) subset A
+          by apply prop_potencia_elementos(A, val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))), n12
+      box b14a: let Z
+        box b14b: assume n14: Z in sep{Z => Z subset val(H, Z)}(power(A))
+          n15: Z in power(A) and Z subset val(H, Z)
+              by apply prop_separacion_elementos{x => x subset val(H, x)}(power(A), Z), n14
+          n16: Z subset val(H, Z)                             by part n15
+          n17: Z subset union(sep{Z => Z subset val(H, Z)}(power(A)))
+              by apply prop_union_cota(sep{Z => Z subset val(H, Z)}(power(A)), Z), n14
+          n18: Z subset union(sep{Z => Z subset val(H, Z)}(power(A)))
+              and union(sep{Z => Z subset val(H, Z)}(power(A))) subset A
+              -> val(H, Z) subset val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))
+              by n3(Z, union(sep{Z => Z subset val(H, Z)}(power(A))))
+          n19a: Z subset union(sep{Z => Z subset val(H, Z)}(power(A)))
+              and union(sep{Z => Z subset val(H, Z)}(power(A))) subset A
+              by both n17, n10
+          n19: val(H, Z) subset val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))  by apply n18, n19a
+          n20a: Z subset val(H, Z)
+              and val(H, Z) subset val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))
+              by both n16, n19
+          n20: Z subset val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))
+              by apply prop_inclusion_transitiva(Z, val(H, Z),
+                  val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))), n20a
+        n21: Z in sep{Z => Z subset val(H, Z)}(power(A))
+            -> Z subset val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))
+            by intro b14b
+      n22: forall Z: Z in sep{Z' => Z' subset val(H, Z')}(power(A))
+          -> Z subset val(H, union(sep{Z' => Z' subset val(H, Z')}(power(A))))
+          by intro b14a
+      n23: union(sep{Z => Z subset val(H, Z)}(power(A))) subset val(H,
+          union(sep{Z => Z subset val(H, Z)}(power(A))))
+          by apply prop_union_minima_general(sep{Z => Z subset val(H, Z)}(power(A)),
+              val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))), n22
+      n24: union(sep{Z => Z subset val(H, Z)}(power(A))) subset val(H,
+          union(sep{Z => Z subset val(H, Z)}(power(A))))
+          and val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) subset A
+          -> val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) subset val(H,
+          val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))))
+          by n3(union(sep{Z => Z subset val(H, Z)}(power(A))),
+              val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))))
+      n25a: union(sep{Z => Z subset val(H, Z)}(power(A))) subset val(H,
+          union(sep{Z => Z subset val(H, Z)}(power(A))))
+          and val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) subset A
+          by both n23, n13
+      n25: val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) subset val(H,
+          val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))))
+          by apply n24, n25a
+      n26: val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) in power(A)
+          and val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) subset val(H,
+          val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))))
+          by both n12, n25
+      n27: val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) in sep{Z => Z subset val(H, Z)}(power(A))
+          by apply prop_separacion_elementos{x => x subset val(H, x)}(power(A),
+              val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))), n26
+      n28: val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) subset union(sep{Z => Z subset val(H,
+          Z)}(power(A)))
+          by apply prop_union_cota(sep{Z => Z subset val(H, Z)}(power(A)),
+              val(H, union(sep{Z => Z subset val(H, Z)}(power(A))))), n27
+      n29a: val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) subset union(sep{Z => Z subset val(H,
+          Z)}(power(A)))
+          and union(sep{Z => Z subset val(H, Z)}(power(A))) subset val(H,
+          union(sep{Z => Z subset val(H, Z)}(power(A))))
+          by both n28, n23
+      n29: val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))) = union(sep{Z => Z subset val(H,
+          Z)}(power(A)))
+          by apply teo_doble_inclusion(val(H, union(sep{Z => Z subset val(H, Z)}(power(A)))),
+              union(sep{Z => Z subset val(H, Z)}(power(A)))), n29a
+      n30: union(sep{Z => Z subset val(H, Z)}(power(A))) subset A
+          and val(H,
+          union(sep{Z => Z subset val(H, Z)}(power(A)))) = union(sep{Z => Z subset val(H, Z)}(power(A)))
+          by both n10, n29
+      n31: exists C: C subset A and val(H, C) = C
+          by witness union(sep{Z => Z subset val(H, Z)}(power(A))) for n30
+    n32: app(H, power(A), power(A))
+        and (forall X, Y: X subset Y and Y subset A -> val(H, X) subset val(H, Y)) -> exists C: C subset A
+        and val(H, C) = C
+        by intro b1b
+qed by intro b1a

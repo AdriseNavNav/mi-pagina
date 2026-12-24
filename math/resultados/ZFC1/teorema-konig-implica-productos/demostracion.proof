@@ -1,0 +1,61 @@
+# teo:konig-implica-productos
+# Teorema
+theorem teo_konig_implica_productos:
+    (forall A, B: ((fun(A) and fun(B)) and dom(A) = dom(B))
+    and (forall i: i in dom(A) -> dominado_est(val(A, i), val(B, i)))
+    -> dominado_est(suma_fam(A), prod_gen(B))) -> forall A: fun(A)
+    and (forall i: i in dom(A) -> val(A, i) != empty) -> prod_gen(A) != empty
+proof
+  box b1a: assume n1: forall A, B: ((fun(A) and fun(B)) and dom(A) = dom(B))
+      and (forall i: i in dom(A) -> dominado_est(val(A, i), val(B, i)))
+      -> dominado_est(suma_fam(A), prod_gen(B))
+    box b2a: let A
+      box b2b: assume n2: fun(A) and (forall i: i in dom(A) -> val(A, i) != empty)
+        n3: fun(A)                                            by part n2
+        n4: forall i: i in dom(A) -> val(A, i) != empty       by part n2
+        n5: exists O: (fun(O) and dom(O) = dom(A)) and (forall i: i in dom(A) -> val(O, i) = empty)
+            by rewrite aux_desc_termino(A, empty), lema_funcion_de_termino{x, y => y = empty}(A, dom(A))
+        box b6a: let O; assume n6: (fun(O) and dom(O) = dom(A))
+            and (forall i: i in dom(A) -> val(O, i) = empty)
+          n7: fun(O)                                          by part n6
+          n8: dom(O) = dom(A)                                 by part n6
+          n9: forall i: i in dom(A) -> val(O, i) = empty      by part n6
+          box b10a: let i
+            n10: i in dom(A) -> val(O, i) = empty             by n9(i)
+            n11: i in dom(A) -> val(A, i) != empty            by n4(i)
+            box b12a: assume n12: i in dom(O)
+              n13: i in dom(A)                                by rewrite n8, n12
+              n14: val(O, i) = empty                          by apply n10, n13
+              n15: val(A, i) != empty                         by apply n11, n13
+              n16: dominado_est(empty, val(A, i))
+                  by apply lema_vacio_estrictamente_dominado(val(A, i)), n15
+              n17: dominado_est(val(O, i), val(A, i))         by rewrite n14, n16
+            n18: i in dom(O) -> dominado_est(val(O, i), val(A, i))  by intro b12a
+          n19: forall i: i in dom(O) -> dominado_est(val(O, i), val(A, i))  by intro b10a
+          n20: ((fun(O) and fun(A)) and dom(O) = dom(A))
+              and (forall i: i in dom(O) -> dominado_est(val(O, i), val(A, i)))
+              -> dominado_est(suma_fam(O), prod_gen(A))
+              by n1(O, A)
+          n21a: fun(O) and fun(A)                             by both n7, n3
+          n21b: (fun(O) and fun(A)) and dom(O) = dom(A)       by both n21a, n8
+          n21c: ((fun(O) and fun(A)) and dom(O) = dom(A))
+              and (forall i: i in dom(O) -> dominado_est(val(O, i), val(A, i)))
+              by both n21b, n19
+          n21: dominado_est(suma_fam(O), prod_gen(A))         by apply n20, n21c
+          n22: dominado(suma_fam(O), prod_gen(A)) and not equip(suma_fam(O), prod_gen(A))
+              by apply def dominado_est(suma_fam(O), prod_gen(A)), n21
+          box b23a: assume n23: prod_gen(A) = empty
+            n24: dominado(suma_fam(O), prod_gen(A))           by part n22
+            n25: dominado(suma_fam(O), empty)                 by rewrite n23, n24
+            n26: suma_fam(O) = empty                          by apply lema_dominado_por_vacio(suma_fam(O)), n25
+            n27: equip(suma_fam(O), suma_fam(O))              by prop_equipotencia_reflexiva(suma_fam(O))
+            n28a: equip(suma_fam(O), empty)                   by rewrite n26, n27
+            n28: equip(suma_fam(O), prod_gen(A))              by rewrite n23, n28a
+            n29: not equip(suma_fam(O), prod_gen(A))          by part n22
+            n30: false                                        by apply n29, n28
+          n31: prod_gen(A) != empty                           by intro b23a
+        n32: prod_gen(A) != empty                             by obtain n5, b6a
+      n33: fun(A) and (forall i: i in dom(A) -> val(A, i) != empty) -> prod_gen(A) != empty  by intro b2b
+    n34: forall A: fun(A) and (forall i: i in dom(A) -> val(A, i) != empty) -> prod_gen(A) != empty
+        by intro b2a
+qed by intro b1a

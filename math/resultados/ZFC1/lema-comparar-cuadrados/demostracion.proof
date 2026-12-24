@@ -1,0 +1,128 @@
+# lema:comparar-cuadrados
+# Lema
+theorem lema_comparar_cuadrados: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y:
+    (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+    and (tuple(cero_A, y) in menor_A or cero_A = y))
+    and (tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y))) in menor_A
+    or val(por_A, tuple(x, x)) = val(por_A, tuple(y, y))) -> tuple(x, y) in menor_A or x = y
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y
+    box b1b: assume n1:
+        (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and (tuple(cero_A, y) in menor_A or cero_A = y))
+        and (tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y))) in menor_A
+        or val(por_A, tuple(x, x)) = val(por_A, tuple(y, y)))
+      n2: tuple(cero_A, y) in menor_A or cero_A = y           by part n1
+      n3: tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y))) in menor_A
+          or val(por_A, tuple(x, x)) = val(por_A, tuple(y, y))
+          by part n1
+      box b4a: assume n4: tuple(y, x) in menor_A
+        n5a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+        n5b: grupo_ord(A, mas_A, cero_A, menor_A)
+            by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n5a
+        n5c: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+            and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+            by apply def grupo_ord(A, mas_A, cero_A, menor_A), n5b
+        n5d: ord_total(menor_A, A)                            by part n5c
+        n5: tuple(cero_A, x) in menor_A                       by apply aux_tot_tr_md(menor_A, A, cero_A, y, x), n5d, n2, n4
+        n6a: grupo(A, mas_A, cero_A)                          by part n5c
+        n6b: anillo(A, mas_A, por_A, cero_A, uno_A)
+            by apply prop_anord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n5a
+        n6c: tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x))) in menor_A
+            by apply aux_ao_rm(A, mas_A, por_A, cero_A, uno_A, menor_A, y, x, x), n5a, n4, n5
+        n6d: tuple(y, x) in menor_A or y = x                  by either n4
+        n6e: y in A                                           by part n1
+        n6f: x in A                                           by part n1
+        n6g: tuple(val(por_A, tuple(y, y)), val(por_A, tuple(x, y))) in menor_A
+            or val(por_A, tuple(y, y)) = val(por_A, tuple(x, y))
+            by apply aux_ao_rd(A, mas_A, por_A, cero_A, uno_A, menor_A, y, x, y), n5a, n6e, n6f, n6e, n6d,
+                n2
+        n6h: val(por_A, tuple(x, x)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x, x), n6b, n6f, n6f
+        n6i: tuple(val(mas_A, tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x)))),
+            val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y))))) in menor_A
+            by apply aux_go_md(A, mas_A, cero_A, menor_A, val(por_A, tuple(x, x)),
+                val(por_A, tuple(y, x)), val(por_A, tuple(x, x)), val(por_A, tuple(y, y))), n5b, n6h, n6c,
+                n3
+        n6j: val(por_A, tuple(y, y)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, y, y), n6b, n6e, n6e
+        n6k: tuple(val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x)))),
+            val(por_A, tuple(y, y)))),
+            val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y)))),
+            val(por_A, tuple(x, y))))) in menor_A
+            by apply aux_go_md(A, mas_A, cero_A, menor_A, val(por_A, tuple(y, y)),
+                val(mas_A, tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x)))),
+                val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y)))),
+                val(por_A, tuple(x, y))), n5b, n6j, n6i, n6g
+        n6l: val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x)))),
+            val(por_A, tuple(y, y)))) = val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x)))),
+            val(por_A, tuple(y, y))))
+            by refl
+        n6m: val(por_A, tuple(y, x)) = val(por_A, tuple(x, y))
+            by apply aux_an_co(A, mas_A, por_A, cero_A, uno_A, y, x), n6b, n6e, n6f
+        n6n: val(por_A, tuple(x, y)) in A
+            by apply aux_an_cl(A, mas_A, por_A, cero_A, uno_A, x, y), n6b, n6f, n6e
+        n6o: val(mas_A, tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, x)))) = val(mas_A,
+            tuple(val(por_A, tuple(x, x)), val(por_A, tuple(x, y))))
+            by apply aux_gr_co(A, mas_A, cero_A, val(por_A, tuple(x, y)), val(por_A, tuple(x, x))), n6a,
+                n6n, n6h
+        n6p: val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(x, y)))),
+            val(por_A, tuple(y, y)))) = val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y)))),
+            val(por_A, tuple(x, y))))
+            by apply aux_gr_rc(A, mas_A, cero_A, val(por_A, tuple(x, x)), val(por_A, tuple(x, y)),
+                val(por_A, tuple(y, y))), n6a, n6h, n6n, n6j
+        n6q: val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x)))),
+            val(por_A, tuple(y, y)))) = val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, x)))),
+            val(por_A, tuple(y, y))))
+            by rewrite n6m, n6l
+        n6r: val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x)))),
+            val(por_A, tuple(y, y)))) = val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(x, y)))),
+            val(por_A, tuple(y, y))))
+            by rewrite n6o, n6q
+        n6s: val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(y, x)), val(por_A, tuple(x, x)))),
+            val(por_A, tuple(y, y)))) = val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y)))),
+            val(por_A, tuple(x, y))))
+            by rewrite n6p, n6r
+        n6t: tuple(val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y)))),
+            val(por_A, tuple(x, y)))),
+            val(mas_A,
+            tuple(val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y)))),
+            val(por_A, tuple(x, y))))) in menor_A
+            by rewrite n6s, n6k
+        n6: false
+            by apply aux_tot_irr(menor_A, A,
+                val(mas_A,
+                tuple(val(mas_A, tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y)))),
+                val(por_A, tuple(x, y))))), n5d, n6t
+      n7: not tuple(y, x) in menor_A                          by intro b4a
+      n8a: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n8b: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n8a
+      n8c: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+          and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+          by apply def grupo_ord(A, mas_A, cero_A, menor_A), n8b
+      n8d: ord_total(menor_A, A)                              by part n8c
+      n8e: y in A                                             by part n1
+      n8f: x in A                                             by part n1
+      n8: tuple(x, y) in menor_A or x = y                     by apply aux_tot_nm(menor_A, A, y, x), n8d, n8e, n8f, n7
+    n9: (((anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in A) and y in A)
+        and (tuple(cero_A, y) in menor_A or cero_A = y))
+        and (tuple(val(por_A, tuple(x, x)), val(por_A, tuple(y, y))) in menor_A
+        or val(por_A, tuple(x, x)) = val(por_A, tuple(y, y))) -> tuple(x, y) in menor_A or x = y
+        by intro b1b
+qed by intro b1a

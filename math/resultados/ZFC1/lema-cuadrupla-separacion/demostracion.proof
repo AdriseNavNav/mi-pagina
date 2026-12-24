@@ -1,0 +1,78 @@
+# lema:cuadrupla-separacion
+# Lema
+theorem lema_cuadrupla_separacion[P1(_, _, _, _)]: forall a, b, c, d, M, N:
+    tuple(tuple(a, b), tuple(c, d)) in sep{x => exists e, f, g, h: x = tuple(tuple(e, f), tuple(g, h))
+    and P1(e, f, g, h)}(prod(prod(M, N), prod(M, N))) <-> (((a in M and b in N) and c in M) and d in N)
+    and P1(a, b, c, d)
+proof
+  box b1a: let a, b, c, d, M, N
+    n1: tuple(tuple(a, b), tuple(c, d)) in sep{p => exists e, f, g, h: p = tuple(tuple(e, f), tuple(g, h))
+        and P1(e, f, g, h)}(prod(prod(M, N), prod(M, N)))
+        <-> tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))
+        and (exists e, f, g, h: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h))
+        and P1(e, f, g, h))
+        by prop_separacion_elementos{x => exists e, f, g, h: x = tuple(tuple(e, f), tuple(g, h))
+            and P1(e, f, g, h)}(prod(prod(M, N), prod(M, N)), tuple(tuple(a, b), tuple(c, d)))
+    n2: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))
+        <-> ((a in M and b in N) and c in M) and d in N
+        by lema_cuadrupla_en_producto(a, b, c, d, M, N)
+    box b3a: assume n3: exists e, f, g, h:
+        tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h)) and P1(e, f, g, h)
+      box b4a: let e, f, g, h; assume n4:
+          tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h)) and P1(e, f, g, h)
+        n5: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h))  by part n4
+        n6: P1(e, f, g, h)                                    by part n4
+        n7: ((a = e and b = f) and c = g) and d = h
+            by apply lema_cuadrupla_iguales(a, b, c, d, e, f, g, h), n5
+        n8: a = e                                             by part n7
+        n9: b = f                                             by part n7
+        n10: c = g                                            by part n7
+        n11: d = h                                            by part n7
+        n12a: P1(a, f, g, h)                                  by rewrite n8, n6
+        n12b: P1(a, b, g, h)                                  by rewrite n9, n12a
+        n12c: P1(a, b, c, h)                                  by rewrite n10, n12b
+        n12: P1(a, b, c, d)                                   by rewrite n11, n12c
+      n13: P1(a, b, c, d)                                     by obtain n3, b4a
+    box b14a: assume n14: P1(a, b, c, d)
+      n15: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(a, b), tuple(c, d))  by refl
+      n16: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(a, b), tuple(c, d)) and P1(a, b, c, d)
+          by both n15, n14
+      n17: exists e, f, g, h: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h))
+          and P1(e, f, g, h)
+          by witness a, b, c, d for n16
+    n18: (exists e, f, g, h: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h))
+        and P1(e, f, g, h)) <-> P1(a, b, c, d)
+        by iff b3a, b14a
+    box b19a: assume n19a:
+        tuple(tuple(a, b), tuple(c, d)) in sep{p => exists e, f, g, h: p = tuple(tuple(e, f), tuple(g, h))
+        and P1(e, f, g, h)}(prod(prod(M, N), prod(M, N)))
+      n19b: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))
+          and (exists e, f, g, h: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h))
+          and P1(e, f, g, h))
+          by apply n1, n19a
+      n19c: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))  by part n19b
+      n19d: ((a in M and b in N) and c in M) and d in N       by apply n2, n19c
+      n19e: exists e, f, g, h: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h))
+          and P1(e, f, g, h)
+          by part n19b
+      n19f: P1(a, b, c, d)                                    by apply n18, n19e
+      n19g: (((a in M and b in N) and c in M) and d in N) and P1(a, b, c, d)  by both n19d, n19f
+    box b19b: assume n19h: (((a in M and b in N) and c in M) and d in N) and P1(a, b, c, d)
+      n19i: ((a in M and b in N) and c in M) and d in N       by part n19h
+      n19j: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))  by apply n2, n19i
+      n19k: P1(a, b, c, d)                                    by part n19h
+      n19l: exists e, f, g, h: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h))
+          and P1(e, f, g, h)
+          by apply n18, n19k
+      n19m: tuple(tuple(a, b), tuple(c, d)) in prod(prod(M, N), prod(M, N))
+          and (exists e, f, g, h: tuple(tuple(a, b), tuple(c, d)) = tuple(tuple(e, f), tuple(g, h))
+          and P1(e, f, g, h))
+          by both n19j, n19l
+      n19n: tuple(tuple(a, b), tuple(c, d)) in sep{p => exists e, f, g, h:
+          p = tuple(tuple(e, f), tuple(g, h)) and P1(e, f, g, h)}(prod(prod(M, N), prod(M, N)))
+          by apply n1, n19m
+    n19: tuple(tuple(a, b), tuple(c, d)) in sep{p => exists e, f, g, h:
+        p = tuple(tuple(e, f), tuple(g, h)) and P1(e, f, g, h)}(prod(prod(M, N), prod(M, N)))
+        <-> (((a in M and b in N) and c in M) and d in N) and P1(a, b, c, d)
+        by iff b19a, b19b
+qed by intro b1a

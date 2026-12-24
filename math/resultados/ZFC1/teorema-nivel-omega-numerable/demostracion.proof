@@ -1,0 +1,64 @@
+# teo:nivel-omega-numerable
+# Teorema (El conjunto $V_\omega$ es numerable)
+theorem teo_nivel_omega_numerable: equip(niv(omega), omega)
+proof
+  n1: ordinal(omega)                                          by prop_omega_ordinal
+  n2: omega <= omega                                          by aux_ord_refl(omega)
+  n3: dominado(omega, omega)                                  by prop_dominacion_reflexiva(omega)
+  n4a: ordinal(omega) and omega <= omega                      by both n1, n2
+  n4b: (ordinal(omega) and omega <= omega) and dominado(omega, omega)  by both n4a, n3
+  n4: dominado(sep{x => finito(x)}(power(omega)), omega)
+      by apply teo_partes_finitas_ordinal(omega, omega), n4b
+  n5: exists c: app(c, sep{x => finito(x)}(power(omega)), omega) and iny(c)
+      by apply def dominado(sep{x => finito(x)}(power(omega)), omega), n4
+  box b6a: let c; assume n6: app(c, sep{x => finito(x)}(power(omega)), omega) and iny(c)
+    n7: app(c, sep{x => finito(x)}(power(omega)), omega)      by part n6
+    n8: exists F: (fun(F) and dom(F) = niv(omega))
+        and (forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x))))
+        by lema_codigos_hereditarios_existen(c)
+    box b9a: let F; assume n9: (fun(F) and dom(F) = niv(omega))
+        and (forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x))))
+      n10a: app(c, sep{x => finito(x)}(power(omega)), omega)
+          and ((fun(F) and dom(F) = niv(omega))
+          and (forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x)))))
+          by both n7, n9
+      n10: forall x: x in niv(omega) -> val(F, x) in omega
+          by apply lema_codigos_hereditarios_naturales(c, F), n10a
+      n11: fun(F)                                             by part n9
+      n12: dom(F) = niv(omega)                                by part n9
+      n13a: fun(F) and dom(F) = niv(omega)                    by part n9
+      n13: (fun(F) and dom(F) = niv(omega)) and (forall x: x in niv(omega) -> val(F, x) in omega)
+          by both n13a, n10
+      n14: app(F, niv(omega), omega)                          by apply lema_aplicacion_por_valores(F, niv(omega), omega), n13
+      n15a: (app(c, sep{x => finito(x)}(power(omega)), omega) and iny(c))
+          and ((fun(F) and dom(F) = niv(omega))
+          and (forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x)))))
+          by both n6, n9
+      n15: forall x: x in niv(omega) -> forall v: v in niv(omega) and val(F, x) = val(F, v) -> x = v
+          by apply lema_codigos_inyectivos(c, F), n15a
+      box b16a: let x, y
+        box b16b: assume n16: (x in niv(omega) and y in niv(omega)) and val(F, x) = val(F, y)
+          n17: x in niv(omega) -> forall v: v in niv(omega) and val(F, x) = val(F, v) -> x = v  by n15(x)
+          n18a: x in niv(omega)                               by part n16
+          n18: forall v: v in niv(omega) and val(F, x) = val(F, v) -> x = v  by apply n17, n18a
+          n19: y in niv(omega) and val(F, x) = val(F, y) -> x = y  by n18(y)
+          n20a: y in niv(omega)                               by part n16
+          n20b: val(F, x) = val(F, y)                         by part n16
+          n20c: y in niv(omega) and val(F, x) = val(F, y)     by both n20a, n20b
+          n20: x = y                                          by apply n19, n20c
+        n21: (x in niv(omega) and y in niv(omega)) and val(F, x) = val(F, y) -> x = y  by intro b16b
+      n22: forall x, y: (x in niv(omega) and y in niv(omega)) and val(F, x) = val(F, y) -> x = y
+          by intro b16a
+      n23a: app(F, niv(omega), omega)
+          and (forall x, y: (x in niv(omega) and y in niv(omega)) and val(F, x) = val(F, y) -> x = y)
+          by both n14, n22
+      n23: iny(F)                                             by apply lema_inyectiva_de_valores(F, niv(omega), omega), n23a
+      n24: app(F, niv(omega), omega) and iny(F)               by both n14, n23
+      n25: exists f: app(f, niv(omega), omega) and iny(f)     by witness F for n24
+      n26: dominado(niv(omega), omega)                        by apply def dominado(niv(omega), omega), n25
+    n27: dominado(niv(omega), omega)                          by obtain n8, b9a
+  n28: dominado(niv(omega), omega)                            by obtain n5, b6a
+  n29: omega subset niv(omega)                                by apply cor_ordinal_contenido_en_su_nivel(omega), n1
+  n30: dominado(omega, niv(omega))                            by apply prop_inclusion_dominacion(omega, niv(omega)), n29
+  n31a: dominado(niv(omega), omega) and dominado(omega, niv(omega))  by both n28, n30
+qed by apply teo_csb(niv(omega), omega), n31a

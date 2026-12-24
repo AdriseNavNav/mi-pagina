@@ -1,0 +1,50 @@
+# cor:conjunto-ordinales-minimo
+# Corolario
+theorem cor_conjunto_ordinales_minimo: forall X: (forall x: x in X -> ordinal(x)) and X != empty
+    -> exists m: m in X and (forall x: x in X -> m <= x)
+proof
+  box b1a: let X
+    box b1b: assume n1: (forall x: x in X -> ordinal(x)) and X != empty
+      n2: forall x: x in X -> ordinal(x)                      by part n1
+      n3: X != empty                                          by part n1
+      n4: exists z: z in X                                    by apply prop_no_vacio(X), n3
+      box b5a: let z; assume n5: z in X
+        n6: z in X -> ordinal(z)                              by n2(z)
+        n7a: ordinal(z)                                       by apply n6, n5
+        n7: ordinal(z) and z in X                             by both n7a, n5
+        n8: exists alpha: ordinal(alpha) and alpha in X       by witness z for n7
+      n9: exists alpha: ordinal(alpha) and alpha in X         by obtain n4, b5a
+      n10: exists alpha: (ordinal(alpha) and alpha in X) and (forall beta: beta in alpha -> not beta in X)
+          by apply teo_minimo_ordinales{x => x in X}, n9
+      box b11a: let m; assume n11: (ordinal(m) and m in X) and (forall beta: beta in m -> not beta in X)
+        n12: forall beta: beta in m -> not beta in X          by part n11
+        box b13a: let x
+          box b13b: assume n13: x in X
+            n14: x in X -> ordinal(x)                         by n2(x)
+            n15: x in m -> not x in X                         by n12(x)
+            n16a: ordinal(m)                                  by part n11
+            n16b: ordinal(x)                                  by apply n14, n13
+            n16: ordinal(m) and ordinal(x)                    by both n16a, n16b
+            n17: (m in x or m = x) or x in m                  by apply teo_tricotomia_ordinales(m, x), n16
+            n18: m < x <-> m in x                             by def <(m, x)
+            n19: m <= x <-> m < x or m = x                    by def <=(m, x)
+            box b20a: assume n20a: m in x
+              n20b: m < x                                     by apply n18, n20a
+              n20c: m < x or m = x                            by either n20b
+            box b20b: assume n20d: m = x
+              n20e: m < x or m = x                            by either n20d
+            box b20c: assume n20f: x in m
+              n20g: false                                     by apply n15, n20f, n13
+              n20h: m < x or m = x                            by absurd n20g
+            n20i: m < x or m = x                              by cases n17, b20a, b20b, b20c
+            n20: m <= x                                       by apply n19, n20i
+          n21: x in X -> m <= x                               by intro b13b
+        n22: forall x: x in X -> m <= x                       by intro b13a
+        n23a: m in X                                          by part n11
+        n23: m in X and (forall x: x in X -> m <= x)          by both n23a, n22
+        n24: exists m: m in X and (forall x: x in X -> m <= x)  by witness m for n23
+      n25: exists m: m in X and (forall x: x in X -> m <= x)  by obtain n10, b11a
+    n26: (forall x: x in X -> ordinal(x)) and X != empty -> exists m: m in X
+        and (forall x: x in X -> m <= x)
+        by intro b1b
+qed by intro b1a

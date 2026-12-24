@@ -1,0 +1,51 @@
+# prop:producto-finita-coincide
+# Proposición
+theorem prop_producto_finita_coincide: forall A, mas_A, por_A, cero_A, uno_A, s, t, n:
+    (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(s, omega, A)) and app(t, omega, A)) and n in omega)
+    and (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+    -> prod_fin(A, por_A, uno_A, s, n) = prod_fin(A, por_A, uno_A, t, n)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, s, t, n
+    box b1b: assume n1:
+        (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(s, omega, A)) and app(t, omega, A))
+        and n in omega) and (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n2b: app(por_A, prod(A, A), A)                          by apply prop_anillo_operacion(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2c: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n2a
+      n2d: uno_A in A                                         by part n2c
+      n2e: app(por_A, prod(A, A), A) and uno_A in A           by both n2b, n2d
+      n2f: app(s, omega, A)                                   by part n1
+      n2: (app(por_A, prod(A, A), A) and uno_A in A) and app(s, omega, A)  by both n2e, n2f
+      n3a: app(t, omega, A)                                   by part n1
+      n3: (app(por_A, prod(A, A), A) and uno_A in A) and app(t, omega, A)  by both n2e, n3a
+      n4a: ((app(por_A, prod(A, A), A) and uno_A in A) and app(s, omega, A))
+          and ((app(por_A, prod(A, A), A) and uno_A in A) and app(t, omega, A))
+          by both n2, n3
+      n4: forall n: n in omega -> (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+          -> iterada(A, por_A, uno_A, s, n) = iterada(A, por_A, uno_A, t, n)
+          by apply prop_iterada_coincide(por_A, A, uno_A, s, t), n4a
+      n5: n in omega -> (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+          -> iterada(A, por_A, uno_A, s, n) = iterada(A, por_A, uno_A, t, n)
+          by n4(n)
+      n6a: forall k: k in omega -> k < n -> val(s, k) = val(t, k)  by part n1
+      n6b: n in omega                                         by part n1
+      n6: iterada(A, por_A, uno_A, s, n) = iterada(A, por_A, uno_A, t, n)  by apply n5, n6b, n6a
+      n7a: prod_fin(A, por_A, uno_A, s, n) = iterada(A, por_A, uno_A, t, n)
+          by rewrite def prod_fin(A, por_A, uno_A, s, n), n6
+      n7: prod_fin(A, por_A, uno_A, s, n) = prod_fin(A, por_A, uno_A, t, n)
+          by rewrite def prod_fin(A, por_A, uno_A, t, n), n7a
+    n8: (((anillo(A, mas_A, por_A, cero_A, uno_A) and app(s, omega, A)) and app(t, omega, A))
+        and n in omega) and (forall k: k in omega -> k < n -> val(s, k) = val(t, k))
+        -> prod_fin(A, por_A, uno_A, s, n) = prod_fin(A, por_A, uno_A, t, n)
+        by intro b1b
+qed by intro b1a

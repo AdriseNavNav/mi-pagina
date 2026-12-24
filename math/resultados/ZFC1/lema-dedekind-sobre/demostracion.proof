@@ -1,0 +1,61 @@
+# lema:dedekind-sobre
+# Lema
+theorem lema_dedekind_sobre: forall N, e, s, f: peano(N, e, s)
+    and ((app(f, omega, N) and val(f, 0) = e)
+    and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))) -> im(f) = N
+proof
+  box b1a: let N, e, s, f
+    box b1b: assume n1: peano(N, e, s)
+        and ((app(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))))
+      n2: peano(N, e, s)                                      by part n1
+      n3: (app(f, omega, N) and val(f, 0) = e)
+          and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))
+          by part n1
+      n4: (((e in N and app(s, N, N)) and iny(s)) and not e in im(s))
+          and (forall X: (X subset N and e in X) and (forall x: x in X -> val(s, x) in X) -> X = N)
+          by apply def peano(N, e, s), n2
+      n5: forall X: (X subset N and e in X) and (forall x: x in X -> val(s, x) in X) -> X = N  by part n4
+      n6: app(f, omega, N)                                    by part n1
+      n7: val(f, 0) = e                                       by part n1
+      n8: forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n))  by part n1
+      n9: (fun(f) and dom(f) = omega) and im(f) subset N      by apply def app(f, omega, N), n6
+      n10: fun(f)                                             by part n9
+      n11: dom(f) = omega                                     by part n9
+      n12: im(f) subset N                                     by part n9
+      n13: 0 in omega                                         by prop_cero_en_omega
+      n14: 0 in dom(f)                                        by rewrite n11, n13
+      n15a: fun(f) and 0 in dom(f)                            by both n10, n14
+      n15: val(f, 0) in im(f)                                 by apply prop_valor_en_imagen(f, 0), n15a
+      n16: e in im(f)                                         by rewrite n7, n15
+      box b17a: let x
+        box b17b: assume n17: x in im(f)
+          n18: x in im(f) <-> exists n: n in dom(f) and x = val(f, n)
+              by apply prop_imagen_funcion_elementos(f, x), n10
+          n19: exists n: n in dom(f) and x = val(f, n)        by apply n18, n17
+          box b20a: let n; assume n20: n in dom(f) and x = val(f, n)
+            n21: n in dom(f)                                  by part n20
+            n22: x = val(f, n)                                by part n20
+            n23: n in omega                                   by rewrite n11, n21
+            n24: suc(n) in omega                              by apply prop_sucesor_en_omega(n), n23
+            n25: suc(n) in dom(f)                             by rewrite n11, n24
+            n26a: fun(f) and suc(n) in dom(f)                 by both n10, n25
+            n26: val(f, suc(n)) in im(f)                      by apply prop_valor_en_imagen(f, suc(n)), n26a
+            n27: n in omega -> val(f, suc(n)) = val(s, val(f, n))  by n8(n)
+            n28: val(f, suc(n)) = val(s, val(f, n))           by apply n27, n23
+            n29: val(s, val(f, n)) in im(f)                   by rewrite n28, n26
+            n30: val(s, x) in im(f)                           by rewrite n22, n29
+          n31: val(s, x) in im(f)                             by obtain n19, b20a
+        n32: x in im(f) -> val(s, x) in im(f)                 by intro b17b
+      n33: forall x: x in im(f) -> val(s, x) in im(f)         by intro b17a
+      n34: (im(f) subset N and e in im(f)) and (forall x: x in im(f) -> val(s, x) in im(f)) -> im(f) = N
+          by n5(im(f))
+      n35a: im(f) subset N and e in im(f)                     by both n12, n16
+      n35: (im(f) subset N and e in im(f)) and (forall x: x in im(f) -> val(s, x) in im(f))
+          by both n35a, n33
+      n36: im(f) = N                                          by apply n34, n35
+    n37: peano(N, e, s)
+        and ((app(f, omega, N) and val(f, 0) = e)
+        and (forall n: n in omega -> val(f, suc(n)) = val(s, val(f, n)))) -> im(f) = N
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,73 @@
+# lema:codigos-hereditarios-naturales
+# Lema
+theorem lema_codigos_hereditarios_naturales: forall c, F: app(c, sep{x => finito(x)}(power(omega)), omega)
+    and ((fun(F) and dom(F) = niv(omega))
+    and (forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x))))) -> forall x: x in niv(omega)
+    -> val(F, x) in omega
+proof
+  box b1a: let c, F
+    box b1b: assume n1: app(c, sep{x => finito(x)}(power(omega)), omega)
+        and ((fun(F) and dom(F) = niv(omega))
+        and (forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x)))))
+      n2: app(c, sep{x => finito(x)}(power(omega)), omega)    by part n1
+      n3: (fun(F) and dom(F) = niv(omega))
+          and (forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x))))
+          by part n1
+      n4: forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x)))  by part n1
+      n5: ordinal(omega)                                      by prop_omega_ordinal
+      n6: trans(niv(omega))                                   by apply teo_niveles_transitivos(omega), n5
+      box b7a: let x
+        box b7b: assume n7: bien_fundado(x) and (forall y: y in x -> y in niv(omega) -> val(F, y) in omega)
+          n8: forall y: y in x -> y in niv(omega) -> val(F, y) in omega  by part n7
+          box b9a: assume n9: x in niv(omega)
+            box b10a: let y
+              box b10b: assume n10: y in x
+                n11a: trans(niv(omega)) and x in niv(omega)   by both n6, n9
+                n11b: (trans(niv(omega)) and x in niv(omega)) and y in x  by both n11a, n10
+                n11: y in niv(omega)                          by apply lema_transitivo_elemento(niv(omega), x, y), n11b
+                n12: y in x -> y in niv(omega) -> val(F, y) in omega  by n8(y)
+                n13: val(F, y) in omega                       by apply n12, n10, n11
+              n14: y in x -> val(F, y) in omega               by intro b10b
+            n15: forall y: y in x -> val(F, y) in omega       by intro b10a
+            n16a: ((fun(F) and dom(F) = niv(omega))
+                and (forall x': x' in niv(omega) -> val(F, x') = val(c, im(restr(F, x')))))
+                and x in niv(omega)
+                by both n3, n9
+            n16b: (((fun(F) and dom(F) = niv(omega))
+                and (forall x': x' in niv(omega) -> val(F, x') = val(c, im(restr(F, x')))))
+                and x in niv(omega)) and (forall y: y in x -> val(F, y) in omega)
+                by both n16a, n15
+            n16: im(restr(F, x)) in sep{x => finito(x)}(power(omega))
+                by apply lema_codigos_hereditarios_imagen(F, c, x), n16b
+            n17a: app(c, sep{x => finito(x)}(power(omega)), omega)
+                and im(restr(F, x)) in sep{x => finito(x)}(power(omega))
+                by both n2, n16
+            n17: val(c, im(restr(F, x))) in omega
+                by apply prop_aplicacion_valor(c, sep{x => finito(x)}(power(omega)), omega,
+                    im(restr(F, x))), n17a
+            n18: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x)))  by n4(x)
+            n19: val(F, x) = val(c, im(restr(F, x)))          by apply n18, n9
+            n20: val(F, x) in omega                           by rewrite n19, n17
+          n21: x in niv(omega) -> val(F, x) in omega          by intro b9a
+        n22: bien_fundado(x) and (forall y: y in x -> y in niv(omega) -> val(F, y) in omega)
+            -> x in niv(omega) -> val(F, x) in omega
+            by intro b7b
+      n23: forall x: bien_fundado(x) and (forall y: y in x -> y in niv(omega) -> val(F, y) in omega)
+          -> x in niv(omega) -> val(F, x) in omega
+          by intro b7a
+      n24: forall x: bien_fundado(x) -> x in niv(omega) -> val(F, x) in omega
+          by apply teo_induccion_bien_fundados{x => x in niv(omega) -> val(F, x) in omega}, n23
+      box b25a: let x
+        box b25b: assume n25: x in niv(omega)
+          n26: bien_fundado(x) and rango(x) in omega          by apply teo_nivel_por_rango(omega, x), n5, n25
+          n27: bien_fundado(x) -> x in niv(omega) -> val(F, x) in omega  by n24(x)
+          n28a: bien_fundado(x)                               by part n26
+          n28: val(F, x) in omega                             by apply n27, n28a, n25
+        n29: x in niv(omega) -> val(F, x) in omega            by intro b25b
+      n30: forall x: x in niv(omega) -> val(F, x) in omega    by intro b25a
+    n31: app(c, sep{x => finito(x)}(power(omega)), omega)
+        and ((fun(F) and dom(F) = niv(omega))
+        and (forall x: x in niv(omega) -> val(F, x) = val(c, im(restr(F, x))))) -> forall x:
+        x in niv(omega) -> val(F, x) in omega
+        by intro b1b
+qed by intro b1a

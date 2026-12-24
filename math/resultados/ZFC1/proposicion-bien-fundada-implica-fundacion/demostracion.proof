@@ -1,0 +1,36 @@
+# prop:bien-fundada-implica-fundacion
+# Proposición
+theorem prop_bien_fundada_implica_fundacion: forall A: bien_fundada(pert(A), A) -> (exists q: q in A)
+    -> exists y: y in A and not (exists z: z in y and z in A)
+proof
+  box b1a: let A
+    box b1b: assume n1: bien_fundada(pert(A), A)
+      box b2a: assume n2: exists x: x in A
+        n3: A subset A                                        by prop_inclusion_reflexiva(A)
+        n4: A != empty                                        by apply prop_no_vacio(A), n2
+        n5a: bien_fundada(pert(A), A) and A subset A          by both n1, n3
+        n5b: (bien_fundada(pert(A), A) and A subset A) and A != empty  by both n5a, n4
+        n5: exists m: m in A and (forall x: x in A -> not tuple(x, m) in pert(A))
+            by apply prop_bien_fundada_minimal(pert(A), A, A), n5b
+        box b6a: let m; assume n6: m in A and (forall x: x in A -> not tuple(x, m) in pert(A))
+          n7: m in A                                          by part n6
+          n8: forall x: x in A -> not tuple(x, m) in pert(A)  by part n6
+          box b9a: assume n9: exists y: y in m and y in A
+            box b10a: let y; assume n10: y in m and y in A
+              n11a: y in A                                    by part n10
+              n11b: y in A and m in A                         by both n11a, n7
+              n11c: y in m                                    by part n10
+              n11: (y in A and m in A) and y in m             by both n11b, n11c
+              n12: tuple(y, m) in pert(A)                     by apply prop_pertenencia_par(y, m, A), n11
+              n13: y in A -> not tuple(y, m) in pert(A)       by n8(y)
+              n14: false                                      by apply n13, n11a, n12
+            n15: false                                        by obtain n9, b10a
+          n16: not (exists y: y in m and y in A)              by intro b9a
+          n17: m in A and not (exists y: y in m and y in A)   by both n7, n16
+          n18: exists x: x in A and not (exists y: y in x and y in A)  by witness m for n17
+        n19: exists x: x in A and not (exists y: y in x and y in A)  by obtain n5, b6a
+      n20: (exists x: x in A) -> exists x: x in A and not (exists y: y in x and y in A)  by intro b2a
+    n21: bien_fundada(pert(A), A) -> (exists x: x in A) -> exists x: x in A
+        and not (exists y: y in x and y in A)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,55 @@
+# lema:union-disjunta-par
+# Lema
+theorem lema_union_disjunta_par: forall a, i, A, B: tuple(a, i) in uniondis(A, B) <-> a in A and i = 0
+    or a in B and i = 1
+proof
+  box b1a: let a, i, A, B
+    n1: uniondis(A, B) = (prod(A, pair(0, 0)) cup prod(B, pair(1, 1)))  by def uniondis(A, B)
+    n2: tuple(a, i) in (prod(A, pair(0, 0)) cup prod(B, pair(1, 1)))
+        <-> tuple(a, i) in prod(A, pair(0, 0)) or tuple(a, i) in prod(B, pair(1, 1))
+        by prop_union_elementos(prod(A, pair(0, 0)), prod(B, pair(1, 1)), tuple(a, i))
+    n3: tuple(a, i) in prod(A, pair(0, 0)) <-> a in A and i in pair(0, 0)
+        by prop_par_en_producto(A, pair(0, 0), a, i)
+    n4: tuple(a, i) in prod(B, pair(1, 1)) <-> a in B and i in pair(1, 1)
+        by prop_par_en_producto(B, pair(1, 1), a, i)
+    n5: i in pair(0, 0) <-> i = 0                             by prop_unitario_elementos(0, i)
+    n6: i in pair(1, 1) <-> i = 1                             by prop_unitario_elementos(1, i)
+    box b7a: assume n7a: tuple(a, i) in (prod(A, pair(0, 0)) cup prod(B, pair(1, 1)))
+      n7b: tuple(a, i) in prod(A, pair(0, 0)) or tuple(a, i) in prod(B, pair(1, 1))  by apply n2, n7a
+      box b7b: assume n7c: tuple(a, i) in prod(A, pair(0, 0))
+        n7d: a in A and i in pair(0, 0)                       by apply n3, n7c
+        n7e: a in A                                           by part n7d
+        n7f: i in pair(0, 0)                                  by part n7d
+        n7g: i = 0                                            by apply n5, n7f
+        n7h: a in A and i = 0                                 by both n7e, n7g
+        n7i: a in A and i = 0 or a in B and i = 1             by either n7h
+      box b7c: assume n7j: tuple(a, i) in prod(B, pair(1, 1))
+        n7k: a in B and i in pair(1, 1)                       by apply n4, n7j
+        n7l: a in B                                           by part n7k
+        n7m: i in pair(1, 1)                                  by part n7k
+        n7n: i = 1                                            by apply n6, n7m
+        n7o: a in B and i = 1                                 by both n7l, n7n
+        n7p: a in A and i = 0 or a in B and i = 1             by either n7o
+      n7q: a in A and i = 0 or a in B and i = 1               by cases n7b, b7b, b7c
+    box b7d: assume n7r: a in A and i = 0 or a in B and i = 1
+      box b7e: assume n7s: a in A and i = 0
+        n7t: a in A                                           by part n7s
+        n7u: i = 0                                            by part n7s
+        n7v: i in pair(0, 0)                                  by apply n5, n7u
+        n7w: a in A and i in pair(0, 0)                       by both n7t, n7v
+        n7x: tuple(a, i) in prod(A, pair(0, 0))               by apply n3, n7w
+        n7y: tuple(a, i) in prod(A, pair(0, 0)) or tuple(a, i) in prod(B, pair(1, 1))  by either n7x
+      box b7f: assume n7z: a in B and i = 1
+        n7aa: a in B                                          by part n7z
+        n7ab: i = 1                                           by part n7z
+        n7ac: i in pair(1, 1)                                 by apply n6, n7ab
+        n7ad: a in B and i in pair(1, 1)                      by both n7aa, n7ac
+        n7ae: tuple(a, i) in prod(B, pair(1, 1))              by apply n4, n7ad
+        n7af: tuple(a, i) in prod(A, pair(0, 0)) or tuple(a, i) in prod(B, pair(1, 1))  by either n7ae
+      n7ag: tuple(a, i) in prod(A, pair(0, 0)) or tuple(a, i) in prod(B, pair(1, 1))  by cases n7r, b7e, b7f
+      n7ah: tuple(a, i) in (prod(A, pair(0, 0)) cup prod(B, pair(1, 1)))  by apply n2, n7ag
+    n7: tuple(a, i) in (prod(A, pair(0, 0)) cup prod(B, pair(1, 1))) <-> a in A and i = 0 or a in B
+        and i = 1
+        by iff b7a, b7d
+    n8: tuple(a, i) in uniondis(A, B) <-> a in A and i = 0 or a in B and i = 1  by rewrite n1, n7
+qed by intro b1a

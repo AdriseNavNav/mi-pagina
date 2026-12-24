@@ -1,0 +1,36 @@
+# lema:incompatibles-difieren
+# Lema
+theorem lema_incompatibles_difieren: forall p, I, q: (p in fun_fin(I) and q in fun_fin(I))
+    and not compatibles(p, q, ord_inv(fun_fin(I))) -> exists i, k, l:
+    (tuple(i, k) in p and tuple(i, l) in q) and k != l
+proof
+  box b1a: let p, I, q
+    box b1b: assume n1: (p in fun_fin(I) and q in fun_fin(I)) and not compatibles(p, q, ord_inv(fun_fin(I)))
+      box b2a: assume n2: not (exists i, k, l: (tuple(i, k) in p and tuple(i, l) in q) and k != l)
+        box b3a: let i, k, l
+          box b3b: assume n3: tuple(i, k) in p and tuple(i, l) in q
+            box b4a: assume n4: k != l
+              n5: (tuple(i, k) in p and tuple(i, l) in q) and k != l  by both n3, n4
+              n6: exists i, k, l: (tuple(i, k) in p and tuple(i, l) in q) and k != l
+                  by witness i, k, l for n5
+              n7: false                                       by apply n2, n6
+            n8: k = l                                         by contradiction b4a
+          n9: tuple(i, k) in p and tuple(i, l) in q -> k = l  by intro b3b
+        n10: forall i, k, l: tuple(i, k) in p and tuple(i, l) in q -> k = l  by intro b3a
+        n11a: p in fun_fin(I) and q in fun_fin(I)             by part n1
+        n11: (p in fun_fin(I) and q in fun_fin(I))
+            and (forall i, k, l: tuple(i, k) in p and tuple(i, l) in q -> k = l)
+            by both n11a, n10
+        n12: (p cup q) in fun_fin(I)                          by apply lema_union_de_condiciones(p, I, q), n11
+        n13: (p in fun_fin(I) and q in fun_fin(I)) and (p cup q) in fun_fin(I)  by both n11a, n12
+        n14: tuple(p cup q, p) in ord_inv(fun_fin(I)) and tuple(p cup q, q) in ord_inv(fun_fin(I))
+            by apply lema_union_bajo_condiciones(p, I, q), n13
+        n15: compatibles(p, q, ord_inv(fun_fin(I)))
+            by apply lema_compatibles_por_cota(p cup q, p, ord_inv(fun_fin(I)), q), n14
+        n16a: not compatibles(p, q, ord_inv(fun_fin(I)))      by part n1
+        n16: false                                            by apply n16a, n15
+      n17: exists i, k, l: (tuple(i, k) in p and tuple(i, l) in q) and k != l  by contradiction b2a
+    n18: (p in fun_fin(I) and q in fun_fin(I)) and not compatibles(p, q, ord_inv(fun_fin(I))) -> exists i,
+        k, l: (tuple(i, k) in p and tuple(i, l) in q) and k != l
+        by intro b1b
+qed by intro b1a

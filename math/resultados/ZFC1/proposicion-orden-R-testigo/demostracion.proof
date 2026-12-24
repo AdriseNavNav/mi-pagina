@@ -1,0 +1,45 @@
+# prop:orden-R-testigo
+# Proposición
+theorem prop_orden_R_testigo: forall x, y: x in RR and y in RR
+    -> (tuple(x, y) in menor_RR <-> exists a: a in y and not a in x)
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x in RR and y in RR
+      n2: tuple(x, y) in menor_RR <-> (x in RR and y in RR) and (x subset y and x != y)
+          by lema_orden_R_par(x, y)
+      n3: x subset y or y subset x                            by apply lema_reales_comparables(x, y), n1
+      n4: not y subset x <-> exists q: q in y and not q in x  by lema_no_inclusion(y, x)
+      box b5a: assume n5: x subset y and y subset x
+        n6: x = y                                             by apply teo_doble_inclusion(x, y), n5
+      n7: x subset y and y subset x -> x = y                  by intro b5a
+      box b8a: assume n8: x = y
+        n9: x subset x                                        by prop_inclusion_reflexiva(x)
+        n10: y subset x                                       by rewrite n8, n9
+      n11: x = y -> y subset x                                by intro b8a
+      box b12a: assume n12a: tuple(x, y) in menor_RR
+        box b12b: assume n12b: y subset x
+          n12c: (x in RR and y in RR) and (x subset y and x != y)  by apply n2, n12a
+          n12d: x subset y                                    by part n12c
+          n12e: x subset y and y subset x                     by both n12d, n12b
+          n12f: x = y                                         by apply n7, n12e
+          n12g: x != y                                        by part n12c
+          n12h: false                                         by apply n12g, n12f
+        n12i: not y subset x                                  by intro b12b
+        n12j: exists q: q in y and not q in x                 by apply n4, n12i
+      box b12c: assume n12k: exists q: q in y and not q in x
+        n12l: not y subset x                                  by apply n4, n12k
+        box b12d: assume n12m: x subset y
+        box b12e: assume n12n: y subset x
+          n12o: false                                         by apply n12l, n12n
+          n12p: x subset y                                    by absurd n12o
+        n12q: x subset y                                      by cases n3, b12d, b12e
+        box b12f: assume n12r: x = y
+          n12s: y subset x                                    by apply n11, n12r
+          n12t: false                                         by apply n12l, n12s
+        n12u: x != y                                          by intro b12f
+        n12v: x subset y and x != y                           by both n12q, n12u
+        n12w: (x in RR and y in RR) and (x subset y and x != y)  by both n1, n12v
+        n12x: tuple(x, y) in menor_RR                         by apply n2, n12w
+      n12: tuple(x, y) in menor_RR <-> exists q: q in y and not q in x  by iff b12a, b12c
+    n13: x in RR and y in RR -> (tuple(x, y) in menor_RR <-> exists q: q in y and not q in x)  by intro b1b
+qed by intro b1a

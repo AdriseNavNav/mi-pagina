@@ -1,0 +1,308 @@
+# lema:isomorfismo-finito-ida
+# Lema (Paso de ida)
+theorem lema_isomorfismo_finito_ida: forall R, A, Q, B, p, a:
+    ((ord_total(R, A) and ord_denso(Q, B))
+    and ((p subset prod(A, B) and finito(im(p)))
+    and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+    -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and a in A -> exists b: b in B
+    and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+    and (tuple(a, x) in R <-> tuple(b, y) in Q))
+proof
+  box b1a: let R, A, Q, B, p, a
+    box b1b: assume n1:
+        ((ord_total(R, A) and ord_denso(Q, B))
+        and ((p subset prod(A, B) and finito(im(p)))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and a in A
+      n2: ord_total(R, A)                                     by part n1
+      n3: ord_denso(Q, B)                                     by part n1
+      n4: ord_total(Q, B)                                     by apply lema_denso_total(Q, B), n3
+      n5: p subset prod(A, B)                                 by part n1
+      n6: finito(im(p))                                       by part n1
+      n7: forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by part n1
+      n8: a in A                                              by part n1
+      n9: im(p) subset B                                      by apply lema_imagen_en_producto(p, A, B), n5
+      n10: forall q: q in p -> q in prod(A, B)                by apply def subset(p, prod(A, B)), n5
+      n11: a in dom(p) or not a in dom(p)                     by ej_tercio_excluso{a in dom(p)}
+      box b12a: assume n12: a in dom(p)
+        n13: exists b: tuple(a, b) in p                       by apply prop_dominio_elementos(p, a), n12
+        box b14a: let b; assume n14: tuple(a, b) in p
+          n15: tuple(a, b) in p -> tuple(a, b) in prod(A, B)  by n10(tuple(a, b))
+          n16: tuple(a, b) in prod(A, B)                      by apply n15, n14
+          n17: a in A and b in B                              by apply prop_par_en_producto(A, B, a, b), n16
+          n18: b in B                                         by part n17
+          box b19a: let c, d
+            n19: tuple(c, d) in p and tuple(a, b) in p -> (tuple(c, a) in R <-> tuple(d, b) in Q)
+                by n7(c, d, a, b)
+            n20: tuple(a, b) in p and tuple(c, d) in p -> (tuple(a, c) in R <-> tuple(b, d) in Q)
+                by n7(a, b, c, d)
+            box b21a: assume n21a: tuple(c, d) in p
+              n21b: tuple(c, d) in p and tuple(a, b) in p     by both n21a, n14
+              n21c: tuple(c, a) in R <-> tuple(d, b) in Q     by apply n19, n21b
+              n21d: tuple(a, b) in p and tuple(c, d) in p     by both n14, n21a
+              n21e: tuple(a, c) in R <-> tuple(b, d) in Q     by apply n20, n21d
+              n21f: (tuple(c, a) in R <-> tuple(d, b) in Q) and (tuple(a, c) in R <-> tuple(b, d) in Q)
+                  by both n21c, n21e
+            n21: tuple(c, d) in p -> (tuple(c, a) in R <-> tuple(d, b) in Q)
+                and (tuple(a, c) in R <-> tuple(b, d) in Q)
+                by intro b21a
+          n22: forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+              and (tuple(a, x) in R <-> tuple(b, y) in Q)
+              by intro b19a
+          n23: b in B and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+              and (tuple(a, x) in R <-> tuple(b, y) in Q))
+              by both n18, n22
+          n24: exists b: b in B
+              and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+              and (tuple(a, x) in R <-> tuple(b, y) in Q))
+              by witness b for n23
+        n25: exists b: b in B
+            and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+            and (tuple(a, x) in R <-> tuple(b, y) in Q))
+            by obtain n13, b14a
+      box b26a: assume n26: not a in dom(p)
+        box b27a: let z
+          n27: z in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) <-> z in im(p)
+              and (exists c: tuple(c, z) in p and tuple(c, a) in R)
+              by prop_separacion_elementos{x => exists c: tuple(c, x) in p and tuple(c, a) in R}(im(p), z)
+          box b28a: assume n28a: z in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p))
+            n28b: z in im(p) and (exists c: tuple(c, z) in p and tuple(c, a) in R)  by apply n27, n28a
+            n28c: z in im(p)                                  by part n28b
+          n28: z in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) -> z in im(p)
+              by intro b28a
+        n29: forall z: z in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) -> z in im(p)
+            by intro b27a
+        n30: sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) subset im(p)
+            by apply def subset(sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)), im(p)),
+                n29
+        box b31a: let z
+          n31: z in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) <-> z in im(p)
+              and (exists c: tuple(c, z) in p and tuple(a, c) in R)
+              by prop_separacion_elementos{x => exists c: tuple(c, x) in p and tuple(a, c) in R}(im(p), z)
+          box b32a: assume n32a: z in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p))
+            n32b: z in im(p) and (exists c: tuple(c, z) in p and tuple(a, c) in R)  by apply n31, n32a
+            n32c: z in im(p)                                  by part n32b
+          n32: z in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) -> z in im(p)
+              by intro b32a
+        n33: forall z: z in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) -> z in im(p)
+            by intro b31a
+        n34: sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) subset im(p)
+            by apply def subset(sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)), im(p)),
+                n33
+        n35a: finito(im(p))
+            and sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) subset im(p)
+            by both n6, n30
+        n35: finito(sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)))
+            by apply cor_subconjunto_finito(im(p),
+                sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p))), n35a
+        n36a: finito(im(p))
+            and sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) subset im(p)
+            by both n6, n34
+        n36: finito(sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)))
+            by apply cor_subconjunto_finito(im(p),
+                sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p))), n36a
+        n37a: sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) subset im(p)
+            and im(p) subset B
+            by both n30, n9
+        n37: sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) subset B
+            by apply prop_inclusion_transitiva(sep{y => exists c: tuple(c, y) in p
+                and tuple(c, a) in R}(im(p)), im(p), B), n37a
+        n38a: sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) subset im(p)
+            and im(p) subset B
+            by both n34, n9
+        n38: sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) subset B
+            by apply prop_inclusion_transitiva(sep{y => exists c: tuple(c, y) in p
+                and tuple(a, c) in R}(im(p)), im(p), B), n38a
+        box b39a: let x, y
+          box b39b: assume n39: x in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p))
+              and y in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p))
+            n40: x in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p))  by part n39
+            n41: y in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p))  by part n39
+            n42: x in im(p) and (exists c: tuple(c, x) in p and tuple(c, a) in R)
+                by apply prop_separacion_elementos{x => exists c: tuple(c, x) in p
+                    and tuple(c, a) in R}(im(p), x), n40
+            n43: y in im(p) and (exists c: tuple(c, y) in p and tuple(a, c) in R)
+                by apply prop_separacion_elementos{x => exists c: tuple(c, x) in p
+                    and tuple(a, c) in R}(im(p), y), n41
+            n44: exists c: tuple(c, x) in p and tuple(c, a) in R  by part n42
+            n45: exists c: tuple(c, y) in p and tuple(a, c) in R  by part n43
+            box b46a: let c; assume n46: tuple(c, x) in p and tuple(c, a) in R
+              box b47a: let d; assume n47: tuple(d, y) in p and tuple(a, d) in R
+                n48: tuple(c, a) in R                         by part n46
+                n49: tuple(a, d) in R                         by part n47
+                n50a: ord_total(R, A) and tuple(c, a) in R    by both n2, n48
+                n50b: (ord_total(R, A) and tuple(c, a) in R) and tuple(a, d) in R  by both n50a, n49
+                n50: tuple(c, d) in R                         by apply lema_orden_total_transitivo(R, A, c, a, d), n50b
+                n51: tuple(c, x) in p and tuple(d, y) in p -> (tuple(c, d) in R <-> tuple(x, y) in Q)
+                    by n7(c, x, d, y)
+                n52a: tuple(c, x) in p                        by part n46
+                n52b: tuple(d, y) in p                        by part n47
+                n52c: tuple(c, x) in p and tuple(d, y) in p   by both n52a, n52b
+                n52: tuple(x, y) in Q                         by apply n51, n52c, n50
+              n53: tuple(x, y) in Q                           by obtain n45, b47a
+            n54: tuple(x, y) in Q                             by obtain n44, b46a
+          n55: x in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p))
+              and y in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) -> tuple(x, y) in Q
+              by intro b39b
+        n56: forall x, y: x in sep{y' => exists c: tuple(c, y') in p and tuple(c, a) in R}(im(p))
+            and y in sep{y' => exists c: tuple(c, y') in p and tuple(a, c) in R}(im(p)) -> tuple(x, y) in Q
+            by intro b39a
+        n57a: finito(sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)))
+            and sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) subset B
+            by both n35, n37
+        n57b: ord_denso(Q, B)
+            and (finito(sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)))
+            and sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) subset B)
+            by both n3, n57a
+        n57c: finito(sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)))
+            and sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) subset B
+            by both n36, n38
+        n57d: (ord_denso(Q, B)
+            and (finito(sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)))
+            and sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) subset B))
+            and (finito(sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)))
+            and sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) subset B)
+            by both n57b, n57c
+        n57e: ((ord_denso(Q, B)
+            and (finito(sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)))
+            and sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)) subset B))
+            and (finito(sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)))
+            and sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p)) subset B))
+            and (forall x, y: x in sep{y' => exists c: tuple(c, y') in p and tuple(c, a) in R}(im(p))
+            and y in sep{y' => exists c: tuple(c, y') in p and tuple(a, c) in R}(im(p)) -> tuple(x, y) in Q)
+            by both n57d, n56
+        n57: exists z:
+            (z in B and (forall y: y in sep{y' => exists c: tuple(c, y') in p and tuple(c, a) in R}(im(p))
+            -> tuple(y, z) in Q))
+            and (forall y: y in sep{y' => exists c: tuple(c, y') in p and tuple(a, c) in R}(im(p))
+            -> tuple(z, y) in Q)
+            by apply lema_denso_entre_finitos(Q, B,
+                sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p)),
+                sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p))), n57e
+        box b58a: let b; assume n58:
+            (b in B and (forall y: y in sep{y' => exists c: tuple(c, y') in p and tuple(c, a) in R}(im(p))
+            -> tuple(y, b) in Q))
+            and (forall y: y in sep{y' => exists c: tuple(c, y') in p and tuple(a, c) in R}(im(p))
+            -> tuple(b, y) in Q)
+          n59: b in B                                         by part n58
+          n60: forall y: y in sep{y' => exists c: tuple(c, y') in p and tuple(c, a) in R}(im(p))
+              -> tuple(y, b) in Q
+              by part n58
+          n61: forall y: y in sep{y' => exists c: tuple(c, y') in p and tuple(a, c) in R}(im(p))
+              -> tuple(b, y) in Q
+              by part n58
+          box b62a: let c, d
+            box b62b: assume n62: tuple(c, d) in p
+              n63: tuple(c, d) in p -> tuple(c, d) in prod(A, B)  by n10(tuple(c, d))
+              n64: tuple(c, d) in prod(A, B)                  by apply n63, n62
+              n65: c in A and d in B                          by apply prop_par_en_producto(A, B, c, d), n64
+              n66: c in dom(p) and d in im(p)                 by apply prop_componentes_dominio_imagen(p, c, d), n62
+              n67: d in im(p)                                 by part n66
+              box b68a: assume n68: c = a
+                n69: c in dom(p)                              by part n66
+                n70: a in dom(p)                              by rewrite n68, n69
+                n71: false                                    by apply n26, n70
+              n72: c != a                                     by intro b68a
+              n73a: c in A                                    by part n65
+              n73b: ord_total(R, A) and c in A                by both n2, n73a
+              n73c: (ord_total(R, A) and c in A) and a in A   by both n73b, n8
+              n73: ((((tuple(c, a) in R or c = a) or tuple(a, c) in R)
+                  and not (tuple(c, a) in R and c = a)) and not (tuple(c, a) in R and tuple(a, c) in R))
+                  and not (c = a and tuple(a, c) in R)
+                  by apply prop_tricotomia(R, A, c, a), n73c
+              n74a: d in B                                    by part n65
+              n74b: ord_total(Q, B) and d in B                by both n4, n74a
+              n74c: (ord_total(Q, B) and d in B) and b in B   by both n74b, n59
+              n74: ((((tuple(d, b) in Q or d = b) or tuple(b, d) in Q)
+                  and not (tuple(d, b) in Q and d = b)) and not (tuple(d, b) in Q and tuple(b, d) in Q))
+                  and not (d = b and tuple(b, d) in Q)
+                  by apply prop_tricotomia(Q, B, d, b), n74c
+              box b75a: assume n75: tuple(c, a) in R
+                n76: tuple(c, d) in p and tuple(c, a) in R    by both n62, n75
+                n77: exists c: tuple(c, d) in p and tuple(c, a) in R  by witness c for n76
+                n78: d in im(p) and (exists c: tuple(c, d) in p and tuple(c, a) in R)  by both n67, n77
+                n79: d in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p))
+                    by apply prop_separacion_elementos{x => exists c: tuple(c, x) in p
+                        and tuple(c, a) in R}(im(p), d), n78
+                n80: d in sep{y => exists c: tuple(c, y) in p and tuple(c, a) in R}(im(p))
+                    -> tuple(d, b) in Q
+                    by n60(d)
+                n81: tuple(d, b) in Q                         by apply n80, n79
+              n82: tuple(c, a) in R -> tuple(d, b) in Q       by intro b75a
+              box b83a: assume n83: tuple(a, c) in R
+                n84: tuple(c, d) in p and tuple(a, c) in R    by both n62, n83
+                n85: exists c: tuple(c, d) in p and tuple(a, c) in R  by witness c for n84
+                n86: d in im(p) and (exists c: tuple(c, d) in p and tuple(a, c) in R)  by both n67, n85
+                n87: d in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p))
+                    by apply prop_separacion_elementos{x => exists c: tuple(c, x) in p
+                        and tuple(a, c) in R}(im(p), d), n86
+                n88: d in sep{y => exists c: tuple(c, y) in p and tuple(a, c) in R}(im(p))
+                    -> tuple(b, d) in Q
+                    by n61(d)
+                n89: tuple(b, d) in Q                         by apply n88, n87
+              n90: tuple(a, c) in R -> tuple(b, d) in Q       by intro b83a
+              box b91a: assume n91a: tuple(c, a) in R
+                n91b: tuple(d, b) in Q                        by apply n82, n91a
+              box b91b: assume n91c: tuple(d, b) in Q
+                n91d: not (tuple(d, b) in Q and tuple(b, d) in Q)  by part n74
+                n91e: (tuple(c, a) in R or c = a) or tuple(a, c) in R  by part n73
+                box b91c: assume n91f: tuple(c, a) in R
+                box b91d: assume n91g: c = a
+                  n91h: false                                 by apply n72, n91g
+                  n91i: tuple(c, a) in R                      by absurd n91h
+                box b91e: assume n91j: tuple(a, c) in R
+                  n91k: tuple(b, d) in Q                      by apply n90, n91j
+                  n91l: tuple(d, b) in Q and tuple(b, d) in Q  by both n91c, n91k
+                  n91m: false                                 by apply n91d, n91l
+                  n91n: tuple(c, a) in R                      by absurd n91m
+                n91o: tuple(c, a) in R                        by cases n91e, b91c, b91d, b91e
+              n91p: tuple(c, a) in R <-> tuple(d, b) in Q     by iff b91a, b91b
+              box b91f: assume n91q: tuple(a, c) in R
+                n91r: tuple(b, d) in Q                        by apply n90, n91q
+              box b91g: assume n91s: tuple(b, d) in Q
+                n91t: not (tuple(d, b) in Q and tuple(b, d) in Q)  by part n74
+                n91u: (tuple(c, a) in R or c = a) or tuple(a, c) in R  by part n73
+                box b91h: assume n91v: tuple(c, a) in R
+                  n91w: tuple(d, b) in Q                      by apply n82, n91v
+                  n91x: tuple(d, b) in Q and tuple(b, d) in Q  by both n91w, n91s
+                  n91y: false                                 by apply n91t, n91x
+                  n91z: tuple(a, c) in R                      by absurd n91y
+                box b91i: assume n91aa: c = a
+                  n91ab: false                                by apply n72, n91aa
+                  n91ac: tuple(a, c) in R                     by absurd n91ab
+                box b91j: assume n91ad: tuple(a, c) in R
+                n91ae: tuple(a, c) in R                       by cases n91u, b91h, b91i, b91j
+              n91af: tuple(a, c) in R <-> tuple(b, d) in Q    by iff b91f, b91g
+              n91: (tuple(c, a) in R <-> tuple(d, b) in Q) and (tuple(a, c) in R <-> tuple(b, d) in Q)
+                  by both n91p, n91af
+            n92: tuple(c, d) in p -> (tuple(c, a) in R <-> tuple(d, b) in Q)
+                and (tuple(a, c) in R <-> tuple(b, d) in Q)
+                by intro b62b
+          n93: forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+              and (tuple(a, x) in R <-> tuple(b, y) in Q)
+              by intro b62a
+          n94: b in B and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+              and (tuple(a, x) in R <-> tuple(b, y) in Q))
+              by both n59, n93
+          n95: exists b: b in B
+              and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+              and (tuple(a, x) in R <-> tuple(b, y) in Q))
+              by witness b for n94
+        n96: exists b: b in B
+            and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+            and (tuple(a, x) in R <-> tuple(b, y) in Q))
+            by obtain n57, b58a
+      n97: exists b: b in B
+          and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+          and (tuple(a, x) in R <-> tuple(b, y) in Q))
+          by cases n11, b12a, b26a
+    n98: ((ord_total(R, A) and ord_denso(Q, B))
+        and ((p subset prod(A, B) and finito(im(p)))
+        and (forall x, y, u, v: tuple(x, y) in p and tuple(u, v) in p
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)))) and a in A -> exists b: b in B
+        and (forall x, y: tuple(x, y) in p -> (tuple(x, a) in R <-> tuple(y, b) in Q)
+        and (tuple(a, x) in R <-> tuple(b, y) in Q))
+        by intro b1b
+qed by intro b1a

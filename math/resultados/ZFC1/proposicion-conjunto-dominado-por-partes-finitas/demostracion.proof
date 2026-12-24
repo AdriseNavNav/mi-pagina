@@ -1,0 +1,59 @@
+# prop:conjunto-dominado-por-partes-finitas
+# Proposición
+theorem prop_conjunto_dominado_por_partes_finitas: forall A: dominado(A, sep{x => finito(x)}(power(A)))
+proof
+  box b1a: let A
+    box b1b: let a
+      box b1c: assume n1: a in A
+        n2: pair(a, a) subset A                               by apply lema_unitario_contenido(a, A), n1
+        n3: pair(a, a) in power(A)                            by apply prop_potencia_elementos(A, pair(a, a)), n2
+        n4: finito(pair(a, a))                                by lema_unitario_finito(a)
+        n5: pair(a, a) in power(A) and finito(pair(a, a))     by both n3, n4
+        n6: pair(a, a) in sep{x => finito(x)}(power(A))
+            by apply prop_separacion_elementos{x => finito(x)}(power(A), pair(a, a)), n5
+      n7: a in A -> pair(a, a) in sep{x => finito(x)}(power(A))  by intro b1c
+    n8: forall a: a in A -> pair(a, a) in sep{x => finito(x)}(power(A))  by intro b1b
+    box b9a: let a, b
+      box b9b: assume n9: (a in A and b in A) and pair(a, a) = pair(b, b)
+        n10: pair(a, a) = pair(b, b)                          by part n9
+        n11: a in pair(a, a)                                  by prop_unitario_pertenece(a)
+        n12: a in pair(b, b)                                  by rewrite n10, n11
+        n13: a = b                                            by apply prop_unitario_elementos(b, a), n12
+      n14: (a in A and b in A) and pair(a, a) = pair(b, b) -> a = b  by intro b9b
+    n15: forall a, b: (a in A and b in A) and pair(a, a) = pair(b, b) -> a = b  by intro b9a
+    box b16a: assume n16a: (forall a: a in A -> pair(a, a) in sep{x => finito(x)}(power(A)))
+        and (forall a, b: (a in A and b in A) and pair(a, a) = pair(b, b) -> a = b)
+      box b16b: let x
+        n16b: x in A -> desc{x' => x' = pair(x, x)}(A) in sep{x => finito(x)}(power(A))
+            by rewrite aux_desc_termino(A, pair(x, x)), n8(x)
+      n16c: forall x: x in A -> desc{x' => x' = pair(x, x)}(A) in sep{x' => finito(x')}(power(A))
+          by intro b16b
+      box b16c: let x
+        box b16d: let z
+          n16d: (x in A and z in A) and desc{x' => x' = pair(x, x)}(A) = pair(z, z) -> x = z
+              by rewrite aux_desc_termino(A, pair(x, x)), n15(x, z)
+          n16e: (x in A and z in A) and desc{x' => x' = pair(x, x)}(A) = desc{x => x = pair(z, z)}(A)
+              -> x = z
+              by rewrite aux_desc_termino(A, pair(z, z)), n16d
+        n16f: forall z: (x in A and z in A)
+            and desc{x' => x' = pair(x, x)}(A) = desc{x => x = pair(z, z)}(A) -> x = z
+            by intro b16d
+      n16g: forall x, z: (x in A and z in A)
+          and desc{x' => x' = pair(x, x)}(A) = desc{x' => x' = pair(z, z)}(A) -> x = z
+          by intro b16c
+      n16h: (forall x: x in A -> desc{x' => x' = pair(x, x)}(A) in sep{x' => finito(x')}(power(A)))
+          and (forall x, z: (x in A and z in A)
+          and desc{x' => x' = pair(x, x)}(A) = desc{x' => x' = pair(z, z)}(A) -> x = z)
+          by both n16c, n16g
+      n16i: dominado(A, sep{x => finito(x)}(power(A)))
+          by apply lema_inyeccion_explicita{x, y => y = pair(x, x)}(A, A, sep{x => finito(x)}(power(A))),
+              n16h
+    n16j: (forall a: a in A -> pair(a, a) in sep{x => finito(x)}(power(A)))
+        and (forall a, b: (a in A and b in A) and pair(a, a) = pair(b, b) -> a = b)
+        -> dominado(A, sep{x => finito(x)}(power(A)))
+        by intro b16a
+    n16k: (forall a: a in A -> pair(a, a) in sep{x => finito(x)}(power(A)))
+        and (forall a, b: (a in A and b in A) and pair(a, a) = pair(b, b) -> a = b)
+        by both n8, n15
+    n16: dominado(A, sep{x => finito(x)}(power(A)))           by apply n16j, n16k
+qed by intro b1a

@@ -1,0 +1,52 @@
+# teo:induccion-fuerte
+# Teorema (Inducción completa)
+theorem teo_induccion_fuerte[P(_)]: (forall n: n in omega -> (forall beta: beta in n -> P(beta)) -> P(n))
+    -> forall n: n in omega -> P(n)
+proof
+  box b1a: assume n1: forall n: n in omega -> (forall beta: beta in n -> P(beta)) -> P(n)
+    box b2a: let m
+      box b2b: assume n2: m in 0
+        n3: not m in 0                                        by prop_cero_sin_elementos(m)
+        n4: false                                             by apply n3, n2
+        n5: P(m)                                              by absurd n4
+      n6: m in 0 -> P(m)                                      by intro b2b
+    n7: forall m: m in 0 -> P(m)                              by intro b2a
+    box b8a: let k
+      box b8b: assume n8: k in omega
+        box b9a: assume n9: forall m: m in k -> P(m)
+          n10: k in omega -> (forall m: m in k -> P(m)) -> P(k)  by n1(k)
+          n11: (forall m: m in k -> P(m)) -> P(k)             by apply n10, n8
+          n12: P(k)                                           by apply n11, n9
+          box b13a: let m
+            box b13b: assume n13: m in suc(k)
+              n14: m in k or m = k                            by apply prop_sucesor_elementos(k, m), n13
+              box b15a: assume n15: m in k
+                n16: m in k -> P(m)                           by n9(m)
+                n17: P(m)                                     by apply n16, n15
+              box b18a: assume n18: m = k
+                n19: P(m)                                     by rewrite n18, n12
+              n20: P(m)                                       by cases n14, b15a, b18a
+            n21: m in suc(k) -> P(m)                          by intro b13b
+          n22: forall m: m in suc(k) -> P(m)                  by intro b13a
+        n23: (forall m: m in k -> P(m)) -> forall m: m in suc(k) -> P(m)  by intro b9a
+      n24: k in omega -> (forall m: m in k -> P(m)) -> forall m: m in suc(k) -> P(m)  by intro b8b
+    n25: forall k: k in omega -> (forall beta: beta in k -> P(beta)) -> forall m: m in suc(k) -> P(m)
+        by intro b8a
+    n26a: (forall m: m in 0 -> P(m))
+        and (forall k: k in omega -> (forall beta: beta in k -> P(beta)) -> forall m: m in suc(k) -> P(m))
+        by both n7, n25
+    n26: forall k: k in omega -> forall beta: beta in k -> P(beta)
+        by apply cor_induccion_esquema{x => forall beta: beta in x -> P(beta)}, n26a
+    box b27a: let n
+      box b27b: assume n27: n in omega
+        n28: suc(n) in omega                                  by apply prop_sucesor_en_omega(n), n27
+        n29: suc(n) in omega -> forall m: m in suc(n) -> P(m)  by n26(suc(n))
+        n30: forall m: m in suc(n) -> P(m)                    by apply n29, n28
+        n31: n in suc(n) -> P(n)                              by n30(n)
+        n32: n in suc(n)                                      by prop_pertenece_sucesor(n)
+        n33: P(n)                                             by apply n31, n32
+      n34: n in omega -> P(n)                                 by intro b27b
+    n35: forall n: n in omega -> P(n)                         by intro b27a
+  n36: (forall n: n in omega -> (forall beta: beta in n -> P(beta)) -> P(n)) -> forall n: n in omega -> P(n)
+      by intro b1a
+qed by n36

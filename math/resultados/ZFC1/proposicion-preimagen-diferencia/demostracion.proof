@@ -1,0 +1,64 @@
+# prop:preimagen-diferencia
+# Proposición
+theorem prop_preimagen_diferencia: forall f, A, B, U: app(f, A, B)
+    -> imagen(inversa(f), dif(B, U)) = dif(A, imagen(inversa(f), U))
+proof
+  box b1a: let f, A, B, U
+    box b1b: assume n1: app(f, A, B)
+      n2: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n1
+      n3: fun(f)                                              by part n2
+      n4: dom(f) = A                                          by part n2
+      box b5a: let x
+        n5: x in imagen(inversa(f), dif(B, U)) <-> x in dom(f) and val(f, x) in dif(B, U)
+            by apply prop_preimagen_elementos(f, x, dif(B, U)), n3
+        n6: x in imagen(inversa(f), U) <-> x in dom(f) and val(f, x) in U
+            by apply prop_preimagen_elementos(f, x, U), n3
+        n7: val(f, x) in dif(B, U) <-> val(f, x) in B and not val(f, x) in U
+            by prop_diferencia_elementos(B, U, val(f, x))
+        n8: x in dif(A, imagen(inversa(f), U)) <-> x in A and not x in imagen(inversa(f), U)
+            by prop_diferencia_elementos(A, imagen(inversa(f), U), x)
+        box b9a: assume n9: x in A
+          n10: x in dom(f)                                    by rewrite n4, n9
+          n11a: app(f, A, B) and x in A                       by both n1, n9
+          n11: val(f, x) in B                                 by apply prop_aplicacion_valor(f, A, B, x), n11a
+          n12: x in dom(f) and val(f, x) in B                 by both n10, n11
+        n13: x in A -> x in dom(f) and val(f, x) in B         by intro b9a
+        box b14a: assume n14: x in dom(f)
+          n15: x in A                                         by rewrite n4, n14
+        n16: x in dom(f) -> x in A                            by intro b14a
+        box b17a: assume n17a: x in imagen(inversa(f), dif(B, U))
+          n17b: x in dom(f) and val(f, x) in dif(B, U)        by apply n5, n17a
+          n17c: x in dom(f)                                   by part n17b
+          n17d: x in A                                        by apply n16, n17c
+          box b17b: assume n17e: x in imagen(inversa(f), U)
+            n17f: x in dom(f) and val(f, x) in U              by apply n6, n17e
+            n17g: val(f, x) in dif(B, U)                      by part n17b
+            n17h: val(f, x) in B and not val(f, x) in U       by apply n7, n17g
+            n17i: val(f, x) in U                              by part n17f
+            n17j: not val(f, x) in U                          by part n17h
+            n17k: false                                       by apply n17j, n17i
+          n17l: not x in imagen(inversa(f), U)                by intro b17b
+          n17m: x in A and not x in imagen(inversa(f), U)     by both n17d, n17l
+          n17n: x in dif(A, imagen(inversa(f), U))            by apply n8, n17m
+        box b17c: assume n17o: x in dif(A, imagen(inversa(f), U))
+          n17p: x in A and not x in imagen(inversa(f), U)     by apply n8, n17o
+          n17q: x in A                                        by part n17p
+          n17r: x in dom(f) and val(f, x) in B                by apply n13, n17q
+          n17s: x in dom(f)                                   by part n17r
+          n17t: val(f, x) in B                                by part n17r
+          box b17d: assume n17u: val(f, x) in U
+            n17v: x in dom(f) and val(f, x) in U              by both n17s, n17u
+            n17w: x in imagen(inversa(f), U)                  by apply n6, n17v
+            n17x: not x in imagen(inversa(f), U)              by part n17p
+            n17y: false                                       by apply n17x, n17w
+          n17z: not val(f, x) in U                            by intro b17d
+          n17aa: val(f, x) in B and not val(f, x) in U        by both n17t, n17z
+          n17ab: val(f, x) in dif(B, U)                       by apply n7, n17aa
+          n17ac: x in dom(f) and val(f, x) in dif(B, U)       by both n17s, n17ab
+          n17ad: x in imagen(inversa(f), dif(B, U))           by apply n5, n17ac
+        n17: x in imagen(inversa(f), dif(B, U)) <-> x in dif(A, imagen(inversa(f), U))  by iff b17a, b17c
+      n18: forall x: x in imagen(inversa(f), dif(B, U)) <-> x in dif(A, imagen(inversa(f), U))  by intro b5a
+      n19: imagen(inversa(f), dif(B, U)) = dif(A, imagen(inversa(f), U))
+          by apply Ext(imagen(inversa(f), dif(B, U)), dif(A, imagen(inversa(f), U))), n18
+    n20: app(f, A, B) -> imagen(inversa(f), dif(B, U)) = dif(A, imagen(inversa(f), U))  by intro b1b
+qed by intro b1a

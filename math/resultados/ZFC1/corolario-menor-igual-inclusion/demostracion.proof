@@ -1,0 +1,42 @@
+# cor:menor-igual-inclusion
+# Corolario
+theorem cor_menor_igual_inclusion: forall m, n: m in omega and n in omega -> (m <= n <-> m subset n)
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m in omega and n in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      box b4a: assume n4: m <= n
+        n5: m < n or m = n                                    by apply def <=(m, n), n4
+        box b6a: assume n6: m < n
+          n7: m in n                                          by apply def <(m, n), n6
+          n8: trans(n)                                        by apply teo_naturales_transitivos(n), n3
+          n9: forall y: y in n -> y subset n                  by apply prop_transitivo_subconjuntos(n), n8
+          n10: m in n -> m subset n                           by n9(m)
+          n11: m subset n                                     by apply n10, n7
+        box b12a: assume n12: m = n
+          n13: m subset m                                     by prop_inclusion_reflexiva(m)
+          n14: m subset n                                     by rewrite n12, n13
+        n15: m subset n                                       by cases n5, b6a, b12a
+      box b16a: assume n16: m subset n
+        n17: (m < n or m = n) or n < m                        by apply teo_tricotomia(m, n), n1
+        box b18a: assume n18: n < m
+          n19: n in m                                         by apply def <(n, m), n18
+          n20: forall z: z in m -> z in n                     by apply def subset(m, n), n16
+          n21: n in m -> n in n                               by n20(n)
+          n22: n in n                                         by apply n21, n19
+          n23: not n in n                                     by apply teo_natural_no_pertenece(n), n3
+          n24: false                                          by apply n23, n22
+        n25: not n < m                                        by intro b18a
+        box b26a: assume n26a: m < n
+          n26b: m < n or m = n                                by either n26a
+        box b26b: assume n26c: m = n
+          n26d: m < n or m = n                                by either n26c
+        box b26c: assume n26e: n < m
+          n26f: false                                         by apply n25, n26e
+          n26g: m < n or m = n                                by absurd n26f
+        n26: m < n or m = n                                   by cases n17, b26a, b26b, b26c
+        n27: m <= n                                           by apply def <=(m, n), n26
+      n28: m <= n <-> m subset n                              by iff b4a, b16a
+    n29: m in omega and n in omega -> (m <= n <-> m subset n)  by intro b1b
+qed by intro b1a

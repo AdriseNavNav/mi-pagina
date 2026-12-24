@@ -1,0 +1,27 @@
+# prop:imagen-conjunto-elementos
+# Proposición
+theorem prop_imagen_conjunto_elementos: forall R, A, b: b in imagen(R, A) <-> exists a: a in A
+    and tuple(a, b) in R
+proof
+  box b1a: let R, A, b
+    n1: imagen(R, A) = sep{y => exists a: a in A and tuple(a, y) in R}(im(R))  by def imagen(R, A)
+    n2: b in sep{y => exists a: a in A and tuple(a, y) in R}(im(R)) <-> b in im(R)
+        and (exists a: a in A and tuple(a, b) in R)
+        by prop_separacion_elementos{x => exists y: y in A and tuple(y, x) in R}(im(R), b)
+    n3: b in imagen(R, A) <-> b in im(R) and (exists a: a in A and tuple(a, b) in R)  by rewrite n1, n2
+    box b4a: assume n4: exists a: a in A and tuple(a, b) in R
+      box b5a: let a; assume n5: a in A and tuple(a, b) in R
+        n6: tuple(a, b) in R                                  by part n5
+        n7: a in dom(R) and b in im(R)                        by apply prop_componentes_dominio_imagen(R, a, b), n6
+        n8: b in im(R)                                        by part n7
+      n9: b in im(R)                                          by obtain n4, b5a
+    n10: (exists a: a in A and tuple(a, b) in R) -> b in im(R)  by intro b4a
+    box b11a: assume n11a: b in imagen(R, A)
+      n11b: b in im(R) and (exists a: a in A and tuple(a, b) in R)  by apply n3, n11a
+      n11c: exists a: a in A and tuple(a, b) in R             by part n11b
+    box b11b: assume n11d: exists a: a in A and tuple(a, b) in R
+      n11e: b in im(R)                                        by apply n10, n11d
+      n11f: b in im(R) and (exists a: a in A and tuple(a, b) in R)  by both n11e, n11d
+      n11g: b in imagen(R, A)                                 by apply n3, n11f
+    n11: b in imagen(R, A) <-> exists a: a in A and tuple(a, b) in R  by iff b11a, b11b
+qed by intro b1a

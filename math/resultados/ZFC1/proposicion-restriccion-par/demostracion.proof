@@ -1,0 +1,40 @@
+# prop:restriccion-par
+# Proposición
+theorem prop_restriccion_par: forall R, A, a, b: tuple(a, b) in restr(R, A) <-> tuple(a, b) in R and a in A
+proof
+  box b1a: let R, A, a, b
+    n1: restr(R, A) = sep{p => exists a, b: a in A and p = tuple(a, b)}(R)  by def restr(R, A)
+    n2: tuple(a, b) in sep{p => exists a', b': a' in A and p = tuple(a', b')}(R) <-> tuple(a, b) in R
+        and (exists a', b': a' in A and tuple(a, b) = tuple(a', b'))
+        by prop_separacion_elementos{x => exists a, b: a in A and x = tuple(a, b)}(R, tuple(a, b))
+    n3: tuple(a, b) in restr(R, A) <-> tuple(a, b) in R
+        and (exists a', b': a' in A and tuple(a, b) = tuple(a', b'))
+        by rewrite n1, n2
+    box b4a: assume n4: exists a', b': a' in A and tuple(a, b) = tuple(a', b')
+      box b5a: let x, y; assume n5: x in A and tuple(a, b) = tuple(x, y)
+        n6: x in A                                            by part n5
+        n7: tuple(a, b) = tuple(x, y)                         by part n5
+        n8: a = x and b = y                                   by apply teo_par_ordenado(a, b, x, y), n7
+        n9: a = x                                             by part n8
+        n10: a in A                                           by rewrite n9, n6
+      n11: a in A                                             by obtain n4, b5a
+    box b12a: assume n12: a in A
+      n13: tuple(a, b) = tuple(a, b)                          by refl
+      n14: a in A and tuple(a, b) = tuple(a, b)               by both n12, n13
+      n15: exists a', b': a' in A and tuple(a, b) = tuple(a', b')  by witness a, b for n14
+    n16: (exists a', b': a' in A and tuple(a, b) = tuple(a', b')) <-> a in A  by iff b4a, b12a
+    box b17a: assume n17a: tuple(a, b) in restr(R, A)
+      n17b: tuple(a, b) in R and (exists a', b': a' in A and tuple(a, b) = tuple(a', b'))  by apply n3, n17a
+      n17c: tuple(a, b) in R                                  by part n17b
+      n17d: exists a', b': a' in A and tuple(a, b) = tuple(a', b')  by part n17b
+      n17e: a in A                                            by apply n16, n17d
+      n17f: tuple(a, b) in R and a in A                       by both n17c, n17e
+    box b17b: assume n17g: tuple(a, b) in R and a in A
+      n17h: tuple(a, b) in R                                  by part n17g
+      n17i: a in A                                            by part n17g
+      n17j: exists a', b': a' in A and tuple(a, b) = tuple(a', b')  by apply n16, n17i
+      n17k: tuple(a, b) in R and (exists a', b': a' in A and tuple(a, b) = tuple(a', b'))
+          by both n17h, n17j
+      n17l: tuple(a, b) in restr(R, A)                        by apply n3, n17k
+    n17: tuple(a, b) in restr(R, A) <-> tuple(a, b) in R and a in A  by iff b17a, b17b
+qed by intro b1a

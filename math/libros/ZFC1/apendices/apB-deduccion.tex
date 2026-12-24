@@ -1,0 +1,193 @@
+%======================================================================
+%  Apéndice B --- Resumen del cálculo deductivo
+%======================================================================
+\chapter{Resumen del cálculo deductivo}\label{ap:deduccion}
+
+Este apéndice reúne, para consulta rápida, la sintaxis de $\Lin$, las reglas del
+cálculo de deducción natural del \cref{cap:deduccion} en la forma de Fitch con que
+se escriben las derivaciones del libro, las reglas derivadas más usadas y los
+metateoremas fundamentales.
+
+\section{Sintaxis}
+
+\begin{itemize}
+  \item \emph{Símbolos} (\cref{mdef:simbolos-logicos,mdef:Lin}): variables
+        $v_0,v_1,\dots$; conectores $\bot,\neg,\wedge,\vee,\to,\leftrightarrow$;
+        cuantificadores $\forall,\exists$; igualdad $=$; y el único símbolo no
+        lógico de $\Lin$, que es $\in$, un símbolo de relación binario.
+  \item \emph{Términos}: en $\Lin$, solo las variables. \emph{Fórmulas atómicas}:
+        $\bot$, ${=}xy$, ${\in}xy$. \emph{Fórmulas} (\cref{mdef:formula}): las
+        atómicas y, si $\varphi,\psi$ son fórmulas, ${\neg}\varphi$,
+        ${\square}\varphi\psi$ (con $\square$ binario), ${\forall}x\varphi$,
+        ${\exists}x\varphi$.
+  \item \emph{Notación usual} (\cref{sec:notacion-usual}): $(\varphi\square\psi)$
+        por ${\square}\varphi\psi$, $x\in y$ por ${\in}xy$; $x\neq y$, $x\notin y$,
+        $\forall x\in y$, $\exists x\in y$, $\exists!x$ son abreviaturas.
+  \item \emph{Variables libres} y \emph{sustitución} $\sust\varphi xt$
+        (\cref{sec:libres,sec:sustitucion}); $t$ es sustituible por $x$ en $\varphi$
+        si ninguna variable de $t$ queda ligada al sustituir.
+\end{itemize}
+
+\section{Las reglas en forma de Fitch}
+
+En una derivación de Fitch cada línea contiene una fórmula, que es una hipótesis o
+se obtiene de líneas anteriores accesibles por una regla. Una \emph{subderivación}
+se abre con una hipótesis (marcada con una raya horizontal) y se cierra al aplicar
+una regla que la descarga; sus líneas dejan entonces de ser accesibles. En las
+reglas $\forall$I y $\exists$E la subderivación lleva una \emph{variable propia} $y$,
+escrita a la izquierda de su barra vertical, en su primera línea, que no puede
+aparecer libre en las hipótesis abiertas ni en la conclusión.
+
+El \emph{contexto} de una línea está formado por las variables libres de las
+premisas y de la conclusión de la derivación y por las variables propias de las
+subderivaciones que contienen la línea. Las variables de los términos que se usan en
+$\forall$E, $\exists$I y $=$I deben estar en el contexto de la línea. Esta condición
+se debe a que admitimos estructuras con el universo vacío: si el contexto es vacío
+y el lenguaje no tiene constantes, como ocurre en $\Lin$, no hay ningún término
+disponible, y de $\forall x\,\varphi$ no se deduce $\exists x\,\varphi$
+(\cref{mcor:existe-algo-no-derivable}).
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & Introducción & Eliminación\\
+\midrule
+$\wedge$ & de $\varphi$ y $\psi$, inferir $\varphi\wedge\psi$
+         & de $\varphi\wedge\psi$, inferir $\varphi$ (o $\psi$)\\
+$\vee$ & de $\varphi$ (o de $\psi$), inferir $\varphi\vee\psi$
+       & de $\varphi\vee\psi$, de una subderivación $\varphi\;\ldots\;\chi$ y de otra
+         $\psi\;\ldots\;\chi$, inferir $\chi$\\
+$\to$ & de una subderivación $\varphi\;\ldots\;\psi$, inferir $\varphi\to\psi$
+      & de $\varphi\to\psi$ y $\varphi$, inferir $\psi$\\
+$\leftrightarrow$ & de subderivaciones $\varphi\;\ldots\;\psi$ y $\psi\;\ldots\;\varphi$,
+                    inferir $\varphi\leftrightarrow\psi$
+                  & de $\varphi\leftrightarrow\psi$ y $\varphi$, inferir $\psi$; de
+                    $\varphi\leftrightarrow\psi$ y $\psi$, inferir $\varphi$\\
+$\neg$ & de una subderivación $\varphi\;\ldots\;\bot$, inferir $\neg\varphi$
+       & de $\varphi$ y $\neg\varphi$, inferir $\bot$\\
+$\bot$ & (reducción al absurdo, RAA) de una subderivación $\neg\varphi\;\ldots\;\bot$,
+         inferir $\varphi$
+       & de $\bot$, inferir cualquier $\varphi$\\
+$\forall$ & de una subderivación con variable propia $y$ que termina en
+            $\sust\varphi xy$, inferir $\forall x\,\varphi$
+          & de $\forall x\,\varphi$, inferir $\sust\varphi xt$\\
+$\exists$ & de $\sust\varphi xt$, inferir $\exists x\,\varphi$
+          & de $\exists x\,\varphi$ y de una subderivación con variable propia $y$ e
+            hipótesis $\sust\varphi xy$ que termina en $\chi$, inferir $\chi$\\
+$=$ & inferir $t=t$ (sin premisas)
+    & de $s=t$ y $\sust\varphi xs$, inferir $\sust\varphi xt$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A estas reglas se añaden la \emph{reiteración} (copiar una línea accesible) y, en
+la formulación con secuentes de la \cref{tab:reglas}, las reglas estructurales
+\textup{Hip} y \textup{Deb}. En $\forall$E, $\exists$I y $=$E los términos deben ser
+sustituibles por la variable correspondiente; en $\forall$I y $\exists$E, la variable propia debe ser sustituible
+por $x$ y no aparecer libre en las hipótesis abiertas, en $\forall x\,\varphi$ o
+$\exists x\,\varphi$, ni (en $\exists$E) en $\chi$ (\cref{mdef:reglas}).
+
+\section{Reglas derivadas}
+
+Las siguientes reglas se obtienen de las primitivas
+(\cref{mteo:reglas-derivadas,sec:derivaciones-validezas}) y pueden usarse
+libremente:
+\begin{itemize}
+  \item \emph{Taut}: de $\varphi_1,\dots,\varphi_n$ se deduce cualquier consecuencia
+        tautológica de ellas (\cref{mcor:taut}). Son casos particulares la doble
+        negación, $\neg\neg\varphi\eqder\varphi$; la contraposición,
+        $\varphi\to\psi\eqder\neg\psi\to\neg\varphi$; el tercio excluso,
+        $\der\varphi\vee\neg\varphi$; y las leyes de De Morgan,
+        $\neg(\varphi\wedge\psi)\eqder\neg\varphi\vee\neg\psi$ y
+        $\neg(\varphi\vee\psi)\eqder\neg\varphi\wedge\neg\psi$.
+  \item \emph{Cuantificadores y negación}: $\neg\forall x\,\varphi\eqder\exists x\,\neg\varphi$;
+        $\neg\exists x\,\varphi\eqder\forall x\,\neg\varphi$.
+  \item \emph{Igualdad}: simetría, transitividad y sustitución de iguales
+        (\emph{Sust}, \cref{mlem:sust-iguales}).
+  \item \emph{Unicidad}: introducción y eliminación de $\exists!$.
+  \item \emph{Sustitución de equivalentes}: de $\varphi\leftrightarrow\psi$ se deduce
+        que $\varphi$ puede reemplazarse por $\psi$ dentro de otra fórmula, si ningún
+        cuantificador de esta liga variables libres de $\varphi$ o de $\psi$
+        (\cref{mlem:equivalentes}); si $\varphi\leftrightarrow\psi$ se ha demostrado
+        para todos los valores de esas variables, la condición no hace falta
+        (\cref{mlem:equivalentes-general}).
+  \item \emph{Movimiento de cuantificadores}:
+        \[
+          \forall x\,(\varphi\wedge\chi)\eqder\forall x\,\varphi\wedge\forall x\,\chi,\qquad
+          \exists x\,(\varphi\vee\chi)\eqder\exists x\,\varphi\vee\exists x\,\chi;
+        \]
+        y, si $x$ no es libre en $\psi$,
+        \begin{gather*}
+          \forall x\,(\varphi\vee\psi)\eqder\forall x\,\varphi\vee\psi,\qquad
+          \exists x\,(\varphi\wedge\psi)\eqder\exists x\,\varphi\wedge\psi,\\
+          \forall x\,(\psi\to\varphi)\eqder\psi\to\forall x\,\varphi,\qquad
+          \forall x\,(\varphi\to\psi)\eqder\exists x\,\varphi\to\psi.
+        \end{gather*}
+        Las dos equivalencias siguientes, en cambio, necesitan que exista algún
+        objeto, porque pueden fallar en la estructura vacía
+        (\cref{prop:der-vacuo-forall,prop:der-vacuo-exists}): si $x$ no es libre en
+        $\psi$,
+        \begin{gather*}
+          \exists v\,(v=v)\der\forall x\,(\varphi\wedge\psi)\leftrightarrow\forall x\,\varphi\wedge\psi,\\
+          \exists v\,(v=v)\der\exists x\,(\varphi\vee\psi)\leftrightarrow\exists x\,\varphi\vee\psi.
+        \end{gather*}
+        En la teoría de conjuntos se dispone de $\exists v\,(v=v)$ desde el axioma de
+        existencia.
+\end{itemize}
+
+\section{Reglas de cálculo y citas}
+
+En los recuadros aparecen además las reglas siguientes, que también son derivadas:
+\begin{itemize}
+  \item \emph{Ax., Def., Teor., Prop., Lema, Cor.}: citan un axioma, una definición o
+        un resultado anterior. La línea es una instancia del resultado citado, o la
+        conclusión que se obtiene de una instancia y de las líneas cuyos números
+        aparecen a continuación (\cref{mlem:uso-resultados}). Desde el
+        \cref{cap:enteros} se omiten algunas hipótesis inmediatas
+        (\cref{conv:citas-numeros}).
+  \item \emph{Instancias de esquemas}: las letras $\varphi,\psi,\dots$ de un esquema
+        representan fórmulas cualesquiera, y al citarlo se reemplazan por fórmulas
+        concretas (\cref{mlem:esquemas}). Lo mismo ocurre, desde el
+        \cref{cap:metamatematica}, con las clases: «$x\in\clM$» abrevia una fórmula
+        cualquiera.
+  \item \emph{Alg}: igualdades que se deducen de las leyes de las operaciones de un
+        anillo o de un grupo conmutativo (\cref{mteo:alg}).
+  \item \emph{Ord}: desigualdades que se deducen de las leyes de un orden compatible con
+        las operaciones (\cref{mteo:ord}); entre ordinales, las que se deducen de las
+        propiedades del orden y del sucesor (\cref{mteo:ord-ordinales}).
+  \item \emph{Cierre}: afirmaciones de que un término pertenece a un conjunto o de que
+        ciertas operaciones forman una estructura (\cref{mteo:cierre}).
+\end{itemize}
+
+\section{Metateoremas fundamentales}
+
+\begin{description}[leftmargin=0pt,style=nextline,itemsep=4pt]
+\item[Lectura única (\cref{mteo:lectura-unica})] Cada fórmula se descompone de modo
+  único; por eso pueden definirse funciones por recursión sobre las fórmulas.
+\item[Corrección (\cref{mteo:correccion})] Si $\Gamma\der\varphi$, entonces
+  $\Gamma\sat\varphi$.
+\item[Completitud (\cref{mteo:completitud})] Si $\Gamma\sat\varphi$, entonces
+  $\Gamma\der\varphi$. Un conjunto de sentencias es consistente si y solo si tiene
+  un modelo.
+\item[Compacidad (\cref{mteo:compacidad})] Un conjunto de sentencias tiene un modelo
+  si y solo si lo tiene cada uno de sus subconjuntos finitos.
+\item[Löwenheim--Skolem (\cref{mteo:lowenheim-skolem})] Una teoría numerable con un
+  modelo tiene un modelo finito o numerable.
+\item[Extensiones por definiciones (\cref{mteo:conservatividad,mteo:eliminabilidad})]
+  Añadir predicados y funciones definidos no permite demostrar nada nuevo en el
+  lenguaje original, y toda fórmula del lenguaje ampliado equivale a una del
+  original.
+\item[Indefinibilidad de la verdad (\cref{mteo:tarski})] Si $\ZF$ es consistente,
+  no hay ninguna fórmula $\Verd(x)$ de $\Lin$ tal que
+  $\ZF\der\Verd(\gn\sigma)\leftrightarrow\sigma$ para toda sentencia $\sigma$.
+\item[Incompletitud (\cref{mteo:godel1,mteo:godel2})] Si $\ZFC$ es consistente, hay
+  sentencias que no decide, y no demuestra su propia consistencia.
+\item[Relativización (\cref{mteo:relativizacion,mcor:consistencia-relativa})] Si una
+  clase satisface en $T$ los axiomas de $S$, la consistencia de $T$ implica la de
+  $S$.
+\item[Independencia (\cref{mteo:godel-L,mteo:cohen,mteo:cohen-eleccion})] Si $\ZF$ es
+  consistente, en $\ZF$ no puede demostrarse ni refutarse el axioma de elección, y en
+  $\ZFC$ no puede demostrarse ni refutarse la hipótesis del continuo.
+\end{description}

@@ -1,0 +1,161 @@
+# teo:serie-acotada
+# Teorema
+theorem teo_serie_acotada: forall a, c:
+    ((app(a, omega, RR)
+    and (forall i: i in omega -> tuple(cero_RR, val(a, i)) in menor_RR or cero_RR = val(a, i)))
+    and c in RR)
+    and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), c) in menor_RR
+    or suma_fin(RR, mas_RR, cero_RR, a, n) = c) -> exists s:
+    (serie(a, s)
+    and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), s) in menor_RR
+    or suma_fin(RR, mas_RR, cero_RR, a, n) = s)) and (tuple(s, c) in menor_RR or s = c)
+proof
+  box b1a: let a, c
+    box b1b: assume n1:
+        ((app(a, omega, RR)
+        and (forall i: i in omega -> tuple(cero_RR, val(a, i)) in menor_RR or cero_RR = val(a, i)))
+        and c in RR)
+        and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), c) in menor_RR
+        or suma_fin(RR, mas_RR, cero_RR, a, n) = c)
+      n2: app(a, omega, RR)                                   by part n1
+      n3: forall i: i in omega -> tuple(cero_RR, val(a, i)) in menor_RR or cero_RR = val(a, i)  by part n1
+      n4: c in RR                                             by part n1
+      n5: forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), c) in menor_RR
+          or suma_fin(RR, mas_RR, cero_RR, a, n) = c
+          by part n1
+      n6a: grupo_ord(RR, mas_RR, cero_RR, menor_RR) and app(a, omega, RR)  by both teo_R_grupo_ordenado, n2
+      n6b: (grupo_ord(RR, mas_RR, cero_RR, menor_RR) and app(a, omega, RR))
+          and (forall i: i in omega -> tuple(cero_RR, val(a, i)) in menor_RR or cero_RR = val(a, i))
+          by both n6a, n3
+      n6: forall n: n in omega
+          -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n),
+          suma_fin(RR, mas_RR, cero_RR, a, suc(n))) in menor_RR
+          or suma_fin(RR, mas_RR, cero_RR, a, n) = suma_fin(RR, mas_RR, cero_RR, a, suc(n))
+          by apply lema_sumas_crecientes(RR, mas_RR, cero_RR, menor_RR, a), n6b
+      n7: app(sumas_par(a), omega, RR)                        by apply prop_sumas_parciales_sucesion(a), n2
+      box b8a: let n
+        box b8b: assume n8: n in omega
+          n9: suc(n) in omega                                 by apply prop_sucesor_en_omega(n), n8
+          n10a: app(a, omega, RR) and n in omega              by both n2, n8
+          n10: val(sumas_par(a), n) = suma_fin(RR, mas_RR, cero_RR, a, n)
+              by apply prop_sumas_parciales_valor(a, n), n10a
+          n11a: app(a, omega, RR) and suc(n) in omega         by both n2, n9
+          n11: val(sumas_par(a), suc(n)) = suma_fin(RR, mas_RR, cero_RR, a, suc(n))
+              by apply prop_sumas_parciales_valor(a, suc(n)), n11a
+          n12: n in omega
+              -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n),
+              suma_fin(RR, mas_RR, cero_RR, a, suc(n))) in menor_RR
+              or suma_fin(RR, mas_RR, cero_RR, a, n) = suma_fin(RR, mas_RR, cero_RR, a, suc(n))
+              by n6(n)
+          n13: tuple(suma_fin(RR, mas_RR, cero_RR, a, n),
+              suma_fin(RR, mas_RR, cero_RR, a, suc(n))) in menor_RR
+              or suma_fin(RR, mas_RR, cero_RR, a, n) = suma_fin(RR, mas_RR, cero_RR, a, suc(n))
+              by apply n12, n8
+          n14a: tuple(val(sumas_par(a), n), suma_fin(RR, mas_RR, cero_RR, a, suc(n))) in menor_RR
+              or suma_fin(RR, mas_RR, cero_RR, a, n) = suma_fin(RR, mas_RR, cero_RR, a, suc(n))
+              by rewrite n10, n13
+          n14b: tuple(val(sumas_par(a), n), val(sumas_par(a), suc(n))) in menor_RR
+              or suma_fin(RR, mas_RR, cero_RR, a, n) = suma_fin(RR, mas_RR, cero_RR, a, suc(n))
+              by rewrite n11, n14a
+          n14c: tuple(val(sumas_par(a), n), val(sumas_par(a), suc(n))) in menor_RR
+              or val(sumas_par(a), n) = suma_fin(RR, mas_RR, cero_RR, a, suc(n))
+              by rewrite n10, n14b
+          n14: tuple(val(sumas_par(a), n), val(sumas_par(a), suc(n))) in menor_RR
+              or val(sumas_par(a), n) = val(sumas_par(a), suc(n))
+              by rewrite n11, n14c
+        n15: n in omega -> tuple(val(sumas_par(a), n), val(sumas_par(a), suc(n))) in menor_RR
+            or val(sumas_par(a), n) = val(sumas_par(a), suc(n))
+            by intro b8b
+      n16: forall n: n in omega -> tuple(val(sumas_par(a), n), val(sumas_par(a), suc(n))) in menor_RR
+          or val(sumas_par(a), n) = val(sumas_par(a), suc(n))
+          by intro b8a
+      box b17a: let n
+        box b17b: assume n17: n in omega
+          n18a: app(a, omega, RR) and n in omega              by both n2, n17
+          n18: val(sumas_par(a), n) = suma_fin(RR, mas_RR, cero_RR, a, n)
+              by apply prop_sumas_parciales_valor(a, n), n18a
+          n19: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), c) in menor_RR
+              or suma_fin(RR, mas_RR, cero_RR, a, n) = c
+              by n5(n)
+          n20: tuple(suma_fin(RR, mas_RR, cero_RR, a, n), c) in menor_RR
+              or suma_fin(RR, mas_RR, cero_RR, a, n) = c
+              by apply n19, n17
+          n21: tuple(val(sumas_par(a), n), c) in menor_RR or val(sumas_par(a), n) = c  by rewrite n18, n20
+        n22: n in omega -> tuple(val(sumas_par(a), n), c) in menor_RR or val(sumas_par(a), n) = c
+            by intro b17b
+      n23: forall n: n in omega -> tuple(val(sumas_par(a), n), c) in menor_RR or val(sumas_par(a), n) = c
+          by intro b17a
+      n24a: app(sumas_par(a), omega, RR)
+          and (forall n: n in omega -> tuple(val(sumas_par(a), n), val(sumas_par(a), suc(n))) in menor_RR
+          or val(sumas_par(a), n) = val(sumas_par(a), suc(n)))
+          by both n7, n16
+      n24b: (app(sumas_par(a), omega, RR)
+          and (forall n: n in omega -> tuple(val(sumas_par(a), n), val(sumas_par(a), suc(n))) in menor_RR
+          or val(sumas_par(a), n) = val(sumas_par(a), suc(n)))) and c in RR
+          by both n24a, n4
+      n24c: ((app(sumas_par(a), omega, RR)
+          and (forall n: n in omega -> tuple(val(sumas_par(a), n), val(sumas_par(a), suc(n))) in menor_RR
+          or val(sumas_par(a), n) = val(sumas_par(a), suc(n)))) and c in RR)
+          and (forall n: n in omega -> tuple(val(sumas_par(a), n), c) in menor_RR
+          or val(sumas_par(a), n) = c)
+          by both n24b, n23
+      n24: exists L:
+          (converge(sumas_par(a), L)
+          and (forall n: n in omega -> tuple(val(sumas_par(a), n), L) in menor_RR
+          or val(sumas_par(a), n) = L)) and (tuple(L, c) in menor_RR or L = c)
+          by apply teo_convergencia_monotona(sumas_par(a), c), n24c
+      box b25a: let L; assume n25:
+          (converge(sumas_par(a), L)
+          and (forall n: n in omega -> tuple(val(sumas_par(a), n), L) in menor_RR
+          or val(sumas_par(a), n) = L)) and (tuple(L, c) in menor_RR or L = c)
+        n26: converge(sumas_par(a), L)                        by part n25
+        n27: forall n: n in omega -> tuple(val(sumas_par(a), n), L) in menor_RR or val(sumas_par(a), n) = L
+            by part n25
+        n28: tuple(L, c) in menor_RR or L = c                 by part n25
+        box b29a: let n
+          box b29b: assume n29: n in omega
+            n30a: app(a, omega, RR) and n in omega            by both n2, n29
+            n30: val(sumas_par(a), n) = suma_fin(RR, mas_RR, cero_RR, a, n)
+                by apply prop_sumas_parciales_valor(a, n), n30a
+            n31: n in omega -> tuple(val(sumas_par(a), n), L) in menor_RR or val(sumas_par(a), n) = L
+                by n27(n)
+            n32: tuple(val(sumas_par(a), n), L) in menor_RR or val(sumas_par(a), n) = L  by apply n31, n29
+            n33: tuple(suma_fin(RR, mas_RR, cero_RR, a, n), L) in menor_RR
+                or suma_fin(RR, mas_RR, cero_RR, a, n) = L
+                by rewrite n30, n32
+          n34: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), L) in menor_RR
+              or suma_fin(RR, mas_RR, cero_RR, a, n) = L
+              by intro b29b
+        n35: forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), L) in menor_RR
+            or suma_fin(RR, mas_RR, cero_RR, a, n) = L
+            by intro b29a
+        n36: app(a, omega, RR) and converge(sumas_par(a), L)  by both n2, n26
+        n37: serie(a, L)                                      by apply def serie(a, L), n36
+        n38a: serie(a, L)
+            and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), L) in menor_RR
+            or suma_fin(RR, mas_RR, cero_RR, a, n) = L)
+            by both n37, n35
+        n38: (serie(a, L)
+            and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), L) in menor_RR
+            or suma_fin(RR, mas_RR, cero_RR, a, n) = L)) and (tuple(L, c) in menor_RR or L = c)
+            by both n38a, n28
+        n39: exists s:
+            (serie(a, s)
+            and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), s) in menor_RR
+            or suma_fin(RR, mas_RR, cero_RR, a, n) = s)) and (tuple(s, c) in menor_RR or s = c)
+            by witness L for n38
+      n40: exists s:
+          (serie(a, s)
+          and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), s) in menor_RR
+          or suma_fin(RR, mas_RR, cero_RR, a, n) = s)) and (tuple(s, c) in menor_RR or s = c)
+          by obtain n24, b25a
+    n41: ((app(a, omega, RR)
+        and (forall i: i in omega -> tuple(cero_RR, val(a, i)) in menor_RR or cero_RR = val(a, i)))
+        and c in RR)
+        and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), c) in menor_RR
+        or suma_fin(RR, mas_RR, cero_RR, a, n) = c) -> exists s:
+        (serie(a, s)
+        and (forall n: n in omega -> tuple(suma_fin(RR, mas_RR, cero_RR, a, n), s) in menor_RR
+        or suma_fin(RR, mas_RR, cero_RR, a, n) = s)) and (tuple(s, c) in menor_RR or s = c)
+        by intro b1b
+qed by intro b1a

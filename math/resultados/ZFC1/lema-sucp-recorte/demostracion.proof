@@ -1,0 +1,49 @@
+# lema:sucp-recorte
+# Lema
+theorem lema_sucp_recorte: forall s, n: suc_primos(s, suc(n)) and n in omega -> suc_primos(s, n)
+proof
+  box b1a: let s, n
+    box b1b: assume n1: suc_primos(s, suc(n)) and n in omega
+      n2: suc_primos(s, suc(n))                               by part n1
+      n3a: app(s, omega, ZZ) and suc(n) in omega              by apply lema_sucp_datos(s, suc(n)), n2
+      n3b: app(s, omega, ZZ)                                  by part n3a
+      n3c: n in omega                                         by part n1
+      n3: app(s, omega, ZZ) and n in omega                    by both n3b, n3c
+      box b4a: let i
+        box b4b: assume n4: i in omega and i < n
+          n5: i < n                                           by part n4
+          n6a: suc(n) in omega                                by part n3a
+          n6: i < suc(n)                                      by apply aux_nat_tr(suc(n), i, n), n6a, n5, prop_menor_que_sucesor(n)
+          n7a: i in omega                                     by part n4
+          n7b: suc_primos(s, suc(n)) and i in omega           by both n2, n7a
+          n7c: (suc_primos(s, suc(n)) and i in omega) and i < suc(n)  by both n7b, n6
+          n7: primo(val(s, i))                                by apply lema_sucp_primo(s, suc(n), i), n7c
+        n8: i in omega and i < n -> primo(val(s, i))          by intro b4b
+      n9: forall i: i in omega and i < n -> primo(val(s, i))  by intro b4a
+      box b10a: let i, j
+        box b10b: assume n10: ((i in omega and j in omega) and i < j) and j < n
+          n11: j < n                                          by part n10
+          n12a: suc(n) in omega                               by part n3a
+          n12: j < suc(n)                                     by apply aux_nat_tr(suc(n), j, n), n12a, n11, prop_menor_que_sucesor(n)
+          n13: i < j                                          by part n10
+          n14a: (i in omega and j in omega) and i < j         by part n10
+          n14b: ((i in omega and j in omega) and i < j) and j < suc(n)  by both n14a, n12
+          n14c: suc_primos(s, suc(n)) and (((i in omega and j in omega) and i < j) and j < suc(n))
+              by both n2, n14b
+          n14: tuple(val(s, i), val(s, j)) in menor_ZZ or val(s, i) = val(s, j)
+              by apply lema_sucp_orden(s, suc(n), i, j), n14c
+        n15: ((i in omega and j in omega) and i < j) and j < n -> tuple(val(s, i), val(s, j)) in menor_ZZ
+            or val(s, i) = val(s, j)
+            by intro b10b
+      n16: forall i, j: ((i in omega and j in omega) and i < j) and j < n
+          -> tuple(val(s, i), val(s, j)) in menor_ZZ or val(s, i) = val(s, j)
+          by intro b10a
+      n17a: (app(s, omega, ZZ) and n in omega) and (forall i: i in omega and i < n -> primo(val(s, i)))
+          by both n3, n9
+      n17: ((app(s, omega, ZZ) and n in omega) and (forall i: i in omega and i < n -> primo(val(s, i))))
+          and (forall i, j: ((i in omega and j in omega) and i < j) and j < n
+          -> tuple(val(s, i), val(s, j)) in menor_ZZ or val(s, i) = val(s, j))
+          by both n17a, n16
+      n18: suc_primos(s, n)                                   by apply def suc_primos(s, n), n17
+    n19: suc_primos(s, suc(n)) and n in omega -> suc_primos(s, n)  by intro b1b
+qed by intro b1a

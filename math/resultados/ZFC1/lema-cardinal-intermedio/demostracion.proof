@@ -1,0 +1,48 @@
+# lema:cardinal-intermedio
+# Lema
+theorem lema_cardinal_intermedio: forall A, B: dominado_est(A, B) and card(B) = hartogs(card(A))
+    -> forall X: X subset B -> dominado(X, A) or equip(X, B)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: dominado_est(A, B) and card(B) = hartogs(card(A))
+      n2: card(B) = hartogs(card(A))                          by part n1
+      n3: cardinal(card(A))                                   by prop_cardinal_de_conjunto_es_cardinal(A)
+      n4: cardinal(card(B))                                   by prop_cardinal_de_conjunto_es_cardinal(B)
+      box b5a: let X
+        box b5b: assume n5: X subset B
+          n6: dominado(X, B)                                  by apply prop_inclusion_dominacion(X, B), n5
+          n7: card(X) <= card(B)                              by apply teo_cardinales_menor_igual(X, B), n6
+          n8: cardinal(card(X))                               by prop_cardinal_de_conjunto_es_cardinal(X)
+          box b9a: assume n9a: not (card(X) = card(B) or card(X) < card(B))
+            box b9b: assume n9b: card(X) = card(B)
+              n9c: card(X) = card(B) or card(X) < card(B)     by either n9b
+              n9d: false                                      by apply n9a, n9c
+            n9e: card(X) != card(B)                           by intro b9b
+            box b9c: assume n9f: card(X) < card(B)
+              n9g: card(X) = card(B) or card(X) < card(B)     by either n9f
+              n9h: false                                      by apply n9a, n9g
+            n9i: not card(X) < card(B)                        by intro b9c
+            n9j: ordinal(card(X))                             by apply prop_cardinal_es_ordinal(card(X)), n8
+            n9k: ordinal(card(B))                             by apply prop_cardinal_es_ordinal(card(B)), n4
+            n9l: card(B) <= card(X)                           by apply aux_odn_nm(card(X), card(B)), n9j, n9k, n9i
+            n9m: card(X) = card(B)                            by apply aux_odn_anti(card(B), card(X)), n9k, n7, n9l
+            n9n: false                                        by apply n9e, n9m
+          n9: card(X) = card(B) or card(X) < card(B)          by contradiction b9a
+          box b10a: assume n10: card(X) = card(B)
+            n11: equip(X, B)                                  by apply teo_cardinales_iguales(X, B), n10
+            n12: dominado(X, A) or equip(X, B)                by either n11
+          box b13a: assume n13: card(X) < card(B)
+            n14: card(X) < hartogs(card(A))                   by rewrite n2, n13
+            n15a: cardinal(card(A)) and cardinal(card(X))     by both n3, n8
+            n15: card(X) < hartogs(card(A)) <-> card(X) <= card(A)
+                by apply cor_menor_que_siguiente(card(A), card(X)), n15a
+            n16: card(X) <= card(A)                           by apply n15, n14
+            n17: dominado(X, A)                               by apply teo_cardinales_menor_igual(X, A), n16
+            n18: dominado(X, A) or equip(X, B)                by either n17
+          n19: dominado(X, A) or equip(X, B)                  by cases n9, b10a, b13a
+        n20: X subset B -> dominado(X, A) or equip(X, B)      by intro b5b
+      n21: forall X: X subset B -> dominado(X, A) or equip(X, B)  by intro b5a
+    n22: dominado_est(A, B) and card(B) = hartogs(card(A)) -> forall X: X subset B -> dominado(X, A)
+        or equip(X, B)
+        by intro b1b
+qed by intro b1a

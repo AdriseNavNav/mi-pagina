@@ -1,0 +1,439 @@
+# teo:tricotomia
+# Teorema (Tricotomía)
+theorem teo_tricotomia: forall m, n: m in omega and n in omega -> (m < n or m = n) or n < m
+proof
+  box b1a: let m, n
+    box b1b: let j
+      box b1c: assume n1: j in omega
+        n2: 0 <= j                                            by apply lem_cero_menor_igual(j), n1
+        n3: 0 < j or 0 = j                                    by apply def <=(0, j), n2
+        box b4a: assume n4: 0 < j
+          n5: (j < 0 or j = 0) or 0 < j                       by either n4
+        box b6a: assume n6: 0 = j
+          n7: j = j                                           by refl
+          n8: j = 0                                           by rewrite n6, n7
+          n9a: j < 0 or j = 0                                 by either n8
+          n9: (j < 0 or j = 0) or 0 < j                       by either n9a
+        n10: (j < 0 or j = 0) or 0 < j                        by cases n3, b4a, b6a
+      n11: j in omega -> (j < 0 or j = 0) or 0 < j            by intro b1c
+    n12: forall j: j in omega -> (j < 0 or j = 0) or 0 < j    by intro b1b
+    box b13a: let k
+      box b13b: assume n13: k in omega
+        box b14a: assume n14: forall j: j in omega -> (j < k or j = k) or k < j
+          box b15a: let j
+            box b15b: assume n15: j in omega
+              n16: j in omega -> (j < k or j = k) or k < j    by n14(j)
+              n17: (j < k or j = k) or k < j                  by apply n16, n15
+              box b18a: assume n18: j < k or j = k
+                n19: j <= k                                   by apply def <=(j, k), n18
+                n20: j < suc(k)                               by apply prop_menor_sucesor(j, k), n19
+                n21a: j < suc(k) or j = suc(k)                by either n20
+                n21: (j < suc(k) or j = suc(k)) or suc(k) < j  by either n21a
+              box b22a: assume n22: k < j
+                n23a: j in omega and k < j                    by both n15, n22
+                n23: suc(k) <= j                              by apply lem_menor_sucesor_menor_igual(j, k), n23a
+                n24: suc(k) < j or suc(k) = j                 by apply def <=(suc(k), j), n23
+                box b25a: assume n25: suc(k) < j
+                  n26: (j < suc(k) or j = suc(k)) or suc(k) < j  by either n25
+                box b27a: assume n27: suc(k) = j
+                  n28: j = j                                  by refl
+                  n29: j = suc(k)                             by rewrite n27, n28
+                  n30a: j < suc(k) or j = suc(k)              by either n29
+                  n30: (j < suc(k) or j = suc(k)) or suc(k) < j  by either n30a
+                n31: (j < suc(k) or j = suc(k)) or suc(k) < j  by cases n24, b25a, b27a
+              n32: (j < suc(k) or j = suc(k)) or suc(k) < j   by cases n17, b18a, b22a
+            n33: j in omega -> (j < suc(k) or j = suc(k)) or suc(k) < j  by intro b15b
+          n34: forall j: j in omega -> (j < suc(k) or j = suc(k)) or suc(k) < j  by intro b15a
+        n35: (forall j: j in omega -> (j < k or j = k) or k < j) -> forall j: j in omega
+            -> (j < suc(k) or j = suc(k)) or suc(k) < j
+            by intro b14a
+      n36: k in omega -> (forall j: j in omega -> (j < k or j = k) or k < j) -> forall j: j in omega
+          -> (j < suc(k) or j = suc(k)) or suc(k) < j
+          by intro b13b
+    n37: forall k: k in omega -> (forall j: j in omega -> (j < k or j = k) or k < j) -> forall j:
+        j in omega -> (j < suc(k) or j = suc(k)) or suc(k) < j
+        by intro b13a
+    n38a: (forall j: j in omega -> (j < 0 or j = 0) or 0 < j)
+        and (forall k: k in omega -> (forall j: j in omega -> (j < k or j = k) or k < j) -> forall j:
+        j in omega -> (j < suc(k) or j = suc(k)) or suc(k) < j)
+        by both n12, n37
+    n38: forall n: n in omega -> forall j: j in omega -> (j < n or j = n) or n < j
+        by apply cor_induccion_esquema{x => forall j: j in omega -> (j < x or j = x) or x < j}, n38a
+    box b39a: assume n39: m in omega and n in omega
+      n40: m in omega                                         by part n39
+      n41: n in omega                                         by part n39
+      n42: n in omega -> forall j: j in omega -> (j < n or j = n) or n < j  by n38(n)
+      n43: forall j: j in omega -> (j < n or j = n) or n < j  by apply n42, n41
+      n44: m in omega -> (m < n or m = n) or n < m            by n43(m)
+      n45: (m < n or m = n) or n < m                          by apply n44, n40
+    n46: m in omega and n in omega -> (m < n or m = n) or n < m  by intro b39a
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_tr: forall n, k, m: n in omega -> k < m -> m < n -> k < n
+proof
+  box b1a: let n, k, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: k < m
+        box b3a: assume n3: m < n
+          n4a: n in omega and k < m                           by both n1, n2
+          n4b: (n in omega and k < m) and m < n               by both n4a, n3
+          n4: k < n                                           by apply teo_orden_transitivo(n, k, m), n4b
+        n5: m < n -> k < n                                    by intro b3a
+      n6: k < m -> m < n -> k < n                             by intro b2a
+    n7: n in omega -> k < m -> m < n -> k < n                 by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_tr_md: forall n, k, m: n in omega -> k <= m -> m < n -> k < n
+proof
+  box b1a: let n, k, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: k <= m
+        box b3a: assume n3: m < n
+          n4a: n in omega and k <= m                          by both n1, n2
+          n4b: (n in omega and k <= m) and m < n              by both n4a, n3
+          n4: k < n                                           by apply lema_menor_igual_menor(n, k, m), n4b
+        n5: m < n -> k < n                                    by intro b3a
+      n6: k <= m -> m < n -> k < n                            by intro b2a
+    n7: n in omega -> k <= m -> m < n -> k < n                by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_tr_dm: forall n, k, m: n in omega -> k < m -> m <= n -> k < n
+proof
+  box b1a: let n, k, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: k < m
+        box b3a: assume n3: m <= n
+          n4a: n in omega and k < m                           by both n1, n2
+          n4b: (n in omega and k < m) and m <= n              by both n4a, n3
+          n4: k < n                                           by apply lema_menor_menor_igual(n, k, m), n4b
+        n5: m <= n -> k < n                                   by intro b3a
+      n6: k < m -> m <= n -> k < n                            by intro b2a
+    n7: n in omega -> k < m -> m <= n -> k < n                by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_tr_d: forall n, k, m: n in omega -> k <= m -> m <= n -> k <= n
+proof
+  box b1a: let n, k, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: k <= m
+        box b3a: assume n3: m <= n
+          n4: m < n or m = n                                  by apply def <=(m, n), n3
+          box b5a: assume n5: m < n
+            n6a: n in omega and k <= m                        by both n1, n2
+            n6b: (n in omega and k <= m) and m < n            by both n6a, n5
+            n6: k < n                                         by apply lema_menor_igual_menor(n, k, m), n6b
+            n7a: k < n or k = n                               by either n6
+            n7: k <= n                                        by apply def <=(k, n), n7a
+          box b8a: assume n8: m = n
+            n9: k <= n                                        by rewrite n8, n2
+          n10: k <= n                                         by cases n4, b5a, b8a
+        n11: m <= n -> k <= n                                 by intro b3a
+      n12: k <= m -> m <= n -> k <= n                         by intro b2a
+    n13: n in omega -> k <= m -> m <= n -> k <= n             by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_nm: forall m, n: m in omega -> n in omega -> not m < n -> n <= m
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m in omega
+      box b2a: assume n2: n in omega
+        box b3a: assume n3: not m < n
+          n4a: m in omega and n in omega                      by both n1, n2
+          n4: (m < n or m = n) or n < m                       by apply teo_tricotomia(m, n), n4a
+          box b5a: assume n5a: m < n
+            n5b: false                                        by apply n3, n5a
+            n5c: n < m or n = m                               by absurd n5b
+          box b5b: assume n5d: m = n
+            n5e: m = m                                        by refl
+            n5f: n = m                                        by rewrite n5d, n5e
+            n5g: n < m or n = m                               by either n5f
+          box b5c: assume n5h: n < m
+            n5i: n < m or n = m                               by either n5h
+          n5: n < m or n = m                                  by cases n4, b5a, b5b, b5c
+          n6: n <= m                                          by apply def <=(n, m), n5
+        n7: not m < n -> n <= m                               by intro b3a
+      n8: n in omega -> not m < n -> n <= m                   by intro b2a
+    n9: m in omega -> n in omega -> not m < n -> n <= m       by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_nd: forall m, n: m in omega -> n in omega -> not m <= n -> n < m
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m in omega
+      box b2a: assume n2: n in omega
+        box b3a: assume n3: not m <= n
+          n4a: m in omega and n in omega                      by both n1, n2
+          n4: (m < n or m = n) or n < m                       by apply teo_tricotomia(m, n), n4a
+          n5: m <= n <-> m < n or m = n                       by def <=(m, n)
+          box b6a: assume n6a: m < n
+            n6b: m < n or m = n                               by either n6a
+            n6c: m <= n                                       by apply n5, n6b
+            n6d: false                                        by apply n3, n6c
+            n6e: n < m                                        by absurd n6d
+          box b6b: assume n6f: m = n
+            n6g: m < n or m = n                               by either n6f
+            n6h: m <= n                                       by apply n5, n6g
+            n6i: false                                        by apply n3, n6h
+            n6j: n < m                                        by absurd n6i
+          box b6c: assume n6k: n < m
+          n6: n < m                                           by cases n4, b6a, b6b, b6c
+        n7: not m <= n -> n < m                               by intro b3a
+      n8: n in omega -> not m <= n -> n < m                   by intro b2a
+    n9: m in omega -> n in omega -> not m <= n -> n < m       by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_m_nd: forall n, m: n in omega -> m < n -> not n <= m
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: m < n
+        box b3a: assume n3: n <= m
+          n4a: n in omega and n <= m                          by both n1, n3
+          n4b: (n in omega and n <= m) and m < n              by both n4a, n2
+          n4: n < n                                           by apply lema_menor_igual_menor(n, n, m), n4b
+          n5: not n < n                                       by apply teo_orden_irreflexivo(n), n1
+          n6: false                                           by apply n5, n4
+        n7: not n <= m                                        by intro b3a
+      n8: m < n -> not n <= m                                 by intro b2a
+    n9: n in omega -> m < n -> not n <= m                     by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_d_nm: forall n, m: n in omega -> m <= n -> not n < m
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: m <= n
+        box b3a: assume n3: n < m
+          n4a: n in omega and n < m                           by both n1, n3
+          n4b: (n in omega and n < m) and m <= n              by both n4a, n2
+          n4: n < n                                           by apply lema_menor_menor_igual(n, n, m), n4b
+          n5: not n < n                                       by apply teo_orden_irreflexivo(n), n1
+          n6: false                                           by apply n5, n4
+        n7: not n < m                                         by intro b3a
+      n8: m <= n -> not n < m                                 by intro b2a
+    n9: n in omega -> m <= n -> not n < m                     by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_ne: forall n, m: n in omega -> m < n -> m != n
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: m < n
+        n3a: n in omega and m < n                             by both n1, n2
+        n3: m != n                                            by apply prop_menor_distinto(n, m), n3a
+      n4: m < n -> m != n                                     by intro b2a
+    n5: n in omega -> m < n -> m != n                         by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_en: forall n, m: n in omega -> m < n -> n != m
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: m < n
+        n3a: n in omega and m < n                             by both n1, n2
+        n3: m != n                                            by apply prop_menor_distinto(n, m), n3a
+        box b4a: assume n4a: n = m
+          n4b: n = n                                          by refl
+          n4c: m = n                                          by rewrite n4a, n4b
+          n4d: false                                          by apply n3, n4c
+        n4: n != m                                            by intro b4a
+      n5: m < n -> n != m                                     by intro b2a
+    n6: n in omega -> m < n -> n != m                         by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_anti: forall n, m: n in omega -> m <= n -> n <= m -> m = n
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: m <= n
+        box b3a: assume n3: n <= m
+          n4: m < n or m = n                                  by apply def <=(m, n), n2
+          n5: m < n -> not n <= m                             by apply aux_nat_m_nd(n, m), n1
+          box b6a: assume n6a: m < n
+            n6b: false                                        by apply n5, n6a, n3
+            n6c: m = n                                        by absurd n6b
+          box b6b: assume n6d: m = n
+          n6: m = n                                           by cases n4, b6a, b6b
+        n7: n <= m -> m = n                                   by intro b3a
+      n8: m <= n -> n <= m -> m = n                           by intro b2a
+    n9: n in omega -> m <= n -> n <= m -> m = n               by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ord_dn: forall m, n: m <= n -> m != n -> m < n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m <= n
+      box b2a: assume n2: m != n
+        n3: m < n or m = n                                    by apply def <=(m, n), n1
+        box b4a: assume n4a: m < n
+        box b4b: assume n4b: m = n
+          n4c: false                                          by apply n2, n4b
+          n4d: m < n                                          by absurd n4c
+        n4: m < n                                             by cases n3, b4a, b4b
+      n5: m != n -> m < n                                     by intro b2a
+    n6: m <= n -> m != n -> m < n                             by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ord_md: forall m, n: m < n -> m <= n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m < n
+      n2a: m < n or m = n                                     by either n1
+      n2: m <= n                                              by apply def <=(m, n), n2a
+    n3: m < n -> m <= n                                       by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ord_ig: forall m, n: m = n -> m <= n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m = n
+      n2a: m < n or m = n                                     by either n1
+      n2: m <= n                                              by apply def <=(m, n), n2a
+    n3: m = n -> m <= n                                       by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ord_refl: forall n: n <= n
+proof
+  box b1a: let n
+    n1: n = n                                                 by refl
+    n2a: n < n or n = n                                       by either n1
+    n2: n <= n                                                by apply def <=(n, n), n2a
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_suc: forall n, m: n in omega -> m < n -> suc(m) <= n
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: m < n
+        n3a: n in omega and m < n                             by both n1, n2
+        n3: suc(m) <= n                                       by apply lem_menor_sucesor_menor_igual(n, m), n3a
+      n4: m < n -> suc(m) <= n                                by intro b2a
+    n5: n in omega -> m < n -> suc(m) <= n                    by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_sucm: forall n, m: n in omega -> suc(m) <= n -> m < n
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: suc(m) <= n
+        n3: m < suc(m)                                        by prop_menor_que_sucesor(m)
+        n4a: n in omega and m < suc(m)                        by both n1, n3
+        n4b: (n in omega and m < suc(m)) and suc(m) <= n      by both n4a, n2
+        n4: m < n                                             by apply lema_menor_menor_igual(n, m, suc(m)), n4b
+      n5: suc(m) <= n -> m < n                                by intro b2a
+    n6: n in omega -> suc(m) <= n -> m < n                    by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ord_msuc: forall m, n: m < suc(n) -> m <= n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m < suc(n)
+      n2: m <= n                                              by apply prop_menor_sucesor(m, n), n1
+    n3: m < suc(n) -> m <= n                                  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ord_dsuc: forall m, n: m <= n -> m < suc(n)
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m <= n
+      n2: m < suc(n)                                          by apply prop_menor_sucesor(m, n), n1
+    n3: m <= n -> m < suc(n)                                  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_cero: forall n: n in omega -> 0 <= n
+proof
+  box b1a: let n
+    box b1b: assume n1: n in omega
+      n2: 0 <= n                                              by apply lem_cero_menor_igual(n), n1
+    n3: n in omega -> 0 <= n                                  by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ord_nm0: forall n: not n < 0
+proof
+  box b1a: let n
+    box b1b: assume n1: n < 0
+      n2: n in 0                                              by apply def <(n, 0), n1
+      n3: not n in 0                                          by prop_cero_sin_elementos(n)
+      n4: false                                               by apply n3, n2
+    n5: not n < 0                                             by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_ord_n0: forall m, n: m < n -> n != 0
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m < n
+      box b2a: assume n2: n = 0
+        n3: m < 0                                             by rewrite n2, n1
+        n4: not m < 0                                         by aux_ord_nm0(m)
+        n5: false                                             by apply n4, n3
+      n6: n != 0                                              by intro b2a
+    n7: m < n -> n != 0                                       by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_pos: forall n: n in omega -> n != 0 -> 0 < n
+proof
+  box b1a: let n
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: n != 0
+        n3: 0 <= n                                            by apply lem_cero_menor_igual(n), n1
+        box b4a: assume n4a: 0 = n
+          n4b: 0 = 0                                          by refl
+          n4c: n = 0                                          by rewrite n4a, n4b
+          n4d: false                                          by apply n2, n4c
+        n4: 0 != n                                            by intro b4a
+        n5: 0 < n                                             by apply aux_ord_dn(0, n), n3, n4
+      n6: n != 0 -> 0 < n                                     by intro b2a
+    n7: n in omega -> n != 0 -> 0 < n                         by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_baja: forall n, m: n in omega -> m < n -> m in omega
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: m < n
+        n3a: n in omega and m < n                             by both n1, n2
+        n3: m in omega                                        by apply lema_menor_natural(n, m), n3a
+      n4: m < n -> m in omega                                 by intro b2a
+    n5: n in omega -> m < n -> m in omega                     by intro b1b
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_nat_bajad: forall n, m: n in omega -> m <= n -> m in omega
+proof
+  box b1a: let n, m
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: m <= n
+        n3: m < n or m = n                                    by apply def <=(m, n), n2
+        box b4a: assume n4: m < n
+          n5a: n in omega and m < n                           by both n1, n4
+          n5: m in omega                                      by apply lema_menor_natural(n, m), n5a
+        box b6a: assume n6: m = n
+          n7: m in omega                                      by rewrite n6, n1
+        n8: m in omega                                        by cases n3, b4a, b6a
+      n9: m <= n -> m in omega                                by intro b2a
+    n10: n in omega -> m <= n -> m in omega                   by intro b1b
+qed by intro b1a

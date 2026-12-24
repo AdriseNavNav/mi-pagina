@@ -1,0 +1,98 @@
+# teo:recursion-formula-indice
+# Teorema (Recursión con fórmulas y con índice)
+theorem teo_recursion_formula_indice[P(_, _, _)]: forall a, A:
+    (a in A and (forall n, x: n in omega and x in A -> exists! y: P(n, x, y)))
+    and (forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A) -> exists! f:
+    (app(f, omega, A) and val(f, 0) = a) and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n))))
+proof
+  box b1a: let a, A
+    box b1b: assume n1: (a in A and (forall n, x: n in omega and x in A -> exists! y: P(n, x, y)))
+        and (forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A)
+      n2: a in A                                              by part n1
+      n3: forall n, x: n in omega and x in A -> exists! y: P(n, x, y)  by part n1
+      n4: forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A  by part n1
+      n5a: (forall n, x: n in omega and x in A -> exists! y: P(n, x, y))
+          and (forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A)
+          by both n3, n4
+      n5: exists G: app(G, prod(omega, A), A)
+          and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))
+          by apply lema_recursion_indice_funcion{x, y, z => P(x, y, z)}(A), n5a
+      box b6a: let G; assume n6: app(G, prod(omega, A), A)
+          and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))
+        n7: app(G, prod(omega, A), A)                         by part n6
+        n8: forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x)))  by part n6
+        n9a: a in A and app(G, prod(omega, A), A)             by both n2, n7
+        n9: exists! f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+            by apply teo_recursion_general(a, A, G), n9a
+        box b10a: let F; assume n10:
+            ((app(F, omega, A) and val(F, 0) = a)
+            and (forall n: n in omega -> val(F, suc(n)) = val(G, tuple(n, val(F, n)))))
+            and (forall f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))) -> f = F)
+          n11: (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(G, tuple(n, val(F, n))))
+              by part n10
+          n12: forall f: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))) -> f = F
+              by part n10
+          n13: app(F, omega, A)                               by part n10
+          n14a: (forall n, x: n in omega and x in A -> exists! y: P(n, x, y))
+              and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))
+              by both n3, n8
+          n14b: ((forall n, x: n in omega and x in A -> exists! y: P(n, x, y))
+              and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x))))) and app(F, omega, A)
+              by both n14a, n13
+          n14: (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> val(F, suc(n)) = val(G, tuple(n, val(F, n))))
+              <-> (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> P(n, val(F, n), val(F, suc(n))))
+              by apply lema_recursion_indice_equivalencia{x, y, z => P(x, y, z)}(A, G, F, a), n14b
+          n15: (app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> P(n, val(F, n), val(F, suc(n))))
+              by apply n14, n11
+          box b16a: let f
+            box b16b: assume n16: (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n))))
+              n17: app(f, omega, A)                           by part n16
+              n18a: ((forall n, x: n in omega and x in A -> exists! y: P(n, x, y))
+                  and (forall n, x: n in omega and x in A -> P(n, x, val(G, tuple(n, x)))))
+                  and app(f, omega, A)
+                  by both n14a, n17
+              n18: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+                  <-> (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n))))
+                  by apply lema_recursion_indice_equivalencia{x, y, z => P(x, y, z)}(A, G, f, a), n18a
+              n19: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n))))
+                  by apply n18, n16
+              n20: (app(f, omega, A) and val(f, 0) = a)
+                  and (forall n: n in omega -> val(f, suc(n)) = val(G, tuple(n, val(f, n)))) -> f = F
+                  by n12(f)
+              n21: f = F                                      by apply n20, n19
+            n22: (app(f, omega, A) and val(f, 0) = a)
+                and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n)))) -> f = F
+                by intro b16b
+          n23: forall f: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n)))) -> f = F
+              by intro b16a
+          n24: ((app(F, omega, A) and val(F, 0) = a)
+              and (forall n: n in omega -> P(n, val(F, n), val(F, suc(n)))))
+              and (forall f: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n)))) -> f = F)
+              by both n15, n23
+          n25: exists! f: (app(f, omega, A) and val(f, 0) = a)
+              and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n))))
+              by witness F for n24
+        n26: exists! f: (app(f, omega, A) and val(f, 0) = a)
+            and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n))))
+            by obtain n9, b10a
+      n27: exists! f: (app(f, omega, A) and val(f, 0) = a)
+          and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n))))
+          by obtain n5, b6a
+    n28: (a in A and (forall n, x: n in omega and x in A -> exists! y: P(n, x, y)))
+        and (forall n, x, y: (n in omega and x in A) and P(n, x, y) -> y in A) -> exists! f:
+        (app(f, omega, A) and val(f, 0) = a) and (forall n: n in omega -> P(n, val(f, n), val(f, suc(n))))
+        by intro b1b
+qed by intro b1a

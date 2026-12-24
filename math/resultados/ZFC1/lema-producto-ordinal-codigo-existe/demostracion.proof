@@ -1,0 +1,67 @@
+# lema:producto-ordinal-codigo-existe
+# Lema
+theorem lema_producto_ordinal_codigo_existe: forall alpha, beta, y: (ordinal(alpha) and ordinal(beta))
+    and y in prod_ord(alpha, beta) -> exists rho, delta: (rho in alpha and delta in beta)
+    and y = suma_ord(prod_ord(alpha, delta), rho)
+proof
+  box b1a: let alpha, beta, y
+    box b1b: assume n1: (ordinal(alpha) and ordinal(beta)) and y in prod_ord(alpha, beta)
+      n2: ordinal(alpha)                                      by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: y in prod_ord(alpha, beta)                          by part n1
+      n5a: ordinal(alpha) and ordinal(beta)                   by part n1
+      n5: ordinal(prod_ord(alpha, beta))                      by apply prop_producto_ordinal_cerrado(alpha, beta), n5a
+      n6a: ordinal(prod_ord(alpha, beta)) and y in prod_ord(alpha, beta)  by both n5, n4
+      n6: ordinal(y)                                          by apply lem_elemento_ordinal(prod_ord(alpha, beta), y), n6a
+      n7: y < prod_ord(alpha, beta)                           by apply def <(y, prod_ord(alpha, beta)), n4
+      box b8a: assume n8: alpha = 0
+        n9: prod_ord(0, beta) = 0                             by apply prop_producto_ordinal_cero_izquierda(beta), n3
+        n10a: y in prod_ord(0, beta)                          by rewrite n8, n4
+        n10: y in 0                                           by rewrite n9, n10a
+        n11: not y in 0                                       by prop_cero_sin_elementos(y)
+        n12: false                                            by apply n11, n10
+      n13: alpha != 0                                         by intro b8a
+      n14: 0 < alpha                                          by apply aux_odn_pos(alpha), n2, n13
+      n15a: ordinal(alpha) and 0 < alpha                      by both n2, n14
+      n15b: (ordinal(alpha) and 0 < alpha) and ordinal(y)     by both n15a, n6
+      n15: exists delta, rho: (ordinal(delta) and rho < alpha) and y = suma_ord(prod_ord(alpha, delta), rho)
+          by apply teo_division_ordinal(alpha, y), n15b
+      box b16a: let delta, rho; assume n16: (ordinal(delta) and rho < alpha)
+          and y = suma_ord(prod_ord(alpha, delta), rho)
+        n17: ordinal(delta)                                   by part n16
+        n18: rho < alpha                                      by part n16
+        n19: y = suma_ord(prod_ord(alpha, delta), rho)        by part n16
+        n20a: ordinal(alpha) and rho < alpha                  by both n2, n18
+        n20: ordinal(rho)                                     by apply lema_menor_ordinal(alpha, rho), n20a
+        n21a: ordinal(alpha) and ordinal(delta)               by both n2, n17
+        n21: ordinal(prod_ord(alpha, delta))                  by apply prop_producto_ordinal_cerrado(alpha, delta), n21a
+        n22a: ordinal(prod_ord(alpha, delta)) and ordinal(rho)  by both n21, n20
+        n22: prod_ord(alpha, delta) <= suma_ord(prod_ord(alpha, delta), rho)
+            by apply prop_suma_ordinal_mayor_izquierdo(prod_ord(alpha, delta), rho), n22a
+        n23: prod_ord(alpha, delta) <= y                      by rewrite n19, n22
+        box b24a: assume n24: not delta < beta
+          n25: beta <= delta                                  by apply aux_odn_nm(delta, beta), n17, n3, n24
+          n26a: (ordinal(alpha) and ordinal(delta)) and beta <= delta  by both n21a, n25
+          n26: prod_ord(alpha, beta) <= prod_ord(alpha, delta)
+              by apply prop_producto_ordinal_debil_derecha(alpha, delta, beta), n26a
+          n27a: y < prod_ord(alpha, delta)
+              by apply aux_odn_tr_dm(prod_ord(alpha, delta), y, prod_ord(alpha, beta)), n21, n7, n26
+          n27b: y < y                                         by apply aux_odn_tr_dm(y, y, prod_ord(alpha, delta)), n6, n27a, n23
+          n27: false                                          by apply aux_odn_irr(y), n6, n27b
+        n28: delta < beta                                     by contradiction b24a
+        n29: delta in beta                                    by apply def <(delta, beta), n28
+        n30: rho in alpha                                     by apply def <(rho, alpha), n18
+        n31a: rho in alpha and delta in beta                  by both n30, n29
+        n31: (rho in alpha and delta in beta) and y = suma_ord(prod_ord(alpha, delta), rho)
+            by both n31a, n19
+        n32: exists delta: (rho in alpha and delta in beta) and y = suma_ord(prod_ord(alpha, delta), rho)
+            by witness delta for n31
+        n33: exists rho, delta: (rho in alpha and delta in beta)
+            and y = suma_ord(prod_ord(alpha, delta), rho)
+            by witness rho for n32
+      n34: exists rho, delta: (rho in alpha and delta in beta) and y = suma_ord(prod_ord(alpha, delta), rho)
+          by obtain n15, b16a
+    n35: (ordinal(alpha) and ordinal(beta)) and y in prod_ord(alpha, beta) -> exists rho, delta:
+        (rho in alpha and delta in beta) and y = suma_ord(prod_ord(alpha, delta), rho)
+        by intro b1b
+qed by intro b1a

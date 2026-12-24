@@ -1,0 +1,48 @@
+# prop:inversas-implica-zermelo
+# Proposición
+theorem prop_inversas_implica_zermelo:
+    (forall f, A, B: sobre(f, A, B) -> exists g: app(g, B, A) and comp(f, g) = id(B)) -> forall x:
+    not empty in x and (forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w) -> exists t:
+    forall y: y in x -> exists! z: z in y and z in t
+proof
+  box b1a: assume n1: forall f, A, B: sobre(f, A, B) -> exists g: app(g, B, A) and comp(f, g) = id(B)
+    box b2a: let x
+      box b2b: assume n2: not empty in x
+          and (forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w)
+        n3: not empty in x                                    by part n2
+        n4: forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w  by part n2
+        n5: sobre(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))), union(x),
+            x)
+            by apply lema_pertenencia_inversa_sobre(x), n2
+        n6: sobre(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))), union(x),
+            x) -> exists g: app(g, x, union(x))
+            and comp(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))),
+            g) = id(x)
+            by n1(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))), union(x),
+                x)
+        n7: exists g: app(g, x, union(x))
+            and comp(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))),
+            g) = id(x)
+            by apply n6, n5
+        box b8a: let g; assume n8: app(g, x, union(x))
+            and comp(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))),
+            g) = id(x)
+          n9: app(g, x, union(x))                             by part n8
+          n10: comp(inversa(sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))),
+              g) = id(x)
+              by part n8
+          n11: elec(g, x)                                     by apply lema_inversa_derecha_eleccion(g, x), n8
+          n12a: elec(g, x) and (forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w)
+              by both n11, n4
+          n12: forall y: y in x -> exists! z: z in y and z in im(g)
+              by apply lema_eleccion_transversal(g, x), n12a
+          n13: exists t: forall y: y in x -> exists! z: z in y and z in t  by witness im(g) for n12
+        n14: exists t: forall y: y in x -> exists! z: z in y and z in t  by obtain n7, b8a
+      n15: not empty in x and (forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w)
+          -> exists t: forall y: y in x -> exists! z: z in y and z in t
+          by intro b2b
+    n16: forall x: not empty in x
+        and (forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w) -> exists t: forall y:
+        y in x -> exists! z: z in y and z in t
+        by intro b2a
+qed by intro b1a

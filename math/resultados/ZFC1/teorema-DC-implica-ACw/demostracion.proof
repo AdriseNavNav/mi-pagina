@@ -1,0 +1,99 @@
+# teo:DC-implica-ACw
+# Teorema
+theorem teo_DC_implica_ACw: DC -> ACw
+proof
+  box b1a: assume n1: DC
+    box b2a: let A
+      box b2b: assume n2: (fun(A) and dom(A) = omega) and (forall n: n in omega -> val(A, n) != empty)
+        n3a: fun(A)                                           by part n2
+        n3b: DC and fun(A)                                    by both n1, n3a
+        n3c: dom(A) = omega                                   by part n2
+        n3d: (DC and fun(A)) and dom(A) = omega               by both n3b, n3c
+        n3e: forall n: n in omega -> val(A, n) != empty       by part n2
+        n3f: ((DC and fun(A)) and dom(A) = omega) and (forall n: n in omega -> val(A, n) != empty)
+            by both n3d, n3e
+        n3: exists g:
+            app(g, omega, sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+            and (forall n: n in omega -> dom(val(g, suc(n))) = suc(dom(val(g, n))))
+            by apply lema_elecciones_finitas_sucesion(A), n3f
+        box b4a: let g; assume n4:
+            app(g, omega, sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+            and (forall n: n in omega -> dom(val(g, suc(n))) = suc(dom(val(g, n))))
+          n5: app(g, omega, sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+              by part n4
+          n6: forall n: n in omega -> n <= dom(val(g, n))     by apply lema_elecciones_finitas_crecen(g, A), n4
+          box b7a: let n
+            box b7b: assume n7: n in omega
+              n8: suc(n) in omega                             by apply prop_sucesor_en_omega(n), n7
+              n9a: app(g, omega,
+                  sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+                  and suc(n) in omega
+                  by both n5, n8
+              n9: val(g, suc(n)) in sep{s => forall i: i in dom(s)
+                  -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+                  by apply prop_aplicacion_valor(g, omega,
+                      sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))),
+                      suc(n)), n9a
+              n10: dom(val(g, suc(n))) in omega
+                  by apply lema_elecciones_finitas_dominio(val(g, suc(n)), A), n9
+              n11: suc(n) in omega -> suc(n) <= dom(val(g, suc(n)))  by n6(suc(n))
+              n12: suc(n) <= dom(val(g, suc(n)))              by apply n11, n8
+              n13: n < dom(val(g, suc(n)))
+                  by apply aux_nat_tr_dm(dom(val(g, suc(n))), n, suc(n)), n10, prop_menor_que_sucesor(n),
+                      n12
+              n14: n in dom(val(g, suc(n)))                   by apply def <(n, dom(val(g, suc(n)))), n13
+              n15: (exists j: j in omega and app(val(g, suc(n)), j, union(im(A))))
+                  and (forall i: i in dom(val(g, suc(n))) -> val(val(g, suc(n)), i) in val(A, i))
+                  by apply lema_elecciones_finitas(val(g, suc(n)), A), n9
+              n16: forall i: i in dom(val(g, suc(n))) -> val(val(g, suc(n)), i) in val(A, i)  by part n15
+              n17: n in dom(val(g, suc(n))) -> val(val(g, suc(n)), n) in val(A, n)  by n16(n)
+              n18: val(val(g, suc(n)), n) in val(A, n)        by apply n17, n14
+            n19: n in omega -> val(val(g, suc(n)), n) in val(A, n)  by intro b7b
+          n20: forall n: n in omega -> val(val(g, suc(n)), n) in val(A, n)  by intro b7a
+          box b21a: let f; assume n21a: (fun(f) and dom(f) = omega)
+              and (forall x: x in omega -> val(f, x) = desc{x' => x' = val(val(g, suc(x)), x)}(g))
+            n21b: fun(f) and dom(f) = omega                   by part n21a
+            n21c: forall x: x in omega -> val(f, x) = desc{x' => x' = val(val(g, suc(x)), x)}(g)
+                by part n21a
+            box b21b: let n
+              n21d: n in omega -> val(f, n) = val(val(g, suc(n)), n)
+                  by rewrite aux_desc_termino(g, val(val(g, suc(n)), n)), n21c(n)
+            n21e: forall n: n in omega -> val(f, n) = val(val(g, suc(n)), n)  by intro b21b
+            n21f: (fun(f) and dom(f) = omega)
+                and (forall n: n in omega -> val(f, n) = val(val(g, suc(n)), n))
+                by both n21b, n21e
+            n21g: exists f: (fun(f) and dom(f) = omega)
+                and (forall n: n in omega -> val(f, n) = val(val(g, suc(n)), n))
+                by witness f for n21f
+          n21: exists f: (fun(f) and dom(f) = omega)
+              and (forall n: n in omega -> val(f, n) = val(val(g, suc(n)), n))
+              by obtain lema_funcion_de_termino{x, y => y = val(val(g, suc(x)), x)}(g, omega), b21a
+          box b22a: let f; assume n22: (fun(f) and dom(f) = omega)
+              and (forall n: n in omega -> val(f, n) = val(val(g, suc(n)), n))
+            n23: forall n: n in omega -> val(f, n) = val(val(g, suc(n)), n)  by part n22
+            box b24a: let n
+              box b24b: assume n24: n in omega
+                n25: n in omega -> val(f, n) = val(val(g, suc(n)), n)  by n23(n)
+                n26: n in omega -> val(val(g, suc(n)), n) in val(A, n)  by n20(n)
+                n27: val(f, n) = val(val(g, suc(n)), n)       by apply n25, n24
+                n28: val(val(g, suc(n)), n) in val(A, n)      by apply n26, n24
+                n29: val(f, n) in val(A, n)                   by rewrite n27, n28
+              n30: n in omega -> val(f, n) in val(A, n)       by intro b24b
+            n31: forall n: n in omega -> val(f, n) in val(A, n)  by intro b24a
+            n32a: fun(f) and dom(f) = omega                   by part n22
+            n32: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(A, n))
+                by both n32a, n31
+            n33: exists f: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(A, n))
+                by witness f for n32
+          n34: exists f: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(A, n))
+              by obtain n21, b22a
+        n35: exists f: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(A, n))
+            by obtain n3, b4a
+      n36: (fun(A) and dom(A) = omega) and (forall n: n in omega -> val(A, n) != empty) -> exists f:
+          (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(A, n))
+          by intro b2b
+    n37: forall A: (fun(A) and dom(A) = omega) and (forall n: n in omega -> val(A, n) != empty)
+        -> exists f: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(A, n))
+        by intro b2a
+    n38: ACw                                                  by apply def ACw, n37
+qed by intro b1a

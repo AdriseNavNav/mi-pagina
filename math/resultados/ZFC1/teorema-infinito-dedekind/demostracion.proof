@@ -1,0 +1,121 @@
+# teo:infinito-dedekind
+# Teorema
+theorem teo_infinito_dedekind: forall A: ACw and not finito(A) -> dominado(omega, A)
+proof
+  box b1a: let A
+    box b1b: assume n1: ACw and not finito(A)
+      n2: ACw                                                 by part n1
+      n3: not finito(A)                                       by part n1
+      n4: forall A: (fun(A) and dom(A) = omega) and (forall n: n in omega -> val(A, n) != empty)
+          -> exists f: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(A, n))
+          by apply def ACw, n2
+      n5: forall n: n in omega -> dominado(n, A)              by apply prop_infinito_domina_naturales(A), n3
+      box b6a: let F; assume n6a: (fun(F) and dom(F) = omega)
+          and (forall x: x in omega
+          -> val(F, x) = desc{x' => x' = sep{x'' => app(x'', x, A) and iny(x'')}(power(prod(omega, A)))}(A))
+        n6b: fun(F) and dom(F) = omega                        by part n6a
+        n6c: forall x: x in omega
+            -> val(F,
+            x) = desc{x' => x' = sep{x'' => app(x'', x, A) and iny(x'')}(power(prod(omega, A)))}(A)
+            by part n6a
+        box b6b: let n
+          n6d: n in omega -> val(F, n) = sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))
+              by rewrite aux_desc_termino(A, sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))),
+                  n6c(n)
+        n6e: forall n: n in omega -> val(F, n) = sep{x => app(x, n, A) and iny(x)}(power(prod(omega, A)))
+            by intro b6b
+        n6f: (fun(F) and dom(F) = omega)
+            and (forall n: n in omega
+            -> val(F, n) = sep{x => app(x, n, A) and iny(x)}(power(prod(omega, A))))
+            by both n6b, n6e
+        n6g: exists F: (fun(F) and dom(F) = omega)
+            and (forall n: n in omega
+            -> val(F, n) = sep{x => app(x, n, A) and iny(x)}(power(prod(omega, A))))
+            by witness F for n6f
+      n6: exists F: (fun(F) and dom(F) = omega)
+          and (forall n: n in omega -> val(F, n) = sep{x => app(x, n, A) and iny(x)}(power(prod(omega, A))))
+          by obtain lema_funcion_de_termino{x,
+              y => y = sep{x' => app(x', x, A) and iny(x')}(power(prod(omega, A)))}(A, omega), b6a
+      box b7a: let n, g
+        n7: g in sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A))) <-> g in power(prod(omega, A))
+            and (app(g, n, A) and iny(g))
+            by prop_separacion_elementos{x => app(x, n, A) and iny(x)}(power(prod(omega, A)), g)
+      n8: forall n, g: g in sep{x => app(x, n, A) and iny(x)}(power(prod(omega, A)))
+          <-> g in power(prod(omega, A)) and (app(g, n, A) and iny(g))
+          by intro b7a
+      box b9a: let n
+        box b9b: assume n9: n in omega
+          n10: n in omega -> dominado(n, A)                   by n5(n)
+          n11: dominado(n, A)                                 by apply n10, n9
+          n12: exists f: app(f, n, A) and iny(f)              by apply def dominado(n, A), n11
+          box b13a: let g; assume n13: app(g, n, A) and iny(g)
+            n14: app(g, n, A)                                 by part n13
+            n15: g subset prod(n, A)                          by apply prop_aplicacion_producto(g, n, A), n14
+            n16: n subset omega                               by apply lema_natural_contenido(n), n9
+            n17: A subset A                                   by prop_inclusion_reflexiva(A)
+            n18a: n subset omega and A subset A               by both n16, n17
+            n18: prod(n, A) subset prod(omega, A)             by apply prop_producto_monotonia(n, A, omega, A), n18a
+            n19a: g subset prod(n, A) and prod(n, A) subset prod(omega, A)  by both n15, n18
+            n19: g subset prod(omega, A)
+                by apply prop_inclusion_transitiva(g, prod(n, A), prod(omega, A)), n19a
+            n20: g in power(prod(omega, A))                   by apply prop_potencia_elementos(prod(omega, A), g), n19
+            n21: g in sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))
+                <-> g in power(prod(omega, A)) and (app(g, n, A) and iny(g))
+                by n8(n, g)
+            n22a: g in power(prod(omega, A)) and (app(g, n, A) and iny(g))  by both n20, n13
+            n22: g in sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))  by apply n21, n22a
+            n23: exists z: z in sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))
+                by witness g for n22
+            n24: sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A))) != empty
+                by apply prop_no_vacio(sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))), n23
+          n25: sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A))) != empty  by obtain n12, b13a
+        n26: n in omega -> sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A))) != empty  by intro b9b
+      n27: forall n: n in omega -> sep{x => app(x, n, A) and iny(x)}(power(prod(omega, A))) != empty
+          by intro b9a
+      box b28a: let F; assume n28: (fun(F) and dom(F) = omega)
+          and (forall n: n in omega -> val(F, n) = sep{x => app(x, n, A) and iny(x)}(power(prod(omega, A))))
+        n29: forall n: n in omega -> val(F, n) = sep{x => app(x, n, A) and iny(x)}(power(prod(omega, A)))
+            by part n28
+        box b30a: let n
+          box b30b: assume n30: n in omega
+            n31: n in omega -> val(F, n) = sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))
+                by n29(n)
+            n32: n in omega -> sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A))) != empty  by n27(n)
+            n33: val(F, n) = sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))  by apply n31, n30
+            n34: sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A))) != empty  by apply n32, n30
+            n35: val(F, n) != empty                           by rewrite n33, n34
+          n36: n in omega -> val(F, n) != empty               by intro b30b
+        n37: forall n: n in omega -> val(F, n) != empty       by intro b30a
+        n38: (fun(F) and dom(F) = omega) and (forall n: n in omega -> val(F, n) != empty) -> exists f:
+            (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(F, n))
+            by n4(F)
+        n39a: fun(F) and dom(F) = omega                       by part n28
+        n39b: (fun(F) and dom(F) = omega) and (forall n: n in omega -> val(F, n) != empty)
+            by both n39a, n37
+        n39: exists f: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) in val(F, n))
+            by apply n38, n39b
+        box b40a: let G; assume n40: (fun(G) and dom(G) = omega)
+            and (forall n: n in omega -> val(G, n) in val(F, n))
+          n41: forall n: n in omega -> val(G, n) in val(F, n)  by part n40
+          box b42a: let n
+            box b42b: assume n42: n in omega
+              n43: n in omega -> val(G, n) in val(F, n)       by n41(n)
+              n44: val(G, n) in val(F, n)                     by apply n43, n42
+              n45: n in omega -> val(F, n) = sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))
+                  by n29(n)
+              n46: val(F, n) = sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))  by apply n45, n42
+              n47: val(G, n) in sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))
+                  by rewrite n46, n44
+              n48: val(G, n) in sep{g => app(g, n, A) and iny(g)}(power(prod(omega, A)))
+                  <-> val(G, n) in power(prod(omega, A)) and (app(val(G, n), n, A) and iny(val(G, n)))
+                  by n8(n, val(G, n))
+              n49a: val(G, n) in power(prod(omega, A)) and (app(val(G, n), n, A) and iny(val(G, n)))
+                  by apply n48, n47
+              n49: app(val(G, n), n, A) and iny(val(G, n))    by part n49a
+            n50: n in omega -> app(val(G, n), n, A) and iny(val(G, n))  by intro b42b
+          n51: forall n: n in omega -> app(val(G, n), n, A) and iny(val(G, n))  by intro b42a
+          n52: dominado(omega, A)                             by apply lema_inyecciones_de_naturales(G, A), n51
+        n53: dominado(omega, A)                               by obtain n39, b40a
+      n54: dominado(omega, A)                                 by obtain n6, b28a
+    n55: ACw and not finito(A) -> dominado(omega, A)          by intro b1b
+qed by intro b1a

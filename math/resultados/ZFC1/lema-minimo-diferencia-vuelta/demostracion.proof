@@ -1,0 +1,45 @@
+# lema:minimo-diferencia-vuelta
+# Lema
+theorem lema_minimo_diferencia_vuelta: forall beta, alpha, m:
+    (((ordinal(beta) and trans(alpha)) and alpha subset beta) and m in beta) and not m in alpha
+    -> alpha subset m
+proof
+  box b1a: let beta, alpha, m
+    box b1b: assume n1: (((ordinal(beta) and trans(alpha)) and alpha subset beta) and m in beta)
+        and not m in alpha
+      n2: trans(alpha)                                        by part n1
+      n3: alpha subset beta                                   by part n1
+      n4: forall y, z: z in y and y in alpha -> z in alpha    by apply def trans(alpha), n2
+      n5: forall z: z in alpha -> z in beta                   by apply def subset(alpha, beta), n3
+      box b6a: let z
+        box b6b: assume n6: z in alpha
+          n7: z in alpha -> z in beta                         by n5(z)
+          n8a: ordinal(beta)                                  by part n1
+          n8b: z in beta                                      by apply n7, n6
+          n8c: ordinal(beta) and z in beta                    by both n8a, n8b
+          n8d: m in beta                                      by part n1
+          n8: (ordinal(beta) and z in beta) and m in beta     by both n8c, n8d
+          n9: (z in m or z = m) or m in z                     by apply prop_ordinal_comparables(beta, z, m), n8
+          n10: m in z and z in alpha -> m in alpha            by n4(z, m)
+          n11: not m in alpha                                 by part n1
+          box b12a: assume n12: z = m
+            n13: m in alpha                                   by rewrite n12, n6
+            n14: false                                        by apply n11, n13
+          n15: z != m                                         by intro b12a
+          box b16a: assume n16a: z in m
+          box b16b: assume n16b: z = m
+            n16c: false                                       by apply n15, n16b
+            n16d: z in m                                      by absurd n16c
+          box b16c: assume n16e: m in z
+            n16f: m in z and z in alpha                       by both n16e, n6
+            n16g: m in alpha                                  by apply n10, n16f
+            n16h: false                                       by apply n11, n16g
+            n16i: z in m                                      by absurd n16h
+          n16: z in m                                         by cases n9, b16a, b16b, b16c
+        n17: z in alpha -> z in m                             by intro b6b
+      n18: forall z: z in alpha -> z in m                     by intro b6a
+      n19: alpha subset m                                     by apply def subset(alpha, m), n18
+    n20: (((ordinal(beta) and trans(alpha)) and alpha subset beta) and m in beta) and not m in alpha
+        -> alpha subset m
+        by intro b1b
+qed by intro b1a

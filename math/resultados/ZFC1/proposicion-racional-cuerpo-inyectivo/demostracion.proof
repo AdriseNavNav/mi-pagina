@@ -1,0 +1,74 @@
+# prop:racional-cuerpo-inyectivo
+# Proposición
+theorem prop_racional_cuerpo_inyectivo: forall A, mas_A, por_A, cero_A, uno_A, menor_A, x, y:
+    ((cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in QQ) and y in QQ)
+    and rac_en(A, mas_A, por_A, cero_A, uno_A, x) = rac_en(A, mas_A, por_A, cero_A, uno_A, y) -> x = y
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, x, y
+    box b1b: assume n1: ((cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in QQ) and y in QQ)
+        and rac_en(A, mas_A, por_A, cero_A, uno_A, x) = rac_en(A, mas_A, por_A, cero_A, uno_A, y)
+      n2: rac_en(A, mas_A, por_A, cero_A, uno_A, x) = rac_en(A, mas_A, por_A, cero_A, uno_A, y)  by part n1
+      n3a: rac_en(A, mas_A, por_A, cero_A, uno_A, y) = rac_en(A, mas_A, por_A, cero_A, uno_A, y)  by refl
+      n3b: rac_en(A, mas_A, por_A, cero_A, uno_A, y) = rac_en(A, mas_A, por_A, cero_A, uno_A, x)
+          by rewrite n2, n3a
+      n3c: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+          or rac_en(A, mas_A, por_A, cero_A, uno_A, y) = rac_en(A, mas_A, por_A, cero_A, uno_A, x)
+          by either n3b
+      n3d: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n3e: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n3d
+      n3f: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n3e
+      n3g: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+          and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+          by apply def grupo_ord(A, mas_A, cero_A, menor_A), n3f
+      n3h: ord_total(menor_A, A)                              by part n3g
+      n3: not tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+          by apply aux_tot_d_nm(menor_A, A, rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+              rac_en(A, mas_A, por_A, cero_A, uno_A, x)), n3h, n3c
+      n4a: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+          or rac_en(A, mas_A, por_A, cero_A, uno_A, x) = rac_en(A, mas_A, por_A, cero_A, uno_A, y)
+          by either n2
+      n4: not tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+          by apply aux_tot_d_nm(menor_A, A, rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+              rac_en(A, mas_A, por_A, cero_A, uno_A, y)), n3h, n4a
+      n5a: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in QQ) and y in QQ  by part n1
+      n5: tuple(x, y) in menor_QQ
+          <-> tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+          by apply prop_racional_cuerpo_orden(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n5a
+      n6a: y in QQ                                            by part n1
+      n6b: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in QQ  by both n3d, n6a
+      n6c: x in QQ                                            by part n1
+      n6d: (cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and y in QQ) and x in QQ  by both n6b, n6c
+      n6: tuple(y, x) in menor_QQ
+          <-> tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+          rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+          by apply prop_racional_cuerpo_orden(A, mas_A, por_A, cero_A, uno_A, menor_A, y, x), n6d
+      n7a: grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and x in QQ  by both teo_Q_grupo_ordenado, n6c
+      n7b: (grupo_ord(QQ, mas_QQ, cero_QQ, menor_QQ) and x in QQ) and y in QQ  by both n7a, n6a
+      n7: (tuple(x, y) in menor_QQ or x = y) or tuple(y, x) in menor_QQ
+          by apply prop_grupoord_tricotomia(QQ, mas_QQ, cero_QQ, menor_QQ, x, y), n7b
+      box b8a: assume n8a: tuple(x, y) in menor_QQ
+        n8b: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x),
+            rac_en(A, mas_A, por_A, cero_A, uno_A, y)) in menor_A
+            by apply n5, n8a
+        n8c: false                                            by apply n3, n8b
+        n8d: x = y                                            by absurd n8c
+      box b8b: assume n8e: x = y
+      box b8c: assume n8f: tuple(y, x) in menor_QQ
+        n8g: tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, y),
+            rac_en(A, mas_A, por_A, cero_A, uno_A, x)) in menor_A
+            by apply n6, n8f
+        n8h: false                                            by apply n4, n8g
+        n8i: x = y                                            by absurd n8h
+      n8: x = y                                               by cases n7, b8a, b8b, b8c
+    n9: ((cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A) and x in QQ) and y in QQ)
+        and rac_en(A, mas_A, por_A, cero_A, uno_A, x) = rac_en(A, mas_A, por_A, cero_A, uno_A, y) -> x = y
+        by intro b1b
+qed by intro b1a

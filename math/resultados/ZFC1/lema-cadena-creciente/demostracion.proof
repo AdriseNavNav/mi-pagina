@@ -1,0 +1,71 @@
+# lema:cadena-creciente
+# Lema
+theorem lema_cadena_creciente: forall f: (forall n: n in omega -> val(f, n) subset val(f, suc(n)))
+    -> forall n: n in omega -> forall m: m in omega and m <= n -> val(f, m) subset val(f, n)
+proof
+  box b1a: let f
+    box b1b: assume n1: forall n: n in omega -> val(f, n) subset val(f, suc(n))
+      box b2a: let m
+        box b2b: assume n2: m in omega and m <= 0
+          n3: m in omega                                      by part n2
+          n4: m <= 0                                          by part n2
+          n5a: 0 <= m                                         by apply aux_nat_cero(m), n3
+          n5: m = 0                                           by apply aux_nat_anti(0, m), prop_cero_en_omega, n4, n5a
+          n6: val(f, 0) subset val(f, 0)                      by prop_inclusion_reflexiva(val(f, 0))
+          n7: val(f, m) subset val(f, 0)                      by rewrite n5, n6
+        n8: m in omega and m <= 0 -> val(f, m) subset val(f, 0)  by intro b2b
+      n9: forall m: m in omega and m <= 0 -> val(f, m) subset val(f, 0)  by intro b2a
+      box b10a: let j
+        box b10b: assume n10: j in omega and (forall m: m in omega and m <= j -> val(f, m) subset val(f, j))
+          n11: j in omega                                     by part n10
+          n12: forall m: m in omega and m <= j -> val(f, m) subset val(f, j)  by part n10
+          n13: j in omega -> val(f, j) subset val(f, suc(j))  by n1(j)
+          n14: val(f, j) subset val(f, suc(j))                by apply n13, n11
+          box b15a: let m
+            box b15b: assume n15: m in omega and m <= suc(j)
+              n16: m <= suc(j)                                by part n15
+              n17: m < suc(j) or m = suc(j)                   by apply def <=(m, suc(j)), n16
+              box b18a: assume n18: m < suc(j)
+                n19: m <= j                                   by apply prop_menor_sucesor(m, j), n18
+                n20: m in omega and m <= j -> val(f, m) subset val(f, j)  by n12(m)
+                n21a: m in omega                              by part n15
+                n21b: m in omega and m <= j                   by both n21a, n19
+                n21: val(f, m) subset val(f, j)               by apply n20, n21b
+                n22a: val(f, m) subset val(f, j) and val(f, j) subset val(f, suc(j))  by both n21, n14
+                n22: val(f, m) subset val(f, suc(j))
+                    by apply prop_inclusion_transitiva(val(f, m), val(f, j), val(f, suc(j))), n22a
+              box b23a: assume n23: m = suc(j)
+                n24: val(f, suc(j)) subset val(f, suc(j))     by prop_inclusion_reflexiva(val(f, suc(j)))
+                n25: val(f, m) subset val(f, suc(j))          by rewrite n23, n24
+              n26: val(f, m) subset val(f, suc(j))            by cases n17, b18a, b23a
+            n27: m in omega and m <= suc(j) -> val(f, m) subset val(f, suc(j))  by intro b15b
+          n28: forall m: m in omega and m <= suc(j) -> val(f, m) subset val(f, suc(j))  by intro b15a
+        n29: j in omega and (forall m: m in omega and m <= j -> val(f, m) subset val(f, j)) -> forall m:
+            m in omega and m <= suc(j) -> val(f, m) subset val(f, suc(j))
+            by intro b10b
+        box b30a: assume n30a: j in omega
+          box b30b: assume n30b: forall m: m in omega and m <= j -> val(f, m) subset val(f, j)
+            n30c: j in omega and (forall m: m in omega and m <= j -> val(f, m) subset val(f, j))
+                by both n30a, n30b
+            n30d: forall m: m in omega and m <= suc(j) -> val(f, m) subset val(f, suc(j))
+                by apply n29, n30c
+          n30e: (forall m: m in omega and m <= j -> val(f, m) subset val(f, j)) -> forall m: m in omega
+              and m <= suc(j) -> val(f, m) subset val(f, suc(j))
+              by intro b30b
+        n30: j in omega -> (forall m: m in omega and m <= j -> val(f, m) subset val(f, j)) -> forall m:
+            m in omega and m <= suc(j) -> val(f, m) subset val(f, suc(j))
+            by intro b30a
+      n31: forall n: n in omega -> (forall m: m in omega and m <= n -> val(f, m) subset val(f, n))
+          -> forall m: m in omega and m <= suc(n) -> val(f, m) subset val(f, suc(n))
+          by intro b10a
+      n32a: (forall m: m in omega and m <= 0 -> val(f, m) subset val(f, 0))
+          and (forall n: n in omega -> (forall m: m in omega and m <= n -> val(f, m) subset val(f, n))
+          -> forall m: m in omega and m <= suc(n) -> val(f, m) subset val(f, suc(n)))
+          by both n9, n31
+      n32: forall n: n in omega -> forall m: m in omega and m <= n -> val(f, m) subset val(f, n)
+          by apply cor_induccion_esquema{x => forall m: m in omega and m <= x
+              -> val(f, m) subset val(f, x)}, n32a
+    n33: (forall n: n in omega -> val(f, n) subset val(f, suc(n))) -> forall n: n in omega -> forall m:
+        m in omega and m <= n -> val(f, m) subset val(f, n)
+        by intro b1b
+qed by intro b1a

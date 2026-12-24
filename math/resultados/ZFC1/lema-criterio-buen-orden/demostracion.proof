@@ -1,0 +1,85 @@
+# lema:criterio-buen-orden
+# Lema
+theorem lema_criterio_buen_orden: forall A:
+    (((forall x: x in A -> not x in x) and (forall x: x in A -> trans(x)))
+    and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x))
+    and (forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+    -> buen_orden(pert(A), A)
+proof
+  box b1a: let A
+    box b1b: assume n1:
+        (((forall x: x in A -> not x in x) and (forall x: x in A -> trans(x)))
+        and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x))
+        and (forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+      n2: (forall x: x in A -> not x in x) and (forall x: x in A -> trans(x))  by part n1
+      n3: forall x, y: x in A and y in A -> (x in y or x = y) or y in x  by part n1
+      n4: forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)
+          by part n1
+      n5: ord_estricto(pert(A), A)                            by apply lema_criterio_orden_estricto(A), n2
+      box b6a: let a, b
+        n6: a in A and b in A -> (a in b or a = b) or b in a  by n3(a, b)
+        n7: tuple(a, b) in pert(A) <-> (a in A and b in A) and a in b  by prop_pertenencia_par(a, b, A)
+        n8: tuple(b, a) in pert(A) <-> (b in A and a in A) and b in a  by prop_pertenencia_par(b, a, A)
+        box b9a: assume n9a: a in A and b in A
+          n9b: (a in b or a = b) or b in a                    by apply n6, n9a
+          n9c: a in A                                         by part n9a
+          n9d: b in A                                         by part n9a
+          box b9b: assume n9e: a in b
+            n9f: (a in A and b in A) and a in b               by both n9a, n9e
+            n9g: tuple(a, b) in pert(A)                       by apply n7, n9f
+            n9h: tuple(a, b) in pert(A) or a = b              by either n9g
+            n9i: (tuple(a, b) in pert(A) or a = b) or tuple(b, a) in pert(A)  by either n9h
+          box b9c: assume n9j: a = b
+            n9k: tuple(a, b) in pert(A) or a = b              by either n9j
+            n9l: (tuple(a, b) in pert(A) or a = b) or tuple(b, a) in pert(A)  by either n9k
+          box b9d: assume n9m: b in a
+            n9n: b in A and a in A                            by both n9d, n9c
+            n9o: (b in A and a in A) and b in a               by both n9n, n9m
+            n9p: tuple(b, a) in pert(A)                       by apply n8, n9o
+            n9q: (tuple(a, b) in pert(A) or a = b) or tuple(b, a) in pert(A)  by either n9p
+          n9r: (tuple(a, b) in pert(A) or a = b) or tuple(b, a) in pert(A)  by cases n9b, b9b, b9c, b9d
+        n9: a in A and b in A -> (tuple(a, b) in pert(A) or a = b) or tuple(b, a) in pert(A)  by intro b9a
+      n10: forall a, b: a in A and b in A -> (tuple(a, b) in pert(A) or a = b) or tuple(b, a) in pert(A)
+          by intro b6a
+      n11: conexa(pert(A), A)                                 by apply def conexa(pert(A), A), n10
+      n12: ord_estricto(pert(A), A) and conexa(pert(A), A)    by both n5, n11
+      n13: ord_total(pert(A), A)                              by apply def ord_total(pert(A), A), n12
+      box b14a: let X
+        box b14b: assume n14: X subset A and X != empty
+          n15: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m)  by n4(X)
+          n16: exists m: m in X and (forall x: x in X -> not x in m)  by apply n15, n14
+          box b17a: let m; assume n17: m in X and (forall x: x in X -> not x in m)
+            n18: forall x: x in X -> not x in m               by part n17
+            box b19a: let x
+              n19: x in X -> not x in m                       by n18(x)
+              n20: tuple(x, m) in pert(A) <-> (x in A and m in A) and x in m
+                  by prop_pertenencia_par(x, m, A)
+              box b21a: assume n21a: x in X
+                box b21b: assume n21b: tuple(x, m) in pert(A)
+                  n21c: (x in A and m in A) and x in m        by apply n20, n21b
+                  n21d: x in m                                by part n21c
+                  n21e: false                                 by apply n19, n21a, n21d
+                n21f: not tuple(x, m) in pert(A)              by intro b21b
+              n21: x in X -> not tuple(x, m) in pert(A)       by intro b21a
+            n22: forall x: x in X -> not tuple(x, m) in pert(A)  by intro b19a
+            n23a: m in X                                      by part n17
+            n23: m in X and (forall x: x in X -> not tuple(x, m) in pert(A))  by both n23a, n22
+            n24: exists m: m in X and (forall x: x in X -> not tuple(x, m) in pert(A))  by witness m for n23
+          n25: exists m: m in X and (forall x: x in X -> not tuple(x, m) in pert(A))  by obtain n16, b17a
+        n26: X subset A and X != empty -> exists m: m in X
+            and (forall x: x in X -> not tuple(x, m) in pert(A))
+            by intro b14b
+      n27: forall X: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in pert(A))
+          by intro b14a
+      n28: ord_total(pert(A), A)
+          and (forall X: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in pert(A)))
+          by both n13, n27
+      n29: buen_orden(pert(A), A)                             by apply def buen_orden(pert(A), A), n28
+    n30: (((forall x: x in A -> not x in x) and (forall x: x in A -> trans(x)))
+        and (forall x, y: x in A and y in A -> (x in y or x = y) or y in x))
+        and (forall X: X subset A and X != empty -> exists m: m in X and (forall x: x in X -> not x in m))
+        -> buen_orden(pert(A), A)
+        by intro b1b
+qed by intro b1a

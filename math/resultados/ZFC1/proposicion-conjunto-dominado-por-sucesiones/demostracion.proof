@@ -1,0 +1,26 @@
+# prop:conjunto-dominado-por-sucesiones
+# Proposición
+theorem prop_conjunto_dominado_por_sucesiones: forall A: dominado(A, finseq(A))
+proof
+  box b1a: let A
+    n1: equip(funcs(pair(empty, empty), A), A)                by prop_funciones_desde_unitario(empty, A)
+    n2: equip(A, funcs(pair(empty, empty), A))
+        by apply prop_equipotencia_simetrica(funcs(pair(empty, empty), A), A), n1
+    n3: dominado(A, funcs(pair(empty, empty), A))
+        by apply prop_equipotencia_dominacion(A, funcs(pair(empty, empty), A)), n2
+    n4: 1 = pair(empty, empty)                                by lema_uno_unitario
+    n5: dominado(A, funcs(1, A))                              by rewrite n4, n3
+    n6: 1 in omega                                            by prop_uno_en_omega
+    box b7a: let s
+      box b7b: assume n7: s in funcs(1, A)
+        n8: app(s, 1, A)                                      by apply prop_conjunto_funciones_elementos(s, 1, A), n7
+        n9: 1 in omega and app(s, 1, A)                       by both n6, n8
+        n10: exists n: n in omega and app(s, n, A)            by witness 1 for n9
+        n11: s in finseq(A)                                   by apply prop_sucesiones_finitas_elementos(s, A), n10
+      n12: s in funcs(1, A) -> s in finseq(A)                 by intro b7b
+    n13: forall s: s in funcs(1, A) -> s in finseq(A)         by intro b7a
+    n14: funcs(1, A) subset finseq(A)                         by apply def subset(funcs(1, A), finseq(A)), n13
+    n15: dominado(funcs(1, A), finseq(A))                     by apply prop_inclusion_dominacion(funcs(1, A), finseq(A)), n14
+    n16a: dominado(A, funcs(1, A)) and dominado(funcs(1, A), finseq(A))  by both n5, n15
+    n16: dominado(A, finseq(A))                               by apply prop_dominacion_transitiva(A, funcs(1, A), finseq(A)), n16a
+qed by intro b1a

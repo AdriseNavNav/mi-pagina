@@ -1,0 +1,28 @@
+# prop:union-finita
+# Proposición
+theorem prop_union_finita: forall A, B: finito(A) and finito(B) -> finito(A cup B)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: finito(A) and finito(B)
+      n2: finito(A)                                           by part n1
+      n3: finito(B)                                           by part n1
+      n4: dif(B, A) subset B                                  by lema_diferencia_contenida(B, A)
+      n5a: finito(B) and dif(B, A) subset B                   by both n3, n4
+      n5: finito(dif(B, A))                                   by apply cor_subconjunto_finito(B, dif(B, A)), n5a
+      n6: cap(A, dif(B, A)) = empty                           by lema_diferencia_disjunta(A, B)
+      n7: forall X: finito(X) -> cap(A, X) = empty -> finito(A cup X)
+          and card_fin(A cup X) = card_fin(A) + card_fin(X)
+          by apply lema_union_disjunta_induccion(A), n2
+      n8: finito(dif(B, A)) -> cap(A, dif(B, A)) = empty -> finito(A cup dif(B, A))
+          and card_fin(A cup dif(B, A)) = card_fin(A) + card_fin(dif(B, A))
+          by n7(dif(B, A))
+      n9: cap(A, dif(B, A)) = empty -> finito(A cup dif(B, A))
+          and card_fin(A cup dif(B, A)) = card_fin(A) + card_fin(dif(B, A))
+          by apply n8, n5
+      n10a: finito(A cup dif(B, A)) and card_fin(A cup dif(B, A)) = card_fin(A) + card_fin(dif(B, A))
+          by apply n9, n6
+      n10: finito(A cup dif(B, A))                            by part n10a
+      n11: (A cup dif(B, A)) = (A cup B)                      by lema_union_diferencia_igual(A, B)
+      n12: finito(A cup B)                                    by rewrite n11, n10
+    n13: finito(A) and finito(B) -> finito(A cup B)           by intro b1b
+qed by intro b1a

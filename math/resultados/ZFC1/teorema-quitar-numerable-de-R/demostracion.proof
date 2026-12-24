@@ -1,0 +1,104 @@
+# teo:quitar-numerable-de-R
+# Teorema
+theorem teo_quitar_numerable_de_R: forall D: dominado(D, omega) -> equip(dif(RR, D), RR)
+proof
+  box b1a: let D
+    box b1b: assume n1: dominado(D, omega)
+      n2: equip(prod(RR, RR), RR)                             by teo_R_por_R
+      n3: dominado(prod(RR, RR), RR)                          by apply prop_equipotencia_dominacion(prod(RR, RR), RR), n2
+      n4: exists g: app(g, prod(RR, RR), RR) and iny(g)       by apply def dominado(prod(RR, RR), RR), n3
+      box b5a: let g; assume n5: app(g, prod(RR, RR), RR) and iny(g)
+        n6: app(g, prod(RR, RR), RR)                          by part n5
+        n7a: (app(g, prod(RR, RR), RR) and iny(g)) and dominado(D, omega)  by both n5, n1
+        n7: exists x: x in RR and (forall y: y in RR -> not val(g, tuple(x, y)) in D)
+            by apply lema_fibra_libre(g, D), n7a
+        box b8a: let x; assume n8: x in RR and (forall y: y in RR -> not val(g, tuple(x, y)) in D)
+          n9: x in RR                                         by part n8
+          n10: forall y: y in RR -> not val(g, tuple(x, y)) in D  by part n8
+          box b11a: let y
+            box b11b: assume n11: y in RR
+              n12a: x in RR and y in RR                       by both n9, n11
+              n12: tuple(x, y) in prod(RR, RR)                by apply prop_par_en_producto(RR, RR, x, y), n12a
+              n13a: app(g, prod(RR, RR), RR) and tuple(x, y) in prod(RR, RR)  by both n6, n12
+              n13: val(g, tuple(x, y)) in RR
+                  by apply prop_aplicacion_valor(g, prod(RR, RR), RR, tuple(x, y)), n13a
+              n14: y in RR -> not val(g, tuple(x, y)) in D    by n10(y)
+              n15a: not val(g, tuple(x, y)) in D              by apply n14, n11
+              n15: val(g, tuple(x, y)) in RR and not val(g, tuple(x, y)) in D  by both n13, n15a
+              n16: val(g, tuple(x, y)) in dif(RR, D)
+                  by apply prop_diferencia_elementos(RR, D, val(g, tuple(x, y))), n15
+            n17: y in RR -> val(g, tuple(x, y)) in dif(RR, D)  by intro b11b
+          n18: forall y: y in RR -> val(g, tuple(x, y)) in dif(RR, D)  by intro b11a
+          box b19a: let y, z
+            box b19b: assume n19: (y in RR and z in RR) and val(g, tuple(x, y)) = val(g, tuple(x, z))
+              n20: y in RR                                    by part n19
+              n21: z in RR                                    by part n19
+              n22: val(g, tuple(x, y)) = val(g, tuple(x, z))  by part n19
+              n23a: x in RR and y in RR                       by both n9, n20
+              n23: tuple(x, y) in prod(RR, RR)                by apply prop_par_en_producto(RR, RR, x, y), n23a
+              n24a: x in RR and z in RR                       by both n9, n21
+              n24: tuple(x, z) in prod(RR, RR)                by apply prop_par_en_producto(RR, RR, x, z), n24a
+              n25a: (app(g, prod(RR, RR), RR) and iny(g)) and tuple(x, y) in prod(RR, RR)  by both n5, n23
+              n25b: ((app(g, prod(RR, RR), RR) and iny(g)) and tuple(x, y) in prod(RR, RR))
+                  and tuple(x, z) in prod(RR, RR)
+                  by both n25a, n24
+              n25c: (((app(g, prod(RR, RR), RR) and iny(g)) and tuple(x, y) in prod(RR, RR))
+                  and tuple(x, z) in prod(RR, RR)) and val(g, tuple(x, y)) = val(g, tuple(x, z))
+                  by both n25b, n22
+              n25: tuple(x, y) = tuple(x, z)
+                  by apply lema_inyectiva_cancela(g, prod(RR, RR), RR, tuple(x, y), tuple(x, z)), n25c
+              n26: x = x and y = z                            by apply teo_par_ordenado(x, y, x, z), n25
+              n27: y = z                                      by part n26
+            n28: (y in RR and z in RR) and val(g, tuple(x, y)) = val(g, tuple(x, z)) -> y = z  by intro b19b
+          n29: forall y, z: (y in RR and z in RR) and val(g, tuple(x, y)) = val(g, tuple(x, z)) -> y = z
+              by intro b19a
+          box b30a: assume n30a: (forall y: y in RR -> val(g, tuple(x, y)) in dif(RR, D))
+              and (forall y, z: (y in RR and z in RR) and val(g, tuple(x, y)) = val(g, tuple(x, z))
+              -> y = z)
+            box b30b: let x'
+              n30b: x' in RR -> desc{x'' => x'' = val(g, tuple(x, x'))}(x) in dif(RR, D)
+                  by rewrite aux_desc_termino(x, val(g, tuple(x, x'))), n18(x')
+            n30c: forall x': x' in RR -> desc{x'' => x'' = val(g, tuple(x, x'))}(x) in dif(RR, D)
+                by intro b30b
+            box b30c: let x'
+              box b30d: let z
+                n30d: (x' in RR and z in RR)
+                    and desc{x'' => x'' = val(g, tuple(x, x'))}(x) = val(g, tuple(x, z)) -> x' = z
+                    by rewrite aux_desc_termino(x, val(g, tuple(x, x'))), n29(x', z)
+                n30e: (x' in RR and z in RR)
+                    and desc{x'' => x'' = val(g, tuple(x, x'))}(x) = desc{x' => x' = val(g,
+                    tuple(x, z))}(x) -> x' = z
+                    by rewrite aux_desc_termino(x, val(g, tuple(x, z))), n30d
+              n30f: forall z: (x' in RR and z in RR)
+                  and desc{x'' => x'' = val(g, tuple(x, x'))}(x) = desc{x' => x' = val(g, tuple(x, z))}(x)
+                  -> x' = z
+                  by intro b30d
+            n30g: forall x', z: (x' in RR and z in RR)
+                and desc{x'' => x'' = val(g, tuple(x, x'))}(x) = desc{x'' => x'' = val(g, tuple(x, z))}(x)
+                -> x' = z
+                by intro b30c
+            n30h: (forall x': x' in RR -> desc{x'' => x'' = val(g, tuple(x, x'))}(x) in dif(RR, D))
+                and (forall x', z: (x' in RR and z in RR)
+                and desc{x'' => x'' = val(g, tuple(x, x'))}(x) = desc{x'' => x'' = val(g, tuple(x, z))}(x)
+                -> x' = z)
+                by both n30c, n30g
+            n30i: dominado(RR, dif(RR, D))
+                by apply lema_inyeccion_explicita{x', y => y = val(g, tuple(x, x'))}(x, RR, dif(RR, D)),
+                    n30h
+          n30j: (forall y: y in RR -> val(g, tuple(x, y)) in dif(RR, D))
+              and (forall y, z: (y in RR and z in RR) and val(g, tuple(x, y)) = val(g, tuple(x, z))
+              -> y = z) -> dominado(RR, dif(RR, D))
+              by intro b30a
+          n30k: (forall y: y in RR -> val(g, tuple(x, y)) in dif(RR, D))
+              and (forall y, z: (y in RR and z in RR) and val(g, tuple(x, y)) = val(g, tuple(x, z))
+              -> y = z)
+              by both n18, n29
+          n30: dominado(RR, dif(RR, D))                       by apply n30j, n30k
+        n31: dominado(RR, dif(RR, D))                         by obtain n7, b8a
+      n32: dominado(RR, dif(RR, D))                           by obtain n4, b5a
+      n33: dif(RR, D) subset RR                               by lema_diferencia_contenida(RR, D)
+      n34: dominado(dif(RR, D), RR)                           by apply prop_inclusion_dominacion(dif(RR, D), RR), n33
+      n35a: dominado(dif(RR, D), RR) and dominado(RR, dif(RR, D))  by both n34, n32
+      n35: equip(dif(RR, D), RR)                              by apply teo_csb(dif(RR, D), RR), n35a
+    n36: dominado(D, omega) -> equip(dif(RR, D), RR)          by intro b1b
+qed by intro b1a

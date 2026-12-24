@@ -1,0 +1,51 @@
+# prop:permutada-union
+# Proposición
+theorem prop_permutada_union[T(_, _)]: forall c:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall x: exists y: forall z, w:
+    z in desc{x' => T(w, x')}(c) and w in desc{x' => T(x, x')}(c) -> z in desc{x' => T(y, x')}(c)
+proof
+  box b1a: let c
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      box b2a: let x
+        n2: exists B: forall y: y in B <-> exists u: u in desc{x' => T(x, x')}(c)
+            and y = desc{x => T(u, x)}(c)
+            by lema_imagen_de_un_termino{x, y => T(x, y)}(c, desc{x' => T(x, x')}(c))
+        box b3a: let B; assume n3: forall y: y in B <-> exists u: u in desc{x' => T(x, x')}(c)
+            and y = desc{x => T(u, x)}(c)
+          n4: desc{x => T(desc{x' => T(union(B), x')}(c), x)}(c) = union(B)  by n1(union(B))
+          box b5a: let z, w
+            box b5b: assume n5: z in desc{x => T(w, x)}(c) and w in desc{x' => T(x, x')}(c)
+              n6: z in desc{x => T(w, x)}(c)                  by part n5
+              n7: w in desc{x' => T(x, x')}(c)                by part n5
+              n8: desc{x => T(w, x)}(c) = desc{x => T(w, x)}(c)  by refl
+              n9: w in desc{x' => T(x, x')}(c) and desc{x => T(w, x)}(c) = desc{x => T(w, x)}(c)
+                  by both n7, n8
+              n10: exists u: u in desc{x' => T(x, x')}(c) and desc{x => T(w, x)}(c) = desc{x => T(u, x)}(c)
+                  by witness w for n9
+              n11: desc{x => T(w, x)}(c) in B <-> exists u: u in desc{x' => T(x, x')}(c)
+                  and desc{x => T(w, x)}(c) = desc{x => T(u, x)}(c)
+                  by n3(desc{x => T(w, x)}(c))
+              n12: desc{x => T(w, x)}(c) in B                 by apply n11, n10
+              n13: desc{x => T(w, x)}(c) in B and z in desc{x => T(w, x)}(c)  by both n12, n6
+              n14: exists v: v in B and z in v                by witness desc{x => T(w, x)}(c) for n13
+              n15: z in union(B)                              by apply prop_union_general_elementos(B, z), n14
+              n16: z in desc{x => T(desc{x' => T(union(B), x')}(c), x)}(c)  by rewrite n4, n15
+            n17: z in desc{x => T(w, x)}(c) and w in desc{x' => T(x, x')}(c)
+                -> z in desc{x => T(desc{x' => T(union(B), x')}(c), x)}(c)
+                by intro b5b
+          n18: forall z, w: z in desc{x => T(w, x)}(c) and w in desc{x' => T(x, x')}(c)
+              -> z in desc{x => T(desc{x' => T(union(B), x')}(c), x)}(c)
+              by intro b5a
+          n19: exists y: forall z, w: z in desc{x => T(w, x)}(c) and w in desc{x' => T(x, x')}(c)
+              -> z in desc{x => T(y, x)}(c)
+              by witness desc{x => T(union(B), x)}(c) for n18
+        n20: exists y: forall z, w: z in desc{x => T(w, x)}(c) and w in desc{x' => T(x, x')}(c)
+            -> z in desc{x => T(y, x)}(c)
+            by obtain n2, b3a
+      n21: forall x: exists y: forall z, w: z in desc{x' => T(w, x')}(c) and w in desc{x' => T(x, x')}(c)
+          -> z in desc{x' => T(y, x')}(c)
+          by intro b2a
+    n22: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall x: exists y: forall z,
+        w: z in desc{x' => T(w, x')}(c) and w in desc{x' => T(x, x')}(c) -> z in desc{x' => T(y, x')}(c)
+        by intro b1b
+qed by intro b1a

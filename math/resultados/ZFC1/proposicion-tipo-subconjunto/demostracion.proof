@@ -1,0 +1,135 @@
+# prop:tipo-subconjunto
+# Proposición
+theorem prop_tipo_subconjunto: forall alpha, X: ordinal(alpha) and X subset alpha
+    -> tipo(X, pert(X)) <= alpha
+proof
+  box b1a: let alpha, X
+    box b1b: assume n1: ordinal(alpha) and X subset alpha
+      n2: ordinal(alpha)                                      by part n1
+      n3: X subset alpha                                      by part n1
+      n4: forall z: z in X -> z in alpha                      by apply def subset(X, alpha), n3
+      box b5a: let x
+        n5: x in X -> x in alpha                              by n4(x)
+        n6: ordinal(alpha) and x in alpha -> ordinal(x)       by lem_elemento_ordinal(alpha, x)
+        box b7a: assume n7a: x in X
+          n7b: x in alpha                                     by apply n5, n7a
+          n7c: ordinal(alpha) and x in alpha                  by both n2, n7b
+          n7d: ordinal(x)                                     by apply n6, n7c
+        n7: x in X -> ordinal(x)                              by intro b7a
+      n8: forall x: x in X -> ordinal(x)                      by intro b5a
+      n9: buen_orden(pert(X), X)                              by apply teo_conjunto_ordinales_buen_orden(X), n8
+      n10: ordinal(tipo(X, pert(X)))                          by apply prop_tipo_es_ordinal(pert(X), X), n9
+      n11: isomorfos(X, pert(X), tipo(X, pert(X)), pert(tipo(X, pert(X))))
+          by apply prop_tipo_isomorfo(pert(X), X), n9
+      n12: isomorfos(tipo(X, pert(X)), pert(tipo(X, pert(X))), X, pert(X))
+          by apply cor_isomorfos_simetrica(X, pert(X), tipo(X, pert(X)), pert(tipo(X, pert(X)))), n11
+      n13: exists h: isomorfismo(h, tipo(X, pert(X)), pert(tipo(X, pert(X))), X, pert(X))
+          by apply def isomorfos(tipo(X, pert(X)), pert(tipo(X, pert(X))), X, pert(X)), n12
+      box b14a: let h; assume n14: isomorfismo(h, tipo(X, pert(X)), pert(tipo(X, pert(X))), X, pert(X))
+        n15: app(h, tipo(X, pert(X)), X)
+            by apply lema_iso_aplicacion(h, tipo(X, pert(X)), pert(tipo(X, pert(X))), X, pert(X)), n14
+        box b16a: let xi
+          box b16b: assume n16: xi in tipo(X, pert(X))
+            n17a: app(h, tipo(X, pert(X)), X) and xi in tipo(X, pert(X))  by both n15, n16
+            n17: val(h, xi) in X                              by apply prop_aplicacion_valor(h, tipo(X, pert(X)), X, xi), n17a
+            n18: val(h, xi) in X -> ordinal(val(h, xi))       by n8(val(h, xi))
+            n19: ordinal(val(h, xi))                          by apply n18, n17
+          n20: xi in tipo(X, pert(X)) -> ordinal(val(h, xi))  by intro b16b
+        n21: forall xi: xi in tipo(X, pert(X)) -> ordinal(val(h, xi))  by intro b16a
+        box b22a: let xi, eta
+          box b22b: assume n22: xi in eta and eta in tipo(X, pert(X))
+            n23: xi in eta                                    by part n22
+            n24: eta in tipo(X, pert(X))                      by part n22
+            n25a: xi < eta                                    by apply def <(xi, eta), n23
+            n25b: eta < tipo(X, pert(X))                      by apply def <(eta, tipo(X, pert(X))), n24
+            n25c: xi < tipo(X, pert(X))                       by apply aux_odn_tr(tipo(X, pert(X)), xi, eta), n10, n25a, n25b
+            n25: xi in tipo(X, pert(X))                       by apply def <(xi, tipo(X, pert(X))), n25c
+            n26: tuple(xi, eta) in pert(tipo(X, pert(X)))
+                <-> (xi in tipo(X, pert(X)) and eta in tipo(X, pert(X))) and xi in eta
+                by prop_pertenencia_par(xi, eta, tipo(X, pert(X)))
+            n27a: isomorfismo(h, tipo(X, pert(X)), pert(tipo(X, pert(X))), X, pert(X))
+                and xi in tipo(X, pert(X))
+                by both n14, n25
+            n27b: (isomorfismo(h, tipo(X, pert(X)), pert(tipo(X, pert(X))), X, pert(X))
+                and xi in tipo(X, pert(X))) and eta in tipo(X, pert(X))
+                by both n27a, n24
+            n27: tuple(xi, eta) in pert(tipo(X, pert(X))) <-> tuple(val(h, xi), val(h, eta)) in pert(X)
+                by apply lema_iso_orden(h, tipo(X, pert(X)), pert(tipo(X, pert(X))), X, pert(X), xi, eta),
+                    n27b
+            n28: tuple(val(h, xi), val(h, eta)) in pert(X) <-> (val(h, xi) in X and val(h, eta) in X)
+                and val(h, xi) in val(h, eta)
+                by prop_pertenencia_par(val(h, xi), val(h, eta), X)
+            n29a: xi in tipo(X, pert(X)) and eta in tipo(X, pert(X))  by both n25, n24
+            n29b: (xi in tipo(X, pert(X)) and eta in tipo(X, pert(X))) and xi in eta  by both n29a, n23
+            n29c: tuple(xi, eta) in pert(tipo(X, pert(X)))    by apply n26, n29b
+            n29d: tuple(val(h, xi), val(h, eta)) in pert(X)   by apply n27, n29c
+            n29e: (val(h, xi) in X and val(h, eta) in X) and val(h, xi) in val(h, eta)  by apply n28, n29d
+            n29: val(h, xi) in val(h, eta)                    by part n29e
+            n30: val(h, xi) < val(h, eta)                     by apply def <(val(h, xi), val(h, eta)), n29
+          n31: xi in eta and eta in tipo(X, pert(X)) -> val(h, xi) < val(h, eta)  by intro b22b
+        n32: forall xi, eta: xi in eta and eta in tipo(X, pert(X)) -> val(h, xi) < val(h, eta)
+            by intro b22a
+        n33a: ordinal(tipo(X, pert(X))) and (forall xi: xi in tipo(X, pert(X)) -> ordinal(val(h, xi)))
+            by both n10, n21
+        n33: (ordinal(tipo(X, pert(X))) and (forall xi: xi in tipo(X, pert(X)) -> ordinal(val(h, xi))))
+            and (forall xi, eta: xi in eta and eta in tipo(X, pert(X)) -> val(h, xi) < val(h, eta))
+            by both n33a, n32
+        box b34a: assume n34a:
+            (ordinal(tipo(X, pert(X))) and (forall xi: xi in tipo(X, pert(X)) -> ordinal(val(h, xi))))
+            and (forall xi, eta: xi in eta and eta in tipo(X, pert(X)) -> val(h, xi) < val(h, eta))
+          box b34b: let xi
+            n34b: xi in tipo(X, pert(X)) -> ordinal(desc{x => x = val(h, xi)}(h))
+                by rewrite aux_desc_termino(h, val(h, xi)), n21(xi)
+          n34c: forall xi: xi in tipo(X, pert(X)) -> ordinal(desc{x => x = val(h, xi)}(h))  by intro b34b
+          n34d: ordinal(tipo(X, pert(X)))
+              and (forall xi: xi in tipo(X, pert(X)) -> ordinal(desc{x => x = val(h, xi)}(h)))
+              by both n10, n34c
+          box b34c: let xi
+            box b34d: let eta
+              n34e: xi in eta and eta in tipo(X, pert(X)) -> desc{x => x = val(h, xi)}(h) < val(h, eta)
+                  by rewrite aux_desc_termino(h, val(h, xi)), n32(xi, eta)
+              n34f: xi in eta and eta in tipo(X, pert(X))
+                  -> desc{x => x = val(h, xi)}(h) < desc{x => x = val(h, eta)}(h)
+                  by rewrite aux_desc_termino(h, val(h, eta)), n34e
+            n34g: forall eta: xi in eta and eta in tipo(X, pert(X))
+                -> desc{x => x = val(h, xi)}(h) < desc{x => x = val(h, eta)}(h)
+                by intro b34d
+          n34h: forall xi, eta: xi in eta and eta in tipo(X, pert(X))
+              -> desc{x => x = val(h, xi)}(h) < desc{x => x = val(h, eta)}(h)
+              by intro b34c
+          n34i: (ordinal(tipo(X, pert(X)))
+              and (forall xi: xi in tipo(X, pert(X)) -> ordinal(desc{x => x = val(h, xi)}(h))))
+              and (forall xi, eta: xi in eta and eta in tipo(X, pert(X))
+              -> desc{x => x = val(h, xi)}(h) < desc{x => x = val(h, eta)}(h))
+              by both n34d, n34h
+          n34j: forall xi: xi in tipo(X, pert(X)) -> xi <= desc{x => x = val(h, xi)}(h)
+              by apply lema_creciente_no_decrece{x, y => y = val(h, x)}(h, tipo(X, pert(X))), n34i
+          box b34e: let xi
+            n34k: xi in tipo(X, pert(X)) -> xi <= val(h, xi)
+                by rewrite aux_desc_termino(h, val(h, xi)), n34j(xi)
+          n34l: forall xi: xi in tipo(X, pert(X)) -> xi <= val(h, xi)  by intro b34e
+        n34m: (ordinal(tipo(X, pert(X))) and (forall xi: xi in tipo(X, pert(X)) -> ordinal(val(h, xi))))
+            and (forall xi, eta: xi in eta and eta in tipo(X, pert(X)) -> val(h, xi) < val(h, eta))
+            -> forall xi: xi in tipo(X, pert(X)) -> xi <= val(h, xi)
+            by intro b34a
+        n34: forall xi: xi in tipo(X, pert(X)) -> xi <= val(h, xi)  by apply n34m, n33
+        box b35a: let xi
+          box b35b: assume n35: xi in tipo(X, pert(X))
+            n36: xi in tipo(X, pert(X)) -> xi <= val(h, xi)   by n34(xi)
+            n37: xi <= val(h, xi)                             by apply n36, n35
+            n38a: app(h, tipo(X, pert(X)), X) and xi in tipo(X, pert(X))  by both n15, n35
+            n38: val(h, xi) in X                              by apply prop_aplicacion_valor(h, tipo(X, pert(X)), X, xi), n38a
+            n39: val(h, xi) in X -> val(h, xi) in alpha       by n4(val(h, xi))
+            n40: val(h, xi) in alpha                          by apply n39, n38
+            n41a: ordinal(tipo(X, pert(X))) and xi in tipo(X, pert(X))  by both n10, n35
+            n41: ordinal(xi)                                  by apply lem_elemento_ordinal(tipo(X, pert(X)), xi), n41a
+            n42a: val(h, xi) < alpha                          by apply def <(val(h, xi), alpha), n40
+            n42b: xi < alpha                                  by apply aux_odn_tr_md(alpha, xi, val(h, xi)), n2, n37, n42a
+            n42: xi in alpha                                  by apply def <(xi, alpha), n42b
+          n43: xi in tipo(X, pert(X)) -> xi in alpha          by intro b35b
+        n44: forall xi: xi in tipo(X, pert(X)) -> xi in alpha  by intro b35a
+        n45: tipo(X, pert(X)) subset alpha                    by apply def subset(tipo(X, pert(X)), alpha), n44
+        n46: tipo(X, pert(X)) <= alpha                        by apply aux_odn_sub(tipo(X, pert(X)), alpha), n10, n2, n45
+      n47: tipo(X, pert(X)) <= alpha                          by obtain n13, b14a
+    n48: ordinal(alpha) and X subset alpha -> tipo(X, pert(X)) <= alpha  by intro b1b
+qed by intro b1a

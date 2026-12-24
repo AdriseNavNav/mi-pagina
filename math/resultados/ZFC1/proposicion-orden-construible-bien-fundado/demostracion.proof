@@ -1,0 +1,76 @@
+# prop:orden-construible-bien-fundado
+# Proposición
+theorem prop_orden_construible_bien_fundado: forall A:
+    bien_fundada(sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(A, A)), A)
+proof
+  box b1a: let A
+    box b1b: let X
+      box b1c: assume n1: X subset A and X != empty
+        n2: X != empty                                        by part n1
+        n3: exists z: z in X                                  by apply prop_no_vacio(X), n2
+        box b4a: let z; assume n4: z in X
+          n5: rango_L(z) = rango_L(z)                         by refl
+          n6: z in X and rango_L(z) = rango_L(z)              by both n4, n5
+          n7: exists m: m in X and rango_L(m) = rango_L(z)    by witness z for n6
+          n8: ordinal(rango_L(z))                             by prop_rango_construible_ordinal(z)
+          n9: ordinal(rango_L(z)) and (exists m: m in X and rango_L(m) = rango_L(z))  by both n8, n7
+          n10: exists alpha: ordinal(alpha) and (exists m: m in X and rango_L(m) = alpha)
+              by witness rango_L(z) for n9
+        n11: exists alpha: ordinal(alpha) and (exists m: m in X and rango_L(m) = alpha)  by obtain n3, b4a
+        n12: exists alpha: (ordinal(alpha) and (exists m: m in X and rango_L(m) = alpha))
+            and (forall beta: beta in alpha -> not (exists m: m in X and rango_L(m) = beta))
+            by apply teo_minimo_ordinales{x => exists m: m in X and rango_L(m) = x}, n11
+        box b13a: let alpha; assume n13: (ordinal(alpha) and (exists m: m in X and rango_L(m) = alpha))
+            and (forall beta: beta in alpha -> not (exists m: m in X and rango_L(m) = beta))
+          n14: exists m: m in X and rango_L(m) = alpha        by part n13
+          n15: forall beta: beta in alpha -> not (exists m: m in X and rango_L(m) = beta)  by part n13
+          box b16a: let m; assume n16: m in X and rango_L(m) = alpha
+            n17: m in X                                       by part n16
+            n18: rango_L(m) = alpha                           by part n16
+            box b19a: let x
+              box b19b: assume n19: x in X
+                box b20a: assume n20:
+                    tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))
+                  n21: (x in A and m in A) and rango_L(x) in rango_L(m)
+                      by apply prop_orden_construible_par(x, m, A), n20
+                  n22: rango_L(x) in rango_L(m)               by part n21
+                  n23: rango_L(x) in alpha                    by rewrite n18, n22
+                  n24: rango_L(x) in alpha -> not (exists m: m in X and rango_L(m) = rango_L(x))
+                      by n15(rango_L(x))
+                  n25: rango_L(x) = rango_L(x)                by refl
+                  n26: x in X and rango_L(x) = rango_L(x)     by both n19, n25
+                  n27: exists m: m in X and rango_L(m) = rango_L(x)  by witness x for n26
+                  n28: false                                  by apply n24, n23, n27
+                n29: not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))
+                    by intro b20a
+              n30: x in X -> not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))
+                  by intro b19b
+            n31: forall x: x in X
+                -> not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A))
+                by intro b19a
+            n32: m in X and (forall x: x in X
+                -> not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)))
+                by both n17, n31
+            n33: exists m: m in X
+                and (forall x: x in X
+                -> not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)))
+                by witness m for n32
+          n34: exists m: m in X
+              and (forall x: x in X
+              -> not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)))
+              by obtain n14, b16a
+        n35: exists m: m in X
+            and (forall x: x in X
+            -> not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)))
+            by obtain n12, b13a
+      n36: X subset A and X != empty -> exists m: m in X
+          and (forall x: x in X
+          -> not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)))
+          by intro b1c
+    n37: forall X: X subset A and X != empty -> exists m: m in X
+        and (forall x: x in X
+        -> not tuple(x, m) in sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)))
+        by intro b1b
+    n38: bien_fundada(sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)), A)
+        by apply def bien_fundada(sep{p => rango_L(pri(p)) in rango_L(seg(p))}(prod(A, A)), A), n37
+qed by intro b1a

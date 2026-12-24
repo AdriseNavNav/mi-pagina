@@ -1,0 +1,58 @@
+# lema:curry-valor
+# Lema
+theorem lema_curry_valor: forall F, A, B, C, a: app(F, prod(A, B), C) and a in A -> exists y:
+    y in funcs(B, C) and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b))))
+proof
+  box b1a: let F, A, B, C, a
+    box b1b: assume n1: app(F, prod(A, B), C) and a in A
+      n2: app(F, prod(A, B), C)                               by part n1
+      n3: a in A                                              by part n1
+      box b4a: let b
+        box b4b: assume n4: b in B
+          n5: a in A and b in B                               by both n3, n4
+          n6: tuple(a, b) in prod(A, B)                       by apply prop_par_en_producto(A, B, a, b), n5
+          n7a: app(F, prod(A, B), C) and tuple(a, b) in prod(A, B)  by both n2, n6
+          n7: val(F, tuple(a, b)) in C                        by apply prop_aplicacion_valor(F, prod(A, B), C, tuple(a, b)), n7a
+        n8: b in B -> val(F, tuple(a, b)) in C                by intro b4b
+      n9: forall b: b in B -> val(F, tuple(a, b)) in C        by intro b4a
+      box b10a: assume n10a: forall b: b in B -> val(F, tuple(a, b)) in C
+        box b10b: let x
+          n10b: x in B -> desc{x' => x' = val(F, tuple(a, x))}(F) in C
+              by rewrite aux_desc_termino(F, val(F, tuple(a, x))), n10a(x)
+        n10c: forall x: x in B -> desc{x' => x' = val(F, tuple(a, x))}(F) in C  by intro b10b
+        n10d: exists f: app(f, B, C)
+            and (forall x: x in B -> val(f, x) = desc{x' => x' = val(F, tuple(a, x))}(F))
+            by apply lema_aplicacion_de_termino{x, y => y = val(F, tuple(a, x))}(F, B, C), n10c
+        box b10c: let y; assume n10e: app(y, B, C)
+            and (forall x: x in B -> val(y, x) = desc{x' => x' = val(F, tuple(a, x))}(F))
+          n10f: app(y, B, C)                                  by part n10e
+          n10g: forall x: x in B -> val(y, x) = desc{x' => x' = val(F, tuple(a, x))}(F)  by part n10e
+          box b10d: let b
+            n10h: b in B -> val(y, b) = val(F, tuple(a, b))
+                by rewrite aux_desc_termino(F, val(F, tuple(a, b))), n10g(b)
+          n10i: forall b: b in B -> val(y, b) = val(F, tuple(a, b))  by intro b10d
+          n10j: app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b)))  by both n10f, n10i
+          n10k: exists y: app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b)))
+              by witness y for n10j
+        n10l: exists y: app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b)))
+            by obtain n10d, b10c
+      n10m: (forall b: b in B -> val(F, tuple(a, b)) in C) -> exists y: app(y, B, C)
+          and (forall b: b in B -> val(y, b) = val(F, tuple(a, b)))
+          by intro b10a
+      n10: exists y: app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b)))
+          by apply n10m, n9
+      box b11a: let y; assume n11: app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b)))
+        n12: app(y, B, C)                                     by part n11
+        n13: y in funcs(B, C)                                 by apply prop_conjunto_funciones_elementos(y, B, C), n12
+        n14: y in funcs(B, C) and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b))))
+            by both n13, n11
+        n15: exists y: y in funcs(B, C)
+            and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b))))
+            by witness y for n14
+      n16: exists y: y in funcs(B, C)
+          and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b))))
+          by obtain n10, b11a
+    n17: app(F, prod(A, B), C) and a in A -> exists y: y in funcs(B, C)
+        and (app(y, B, C) and (forall b: b in B -> val(y, b) = val(F, tuple(a, b))))
+        by intro b1b
+qed by intro b1a

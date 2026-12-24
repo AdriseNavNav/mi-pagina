@@ -1,0 +1,47 @@
+# teo:bien-fundado-sii-clausura
+# Teorema
+theorem teo_bien_fundado_sii_clausura: forall x: bien_fundado(x) <-> bien_fundada(pert(clt(x)), clt(x))
+proof
+  box b1a: let x
+    box b1b: assume n1: bien_fundado(x)
+      n2: bien_fundado(clt(x))                                by apply prop_clausura_bien_fundada(x), n1
+      n3: bien_fundada(pert(clt(x)), clt(x))                  by apply lema_pertenencia_bien_fundada_en(clt(x)), n2
+    box b4a: assume n4: bien_fundada(pert(clt(x)), clt(x))
+      n5: trans(clt(x))                                       by prop_clausura_transitiva_transitiva(x)
+      box b6a: let y
+        box b6b: assume n6: y in clt(x)
+            and (forall z: z in clt(x) and tuple(z, y) in pert(clt(x)) -> bien_fundado(z))
+          n7: y in clt(x)                                     by part n6
+          n8: forall z: z in clt(x) and tuple(z, y) in pert(clt(x)) -> bien_fundado(z)  by part n6
+          box b9a: let z
+            box b9b: assume n9: z in y
+              n10a: trans(clt(x)) and y in clt(x)             by both n5, n7
+              n10b: (trans(clt(x)) and y in clt(x)) and z in y  by both n10a, n9
+              n10: z in clt(x)                                by apply lema_transitivo_elemento(clt(x), y, z), n10b
+              n11a: z in clt(x) and y in clt(x)               by both n10, n7
+              n11: (z in clt(x) and y in clt(x)) and z in y   by both n11a, n9
+              n12: tuple(z, y) in pert(clt(x))                by apply prop_pertenencia_par(z, y, clt(x)), n11
+              n13: z in clt(x) and tuple(z, y) in pert(clt(x)) -> bien_fundado(z)  by n8(z)
+              n14a: z in clt(x) and tuple(z, y) in pert(clt(x))  by both n10, n12
+              n14: bien_fundado(z)                            by apply n13, n14a
+            n15: z in y -> bien_fundado(z)                    by intro b9b
+          n16: forall z: z in y -> bien_fundado(z)            by intro b9a
+          n17: bien_fundado(y)                                by apply teo_bien_fundado_por_elementos(y), n16
+        n18: y in clt(x) and (forall z: z in clt(x) and tuple(z, y) in pert(clt(x)) -> bien_fundado(z))
+            -> bien_fundado(y)
+            by intro b6b
+      n19: forall y: y in clt(x)
+          and (forall z: z in clt(x) and tuple(z, y) in pert(clt(x)) -> bien_fundado(z)) -> bien_fundado(y)
+          by intro b6a
+      n20a: bien_fundada(pert(clt(x)), clt(x))
+          and (forall y: y in clt(x)
+          and (forall z: z in clt(x) and tuple(z, y) in pert(clt(x)) -> bien_fundado(z)) -> bien_fundado(y))
+          by both n4, n19
+      n20: forall y: y in clt(x) -> bien_fundado(y)
+          by apply teo_induccion_bien_fundada{x => bien_fundado(x)}(pert(clt(x)), clt(x)), n20a
+      n21: bien_fundado(clt(x))                               by apply teo_bien_fundado_por_elementos(clt(x)), n20
+      n22: x subset clt(x)                                    by prop_clausura_transitiva_contiene(x)
+      n23a: bien_fundado(clt(x)) and x subset clt(x)          by both n21, n22
+      n23: bien_fundado(x)                                    by apply prop_subconjunto_bien_fundado(clt(x), x), n23a
+    n24: bien_fundado(x) <-> bien_fundada(pert(clt(x)), clt(x))  by iff b1b, b4a
+qed by intro b1a

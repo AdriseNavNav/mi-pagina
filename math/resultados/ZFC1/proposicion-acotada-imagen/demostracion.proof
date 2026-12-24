@@ -1,0 +1,41 @@
+# prop:acotada-imagen
+# Proposición
+theorem prop_acotada_imagen: forall R, B: B = im(R) <-> (forall b: b in B -> b in im(R))
+    and (forall p: p in R -> forall u: u in p -> forall b: b in u
+    -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B)
+proof
+  box b1a: let R, B
+    n1: im(R) subset B <-> forall p: p in R -> forall u: u in p -> forall b: b in u
+        -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+        by lema_imagen_contenida_acotada(R, B)
+    box b2a: assume n2: B = im(R)
+      box b3a: let b
+        box b3b: assume n3: b in B
+          n4: b in im(R)                                      by rewrite n2, n3
+        n5: b in B -> b in im(R)                              by intro b3b
+      n6: forall b: b in B -> b in im(R)                      by intro b3a
+      n7: B subset B                                          by prop_inclusion_reflexiva(B)
+      n8: im(R) subset B                                      by rewrite n2, n7
+      n9: forall p: p in R -> forall u: u in p -> forall b: b in u
+          -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+          by apply n1, n8
+      n10: (forall b: b in B -> b in im(R))
+          and (forall p: p in R -> forall u: u in p -> forall b: b in u
+          -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B)
+          by both n6, n9
+    box b11a: assume n11: (forall b: b in B -> b in im(R))
+        and (forall p: p in R -> forall u: u in p -> forall b: b in u
+        -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B)
+      n12: forall b: b in B -> b in im(R)                     by part n11
+      n13: forall p: p in R -> forall u: u in p -> forall b: b in u
+          -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B
+          by part n11
+      n14: im(R) subset B                                     by apply n1, n13
+      n15: B subset im(R)                                     by apply def subset(B, im(R)), n12
+      n16: B subset im(R) and im(R) subset B                  by both n15, n14
+      n17: B = im(R)                                          by apply teo_doble_inclusion(B, im(R)), n16
+    n18: B = im(R) <-> (forall b: b in B -> b in im(R))
+        and (forall p: p in R -> forall u: u in p -> forall b: b in u
+        -> (exists u': u' in p and (exists x: x in u' and p = tuple(x, b))) -> b in B)
+        by iff b2a, b11a
+qed by intro b1a

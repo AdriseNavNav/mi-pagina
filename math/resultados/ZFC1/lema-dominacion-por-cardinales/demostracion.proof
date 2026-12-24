@@ -1,0 +1,36 @@
+# lema:dominacion-por-cardinales
+# Lema
+theorem lema_dominacion_por_cardinales: forall A, B: equip(A, card(A)) and equip(B, card(B))
+    -> (dominado(A, B) <-> card(A) <= card(B))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: equip(A, card(A)) and equip(B, card(B))
+      n2: equip(A, card(A))                                   by part n1
+      n3: equip(B, card(B))                                   by part n1
+      n4: cardinal(card(A))                                   by prop_cardinal_de_conjunto_es_cardinal(A)
+      n5: cardinal(card(B))                                   by prop_cardinal_de_conjunto_es_cardinal(B)
+      n6: ordinal(card(B))                                    by apply prop_cardinal_es_ordinal(card(B)), n5
+      n7a: cardinal(card(A)) and ordinal(card(B))             by both n4, n6
+      n7: dominado(card(A), card(B)) <-> card(A) <= card(B)
+          by apply prop_cardinal_dominado_ordinal(card(A), card(B)), n7a
+      n8: dominado(A, card(A))                                by apply prop_equipotencia_dominacion(A, card(A)), n2
+      n9: dominado(B, card(B))                                by apply prop_equipotencia_dominacion(B, card(B)), n3
+      n10: equip(card(A), A)                                  by apply prop_equipotencia_simetrica(A, card(A)), n2
+      n11: equip(card(B), B)                                  by apply prop_equipotencia_simetrica(B, card(B)), n3
+      n12: dominado(card(A), A)                               by apply prop_equipotencia_dominacion(card(A), A), n10
+      n13: dominado(card(B), B)                               by apply prop_equipotencia_dominacion(card(B), B), n11
+      box b14a: assume n14: dominado(A, B)
+        n15a: dominado(card(A), A) and dominado(A, B)         by both n12, n14
+        n15: dominado(card(A), B)                             by apply prop_dominacion_transitiva(card(A), A, B), n15a
+        n16a: dominado(card(A), B) and dominado(B, card(B))   by both n15, n9
+        n16: dominado(card(A), card(B))                       by apply prop_dominacion_transitiva(card(A), B, card(B)), n16a
+        n17: card(A) <= card(B)                               by apply n7, n16
+      box b18a: assume n18: card(A) <= card(B)
+        n19: dominado(card(A), card(B))                       by apply n7, n18
+        n20a: dominado(A, card(A)) and dominado(card(A), card(B))  by both n8, n19
+        n20: dominado(A, card(B))                             by apply prop_dominacion_transitiva(A, card(A), card(B)), n20a
+        n21a: dominado(A, card(B)) and dominado(card(B), B)   by both n20, n13
+        n21: dominado(A, B)                                   by apply prop_dominacion_transitiva(A, card(B), B), n21a
+      n22: dominado(A, B) <-> card(A) <= card(B)              by iff b14a, b18a
+    n23: equip(A, card(A)) and equip(B, card(B)) -> (dominado(A, B) <-> card(A) <= card(B))  by intro b1b
+qed by intro b1a

@@ -1,0 +1,97 @@
+# teo:recursion-pertenencia-ecuacion
+# Teorema
+theorem teo_recursion_pertenencia_ecuacion[T(_, _), U(_, _)]: forall c, G, x:
+    (forall x': exists H:
+    ((fun(H) and dom(H) = clt(pair(x', x')))
+    and (forall y: y in clt(pair(x', x')) -> val(H, y) = desc{x'' => T(restr(H, y), x'')}(c)))
+    and desc{x'' => U(x', x'')}(c) = val(H, x'))
+    and ((fun(G) and dom(G) = x) and (forall y: y in x -> val(G, y) = desc{x' => U(y, x')}(c)))
+    -> desc{x' => U(x, x')}(c) = desc{x' => T(G, x')}(c)
+proof
+  box b1a: let c, G, x
+    box b1b: assume n1:
+        (forall x': exists H:
+        ((fun(H) and dom(H) = clt(pair(x', x')))
+        and (forall y: y in clt(pair(x', x')) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+        and desc{x => U(x', x)}(c) = val(H, x'))
+        and ((fun(G) and dom(G) = x) and (forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c)))
+      n2: forall x: exists H:
+          ((fun(H) and dom(H) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x' => T(restr(H, y), x')}(c)))
+          and desc{x' => U(x, x')}(c) = val(H, x)
+          by part n1
+      n3: (fun(G) and dom(G) = x) and (forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c))  by part n1
+      n4: fun(G)                                              by part n1
+      n5: dom(G) = x                                          by part n1
+      n6: forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c)  by part n1
+      n7: exists H:
+          ((fun(H) and dom(H) = clt(pair(x, x)))
+          and (forall y: y in clt(pair(x, x)) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+          and desc{x' => U(x, x')}(c) = val(H, x)
+          by n2(x)
+      box b8a: let F; assume n8:
+          ((fun(F) and dom(F) = clt(pair(x, x)))
+          and (forall u: u in clt(pair(x, x)) -> val(F, u) = desc{x => T(restr(F, u), x)}(c)))
+          and desc{x' => U(x, x')}(c) = val(F, x)
+        n9: (fun(F) and dom(F) = clt(pair(x, x)))
+            and (forall u: u in clt(pair(x, x)) -> val(F, u) = desc{x => T(restr(F, u), x)}(c))
+            by part n8
+        n10: desc{x' => U(x, x')}(c) = val(F, x)              by part n8
+        n11: fun(F)                                           by part n8
+        n12: dom(F) = clt(pair(x, x))                         by part n8
+        n13: x subset clt(pair(x, x))                         by cor_subconjunto_de_clausura_de_unitario(x)
+        n14: x subset dom(F)                                  by rewrite n12, n13
+        n15: x subset x                                       by prop_inclusion_reflexiva(x)
+        n16: x subset dom(G)                                  by rewrite n5, n15
+        box b17a: let y
+          box b17b: assume n17: y in x
+            n18: exists H:
+                ((fun(H) and dom(H) = clt(pair(y, y)))
+                and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x => T(restr(H, y'), x)}(c)))
+                and desc{x => U(y, x)}(c) = val(H, y)
+                by n2(y)
+            n19a: ((fun(F) and dom(F) = clt(pair(x, x)))
+                and (forall u: u in clt(pair(x, x)) -> val(F, u) = desc{x => T(restr(F, u), x)}(c)))
+                and y in x
+                by both n9, n17
+            n19b: (((fun(F) and dom(F) = clt(pair(x, x)))
+                and (forall u: u in clt(pair(x, x)) -> val(F, u) = desc{x => T(restr(F, u), x)}(c)))
+                and y in x)
+                and (exists H:
+                ((fun(H) and dom(H) = clt(pair(y, y)))
+                and (forall y': y' in clt(pair(y, y)) -> val(H, y') = desc{x => T(restr(H, y'), x)}(c)))
+                and desc{x => U(y, x)}(c) = val(H, y))
+                by both n19a, n18
+            n19: val(F, y) = desc{x => U(y, x)}(c)
+                by apply lema_recursion_pertenencia_coherente{x, y => T(x, y)}(c, F, x, y,
+                    desc{x => U(y, x)}(c)), n19b
+            n20: y in x -> val(G, y) = desc{x => U(y, x)}(c)  by n6(y)
+            n21: val(G, y) = desc{x => U(y, x)}(c)            by apply n20, n17
+            n22: val(F, y) = val(G, y)                        by rewrite n21, n19
+          n23: y in x -> val(F, y) = val(G, y)                by intro b17b
+        n24: forall y: y in x -> val(F, y) = val(G, y)        by intro b17a
+        n25a: fun(F) and fun(G)                               by both n11, n4
+        n25b: (fun(F) and fun(G)) and x subset dom(F)         by both n25a, n14
+        n25c: ((fun(F) and fun(G)) and x subset dom(F)) and x subset dom(G)  by both n25b, n16
+        n25: (((fun(F) and fun(G)) and x subset dom(F)) and x subset dom(G))
+            and (forall y: y in x -> val(F, y) = val(G, y))
+            by both n25c, n24
+        n26: restr(F, x) = restr(G, x)                        by apply lema_restricciones_iguales(F, G, x), n25
+        n27: restr(G, dom(G)) = G                             by apply lema_restriccion_completa(G), n4
+        n28: restr(G, x) = G                                  by rewrite n5, n27
+        n29: restr(F, x) = G                                  by rewrite n26, n28
+        n30: forall u: u in clt(pair(x, x)) -> val(F, u) = desc{x => T(restr(F, u), x)}(c)  by part n8
+        n31: x in clt(pair(x, x)) -> val(F, x) = desc{x' => T(restr(F, x), x')}(c)  by n30(x)
+        n32: x in clt(pair(x, x))                             by cor_elemento_de_clausura_de_unitario(x)
+        n33: val(F, x) = desc{x' => T(restr(F, x), x')}(c)    by apply n31, n32
+        n34a: desc{x' => U(x, x')}(c) = desc{x' => T(restr(F, x), x')}(c)  by rewrite n10, n33
+        n34: desc{x' => U(x, x')}(c) = desc{x => T(G, x)}(c)  by rewrite n29, n34a
+      n35: desc{x' => U(x, x')}(c) = desc{x => T(G, x)}(c)    by obtain n7, b8a
+    n36: (forall x': exists H:
+        ((fun(H) and dom(H) = clt(pair(x', x')))
+        and (forall y: y in clt(pair(x', x')) -> val(H, y) = desc{x => T(restr(H, y), x)}(c)))
+        and desc{x => U(x', x)}(c) = val(H, x'))
+        and ((fun(G) and dom(G) = x) and (forall y: y in x -> val(G, y) = desc{x => U(y, x)}(c)))
+        -> desc{x' => U(x, x')}(c) = desc{x => T(G, x)}(c)
+        by intro b1b
+qed by intro b1a

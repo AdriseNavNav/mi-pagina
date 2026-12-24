@@ -1,0 +1,44 @@
+# prop:existe-inductivo
+# Proposición
+theorem prop_existe_inductivo: exists x: ind(x)
+proof
+  n1: exists x: (exists e: e in x and (forall x': not x' in e))
+      and (forall y: y in x -> exists s: s in x and (forall z: z in s <-> z in y or z = y))
+      by Inf
+  box b2a: let x; assume n2: (exists e: e in x and (forall x': not x' in e))
+      and (forall y: y in x -> exists s: s in x and (forall z: z in s <-> z in y or z = y))
+    n3: exists e: e in x and (forall x': not x' in e)         by part n2
+    n4: forall y: y in x -> exists s: s in x and (forall z: z in s <-> z in y or z = y)  by part n2
+    box b5a: let e; assume n5: e in x and (forall z: not z in e)
+      n6: e in x                                              by part n5
+      n7: forall z: not z in e                                by part n5
+      n8: e = empty                                           by apply def empty(e), n7
+      n9: empty in x                                          by rewrite n8, n6
+    n10: empty in x                                           by obtain n3, b5a
+    box b11a: let y
+      box b11b: assume n11: y in x
+        n12: y in x -> exists s: s in x and (forall z: z in s <-> z in y or z = y)  by n4(y)
+        n13: exists s: s in x and (forall z: z in s <-> z in y or z = y)  by apply n12, n11
+        box b14a: let s; assume n14: s in x and (forall z: z in s <-> z in y or z = y)
+          n15: s in x                                         by part n14
+          n16: forall z: z in s <-> z in y or z = y           by part n14
+          box b17a: let z
+            n17: z in s <-> z in y or z = y                   by n16(z)
+            n18: z in suc(y) <-> z in y or z = y              by prop_sucesor_elementos(y, z)
+            box b19a: assume n19a: z in s
+              n19b: z in y or z = y                           by apply n17, n19a
+              n19c: z in suc(y)                               by apply n18, n19b
+            box b19b: assume n19d: z in suc(y)
+              n19e: z in y or z = y                           by apply n18, n19d
+              n19f: z in s                                    by apply n17, n19e
+            n19: z in s <-> z in suc(y)                       by iff b19a, b19b
+          n20: forall z: z in s <-> z in suc(y)               by intro b17a
+          n21: s = suc(y)                                     by apply Ext(s, suc(y)), n20
+          n22: suc(y) in x                                    by rewrite n21, n15
+        n23: suc(y) in x                                      by obtain n13, b14a
+      n24: y in x -> suc(y) in x                              by intro b11b
+    n25: forall y: y in x -> suc(y) in x                      by intro b11a
+    n26: empty in x and (forall y: y in x -> suc(y) in x)     by both n10, n25
+    n27: ind(x)                                               by apply def ind(x), n26
+    n28: exists x: ind(x)                                     by witness x for n27
+qed by obtain n1, b2a

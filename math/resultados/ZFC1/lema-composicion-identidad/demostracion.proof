@@ -1,0 +1,59 @@
+# lema:composicion-identidad
+# Lema
+theorem lema_composicion_identidad: forall f, g, B: (fun(f) and app(g, B, dom(f)))
+    and (forall b: b in B -> val(f, val(g, b)) = b) -> comp(f, g) = id(B)
+proof
+  box b1a: let f, g, B
+    box b1b: assume n1: fun(f) and (app(g, B, dom(f)) and (forall b: b in B -> val(f, val(g, b)) = b))
+      n2: fun(f)                                              by part n1
+      n3: app(g, B, dom(f))                                   by part n1
+      n4: forall b: b in B -> val(f, val(g, b)) = b           by part n1
+      n5: (fun(g) and dom(g) = B) and im(g) subset dom(f)     by apply def app(g, B, dom(f)), n3
+      n6: fun(g)                                              by part n5
+      n7: dom(g) = B                                          by part n5
+      n8: im(g) subset dom(f)                                 by part n5
+      n9a: fun(g) and fun(f)                                  by both n6, n2
+      n9: fun(comp(f, g))                                     by apply teo_composicion_funciones(g, f), n9a
+      n10a: fun(g) and im(g) subset dom(f)                    by both n6, n8
+      n10: dom(comp(f, g)) = dom(g)                           by apply prop_composicion_dominio(g, f), n10a
+      n11: dom(comp(f, g)) = B                                by rewrite n10, n7
+      n12: fun(id(B))                                         by prop_identidad_funcion(B)
+      n13: dom(id(B)) = B                                     by prop_identidad_dominio(B)
+      n14: dom(comp(f, g)) = dom(id(B))                       by rewrite n13, n11
+      box b15a: let b
+        box b15b: assume n15: b in dom(comp(f, g))
+          n16: b in B                                         by rewrite n11, n15
+          n17: b in dom(g)                                    by rewrite n7, n16
+          n18a: app(g, B, dom(f)) and b in B                  by both n3, n16
+          n18: val(g, b) in dom(f)                            by apply prop_aplicacion_valor(g, B, dom(f), b), n18a
+          n19a: (fun(g) and fun(f)) and b in dom(g)           by both n9a, n17
+          n19b: ((fun(g) and fun(f)) and b in dom(g)) and val(g, b) in dom(f)  by both n19a, n18
+          n19: val(comp(f, g), b) = val(f, val(g, b))         by apply prop_composicion_valor(g, f, b), n19b
+          n20: b in B -> val(f, val(g, b)) = b                by n4(b)
+          n21: val(f, val(g, b)) = b                          by apply n20, n16
+          n22: val(id(B), b) = b                              by apply prop_identidad_valor(b, B), n16
+          n23: val(comp(f, g), b) = b                         by rewrite n19, n21
+          n24: val(comp(f, g), b) = val(id(B), b)             by rewrite n22, n23
+        n25: b in dom(comp(f, g)) -> val(comp(f, g), b) = val(id(B), b)  by intro b15b
+      n26: forall a: a in dom(comp(f, g)) -> val(comp(f, g), a) = val(id(B), a)  by intro b15a
+      n27a: fun(comp(f, g)) and fun(id(B))                    by both n9, n12
+      n27b: (fun(comp(f, g)) and fun(id(B))) and dom(comp(f, g)) = dom(id(B))  by both n27a, n14
+      n27c: ((fun(comp(f, g)) and fun(id(B))) and dom(comp(f, g)) = dom(id(B)))
+          and (forall a: a in dom(comp(f, g)) -> val(comp(f, g), a) = val(id(B), a))
+          by both n27b, n26
+      n27: comp(f, g) = id(B)                                 by apply teo_ext_funciones(comp(f, g), id(B)), n27c
+    n28: fun(f) and (app(g, B, dom(f)) and (forall b: b in B -> val(f, val(g, b)) = b))
+        -> comp(f, g) = id(B)
+        by intro b1b
+    box b28a: assume n28a: (fun(f) and app(g, B, dom(f))) and (forall b: b in B -> val(f, val(g, b)) = b)
+      n28b: fun(f)                                            by part n28a
+      n28c: app(g, B, dom(f))                                 by part n28a
+      n28d: forall b: b in B -> val(f, val(g, b)) = b         by part n28a
+      n28e: app(g, B, dom(f)) and (forall b: b in B -> val(f, val(g, b)) = b)  by both n28c, n28d
+      n28f: fun(f) and (app(g, B, dom(f)) and (forall b: b in B -> val(f, val(g, b)) = b))
+          by both n28b, n28e
+      n28g: comp(f, g) = id(B)                                by apply n28, n28f
+    n28h: (fun(f) and app(g, B, dom(f))) and (forall b: b in B -> val(f, val(g, b)) = b)
+        -> comp(f, g) = id(B)
+        by intro b28a
+qed by intro b1a

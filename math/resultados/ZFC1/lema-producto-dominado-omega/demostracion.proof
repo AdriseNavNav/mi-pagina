@@ -1,0 +1,51 @@
+# lema:producto-dominado-omega
+# Lema
+theorem lema_producto_dominado_omega: forall A, B: dominado(A, omega) and dominado(B, omega)
+    -> dominado(prod(A, B), omega)
+proof
+  box b1a: let A, B
+    box b1b: assume n1: dominado(A, omega) and dominado(B, omega)
+      n2: dominado(A, omega)                                  by part n1
+      n3: dominado(B, omega)                                  by part n1
+      n4: exists f: app(f, A, omega) and iny(f)               by apply def dominado(A, omega), n2
+      n5: exists g: app(g, B, omega) and iny(g)               by apply def dominado(B, omega), n3
+      box b6a: let f; assume n6: app(f, A, omega) and iny(f)
+        n7: app(f, A, omega)                                  by part n6
+        box b8a: let g; assume n8: app(g, B, omega) and iny(g)
+          n9: app(g, B, omega)                                by part n8
+          n10a: app(f, A, omega) and app(g, B, omega)         by both n7, n9
+          n10: exists h: app(h, prod(A, B), prod(omega, omega))
+              and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+              by apply lema_producto_aplicaciones(f, A, omega, g, B, omega), n10a
+          box b11a: let H; assume n11: app(H, prod(A, B), prod(omega, omega))
+              and (forall a, b: a in A and b in B -> val(H, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+            n12: app(H, prod(A, B), prod(omega, omega))       by part n11
+            n13a: (app(f, A, omega) and iny(f)) and app(g, B, omega)  by both n6, n9
+            n13b: iny(g)                                      by part n8
+            n13c: ((app(f, A, omega) and iny(f)) and app(g, B, omega)) and iny(g)  by both n13a, n13b
+            n13d: (((app(f, A, omega) and iny(f)) and app(g, B, omega)) and iny(g))
+                and app(H, prod(A, B), prod(omega, omega))
+                by both n13c, n12
+            n13e: forall a, b: a in A and b in B -> val(H, tuple(a, b)) = tuple(val(f, a), val(g, b))
+                by part n11
+            n13f: ((((app(f, A, omega) and iny(f)) and app(g, B, omega)) and iny(g))
+                and app(H, prod(A, B), prod(omega, omega)))
+                and (forall a, b: a in A and b in B -> val(H, tuple(a, b)) = tuple(val(f, a), val(g, b)))
+                by both n13d, n13e
+            n13: iny(H)                                       by apply lema_producto_inyectiva(f, A, omega, g, B, omega, H), n13f
+            n14: app(H, prod(A, B), prod(omega, omega)) and iny(H)  by both n12, n13
+            n15: exists f: app(f, prod(A, B), prod(omega, omega)) and iny(f)  by witness H for n14
+            n16: dominado(prod(A, B), prod(omega, omega))
+                by apply def dominado(prod(A, B), prod(omega, omega)), n15
+            n17: equip(prod(omega, omega), omega)             by teo_omega_por_omega
+            n18: dominado(prod(omega, omega), omega)
+                by apply prop_equipotencia_dominacion(prod(omega, omega), omega), n17
+            n19a: dominado(prod(A, B), prod(omega, omega)) and dominado(prod(omega, omega), omega)
+                by both n16, n18
+            n19: dominado(prod(A, B), omega)
+                by apply prop_dominacion_transitiva(prod(A, B), prod(omega, omega), omega), n19a
+          n20: dominado(prod(A, B), omega)                    by obtain n10, b11a
+        n21: dominado(prod(A, B), omega)                      by obtain n5, b8a
+      n22: dominado(prod(A, B), omega)                        by obtain n4, b6a
+    n23: dominado(A, omega) and dominado(B, omega) -> dominado(prod(A, B), omega)  by intro b1b
+qed by intro b1a

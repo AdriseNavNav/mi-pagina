@@ -1,0 +1,74 @@
+# teo:no-ciclos
+# Teorema
+theorem teo_no_ciclos: forall n: n in omega
+    -> not (exists f: ((fun(f) and dom(f) = suc(n)) and (forall i: i in n -> val(f, suc(i)) in val(f, i)))
+    and val(f, 0) in val(f, n))
+proof
+  box b1a: let n
+    box b1b: assume n1: n in omega
+      box b2a: assume n2: exists f:
+          ((fun(f) and dom(f) = suc(n)) and (forall i: i in n -> val(f, suc(i)) in val(f, i)))
+          and val(f, 0) in val(f, n)
+        box b3a: let f; assume n3:
+            ((fun(f) and dom(f) = suc(n)) and (forall i: i in n -> val(f, suc(i)) in val(f, i)))
+            and val(f, 0) in val(f, n)
+          n4: fun(f)                                          by part n3
+          n5: dom(f) = suc(n)                                 by part n3
+          n6: forall i: i in n -> val(f, suc(i)) in val(f, i)  by part n3
+          n7: val(f, 0) in val(f, n)                          by part n3
+          n8: 0 <= n                                          by apply lem_cero_menor_igual(n), n1
+          n9: 0 < suc(n)                                      by apply prop_menor_sucesor(0, n), n8
+          n10: 0 in suc(n)                                    by apply def <(0, suc(n)), n9
+          n11: 0 in dom(f)                                    by rewrite n5, n10
+          n12a: fun(f) and 0 in dom(f)                        by both n4, n11
+          n12: val(f, 0) in im(f)                             by apply prop_valor_en_imagen(f, 0), n12a
+          n13: exists u: u in im(f)                           by witness val(f, 0) for n12
+          n14: exists u: u in im(f) and not (exists z: z in u and z in im(f))  by apply Fund(im(f)), n13
+          box b15a: let u; assume n15: u in im(f) and not (exists z: z in u and z in im(f))
+            n16: u in im(f)                                   by part n15
+            n17: not (exists z: z in u and z in im(f))        by part n15
+            n18: u in im(f) <-> exists a: a in dom(f) and u = val(f, a)
+                by apply prop_imagen_funcion_elementos(f, u), n4
+            n19: exists a: a in dom(f) and u = val(f, a)      by apply n18, n16
+            box b20a: let i; assume n20: i in dom(f) and u = val(f, i)
+              n21: i in dom(f)                                by part n20
+              n22: u = val(f, i)                              by part n20
+              n23: i in suc(n)                                by rewrite n5, n21
+              n24: i < suc(n)                                 by apply def <(i, suc(n)), n23
+              n25: i <= n                                     by apply prop_menor_sucesor(i, n), n24
+              n26: i < n or i = n                             by apply def <=(i, n), n25
+              box b27a: assume n27: i < n
+                n28: i in n                                   by apply def <(i, n), n27
+                n29: i in n -> val(f, suc(i)) in val(f, i)    by n6(i)
+                n30: val(f, suc(i)) in val(f, i)              by apply n29, n28
+                n31: val(f, suc(i)) in u                      by rewrite n22, n30
+                n32a: n in omega and i < n                    by both n1, n27
+                n32: suc(i) <= n                              by apply lem_menor_sucesor_menor_igual(n, i), n32a
+                n33: suc(i) < suc(n)                          by apply prop_menor_sucesor(suc(i), n), n32
+                n34: suc(i) in suc(n)                         by apply def <(suc(i), suc(n)), n33
+                n35: suc(i) in dom(f)                         by rewrite n5, n34
+                n36a: fun(f) and suc(i) in dom(f)             by both n4, n35
+                n36: val(f, suc(i)) in im(f)                  by apply prop_valor_en_imagen(f, suc(i)), n36a
+                n37: val(f, suc(i)) in u and val(f, suc(i)) in im(f)  by both n31, n36
+                n38: exists z: z in u and z in im(f)          by witness val(f, suc(i)) for n37
+                n39: false                                    by apply n17, n38
+              box b40a: assume n40: i = n
+                n41: u = val(f, n)                            by rewrite n40, n22
+                n42: val(f, 0) in u                           by rewrite n41, n7
+                n43: val(f, 0) in u and val(f, 0) in im(f)    by both n42, n12
+                n44: exists z: z in u and z in im(f)          by witness val(f, 0) for n43
+                n45: false                                    by apply n17, n44
+              n46: false                                      by cases n26, b27a, b40a
+            n47: false                                        by obtain n19, b20a
+          n48: false                                          by obtain n14, b15a
+        n49: false                                            by obtain n2, b3a
+      n50: not (exists f:
+          ((fun(f) and dom(f) = suc(n)) and (forall i: i in n -> val(f, suc(i)) in val(f, i)))
+          and val(f, 0) in val(f, n))
+          by intro b2a
+    n51: n in omega
+        -> not (exists f:
+        ((fun(f) and dom(f) = suc(n)) and (forall i: i in n -> val(f, suc(i)) in val(f, i)))
+        and val(f, 0) in val(f, n))
+        by intro b1b
+qed by intro b1a

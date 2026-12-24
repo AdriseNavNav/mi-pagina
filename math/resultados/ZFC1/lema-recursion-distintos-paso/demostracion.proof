@@ -1,0 +1,74 @@
+# lema:recursion-distintos-paso
+# Lema
+theorem lema_recursion_distintos_paso: forall h, A, a, f, n:
+    (((((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+    and ((app(f, omega, A) and val(f, 0) = a)
+    and (forall n': n' in omega -> val(f, suc(n')) = val(h, val(f, n'))))) and n in omega)
+    and (forall m: m in omega -> m < n -> val(f, m) != val(f, n)) -> forall m: m in omega -> m < suc(n)
+    -> val(f, m) != val(f, suc(n))
+proof
+  box b1a: let h, A, a, f, n
+    box b1b: assume n1:
+        (((((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+        and ((app(f, omega, A) and val(f, 0) = a)
+        and (forall n': n' in omega -> val(f, suc(n')) = val(h, val(f, n'))))) and n in omega)
+        and (forall m: m in omega -> m < n -> val(f, m) != val(f, n))
+      n2: (((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+          and ((app(f, omega, A) and val(f, 0) = a)
+          and (forall n: n in omega -> val(f, suc(n)) = val(h, val(f, n))))
+          by part n1
+      n3: n in omega                                          by part n1
+      n4: forall m: m in omega -> m < n -> val(f, m) != val(f, n)  by part n1
+      box b5a: let m
+        box b5b: assume n5: m in omega and m < suc(n)
+          n6: m in omega                                      by part n5
+          n7: m < suc(n)                                      by part n5
+          n8: m = 0 or (exists k: k in omega and m = suc(k))  by apply lem_cero_o_sucesor(m), n6
+          box b9a: assume n9: m = 0
+            n10a: ((((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+                and ((app(f, omega, A) and val(f, 0) = a)
+                and (forall n': n' in omega -> val(f, suc(n')) = val(h, val(f, n'))))) and n in omega
+                by part n1
+            n10: val(f, 0) != val(f, suc(n))                  by apply lema_recursion_cero_distinto(h, A, a, f, n), n10a
+            n11: val(f, m) != val(f, suc(n))                  by rewrite n9, n10
+          box b12a: assume n12: exists k: k in omega and m = suc(k)
+            box b13a: let k; assume n13: k in omega and m = suc(k)
+              n14: k in omega                                 by part n13
+              n15: m = suc(k)                                 by part n13
+              n16: suc(k) < suc(n)                            by rewrite n15, n7
+              n17: suc(k) <= n                                by apply prop_menor_sucesor(suc(k), n), n16
+              n18: k < suc(k)                                 by prop_menor_que_sucesor(k)
+              n19a: n in omega and k < suc(k)                 by both n3, n18
+              n19b: (n in omega and k < suc(k)) and suc(k) <= n  by both n19a, n17
+              n19: k < n                                      by apply lema_menor_menor_igual(n, k, suc(k)), n19b
+              n20: k in omega -> k < n -> val(f, k) != val(f, n)  by n4(k)
+              n21a: k in omega and n in omega                 by both n14, n3
+              box b21a: assume n21b: val(f, k) = val(f, n)
+                n21c: false                                   by apply n20, n14, n19, n21b
+              n21d: val(f, k) != val(f, n)                    by intro b21a
+              n21: (k in omega and n in omega) and val(f, k) != val(f, n)  by both n21a, n21d
+              n22a: ((((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+                  and ((app(f, omega, A) and val(f, 0) = a)
+                  and (forall n': n' in omega -> val(f, suc(n')) = val(h, val(f, n')))))
+                  and ((k in omega and n in omega) and val(f, k) != val(f, n))
+                  by both n2, n21
+              n22: val(f, suc(k)) != val(f, suc(n))
+                  by apply lema_recursion_sucesores_distintos(h, A, a, f, k, n), n22a
+              n23: val(f, m) != val(f, suc(n))                by rewrite n15, n22
+            n24: val(f, m) != val(f, suc(n))                  by obtain n12, b13a
+          n25: val(f, m) != val(f, suc(n))                    by cases n8, b9a, b12a
+        n26: m in omega and m < suc(n) -> val(f, m) != val(f, suc(n))  by intro b5b
+        box b27a: assume n27a: m in omega
+          box b27b: assume n27b: m < suc(n)
+            n27c: m in omega and m < suc(n)                   by both n27a, n27b
+            n27d: val(f, m) != val(f, suc(n))                 by apply n26, n27c
+          n27e: m < suc(n) -> val(f, m) != val(f, suc(n))     by intro b27b
+        n27: m in omega -> m < suc(n) -> val(f, m) != val(f, suc(n))  by intro b27a
+      n28: forall m: m in omega -> m < suc(n) -> val(f, m) != val(f, suc(n))  by intro b5a
+    n29: (((((app(h, A, A) and iny(h)) and a in A) and not a in im(h))
+        and ((app(f, omega, A) and val(f, 0) = a)
+        and (forall n': n' in omega -> val(f, suc(n')) = val(h, val(f, n'))))) and n in omega)
+        and (forall m: m in omega -> m < n -> val(f, m) != val(f, n)) -> forall m: m in omega
+        -> m < suc(n) -> val(f, m) != val(f, suc(n))
+        by intro b1b
+qed by intro b1a

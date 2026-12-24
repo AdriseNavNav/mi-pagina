@@ -1,0 +1,63 @@
+# teo:recursion-transfinita-ecuacion
+# Teorema (Recursión transfinita: ecuación)
+theorem teo_recursion_transfinita_ecuacion[P(_, _)]: forall delta, f, y:
+    ((forall x: exists! y': P(x, y')) and ordinal(delta))
+    and ((fun(f) and dom(f) = delta)
+    and (forall beta: beta in delta -> exists k:
+    ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+    and P(k, val(f, beta))))
+    -> ((exists k:
+    ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))) and P(k, y))
+    <-> P(f, y))
+proof
+  box b1a: let delta, f, y
+    box b1b: assume n1: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+        and ((fun(f) and dom(f) = delta)
+        and (forall beta: beta in delta -> exists k:
+        ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+        and P(k, val(f, beta))))
+      n2: (fun(f) and dom(f) = delta) and (forall xi: xi in delta -> P(restr(f, xi), val(f, xi)))
+          by apply lema_aproximacion_de_valores{x, y => P(x, y)}(delta, f), n1
+      box b3a: assume n3: exists k:
+          ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)
+        box b4a: let k; assume n4:
+            ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)
+          n5a: (forall x: exists! y: P(x, y)) and ordinal(delta)  by part n1
+          n5b: (fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))
+              by part n4
+          n5c: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+              and ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+              by both n5a, n5b
+          n5: (((forall x: exists! y: P(x, y)) and ordinal(delta))
+              and ((fun(k) and dom(k) = delta)
+              and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi)))))
+              and ((fun(f) and dom(f) = delta) and (forall xi: xi in delta -> P(restr(f, xi), val(f, xi))))
+              by both n5c, n2
+          n6: k = f                                           by apply lema_aproximacion_unica{x, y => P(x, y)}(delta, k, f), n5
+          n7: P(k, y)                                         by part n4
+          n8: P(f, y)                                         by rewrite n6, n7
+        n9: P(f, y)                                           by obtain n3, b4a
+      box b10a: assume n10: P(f, y)
+        n11: ((fun(f) and dom(f) = delta) and (forall xi: xi in delta -> P(restr(f, xi), val(f, xi))))
+            and P(f, y)
+            by both n2, n10
+        n12: exists k:
+            ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)
+            by witness f for n11
+      n13: (exists k:
+          ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)) <-> P(f, y)
+          by iff b3a, b10a
+    n14: ((forall x: exists! y': P(x, y')) and ordinal(delta))
+        and ((fun(f) and dom(f) = delta)
+        and (forall beta: beta in delta -> exists k:
+        ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+        and P(k, val(f, beta))))
+        -> ((exists k:
+        ((fun(k) and dom(k) = delta) and (forall xi: xi in delta -> P(restr(k, xi), val(k, xi))))
+        and P(k, y)) <-> P(f, y))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,32 @@
+# lema:complemento-familia
+# Lema
+theorem lema_complemento_familia: forall U, F, C: F subset power(U) and C in F
+    -> dif(U, C) in sep{x => dif(U, x) in F}(power(U))
+proof
+  box b1a: let U, F, C
+    box b1b: assume n1: F subset power(U) and C in F
+      n2: F subset power(U)                                   by part n1
+      n3: C in F                                              by part n1
+      n4: forall v: v in F -> v in power(U)                   by apply def subset(F, power(U)), n2
+      n5: C in F -> C in power(U)                             by n4(C)
+      n6: C in power(U)                                       by apply n5, n3
+      n7: C subset U                                          by apply prop_potencia_elementos(U, C), n6
+      box b8a: let w
+        box b8b: assume n8: w in dif(U, C)
+          n9: w in U and not w in C                           by apply prop_diferencia_elementos(U, C, w), n8
+          n10: w in U                                         by part n9
+        n11: w in dif(U, C) -> w in U                         by intro b8b
+      n12: forall w: w in dif(U, C) -> w in U                 by intro b8a
+      n13: dif(U, C) subset U                                 by apply def subset(dif(U, C), U), n12
+      n14: dif(U, C) in power(U)                              by apply prop_potencia_elementos(U, dif(U, C)), n13
+      n15: dif(U, dif(U, C)) = cap(U, C)                      by prop_diferencia_doble(U, C)
+      n16: cap(U, C) = cap(C, U)                              by prop_interseccion_conmutativa(U, C)
+      n17: cap(C, U) = C                                      by apply prop_inclusion_interseccion(C, U), n7
+      n18: dif(U, dif(U, C)) = cap(C, U)                      by rewrite n15, n16
+      n19: dif(U, dif(U, C)) = C                              by rewrite n18, n17
+      n20: dif(U, dif(U, C)) in F                             by rewrite n19, n3
+      n21: dif(U, C) in power(U) and dif(U, dif(U, C)) in F   by both n14, n20
+      n22: dif(U, C) in sep{B => dif(U, B) in F}(power(U))
+          by apply prop_separacion_elementos{x => dif(U, x) in F}(power(U), dif(U, C)), n21
+    n23: F subset power(U) and C in F -> dif(U, C) in sep{B => dif(U, B) in F}(power(U))  by intro b1b
+qed by intro b1a

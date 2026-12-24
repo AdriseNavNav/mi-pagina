@@ -1,0 +1,38 @@
+# prop:diferencia-unica
+# Proposición
+theorem prop_diferencia_unica: forall m, n: (m in omega and n in omega) and m <= n -> exists! z:
+    z in omega and m + z = n
+proof
+  box b1a: let m, n
+    box b1b: assume n1: (m in omega and n in omega) and m <= n
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: m <= n                                              by part n1
+      n5a: m in omega and n in omega                          by part n1
+      n5: m <= n <-> exists j: j in omega and m + j = n       by apply teo_menor_igual_suma(m, n), n5a
+      n6: exists j: j in omega and m + j = n                  by apply n5, n4
+      box b7a: let j; assume n7: j in omega and m + j = n
+        n8: j in omega                                        by part n7
+        n9: m + j = n                                         by part n7
+        box b10a: let i
+          box b10b: assume n10: i in omega and m + i = n
+            n11: i in omega                                   by part n10
+            n12: m + i = n                                    by part n10
+            n13: m + i = m + j                                by rewrite n9, n12
+            n14a: m in omega and i in omega                   by both n2, n11
+            n14: m + i = i + m                                by apply teo_suma_conmutativa(m, i), n14a
+            n15a: m in omega and j in omega                   by both n2, n8
+            n15: m + j = j + m                                by apply teo_suma_conmutativa(m, j), n15a
+            n16: i + m = m + j                                by rewrite n14, n13
+            n17: i + m = j + m                                by rewrite n16, n15
+            n18a: i in omega and j in omega                   by both n11, n8
+            n18b: (i in omega and j in omega) and m in omega  by both n18a, n2
+            n18c: ((i in omega and j in omega) and m in omega) and i + m = j + m  by both n18b, n17
+            n18: i = j                                        by apply teo_suma_cancelativa(i, j, m), n18c
+          n19: i in omega and m + i = n -> i = j              by intro b10b
+        n20: forall i: i in omega and m + i = n -> i = j      by intro b10a
+        n21: (j in omega and m + j = n) and (forall i: i in omega and m + i = n -> i = j)  by both n7, n20
+        n22: exists! j: j in omega and m + j = n              by witness j for n21
+      n23: exists! j: j in omega and m + j = n                by obtain n6, b7a
+    n24: (m in omega and n in omega) and m <= n -> exists! j: j in omega and m + j = n  by intro b1b
+qed by intro b1a

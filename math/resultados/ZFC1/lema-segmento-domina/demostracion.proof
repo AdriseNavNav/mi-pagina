@@ -1,0 +1,97 @@
+# lema:segmento-domina
+# Lema
+theorem lema_segmento_domina: forall alpha, g, D, zeta:
+    ((ordinal(alpha) and biy(g, alpha, D))
+    and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))) and zeta in alpha
+    -> val(g, zeta) in D and dominado(zeta, cap(D, val(g, zeta)))
+proof
+  box b1a: let alpha, g, D, zeta
+    box b1b: assume n1:
+        ((ordinal(alpha) and biy(g, alpha, D))
+        and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))) and zeta in alpha
+      n2: ordinal(alpha)                                      by part n1
+      n3: biy(g, alpha, D)                                    by part n1
+      n4: forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta)  by part n1
+      n5: zeta in alpha                                       by part n1
+      n6: (app(g, alpha, D) and iny(g)) and im(g) = D         by apply lema_biyectiva_partes(g, alpha, D), n3
+      n7: app(g, alpha, D)                                    by part n6
+      n8: iny(g)                                              by part n6
+      n9a: app(g, alpha, D) and zeta in alpha                 by both n7, n5
+      n9: val(g, zeta) in D                                   by apply prop_aplicacion_valor(g, alpha, D, zeta), n9a
+      box b10a: let xi
+        box b10b: assume n10: xi in zeta
+          n11a: ordinal(alpha) and xi in zeta                 by both n2, n10
+          n11b: (ordinal(alpha) and xi in zeta) and zeta in alpha  by both n11a, n5
+          n11: xi in alpha                                    by apply prop_orden_ordinal_transitivo(alpha, xi, zeta), n11b
+          n12a: app(g, alpha, D) and xi in alpha              by both n7, n11
+          n12: val(g, xi) in D                                by apply prop_aplicacion_valor(g, alpha, D, xi), n12a
+          n13: xi in zeta and zeta in alpha -> val(g, xi) in val(g, zeta)  by n4(xi, zeta)
+          n14a: xi in zeta and zeta in alpha                  by both n10, n5
+          n14b: val(g, xi) in val(g, zeta)                    by apply n13, n14a
+          n14: val(g, xi) in D and val(g, xi) in val(g, zeta)  by both n12, n14b
+          n15: val(g, xi) in cap(D, val(g, zeta))
+              by apply prop_interseccion_elementos(D, val(g, zeta), val(g, xi)), n14
+        n16: xi in zeta -> val(g, xi) in cap(D, val(g, zeta))  by intro b10b
+      n17: forall xi: xi in zeta -> val(g, xi) in cap(D, val(g, zeta))  by intro b10a
+      box b18a: let xi, eta
+        box b18b: assume n18: (xi in zeta and eta in zeta) and val(g, xi) = val(g, eta)
+          n19: xi in zeta                                     by part n18
+          n20: eta in zeta                                    by part n18
+          n21a: ordinal(alpha) and xi in zeta                 by both n2, n19
+          n21b: (ordinal(alpha) and xi in zeta) and zeta in alpha  by both n21a, n5
+          n21: xi in alpha                                    by apply prop_orden_ordinal_transitivo(alpha, xi, zeta), n21b
+          n22a: ordinal(alpha) and eta in zeta                by both n2, n20
+          n22b: (ordinal(alpha) and eta in zeta) and zeta in alpha  by both n22a, n5
+          n22: eta in alpha                                   by apply prop_orden_ordinal_transitivo(alpha, eta, zeta), n22b
+          n23a: app(g, alpha, D) and iny(g)                   by part n6
+          n23b: (app(g, alpha, D) and iny(g)) and xi in alpha  by both n23a, n21
+          n23c: ((app(g, alpha, D) and iny(g)) and xi in alpha) and eta in alpha  by both n23b, n22
+          n23d: val(g, xi) = val(g, eta)                      by part n18
+          n23: (((app(g, alpha, D) and iny(g)) and xi in alpha) and eta in alpha)
+              and val(g, xi) = val(g, eta)
+              by both n23c, n23d
+          n24: xi = eta                                       by apply lema_inyectiva_cancela(g, alpha, D, xi, eta), n23
+        n25: (xi in zeta and eta in zeta) and val(g, xi) = val(g, eta) -> xi = eta  by intro b18b
+      n26: forall xi, eta: (xi in zeta and eta in zeta) and val(g, xi) = val(g, eta) -> xi = eta
+          by intro b18a
+      box b27a: assume n27a: (forall xi: xi in zeta -> val(g, xi) in cap(D, val(g, zeta)))
+          and (forall xi, eta: (xi in zeta and eta in zeta) and val(g, xi) = val(g, eta) -> xi = eta)
+        box b27b: let x
+          n27b: x in zeta -> desc{x' => x' = val(g, x)}(alpha) in cap(D, val(g, zeta))
+              by rewrite aux_desc_termino(alpha, val(g, x)), n17(x)
+        n27c: forall x: x in zeta -> desc{x' => x' = val(g, x)}(alpha) in cap(D, val(g, zeta))
+            by intro b27b
+        box b27c: let x
+          box b27d: let z
+            n27d: (x in zeta and z in zeta) and desc{x' => x' = val(g, x)}(alpha) = val(g, z) -> x = z
+                by rewrite aux_desc_termino(alpha, val(g, x)), n26(x, z)
+            n27e: (x in zeta and z in zeta)
+                and desc{x' => x' = val(g, x)}(alpha) = desc{x => x = val(g, z)}(alpha) -> x = z
+                by rewrite aux_desc_termino(alpha, val(g, z)), n27d
+          n27f: forall z: (x in zeta and z in zeta)
+              and desc{x' => x' = val(g, x)}(alpha) = desc{x => x = val(g, z)}(alpha) -> x = z
+              by intro b27d
+        n27g: forall x, z: (x in zeta and z in zeta)
+            and desc{x' => x' = val(g, x)}(alpha) = desc{x' => x' = val(g, z)}(alpha) -> x = z
+            by intro b27c
+        n27h: (forall x: x in zeta -> desc{x' => x' = val(g, x)}(alpha) in cap(D, val(g, zeta)))
+            and (forall x, z: (x in zeta and z in zeta)
+            and desc{x' => x' = val(g, x)}(alpha) = desc{x' => x' = val(g, z)}(alpha) -> x = z)
+            by both n27c, n27g
+        n27i: dominado(zeta, cap(D, val(g, zeta)))
+            by apply lema_inyeccion_explicita{x, y => y = val(g, x)}(alpha, zeta, cap(D, val(g, zeta))),
+                n27h
+      n27j: (forall xi: xi in zeta -> val(g, xi) in cap(D, val(g, zeta)))
+          and (forall xi, eta: (xi in zeta and eta in zeta) and val(g, xi) = val(g, eta) -> xi = eta)
+          -> dominado(zeta, cap(D, val(g, zeta)))
+          by intro b27a
+      n27k: (forall xi: xi in zeta -> val(g, xi) in cap(D, val(g, zeta)))
+          and (forall xi, eta: (xi in zeta and eta in zeta) and val(g, xi) = val(g, eta) -> xi = eta)
+          by both n17, n26
+      n27: dominado(zeta, cap(D, val(g, zeta)))               by apply n27j, n27k
+      n28: val(g, zeta) in D and dominado(zeta, cap(D, val(g, zeta)))  by both n9, n27
+    n29: ((ordinal(alpha) and biy(g, alpha, D))
+        and (forall xi, eta: xi in eta and eta in alpha -> val(g, xi) in val(g, eta))) and zeta in alpha
+        -> val(g, zeta) in D and dominado(zeta, cap(D, val(g, zeta)))
+        by intro b1b
+qed by intro b1a

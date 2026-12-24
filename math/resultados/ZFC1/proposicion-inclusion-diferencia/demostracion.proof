@@ -1,0 +1,39 @@
+# prop:inclusion-diferencia
+# Proposición
+theorem prop_inclusion_diferencia: forall x, y: x subset y <-> dif(x, y) = empty
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x subset y
+      n2: forall z: z in x -> z in y                          by apply def subset(x, y), n1
+      box b3a: let z
+        n3: z in x -> z in y                                  by n2(z)
+        n4: z in dif(x, y) <-> z in x and not z in y          by prop_diferencia_elementos(x, y, z)
+        n5: not z in empty                                    by prop_vacio_sin_elementos(z)
+        box b6a: assume n6a: z in dif(x, y)
+          n6b: z in x and not z in y                          by apply n4, n6a
+          n6c: z in x                                         by part n6b
+          n6d: z in y                                         by apply n3, n6c
+          n6e: not z in y                                     by part n6b
+          n6f: false                                          by apply n6e, n6d
+          n6g: z in empty                                     by absurd n6f
+        box b6b: assume n6h: z in empty
+          n6i: false                                          by apply n5, n6h
+          n6j: z in dif(x, y)                                 by absurd n6i
+        n6: z in dif(x, y) <-> z in empty                     by iff b6a, b6b
+      n7: forall z: z in dif(x, y) <-> z in empty             by intro b3a
+      n8: dif(x, y) = empty                                   by apply Ext(dif(x, y), empty), n7
+    box b9a: assume n9: dif(x, y) = empty
+      box b10a: let z
+        box b10b: assume n10: z in x
+          box b11a: assume n11: not z in y
+            n12: z in x and not z in y                        by both n10, n11
+            n13: z in dif(x, y)                               by apply prop_diferencia_elementos(x, y, z), n12
+            n14: z in empty                                   by rewrite n9, n13
+            n15: not z in empty                               by prop_vacio_sin_elementos(z)
+            n16: false                                        by apply n15, n14
+          n17: z in y                                         by contradiction b11a
+        n18: z in x -> z in y                                 by intro b10b
+      n19: forall z: z in x -> z in y                         by intro b10a
+      n20: x subset y                                         by apply def subset(x, y), n19
+    n21: x subset y <-> dif(x, y) = empty                     by iff b1b, b9a
+qed by intro b1a

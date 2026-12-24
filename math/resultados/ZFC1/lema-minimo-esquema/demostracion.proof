@@ -1,0 +1,65 @@
+# lema:minimo-esquema
+# Lema (Mínimo de una propiedad)
+theorem lema_minimo_esquema[P(_)]: (exists n: n in omega and P(n)) -> exists! n: (n in omega and P(n))
+    and (forall k: k in omega -> P(k) -> n <= k)
+proof
+  box b1a: assume n1: exists n: n in omega and P(n)
+    box b2a: let u
+      box b2b: assume n2: u in sep{n => P(n)}(omega)
+        n3: u in omega and P(u)                               by apply prop_separacion_elementos{x => P(x)}(omega, u), n2
+        n4: u in omega                                        by part n3
+      n5: u in sep{n => P(n)}(omega) -> u in omega            by intro b2b
+    n6: forall u: u in sep{n => P(n)}(omega) -> u in omega    by intro b2a
+    n7: sep{n => P(n)}(omega) subset omega                    by apply def subset(sep{n => P(n)}(omega), omega), n6
+    box b8a: let n; assume n8: n in omega and P(n)
+      n9: n in sep{n => P(n)}(omega)                          by apply prop_separacion_elementos{x => P(x)}(omega, n), n8
+      n10: exists z: z in sep{n => P(n)}(omega)               by witness n for n9
+    n11: exists z: z in sep{n => P(n)}(omega)                 by obtain n1, b8a
+    n12: sep{n => P(n)}(omega) != empty                       by apply prop_no_vacio(sep{n => P(n)}(omega)), n11
+    n13a: sep{n => P(n)}(omega) subset omega and sep{n => P(n)}(omega) != empty  by both n7, n12
+    n13: exists n: n in sep{n' => P(n')}(omega) and (forall m: m in sep{n' => P(n')}(omega) -> n <= m)
+        by apply teo_buen_orden_omega(sep{n => P(n)}(omega)), n13a
+    box b14a: let c; assume n14: c in sep{n => P(n)}(omega)
+        and (forall m: m in sep{n => P(n)}(omega) -> c <= m)
+      n15: c in sep{n => P(n)}(omega)                         by part n14
+      n16: forall m: m in sep{n => P(n)}(omega) -> c <= m     by part n14
+      n17: c in omega and P(c)                                by apply prop_separacion_elementos{x => P(x)}(omega, c), n15
+      n18: c in omega                                         by part n17
+      box b19a: let k
+        box b19b: assume n19: k in omega
+          box b20a: assume n20: P(k)
+            n21: k in omega and P(k)                          by both n19, n20
+            n22: k in sep{n => P(n)}(omega)                   by apply prop_separacion_elementos{x => P(x)}(omega, k), n21
+            n23: k in sep{n => P(n)}(omega) -> c <= k         by n16(k)
+            n24: c <= k                                       by apply n23, n22
+          n25: P(k) -> c <= k                                 by intro b20a
+        n26: k in omega -> P(k) -> c <= k                     by intro b19b
+      n27: forall k: k in omega -> P(k) -> c <= k             by intro b19a
+      n28: (c in omega and P(c)) and (forall k: k in omega -> P(k) -> c <= k)  by both n17, n27
+      box b29a: let w
+        box b29b: assume n29: (w in omega and P(w)) and (forall k: k in omega -> P(k) -> w <= k)
+          n30: w in omega                                     by part n29
+          n31: P(w)                                           by part n29
+          n32: forall k: k in omega -> P(k) -> w <= k         by part n29
+          n33: c in omega -> P(c) -> w <= c                   by n32(c)
+          n34a: P(c)                                          by part n17
+          n34: w <= c                                         by apply n33, n18, n34a
+          n35: w in omega -> P(w) -> c <= w                   by n27(w)
+          n36: c <= w                                         by apply n35, n30, n31
+          n37a: w in omega and c in omega                     by both n30, n18
+          n37b: (w in omega and c in omega) and w <= c        by both n37a, n34
+          n37c: ((w in omega and c in omega) and w <= c) and c <= w  by both n37b, n36
+          n37: w = c                                          by apply lema_menor_igual_antisimetrica(w, c), n37c
+        n38: (w in omega and P(w)) and (forall k: k in omega -> P(k) -> w <= k) -> w = c  by intro b29b
+      n39: forall w: (w in omega and P(w)) and (forall k: k in omega -> P(k) -> w <= k) -> w = c
+          by intro b29a
+      n40: ((c in omega and P(c)) and (forall k: k in omega -> P(k) -> c <= k))
+          and (forall w: (w in omega and P(w)) and (forall k: k in omega -> P(k) -> w <= k) -> w = c)
+          by both n28, n39
+      n41: exists! n: (n in omega and P(n)) and (forall k: k in omega -> P(k) -> n <= k)
+          by witness c for n40
+    n42: exists! n: (n in omega and P(n)) and (forall k: k in omega -> P(k) -> n <= k)  by obtain n13, b14a
+  n43: (exists n: n in omega and P(n)) -> exists! n: (n in omega and P(n))
+      and (forall k: k in omega -> P(k) -> n <= k)
+      by intro b1a
+qed by n43

@@ -1,0 +1,48 @@
+# lema:pertenencia-par
+# Lema
+theorem lema_pertenencia_par: forall y, a, x:
+    tuple(y, a) in sep{x' => exists v, c: x' = tuple(v, c) and c in v}(prod(x, union(x))) <-> y in x
+    and a in y
+proof
+  box b1a: let y, a, x
+    n1: tuple(y, a) in sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))
+        <-> tuple(y, a) in prod(x, union(x)) and (exists v, c: tuple(y, a) = tuple(v, c) and c in v)
+        by prop_separacion_elementos{x => exists v, c: x = tuple(v, c) and c in v}(prod(x, union(x)),
+            tuple(y, a))
+    n2: tuple(y, a) in prod(x, union(x)) <-> y in x and a in union(x)
+        by prop_par_en_producto(x, union(x), y, a)
+    box b3a: assume n3: tuple(y, a) in sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))
+      n4a: tuple(y, a) in prod(x, union(x)) and (exists v, c: tuple(y, a) = tuple(v, c) and c in v)
+          by apply n1, n3
+      n4b: tuple(y, a) in prod(x, union(x))                   by part n4a
+      n4c: y in x and a in union(x)                           by apply n2, n4b
+      n4: y in x                                              by part n4c
+      n5: exists v, c: tuple(y, a) = tuple(v, c) and c in v   by part n4a
+      box b6a: let v, c; assume n6: tuple(y, a) = tuple(v, c) and c in v
+        n7: tuple(y, a) = tuple(v, c)                         by part n6
+        n8: y = v and a = c                                   by apply teo_par_ordenado(y, a, v, c), n7
+        n9: y = v                                             by part n8
+        n10: a = c                                            by part n8
+        n11: c in v                                           by part n6
+        n12: a in v                                           by rewrite n10, n11
+        n13: a in y                                           by rewrite n9, n12
+      n14: a in y                                             by obtain n5, b6a
+      n15: y in x and a in y                                  by both n4, n14
+    box b16a: assume n16: y in x and a in y
+      n17: y in x                                             by part n16
+      n18: a in y                                             by part n16
+      n19: exists w: w in x and a in w                        by witness y for n16
+      n20: a in union(x)                                      by apply prop_union_general_elementos(x, a), n19
+      n21: tuple(y, a) = tuple(y, a)                          by refl
+      n22: tuple(y, a) = tuple(y, a) and a in y               by both n21, n18
+      n23: exists v, c: tuple(y, a) = tuple(v, c) and c in v  by witness y, a for n22
+      n24a: y in x and a in union(x)                          by both n17, n20
+      n24b: tuple(y, a) in prod(x, union(x))                  by apply n2, n24a
+      n24c: tuple(y, a) in prod(x, union(x)) and (exists v, c: tuple(y, a) = tuple(v, c) and c in v)
+          by both n24b, n23
+      n24: tuple(y, a) in sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x)))
+          by apply n1, n24c
+    n25: tuple(y, a) in sep{p => exists v, c: p = tuple(v, c) and c in v}(prod(x, union(x))) <-> y in x
+        and a in y
+        by iff b3a, b16a
+qed by intro b1a

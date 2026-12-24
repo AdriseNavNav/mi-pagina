@@ -1,0 +1,33 @@
+# prop:zorn-implica-familias
+# Proposición
+theorem prop_zorn_implica_familias: forall A, F:
+    ((forall P, R: ord_inductivo(P, R) -> exists m: maximal(m, P, R)) and A in F)
+    and (forall C: (C subset F and C != empty) and cadena_inc(C) -> union(C) in F) -> exists M: A subset M
+    and (M in F and (forall X: X in F and M subset X -> X = M))
+proof
+  box b1a: let A, F
+    box b1b: assume n1: ((forall P, R: ord_inductivo(P, R) -> exists m: maximal(m, P, R)) and A in F)
+        and (forall C: (C subset F and C != empty) and cadena_inc(C) -> union(C) in F)
+      n2: forall P, R: ord_inductivo(P, R) -> exists m: maximal(m, P, R)  by part n1
+      n3: A in F                                              by part n1
+      n4: forall C: (C subset F and C != empty) and cadena_inc(C) -> union(C) in F  by part n1
+      n5a: A in F and (forall C: (C subset F and C != empty) and cadena_inc(C) -> union(C) in F)
+          by both n3, n4
+      n5: ord_inductivo(sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F)))
+          by apply lema_familia_sobre_inductiva(A, F), n5a
+      n6: ord_inductivo(sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F))) -> exists m:
+          maximal(m, sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F)))
+          by n2(sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F)))
+      n7: exists m: maximal(m, sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F)))  by apply n6, n5
+      box b8a: let M; assume n8: maximal(M, sep{X => A subset X}(F), rel_inc(sep{X => A subset X}(F)))
+        n9: A subset M and (M in F and (forall X: X in F and M subset X -> X = M))
+            by apply lema_maximal_de_familia(M, A, F), n8
+        n10: exists M: A subset M and (M in F and (forall X: X in F and M subset X -> X = M))
+            by witness M for n9
+      n11: exists M: A subset M and (M in F and (forall X: X in F and M subset X -> X = M))
+          by obtain n7, b8a
+    n12: ((forall P, R: ord_inductivo(P, R) -> exists m: maximal(m, P, R)) and A in F)
+        and (forall C: (C subset F and C != empty) and cadena_inc(C) -> union(C) in F) -> exists M:
+        A subset M and (M in F and (forall X: X in F and M subset X -> X = M))
+        by intro b1b
+qed by intro b1a

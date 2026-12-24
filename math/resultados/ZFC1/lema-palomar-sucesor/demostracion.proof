@@ -1,0 +1,43 @@
+# lema:palomar-sucesor
+# Lema
+theorem lema_palomar_sucesor: forall n: n in omega -> not dominado(suc(n), n)
+proof
+  box b1a: let n
+    box b1b: assume n1: dominado(suc(0), 0)
+      n2: exists f: app(f, suc(0), 0) and iny(f)              by apply def dominado(suc(0), 0), n1
+      box b3a: let f; assume n3: app(f, suc(0), 0) and iny(f)
+        n4: app(f, suc(0), 0)                                 by part n3
+        n5: 0 in suc(0)                                       by prop_pertenece_sucesor(0)
+        n6a: app(f, suc(0), 0) and 0 in suc(0)                by both n4, n5
+        n6: val(f, 0) in 0                                    by apply prop_aplicacion_valor(f, suc(0), 0, 0), n6a
+        n7: not val(f, 0) in 0                                by prop_cero_sin_elementos(val(f, 0))
+        n8: false                                             by apply n7, n6
+      n9: false                                               by obtain n2, b3a
+    n10: not dominado(suc(0), 0)                              by intro b1b
+    box b11a: let j
+      box b11b: assume n11: j in omega
+        box b12a: assume n12: not dominado(suc(j), j)
+          box b13a: assume n13: dominado(suc(suc(j)), suc(j))
+            n14: suc(j) in suc(suc(j))                        by prop_pertenece_sucesor(suc(j))
+            n15a: dominado(suc(suc(j)), suc(j)) and suc(j) in suc(suc(j))  by both n13, n14
+            n15: dominado(dif(suc(suc(j)), pair(suc(j), suc(j))), j)
+                by apply prop_quitar_elemento_dominacion(suc(suc(j)), j, suc(j)), n15a
+            n16: suc(j) in omega                              by apply prop_sucesor_en_omega(j), n11
+            n17: dif(suc(suc(j)), pair(suc(j), suc(j))) = suc(j)
+                by apply lema_sucesor_menos_natural(suc(j)), n16
+            n18: dominado(suc(j), j)                          by rewrite n17, n15
+            n19: false                                        by apply n12, n18
+          n20: not dominado(suc(suc(j)), suc(j))              by intro b13a
+        n21: not dominado(suc(j), j) -> not dominado(suc(suc(j)), suc(j))  by intro b12a
+      n22: j in omega -> not dominado(suc(j), j) -> not dominado(suc(suc(j)), suc(j))  by intro b11b
+    n23: forall j: j in omega -> not dominado(suc(j), j) -> not dominado(suc(suc(j)), suc(j))  by intro b11a
+    n24a: not dominado(suc(0), 0)
+        and (forall j: j in omega -> not dominado(suc(j), j) -> not dominado(suc(suc(j)), suc(j)))
+        by both n10, n23
+    n24: forall n: n in omega -> not dominado(suc(n), n)
+        by apply cor_induccion_esquema{x => not dominado(suc(x), x)}, n24a
+    box b25a: assume n25: n in omega
+      n26: n in omega -> not dominado(suc(n), n)              by n24(n)
+      n27: not dominado(suc(n), n)                            by apply n26, n25
+    n28: n in omega -> not dominado(suc(n), n)                by intro b25a
+qed by intro b1a

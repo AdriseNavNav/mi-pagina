@@ -1,0 +1,34 @@
+# prop:funciones-exponente-dominado
+# Proposición
+theorem prop_funciones_exponente_dominado: forall A, C, B: dominado(A, C) and B != empty
+    -> dominado(funcs(A, B), funcs(C, B))
+proof
+  box b1a: let A, C, B
+    box b1b: assume n1: dominado(A, C) and B != empty
+      n2: dominado(A, C)                                      by part n1
+      n3: B != empty                                          by part n1
+      box b4a: assume n4: A = empty
+        n5: funcs(empty, B) = pair(empty, empty)              by prop_funciones_desde_vacio(B)
+        n6: funcs(C, B) != empty                              by apply lema_funciones_hacia_no_vacio(B, C), n3
+        n7: dominado(pair(empty, empty), funcs(C, B))
+            by apply lema_unitario_dominado(funcs(C, B), empty), n6
+        n8a: dominado(funcs(empty, B), funcs(C, B))           by rewrite n5, n7
+        n8: dominado(funcs(A, B), funcs(C, B))                by rewrite n4, n8a
+      n9: A = empty -> dominado(funcs(A, B), funcs(C, B))     by intro b4a
+      box b10a: assume n10: A != empty
+        n11a: dominado(A, C) and A != empty                   by both n2, n10
+        n11: exists g: sobre(g, C, A)                         by apply prop_dominacion_sobreyeccion(A, C), n11a
+        box b12a: let g; assume n12: sobre(g, C, A)
+          n13: dominado(funcs(A, B), funcs(C, B))             by apply lema_funciones_por_sobreyeccion(g, C, A, B), n12
+        n14: dominado(funcs(A, B), funcs(C, B))               by obtain n11, b12a
+      n15: A != empty -> dominado(funcs(A, B), funcs(C, B))   by intro b10a
+      box b16a: assume n16a: not dominado(funcs(A, B), funcs(C, B))
+        box b16b: assume n16b: A != empty
+          n16c: dominado(funcs(A, B), funcs(C, B))            by apply n15, n16b
+          n16d: false                                         by apply n16a, n16c
+        n16e: A = empty                                       by contradiction b16b
+        n16f: dominado(funcs(A, B), funcs(C, B))              by apply n9, n16e
+        n16g: false                                           by apply n16a, n16f
+      n16: dominado(funcs(A, B), funcs(C, B))                 by contradiction b16a
+    n17: dominado(A, C) and B != empty -> dominado(funcs(A, B), funcs(C, B))  by intro b1b
+qed by intro b1a

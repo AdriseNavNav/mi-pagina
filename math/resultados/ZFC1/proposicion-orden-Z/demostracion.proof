@@ -1,0 +1,97 @@
+# prop:orden-Z
+# Proposición (Comparación de enteros)
+theorem prop_orden_Z: forall a, b, c, d: ((a in omega and b in omega) and c in omega) and d in omega
+    -> (tuple(clz(a, b), clz(c, d)) in menor_ZZ <-> a + d < b + c)
+proof
+  box b1a: let a, b, c, d
+    box b1b: assume n1: ((a in omega and b in omega) and c in omega) and d in omega
+      n2: menor_ZZ = sep{p => exists a, b, c, d:
+          ((((a in omega and b in omega) and c in omega) and d in omega)
+          and p = tuple(clz(a, b), clz(c, d))) and a + d < b + c}(prod(ZZ, ZZ))
+          by def menor_ZZ
+      n3: tuple(clz(a, b), clz(c, d)) in sep{p => exists a', b', c', d':
+          ((((a' in omega and b' in omega) and c' in omega) and d' in omega)
+          and p = tuple(clz(a', b'), clz(c', d'))) and a' + d' < b' + c'}(prod(ZZ, ZZ))
+          <-> tuple(clz(a, b), clz(c, d)) in prod(ZZ, ZZ)
+          and (exists a', b', c', d':
+          ((((a' in omega and b' in omega) and c' in omega) and d' in omega)
+          and tuple(clz(a, b), clz(c, d)) = tuple(clz(a', b'), clz(c', d'))) and a' + d' < b' + c')
+          by prop_separacion_elementos{x => exists a, b, c, d:
+              ((((a in omega and b in omega) and c in omega) and d in omega)
+              and x = tuple(clz(a, b), clz(c, d))) and a + d < b + c}(prod(ZZ, ZZ),
+              tuple(clz(a, b), clz(c, d)))
+      n4: tuple(clz(a, b), clz(c, d)) in menor_ZZ <-> tuple(clz(a, b), clz(c, d)) in prod(ZZ, ZZ)
+          and (exists a', b', c', d':
+          ((((a' in omega and b' in omega) and c' in omega) and d' in omega)
+          and tuple(clz(a, b), clz(c, d)) = tuple(clz(a', b'), clz(c', d'))) and a' + d' < b' + c')
+          by rewrite n2, n3
+      box b5a: assume n5: tuple(clz(a, b), clz(c, d)) in menor_ZZ
+        n6a: tuple(clz(a, b), clz(c, d)) in prod(ZZ, ZZ)
+            and (exists a', b', c', d':
+            ((((a' in omega and b' in omega) and c' in omega) and d' in omega)
+            and tuple(clz(a, b), clz(c, d)) = tuple(clz(a', b'), clz(c', d'))) and a' + d' < b' + c')
+            by apply n4, n5
+        n6: exists a', b', c', d':
+            ((((a' in omega and b' in omega) and c' in omega) and d' in omega)
+            and tuple(clz(a, b), clz(c, d)) = tuple(clz(a', b'), clz(c', d'))) and a' + d' < b' + c'
+            by part n6a
+        box b7a: let i, j, m, n; assume n7:
+            ((((i in omega and j in omega) and m in omega) and n in omega)
+            and tuple(clz(a, b), clz(c, d)) = tuple(clz(i, j), clz(m, n))) and i + n < j + m
+          n8: tuple(clz(a, b), clz(c, d)) = tuple(clz(i, j), clz(m, n))  by part n7
+          n9: clz(a, b) = clz(i, j) and clz(c, d) = clz(m, n)
+              by apply teo_par_ordenado(clz(a, b), clz(c, d), clz(i, j), clz(m, n)), n8
+          n10: clz(a, b) = clz(i, j)                          by part n9
+          n11: clz(c, d) = clz(m, n)                          by part n9
+          n12a: clz(i, j) = clz(i, j)                         by refl
+          n12: clz(i, j) = clz(a, b)                          by rewrite n10, n12a
+          n13a: clz(m, n) = clz(m, n)                         by refl
+          n13: clz(m, n) = clz(c, d)                          by rewrite n11, n13a
+          n14a: ((i in omega and j in omega) and m in omega) and n in omega  by part n7
+          n14b: i + n < j + m                                 by part n7
+          n14: (((i in omega and j in omega) and m in omega) and n in omega) and i + n < j + m
+              by both n14a, n14b
+          n15a: ((((i in omega and j in omega) and m in omega) and n in omega) and i + n < j + m)
+              and clz(i, j) = clz(a, b)
+              by both n14, n12
+          n15b: (((((i in omega and j in omega) and m in omega) and n in omega) and i + n < j + m)
+              and clz(i, j) = clz(a, b)) and clz(m, n) = clz(c, d)
+              by both n15a, n13
+          n15c: ((((((i in omega and j in omega) and m in omega) and n in omega) and i + n < j + m)
+              and clz(i, j) = clz(a, b)) and clz(m, n) = clz(c, d))
+              and (((a in omega and b in omega) and c in omega) and d in omega)
+              by both n15b, n1
+          n15: a + d < b + c                                  by apply lema_orden_Z_compatible(i, j, m, n, a, b, c, d), n15c
+        n16: a + d < b + c                                    by obtain n6, b7a
+      box b17a: assume n17: a + d < b + c
+        n18a: a in omega and b in omega                       by part n1
+        n18b: clz(a, b) in ZZ                                 by apply prop_clz_en_Z(a, b), n18a
+        n18c: c in omega                                      by part n1
+        n18d: d in omega                                      by part n1
+        n18e: c in omega and d in omega                       by both n18c, n18d
+        n18f: clz(c, d) in ZZ                                 by apply prop_clz_en_Z(c, d), n18e
+        n18: clz(a, b) in ZZ and clz(c, d) in ZZ              by both n18b, n18f
+        n19: tuple(clz(a, b), clz(c, d)) in prod(ZZ, ZZ)
+            by apply prop_par_en_producto(ZZ, ZZ, clz(a, b), clz(c, d)), n18
+        n20: tuple(clz(a, b), clz(c, d)) = tuple(clz(a, b), clz(c, d))  by refl
+        n21a: (((a in omega and b in omega) and c in omega) and d in omega)
+            and tuple(clz(a, b), clz(c, d)) = tuple(clz(a, b), clz(c, d))
+            by both n1, n20
+        n21: ((((a in omega and b in omega) and c in omega) and d in omega)
+            and tuple(clz(a, b), clz(c, d)) = tuple(clz(a, b), clz(c, d))) and a + d < b + c
+            by both n21a, n17
+        n22: exists a', b', c', d':
+            ((((a' in omega and b' in omega) and c' in omega) and d' in omega)
+            and tuple(clz(a, b), clz(c, d)) = tuple(clz(a', b'), clz(c', d'))) and a' + d' < b' + c'
+            by witness a, b, c, d for n21
+        n23a: tuple(clz(a, b), clz(c, d)) in prod(ZZ, ZZ)
+            and (exists a', b', c', d':
+            ((((a' in omega and b' in omega) and c' in omega) and d' in omega)
+            and tuple(clz(a, b), clz(c, d)) = tuple(clz(a', b'), clz(c', d'))) and a' + d' < b' + c')
+            by both n19, n22
+        n23: tuple(clz(a, b), clz(c, d)) in menor_ZZ          by apply n4, n23a
+      n24: tuple(clz(a, b), clz(c, d)) in menor_ZZ <-> a + d < b + c  by iff b5a, b17a
+    n25: ((a in omega and b in omega) and c in omega) and d in omega
+        -> (tuple(clz(a, b), clz(c, d)) in menor_ZZ <-> a + d < b + c)
+        by intro b1b
+qed by intro b1a

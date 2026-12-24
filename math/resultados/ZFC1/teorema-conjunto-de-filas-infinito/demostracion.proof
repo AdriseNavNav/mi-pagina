@@ -1,0 +1,102 @@
+# teo:conjunto-de-filas-infinito
+# Teorema
+theorem teo_conjunto_de_filas_infinito: forall G:
+    filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+    and (forall n, k: (n in omega and k in omega) and n != k -> exists p, m:
+    ((p in G and m in omega) and tuple(tuple(n, m), 0) in p) and tuple(tuple(k, m), 1) in p)
+    -> not finito(valn(G, nom_filas))
+proof
+  box b1a: let G
+    box b1b: assume n1: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+        and (forall n, k: (n in omega and k in omega) and n != k -> exists p, m:
+        ((p in G and m in omega) and tuple(tuple(n, m), 0) in p) and tuple(tuple(k, m), 1) in p)
+      n2: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))  by part n1
+      n3: forall n, k: (n in omega and k in omega) and n != k -> exists p, m:
+          ((p in G and m in omega) and tuple(tuple(n, m), 0) in p) and tuple(tuple(k, m), 1) in p
+          by part n1
+      n4: empty in G
+          by apply lema_filtro_vacia(G, fun_fin(prod(omega, omega)),
+              ord_inv(fun_fin(prod(omega, omega)))), n2
+      box b5a: let n
+        box b5b: assume n5: n in omega
+          n6: valn(G, nom_fila(n)) = valn(G, nom_fila(n))     by refl
+          n7: n in omega and valn(G, nom_fila(n)) = valn(G, nom_fila(n))  by both n5, n6
+          n8: exists k: k in omega and valn(G, nom_fila(n)) = valn(G, nom_fila(k))  by witness n for n7
+          n9: valn(G, nom_fila(n)) in valn(G, nom_filas)
+              by apply prop_valor_del_conjunto_de_filas(G, valn(G, nom_fila(n))), n4, n8
+        n10: n in omega -> valn(G, nom_fila(n)) in valn(G, nom_filas)  by intro b5b
+      n11: forall n: n in omega -> valn(G, nom_fila(n)) in valn(G, nom_filas)  by intro b5a
+      box b12a: let n, k
+        box b12b: assume n12: (n in omega and k in omega) and valn(G, nom_fila(n)) = valn(G, nom_fila(k))
+          n13: valn(G, nom_fila(n)) = valn(G, nom_fila(k))    by part n12
+          box b14a: assume n14: n != k
+            n15: (n in omega and k in omega) and n != k -> exists p, m:
+                ((p in G and m in omega) and tuple(tuple(n, m), 0) in p) and tuple(tuple(k, m), 1) in p
+                by n3(n, k)
+            n16a: n in omega and k in omega                   by part n12
+            n16b: (n in omega and k in omega) and n != k      by both n16a, n14
+            n16c: exists p, m: ((p in G and m in omega) and tuple(tuple(n, m), 0) in p)
+                and tuple(tuple(k, m), 1) in p
+                by apply n15, n16b
+            n16: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+                and (exists p, m: ((p in G and m in omega) and tuple(tuple(n, m), 0) in p)
+                and tuple(tuple(k, m), 1) in p)
+                by both n2, n16c
+            n17: valn(G, nom_fila(n)) != valn(G, nom_fila(k))  by apply lema_filas_distintas(G, n, k), n16
+            n18: false                                        by apply n17, n13
+          n19: n = k                                          by contradiction b14a
+        n20: (n in omega and k in omega) and valn(G, nom_fila(n)) = valn(G, nom_fila(k)) -> n = k
+            by intro b12b
+      n21: forall n, k: (n in omega and k in omega) and valn(G, nom_fila(n)) = valn(G, nom_fila(k)) -> n = k
+          by intro b12a
+      n22: (forall n: n in omega -> valn(G, nom_fila(n)) in valn(G, nom_filas))
+          and (forall n, k: (n in omega and k in omega) and valn(G, nom_fila(n)) = valn(G, nom_fila(k))
+          -> n = k)
+          by both n11, n21
+      box b23a: assume n23a: (forall n: n in omega -> valn(G, nom_fila(n)) in valn(G, nom_filas))
+          and (forall n, k: (n in omega and k in omega) and valn(G, nom_fila(n)) = valn(G, nom_fila(k))
+          -> n = k)
+        box b23b: let x
+          n23b: x in omega -> desc{x' => x' = valn(G, nom_fila(x))}(G) in valn(G, nom_filas)
+              by rewrite aux_desc_termino(G, valn(G, nom_fila(x))), n11(x)
+        n23c: forall x: x in omega -> desc{x' => x' = valn(G, nom_fila(x))}(G) in valn(G, nom_filas)
+            by intro b23b
+        box b23c: let x
+          box b23d: let z
+            n23d: (x in omega and z in omega)
+                and desc{x' => x' = valn(G, nom_fila(x))}(G) = valn(G, nom_fila(z)) -> x = z
+                by rewrite aux_desc_termino(G, valn(G, nom_fila(x))), n21(x, z)
+            n23e: (x in omega and z in omega)
+                and desc{x' => x' = valn(G, nom_fila(x))}(G) = desc{x => x = valn(G, nom_fila(z))}(G)
+                -> x = z
+                by rewrite aux_desc_termino(G, valn(G, nom_fila(z))), n23d
+          n23f: forall z: (x in omega and z in omega)
+              and desc{x' => x' = valn(G, nom_fila(x))}(G) = desc{x => x = valn(G, nom_fila(z))}(G) -> x = z
+              by intro b23d
+        n23g: forall x, z: (x in omega and z in omega)
+            and desc{x' => x' = valn(G, nom_fila(x))}(G) = desc{x' => x' = valn(G, nom_fila(z))}(G) -> x = z
+            by intro b23c
+        n23h: (forall x: x in omega -> desc{x' => x' = valn(G, nom_fila(x))}(G) in valn(G, nom_filas))
+            and (forall x, z: (x in omega and z in omega)
+            and desc{x' => x' = valn(G, nom_fila(x))}(G) = desc{x' => x' = valn(G, nom_fila(z))}(G)
+            -> x = z)
+            by both n23c, n23g
+        n23i: dominado(omega, valn(G, nom_filas))
+            by apply lema_inyeccion_explicita{x, y => y = valn(G, nom_fila(x))}(G, omega,
+                valn(G, nom_filas)), n23h
+      n23j: (forall n: n in omega -> valn(G, nom_fila(n)) in valn(G, nom_filas))
+          and (forall n, k: (n in omega and k in omega) and valn(G, nom_fila(n)) = valn(G, nom_fila(k))
+          -> n = k) -> dominado(omega, valn(G, nom_filas))
+          by intro b23a
+      n23: dominado(omega, valn(G, nom_filas))                by apply n23j, n22
+      box b24a: assume n24: finito(valn(G, nom_filas))
+        n25: not dominado(omega, valn(G, nom_filas))
+            by apply lema_finito_no_domina_omega(valn(G, nom_filas)), n24
+        n26: false                                            by apply n25, n23
+      n27: not finito(valn(G, nom_filas))                     by intro b24a
+    n28: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+        and (forall n, k: (n in omega and k in omega) and n != k -> exists p, m:
+        ((p in G and m in omega) and tuple(tuple(n, m), 0) in p) and tuple(tuple(k, m), 1) in p)
+        -> not finito(valn(G, nom_filas))
+        by intro b1b
+qed by intro b1a

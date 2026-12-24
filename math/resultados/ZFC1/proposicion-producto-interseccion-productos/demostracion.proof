@@ -1,0 +1,79 @@
+# prop:producto-interseccion-productos
+# Proposición
+theorem prop_producto_interseccion_productos: forall A, B, C, D:
+    cap(prod(A, B), prod(C, D)) = prod(cap(A, C), cap(B, D))
+proof
+  box b1a: let A, B, C, D
+    n1: rel(prod(A, B))                                       by prop_producto_relacion(A, B)
+    n2: cap(prod(A, B), prod(C, D)) subset prod(A, B)
+        by prop_interseccion_contenida(prod(A, B), prod(C, D))
+    n3a: rel(prod(A, B)) and cap(prod(A, B), prod(C, D)) subset prod(A, B)  by both n1, n2
+    n3: rel(cap(prod(A, B), prod(C, D)))
+        by apply prop_subconjunto_relacion(prod(A, B), cap(prod(A, B), prod(C, D))), n3a
+    n4: rel(prod(cap(A, C), cap(B, D)))                       by prop_producto_relacion(cap(A, C), cap(B, D))
+    box b5a: let a, b
+      box b5b: assume n5: tuple(a, b) in cap(prod(A, B), prod(C, D))
+        n6: tuple(a, b) in prod(A, B) and tuple(a, b) in prod(C, D)
+            by apply prop_interseccion_elementos(prod(A, B), prod(C, D), tuple(a, b)), n5
+        n7: tuple(a, b) in prod(A, B)                         by part n6
+        n8: tuple(a, b) in prod(C, D)                         by part n6
+        n9: a in A and b in B                                 by apply prop_par_en_producto(A, B, a, b), n7
+        n10: a in C and b in D                                by apply prop_par_en_producto(C, D, a, b), n8
+        n11: a in A                                           by part n9
+        n12: b in B                                           by part n9
+        n13: a in C                                           by part n10
+        n14: b in D                                           by part n10
+        n15a: a in A and a in C                               by both n11, n13
+        n15: a in cap(A, C)                                   by apply prop_interseccion_elementos(A, C, a), n15a
+        n16a: b in B and b in D                               by both n12, n14
+        n16: b in cap(B, D)                                   by apply prop_interseccion_elementos(B, D, b), n16a
+        n17a: a in cap(A, C) and b in cap(B, D)               by both n15, n16
+        n17: tuple(a, b) in prod(cap(A, C), cap(B, D))
+            by apply prop_par_en_producto(cap(A, C), cap(B, D), a, b), n17a
+      n18: tuple(a, b) in cap(prod(A, B), prod(C, D)) -> tuple(a, b) in prod(cap(A, C), cap(B, D))
+          by intro b5b
+    n19: forall a, b: tuple(a, b) in cap(prod(A, B), prod(C, D))
+        -> tuple(a, b) in prod(cap(A, C), cap(B, D))
+        by intro b5a
+    box b20a: let a, b
+      box b20b: assume n20: tuple(a, b) in prod(cap(A, C), cap(B, D))
+        n21: a in cap(A, C) and b in cap(B, D)
+            by apply prop_par_en_producto(cap(A, C), cap(B, D), a, b), n20
+        n22: a in cap(A, C)                                   by part n21
+        n23: b in cap(B, D)                                   by part n21
+        n24: a in A and a in C                                by apply prop_interseccion_elementos(A, C, a), n22
+        n25: b in B and b in D                                by apply prop_interseccion_elementos(B, D, b), n23
+        n26: a in A                                           by part n24
+        n27: a in C                                           by part n24
+        n28: b in B                                           by part n25
+        n29: b in D                                           by part n25
+        n30a: a in A and b in B                               by both n26, n28
+        n30: tuple(a, b) in prod(A, B)                        by apply prop_par_en_producto(A, B, a, b), n30a
+        n31a: a in C and b in D                               by both n27, n29
+        n31: tuple(a, b) in prod(C, D)                        by apply prop_par_en_producto(C, D, a, b), n31a
+        n32a: tuple(a, b) in prod(A, B) and tuple(a, b) in prod(C, D)  by both n30, n31
+        n32: tuple(a, b) in cap(prod(A, B), prod(C, D))
+            by apply prop_interseccion_elementos(prod(A, B), prod(C, D), tuple(a, b)), n32a
+      n33: tuple(a, b) in prod(cap(A, C), cap(B, D)) -> tuple(a, b) in cap(prod(A, B), prod(C, D))
+          by intro b20b
+    n34: forall a, b: tuple(a, b) in prod(cap(A, C), cap(B, D))
+        -> tuple(a, b) in cap(prod(A, B), prod(C, D))
+        by intro b20a
+    n35a: rel(cap(prod(A, B), prod(C, D)))
+        and (forall a, b: tuple(a, b) in cap(prod(A, B), prod(C, D))
+        -> tuple(a, b) in prod(cap(A, C), cap(B, D)))
+        by both n3, n19
+    n35: cap(prod(A, B), prod(C, D)) subset prod(cap(A, C), cap(B, D))
+        by apply lema_relacion_inclusion(cap(prod(A, B), prod(C, D)), prod(cap(A, C), cap(B, D))), n35a
+    n36a: rel(prod(cap(A, C), cap(B, D)))
+        and (forall a, b: tuple(a, b) in prod(cap(A, C), cap(B, D))
+        -> tuple(a, b) in cap(prod(A, B), prod(C, D)))
+        by both n4, n34
+    n36: prod(cap(A, C), cap(B, D)) subset cap(prod(A, B), prod(C, D))
+        by apply lema_relacion_inclusion(prod(cap(A, C), cap(B, D)), cap(prod(A, B), prod(C, D))), n36a
+    n37a: cap(prod(A, B), prod(C, D)) subset prod(cap(A, C), cap(B, D))
+        and prod(cap(A, C), cap(B, D)) subset cap(prod(A, B), prod(C, D))
+        by both n35, n36
+    n37: cap(prod(A, B), prod(C, D)) = prod(cap(A, C), cap(B, D))
+        by apply teo_doble_inclusion(cap(prod(A, B), prod(C, D)), prod(cap(A, C), cap(B, D))), n37a
+qed by intro b1a

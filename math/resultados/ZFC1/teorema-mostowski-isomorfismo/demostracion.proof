@@ -1,0 +1,69 @@
+# teo:mostowski-isomorfismo
+# Teorema
+theorem teo_mostowski_isomorfismo: forall R, A, F: (bien_fundada(R, A) and extensional(R, A))
+    and colapso(F, A, R) -> isomorfismo(F, A, R, im(F), pert(im(F)))
+proof
+  box b1a: let R, A, F
+    box b1b: assume n1: (bien_fundada(R, A) and extensional(R, A)) and colapso(F, A, R)
+      n2: colapso(F, A, R)                                    by part n1
+      n3: iny(F)                                              by apply lema_colapso_inyectivo(R, A, F), n1
+      n4: fun(F) and dom(F) = A                               by apply lema_colapso_funcion(F, A, R), n2
+      n5: fun(F)                                              by part n4
+      n6: dom(F) = A                                          by part n4
+      n7: im(F) subset im(F)                                  by prop_inclusion_reflexiva(im(F))
+      n8a: (fun(F) and dom(F) = A) and im(F) subset im(F)     by both n4, n7
+      n8: app(F, A, im(F))                                    by apply def app(F, A, im(F)), n8a
+      n9: im(F) = im(F)                                       by refl
+      n10a: app(F, A, im(F)) and im(F) = im(F)                by both n8, n9
+      n10: sobre(F, A, im(F))                                 by apply def sobre(F, A, im(F)), n10a
+      n11a: iny(F) and sobre(F, A, im(F))                     by both n3, n10
+      n11: biy(F, A, im(F))                                   by apply def biy(F, A, im(F)), n11a
+      box b12a: let x, y
+        box b12b: assume n12: x in A and y in A
+          n13: x in A                                         by part n12
+          n14: y in A                                         by part n12
+          n15a: app(F, A, im(F)) and x in A                   by both n8, n13
+          n15: val(F, x) in im(F)                             by apply prop_aplicacion_valor(F, A, im(F), x), n15a
+          n16a: app(F, A, im(F)) and y in A                   by both n8, n14
+          n16: val(F, y) in im(F)                             by apply prop_aplicacion_valor(F, A, im(F), y), n16a
+          box b17a: assume n17: tuple(x, y) in R
+            n18a: colapso(F, A, R) and y in A                 by both n2, n14
+            n18b: (colapso(F, A, R) and y in A) and x in A    by both n18a, n13
+            n18c: ((colapso(F, A, R) and y in A) and x in A) and tuple(x, y) in R  by both n18b, n17
+            n18: val(F, x) in val(F, y)                       by apply lema_colapso_conserva(F, A, R, y, x), n18c
+          box b19a: assume n19: val(F, x) in val(F, y)
+            n20a: colapso(F, A, R) and iny(F)                 by both n2, n3
+            n20b: (colapso(F, A, R) and iny(F)) and y in A    by both n20a, n14
+            n20c: ((colapso(F, A, R) and iny(F)) and y in A) and x in A  by both n20b, n13
+            n20: (((colapso(F, A, R) and iny(F)) and y in A) and x in A) and val(F, x) in val(F, y)
+                by both n20c, n19
+            n21: tuple(x, y) in R                             by apply lema_colapso_refleja(F, A, R, y, x), n20
+          n22: tuple(x, y) in R <-> val(F, x) in val(F, y)    by iff b17a, b19a
+          n23: tuple(val(F, x), val(F, y)) in pert(im(F)) <-> (val(F, x) in im(F) and val(F, y) in im(F))
+              and val(F, x) in val(F, y)
+              by prop_pertenencia_par(val(F, x), val(F, y), im(F))
+          box b24a: assume n24a: tuple(x, y) in R
+            n24b: val(F, x) in im(F) and val(F, y) in im(F)   by both n15, n16
+            n24c: val(F, x) in val(F, y)                      by apply n22, n24a
+            n24d: (val(F, x) in im(F) and val(F, y) in im(F)) and val(F, x) in val(F, y)  by both n24b, n24c
+            n24e: tuple(val(F, x), val(F, y)) in pert(im(F))  by apply n23, n24d
+          box b24b: assume n24f: tuple(val(F, x), val(F, y)) in pert(im(F))
+            n24g: (val(F, x) in im(F) and val(F, y) in im(F)) and val(F, x) in val(F, y)  by apply n23, n24f
+            n24h: val(F, x) in val(F, y)                      by part n24g
+            n24i: tuple(x, y) in R                            by apply n22, n24h
+          n24: tuple(x, y) in R <-> tuple(val(F, x), val(F, y)) in pert(im(F))  by iff b24a, b24b
+        n25: x in A and y in A -> (tuple(x, y) in R <-> tuple(val(F, x), val(F, y)) in pert(im(F)))
+            by intro b12b
+      n26: forall x, y: x in A and y in A
+          -> (tuple(x, y) in R <-> tuple(val(F, x), val(F, y)) in pert(im(F)))
+          by intro b12a
+      n27a: biy(F, A, im(F))
+          and (forall x, y: x in A and y in A
+          -> (tuple(x, y) in R <-> tuple(val(F, x), val(F, y)) in pert(im(F))))
+          by both n11, n26
+      n27: isomorfismo(F, A, R, im(F), pert(im(F)))
+          by apply def isomorfismo(F, A, R, im(F), pert(im(F))), n27a
+    n28: (bien_fundada(R, A) and extensional(R, A)) and colapso(F, A, R)
+        -> isomorfismo(F, A, R, im(F), pert(im(F)))
+        by intro b1b
+qed by intro b1a

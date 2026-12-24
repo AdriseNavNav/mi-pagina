@@ -1,0 +1,65 @@
+# lema:limite-de-ordinales
+# Lema
+theorem lema_limite_de_ordinales[U(_, _)]: forall c, a, gamma:
+    (forall y: y in a <-> exists beta: beta in gamma and y in desc{x => U(beta, x)}(c))
+    and (forall xi: xi in gamma -> ordinal(desc{x => U(xi, x)}(c))) -> ordinal(a)
+proof
+  box b1a: let c, a, gamma
+    box b1b: assume n1:
+        (forall y: y in a <-> exists beta: beta in gamma and y in desc{x => U(beta, x)}(c))
+        and (forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c)))
+      n2: forall y: y in a <-> exists beta: beta in gamma and y in desc{x => U(beta, x)}(c)  by part n1
+      n3: forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c))  by part n1
+      box b4a: let y
+        box b4b: assume n4: y in a
+          n5: y in a <-> exists beta: beta in gamma and y in desc{x => U(beta, x)}(c)  by n2(y)
+          n6: exists beta: beta in gamma and y in desc{x => U(beta, x)}(c)  by apply n5, n4
+          box b7a: let beta; assume n7: beta in gamma and y in desc{x => U(beta, x)}(c)
+            n8: beta in gamma                                 by part n7
+            n9: y in desc{x => U(beta, x)}(c)                 by part n7
+            n10: beta in gamma -> ordinal(desc{x => U(beta, x)}(c))  by n3(beta)
+            n11: ordinal(desc{x => U(beta, x)}(c))            by apply n10, n8
+            n12a: ordinal(desc{x => U(beta, x)}(c)) and y in desc{x => U(beta, x)}(c)  by both n11, n9
+            n12: ordinal(y)                                   by apply lem_elemento_ordinal(desc{x => U(beta, x)}(c), y), n12a
+            n13a: y < desc{x => U(beta, x)}(c)                by apply def <(y, desc{x => U(beta, x)}(c)), n9
+            n13b: y <= desc{x => U(beta, x)}(c)               by apply aux_ord_md(y, desc{x => U(beta, x)}(c)), n13a
+            n13: y subset desc{x => U(beta, x)}(c)
+                by apply aux_odn_dsub(desc{x => U(beta, x)}(c), y), n11, n13b
+            n14: forall z: z in y -> z in desc{x => U(beta, x)}(c)
+                by apply def subset(y, desc{x => U(beta, x)}(c)), n13
+            box b15a: let z
+              box b15b: assume n15: z in y
+                n16: z in y -> z in desc{x => U(beta, x)}(c)  by n14(z)
+                n17: z in desc{x => U(beta, x)}(c)            by apply n16, n15
+                n18: beta in gamma and z in desc{x => U(beta, x)}(c)  by both n8, n17
+                n19: exists beta: beta in gamma and z in desc{x => U(beta, x)}(c)  by witness beta for n18
+                n20: z in a <-> exists beta: beta in gamma and z in desc{x => U(beta, x)}(c)  by n2(z)
+                n21: z in a                                   by apply n20, n19
+              n22: z in y -> z in a                           by intro b15b
+            n23: forall z: z in y -> z in a                   by intro b15a
+            n24: ordinal(y) and (forall z: z in y -> z in a)  by both n12, n23
+          n25: ordinal(y) and (forall z: z in y -> z in a)    by obtain n6, b7a
+        n26: y in a -> ordinal(y) and (forall z: z in y -> z in a)  by intro b4b
+      n27: forall y: y in a -> ordinal(y) and (forall z: z in y -> z in a)  by intro b4a
+      box b28a: let y
+        n28: y in a -> ordinal(y) and (forall z: z in y -> z in a)  by n27(y)
+        box b29a: assume n29a: y in a
+          n29b: ordinal(y) and (forall z: z in y -> z in a)   by apply n28, n29a
+          n29c: ordinal(y)                                    by part n29b
+        n29: y in a -> ordinal(y)                             by intro b29a
+      n30: forall y: y in a -> ordinal(y)                     by intro b28a
+      box b31a: let y
+        box b31b: assume n31: y in a
+          n32: y in a -> ordinal(y) and (forall z: z in y -> z in a)  by n27(y)
+          n33a: ordinal(y) and (forall z: z in y -> z in a)   by apply n32, n31
+          n33: forall z: z in y -> z in a                     by part n33a
+          n34: y subset a                                     by apply def subset(y, a), n33
+        n35: y in a -> y subset a                             by intro b31b
+      n36: forall y: y in a -> y subset a                     by intro b31a
+      n37: trans(a)                                           by apply prop_transitivo_subconjuntos(a), n36
+      n38: trans(a) and (forall y: y in a -> ordinal(y))      by both n37, n30
+      n39: ordinal(a)                                         by apply teo_transitivo_de_ordinales(a), n38
+    n40: (forall y: y in a <-> exists beta: beta in gamma and y in desc{x => U(beta, x)}(c))
+        and (forall beta: beta in gamma -> ordinal(desc{x => U(beta, x)}(c))) -> ordinal(a)
+        by intro b1b
+qed by intro b1a

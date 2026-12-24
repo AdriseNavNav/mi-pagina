@@ -1,0 +1,175 @@
+# prop:acotada-restriccion
+# Proposición
+theorem prop_acotada_restriccion: forall R, A, T: T = restr(R, A)
+    <-> (forall p: p in T -> p in R
+    and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))))
+    and (forall p: p in R -> forall a: a in A
+    -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T)
+proof
+  box b1a: let R, A, T
+    n1: restr(R, A) = sep{p => exists a, b: a in A and p = tuple(a, b)}(R)  by def restr(R, A)
+    box b2a: let p
+      n2: p in sep{p => exists a, b: a in A and p = tuple(a, b)}(R) <-> p in R
+          and (exists a, b: a in A and p = tuple(a, b))
+          by prop_separacion_elementos{x => exists a, b: a in A and x = tuple(a, b)}(R, p)
+      n3: p in restr(R, A) <-> p in R and (exists a, b: a in A and p = tuple(a, b))  by rewrite n1, n2
+    n4: forall p: p in restr(R, A) <-> p in R and (exists a, b: a in A and p = tuple(a, b))  by intro b2a
+    box b5a: let p
+      box b5b: assume n5: exists a, b: a in A and p = tuple(a, b)
+        box b6a: let a; assume n6: exists b: a in A and p = tuple(a, b)
+          box b7a: let b; assume n7: a in A and p = tuple(a, b)
+            n8: a in A                                        by part n7
+            n9: p = tuple(a, b)                               by part n7
+            n10: exists b: p = tuple(a, b)                    by witness b for n9
+            n11: exists u: u in p and (exists y: y in u and p = tuple(a, y))
+                by apply lema_primera_componente_acotada(p, a), n10
+            n12: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))  by both n8, n11
+            n13: exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+                by witness a for n12
+          n14: exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+              by obtain n6, b7a
+        n15: exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+            by obtain n5, b6a
+      box b16a: assume n16: exists a: a in A
+          and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+        box b17a: let a; assume n17: a in A
+            and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+          n18: a in A                                         by part n17
+          n19: exists u: u in p and (exists y: y in u and p = tuple(a, y))  by part n17
+          n20: exists b: p = tuple(a, b)                      by apply lema_primera_componente_acotada(p, a), n19
+          box b21a: let b; assume n21: p = tuple(a, b)
+            n22: a in A and p = tuple(a, b)                   by both n18, n21
+            n23: exists b: a in A and p = tuple(a, b)         by witness b for n22
+            n24: exists a, b: a in A and p = tuple(a, b)      by witness a for n23
+          n25: exists a, b: a in A and p = tuple(a, b)        by obtain n20, b21a
+        n26: exists a, b: a in A and p = tuple(a, b)          by obtain n16, b17a
+      n27: (exists a, b: a in A and p = tuple(a, b)) <-> exists a: a in A
+          and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+          by iff b5b, b16a
+    n28: forall p: (exists a, b: a in A and p = tuple(a, b)) <-> exists a: a in A
+        and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+        by intro b5a
+    box b29a: assume n29: T = restr(R, A)
+      n30: forall p: p in T <-> p in R and (exists a, b: a in A and p = tuple(a, b))  by rewrite n29, n4
+      box b31a: let p
+        box b31b: assume n31: p in T
+          n32: p in T <-> p in R and (exists a, b: a in A and p = tuple(a, b))  by n30(p)
+          n33: (exists a, b: a in A and p = tuple(a, b)) <-> exists a: a in A
+              and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+              by n28(p)
+          n34a: p in R and (exists a, b: a in A and p = tuple(a, b))  by apply n32, n31
+          n34b: p in R                                        by part n34a
+          n34c: exists a, b: a in A and p = tuple(a, b)       by part n34a
+          n34d: exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+              by apply n33, n34c
+          n34: p in R and (exists a: a in A
+              and (exists u: u in p and (exists y: y in u and p = tuple(a, y))))
+              by both n34b, n34d
+        n35: p in T -> p in R
+            and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y))))
+            by intro b31b
+      n36: forall p: p in T -> p in R
+          and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y))))
+          by intro b31a
+      box b37a: let p
+        box b37b: assume n37: p in R
+          box b38a: let a
+            box b38b: assume n38: a in A
+              box b39a: assume n39: exists u: u in p and (exists y: y in u and p = tuple(a, y))
+                n40: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+                    by both n38, n39
+                n41: exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+                    by witness a for n40
+                n42: p in T <-> p in R and (exists a, b: a in A and p = tuple(a, b))  by n30(p)
+                n43: (exists a, b: a in A and p = tuple(a, b)) <-> exists a: a in A
+                    and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+                    by n28(p)
+                n44a: exists a, b: a in A and p = tuple(a, b)  by apply n43, n41
+                n44b: p in R and (exists a, b: a in A and p = tuple(a, b))  by both n37, n44a
+                n44: p in T                                   by apply n42, n44b
+              n45: (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T  by intro b39a
+            n46: a in A -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T
+                by intro b38b
+          n47: forall a: a in A -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T
+              by intro b38a
+        n48: p in R -> forall a: a in A -> (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+            -> p in T
+            by intro b37b
+      n49: forall p: p in R -> forall a: a in A
+          -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T
+          by intro b37a
+      n50: (forall p: p in T -> p in R
+          and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))))
+          and (forall p: p in R -> forall a: a in A
+          -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T)
+          by both n36, n49
+    box b51a: assume n51:
+        (forall p: p in T -> p in R
+        and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))))
+        and (forall p: p in R -> forall a: a in A
+        -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T)
+      n52: forall p: p in T -> p in R
+          and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y))))
+          by part n51
+      n53: forall p: p in R -> forall a: a in A
+          -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T
+          by part n51
+      box b54a: let p
+        n54: (exists a, b: a in A and p = tuple(a, b)) <-> exists a: a in A
+            and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+            by n28(p)
+        n55: p in restr(R, A) <-> p in R and (exists a, b: a in A and p = tuple(a, b))  by n4(p)
+        n56: p in T -> p in R
+            and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y))))
+            by n52(p)
+        box b57a: assume n57: p in R
+            and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y))))
+          n58: p in R                                         by part n57
+          n59: exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+              by part n57
+          n60: p in R -> forall a: a in A -> (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+              -> p in T
+              by n53(p)
+          n61: forall a: a in A -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T
+              by apply n60, n58
+          box b62a: let a; assume n62: a in A
+              and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+            n63: a in A -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T
+                by n61(a)
+            n64a: a in A                                      by part n62
+            n64b: exists u: u in p and (exists y: y in u and p = tuple(a, y))  by part n62
+            n64: p in T                                       by apply n63, n64a, n64b
+          n65: p in T                                         by obtain n59, b62a
+        n66: p in R and (exists a: a in A
+            and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))) -> p in T
+            by intro b57a
+        box b67a: assume n67a: p in T
+          n67b: p in R and (exists a: a in A
+              and (exists u: u in p and (exists y: y in u and p = tuple(a, y))))
+              by apply n56, n67a
+          n67c: p in R                                        by part n67b
+          n67d: exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+              by part n67b
+          n67e: exists a, b: a in A and p = tuple(a, b)       by apply n54, n67d
+          n67f: p in R and (exists a, b: a in A and p = tuple(a, b))  by both n67c, n67e
+          n67g: p in restr(R, A)                              by apply n55, n67f
+        box b67b: assume n67h: p in restr(R, A)
+          n67i: p in R and (exists a, b: a in A and p = tuple(a, b))  by apply n55, n67h
+          n67j: p in R                                        by part n67i
+          n67k: exists a, b: a in A and p = tuple(a, b)       by part n67i
+          n67l: exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))
+              by apply n54, n67k
+          n67m: p in R and (exists a: a in A
+              and (exists u: u in p and (exists y: y in u and p = tuple(a, y))))
+              by both n67j, n67l
+          n67n: p in T                                        by apply n66, n67m
+        n67: p in T <-> p in restr(R, A)                      by iff b67a, b67b
+      n68: forall p: p in T <-> p in restr(R, A)              by intro b54a
+      n69: T = restr(R, A)                                    by apply cor_igualdad_extensional(T, restr(R, A)), n68
+    n70: T = restr(R, A)
+        <-> (forall p: p in T -> p in R
+        and (exists a: a in A and (exists u: u in p and (exists y: y in u and p = tuple(a, y)))))
+        and (forall p: p in R -> forall a: a in A
+        -> (exists u: u in p and (exists y: y in u and p = tuple(a, y))) -> p in T)
+        by iff b29a, b51a
+qed by intro b1a

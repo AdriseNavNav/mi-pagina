@@ -1,0 +1,43 @@
+# lema:equipotente-complemento
+# Lema
+theorem lema_equipotente_complemento: forall B, A, X: (B subset A and X subset B) and equip(B, X)
+    -> equip(A, X cup dif(A, B))
+proof
+  box b1a: let B, A, X
+    box b1b: assume n1: (B subset A and X subset B) and equip(B, X)
+      n2: B subset A                                          by part n1
+      n3: X subset B                                          by part n1
+      n4: equip(B, X)                                         by part n1
+      n5: exists f: biy(f, B, X)                              by apply def equip(B, X), n4
+      n6: forall z: z in X -> z in B                          by apply def subset(X, B), n3
+      box b7a: let z
+        n7: z in X -> z in B                                  by n6(z)
+        n8: z in dif(A, B) <-> z in A and not z in B          by prop_diferencia_elementos(A, B, z)
+        box b9a: assume n9a: z in X and z in dif(A, B)
+          n9b: z in X                                         by part n9a
+          n9c: z in B                                         by apply n7, n9b
+          n9d: z in dif(A, B)                                 by part n9a
+          n9e: z in A and not z in B                          by apply n8, n9d
+          n9f: not z in B                                     by part n9e
+          n9g: false                                          by apply n9f, n9c
+        n9: not (z in X and z in dif(A, B))                   by intro b9a
+      n10: forall z: not (z in X and z in dif(A, B))          by intro b7a
+      n11: cap(X, dif(A, B)) = empty                          by apply lema_disjuntos_intro(X, dif(A, B)), n10
+      n12: cap(B, dif(A, B)) = empty                          by lema_diferencia_disjunta(B, A)
+      n13: biy(id(dif(A, B)), dif(A, B), dif(A, B))           by prop_identidad_biyectiva(dif(A, B))
+      n14: (B cup dif(A, B)) = A                              by apply lema_union_diferencia(B, A), n2
+      box b15a: let f; assume n15: biy(f, B, X)
+        n16a: biy(f, B, X) and biy(id(dif(A, B)), dif(A, B), dif(A, B))  by both n15, n13
+        n16b: (biy(f, B, X) and biy(id(dif(A, B)), dif(A, B), dif(A, B))) and cap(B, dif(A, B)) = empty
+            by both n16a, n12
+        n16c: ((biy(f, B, X) and biy(id(dif(A, B)), dif(A, B), dif(A, B))) and cap(B, dif(A, B)) = empty)
+            and cap(X, dif(A, B)) = empty
+            by both n16b, n11
+        n16: biy(f cup id(dif(A, B)), B cup dif(A, B), X cup dif(A, B))
+            by apply lema_union_biyecciones(f, B, X, id(dif(A, B)), dif(A, B), dif(A, B)), n16c
+        n17: biy(f cup id(dif(A, B)), A, X cup dif(A, B))     by rewrite n14, n16
+        n18: exists g: biy(g, A, X cup dif(A, B))             by witness f cup id(dif(A, B)) for n17
+        n19: equip(A, X cup dif(A, B))                        by apply def equip(A, X cup dif(A, B)), n18
+      n20: equip(A, X cup dif(A, B))                          by obtain n5, b15a
+    n21: (B subset A and X subset B) and equip(B, X) -> equip(A, X cup dif(A, B))  by intro b1b
+qed by intro b1a

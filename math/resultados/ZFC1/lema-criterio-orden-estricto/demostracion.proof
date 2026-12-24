@@ -1,0 +1,58 @@
+# lema:criterio-orden-estricto
+# Lema
+theorem lema_criterio_orden_estricto: forall A: (forall x: x in A -> not x in x)
+    and (forall x: x in A -> trans(x)) -> ord_estricto(pert(A), A)
+proof
+  box b1a: let A
+    box b1b: assume n1: (forall x: x in A -> not x in x) and (forall x: x in A -> trans(x))
+      n2: forall x: x in A -> not x in x                      by part n1
+      n3: forall x: x in A -> trans(x)                        by part n1
+      n4: pert(A) = sep{p => exists m, n: p = tuple(m, n) and m in n}(prod(A, A))  by def pert(A)
+      n5: sep{p => exists m, n: p = tuple(m, n) and m in n}(prod(A, A)) subset prod(A, A)
+          by lema_separacion_contenida{x, y => exists m, n: x = tuple(m, n) and m in n}(prod(A, A))
+      n6: pert(A) subset prod(A, A)                           by rewrite n4, n5
+      box b7a: let a
+        n7: a in A -> not a in a                              by n2(a)
+        n8: tuple(a, a) in pert(A) <-> (a in A and a in A) and a in a  by prop_pertenencia_par(a, a, A)
+        box b9a: assume n9a: a in A
+          box b9b: assume n9b: tuple(a, a) in pert(A)
+            n9c: (a in A and a in A) and a in a               by apply n8, n9b
+            n9d: a in a                                       by part n9c
+            n9e: false                                        by apply n7, n9a, n9d
+          n9f: not tuple(a, a) in pert(A)                     by intro b9b
+        n9: a in A -> not tuple(a, a) in pert(A)              by intro b9a
+      n10: forall a: a in A -> not tuple(a, a) in pert(A)     by intro b7a
+      n11: irreflexiva(pert(A), A)                            by apply def irreflexiva(pert(A), A), n10
+      box b12a: let a, b, c
+        box b12b: assume n12: tuple(a, b) in pert(A) and tuple(b, c) in pert(A)
+          n13: tuple(a, b) in pert(A) <-> (a in A and b in A) and a in b  by prop_pertenencia_par(a, b, A)
+          n14: tuple(b, c) in pert(A) <-> (b in A and c in A) and b in c  by prop_pertenencia_par(b, c, A)
+          n15: c in A -> trans(c)                             by n3(c)
+          n16a: tuple(a, b) in pert(A)                        by part n12
+          n16b: tuple(b, c) in pert(A)                        by part n12
+          n16c: (b in A and c in A) and b in c                by apply n14, n16b
+          n16d: c in A                                        by part n16c
+          n16: trans(c)                                       by apply n15, n16d
+          n17: forall y, z: z in y and y in c -> z in c       by apply def trans(c), n16
+          n18: a in b and b in c -> a in c                    by n17(b, a)
+          n19: tuple(a, c) in pert(A) <-> (a in A and c in A) and a in c  by prop_pertenencia_par(a, c, A)
+          n20a: (a in A and b in A) and a in b                by apply n13, n16a
+          n20b: a in A                                        by part n20a
+          n20c: a in A and c in A                             by both n20b, n16d
+          n20d: a in b                                        by part n20a
+          n20e: b in c                                        by part n16c
+          n20f: a in b and b in c                             by both n20d, n20e
+          n20g: a in c                                        by apply n18, n20f
+          n20h: (a in A and c in A) and a in c                by both n20c, n20g
+          n20: tuple(a, c) in pert(A)                         by apply n19, n20h
+        n21: tuple(a, b) in pert(A) and tuple(b, c) in pert(A) -> tuple(a, c) in pert(A)  by intro b12b
+      n22: forall a, b, c: tuple(a, b) in pert(A) and tuple(b, c) in pert(A) -> tuple(a, c) in pert(A)
+          by intro b12a
+      n23: transitiva(pert(A))                                by apply def transitiva(pert(A)), n22
+      n24a: pert(A) subset prod(A, A) and irreflexiva(pert(A), A)  by both n6, n11
+      n24: (pert(A) subset prod(A, A) and irreflexiva(pert(A), A)) and transitiva(pert(A))
+          by both n24a, n23
+      n25: ord_estricto(pert(A), A)                           by apply def ord_estricto(pert(A), A), n24
+    n26: (forall x: x in A -> not x in x) and (forall x: x in A -> trans(x)) -> ord_estricto(pert(A), A)
+        by intro b1b
+qed by intro b1a

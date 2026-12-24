@@ -1,0 +1,41 @@
+# lema:difieren-incompatibles
+# Lema
+theorem lema_difieren_incompatibles: forall i, k, p, l, q, I: (tuple(i, k) in p and tuple(i, l) in q)
+    and k != l -> not compatibles(p, q, ord_inv(fun_fin(I)))
+proof
+  box b1a: let i, k, p, l, q, I
+    box b1b: assume n1: (tuple(i, k) in p and tuple(i, l) in q) and k != l
+      n2: tuple(i, k) in p                                    by part n1
+      n3: tuple(i, l) in q                                    by part n1
+      n4: k != l                                              by part n1
+      box b5a: assume n5: compatibles(p, q, ord_inv(fun_fin(I)))
+        n6: exists r: tuple(r, p) in ord_inv(fun_fin(I)) and tuple(r, q) in ord_inv(fun_fin(I))
+            by apply def compatibles(p, q, ord_inv(fun_fin(I))), n5
+        box b7a: let r; assume n7: tuple(r, p) in ord_inv(fun_fin(I)) and tuple(r, q) in ord_inv(fun_fin(I))
+          n8: tuple(r, p) in ord_inv(fun_fin(I))              by part n7
+          n9: tuple(r, q) in ord_inv(fun_fin(I))              by part n7
+          n10: (r in fun_fin(I) and p in fun_fin(I)) and p subset r
+              by apply prop_orden_inverso_par(r, p, fun_fin(I)), n8
+          n11: (r in fun_fin(I) and q in fun_fin(I)) and q subset r
+              by apply prop_orden_inverso_par(r, q, fun_fin(I)), n9
+          n12: p subset r                                     by part n10
+          n13: q subset r                                     by part n11
+          n14a: p subset r and tuple(i, k) in p               by both n12, n2
+          n14: tuple(i, k) in r                               by apply lema_elemento_de_contenido(p, r, tuple(i, k)), n14a
+          n15a: q subset r and tuple(i, l) in q               by both n13, n3
+          n15: tuple(i, l) in r                               by apply lema_elemento_de_contenido(q, r, tuple(i, l)), n15a
+          n16: r in fun_fin(I)                                by part n10
+          n17: (r subset prod(I, 2) and finito(r)) and fun(r)
+              by apply prop_funciones_finitas_elementos(r, I), n16
+          n18: fun(r)                                         by part n17
+          n19a: fun(r) and tuple(i, k) in r                   by both n18, n14
+          n19: val(r, i) = k                                  by apply prop_valor_caracterizacion(r, i, k), n19a
+          n20a: fun(r) and tuple(i, l) in r                   by both n18, n15
+          n20: val(r, i) = l                                  by apply prop_valor_caracterizacion(r, i, l), n20a
+          n21: k = l                                          by rewrite n19, n20
+          n22: false                                          by apply n4, n21
+        n23: false                                            by obtain n6, b7a
+      n24: not compatibles(p, q, ord_inv(fun_fin(I)))         by intro b5a
+    n25: (tuple(i, k) in p and tuple(i, l) in q) and k != l -> not compatibles(p, q, ord_inv(fun_fin(I)))
+        by intro b1b
+qed by intro b1a

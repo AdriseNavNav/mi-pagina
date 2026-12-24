@@ -1,0 +1,36 @@
+# lema:segmentos-no-isomorfos
+# Lema
+theorem lema_segmentos_no_isomorfos: forall Q, B, c, b: (buen_orden(Q, B) and c in B) and tuple(c, b) in Q
+    -> not isomorfos(pred(B, b, Q), Q, pred(B, c, Q), Q)
+proof
+  box b1a: let Q, B, c, b
+    box b1b: assume n1: (buen_orden(Q, B) and c in B) and tuple(c, b) in Q
+      n2: buen_orden(Q, B)                                    by part n1
+      n3: c in B                                              by part n1
+      n4: tuple(c, b) in Q                                    by part n1
+      n5: forall X: X subset B and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in Q)
+          by apply prop_buen_orden_bien_fundado(Q, B), n2
+      n6: transitiva(Q)                                       by apply prop_buen_orden_transitiva(Q, B), n2
+      n7: pred(B, b, Q) subset B                              by lema_segmento_contenido(B, b, Q)
+      n8a: (forall X: X subset B and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in Q)) and pred(B, b, Q) subset B
+          by both n5, n7
+      n8: forall X: X subset pred(B, b, Q) and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in Q)
+          by apply lema_bien_fundado_subconjunto(B, Q, pred(B, b, Q)), n8a
+      n9: c in pred(B, b, Q) <-> c in B and tuple(c, b) in Q  by prop_segmento_inicial_elementos(B, b, Q, c)
+      n10a: c in B and tuple(c, b) in Q                       by both n3, n4
+      n10: c in pred(B, b, Q)                                 by apply n9, n10a
+      n11a: (forall X: X subset pred(B, b, Q) and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in Q)) and c in pred(B, b, Q)
+          by both n8, n10
+      n11: not isomorfos(pred(B, b, Q), Q, pred(pred(B, b, Q), c, Q), Q)
+          by apply cor_rigidez_buen_orden(pred(B, b, Q), Q, c), n11a
+      n12a: transitiva(Q) and tuple(c, b) in Q                by both n6, n4
+      n12: pred(pred(B, b, Q), c, Q) = pred(B, c, Q)          by apply lema_segmento_de_segmento(Q, c, b, B), n12a
+      n13: not isomorfos(pred(B, b, Q), Q, pred(B, c, Q), Q)  by rewrite n12, n11
+    n14: (buen_orden(Q, B) and c in B) and tuple(c, b) in Q
+        -> not isomorfos(pred(B, b, Q), Q, pred(B, c, Q), Q)
+        by intro b1b
+qed by intro b1a

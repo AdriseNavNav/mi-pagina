@@ -1,0 +1,55 @@
+# lema:restriccion-a-nivel
+# Lema
+theorem lema_restriccion_a_nivel: forall kappa, g, x:
+    (((ordinal(kappa) and fun(g)) and dom(g) = nic(kappa)) and x in nic(kappa))
+    and (forall y: y in nic(rango_L(x)) -> val(g, y) in kappa)
+    -> app(restr(g, nic(rango_L(x))), nic(rango_L(x)), kappa)
+proof
+  box b1a: let kappa, g, x
+    box b1b: assume n1: (((ordinal(kappa) and fun(g)) and dom(g) = nic(kappa)) and x in nic(kappa))
+        and (forall y: y in nic(rango_L(x)) -> val(g, y) in kappa)
+      n2: ordinal(kappa)                                      by part n1
+      n3: fun(g)                                              by part n1
+      n4: dom(g) = nic(kappa)                                 by part n1
+      n5: x in nic(kappa)                                     by part n1
+      n6: forall y: y in nic(rango_L(x)) -> val(g, y) in kappa  by part n1
+      n7a: ordinal(kappa) and x in nic(kappa)                 by both n2, n5
+      n7: construible(x)                                      by apply prop_elemento_de_nivel_es_construible(kappa, x), n7a
+      n8a: ordinal(kappa) and construible(x)                  by both n2, n7
+      n8: rango_L(x) in kappa                                 by apply teo_nivel_por_rango_construible(kappa, x), n8a, n5
+      n9: ordinal(rango_L(x))                                 by prop_rango_construible_ordinal(x)
+      n10a: rango_L(x) < kappa                                by apply def <(rango_L(x), kappa), n8
+      n10: rango_L(x) <= kappa                                by apply aux_ord_md(rango_L(x), kappa), n10a
+      n11a: ordinal(rango_L(x)) and ordinal(kappa)            by both n9, n2
+      n11b: (ordinal(rango_L(x)) and ordinal(kappa)) and rango_L(x) <= kappa  by both n11a, n10
+      n11: nic(rango_L(x)) subset nic(kappa)
+          by apply teo_niveles_construibles_crecientes(rango_L(x), kappa), n11b
+      n12: fun(restr(g, nic(rango_L(x))))                     by apply prop_restriccion_funcion(g, nic(rango_L(x))), n3
+      n13: nic(rango_L(x)) subset dom(g)                      by rewrite n4, n11
+      n14: dom(restr(g, nic(rango_L(x)))) = nic(rango_L(x))
+          by apply lema_restriccion_dominio_parte(nic(rango_L(x)), g), n13
+      box b15a: let y
+        box b15b: assume n15: y in nic(rango_L(x))
+          n16a: nic(rango_L(x)) subset dom(g) and y in nic(rango_L(x))  by both n13, n15
+          n16: y in dom(g)                                    by apply lema_elemento_de_contenido(nic(rango_L(x)), dom(g), y), n16a
+          n17a: fun(g) and y in dom(g)                        by both n3, n16
+          n17b: (fun(g) and y in dom(g)) and y in nic(rango_L(x))  by both n17a, n15
+          n17: val(restr(g, nic(rango_L(x))), y) = val(g, y)
+              by apply prop_restriccion_valor(g, y, nic(rango_L(x))), n17b
+          n18: y in nic(rango_L(x)) -> val(g, y) in kappa     by n6(y)
+          n19: val(g, y) in kappa                             by apply n18, n15
+          n20: val(restr(g, nic(rango_L(x))), y) in kappa     by rewrite n17, n19
+        n21: y in nic(rango_L(x)) -> val(restr(g, nic(rango_L(x))), y) in kappa  by intro b15b
+      n22: forall y: y in nic(rango_L(x)) -> val(restr(g, nic(rango_L(x))), y) in kappa  by intro b15a
+      n23a: fun(restr(g, nic(rango_L(x)))) and dom(restr(g, nic(rango_L(x)))) = nic(rango_L(x))
+          by both n12, n14
+      n23b: (fun(restr(g, nic(rango_L(x)))) and dom(restr(g, nic(rango_L(x)))) = nic(rango_L(x)))
+          and (forall y: y in nic(rango_L(x)) -> val(restr(g, nic(rango_L(x))), y) in kappa)
+          by both n23a, n22
+      n23: app(restr(g, nic(rango_L(x))), nic(rango_L(x)), kappa)
+          by apply lema_aplicacion_por_valores(restr(g, nic(rango_L(x))), nic(rango_L(x)), kappa), n23b
+    n24: (((ordinal(kappa) and fun(g)) and dom(g) = nic(kappa)) and x in nic(kappa))
+        and (forall y: y in nic(rango_L(x)) -> val(g, y) in kappa)
+        -> app(restr(g, nic(rango_L(x))), nic(rango_L(x)), kappa)
+        by intro b1b
+qed by intro b1a

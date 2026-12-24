@@ -1,0 +1,50 @@
+# lema:eleccion-transversal
+# Lema
+theorem lema_eleccion_transversal: forall c, x: elec(c, x)
+    and (forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w) -> forall y: y in x
+    -> exists! z: z in y and z in im(c)
+proof
+  box b1a: let c, x
+    box b1b: assume n1: elec(c, x)
+        and (forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w)
+      n2: elec(c, x)                                          by part n1
+      n3: forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w  by part n1
+      n4: fun(c) and dom(c) = x                               by apply lema_eleccion_funcion(c, x), n2
+      n5: fun(c)                                              by part n4
+      n6: dom(c) = x                                          by part n4
+      box b7a: let y
+        box b7b: assume n7: y in x
+          n8a: elec(c, x) and y in x                          by both n2, n7
+          n8: val(c, y) in y                                  by apply lema_eleccion_valor(c, x, y), n8a
+          n9: y in dom(c)                                     by rewrite n6, n7
+          n10a: fun(c) and y in dom(c)                        by both n5, n9
+          n10: val(c, y) in im(c)                             by apply prop_valor_en_imagen(c, y), n10a
+          box b11a: let u
+            box b11b: assume n11: u in y and u in im(c)
+              n12: u in y                                     by part n11
+              n13: u in im(c)                                 by part n11
+              n14a: (elec(c, x)
+                  and (forall y', w, z: ((y' in x and w in x) and z in y') and z in w -> y' = w)) and y in x
+                  by both n1, n7
+              n14b: ((elec(c, x)
+                  and (forall y', w, z: ((y' in x and w in x) and z in y') and z in w -> y' = w))
+                  and y in x) and u in y
+                  by both n14a, n12
+              n14c: (((elec(c, x)
+                  and (forall y', w, z: ((y' in x and w in x) and z in y') and z in w -> y' = w))
+                  and y in x) and u in y) and u in im(c)
+                  by both n14b, n13
+              n14: u = val(c, y)                              by apply lema_eleccion_transversal_unico(c, x, y, u), n14c
+            n15: u in y and u in im(c) -> u = val(c, y)       by intro b11b
+          n16: forall u: u in y and u in im(c) -> u = val(c, y)  by intro b11a
+          n17: val(c, y) in y and val(c, y) in im(c)          by both n8, n10
+          n18: (val(c, y) in y and val(c, y) in im(c))
+              and (forall u: u in y and u in im(c) -> u = val(c, y))
+              by both n17, n16
+          n19: exists! z: z in y and z in im(c)               by witness val(c, y) for n18
+        n20: y in x -> exists! z: z in y and z in im(c)       by intro b7b
+      n21: forall y: y in x -> exists! z: z in y and z in im(c)  by intro b7a
+    n22: elec(c, x) and (forall y, w, z: ((y in x and w in x) and z in y) and z in w -> y = w)
+        -> forall y: y in x -> exists! z: z in y and z in im(c)
+        by intro b1b
+qed by intro b1a

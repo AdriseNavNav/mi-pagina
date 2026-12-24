@@ -1,0 +1,56 @@
+# lema:producto-sobre-par
+# Lema
+theorem lema_producto_sobre_par: forall f, A, C, g, B, D, h, x, y:
+    (((sobre(f, A, C) and sobre(g, B, D))
+    and (app(h, prod(A, B), prod(C, D))
+    and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))))
+    and x in C) and y in D -> tuple(x, y) in im(h)
+proof
+  box b1a: let f, A, C, g, B, D, h, x, y
+    box b1b: assume n1:
+        (((sobre(f, A, C) and sobre(g, B, D))
+        and (app(h, prod(A, B), prod(C, D))
+        and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))))
+        and x in C) and y in D
+      n2a: sobre(f, A, C)                                     by part n1
+      n2b: x in C                                             by part n1
+      n2: sobre(f, A, C) and x in C                           by both n2a, n2b
+      n3a: sobre(g, B, D)                                     by part n1
+      n3b: y in D                                             by part n1
+      n3: sobre(g, B, D) and y in D                           by both n3a, n3b
+      n4: app(h, prod(A, B), prod(C, D))                      by part n1
+      n5: forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))  by part n1
+      n6: (fun(h) and dom(h) = prod(A, B)) and im(h) subset prod(C, D)
+          by apply def app(h, prod(A, B), prod(C, D)), n4
+      n7: fun(h)                                              by part n6
+      n8: dom(h) = prod(A, B)                                 by part n6
+      n9: exists a: a in A and x = val(f, a)                  by apply lema_sobreyectiva_preimagen(f, A, C, x), n2
+      n10: exists b: b in B and y = val(g, b)                 by apply lema_sobreyectiva_preimagen(g, B, D, y), n3
+      n11: tuple(x, y) in im(h) <-> exists u: u in dom(h) and tuple(x, y) = val(h, u)
+          by apply prop_imagen_funcion_elementos(h, tuple(x, y)), n7
+      box b12a: let a; assume n12: a in A and x = val(f, a)
+        box b13a: let b; assume n13: b in B and y = val(g, b)
+          n14a: a in A                                        by part n12
+          n14b: b in B                                        by part n13
+          n14: a in A and b in B                              by both n14a, n14b
+          n15: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))  by n5(a, b)
+          n16: val(h, tuple(a, b)) = tuple(val(f, a), val(g, b))  by apply n15, n14
+          n17: x = val(f, a)                                  by part n12
+          n18: y = val(g, b)                                  by part n13
+          n19: val(h, tuple(a, b)) = tuple(x, val(g, b))      by rewrite n17, n16
+          n20: val(h, tuple(a, b)) = tuple(x, y)              by rewrite n18, n19
+          n21: tuple(a, b) in prod(A, B)                      by apply prop_par_en_producto(A, B, a, b), n14
+          n22: tuple(a, b) in dom(h)                          by rewrite n8, n21
+          n23: tuple(x, y) = tuple(x, y)                      by refl
+          n24: tuple(x, y) = val(h, tuple(a, b))              by rewrite n20, n23
+          n25: tuple(a, b) in dom(h) and tuple(x, y) = val(h, tuple(a, b))  by both n22, n24
+          n26: exists u: u in dom(h) and tuple(x, y) = val(h, u)  by witness tuple(a, b) for n25
+        n27: exists u: u in dom(h) and tuple(x, y) = val(h, u)  by obtain n10, b13a
+      n28: exists u: u in dom(h) and tuple(x, y) = val(h, u)  by obtain n9, b12a
+      n29: tuple(x, y) in im(h)                               by apply n11, n28
+    n30: (((sobre(f, A, C) and sobre(g, B, D))
+        and (app(h, prod(A, B), prod(C, D))
+        and (forall a, b: a in A and b in B -> val(h, tuple(a, b)) = tuple(val(f, a), val(g, b)))))
+        and x in C) and y in D -> tuple(x, y) in im(h)
+        by intro b1b
+qed by intro b1a

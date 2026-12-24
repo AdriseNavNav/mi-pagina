@@ -1,0 +1,87 @@
+# prop:zorn-por-eleccion
+# Proposición
+theorem prop_zorn_por_eleccion: forall c, P, R: elec(c, dif(power(P), pair(empty, empty)))
+    and ord_inductivo(P, R) -> exists m: maximal(m, P, R)
+proof
+  box b1a: let c, P, R
+    box b1b: assume n1: elec(c, dif(power(P), pair(empty, empty))) and ord_inductivo(P, R)
+      n2: ordinal(hartogs(P))                                 by prop_hartogs_ordinal(P)
+      box b3a: let x
+        n3: exists! y: y = val(c, sep{x' => forall t: t in im(x) -> tuple(t, x') in R and t != x'}(P))
+            by lema_existe_unico_termino(val(c,
+                sep{x' => forall t: t in im(x) -> tuple(t, x') in R and t != x'}(P)))
+      n4: forall x: exists! y:
+          y = val(c, sep{x' => forall t: t in im(x) -> tuple(t, x') in R and t != x'}(P))
+          by intro b3a
+      n5: forall delta: ordinal(delta) -> exists h: (fun(h) and dom(h) = delta)
+          and (forall zeta: zeta in delta
+          -> val(h, zeta) = val(c,
+          sep{x => forall t: t in im(restr(h, zeta)) -> tuple(t, x) in R and t != x}(P)))
+          by apply lema_aproximacion_existe{x,
+              y => y = val(c, sep{x' => forall t: t in im(x) -> tuple(t, x') in R and t != x'}(P))}, n4
+      n6: ordinal(hartogs(P)) -> exists h: (fun(h) and dom(h) = hartogs(P))
+          and (forall zeta: zeta in hartogs(P)
+          -> val(h, zeta) = val(c,
+          sep{x => forall t: t in im(restr(h, zeta)) -> tuple(t, x) in R and t != x}(P)))
+          by n5(hartogs(P))
+      n7: exists h: (fun(h) and dom(h) = hartogs(P))
+          and (forall zeta: zeta in hartogs(P)
+          -> val(h, zeta) = val(c,
+          sep{x => forall t: t in im(restr(h, zeta)) -> tuple(t, x) in R and t != x}(P)))
+          by apply n6, n2
+      box b8a: assume n8: not (exists m: maximal(m, P, R))
+        n9: (elec(c, dif(power(P), pair(empty, empty))) and ord_inductivo(P, R))
+            and not (exists m: maximal(m, P, R))
+            by both n1, n8
+        box b10a: let h; assume n10: (fun(h) and dom(h) = hartogs(P))
+            and (forall zeta: zeta in hartogs(P)
+            -> val(h, zeta) = val(c,
+            sep{x => forall t: t in im(restr(h, zeta)) -> tuple(t, x) in R and t != x}(P)))
+          n11a: ((elec(c, dif(power(P), pair(empty, empty))) and ord_inductivo(P, R))
+              and not (exists m: maximal(m, P, R))) and ordinal(hartogs(P))
+              by both n9, n2
+          n11b: (((elec(c, dif(power(P), pair(empty, empty))) and ord_inductivo(P, R))
+              and not (exists m: maximal(m, P, R))) and ordinal(hartogs(P)))
+              and ((fun(h) and dom(h) = hartogs(P))
+              and (forall zeta: zeta in hartogs(P)
+              -> val(h, zeta) = val(c,
+              sep{x => forall t: t in im(restr(h, zeta)) -> tuple(t, x) in R and t != x}(P))))
+              by both n11a, n10
+          n11: forall xi: ordinal(xi) -> xi in hartogs(P)
+              -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P)
+              by apply lema_sucesion_de_cotas(c, P, R, hartogs(P), h), n11b
+          box b12a: let xi
+            box b12b: assume n12: xi in hartogs(P)
+              n13: ordinal(xi) -> xi in hartogs(P)
+                  -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R
+                  and t != x}(P)
+                  by n11(xi)
+              n14a: ordinal(hartogs(P)) and xi in hartogs(P)  by both n2, n12
+              n14: ordinal(xi)                                by apply lem_elemento_ordinal(hartogs(P), xi), n14a
+              n15: val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P)
+                  by apply n13, n14, n12
+            n16: xi in hartogs(P)
+                -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P)
+                by intro b12b
+          n17: forall xi: xi in hartogs(P)
+              -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P)
+              by intro b12a
+          n18: fun(h)                                         by part n10
+          n19: dom(h) = hartogs(P)                            by part n10
+          n20a: ordinal(hartogs(P)) and fun(h)                by both n2, n18
+          n20b: (ordinal(hartogs(P)) and fun(h)) and dom(h) = hartogs(P)  by both n20a, n19
+          n20c: ((ordinal(hartogs(P)) and fun(h)) and dom(h) = hartogs(P))
+              and (forall xi: xi in hartogs(P)
+              -> val(h, xi) in sep{x => forall t: t in im(restr(h, xi)) -> tuple(t, x) in R and t != x}(P))
+              by both n20b, n17
+          n20: app(h, hartogs(P), P) and iny(h)
+              by apply lema_sucesion_de_cotas_inyectiva(hartogs(P), h, R, P), n20c
+          n21: exists f: app(f, hartogs(P), P) and iny(f)     by witness h for n20
+          n22: dominado(hartogs(P), P)                        by apply def dominado(hartogs(P), P), n21
+          n23: not dominado(hartogs(P), P)                    by teo_hartogs(P)
+          n24: false                                          by apply n23, n22
+        n25: false                                            by obtain n7, b10a
+      n26: exists m: maximal(m, P, R)                         by contradiction b8a
+    n27: elec(c, dif(power(P), pair(empty, empty))) and ord_inductivo(P, R) -> exists m: maximal(m, P, R)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,44 @@
+# prop:potencia-interseccion
+# Proposición
+theorem prop_potencia_interseccion: forall x, y: power(cap(x, y)) = cap(power(x), power(y))
+proof
+  box b1a: let x, y
+    n1: cap(x, y) subset x                                    by prop_interseccion_contenida(x, y)
+    n2: cap(x, y) subset y                                    by cor_interseccion_contenida_der(x, y)
+    box b3a: let z
+      n3: z in power(cap(x, y)) <-> z subset cap(x, y)        by prop_potencia_elementos(cap(x, y), z)
+      n4: z in cap(power(x), power(y)) <-> z in power(x) and z in power(y)
+          by prop_interseccion_elementos(power(x), power(y), z)
+      n5: z in power(x) <-> z subset x                        by prop_potencia_elementos(x, z)
+      n6: z in power(y) <-> z subset y                        by prop_potencia_elementos(y, z)
+      n7: z subset x and z subset y -> z subset cap(x, y)     by prop_interseccion_maxima(x, y, z)
+      box b8a: assume n8: z subset cap(x, y)
+        n9a: z subset cap(x, y) and cap(x, y) subset x        by both n8, n1
+        n9: z subset x                                        by apply prop_inclusion_transitiva(z, cap(x, y), x), n9a
+        n10a: z subset cap(x, y) and cap(x, y) subset y       by both n8, n2
+        n10: z subset y                                       by apply prop_inclusion_transitiva(z, cap(x, y), y), n10a
+        n11: z subset x and z subset y                        by both n9, n10
+      n12: z subset cap(x, y) -> z subset x and z subset y    by intro b8a
+      box b13a: assume n13a: z in power(cap(x, y))
+        n13b: z subset cap(x, y)                              by apply n3, n13a
+        n13c: z subset x and z subset y                       by apply n12, n13b
+        n13d: z subset x                                      by part n13c
+        n13e: z in power(x)                                   by apply n5, n13d
+        n13f: z subset y                                      by part n13c
+        n13g: z in power(y)                                   by apply n6, n13f
+        n13h: z in power(x) and z in power(y)                 by both n13e, n13g
+        n13i: z in cap(power(x), power(y))                    by apply n4, n13h
+      box b13b: assume n13j: z in cap(power(x), power(y))
+        n13k: z in power(x) and z in power(y)                 by apply n4, n13j
+        n13l: z in power(x)                                   by part n13k
+        n13m: z subset x                                      by apply n5, n13l
+        n13n: z in power(y)                                   by part n13k
+        n13o: z subset y                                      by apply n6, n13n
+        n13p: z subset x and z subset y                       by both n13m, n13o
+        n13q: z subset cap(x, y)                              by apply n7, n13p
+        n13r: z in power(cap(x, y))                           by apply n3, n13q
+      n13: z in power(cap(x, y)) <-> z in cap(power(x), power(y))  by iff b13a, b13b
+    n14: forall z: z in power(cap(x, y)) <-> z in cap(power(x), power(y))  by intro b3a
+    n15: power(cap(x, y)) = cap(power(x), power(y))
+        by apply Ext(power(cap(x, y)), cap(power(x), power(y))), n14
+qed by intro b1a

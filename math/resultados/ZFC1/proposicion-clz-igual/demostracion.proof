@@ -1,0 +1,37 @@
+# prop:clz-igual
+# Proposición (Igualdad de enteros)
+theorem prop_clz_igual: forall a, b, c, d: ((a in omega and b in omega) and c in omega) and d in omega
+    -> (clz(a, b) = clz(c, d) <-> a + d = b + c)
+proof
+  box b1a: let a, b, c, d
+    box b1b: assume n1: ((a in omega and b in omega) and c in omega) and d in omega
+      n2: equivalencia(rel_ZZ, prod(omega, omega))            by lem_relacion_Z
+      n3a: c in omega                                         by part n1
+      n3b: d in omega                                         by part n1
+      n3: c in omega and d in omega                           by both n3a, n3b
+      n4: tuple(c, d) in prod(omega, omega)                   by apply prop_par_en_producto(omega, omega, c, d), n3
+      n5a: equivalencia(rel_ZZ, prod(omega, omega)) and tuple(c, d) in prod(omega, omega)  by both n2, n4
+      n5: clase(tuple(a, b), rel_ZZ) = clase(tuple(c, d), rel_ZZ)
+          <-> tuple(tuple(a, b), tuple(c, d)) in rel_ZZ
+          by apply prop_clase_igual_sii(rel_ZZ, prod(omega, omega), tuple(a, b), tuple(c, d)), n5a
+      n6a: clz(a, b) = clase(tuple(c, d), rel_ZZ) <-> tuple(tuple(a, b), tuple(c, d)) in rel_ZZ
+          by rewrite def clz(a, b), n5
+      n6: clz(a, b) = clz(c, d) <-> tuple(tuple(a, b), tuple(c, d)) in rel_ZZ  by rewrite def clz(c, d), n6a
+      n7: tuple(tuple(a, b), tuple(c, d)) in rel_ZZ
+          <-> (((a in omega and b in omega) and c in omega) and d in omega) and a + d = b + c
+          by prop_relacion_Z_par(a, b, c, d)
+      box b8a: assume n8a: clz(a, b) = clz(c, d)
+        n8b: tuple(tuple(a, b), tuple(c, d)) in rel_ZZ        by apply n6, n8a
+        n8c: (((a in omega and b in omega) and c in omega) and d in omega) and a + d = b + c
+            by apply n7, n8b
+        n8d: a + d = b + c                                    by part n8c
+      box b8b: assume n8e: a + d = b + c
+        n8f: (((a in omega and b in omega) and c in omega) and d in omega) and a + d = b + c
+            by both n1, n8e
+        n8g: tuple(tuple(a, b), tuple(c, d)) in rel_ZZ        by apply n7, n8f
+        n8h: clz(a, b) = clz(c, d)                            by apply n6, n8g
+      n8: clz(a, b) = clz(c, d) <-> a + d = b + c             by iff b8a, b8b
+    n9: ((a in omega and b in omega) and c in omega) and d in omega
+        -> (clz(a, b) = clz(c, d) <-> a + d = b + c)
+        by intro b1b
+qed by intro b1a

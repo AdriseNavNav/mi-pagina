@@ -1,0 +1,37 @@
+# lema:curry-inyectivo
+# Lema
+theorem lema_curry_inyectivo: forall F, A, B, C, H, G:
+    ((F in funcs(prod(A, B), C) and H in funcs(prod(A, B), C))
+    and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)))
+    and (forall a, b: a in A and b in B -> val(H, tuple(a, b)) = val(val(G, a), b)) -> F = H
+proof
+  box b1a: let F, A, B, C, H, G
+    box b1b: assume n1:
+        ((F in funcs(prod(A, B), C) and H in funcs(prod(A, B), C))
+        and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)))
+        and (forall a, b: a in A and b in B -> val(H, tuple(a, b)) = val(val(G, a), b))
+      n2: F in funcs(prod(A, B), C)                           by part n1
+      n3: H in funcs(prod(A, B), C)                           by part n1
+      n4: forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)  by part n1
+      n5: forall a, b: a in A and b in B -> val(H, tuple(a, b)) = val(val(G, a), b)  by part n1
+      n6: app(F, prod(A, B), C)                               by apply prop_conjunto_funciones_elementos(F, prod(A, B), C), n2
+      n7: app(H, prod(A, B), C)                               by apply prop_conjunto_funciones_elementos(H, prod(A, B), C), n3
+      box b8a: let a, b
+        box b8b: assume n8: a in A and b in B
+          n9: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)  by n4(a, b)
+          n10: val(F, tuple(a, b)) = val(val(G, a), b)        by apply n9, n8
+          n11: a in A and b in B -> val(H, tuple(a, b)) = val(val(G, a), b)  by n5(a, b)
+          n12: val(H, tuple(a, b)) = val(val(G, a), b)        by apply n11, n8
+          n13: val(F, tuple(a, b)) = val(H, tuple(a, b))      by rewrite n12, n10
+        n14: a in A and b in B -> val(F, tuple(a, b)) = val(H, tuple(a, b))  by intro b8b
+      n15: forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(H, tuple(a, b))  by intro b8a
+      n16a: app(F, prod(A, B), C) and app(H, prod(A, B), C)   by both n6, n7
+      n16b: (app(F, prod(A, B), C) and app(H, prod(A, B), C))
+          and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(H, tuple(a, b)))
+          by both n16a, n15
+      n16: F = H                                              by apply lema_operacion_extensional(F, A, B, C, H, C), n16b
+    n17: ((F in funcs(prod(A, B), C) and H in funcs(prod(A, B), C))
+        and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)))
+        and (forall a, b: a in A and b in B -> val(H, tuple(a, b)) = val(val(G, a), b)) -> F = H
+        by intro b1b
+qed by intro b1a

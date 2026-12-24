@@ -1,0 +1,79 @@
+# lema:records-cofinales
+# Lema
+theorem lema_records_cofinales: forall lambda, epsilon, f, gamma:
+    ((ordinal(lambda) and ordinal(epsilon)) and cofinal(f, epsilon, lambda)) and gamma in lambda
+    -> exists xi: xi in sep{x => forall eta: eta in x -> val(f, eta) < val(f, x)}(epsilon)
+    and gamma <= val(f, xi)
+proof
+  box b1a: let lambda, epsilon, f, gamma
+    box b1b: assume n1: ((ordinal(lambda) and ordinal(epsilon)) and cofinal(f, epsilon, lambda))
+        and gamma in lambda
+      n2: ordinal(lambda)                                     by part n1
+      n3: ordinal(epsilon)                                    by part n1
+      n4: cofinal(f, epsilon, lambda)                         by part n1
+      n5: gamma in lambda                                     by part n1
+      n6a: ordinal(lambda) and gamma in lambda                by both n2, n5
+      n6: ordinal(gamma)                                      by apply lem_elemento_ordinal(lambda, gamma), n6a
+      n7: app(f, epsilon, lambda)                             by apply lema_cofinal_aplicacion(f, epsilon, lambda), n4
+      n8a: cofinal(f, epsilon, lambda) and gamma in lambda    by both n4, n5
+      n8: exists xi: xi in epsilon and gamma <= val(f, xi)
+          by apply lema_cofinal_alcanza(f, epsilon, lambda, gamma), n8a
+      box b9a: let xi; assume n9: xi in epsilon and gamma <= val(f, xi)
+        n10: xi in epsilon                                    by part n9
+        n11a: ordinal(epsilon) and xi in epsilon              by both n3, n10
+        n11: ordinal(xi)                                      by apply lem_elemento_ordinal(epsilon, xi), n11a
+        n12: ordinal(xi) and (xi in epsilon and gamma <= val(f, xi))  by both n11, n9
+        n13: exists xi: ordinal(xi) and (xi in epsilon and gamma <= val(f, xi))  by witness xi for n12
+      n14: exists xi: ordinal(xi) and (xi in epsilon and gamma <= val(f, xi))  by obtain n8, b9a
+      n15: exists alpha: (ordinal(alpha) and (alpha in epsilon and gamma <= val(f, alpha)))
+          and (forall delta: delta in alpha -> not (delta in epsilon and gamma <= val(f, delta)))
+          by apply teo_minimo_ordinales{x => x in epsilon and gamma <= val(f, x)}, n14
+      box b16a: let alpha; assume n16: (ordinal(alpha) and (alpha in epsilon and gamma <= val(f, alpha)))
+          and (forall delta: delta in alpha -> not (delta in epsilon and gamma <= val(f, delta)))
+        n17: ordinal(alpha)                                   by part n16
+        n18: alpha in epsilon                                 by part n16
+        n19: gamma <= val(f, alpha)                           by part n16
+        n20: forall delta: delta in alpha -> not (delta in epsilon and gamma <= val(f, delta))  by part n16
+        n21a: app(f, epsilon, lambda) and alpha in epsilon    by both n7, n18
+        n21: val(f, alpha) in lambda                          by apply prop_aplicacion_valor(f, epsilon, lambda, alpha), n21a
+        n22a: ordinal(lambda) and val(f, alpha) in lambda     by both n2, n21
+        n22: ordinal(val(f, alpha))                           by apply lem_elemento_ordinal(lambda, val(f, alpha)), n22a
+        box b23a: let eta
+          box b23b: assume n23: eta in alpha
+            n24a: eta < alpha                                 by apply def <(eta, alpha), n23
+            n24b: alpha < epsilon                             by apply def <(alpha, epsilon), n18
+            n24c: eta < epsilon                               by apply aux_odn_tr(epsilon, eta, alpha), n3, n24a, n24b
+            n24: eta in epsilon                               by apply def <(eta, epsilon), n24c
+            n25: eta in alpha -> not (eta in epsilon and gamma <= val(f, eta))  by n20(eta)
+            box b26a: assume n26a: gamma <= val(f, eta)
+              n26b: eta in epsilon and gamma <= val(f, eta)   by both n24, n26a
+              n26c: false                                     by apply n25, n23, n26b
+            n26: not gamma <= val(f, eta)                     by intro b26a
+            n27a: app(f, epsilon, lambda) and eta in epsilon  by both n7, n24
+            n27: val(f, eta) in lambda                        by apply prop_aplicacion_valor(f, epsilon, lambda, eta), n27a
+            n28a: ordinal(lambda) and val(f, eta) in lambda   by both n2, n27
+            n28: ordinal(val(f, eta))                         by apply lem_elemento_ordinal(lambda, val(f, eta)), n28a
+            n29a: val(f, eta) < gamma                         by apply aux_odn_nd(gamma, val(f, eta)), n6, n28, n26
+            n29: val(f, eta) < val(f, alpha)
+                by apply aux_odn_tr_dm(val(f, alpha), val(f, eta), gamma), n22, n29a, n19
+          n30: eta in alpha -> val(f, eta) < val(f, alpha)    by intro b23b
+        n31: forall eta: eta in alpha -> val(f, eta) < val(f, alpha)  by intro b23a
+        n32: alpha in epsilon and (forall eta: eta in alpha -> val(f, eta) < val(f, alpha))
+            by both n18, n31
+        n33: alpha in sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(epsilon)
+            by apply prop_separacion_elementos{x => forall eta: eta in x
+                -> val(f, eta) < val(f, x)}(epsilon, alpha), n32
+        n34: alpha in sep{xi => forall eta: eta in xi -> val(f, eta) < val(f, xi)}(epsilon)
+            and gamma <= val(f, alpha)
+            by both n33, n19
+        n35: exists xi: xi in sep{xi' => forall eta: eta in xi' -> val(f, eta) < val(f, xi')}(epsilon)
+            and gamma <= val(f, xi)
+            by witness alpha for n34
+      n36: exists xi: xi in sep{xi' => forall eta: eta in xi' -> val(f, eta) < val(f, xi')}(epsilon)
+          and gamma <= val(f, xi)
+          by obtain n15, b16a
+    n37: ((ordinal(lambda) and ordinal(epsilon)) and cofinal(f, epsilon, lambda)) and gamma in lambda
+        -> exists xi: xi in sep{xi' => forall eta: eta in xi' -> val(f, eta) < val(f, xi')}(epsilon)
+        and gamma <= val(f, xi)
+        by intro b1b
+qed by intro b1a

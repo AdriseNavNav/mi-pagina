@@ -1,0 +1,59 @@
+# lema:satisface-existe-tres
+# Lema
+theorem lema_satisface_existe_tres: forall c, s, M, u, p, E:
+    ((c in cod_form(suc(2)) and s in finseq(M)) and u in M) and p in M
+    -> (satisface(M, E, cod_ex(c), anadir(anadir(s, u), p)) <-> exists y: y in M
+    and satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y)))
+proof
+  box b1a: let c, s, M, u, p, E
+    box b1b: assume n1: ((c in cod_form(suc(2)) and s in finseq(M)) and u in M) and p in M
+      n2: c in cod_form(suc(2))                               by part n1
+      n3a: s in finseq(M)                                     by part n1
+      n3b: u in M                                             by part n1
+      n3: s in finseq(M) and u in M                           by both n3a, n3b
+      n4: p in M                                              by part n1
+      n5: c in niv(omega) and (forall R: cerr_form(R) -> tuple(c, suc(2)) in R)
+          by apply lema_codigos_de_formulas_elementos(c, suc(2)), n2
+      n6: c in niv(omega)                                     by part n5
+      n7: anadir(s, u) in finseq(M)                           by apply prop_anadir_sucesion(s, M, u), n3
+      n8a: anadir(s, u) in finseq(M) and p in M               by both n7, n4
+      n8: anadir(anadir(s, u), p) in finseq(M)                by apply prop_anadir_sucesion(anadir(s, u), M, p), n8a
+      n9a: c in niv(omega) and anadir(anadir(s, u), p) in finseq(M)  by both n6, n8
+      n9: satisface(M, E, cod_ex(c), anadir(anadir(s, u), p)) <-> exists y: y in M
+          and satisface(M, E, c, anadir(anadir(anadir(s, u), p), y))
+          by apply prop_satisface_existencial(c, anadir(anadir(s, u), p), M, E), n9a
+      box b10a: let y
+        box b10b: assume n10: y in M
+          n11: (((c in cod_form(suc(2)) and s in finseq(M)) and u in M) and p in M) and y in M
+              by both n1, n10
+          n12: satisface(M, E, c, anadir(anadir(anadir(s, u), p), y))
+              <-> satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y))
+              by apply cor_coincidencia_tres(c, s, M, u, p, y, E), n11
+        n13: y in M -> (satisface(M, E, c, anadir(anadir(anadir(s, u), p), y))
+            <-> satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y)))
+            by intro b10b
+      n14: forall y: y in M
+          -> (satisface(M, E, c, anadir(anadir(anadir(s, u), p), y))
+          <-> satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y)))
+          by intro b10a
+      n15: (exists y: y in M and satisface(M, E, c, anadir(anadir(anadir(s, u), p), y))) <-> exists y:
+          y in M and satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y))
+          by apply lema_existenciales_acotados_equivalentes{x => satisface(M, E, c,
+              anadir(anadir(anadir(s, u), p), x));
+              x => satisface(M, E, c, anadir(anadir(anadir(empty, u), p), x))}(M), n14
+      box b16a: assume n16a: satisface(M, E, cod_ex(c), anadir(anadir(s, u), p))
+        n16b: exists y: y in M and satisface(M, E, c, anadir(anadir(anadir(s, u), p), y))  by apply n9, n16a
+        n16c: exists y: y in M and satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y))
+            by apply n15, n16b
+      box b16b: assume n16d: exists y: y in M and satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y))
+        n16e: exists y: y in M and satisface(M, E, c, anadir(anadir(anadir(s, u), p), y))
+            by apply n15, n16d
+        n16f: satisface(M, E, cod_ex(c), anadir(anadir(s, u), p))  by apply n9, n16e
+      n16: satisface(M, E, cod_ex(c), anadir(anadir(s, u), p)) <-> exists y: y in M
+          and satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y))
+          by iff b16a, b16b
+    n17: ((c in cod_form(suc(2)) and s in finseq(M)) and u in M) and p in M
+        -> (satisface(M, E, cod_ex(c), anadir(anadir(s, u), p)) <-> exists y: y in M
+        and satisface(M, E, c, anadir(anadir(anadir(empty, u), p), y)))
+        by intro b1b
+qed by intro b1a

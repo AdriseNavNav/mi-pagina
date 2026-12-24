@@ -1,0 +1,39 @@
+# prop:clases-disjuntas
+# Proposición
+theorem prop_clases_disjuntas: forall R, A, a, b: equivalencia(R, A) and clase(a, R) != clase(b, R)
+    -> cap(clase(a, R), clase(b, R)) = empty
+proof
+  box b1a: let R, A, a, b
+    box b1b: assume n1: equivalencia(R, A) and clase(a, R) != clase(b, R)
+      n2: equivalencia(R, A)                                  by part n1
+      n3: clase(a, R) != clase(b, R)                          by part n1
+      n4: ((R subset prod(A, A) and reflexiva(R, A)) and simetrica(R)) and transitiva(R)
+          by apply def equivalencia(R, A), n2
+      n5: simetrica(R)                                        by part n4
+      n6: transitiva(R)                                       by part n4
+      n7: forall x, b: tuple(x, b) in R -> tuple(b, x) in R   by apply def simetrica(R), n5
+      n8: forall x, y, z: tuple(x, y) in R and tuple(y, z) in R -> tuple(x, z) in R
+          by apply def transitiva(R), n6
+      box b9a: let c
+        box b9b: assume n9: c in cap(clase(a, R), clase(b, R))
+          n10: c in clase(a, R) and c in clase(b, R)
+              by apply prop_interseccion_elementos(clase(a, R), clase(b, R), c), n9
+          n11: c in clase(a, R)                               by part n10
+          n12: c in clase(b, R)                               by part n10
+          n13: tuple(a, c) in R                               by apply prop_clase_elementos(a, R, c), n11
+          n14: tuple(b, c) in R                               by apply prop_clase_elementos(b, R, c), n12
+          n15: tuple(b, c) in R -> tuple(c, b) in R           by n7(b, c)
+          n16: tuple(c, b) in R                               by apply n15, n14
+          n17: tuple(a, c) in R and tuple(c, b) in R -> tuple(a, b) in R  by n8(a, c, b)
+          n18a: tuple(a, c) in R and tuple(c, b) in R         by both n13, n16
+          n18: tuple(a, b) in R                               by apply n17, n18a
+          n19a: simetrica(R) and transitiva(R)                by both n5, n6
+          n19b: (simetrica(R) and transitiva(R)) and tuple(a, b) in R  by both n19a, n18
+          n19: clase(a, R) = clase(b, R)                      by apply lema_clase_igual_de_relacionados(R, a, b), n19b
+          n20: false                                          by apply n3, n19
+        n21: not c in cap(clase(a, R), clase(b, R))           by intro b9b
+      n22: forall c: not c in cap(clase(a, R), clase(b, R))   by intro b9a
+      n23: cap(clase(a, R), clase(b, R)) = empty              by apply def empty(cap(clase(a, R), clase(b, R))), n22
+    n24: equivalencia(R, A) and clase(a, R) != clase(b, R) -> cap(clase(a, R), clase(b, R)) = empty
+        by intro b1b
+qed by intro b1a

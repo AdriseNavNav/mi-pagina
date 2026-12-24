@@ -1,0 +1,47 @@
+# lema:rebanadas-disjuntas
+# Lema
+theorem lema_rebanadas_disjuntas: forall R, y, w, z:
+    ((y in sep{x => exists y': y' in dom(R) and x = sep{x' => exists b: x' = tuple(y', b)}(R)}(power(R))
+    and w in sep{x => exists y': y' in dom(R)
+    and x = sep{x' => exists b: x' = tuple(y', b)}(R)}(power(R))) and z in y) and z in w -> y = w
+proof
+  box b1a: let R
+    box b1b: let Z, W, z
+      box b1c: assume n1:
+          ((Z in sep{Z => exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+          and W in sep{Z => exists y: y in dom(R)
+          and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))) and z in Z) and z in W
+        n2: Z in sep{Z => exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+            by part n1
+        n3: W in sep{Z => exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+            by part n1
+        n4: z in Z                                            by part n1
+        n5: z in W                                            by part n1
+        n6: exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)
+            by apply lema_rebanadas_miembros(Z, R), n2
+        n7: exists y: y in dom(R) and W = sep{x => exists b: x = tuple(y, b)}(R)
+            by apply lema_rebanadas_miembros(W, R), n3
+        box b8a: let y; assume n8: y in dom(R) and Z = sep{p => exists b: p = tuple(y, b)}(R)
+          n9: Z = sep{p => exists b: p = tuple(y, b)}(R)      by part n8
+          n10: z in sep{p => exists b: p = tuple(y, b)}(R)    by rewrite n9, n4
+          box b11a: let w; assume n11: w in dom(R) and W = sep{x => exists b: x = tuple(w, b)}(R)
+            n12: W = sep{x => exists b: x = tuple(w, b)}(R)   by part n11
+            n13: z in sep{x => exists b: x = tuple(w, b)}(R)  by rewrite n12, n5
+            n14a: z in sep{p => exists b: p = tuple(y, b)}(R)
+                and z in sep{x => exists b: x = tuple(w, b)}(R)
+                by both n10, n13
+            n14: y = w                                        by apply lema_rebanadas_comun(z, y, R, w), n14a
+            n15: Z = sep{x => exists b: x = tuple(w, b)}(R)   by rewrite n14, n9
+            n16: Z = W                                        by rewrite n12, n15
+          n17: Z = W                                          by obtain n7, b11a
+        n18: Z = W                                            by obtain n6, b8a
+      n19: ((Z in sep{Z => exists y: y in dom(R) and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+          and W in sep{Z => exists y: y in dom(R)
+          and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))) and z in Z) and z in W -> Z = W
+          by intro b1c
+    n20: forall y, w, z:
+        ((y in sep{Z => exists y': y' in dom(R) and Z = sep{x => exists b: x = tuple(y', b)}(R)}(power(R))
+        and w in sep{Z => exists y': y' in dom(R)
+        and Z = sep{x => exists b: x = tuple(y', b)}(R)}(power(R))) and z in y) and z in w -> y = w
+        by intro b1b
+qed by intro b1a

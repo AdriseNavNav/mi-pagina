@@ -1,0 +1,264 @@
+# lema:polinomio-constante
+# Lema
+theorem lema_polinomio_constante: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P,
+    r: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and r in P)
+    and grado_men(cero_A, r, 1) -> r = monomio(A, cero_A, val(r, 0), 0)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, r
+    box b1b: assume n1:
+        ((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and r in P)
+        and grado_men(cero_A, r, 1)
+      n2: 0 in omega                                          by prop_cero_en_omega
+      n3: r in P                                              by part n1
+      n4a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n4b: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and r in P
+          by both n4a, n3
+      n4: app(r, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              r), n4b
+      n5: grado_men(cero_A, r, 1)                             by part n1
+      n6: 1 = suc(0)                                          by def 1
+      n7: grado_men(cero_A, r, suc(0))                        by rewrite n6, n5
+      n8a: app(r, omega, A) and 0 in omega                    by both n4, n2
+      n8b: (app(r, omega, A) and 0 in omega) and grado_men(cero_A, r, suc(0))  by both n8a, n7
+      n8: grado_men(cero_A, desplazada(r), 0)                 by apply prop_desplazada_grado(r, A, 0, cero_A), n8b
+      n9: desplazada(r) in P
+          by apply lema_polinomio_desplazado_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, r), n4b
+      n10a: anillo(A, mas_A, por_A, cero_A, uno_A)            by part n1
+      n10b: grupo(A, mas_A, cero_A)                           by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n10a
+      n10c: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n10b, n4a
+      n10d: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+          and desplazada(r) in P
+          by both n10c, n9
+      n10e: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+          and desplazada(r) in P) and grado_men(cero_A, desplazada(r), 0)
+          by both n10d, n8
+      n10: desplazada(r) = cero_P
+          by apply prop_polinomio_grado_cero(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A,
+              uno_A, desplazada(r)), n10e
+      n11a: (anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and r in P
+          by part n1
+      n11: r = val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r)))))
+          by apply prop_polinomio_horner(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P,
+              r), n11a
+      n12: val(r, 0) in A                                     by apply prop_aplicacion_valor(r, omega, A, 0), n8a
+      n13a: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n10a
+      n13: uno_A in A                                         by part n13a
+      n14a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n14b: grupo(P, mas_P, cero_P)
+          by apply lema_polinomios_grupo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n14a
+      n14c: anillo(P, mas_P, por_P, cero_P, uno_P)
+          by apply teo_anillo_polinomios(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n14a
+      box b14a: let x1, x2, x3, x4, s; assume n14d: (((x1 in P and x2 in P) and x3 in P) and x4 in P)
+          and s = val(mas_P,
+          tuple(x2,
+          val(mas_P,
+          tuple(val(mas_P, tuple(x1, val(por_P, tuple(x3, x4)))), val(por_P, tuple(cero_P, x3))))))
+        n14e: s = val(mas_P,
+            tuple(x2,
+            val(mas_P,
+            tuple(val(mas_P, tuple(x1, val(por_P, tuple(x3, x4)))), val(por_P, tuple(cero_P, x3))))))
+            by part n14d
+        n14f: x3 in P                                         by part n14d
+        n14g: val(por_P, tuple(cero_P, x3)) = cero_P
+            by apply aux_an_ci(P, mas_P, por_P, cero_P, uno_P, x3), n14c, n14f
+        n14h: x1 in P                                         by part n14d
+        n14i: x4 in P                                         by part n14d
+        n14j: val(por_P, tuple(x3, x4)) in P
+            by apply aux_an_cl(P, mas_P, por_P, cero_P, uno_P, x3, x4), n14c, n14f, n14i
+        n14k: val(mas_P, tuple(x1, val(por_P, tuple(x3, x4)))) in P
+            by apply aux_gr_cl(P, mas_P, cero_P, x1, val(por_P, tuple(x3, x4))), n14b, n14h, n14j
+        n14l: val(mas_P, tuple(val(mas_P, tuple(x1, val(por_P, tuple(x3, x4)))), cero_P)) = val(mas_P,
+            tuple(x1, val(por_P, tuple(x3, x4))))
+            by apply aux_gr_nd(P, mas_P, cero_P, val(mas_P, tuple(x1, val(por_P, tuple(x3, x4))))), n14b,
+                n14k
+        n14m: x2 in P                                         by part n14d
+        n14n: val(mas_P, tuple(val(mas_P, tuple(x2, x1)), val(por_P, tuple(x3, x4)))) = val(mas_P,
+            tuple(x2, val(mas_P, tuple(x1, val(por_P, tuple(x3, x4))))))
+            by apply aux_gr_as(P, mas_P, cero_P, x2, x1, val(por_P, tuple(x3, x4))), n14b, n14m, n14h, n14j
+        n14o: val(mas_P, tuple(x2, x1)) = val(mas_P, tuple(x1, x2))
+            by apply aux_gr_co(P, mas_P, cero_P, x2, x1), n14b, n14m, n14h
+        n14p: val(mas_P, tuple(val(mas_P, tuple(x1, x2)), val(por_P, tuple(x3, x4)))) = val(mas_P,
+            tuple(x1, val(mas_P, tuple(x2, val(por_P, tuple(x3, x4))))))
+            by apply aux_gr_as(P, mas_P, cero_P, x1, x2, val(por_P, tuple(x3, x4))), n14b, n14h, n14m, n14j
+        n14q: val(por_P, tuple(x4, x3)) = val(por_P, tuple(x3, x4))
+            by apply aux_an_co(P, mas_P, por_P, cero_P, uno_P, x4, x3), n14c, n14i, n14f
+        n14r: s = val(mas_P,
+            tuple(x2, val(mas_P, tuple(val(mas_P, tuple(x1, val(por_P, tuple(x3, x4)))), cero_P))))
+            by rewrite n14g, n14e
+        n14s: s = val(mas_P, tuple(x2, val(mas_P, tuple(x1, val(por_P, tuple(x3, x4))))))
+            by rewrite n14l, n14r
+        n14t: s = val(mas_P, tuple(val(mas_P, tuple(x2, x1)), val(por_P, tuple(x3, x4))))
+            by rewrite n14n, n14s
+        n14u: s = val(mas_P, tuple(val(mas_P, tuple(x1, x2)), val(por_P, tuple(x3, x4))))
+            by rewrite n14o, n14t
+        n14v: s = val(mas_P, tuple(x1, val(mas_P, tuple(x2, val(por_P, tuple(x3, x4))))))
+            by rewrite n14p, n14u
+        n14w: s = val(mas_P, tuple(x1, val(mas_P, tuple(x2, val(por_P, tuple(x4, x3))))))
+            by rewrite n14q, n14v
+      n14x: forall x1, x2, x3, x4, s: (((x1 in P and x2 in P) and x3 in P) and x4 in P)
+          and s = val(mas_P,
+          tuple(x2,
+          val(mas_P,
+          tuple(val(mas_P, tuple(x1, val(por_P, tuple(x3, x4)))), val(por_P, tuple(cero_P, x3))))))
+          -> s = val(mas_P, tuple(x1, val(mas_P, tuple(x2, val(por_P, tuple(x4, x3))))))
+          by intro b14a
+      n14y: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and val(r, 0) in A
+          by both n10c, n12
+      n14z: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+          and val(r, 0) in A) and 0 in omega
+          by both n14y, n2
+      n14aa: monomio(A, cero_A, val(r, 0), 0) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              val(r, 0), 0), n14z
+      n14ab: monomio(A, cero_A, val(r, 0), 0) in P and r in P  by both n14aa, n3
+      n14ac: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A
+          by both n10c, n13
+      n14ad: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and 1 in omega
+          by both n14ac, prop_uno_en_omega
+      n14ae: monomio(A, cero_A, uno_A, 1) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              uno_A, 1), n14ad
+      n14af: (monomio(A, cero_A, val(r, 0), 0) in P and r in P) and monomio(A, cero_A, uno_A, 1) in P
+          by both n14ab, n14ae
+      n14ag: ((monomio(A, cero_A, val(r, 0), 0) in P and r in P) and monomio(A, cero_A, uno_A, 1) in P)
+          and desplazada(r) in P
+          by both n14af, n9
+      n14ah: val(mas_P,
+          tuple(r, val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1))))))) = val(mas_P,
+          tuple(r, val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1)))))))
+          by refl
+      n14ai: (((monomio(A, cero_A, val(r, 0), 0) in P and r in P) and monomio(A, cero_A, uno_A, 1) in P)
+          and desplazada(r) in P)
+          and val(mas_P,
+          tuple(r, val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1))))))) = val(mas_P,
+          tuple(r, val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1)))))))
+          by both n14ag, n14ah
+      n14aj: val(mas_P,
+          tuple(r, val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1))))))) = val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(mas_P, tuple(r, val(por_P, tuple(desplazada(r), monomio(A, cero_A, uno_A, 1)))))))
+          by apply n14x(monomio(A, cero_A, val(r, 0), 0), r, monomio(A, cero_A, uno_A, 1), desplazada(r),
+              val(mas_P,
+              tuple(r, val(mas_P,
+              tuple(val(mas_P,
+              tuple(monomio(A, cero_A, val(r, 0), 0),
+              val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+              val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1)))))))), n14ai
+      n14ak: val(mas_P,
+          tuple(r, val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1))))))) = val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(desplazada(r), monomio(A, cero_A, uno_A, 1)))))))
+          by rewrite n11, n14aj
+      n14al: val(mas_P,
+          tuple(r, val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1))))))) = val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1)))))))
+          by rewrite n10, n14ak
+      n14am: val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))) in P
+          by apply aux_an_cl(P, mas_P, por_P, cero_P, uno_P, monomio(A, cero_A, uno_A, 1), desplazada(r)),
+              n14c, n14ae, n9
+      n14an: val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))) in P
+          by apply aux_gr_cl(P, mas_P, cero_P, monomio(A, cero_A, val(r, 0), 0),
+              val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r)))), n14b, n14aa, n14am
+      n14ao: ((((app(mas_P, prod(P, P), P) and cero_P in P)
+          and (forall x, y, z: (x in P and y in P) and z in P
+          -> val(mas_P, tuple(val(mas_P, tuple(x, y)), z)) = val(mas_P,
+          tuple(x, val(mas_P, tuple(y, z))))))
+          and (forall x, y: x in P and y in P -> val(mas_P, tuple(x, y)) = val(mas_P, tuple(y, x))))
+          and (forall x: x in P -> val(mas_P, tuple(x, cero_P)) = x))
+          and (forall x: x in P -> exists y: y in P and val(mas_P, tuple(x, y)) = cero_P)
+          by apply def grupo(P, mas_P, cero_P), n14b
+      n14ap: cero_P in P                                      by part n14ao
+      n14aq: val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1))) in P
+          by apply aux_an_cl(P, mas_P, por_P, cero_P, uno_P, cero_P, monomio(A, cero_A, uno_A, 1)), n14c,
+              n14ap, n14ae
+      n14ar: val(mas_P,
+          tuple(val(mas_P,
+          tuple(monomio(A, cero_A, val(r, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+          val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1))))) in P
+          by apply aux_gr_cl(P, mas_P, cero_P,
+              val(mas_P,
+              tuple(monomio(A, cero_A, val(r, 0), 0),
+              val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+              val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1)))), n14b, n14an, n14aq
+      n14: r = monomio(A, cero_A, val(r, 0), 0)
+          by apply aux_gr_ca(P, mas_P, cero_P, r, monomio(A, cero_A, val(r, 0), 0),
+              val(mas_P,
+              tuple(val(mas_P,
+              tuple(monomio(A, cero_A, val(r, 0), 0),
+              val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(r))))),
+              val(por_P, tuple(cero_P, monomio(A, cero_A, uno_A, 1)))))), n14b, n3, n14aa, n14ar, n14al
+    n15: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and r in P)
+        and grado_men(cero_A, r, 1) -> r = monomio(A, cero_A, val(r, 0), 0)
+        by intro b1b
+qed by intro b1a

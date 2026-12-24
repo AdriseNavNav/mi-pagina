@@ -1,0 +1,49 @@
+# prop:hs-nombre-canonico
+# Proposición
+theorem prop_hs_nombre_canonico: forall F, P, R: sis_sim(F, P, R) -> forall x: her_sim(F, nomc(x))
+proof
+  box b1a: let F, P, R
+    box b1b: assume n1: sis_sim(F, P, R)
+      n2: ord_cond(P, R)                                      by apply lema_sistema_orden(F, P, R), n1
+      n3: id(P) in union(F) and (exists E: E in F)            by apply lema_sistema_identidad(F, P, R), n1
+      n4: exists E: E in F                                    by part n3
+      box b5a: let x
+        box b5b: let E; assume n5: E in F
+          box b6a: let h
+            box b6b: assume n6: h in E
+              n7a: sis_sim(F, P, R) and E in F                by both n1, n5
+              n7: (sis_sim(F, P, R) and E in F) and h in E    by both n7a, n6
+              n8: h in union(F) and isomorfismo(h, P, R, P, R)
+                  by apply lema_elemento_del_sistema(F, P, R, E, h), n7
+              n9a: isomorfismo(h, P, R, P, R)                 by part n8
+              n9: ord_cond(P, R) and isomorfismo(h, P, R, P, R)  by both n2, n9a
+              n10: accion(h, nomc(x)) = nomc(x)               by apply cor_automorfismo_nombre_canonico(P, R, h, x), n9
+            n11: h in E -> accion(h, nomc(x)) = nomc(x)       by intro b6b
+          n12: forall h: h in E -> accion(h, nomc(x)) = nomc(x)  by intro b6a
+          n13: E in F and (forall h: h in E -> accion(h, nomc(x)) = nomc(x))  by both n5, n12
+          n14: exists E: E in F and (forall h: h in E -> accion(h, nomc(x)) = nomc(x))  by witness E for n13
+          n15: nom_sim(F, nomc(x))                            by apply def nom_sim(F, nomc(x)), n14
+        n16: nom_sim(F, nomc(x))                              by obtain n4, b5b
+        box b17a: assume n17: forall y: y in x -> her_sim(F, nomc(y))
+          box b18a: let u, p
+            box b18b: assume n18: tuple(u, p) in nomc(x)
+              n19: (exists y: y in x and u = nomc(y)) and p = empty
+                  by apply prop_par_en_nombre_canonico(u, p, x), n18
+              n20: exists y: y in x and u = nomc(y)           by part n19
+              box b21a: let y; assume n21: y in x and u = nomc(y)
+                n22: y in x                                   by part n21
+                n23: u = nomc(y)                              by part n21
+                n24: y in x -> her_sim(F, nomc(y))            by n17(y)
+                n25: her_sim(F, nomc(y))                      by apply n24, n22
+                n26: her_sim(F, u)                            by rewrite n23, n25
+              n27: her_sim(F, u)                              by obtain n20, b21a
+            n28: tuple(u, p) in nomc(x) -> her_sim(F, u)      by intro b18b
+          n29: forall u, p: tuple(u, p) in nomc(x) -> her_sim(F, u)  by intro b18a
+          n30: nom_sim(F, nomc(x)) and (forall u, p: tuple(u, p) in nomc(x) -> her_sim(F, u))
+              by both n16, n29
+          n31: her_sim(F, nomc(x))                            by apply prop_hs_introduccion(F, nomc(x)), n30
+        n32: (forall y: y in x -> her_sim(F, nomc(y))) -> her_sim(F, nomc(x))  by intro b17a
+      n33: forall x: (forall y: y in x -> her_sim(F, nomc(y))) -> her_sim(F, nomc(x))  by intro b5a
+      n34: forall x: her_sim(F, nomc(x))                      by apply teo_induccion_pertenencia{x => her_sim(F, nomc(x))}, n33
+    n35: sis_sim(F, P, R) -> forall x: her_sim(F, nomc(x))    by intro b1b
+qed by intro b1a

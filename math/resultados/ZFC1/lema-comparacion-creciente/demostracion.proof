@@ -1,0 +1,130 @@
+# lema:comparacion-creciente
+# Lema
+theorem lema_comparacion_creciente: forall R, A, Q, B: buen_orden(R, A) and buen_orden(Q, B) -> forall a,
+    b, c, d: tuple(a, b) in sep{x => exists x', y: x = tuple(x', y)
+    and isomorfos(pred(A, x', R), R, pred(B, y, Q), Q)}(prod(A, B))
+    and tuple(c, d) in sep{x => exists x', y: x = tuple(x', y)
+    and isomorfos(pred(A, x', R), R, pred(B, y, Q), Q)}(prod(A, B))
+    -> (tuple(a, c) in R <-> tuple(b, d) in Q)
+proof
+  box b1a: let R, A, Q, B
+    box b1b: assume n1: buen_orden(R, A) and buen_orden(Q, B)
+      n2: buen_orden(R, A)                                    by part n1
+      n3: buen_orden(Q, B)                                    by part n1
+      n4: fun(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+          by apply lema_comparacion_funcion(Q, B, A, R), n3
+      n5: fun(sep{x => exists x', y: x = tuple(x', y)
+          and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)))
+          by apply lema_comparacion_funcion(R, A, B, Q), n2
+      n6: inversa(sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))) = sep{x => exists x', y:
+          x = tuple(x', y) and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A))
+          by lema_comparacion_inversa(A, R, B, Q)
+      box b7a: let a, b, c, d
+        box b7b: assume n7:
+            tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+            and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+            and tuple(c, d) in sep{p => exists x, y: p = tuple(x, y)
+            and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+          n8: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+              and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+              by part n7
+          n9: tuple(c, d) in sep{p => exists x, y: p = tuple(x, y)
+              and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+              by part n7
+          n10: (a in A and b in B) and isomorfos(pred(A, a, R), R, pred(B, b, Q), Q)
+              by apply lema_comparacion_par(a, b, A, R, B, Q), n8
+          n11: a in A                                         by part n10
+          n12: b in B                                         by part n10
+          box b13a: assume n13: tuple(a, c) in R
+            n14: a in A and tuple(a, c) in R                  by both n11, n13
+            n15: a in pred(A, c, R)                           by apply prop_segmento_inicial_elementos(A, c, R, a), n14
+            n16a: (buen_orden(R, A) and buen_orden(Q, B)) and a in pred(A, c, R)  by both n1, n15
+            n16b: ((buen_orden(R, A) and buen_orden(Q, B)) and a in pred(A, c, R))
+                and tuple(c, d) in sep{p => exists x, y: p = tuple(x, y)
+                and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+                by both n16a, n9
+            n16: a in dom(sep{p => exists x, y: p = tuple(x, y)
+                and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+                and tuple(val(sep{p => exists x, y: p = tuple(x, y)
+                and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)), a), d) in Q
+                by apply lema_comparacion_dominio(R, A, Q, B, a, c, d), n16b
+            n17: tuple(val(sep{p => exists x, y: p = tuple(x, y)
+                and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)), a), d) in Q
+                by part n16
+            n18a: fun(sep{p => exists x, y: p = tuple(x, y)
+                and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+                and tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+                and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+                by both n4, n8
+            n18: val(sep{p => exists x, y: p = tuple(x, y)
+                and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)), a) = b
+                by apply prop_valor_caracterizacion(sep{p => exists x, y: p = tuple(x, y)
+                    and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)), a, b), n18a
+            n19: tuple(b, d) in Q                             by rewrite n18, n17
+          n20: tuple(b,
+              a) in inversa(sep{p => exists x, y: p = tuple(x, y)
+              and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+              by apply prop_inversa_par(sep{p => exists x, y: p = tuple(x, y)
+                  and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)), a, b), n8
+          n21: tuple(d,
+              c) in inversa(sep{p => exists x, y: p = tuple(x, y)
+              and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)))
+              by apply prop_inversa_par(sep{p => exists x, y: p = tuple(x, y)
+                  and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B)), c, d), n9
+          n22: tuple(b, a) in sep{x => exists x', y: x = tuple(x', y)
+              and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A))
+              by rewrite n6, n20
+          n23: tuple(d, c) in sep{x => exists x', y: x = tuple(x', y)
+              and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A))
+              by rewrite n6, n21
+          box b24a: assume n24: tuple(b, d) in Q
+            n25: b in B and tuple(b, d) in Q                  by both n12, n24
+            n26: b in pred(B, d, Q)                           by apply prop_segmento_inicial_elementos(B, d, Q, b), n25
+            n27a: buen_orden(Q, B) and buen_orden(R, A)       by both n3, n2
+            n27b: (buen_orden(Q, B) and buen_orden(R, A)) and b in pred(B, d, Q)  by both n27a, n26
+            n27c: ((buen_orden(Q, B) and buen_orden(R, A)) and b in pred(B, d, Q))
+                and tuple(d, c) in sep{x => exists x', y: x = tuple(x', y)
+                and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A))
+                by both n27b, n23
+            n27: b in dom(sep{x => exists x', y: x = tuple(x', y)
+                and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)))
+                and tuple(val(sep{x => exists x', y: x = tuple(x', y)
+                and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)), b), c) in R
+                by apply lema_comparacion_dominio(Q, B, R, A, b, d, c), n27c
+            n28: tuple(val(sep{x => exists x', y: x = tuple(x', y)
+                and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)), b), c) in R
+                by part n27
+            n29a: fun(sep{x => exists x', y: x = tuple(x', y)
+                and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)))
+                and tuple(b, a) in sep{x => exists x', y: x = tuple(x', y)
+                and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A))
+                by both n5, n22
+            n29: val(sep{x => exists x', y: x = tuple(x', y)
+                and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)), b) = a
+                by apply prop_valor_caracterizacion(sep{x => exists x', y: x = tuple(x', y)
+                    and isomorfos(pred(B, x', Q), Q, pred(A, y, R), R)}(prod(B, A)), b, a), n29a
+            n30: tuple(a, c) in R                             by rewrite n29, n28
+          n31: tuple(a, c) in R <-> tuple(b, d) in Q          by iff b13a, b24a
+        n32: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+            and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+            and tuple(c, d) in sep{p => exists x, y: p = tuple(x, y)
+            and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+            -> (tuple(a, c) in R <-> tuple(b, d) in Q)
+            by intro b7b
+      n33: forall a, b, c, d:
+          tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+          and tuple(c, d) in sep{p => exists x, y: p = tuple(x, y)
+          and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+          -> (tuple(a, c) in R <-> tuple(b, d) in Q)
+          by intro b7a
+    n34: buen_orden(R, A) and buen_orden(Q, B) -> forall a, b, c, d:
+        tuple(a, b) in sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+        and tuple(c, d) in sep{p => exists x, y: p = tuple(x, y)
+        and isomorfos(pred(A, x, R), R, pred(B, y, Q), Q)}(prod(A, B))
+        -> (tuple(a, c) in R <-> tuple(b, d) in Q)
+        by intro b1b
+qed by intro b1a

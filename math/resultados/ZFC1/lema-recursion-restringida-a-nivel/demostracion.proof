@@ -1,0 +1,79 @@
+# lema:recursion-restringida-a-nivel
+# Lema
+theorem lema_recursion_restringida_a_nivel[T(_, _, _)]: forall c, alpha, beta, H:
+    ((ordinal(alpha) and ordinal(beta)) and beta <= alpha)
+    and ((fun(H) and dom(H) = niv(alpha))
+    and (forall y: y in niv(alpha) -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c)))
+    -> (fun(restr(H, niv(beta))) and dom(restr(H, niv(beta))) = niv(beta))
+    and (forall y: y in niv(beta)
+    -> val(restr(H, niv(beta)), y) = desc{x => T(y, restr(restr(H, niv(beta)), niv(rango(y))), x)}(c))
+proof
+  box b1a: let c, alpha, beta, H
+    box b1b: assume n1: ((ordinal(alpha) and ordinal(beta)) and beta <= alpha)
+        and ((fun(H) and dom(H) = niv(alpha))
+        and (forall y: y in niv(alpha) -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c)))
+      n2: ordinal(alpha)                                      by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: beta <= alpha                                       by part n1
+      n5: (fun(H) and dom(H) = niv(alpha))
+          and (forall y: y in niv(alpha) -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c))
+          by part n1
+      n6: fun(H)                                              by part n1
+      n7: dom(H) = niv(alpha)                                 by part n1
+      n8: forall y: y in niv(alpha) -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c)
+          by part n1
+      n9a: ordinal(beta) and ordinal(alpha)                   by both n3, n2
+      n9b: (ordinal(beta) and ordinal(alpha)) and beta <= alpha  by both n9a, n4
+      n9: niv(beta) subset niv(alpha)                         by apply teo_niveles_crecientes(beta, alpha), n9b
+      n10: niv(beta) subset dom(H)                            by rewrite n7, n9
+      n11: fun(restr(H, niv(beta)))                           by apply prop_restriccion_funcion(H, niv(beta)), n6
+      n12: dom(restr(H, niv(beta))) = niv(beta)               by apply lema_restriccion_dominio_parte(niv(beta), H), n10
+      box b13a: let y
+        box b13b: assume n13: y in niv(beta)
+          n14a: niv(beta) subset niv(alpha) and y in niv(beta)  by both n9, n13
+          n14: y in niv(alpha)                                by apply lema_elemento_de_contenido(niv(beta), niv(alpha), y), n14a
+          n15a: niv(beta) subset dom(H) and y in niv(beta)    by both n10, n13
+          n15: y in dom(H)                                    by apply lema_elemento_de_contenido(niv(beta), dom(H), y), n15a
+          n16a: fun(H) and y in dom(H)                        by both n6, n15
+          n16b: (fun(H) and y in dom(H)) and y in niv(beta)   by both n16a, n13
+          n16: val(restr(H, niv(beta)), y) = val(H, y)
+              by apply prop_restriccion_valor(H, y, niv(beta)), n16b
+          n17: y in niv(alpha) -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c)  by n8(y)
+          n18: val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c)  by apply n17, n14
+          n19: y in niv(beta) <-> bien_fundado(y) and rango(y) in beta
+              by apply teo_nivel_por_rango(beta, y), n3
+          n20a: bien_fundado(y) and rango(y) in beta          by apply n19, n13
+          n20: rango(y) in beta                               by part n20a
+          n21: ordinal(rango(y))                              by prop_rango_ordinal(y)
+          n22a: rango(y) < beta                               by apply def <(rango(y), beta), n20
+          n22: rango(y) <= beta                               by apply aux_ord_md(rango(y), beta), n22a
+          n23a: ordinal(rango(y)) and ordinal(beta)           by both n21, n3
+          n23b: (ordinal(rango(y)) and ordinal(beta)) and rango(y) <= beta  by both n23a, n22
+          n23: niv(rango(y)) subset niv(beta)                 by apply teo_niveles_crecientes(rango(y), beta), n23b
+          n24: restr(restr(H, niv(beta)), niv(rango(y))) = restr(H, niv(rango(y)))
+              by apply lema_restriccion_iterada(niv(rango(y)), niv(beta), H), n23
+          n25a: val(restr(H, niv(beta)), y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c)
+              by rewrite n18, n16
+          n25: val(restr(H, niv(beta)),
+              y) = desc{x => T(y, restr(restr(H, niv(beta)), niv(rango(y))), x)}(c)
+              by rewrite n24, n25a
+        n26: y in niv(beta)
+            -> val(restr(H, niv(beta)),
+            y) = desc{x => T(y, restr(restr(H, niv(beta)), niv(rango(y))), x)}(c)
+            by intro b13b
+      n27: forall y: y in niv(beta)
+          -> val(restr(H, niv(beta)), y) = desc{x => T(y, restr(restr(H, niv(beta)), niv(rango(y))), x)}(c)
+          by intro b13a
+      n28a: fun(restr(H, niv(beta))) and dom(restr(H, niv(beta))) = niv(beta)  by both n11, n12
+      n28: (fun(restr(H, niv(beta))) and dom(restr(H, niv(beta))) = niv(beta))
+          and (forall y: y in niv(beta)
+          -> val(restr(H, niv(beta)), y) = desc{x => T(y, restr(restr(H, niv(beta)), niv(rango(y))), x)}(c))
+          by both n28a, n27
+    n29: ((ordinal(alpha) and ordinal(beta)) and beta <= alpha)
+        and ((fun(H) and dom(H) = niv(alpha))
+        and (forall y: y in niv(alpha) -> val(H, y) = desc{x => T(y, restr(H, niv(rango(y))), x)}(c)))
+        -> (fun(restr(H, niv(beta))) and dom(restr(H, niv(beta))) = niv(beta))
+        and (forall y: y in niv(beta)
+        -> val(restr(H, niv(beta)), y) = desc{x => T(y, restr(restr(H, niv(beta)), niv(rango(y))), x)}(c))
+        by intro b1b
+qed by intro b1a

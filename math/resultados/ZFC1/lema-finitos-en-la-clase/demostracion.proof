@@ -1,0 +1,46 @@
+# lema:finitos-en-la-clase
+# Lema
+theorem lema_finitos_en_la_clase[M(_)]: M(empty) and (forall x, y: M(x) and M(y) -> M(x cup pair(y, y)))
+    -> forall X: finito(X) -> (forall y: y in X -> M(y)) -> M(X)
+proof
+  box b1a: assume n1: M(empty) and (forall x, y: M(x) and M(y) -> M(x cup pair(y, y)))
+    n2: M(empty)                                              by part n1
+    n3: forall x, y: M(x) and M(y) -> M(x cup pair(y, y))     by part n1
+    box b4a: assume n4a: forall y: y in empty -> M(y)
+      n4b: M(empty)                                           by n2
+    n4: (forall y: y in empty -> M(y)) -> M(empty)            by intro b4a
+    box b5a: let Y, a
+      box b5b: assume n5: (finito(Y) and not a in Y) and ((forall y: y in Y -> M(y)) -> M(Y))
+        n6: (forall y: y in Y -> M(y)) -> M(Y)                by part n5
+        box b7a: assume n7: forall y: y in (Y cup pair(a, a)) -> M(y)
+          box b8a: let y
+            box b8b: assume n8: y in Y
+              n9: y in Y or y in pair(a, a)                   by either n8
+              n10: y in (Y cup pair(a, a))                    by apply prop_union_elementos(Y, pair(a, a), y), n9
+              n11: y in (Y cup pair(a, a)) -> M(y)            by n7(y)
+              n12: M(y)                                       by apply n11, n10
+            n13: y in Y -> M(y)                               by intro b8b
+          n14: forall y: y in Y -> M(y)                       by intro b8a
+          n15: M(Y)                                           by apply n6, n14
+          n16: a in pair(a, a)                                by prop_unitario_pertenece(a)
+          n17: a in Y or a in pair(a, a)                      by either n16
+          n18: a in (Y cup pair(a, a))                        by apply prop_union_elementos(Y, pair(a, a), a), n17
+          n19: a in (Y cup pair(a, a)) -> M(a)                by n7(a)
+          n20: M(a)                                           by apply n19, n18
+          n21: M(Y) and M(a) -> M(Y cup pair(a, a))           by n3(Y, a)
+          n22a: M(Y) and M(a)                                 by both n15, n20
+          n22: M(Y cup pair(a, a))                            by apply n21, n22a
+        n23: (forall y: y in (Y cup pair(a, a)) -> M(y)) -> M(Y cup pair(a, a))  by intro b7a
+      n24: (finito(Y) and not a in Y) and ((forall y: y in Y -> M(y)) -> M(Y))
+          -> (forall y: y in (Y cup pair(a, a)) -> M(y)) -> M(Y cup pair(a, a))
+          by intro b5b
+    n25: forall Y, a: (finito(Y) and not a in Y) and ((forall y: y in Y -> M(y)) -> M(Y))
+        -> (forall y: y in (Y cup pair(a, a)) -> M(y)) -> M(Y cup pair(a, a))
+        by intro b5a
+    n26: ((forall y: y in empty -> M(y)) -> M(empty))
+        and (forall Y, a: (finito(Y) and not a in Y) and ((forall y: y in Y -> M(y)) -> M(Y))
+        -> (forall y: y in (Y cup pair(a, a)) -> M(y)) -> M(Y cup pair(a, a)))
+        by both n4, n25
+    n27: forall X: finito(X) -> (forall y: y in X -> M(y)) -> M(X)
+        by apply lem_induccion_finitos{x => (forall y: y in x -> M(y)) -> M(x)}, n26
+qed by intro b1a

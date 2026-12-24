@@ -1,0 +1,52 @@
+# lema:union-aplicacion-producto
+# Lema
+theorem lema_union_aplicacion_producto: forall t, G, g: sobre(t, omega, G)
+    and (forall n: n in omega -> sobre(val(g, n), omega, val(t, n))) -> exists h:
+    app(h, prod(omega, omega), union(G))
+    and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a))
+proof
+  box b1a: let t, G, g
+    box b1b: assume n1: sobre(t, omega, G) and (forall n: n in omega -> sobre(val(g, n), omega, val(t, n)))
+      n2: sobre(t, omega, G)                                  by part n1
+      n3: forall n: n in omega -> sobre(val(g, n), omega, val(t, n))  by part n1
+      n4: app(t, omega, G) and im(t) = G                      by apply def sobre(t, omega, G), n2
+      n5: app(t, omega, G)                                    by part n4
+      box b6a: let a, b
+        box b6b: assume n6: a in omega and b in omega
+          n7: exists! y: y = val(val(g, b), a)                by lema_existe_unico_termino(val(val(g, b), a))
+        n8: a in omega and b in omega -> exists! y: y = val(val(g, b), a)  by intro b6b
+      n9: forall a, b: a in omega and b in omega -> exists! y: y = val(val(g, b), a)  by intro b6a
+      box b10a: let a, b, y
+        box b10b: assume n10: (a in omega and b in omega) and y = val(val(g, b), a)
+          n11: a in omega                                     by part n10
+          n12: b in omega                                     by part n10
+          n13: y = val(val(g, b), a)                          by part n10
+          n14: b in omega -> sobre(val(g, b), omega, val(t, b))  by n3(b)
+          n15: sobre(val(g, b), omega, val(t, b))             by apply n14, n12
+          n16: app(val(g, b), omega, val(t, b)) and im(val(g, b)) = val(t, b)
+              by apply def sobre(val(g, b), omega, val(t, b)), n15
+          n17: app(val(g, b), omega, val(t, b))               by part n16
+          n18a: app(val(g, b), omega, val(t, b)) and a in omega  by both n17, n11
+          n18: val(val(g, b), a) in val(t, b)
+              by apply prop_aplicacion_valor(val(g, b), omega, val(t, b), a), n18a
+          n19a: app(t, omega, G) and b in omega               by both n5, n12
+          n19: val(t, b) in G                                 by apply prop_aplicacion_valor(t, omega, G, b), n19a
+          n20: val(t, b) subset union(G)                      by apply prop_union_cota(G, val(t, b)), n19
+          n21: forall z: z in val(t, b) -> z in union(G)      by apply def subset(val(t, b), union(G)), n20
+          n22: val(val(g, b), a) in val(t, b) -> val(val(g, b), a) in union(G)  by n21(val(val(g, b), a))
+          n23: val(val(g, b), a) in union(G)                  by apply n22, n18
+          n24: y in union(G)                                  by rewrite n13, n23
+        n25: (a in omega and b in omega) and y = val(val(g, b), a) -> y in union(G)  by intro b10b
+      n26: forall a, b, y: (a in omega and b in omega) and y = val(val(g, b), a) -> y in union(G)
+          by intro b10a
+      n27a: (forall a, b: a in omega and b in omega -> exists! y: y = val(val(g, b), a))
+          and (forall a, b, y: (a in omega and b in omega) and y = val(val(g, b), a) -> y in union(G))
+          by both n9, n26
+      n27: exists h: app(h, prod(omega, omega), union(G))
+          and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a))
+          by apply lema_funcion_producto{x, y, z => z = val(val(g, y), x)}(omega, omega, union(G)), n27a
+    n28: sobre(t, omega, G) and (forall n: n in omega -> sobre(val(g, n), omega, val(t, n))) -> exists h:
+        app(h, prod(omega, omega), union(G))
+        and (forall a, b: a in omega and b in omega -> val(h, tuple(a, b)) = val(val(g, b), a))
+        by intro b1b
+qed by intro b1a

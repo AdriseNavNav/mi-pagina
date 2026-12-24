@@ -1,0 +1,120 @@
+# lema:completo-isomorfismo
+# Lema
+theorem lema_completo_isomorfismo: forall A, mas_A, por_A, cero_A, uno_A, menor_A, h:
+    (completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and app(h, A, RR))
+    and (forall x: x in A
+    -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ))
+    -> (biy(h, A, RR)
+    and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR))
+    and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A, h
+    box b1b: assume n1: (completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and app(h, A, RR))
+        and (forall x: x in A
+        -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ))
+      n2: app(h, A, RR)                                       by part n1
+      n3: forall x: x in A
+          -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ)
+          by part n1
+      n4a: completo(A, mas_A, por_A, cero_A, uno_A, menor_A)  by part n1
+      n4b: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply teo_completo_arquimediano(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n4c: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and app(h, A, RR)  by both n4b, n2
+      n4d: (cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and app(h, A, RR))
+          and (forall x: x in A
+          -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ))
+          by both n4c, n3
+      n4: homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR)
+          by apply lema_corte_inducido_homomorfismo(A, mas_A, por_A, cero_A, uno_A, menor_A, h), n4d
+      box b5a: let x, y
+        box b5b: assume n5: tuple(x, y) in menor_A
+          n6a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+              by apply prop_completo_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+          n6b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+              by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n6a
+          n6c: grupo_ord(A, mas_A, cero_A, menor_A)
+              by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n6b
+          n6d: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(x, y) in menor_A  by both n6c, n5
+          n6: x in A and y in A                               by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, x, y), n6d
+          n7a: x in A                                         by part n6
+          n7b: y in A                                         by part n6
+          n7: x in A -> val(h,
+              x) = sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ)
+              by n3(x)
+          n8: y in A -> val(h,
+              y) = sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), y) in menor_A}(QQ)
+              by n3(y)
+          n9: val(h, x) = sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ)
+              by apply n7, n7a
+          n10: val(h, y) = sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), y) in menor_A}(QQ)
+              by apply n8, n7b
+          n11a: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_A
+              by both n4b, n5
+          n11: tuple(sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ),
+              sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), y) in menor_A}(QQ)) in menor_RR
+              by apply lema_corte_inducido_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n11a
+          n12a: tuple(val(h, x),
+              sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), y) in menor_A}(QQ)) in menor_RR
+              by rewrite n9, n11
+          n12: tuple(val(h, x), val(h, y)) in menor_RR        by rewrite n10, n12a
+        n13: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR  by intro b5b
+      n14: forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR  by intro b5a
+      n15a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply prop_completo_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n4a
+      n15b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+          by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n15a
+      n15c: grupo_ord(A, mas_A, cero_A, menor_A)
+          by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n15b
+      n15d: grupo_ord(A, mas_A, cero_A, menor_A) and grupo_ord(RR, mas_RR, cero_RR, menor_RR)
+          by both n15c, teo_R_grupo_ordenado
+      n15e: (grupo_ord(A, mas_A, cero_A, menor_A) and grupo_ord(RR, mas_RR, cero_RR, menor_RR))
+          and app(h, A, RR)
+          by both n15d, n2
+      n15f: ((grupo_ord(A, mas_A, cero_A, menor_A) and grupo_ord(RR, mas_RR, cero_RR, menor_RR))
+          and app(h, A, RR))
+          and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+          by both n15e, n14
+      n15: iny(h)
+          by apply lema_creciente_inyectiva(A, mas_A, cero_A, menor_A, RR, mas_RR, cero_RR, menor_RR, h),
+              n15f
+      box b16a: let z
+        box b16b: assume n16: z in RR
+          n17a: completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and z in RR  by both n4a, n16
+          n17: exists x: x in A
+              and sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ) = z
+              by apply lema_corte_inducido_sobre(A, mas_A, por_A, cero_A, uno_A, menor_A, z), n17a
+          box b18a: let x; assume n18: x in A
+              and sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ) = z
+            n19: x in A                                       by part n18
+            n20: sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ) = z
+                by part n18
+            n21: x in A -> val(h,
+                x) = sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ)
+                by n3(x)
+            n22: val(h, x) = sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ)
+                by apply n21, n19
+            n23: val(h, x) = z                                by rewrite n20, n22
+            n24: x in A and val(h, x) = z                     by both n19, n23
+            n25: exists x: x in A and val(h, x) = z           by witness x for n24
+          n26: exists x: x in A and val(h, x) = z             by obtain n17, b18a
+        n27: z in RR -> exists x: x in A and val(h, x) = z    by intro b16b
+      n28: forall z: z in RR -> exists x: x in A and val(h, x) = z  by intro b16a
+      n29a: app(h, A, RR) and (forall z: z in RR -> exists x: x in A and val(h, x) = z)  by both n2, n28
+      n29: sobre(h, A, RR)                                    by apply lema_sobreyectiva_de_valores(h, A, RR), n29a
+      n30: iny(h) and sobre(h, A, RR)                         by both n15, n29
+      n31: biy(h, A, RR)                                      by apply def biy(h, A, RR), n30
+      n32a: biy(h, A, RR)
+          and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR)
+          by both n31, n4
+      n32: (biy(h, A, RR)
+          and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR))
+          and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+          by both n32a, n14
+    n33: (completo(A, mas_A, por_A, cero_A, uno_A, menor_A) and app(h, A, RR))
+        and (forall x: x in A
+        -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ))
+        -> (biy(h, A, RR)
+        and homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR))
+        and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+        by intro b1b
+qed by intro b1a

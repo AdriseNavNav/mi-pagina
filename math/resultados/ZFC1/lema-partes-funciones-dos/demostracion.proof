@@ -1,0 +1,109 @@
+# lema:partes-funciones-dos
+# Lema
+theorem lema_partes_funciones_dos: forall M: equip(power(M), funcs(M, 2))
+proof
+  box b1a: let M
+    box b1b: let x
+      box b1c: assume n1: x in power(M)
+        n2: exists! y: y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))
+            by lema_existe_unico_termino(prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))
+      n3: x in power(M) -> exists! y: y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))
+          by intro b1c
+    n4: forall x: x in power(M) -> exists! y: y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))
+        by intro b1b
+    box b5a: let x, y
+      box b5b: assume n5: x in power(M) and y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))
+        n6: x in power(M)                                     by part n5
+        n7: y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))  by part n5
+        n8: x subset M                                        by apply prop_potencia_elementos(M, x), n6
+        n9: app(prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)), M, 2)
+            by apply lema_caracteristica_aplicacion(x, M), n8
+        n10: (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0))) in funcs(M, 2)
+            by apply prop_conjunto_funciones_elementos(prod(x, pair(1, 1)) cup prod(dif(M, x),
+                pair(0, 0)), M, 2), n9
+        n11: y in funcs(M, 2)                                 by rewrite n7, n10
+      n12: x in power(M) and y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0))) -> y in funcs(M, 2)
+          by intro b5b
+    n13: forall x, y: x in power(M) and y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))
+        -> y in funcs(M, 2)
+        by intro b5a
+    n14a: (forall x: x in power(M) -> exists! y:
+        y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0))))
+        and (forall x, y: x in power(M) and y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))
+        -> y in funcs(M, 2))
+        by both n4, n13
+    n14: exists! g: app(g, power(M), funcs(M, 2))
+        and (forall x: x in power(M) -> val(g, x) = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0))))
+        by apply lem_funcion_termino{x,
+            y => y = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))}(power(M), funcs(M, 2)), n14a
+    box b15a: let g; assume n15:
+        (app(g, power(M), funcs(M, 2))
+        and (forall x: x in power(M)
+        -> val(g, x) = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))))
+        and (forall w: app(w, power(M), funcs(M, 2))
+        and (forall x: x in power(M) -> val(w, x) = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0))))
+        -> w = g)
+      n16: app(g, power(M), funcs(M, 2))                      by part n15
+      n17: forall x: x in power(M) -> val(g, x) = (prod(x, pair(1, 1)) cup prod(dif(M, x), pair(0, 0)))
+          by part n15
+      n18: (fun(g) and dom(g) = power(M)) and im(g) subset funcs(M, 2)
+          by apply def app(g, power(M), funcs(M, 2)), n16
+      n19: fun(g)                                             by part n18
+      n20: dom(g) = power(M)                                  by part n18
+      n21: im(g) subset funcs(M, 2)                           by part n18
+      box b22a: let u, v
+        box b22b: assume n22: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v)
+          n23: u in dom(g)                                    by part n22
+          n24: v in dom(g)                                    by part n22
+          n25: val(g, u) = val(g, v)                          by part n22
+          n26: u in power(M)                                  by rewrite n20, n23
+          n27: v in power(M)                                  by rewrite n20, n24
+          n28: u in power(M) -> val(g, u) = (prod(u, pair(1, 1)) cup prod(dif(M, u), pair(0, 0)))  by n17(u)
+          n29: v in power(M) -> val(g, v) = (prod(v, pair(1, 1)) cup prod(dif(M, v), pair(0, 0)))  by n17(v)
+          n30: val(g, u) = (prod(u, pair(1, 1)) cup prod(dif(M, u), pair(0, 0)))  by apply n28, n26
+          n31: val(g, v) = (prod(v, pair(1, 1)) cup prod(dif(M, v), pair(0, 0)))  by apply n29, n27
+          n32: (prod(u, pair(1, 1)) cup prod(dif(M, u), pair(0, 0))) = val(g, v)  by rewrite n30, n25
+          n33: (prod(u, pair(1, 1)) cup prod(dif(M, u), pair(0, 0))) = (prod(v,
+              pair(1, 1)) cup prod(dif(M, v), pair(0, 0)))
+              by rewrite n32, n31
+          n34: u = v                                          by apply lema_caracteristica_inyectiva(u, M, v), n33
+        n35: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v  by intro b22b
+      n36: forall u, v: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v  by intro b22a
+      n37: iny(g) <-> forall u, v: (u in dom(g) and v in dom(g)) and val(g, u) = val(g, v) -> u = v
+          by apply prop_inyectiva_valores(g), n19
+      n38: iny(g)                                             by apply n37, n36
+      box b39a: let f
+        box b39b: assume n39: f in funcs(M, 2)
+          n40: app(f, M, 2)                                   by apply prop_conjunto_funciones_elementos(f, M, 2), n39
+          n41: (prod(sep{z => val(f, z) = 1}(M), pair(1, 1)) cup prod(dif(M, sep{z => val(f, z) = 1}(M)),
+              pair(0, 0))) = f
+              by apply lema_caracteristica_de_funcion(f, M), n40
+          n42: sep{z => val(f, z) = 1}(M) subset M            by lema_separacion_contenida{x, y => val(f, x) = 1}(M)
+          n43: sep{z => val(f, z) = 1}(M) in power(M)
+              by apply prop_potencia_elementos(M, sep{z => val(f, z) = 1}(M)), n42
+          n44: sep{z => val(f, z) = 1}(M) in power(M)
+              -> val(g,
+              sep{z => val(f, z) = 1}(M)) = (prod(sep{z => val(f, z) = 1}(M),
+              pair(1, 1)) cup prod(dif(M, sep{z => val(f, z) = 1}(M)), pair(0, 0)))
+              by n17(sep{z => val(f, z) = 1}(M))
+          n45: val(g, sep{z => val(f, z) = 1}(M)) = (prod(sep{z => val(f, z) = 1}(M),
+              pair(1, 1)) cup prod(dif(M, sep{z => val(f, z) = 1}(M)), pair(0, 0)))
+              by apply n44, n43
+          n46: val(g, sep{z => val(f, z) = 1}(M)) = f         by rewrite n45, n41
+          n47: sep{z => val(f, z) = 1}(M) in dom(g)           by rewrite n20, n43
+          n48a: fun(g) and sep{z => val(f, z) = 1}(M) in dom(g)  by both n19, n47
+          n48: val(g, sep{z => val(f, z) = 1}(M)) in im(g)
+              by apply prop_valor_en_imagen(g, sep{z => val(f, z) = 1}(M)), n48a
+          n49: f in im(g)                                     by rewrite n46, n48
+        n50: f in funcs(M, 2) -> f in im(g)                   by intro b39b
+      n51: forall f: f in funcs(M, 2) -> f in im(g)           by intro b39a
+      n52: funcs(M, 2) subset im(g)                           by apply def subset(funcs(M, 2), im(g)), n51
+      n53a: im(g) subset funcs(M, 2) and funcs(M, 2) subset im(g)  by both n21, n52
+      n53: im(g) = funcs(M, 2)                                by apply teo_doble_inclusion(im(g), funcs(M, 2)), n53a
+      n54a: app(g, power(M), funcs(M, 2)) and iny(g)          by both n16, n38
+      n54b: (app(g, power(M), funcs(M, 2)) and iny(g)) and im(g) = funcs(M, 2)  by both n54a, n53
+      n54: biy(g, power(M), funcs(M, 2))                      by apply lema_biyectiva_de_partes(g, power(M), funcs(M, 2)), n54b
+      n55: exists u: biy(u, power(M), funcs(M, 2))            by witness g for n54
+      n56: equip(power(M), funcs(M, 2))                       by apply def equip(power(M), funcs(M, 2)), n55
+    n57: equip(power(M), funcs(M, 2))                         by obtain n14, b15a
+qed by intro b1a

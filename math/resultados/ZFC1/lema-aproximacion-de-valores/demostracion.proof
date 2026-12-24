@@ -1,0 +1,121 @@
+# lema:aproximacion-de-valores
+# Lema
+theorem lema_aproximacion_de_valores[P(_, _)]: forall delta, f:
+    ((forall x: exists! y: P(x, y)) and ordinal(delta))
+    and ((fun(f) and dom(f) = delta)
+    and (forall beta: beta in delta -> exists k:
+    ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+    and P(k, val(f, beta)))) -> (fun(f) and dom(f) = delta)
+    and (forall xi: xi in delta -> P(restr(f, xi), val(f, xi)))
+proof
+  box b1a: let delta, f
+    box b1b: assume n1: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+        and ((fun(f) and dom(f) = delta)
+        and (forall beta: beta in delta -> exists k:
+        ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+        and P(k, val(f, beta))))
+      n2: forall x: exists! y: P(x, y)                        by part n1
+      n3: ordinal(delta)                                      by part n1
+      n4: (fun(f) and dom(f) = delta)
+          and (forall beta: beta in delta -> exists k:
+          ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+          and P(k, val(f, beta)))
+          by part n1
+      n5: fun(f)                                              by part n1
+      n6: dom(f) = delta                                      by part n1
+      n7: forall beta: beta in delta -> exists k:
+          ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+          and P(k, val(f, beta))
+          by part n1
+      box b8a: let beta
+        box b8b: assume n8: beta in delta
+          n9: beta in delta -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(f, beta))
+              by n7(beta)
+          n10: exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(f, beta))
+              by apply n9, n8
+          n11a: ordinal(delta) and beta in delta              by both n3, n8
+          n11: ordinal(beta)                                  by apply lem_elemento_ordinal(delta, beta), n11a
+          n12a: beta < delta                                  by apply def <(beta, delta), n8
+          n12b: beta <= delta                                 by apply aux_ord_md(beta, delta), n12a
+          n12: beta subset delta                              by apply aux_odn_dsub(delta, beta), n3, n12b
+          n13: beta subset dom(f)                             by rewrite n6, n12
+          box b14a: let k; assume n14:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(f, beta))
+            n15: fun(k)                                       by part n14
+            n16: dom(k) = beta                                by part n14
+            n17: beta subset beta                             by prop_inclusion_reflexiva(beta)
+            n18: beta subset dom(k)                           by rewrite n16, n17
+            box b19a: let z
+              n19: z in delta -> exists k:
+                  ((fun(k) and dom(k) = z) and (forall xi: xi in z -> P(restr(k, xi), val(k, xi))))
+                  and P(k, val(f, z))
+                  by n7(z)
+              n20: (ordinal(delta) and z in beta) and beta in delta -> z in delta
+                  by prop_orden_ordinal_transitivo(delta, z, beta)
+              n21: ((((forall x: exists! y: P(x, y)) and ordinal(beta))
+                  and ((fun(k) and dom(k) = beta)
+                  and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))) and z in beta)
+                  and (exists k':
+                  ((fun(k') and dom(k') = z) and (forall xi: xi in z -> P(restr(k', xi), val(k', xi))))
+                  and P(k', val(f, z))) -> val(k, z) = val(f, z)
+                  by lema_aproximacion_valor{x, y => P(x, y)}(beta, k, z, val(f, z))
+              box b22a: assume n22a: z in beta
+                n22b: (forall x: exists! y: P(x, y)) and ordinal(beta)  by both n2, n11
+                n22c: (fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi)))
+                    by part n14
+                n22d: ((forall x: exists! y: P(x, y)) and ordinal(beta))
+                    and ((fun(k) and dom(k) = beta)
+                    and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                    by both n22b, n22c
+                n22e: (((forall x: exists! y: P(x, y)) and ordinal(beta))
+                    and ((fun(k) and dom(k) = beta)
+                    and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))) and z in beta
+                    by both n22d, n22a
+                n22f: ordinal(delta) and z in beta            by both n3, n22a
+                n22g: (ordinal(delta) and z in beta) and beta in delta  by both n22f, n8
+                n22h: z in delta                              by apply n20, n22g
+                n22i: exists k:
+                    ((fun(k) and dom(k) = z) and (forall xi: xi in z -> P(restr(k, xi), val(k, xi))))
+                    and P(k, val(f, z))
+                    by apply n19, n22h
+                n22j: ((((forall x: exists! y: P(x, y)) and ordinal(beta))
+                    and ((fun(k) and dom(k) = beta)
+                    and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))) and z in beta)
+                    and (exists k':
+                    ((fun(k') and dom(k') = z) and (forall xi: xi in z -> P(restr(k', xi), val(k', xi))))
+                    and P(k', val(f, z)))
+                    by both n22e, n22i
+                n22k: val(k, z) = val(f, z)                   by apply n21, n22j
+              n22: z in beta -> val(k, z) = val(f, z)         by intro b22a
+            n23: forall z: z in beta -> val(k, z) = val(f, z)  by intro b19a
+            n24a: fun(k) and fun(f)                           by both n15, n5
+            n24b: (fun(k) and fun(f)) and beta subset dom(k)  by both n24a, n18
+            n24c: ((fun(k) and fun(f)) and beta subset dom(k)) and beta subset dom(f)  by both n24b, n13
+            n24: (((fun(k) and fun(f)) and beta subset dom(k)) and beta subset dom(f))
+                and (forall z: z in beta -> val(k, z) = val(f, z))
+                by both n24c, n23
+            n25: restr(k, beta) = restr(f, beta)              by apply lema_restricciones_iguales(k, f, beta), n24
+            n26: restr(k, dom(k)) = k                         by apply lema_restriccion_completa(k), n15
+            n27a: restr(k, dom(k)) = restr(f, beta)           by rewrite n16, n25
+            n27: k = restr(f, beta)                           by rewrite n26, n27a
+            n28: P(k, val(f, beta))                           by part n14
+            n29: P(restr(f, beta), val(f, beta))              by rewrite n27, n28
+          n30: P(restr(f, beta), val(f, beta))                by obtain n10, b14a
+        n31: beta in delta -> P(restr(f, beta), val(f, beta))  by intro b8b
+      n32: forall xi: xi in delta -> P(restr(f, xi), val(f, xi))  by intro b8a
+      n33a: fun(f) and dom(f) = delta                         by part n1
+      n33: (fun(f) and dom(f) = delta) and (forall xi: xi in delta -> P(restr(f, xi), val(f, xi)))
+          by both n33a, n32
+    n34: ((forall x: exists! y: P(x, y)) and ordinal(delta))
+        and ((fun(f) and dom(f) = delta)
+        and (forall beta: beta in delta -> exists k:
+        ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+        and P(k, val(f, beta)))) -> (fun(f) and dom(f) = delta)
+        and (forall xi: xi in delta -> P(restr(f, xi), val(f, xi)))
+        by intro b1b
+qed by intro b1a

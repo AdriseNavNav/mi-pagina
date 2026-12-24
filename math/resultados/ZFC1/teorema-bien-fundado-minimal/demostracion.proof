@@ -1,0 +1,51 @@
+# teo:bien-fundado-minimal
+# Teorema
+theorem teo_bien_fundado_minimal: forall x: bien_fundado(x) and (exists q: q in x) -> exists y: y in x
+    and not (exists z: z in y and z in x)
+proof
+  box b1a: let x
+    box b1b: assume n1: bien_fundado(x) and (exists y: y in x)
+      n2: bien_fundado(x)                                     by part n1
+      n3: exists y: y in x                                    by part n1
+      box b4a: let y; assume n4: y in x
+        n5: rango(y) = rango(y)                               by refl
+        n6: y in x and rango(y) = rango(y)                    by both n4, n5
+        n7: exists u: u in x and rango(u) = rango(y)          by witness y for n6
+        n8: ordinal(rango(y))                                 by prop_rango_ordinal(y)
+        n9: ordinal(rango(y)) and (exists u: u in x and rango(u) = rango(y))  by both n8, n7
+        n10: exists alpha: ordinal(alpha) and (exists u: u in x and rango(u) = alpha)
+            by witness rango(y) for n9
+      n11: exists alpha: ordinal(alpha) and (exists u: u in x and rango(u) = alpha)  by obtain n3, b4a
+      n12: exists alpha: (ordinal(alpha) and (exists u: u in x and rango(u) = alpha))
+          and (forall beta: beta in alpha -> not (exists u: u in x and rango(u) = beta))
+          by apply teo_minimo_ordinales{x' => exists u: u in x and rango(u) = x'}, n11
+      box b13a: let alpha; assume n13: (ordinal(alpha) and (exists u: u in x and rango(u) = alpha))
+          and (forall beta: beta in alpha -> not (exists u: u in x and rango(u) = beta))
+        n14: exists u: u in x and rango(u) = alpha            by part n13
+        n15: forall beta: beta in alpha -> not (exists u: u in x and rango(u) = beta)  by part n13
+        box b16a: let y; assume n16: y in x and rango(y) = alpha
+          n17: y in x                                         by part n16
+          n18: rango(y) = alpha                               by part n16
+          n19a: bien_fundado(x) and y in x                    by both n2, n17
+          n19: bien_fundado(y)                                by apply prop_elemento_bien_fundado(x, y), n19a
+          box b20a: assume n20: exists z: z in y and z in x
+            box b21a: let z; assume n21: z in y and z in x
+              n22: z in y                                     by part n21
+              n23: z in x                                     by part n21
+              n24a: bien_fundado(y) and z in y                by both n19, n22
+              n24: rango(z) in rango(y)                       by apply prop_rango_de_elemento(y, z), n24a
+              n25: rango(z) in alpha                          by rewrite n18, n24
+              n26: rango(z) = rango(z)                        by refl
+              n27: z in x and rango(z) = rango(z)             by both n23, n26
+              n28: exists u: u in x and rango(u) = rango(z)   by witness z for n27
+              n29: rango(z) in alpha -> not (exists u: u in x and rango(u) = rango(z))  by n15(rango(z))
+              n30: false                                      by apply n29, n25, n28
+            n31: false                                        by obtain n20, b21a
+          n32: not (exists z: z in y and z in x)              by intro b20a
+          n33: y in x and not (exists z: z in y and z in x)   by both n17, n32
+          n34: exists y: y in x and not (exists z: z in y and z in x)  by witness y for n33
+        n35: exists y: y in x and not (exists z: z in y and z in x)  by obtain n14, b16a
+      n36: exists y: y in x and not (exists z: z in y and z in x)  by obtain n12, b13a
+    n37: bien_fundado(x) and (exists y: y in x) -> exists y: y in x and not (exists z: z in y and z in x)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,49 @@
+# lema:eleccion-finita-induccion
+# Lema
+theorem lema_eleccion_finita_induccion: forall X: finito(X) -> not empty in X -> exists f: elec(f, X)
+proof
+  n1: elec(empty, empty)                                      by ej_eleccion_vacio
+  n2: exists f: elec(f, empty)                                by witness empty for n1
+  box b3a: assume n3a: not empty in empty
+    n3b: exists f: elec(f, empty)                             by n2
+  n3: not empty in empty -> exists f: elec(f, empty)          by intro b3a
+  box b4a: let Y, b
+    box b4b: assume n4: (finito(Y) and not b in Y) and (not empty in Y -> exists f: elec(f, Y))
+      n5: not b in Y                                          by part n4
+      n6: not empty in Y -> exists f: elec(f, Y)              by part n4
+      box b7a: assume n7: not empty in (Y cup pair(b, b))
+        box b8a: assume n8: empty in Y
+          n9: empty in Y or empty in pair(b, b)               by either n8
+          n10: empty in (Y cup pair(b, b))                    by apply prop_union_elementos(Y, pair(b, b), empty), n9
+          n11: false                                          by apply n7, n10
+        n12: not empty in Y                                   by intro b8a
+        n13: exists f: elec(f, Y)                             by apply n6, n12
+        box b14a: assume n14: b = empty
+          n15: b in pair(b, b)                                by prop_unitario_pertenece(b)
+          n16: b in Y or b in pair(b, b)                      by either n15
+          n17: b in (Y cup pair(b, b))                        by apply prop_union_elementos(Y, pair(b, b), b), n16
+          n18: empty in (Y cup pair(b, b))                    by rewrite n14, n17
+          n19: false                                          by apply n7, n18
+        n20: b != empty                                       by intro b14a
+        n21: exists z: z in b                                 by apply prop_no_vacio(b), n20
+        box b22a: let f; assume n22: elec(f, Y)
+          box b23a: let c; assume n23: c in b
+            n24a: elec(f, Y) and not b in Y                   by both n22, n5
+            n24: (elec(f, Y) and not b in Y) and c in b       by both n24a, n23
+            n25: elec(f cup prod(pair(b, b), pair(c, c)), Y cup pair(b, b))
+                by apply lema_eleccion_extension(f, Y, b, c), n24
+            n26: exists f: elec(f, Y cup pair(b, b))          by witness f cup prod(pair(b, b), pair(c, c)) for n25
+          n27: exists f: elec(f, Y cup pair(b, b))            by obtain n21, b23a
+        n28: exists f: elec(f, Y cup pair(b, b))              by obtain n13, b22a
+      n29: not empty in (Y cup pair(b, b)) -> exists f: elec(f, Y cup pair(b, b))  by intro b7a
+    n30: (finito(Y) and not b in Y) and (not empty in Y -> exists f: elec(f, Y))
+        -> not empty in (Y cup pair(b, b)) -> exists f: elec(f, Y cup pair(b, b))
+        by intro b4b
+  n31: forall Y, b: (finito(Y) and not b in Y) and (not empty in Y -> exists f: elec(f, Y))
+      -> not empty in (Y cup pair(b, b)) -> exists f: elec(f, Y cup pair(b, b))
+      by intro b4a
+  n32a: (not empty in empty -> exists f: elec(f, empty))
+      and (forall Y, b: (finito(Y) and not b in Y) and (not empty in Y -> exists f: elec(f, Y))
+      -> not empty in (Y cup pair(b, b)) -> exists f: elec(f, Y cup pair(b, b)))
+      by both n3, n31
+qed by apply lem_induccion_finitos{x => not empty in x -> exists f: elec(f, x)}, n32a

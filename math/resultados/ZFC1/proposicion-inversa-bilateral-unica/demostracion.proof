@@ -1,0 +1,73 @@
+# prop:inversa-bilateral-unica
+# Proposición
+theorem prop_inversa_bilateral_unica: forall f, A, B, g:
+    ((app(f, A, B) and app(g, B, A)) and comp(g, f) = id(A)) and comp(f, g) = id(B) -> g = inversa(f)
+proof
+  box b1a: let f, A, B, g
+    box b1b: assume n1: ((app(f, A, B) and app(g, B, A)) and comp(g, f) = id(A)) and comp(f, g) = id(B)
+      n2: app(f, A, B)                                        by part n1
+      n3: app(g, B, A)                                        by part n1
+      n4: comp(g, f) = id(A)                                  by part n1
+      n5: comp(f, g) = id(B)                                  by part n1
+      n6: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n7: (fun(g) and dom(g) = B) and im(g) subset A          by apply def app(g, B, A), n3
+      n8: fun(f)                                              by part n6
+      n9: dom(f) = A                                          by part n6
+      n10: fun(g)                                             by part n7
+      n11: dom(g) = B                                         by part n7
+      n12: rel(f) and (forall u, v, w: tuple(u, v) in f and tuple(u, w) in f -> v = w)
+          by apply def fun(f), n8
+      n13: rel(g) and (forall u, v, w: tuple(u, v) in g and tuple(u, w) in g -> v = w)
+          by apply def fun(g), n10
+      n14: forall u, v, w: tuple(u, v) in f and tuple(u, w) in f -> v = w  by part n12
+      n15: forall u, v, w: tuple(u, v) in g and tuple(u, w) in g -> v = w  by part n13
+      n16: rel(g)                                             by part n13
+      n17: rel(inversa(f))                                    by prop_inversa_relacion(f)
+      box b18a: let y, x
+        box b18b: assume n18: tuple(y, x) in g
+          n19: y in dom(g) and x in im(g)                     by apply prop_componentes_dominio_imagen(g, y, x), n18
+          n20: y in dom(g)                                    by part n19
+          n21: y in B                                         by rewrite n11, n20
+          n22: y = y                                          by refl
+          n23: y in B and y = y                               by both n21, n22
+          n24: tuple(y, y) in id(B)                           by apply prop_identidad_par(B, y, y), n23
+          n25: tuple(y, y) in comp(f, g)                      by rewrite n5, n24
+          n26: exists u: tuple(y, u) in g and tuple(u, y) in f
+              by apply prop_composicion_par(f, g, y, y), n25
+          box b27a: let u; assume n27: tuple(y, u) in g and tuple(u, y) in f
+            n28: tuple(y, x) in g and tuple(y, u) in g -> x = u  by n15(y, x, u)
+            n29a: tuple(y, u) in g                            by part n27
+            n29b: tuple(y, x) in g and tuple(y, u) in g       by both n18, n29a
+            n29: x = u                                        by apply n28, n29b
+            n30: tuple(u, y) in f                             by part n27
+            n31: tuple(x, y) in f                             by rewrite n29, n30
+            n32: tuple(y, x) in inversa(f)                    by apply prop_inversa_par(f, x, y), n31
+          n33: tuple(y, x) in inversa(f)                      by obtain n26, b27a
+        box b34a: assume n34: tuple(y, x) in inversa(f)
+          n35: tuple(x, y) in f                               by apply prop_inversa_par(f, x, y), n34
+          n36: x in dom(f) and y in im(f)                     by apply prop_componentes_dominio_imagen(f, x, y), n35
+          n37: x in dom(f)                                    by part n36
+          n38: x in A                                         by rewrite n9, n37
+          n39: x = x                                          by refl
+          n40: x in A and x = x                               by both n38, n39
+          n41: tuple(x, x) in id(A)                           by apply prop_identidad_par(A, x, x), n40
+          n42: tuple(x, x) in comp(g, f)                      by rewrite n4, n41
+          n43: exists u: tuple(x, u) in f and tuple(u, x) in g
+              by apply prop_composicion_par(g, f, x, x), n42
+          box b44a: let u; assume n44: tuple(x, u) in f and tuple(u, x) in g
+            n45: tuple(x, y) in f and tuple(x, u) in f -> y = u  by n14(x, y, u)
+            n46a: tuple(x, u) in f                            by part n44
+            n46b: tuple(x, y) in f and tuple(x, u) in f       by both n35, n46a
+            n46: y = u                                        by apply n45, n46b
+            n47: tuple(u, x) in g                             by part n44
+            n48: tuple(y, x) in g                             by rewrite n46, n47
+          n49: tuple(y, x) in g                               by obtain n43, b44a
+        n50: tuple(y, x) in g <-> tuple(y, x) in inversa(f)   by iff b18b, b34a
+      n51: forall y, x: tuple(y, x) in g <-> tuple(y, x) in inversa(f)  by intro b18a
+      n52a: rel(g) and rel(inversa(f))                        by both n16, n17
+      n52b: (rel(g) and rel(inversa(f))) and (forall y, x: tuple(y, x) in g <-> tuple(y, x) in inversa(f))
+          by both n52a, n51
+      n52: g = inversa(f)                                     by apply teo_relacion_extensional(g, inversa(f)), n52b
+    n53: ((app(f, A, B) and app(g, B, A)) and comp(g, f) = id(A)) and comp(f, g) = id(B) -> g = inversa(f)
+        by intro b1b
+qed by intro b1a

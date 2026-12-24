@@ -1,0 +1,32 @@
+# teo:tipos-iguales
+# Teorema
+theorem teo_tipos_iguales: forall R, A, Q, B: buen_orden(R, A) and buen_orden(Q, B)
+    -> (tipo(A, R) = tipo(B, Q) <-> isomorfos(A, R, B, Q))
+proof
+  box b1a: let R, A, Q, B
+    box b1b: assume n1: buen_orden(R, A) and buen_orden(Q, B)
+      n2: buen_orden(R, A)                                    by part n1
+      n3: buen_orden(Q, B)                                    by part n1
+      n4: isomorfos(A, R, tipo(A, R), pert(tipo(A, R)))       by apply prop_tipo_isomorfo(R, A), n2
+      n5: isomorfos(B, Q, tipo(B, Q), pert(tipo(B, Q)))       by apply prop_tipo_isomorfo(Q, B), n3
+      box b6a: assume n6: tipo(A, R) = tipo(B, Q)
+        n7: isomorfos(A, R, tipo(B, Q), pert(tipo(B, Q)))     by rewrite n6, n4
+        n8: isomorfos(tipo(B, Q), pert(tipo(B, Q)), B, Q)
+            by apply cor_isomorfos_simetrica(B, Q, tipo(B, Q), pert(tipo(B, Q))), n5
+        n9a: isomorfos(A, R, tipo(B, Q), pert(tipo(B, Q))) and isomorfos(tipo(B, Q), pert(tipo(B, Q)), B, Q)
+            by both n7, n8
+        n9: isomorfos(A, R, B, Q)
+            by apply cor_isomorfos_transitiva(A, R, tipo(B, Q), pert(tipo(B, Q)), B, Q), n9a
+      box b10a: assume n10: isomorfos(A, R, B, Q)
+        n11a: isomorfos(A, R, B, Q) and isomorfos(B, Q, tipo(B, Q), pert(tipo(B, Q)))  by both n10, n5
+        n11: isomorfos(A, R, tipo(B, Q), pert(tipo(B, Q)))
+            by apply cor_isomorfos_transitiva(A, R, B, Q, tipo(B, Q), pert(tipo(B, Q))), n11a
+        n12: ordinal(tipo(B, Q))                              by apply prop_tipo_es_ordinal(Q, B), n3
+        n13a: buen_orden(R, A) and ordinal(tipo(B, Q))        by both n2, n12
+        n13: (buen_orden(R, A) and ordinal(tipo(B, Q))) and isomorfos(A, R, tipo(B, Q), pert(tipo(B, Q)))
+            by both n13a, n11
+        n14: tipo(A, R) = tipo(B, Q)                          by apply prop_tipo_caracterizacion(R, A, tipo(B, Q)), n13
+      n15: tipo(A, R) = tipo(B, Q) <-> isomorfos(A, R, B, Q)  by iff b6a, b10a
+    n16: buen_orden(R, A) and buen_orden(Q, B) -> (tipo(A, R) = tipo(B, Q) <-> isomorfos(A, R, B, Q))
+        by intro b1b
+qed by intro b1a

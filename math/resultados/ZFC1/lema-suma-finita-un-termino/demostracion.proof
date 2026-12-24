@@ -1,0 +1,141 @@
+# lema:suma-finita-un-termino
+# Lema
+theorem lema_suma_finita_un_termino: forall A, mas_A, cero_A, s, m:
+    (grupo(A, mas_A, cero_A) and app(s, omega, A)) and m in omega -> forall n: n in omega -> m < n
+    and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+    -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)
+proof
+  box b1a: let A, mas_A, cero_A, s, m
+    box b1b: assume n1: (grupo(A, mas_A, cero_A) and app(s, omega, A)) and m in omega
+      n2: m in omega                                          by part n1
+      n3a: 0 <= m                                             by apply aux_nat_cero(m), n2
+      n3: not m < 0                                           by apply aux_nat_d_nm(m, 0), n2, n3a
+      box b4a: assume n4a: m < 0 and (forall i: i in omega -> i < 0 and i != m -> val(s, i) = cero_A)
+        n4b: m < 0                                            by part n4a
+        n4c: false                                            by apply n3, n4b
+        n4d: suma_fin(A, mas_A, cero_A, s, 0) = val(s, m)     by absurd n4c
+      n4: m < 0 and (forall i: i in omega -> i < 0 and i != m -> val(s, i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A, s, 0) = val(s, m)
+          by intro b4a
+      box b5a: let n
+        box b5b: assume n5: n in omega
+            and (m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+            -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m))
+          n6: n in omega                                      by part n5
+          n7a: grupo(A, mas_A, cero_A) and app(s, omega, A)   by part n1
+          n7b: (grupo(A, mas_A, cero_A) and app(s, omega, A)) and n in omega  by both n7a, n6
+          n7: suma_fin(A, mas_A, cero_A, s, suc(n)) = val(mas_A,
+              tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n)))
+              by apply prop_suma_finita_sucesor(A, mas_A, cero_A, s, n), n7b
+          box b8a: assume n8: m < suc(n)
+              and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+            n9: m < suc(n)                                    by part n8
+            n10: forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A  by part n8
+            n11: m <= n                                       by apply aux_ord_msuc(m, n), n9
+            n12: m < n or m = n                               by apply def <=(m, n), n11
+            n13a: n in omega and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+                by both n6, n10
+            n13: forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A
+                by apply lema_condicion_menor(n, m, s, cero_A), n13a
+            box b14a: assume n14: m < n
+              n15a: m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+                  -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)
+                  by part n5
+              n15b: m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+                  by both n14, n13
+              n15: suma_fin(A, mas_A, cero_A, s, n) = val(s, m)  by apply n15a, n15b
+              n16: n < suc(n)                                 by prop_menor_que_sucesor(n)
+              n17: n != m                                     by apply aux_nat_en(n, m), n6, n14
+              n18: n in omega -> n < suc(n) and n != m -> val(s, n) = cero_A  by n10(n)
+              n19a: n < suc(n) and n != m                     by both n16, n17
+              n19: val(s, n) = cero_A                         by apply n18, n6, n19a
+              n20a: grupo(A, mas_A, cero_A)                   by part n1
+              n20b: app(s, omega, A)                          by part n1
+              n20c: app(s, omega, A) and m in omega           by both n20b, n2
+              n20d: val(s, m) in A                            by apply prop_aplicacion_valor(s, omega, A, m), n20c
+              n20e: val(mas_A, tuple(val(s, m), cero_A)) = val(s, m)
+                  by apply aux_gr_nd(A, mas_A, cero_A, val(s, m)), n20a, n20d
+              n20f: val(mas_A, tuple(val(s, m), val(s, n))) = val(s, m)  by rewrite n19, n20e
+              n20g: val(mas_A, tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n))) = val(s, m)
+                  by rewrite n15, n20f
+              n20: suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)  by rewrite n7, n20g
+            box b21a: assume n21: m = n
+              n22a: n in omega and m = n                      by both n6, n21
+              n22b: (n in omega and m = n)
+                  and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+                  by both n22a, n13
+              n22: forall i: i in omega -> i < n -> val(s, i) = cero_A
+                  by apply lema_condicion_otros(n, m, s, cero_A), n22b
+              n23a: forall n: n in omega -> (forall i: i in omega -> i < n -> val(s, i) = cero_A)
+                  -> suma_fin(A, mas_A, cero_A, s, n) = cero_A
+                  by apply lema_suma_finita_nula(A, mas_A, cero_A, s), n7a
+              n23: suma_fin(A, mas_A, cero_A, s, n) = cero_A  by apply n23a(n), n6, n22
+              n24a: val(s, m) = val(s, m)                     by refl
+              n24: val(s, m) = val(s, n)                      by rewrite n21, n24a
+              n25a: grupo(A, mas_A, cero_A)                   by part n1
+              n25b: app(s, omega, A)                          by part n1
+              n25c: app(s, omega, A) and n in omega           by both n25b, n6
+              n25d: val(s, n) in A                            by apply prop_aplicacion_valor(s, omega, A, n), n25c
+              n25e: val(mas_A, tuple(cero_A, val(s, n))) = val(s, n)
+                  by apply aux_gr_ni(A, mas_A, cero_A, val(s, n)), n25a, n25d
+              n25f: val(mas_A, tuple(cero_A, val(s, n))) = val(s, m)  by rewrite n24, n25e
+              n25g: val(mas_A, tuple(suma_fin(A, mas_A, cero_A, s, n), val(s, n))) = val(s, m)
+                  by rewrite n23, n25f
+              n25: suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)  by rewrite n7, n25g
+            n26: suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)  by cases n12, b14a, b21a
+          n27: m < suc(n) and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+              -> suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)
+              by intro b8a
+        n28: n in omega
+            and (m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+            -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)) -> m < suc(n)
+            and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+            -> suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)
+            by intro b5b
+        box b29a: assume n29a: n in omega
+          box b29b: assume n29b: m < n
+              and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+              -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)
+            n29c: n in omega
+                and (m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+                -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m))
+                by both n29a, n29b
+            n29d: m < suc(n) and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+                -> suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)
+                by apply n28, n29c
+          n29e: (m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+              -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)) -> m < suc(n)
+              and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+              -> suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)
+              by intro b29b
+        n29: n in omega
+            -> (m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+            -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)) -> m < suc(n)
+            and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+            -> suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)
+            by intro b29a
+      n30: forall n: n in omega
+          -> (m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)) -> m < suc(n)
+          and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m)
+          by intro b5a
+      n31a: (m < 0 and (forall i: i in omega -> i < 0 and i != m -> val(s, i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A, s, 0) = val(s, m))
+          and (forall n: n in omega
+          -> (m < n and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)) -> m < suc(n)
+          and (forall i: i in omega -> i < suc(n) and i != m -> val(s, i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A, s, suc(n)) = val(s, m))
+          by both n4, n30
+      n31: forall n: n in omega -> m < n
+          and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)
+          by apply cor_induccion_esquema{x => m < x
+              and (forall i: i in omega -> i < x and i != m -> val(s, i) = cero_A)
+              -> suma_fin(A, mas_A, cero_A, s, x) = val(s, m)}, n31a
+    n32: (grupo(A, mas_A, cero_A) and app(s, omega, A)) and m in omega -> forall n: n in omega -> m < n
+        and (forall i: i in omega -> i < n and i != m -> val(s, i) = cero_A)
+        -> suma_fin(A, mas_A, cero_A, s, n) = val(s, m)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,62 @@
+# lema:konig-coordenada
+# Lema
+theorem lema_konig_coordenada: forall kappa, lambda, F, i: (ordinal(kappa) and cardinal(lambda))
+    and kappa < lambda -> exists! alpha:
+    (ordinal(alpha)
+    and (alpha in lambda and (forall a: a in kappa -> alpha != val(val(F, tuple(a, i)), i))))
+    and (forall beta: beta in alpha
+    -> not (beta in lambda and (forall a: a in kappa -> beta != val(val(F, tuple(a, i)), i))))
+proof
+  box b1a: let kappa, lambda, F, i
+    box b1b: assume n1: (ordinal(kappa) and cardinal(lambda)) and kappa < lambda
+      n2: cardinal(lambda)                                    by part n1
+      n3: ordinal(lambda)                                     by apply prop_cardinal_es_ordinal(lambda), n2
+      box b4a: assume n4a: (ordinal(kappa) and cardinal(lambda)) and kappa < lambda
+        n4b: exists y: y in lambda
+            and (forall a: a in kappa -> y != desc{x => x = val(val(F, tuple(a, i)), i)}(kappa))
+            by apply lema_valor_no_alcanzado{x, y => y = val(val(F, tuple(x, i)), i)}(kappa, kappa,
+                lambda), n4a
+        box b4b: let y; assume n4c: y in lambda
+            and (forall a: a in kappa -> y != desc{x => x = val(val(F, tuple(a, i)), i)}(kappa))
+          n4d: y in lambda                                    by part n4c
+          n4e: forall a: a in kappa -> y != desc{x => x = val(val(F, tuple(a, i)), i)}(kappa)  by part n4c
+          box b4c: let a
+            n4f: a in kappa -> y != val(val(F, tuple(a, i)), i)
+                by rewrite aux_desc_termino(kappa, val(val(F, tuple(a, i)), i)), n4e(a)
+          n4g: forall a: a in kappa -> y != val(val(F, tuple(a, i)), i)  by intro b4c
+          n4h: y in lambda and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i))  by both n4d, n4g
+          n4i: exists y: y in lambda and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i))
+              by witness y for n4h
+        n4j: exists y: y in lambda and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i))
+            by obtain n4b, b4b
+      n4k: (ordinal(kappa) and cardinal(lambda)) and kappa < lambda -> exists y: y in lambda
+          and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i))
+          by intro b4a
+      n4: exists y: y in lambda and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i))
+          by apply n4k, n1
+      box b5a: let y; assume n5: y in lambda and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i))
+        n6: y in lambda                                       by part n5
+        n7a: ordinal(lambda) and y in lambda                  by both n3, n6
+        n7: ordinal(y)                                        by apply lem_elemento_ordinal(lambda, y), n7a
+        n8: ordinal(y) and (y in lambda and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i)))
+            by both n7, n5
+        n9: exists y: ordinal(y)
+            and (y in lambda and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i)))
+            by witness y for n8
+      n10: exists y: ordinal(y)
+          and (y in lambda and (forall a: a in kappa -> y != val(val(F, tuple(a, i)), i)))
+          by obtain n4, b5a
+      n11: exists! alpha:
+          (ordinal(alpha)
+          and (alpha in lambda and (forall a: a in kappa -> alpha != val(val(F, tuple(a, i)), i))))
+          and (forall beta: beta in alpha
+          -> not (beta in lambda and (forall a: a in kappa -> beta != val(val(F, tuple(a, i)), i))))
+          by apply cor_minimo_ordinal_unico{x => x in lambda
+              and (forall a: a in kappa -> x != val(val(F, tuple(a, i)), i))}, n10
+    n12: (ordinal(kappa) and cardinal(lambda)) and kappa < lambda -> exists! alpha:
+        (ordinal(alpha)
+        and (alpha in lambda and (forall a: a in kappa -> alpha != val(val(F, tuple(a, i)), i))))
+        and (forall beta: beta in alpha
+        -> not (beta in lambda and (forall a: a in kappa -> beta != val(val(F, tuple(a, i)), i))))
+        by intro b1b
+qed by intro b1a

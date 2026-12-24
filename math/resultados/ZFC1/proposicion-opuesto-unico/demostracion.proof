@@ -1,0 +1,44 @@
+# prop:opuesto-unico
+# Proposición (Unicidad del opuesto)
+theorem prop_opuesto_unico: forall A, mas_A, cero_A, x: grupo(A, mas_A, cero_A) and x in A -> exists! y:
+    y in A and val(mas_A, tuple(x, y)) = cero_A
+proof
+  box b0: let A, mas_A, cero_A, x
+    box b1_15: assume n1: grupo(A, mas_A, cero_A) and x in A
+      n2: exists y: y in A and val(mas_A, tuple(x, y)) = cero_A
+          by apply prop_grupo_opuesto_existe(A, mas_A, cero_A, x), n1
+      box b3_14: let y; assume n3: y in A and val(mas_A, tuple(x, y)) = cero_A
+        n4: val(mas_A, tuple(x, y)) = cero_A                  by part n3
+        n5a: y in A                                           by part n3
+        n5b: (grupo(A, mas_A, cero_A) and x in A) and y in A    by both n1, n5a
+        n5: val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))
+            by apply prop_grupo_conmutativa(A, mas_A, cero_A, x, y), n5b
+        box b6_11: let w
+          box b6_10: assume n6: w in A and val(mas_A, tuple(x, w)) = cero_A
+            n7: val(mas_A, tuple(x, w)) = cero_A              by part n6
+            n8a: w in A                                       by part n6
+            n8b: (grupo(A, mas_A, cero_A) and x in A) and w in A    by both n1, n8a
+            n8: val(mas_A, tuple(x, w)) = val(mas_A, tuple(w, x))
+                by apply prop_grupo_conmutativa(A, mas_A, cero_A, x, w), n8b
+            n9a: cero_A = val(mas_A, tuple(y, x))             by rewrite n4, n5
+            n9b: val(mas_A, tuple(x, w)) = val(mas_A, tuple(y, x))    by rewrite n7, n9a
+            n9: val(mas_A, tuple(w, x)) = val(mas_A, tuple(y, x))    by rewrite n8, n9b
+            n10a: grupo(A, mas_A, cero_A)                     by part n1
+            n10b: grupo(A, mas_A, cero_A) and w in A          by both n10a, n8a
+            n10c: (grupo(A, mas_A, cero_A) and w in A) and y in A    by both n10b, n5a
+            n10d: x in A                                      by part n1
+            n10e: ((grupo(A, mas_A, cero_A) and w in A) and y in A) and x in A    by both n10c, n10d
+            n10f: (((grupo(A, mas_A, cero_A) and w in A) and y in A) and x in A)
+                and val(mas_A, tuple(w, x)) = val(mas_A, tuple(y, x))
+                by both n10e, n9
+            n10: w = y                                        by apply prop_grupo_cancelativa(A, mas_A, cero_A, w, y, x), n10f
+          n11: w in A and val(mas_A, tuple(x, w)) = cero_A -> w = y    by intro b6_10
+        n12: forall w: w in A and val(mas_A, tuple(x, w)) = cero_A -> w = y    by intro b6_11
+        n13: (y in A and val(mas_A, tuple(x, y)) = cero_A)
+            and (forall w: w in A and val(mas_A, tuple(x, w)) = cero_A -> w = y)
+            by both n3, n12
+        n14: exists! y: y in A and val(mas_A, tuple(x, y)) = cero_A    by witness y for n13
+      n15: exists! y: y in A and val(mas_A, tuple(x, y)) = cero_A    by obtain n2, b3_14
+    n16: grupo(A, mas_A, cero_A) and x in A -> exists! y: y in A and val(mas_A, tuple(x, y)) = cero_A
+        by intro b1_15
+qed by intro b0

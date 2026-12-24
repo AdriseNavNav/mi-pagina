@@ -1,0 +1,55 @@
+# lema:clase-sucesor
+# Lema
+theorem lema_clase_sucesor[M(_)]: (forall x: M(x) -> forall y: y in x -> M(y)) -> forall s: M(s)
+    -> forall y: M(y) -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))
+proof
+  box b1a: assume n1: forall x: M(x) -> forall y: y in x -> M(y)
+    box b2a: let s
+      box b2b: assume n2: M(s)
+        n3: M(s) -> forall z: z in s -> M(z)                  by n1(s)
+        n4: forall z: z in s -> M(z)                          by apply n3, n2
+        box b5a: let y
+          box b5b: assume n5: M(y)
+            n6: M(y) -> forall z: z in y -> M(z)              by n1(y)
+            n7: forall z: z in y -> M(z)                      by apply n6, n5
+            box b8a: assume n8: forall z: M(z) -> (z in s <-> z in y or z = y)
+              box b9a: let z
+                n9: M(z) -> (z in s <-> z in y or z = y)      by n8(z)
+                n10: z in s -> M(z)                           by n4(z)
+                n11: z in y -> M(z)                           by n7(z)
+                box b12a: assume n12: z = y
+                  n13: M(z)                                   by rewrite n12, n5
+                n14: z = y -> M(z)                            by intro b12a
+                n15: z in suc(y) <-> z in y or z = y          by prop_sucesor_elementos(y, z)
+                box b16a: assume n16a: z in s
+                  n16b: M(z)                                  by apply n10, n16a
+                  n16c: z in y or z = y                       by apply n9, n16b, n16a
+                  n16d: z in suc(y)                           by apply n15, n16c
+                box b16b: assume n16e: z in suc(y)
+                  n16f: z in y or z = y                       by apply n15, n16e
+                  box b16c: assume n16g: z in y
+                    n16h: M(z)                                by apply n11, n16g
+                  box b16d: assume n16i: z = y
+                    n16j: M(z)                                by apply n14, n16i
+                  n16k: M(z)                                  by cases n16f, b16c, b16d
+                  n16l: z in s                                by apply n9, n16k, n16f
+                n16: z in s <-> z in suc(y)                   by iff b16a, b16b
+              n17: forall z: z in s <-> z in suc(y)           by intro b9a
+              n18: s = suc(y)                                 by apply cor_igualdad_extensional(s, suc(y)), n17
+            box b19a: assume n19: s = suc(y)
+              box b20a: let z
+                box b20b: assume n20: M(z)
+                  n21: z in suc(y) <-> z in y or z = y        by prop_sucesor_elementos(y, z)
+                  n22: z in s <-> z in y or z = y             by rewrite n19, n21
+                n23: M(z) -> (z in s <-> z in y or z = y)     by intro b20b
+              n24: forall z: M(z) -> (z in s <-> z in y or z = y)  by intro b20a
+            n25: (forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y)  by iff b8a, b19a
+          n26: M(y) -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))  by intro b5b
+        n27: forall y: M(y) -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))
+            by intro b5a
+      n28: M(s) -> forall y: M(y) -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))
+          by intro b2b
+    n29: forall s: M(s) -> forall y: M(y)
+        -> ((forall z: M(z) -> (z in s <-> z in y or z = y)) <-> s = suc(y))
+        by intro b2a
+qed by intro b1a

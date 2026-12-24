@@ -1,0 +1,92 @@
+# lema:funciones-por-inyeccion
+# Lema
+theorem lema_funciones_por_inyeccion: forall g, B, D, A: app(g, B, D) and iny(g)
+    -> dominado(funcs(A, B), funcs(A, D))
+proof
+  box b1a: let g, B, D, A
+    box b1b: assume n1: app(g, B, D) and iny(g)
+      n2: app(g, B, D)                                        by part n1
+      n3: iny(g)                                              by part n1
+      box b4a: let u
+        box b4b: assume n4: u in funcs(A, B)
+          n5: app(u, A, B)                                    by apply prop_conjunto_funciones_elementos(u, A, B), n4
+          n6a: app(u, A, B) and app(g, B, D)                  by both n5, n2
+          n6: app(comp(g, u), A, D)                           by apply prop_composicion_aplicacion(u, A, B, g, D), n6a
+          n7: comp(g, u) in funcs(A, D)                       by apply prop_conjunto_funciones_elementos(comp(g, u), A, D), n6
+        n8: u in funcs(A, B) -> comp(g, u) in funcs(A, D)     by intro b4b
+      n9: forall u: u in funcs(A, B) -> comp(g, u) in funcs(A, D)  by intro b4a
+      box b10a: let u, v
+        box b10b: assume n10: (u in funcs(A, B) and v in funcs(A, B)) and comp(g, u) = comp(g, v)
+          n11: u in funcs(A, B)                               by part n10
+          n12: v in funcs(A, B)                               by part n10
+          n13: comp(g, u) = comp(g, v)                        by part n10
+          n14: app(u, A, B)                                   by apply prop_conjunto_funciones_elementos(u, A, B), n11
+          n15: app(v, A, B)                                   by apply prop_conjunto_funciones_elementos(v, A, B), n12
+          box b16a: let a
+            box b16b: assume n16: a in A
+              n17a: app(u, A, B) and app(g, B, D)             by both n14, n2
+              n17b: (app(u, A, B) and app(g, B, D)) and a in A  by both n17a, n16
+              n17: val(comp(g, u), a) = val(g, val(u, a))
+                  by apply lema_composicion_valor_aplicacion(u, A, B, g, D, a), n17b
+              n18a: app(v, A, B) and app(g, B, D)             by both n15, n2
+              n18b: (app(v, A, B) and app(g, B, D)) and a in A  by both n18a, n16
+              n18: val(comp(g, v), a) = val(g, val(v, a))
+                  by apply lema_composicion_valor_aplicacion(v, A, B, g, D, a), n18b
+              n19a: val(comp(g, u), a) = val(g, val(v, a))    by rewrite n13, n18
+              n19: val(g, val(u, a)) = val(g, val(v, a))      by rewrite n17, n19a
+              n20a: app(u, A, B) and a in A                   by both n14, n16
+              n20: val(u, a) in B                             by apply prop_aplicacion_valor(u, A, B, a), n20a
+              n21a: app(v, A, B) and a in A                   by both n15, n16
+              n21: val(v, a) in B                             by apply prop_aplicacion_valor(v, A, B, a), n21a
+              n22a: (app(g, B, D) and iny(g)) and val(u, a) in B  by both n1, n20
+              n22b: ((app(g, B, D) and iny(g)) and val(u, a) in B) and val(v, a) in B  by both n22a, n21
+              n22: (((app(g, B, D) and iny(g)) and val(u, a) in B) and val(v, a) in B)
+                  and val(g, val(u, a)) = val(g, val(v, a))
+                  by both n22b, n19
+              n23: val(u, a) = val(v, a)
+                  by apply lema_inyectiva_cancela(g, B, D, val(u, a), val(v, a)), n22
+            n24: a in A -> val(u, a) = val(v, a)              by intro b16b
+          n25: forall a: a in A -> val(u, a) = val(v, a)      by intro b16a
+          n26a: app(u, A, B) and app(v, A, B)                 by both n14, n15
+          n26b: (app(u, A, B) and app(v, A, B)) and (forall a: a in A -> val(u, a) = val(v, a))
+              by both n26a, n25
+          n26: u = v                                          by apply lema_aplicacion_extensional(u, A, B, v, B), n26b
+        n27: (u in funcs(A, B) and v in funcs(A, B)) and comp(g, u) = comp(g, v) -> u = v  by intro b10b
+      n28: forall u, v: (u in funcs(A, B) and v in funcs(A, B)) and comp(g, u) = comp(g, v) -> u = v
+          by intro b10a
+      box b29a: assume n29a: (forall u: u in funcs(A, B) -> comp(g, u) in funcs(A, D))
+          and (forall u, v: (u in funcs(A, B) and v in funcs(A, B)) and comp(g, u) = comp(g, v) -> u = v)
+        box b29b: let x
+          n29b: x in funcs(A, B) -> desc{x' => x' = comp(g, x)}(g) in funcs(A, D)
+              by rewrite aux_desc_termino(g, comp(g, x)), n9(x)
+        n29c: forall x: x in funcs(A, B) -> desc{x' => x' = comp(g, x)}(g) in funcs(A, D)  by intro b29b
+        box b29c: let x
+          box b29d: let z
+            n29d: (x in funcs(A, B) and z in funcs(A, B)) and desc{x' => x' = comp(g, x)}(g) = comp(g, z)
+                -> x = z
+                by rewrite aux_desc_termino(g, comp(g, x)), n28(x, z)
+            n29e: (x in funcs(A, B) and z in funcs(A, B))
+                and desc{x' => x' = comp(g, x)}(g) = desc{x => x = comp(g, z)}(g) -> x = z
+                by rewrite aux_desc_termino(g, comp(g, z)), n29d
+          n29f: forall z: (x in funcs(A, B) and z in funcs(A, B))
+              and desc{x' => x' = comp(g, x)}(g) = desc{x => x = comp(g, z)}(g) -> x = z
+              by intro b29d
+        n29g: forall x, z: (x in funcs(A, B) and z in funcs(A, B))
+            and desc{x' => x' = comp(g, x)}(g) = desc{x' => x' = comp(g, z)}(g) -> x = z
+            by intro b29c
+        n29h: (forall x: x in funcs(A, B) -> desc{x' => x' = comp(g, x)}(g) in funcs(A, D))
+            and (forall x, z: (x in funcs(A, B) and z in funcs(A, B))
+            and desc{x' => x' = comp(g, x)}(g) = desc{x' => x' = comp(g, z)}(g) -> x = z)
+            by both n29c, n29g
+        n29i: dominado(funcs(A, B), funcs(A, D))
+            by apply lema_inyeccion_explicita{x, y => y = comp(g, x)}(g, funcs(A, B), funcs(A, D)), n29h
+      n29j: (forall u: u in funcs(A, B) -> comp(g, u) in funcs(A, D))
+          and (forall u, v: (u in funcs(A, B) and v in funcs(A, B)) and comp(g, u) = comp(g, v) -> u = v)
+          -> dominado(funcs(A, B), funcs(A, D))
+          by intro b29a
+      n29k: (forall u: u in funcs(A, B) -> comp(g, u) in funcs(A, D))
+          and (forall u, v: (u in funcs(A, B) and v in funcs(A, B)) and comp(g, u) = comp(g, v) -> u = v)
+          by both n9, n28
+      n29: dominado(funcs(A, B), funcs(A, D))                 by apply n29j, n29k
+    n30: app(g, B, D) and iny(g) -> dominado(funcs(A, B), funcs(A, D))  by intro b1b
+qed by intro b1a

@@ -1,0 +1,93 @@
+# lema:recursion-bf-coinciden
+# Lema
+theorem lema_recursion_bf_coinciden[T(_, _, _)]: forall c, R, A, D, h, E, k:
+    (((bien_fundada(R, A) and (D subset A and (forall a: a in D -> pred(A, a, R) subset D)))
+    and ((fun(h) and dom(h) = D)
+    and (forall a: a in D -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))))
+    and (E subset A and (forall a: a in E -> pred(A, a, R) subset E)))
+    and ((fun(k) and dom(k) = E)
+    and (forall a: a in E -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c))) -> forall x:
+    x in A -> x in D and x in E -> val(h, x) = val(k, x)
+proof
+  box b1a: let c, R, A, D, h, E, k
+    box b1b: assume n1:
+        (((bien_fundada(R, A) and (D subset A and (forall a: a in D -> pred(A, a, R) subset D)))
+        and ((fun(h) and dom(h) = D)
+        and (forall a: a in D -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))))
+        and (E subset A and (forall a: a in E -> pred(A, a, R) subset E)))
+        and ((fun(k) and dom(k) = E)
+        and (forall a: a in E -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c)))
+      n2: bien_fundada(R, A)                                  by part n1
+      n3: forall a: a in D -> pred(A, a, R) subset D          by part n1
+      n4: forall a: a in E -> pred(A, a, R) subset E          by part n1
+      n5: fun(h)                                              by part n1
+      n6: dom(h) = D                                          by part n1
+      n7: forall a: a in D -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c)  by part n1
+      n8: fun(k)                                              by part n1
+      n9: dom(k) = E                                          by part n1
+      n10: forall a: a in E -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c)  by part n1
+      box b11a: let x
+        box b11b: assume n11: x in A
+            and (forall y: y in A and tuple(y, x) in R -> y in D and y in E -> val(h, y) = val(k, y))
+          n12: forall y: y in A and tuple(y, x) in R -> y in D and y in E -> val(h, y) = val(k, y)
+              by part n11
+          box b13a: assume n13: x in D and x in E
+            n14: x in D                                       by part n13
+            n15: x in E                                       by part n13
+            n16: x in D -> pred(A, x, R) subset D             by n3(x)
+            n17: pred(A, x, R) subset D                       by apply n16, n14
+            n18: x in E -> pred(A, x, R) subset E             by n4(x)
+            n19: pred(A, x, R) subset E                       by apply n18, n15
+            box b20a: let y
+              box b20b: assume n20: y in pred(A, x, R)
+                n21: y in A and tuple(y, x) in R              by apply prop_segmento_inicial_elementos(A, x, R, y), n20
+                n22a: pred(A, x, R) subset D and y in pred(A, x, R)  by both n17, n20
+                n22: y in D                                   by apply lema_elemento_de_contenido(pred(A, x, R), D, y), n22a
+                n23a: pred(A, x, R) subset E and y in pred(A, x, R)  by both n19, n20
+                n23: y in E                                   by apply lema_elemento_de_contenido(pred(A, x, R), E, y), n23a
+                n24: y in A and tuple(y, x) in R -> y in D and y in E -> val(h, y) = val(k, y)  by n12(y)
+                n25a: y in D and y in E                       by both n22, n23
+                n25: val(h, y) = val(k, y)                    by apply n24, n21, n25a
+              n26: y in pred(A, x, R) -> val(h, y) = val(k, y)  by intro b20b
+            n27: forall y: y in pred(A, x, R) -> val(h, y) = val(k, y)  by intro b20a
+            n28: pred(A, x, R) subset dom(h)                  by rewrite n6, n17
+            n29: pred(A, x, R) subset dom(k)                  by rewrite n9, n19
+            n30a: fun(h) and fun(k)                           by both n5, n8
+            n30b: (fun(h) and fun(k)) and pred(A, x, R) subset dom(h)  by both n30a, n28
+            n30c: ((fun(h) and fun(k)) and pred(A, x, R) subset dom(h)) and pred(A, x, R) subset dom(k)
+                by both n30b, n29
+            n30: (((fun(h) and fun(k)) and pred(A, x, R) subset dom(h)) and pred(A, x, R) subset dom(k))
+                and (forall y: y in pred(A, x, R) -> val(h, y) = val(k, y))
+                by both n30c, n27
+            n31: restr(h, pred(A, x, R)) = restr(k, pred(A, x, R))
+                by apply lema_restricciones_iguales(h, k, pred(A, x, R)), n30
+            n32: x in D -> val(h, x) = desc{x' => T(x, restr(h, pred(A, x, R)), x')}(c)  by n7(x)
+            n33: val(h, x) = desc{x' => T(x, restr(h, pred(A, x, R)), x')}(c)  by apply n32, n14
+            n34: x in E -> val(k, x) = desc{x' => T(x, restr(k, pred(A, x, R)), x')}(c)  by n10(x)
+            n35: val(k, x) = desc{x' => T(x, restr(k, pred(A, x, R)), x')}(c)  by apply n34, n15
+            n36a: val(h, x) = desc{x' => T(x, restr(k, pred(A, x, R)), x')}(c)  by rewrite n31, n33
+            n36: val(h, x) = val(k, x)                        by rewrite n35, n36a
+          n37: x in D and x in E -> val(h, x) = val(k, x)     by intro b13a
+        n38: x in A and (forall y: y in A and tuple(y, x) in R -> y in D and y in E
+            -> val(h, y) = val(k, y)) -> x in D and x in E -> val(h, x) = val(k, x)
+            by intro b11b
+      n39: forall x: x in A
+          and (forall y: y in A and tuple(y, x) in R -> y in D and y in E -> val(h, y) = val(k, y))
+          -> x in D and x in E -> val(h, x) = val(k, x)
+          by intro b11a
+      n40a: bien_fundada(R, A)
+          and (forall x: x in A
+          and (forall y: y in A and tuple(y, x) in R -> y in D and y in E -> val(h, y) = val(k, y))
+          -> x in D and x in E -> val(h, x) = val(k, x))
+          by both n2, n39
+      n40: forall x: x in A -> x in D and x in E -> val(h, x) = val(k, x)
+          by apply teo_induccion_bien_fundada{x => x in D and x in E -> val(h, x) = val(k, x)}(R, A), n40a
+    n41: (((bien_fundada(R, A) and (D subset A and (forall a: a in D -> pred(A, a, R) subset D)))
+        and ((fun(h) and dom(h) = D)
+        and (forall a: a in D -> val(h, a) = desc{x => T(a, restr(h, pred(A, a, R)), x)}(c))))
+        and (E subset A and (forall a: a in E -> pred(A, a, R) subset E)))
+        and ((fun(k) and dom(k) = E)
+        and (forall a: a in E -> val(k, a) = desc{x => T(a, restr(k, pred(A, a, R)), x)}(c))) -> forall x:
+        x in A -> x in D and x in E -> val(h, x) = val(k, x)
+        by intro b1b
+qed by intro b1a

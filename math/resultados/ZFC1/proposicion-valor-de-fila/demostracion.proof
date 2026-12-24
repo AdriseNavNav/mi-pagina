@@ -1,0 +1,62 @@
+# prop:valor-de-fila
+# Proposición
+theorem prop_valor_de_fila: forall G, z, n:
+    filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+    -> (z in valn(G, nom_fila(n)) <-> exists p: p in G and tuple(tuple(n, z), 1) in p)
+proof
+  box b1a: let G, z, n
+    box b1b: assume n1: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+      n2: empty in G
+          by apply lema_filtro_vacia(G, fun_fin(prod(omega, omega)),
+              ord_inv(fun_fin(prod(omega, omega)))), n1
+      box b3a: assume n3: z in valn(G, nom_fila(n))
+        n4: exists u, p: (p in G and tuple(u, p) in nom_fila(n)) and z = valn(G, u)
+            by apply prop_valor_nombre_elementos(z, G, nom_fila(n)), n3
+        box b5a: let u, p; assume n5: (p in G and tuple(u, p) in nom_fila(n)) and z = valn(G, u)
+          n6: tuple(u, p) in nom_fila(n)                      by part n5
+          n7: z = valn(G, u)                                  by part n5
+          n8: p in fun_fin(prod(omega, omega)) and (exists m: u = nomc(m) and tuple(tuple(n, m), 1) in p)
+              by apply lema_par_en_nombre_de_fila(u, p, n), n6
+          n9: exists m: u = nomc(m) and tuple(tuple(n, m), 1) in p  by part n8
+          box b10a: let m; assume n10: u = nomc(m) and tuple(tuple(n, m), 1) in p
+            n11: u = nomc(m)                                  by part n10
+            n12: tuple(tuple(n, m), 1) in p                   by part n10
+            n13: valn(G, nomc(m)) = m                         by apply prop_valor_nombre_canonico(G, m), n2
+            n14a: valn(G, u) = m                              by rewrite n11, n13
+            n14: z = m                                        by rewrite n7, n14a
+            n15: tuple(tuple(n, z), 1) in p                   by rewrite n14, n12
+            n16a: p in G                                      by part n5
+            n16: p in G and tuple(tuple(n, z), 1) in p        by both n16a, n15
+            n17: exists p: p in G and tuple(tuple(n, z), 1) in p  by witness p for n16
+          n18: exists p: p in G and tuple(tuple(n, z), 1) in p  by obtain n9, b10a
+        n19: exists p: p in G and tuple(tuple(n, z), 1) in p  by obtain n4, b5a
+      box b20a: assume n20: exists p: p in G and tuple(tuple(n, z), 1) in p
+        box b21a: let p; assume n21: p in G and tuple(tuple(n, z), 1) in p
+          n22: p in G                                         by part n21
+          n23: tuple(tuple(n, z), 1) in p                     by part n21
+          n24: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega)))) and p in G
+              by both n1, n22
+          n25: p in fun_fin(prod(omega, omega))
+              by apply lema_filtro_contenido(G, fun_fin(prod(omega, omega)),
+                  ord_inv(fun_fin(prod(omega, omega))), p), n24
+          n26: nomc(z) = nomc(z)                              by refl
+          n27: nomc(z) = nomc(z) and tuple(tuple(n, z), 1) in p  by both n26, n23
+          n28: exists m: nomc(z) = nomc(m) and tuple(tuple(n, m), 1) in p  by witness z for n27
+          n29: p in fun_fin(prod(omega, omega))
+              and (exists m: nomc(z) = nomc(m) and tuple(tuple(n, m), 1) in p)
+              by both n25, n28
+          n30: tuple(nomc(z), p) in nom_fila(n)               by apply lema_par_en_nombre_de_fila(nomc(z), p, n), n29
+          n31: valn(G, nomc(z)) = z                           by apply prop_valor_nombre_canonico(G, z), n2
+          n32a: z = z                                         by refl
+          n32: z = valn(G, nomc(z))                           by rewrite n31, n32a
+          n33a: p in G and tuple(nomc(z), p) in nom_fila(n)   by both n22, n30
+          n33: (p in G and tuple(nomc(z), p) in nom_fila(n)) and z = valn(G, nomc(z))  by both n33a, n32
+          n34: exists u, p: (p in G and tuple(u, p) in nom_fila(n)) and z = valn(G, u)
+              by witness nomc(z), p for n33
+          n35: z in valn(G, nom_fila(n))                      by apply prop_valor_nombre_elementos(z, G, nom_fila(n)), n34
+        n36: z in valn(G, nom_fila(n))                        by obtain n20, b21a
+      n37: z in valn(G, nom_fila(n)) <-> exists p: p in G and tuple(tuple(n, z), 1) in p  by iff b3a, b20a
+    n38: filtro_cond(G, fun_fin(prod(omega, omega)), ord_inv(fun_fin(prod(omega, omega))))
+        -> (z in valn(G, nom_fila(n)) <-> exists p: p in G and tuple(tuple(n, z), 1) in p)
+        by intro b1b
+qed by intro b1a

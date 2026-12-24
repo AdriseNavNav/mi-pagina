@@ -1,0 +1,133 @@
+# lema:satisface-elementos-transitivos
+# Lema
+theorem lema_satisface_elementos_transitivos: forall A, s, x: (trans(A) and s in finseq(A)) and x in A
+    -> (satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x)) <-> forall x':
+    x' in x -> trans(x'))
+proof
+  box b1a: let A, s, x
+    box b1b: assume n1: (trans(A) and s in finseq(A)) and x in A
+      n2: trans(A)                                            by part n1
+      n3: s in finseq(A)                                      by part n1
+      n4: x in A                                              by part n1
+      n5a: s in finseq(A) and x in A                          by both n3, n4
+      n5: anadir(s, x) in finseq(A)                           by apply prop_anadir_sucesion(s, A, x), n5a
+      n6: 0 in omega                                          by prop_cero_en_omega
+      n7: 1 in omega                                          by prop_uno_en_omega
+      n8: cod_trans in niv(omega)                             by prop_codigo_transitivo_hereditario
+      n9a: 0 in omega and 1 in omega                          by both n6, n7
+      n9: cod_per(0, 1) in niv(omega)                         by apply prop_codigo_pertenencia_hereditario(0, 1), n9a
+      n10a: cod_per(0, 1) in niv(omega) and cod_trans in niv(omega)  by both n9, n8
+      n10: cod_imp(cod_per(0, 1), cod_trans) in niv(omega)
+          by apply prop_codigo_implicacion_hereditario(cod_per(0, 1), cod_trans), n10a
+      n11a: cod_imp(cod_per(0, 1), cod_trans) in niv(omega) and anadir(s, x) in finseq(A)  by both n10, n5
+      n11: satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x)) <-> forall y:
+          y in A -> satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+          by apply prop_satisface_universal(cod_imp(cod_per(0, 1), cod_trans), anadir(s, x), A, pert(A)),
+              n11a
+      box b12a: let y
+        box b12b: assume n12: y in A
+          n13a: anadir(s, x) in finseq(A) and y in A          by both n5, n12
+          n13: anadir(anadir(s, x), y) in finseq(A)           by apply prop_anadir_sucesion(anadir(s, x), A, y), n13a
+          n14a: (cod_per(0, 1) in niv(omega) and cod_trans in niv(omega))
+              and anadir(anadir(s, x), y) in finseq(A)
+              by both n10a, n13
+          n14: satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+              <-> satisface(A, pert(A), cod_per(0, 1), anadir(anadir(s, x), y))
+              -> satisface(A, pert(A), cod_trans, anadir(anadir(s, x), y))
+              by apply prop_satisface_implicacion(cod_per(0, 1), cod_trans, anadir(anadir(s, x), y), A,
+                  pert(A)), n14a
+          n15a: trans(A) and anadir(s, x) in finseq(A)        by both n2, n5
+          n15b: (trans(A) and anadir(s, x) in finseq(A)) and y in A  by both n15a, n12
+          n15: satisface(A, pert(A), cod_trans, anadir(anadir(s, x), y)) <-> trans(y)
+              by apply prop_satisface_transitivo(A, anadir(s, x), y), n15b
+          n16a: (0 in omega and 1 in omega) and anadir(anadir(s, x), y) in finseq(A)  by both n9a, n13
+          n16: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(s, x), y))
+              <-> tuple(valv(anadir(anadir(s, x), y), 0), valv(anadir(anadir(s, x), y), 1)) in pert(A)
+              by apply prop_satisface_pertenencia(0, 1, anadir(anadir(s, x), y), A, pert(A)), n16a
+          n17: valv(anadir(anadir(s, x), y), 0) = y
+              by apply prop_valor_variable_cero(anadir(s, x), A, y), n13a
+          n18a: (s in finseq(A) and x in A) and y in A        by both n5a, n12
+          n18: 1 in dom(anadir(anadir(s, x), y)) and valv(anadir(anadir(s, x), y), 1) = x
+              by apply lema_valor_penultima(s, A, x, y), n18a
+          n19: valv(anadir(anadir(s, x), y), 1) = x           by part n18
+          n20a: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(s, x), y))
+              <-> tuple(y, valv(anadir(anadir(s, x), y), 1)) in pert(A)
+              by rewrite n17, n16
+          n20: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(s, x), y)) <-> tuple(y, x) in pert(A)
+              by rewrite n19, n20a
+          n21: tuple(y, x) in pert(A) <-> (y in A and x in A) and y in x  by prop_pertenencia_par(y, x, A)
+          box b22a: assume n22a:
+              satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+            box b22b: assume n22b: y in x
+              n22c: y in A and x in A                         by both n12, n4
+              n22d: (y in A and x in A) and y in x            by both n22c, n22b
+              n22e: tuple(y, x) in pert(A)                    by apply n21, n22d
+              n22f: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(s, x), y))  by apply n20, n22e
+              n22g: satisface(A, pert(A), cod_trans, anadir(anadir(s, x), y))  by apply n14, n22a, n22f
+              n22h: trans(y)                                  by apply n15, n22g
+            n22i: y in x -> trans(y)                          by intro b22b
+          box b22c: assume n22j: y in x -> trans(y)
+            box b22d: assume n22k: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(s, x), y))
+              n22l: tuple(y, x) in pert(A)                    by apply n20, n22k
+              n22m: (y in A and x in A) and y in x            by apply n21, n22l
+              n22n: y in x                                    by part n22m
+              n22o: trans(y)                                  by apply n22j, n22n
+              n22p: satisface(A, pert(A), cod_trans, anadir(anadir(s, x), y))  by apply n15, n22o
+            n22q: satisface(A, pert(A), cod_per(0, 1), anadir(anadir(s, x), y))
+                -> satisface(A, pert(A), cod_trans, anadir(anadir(s, x), y))
+                by intro b22d
+            n22r: satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+                by apply n14, n22q
+          n22: satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+              <-> y in x -> trans(y)
+              by iff b22a, b22c
+        n23: y in A -> (satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+            <-> y in x -> trans(y))
+            by intro b12b
+      n24: forall y: y in A
+          -> (satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y)) <-> y in x
+          -> trans(y))
+          by intro b12a
+      box b25a: assume n25: satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x))
+        n26: forall y: y in A
+            -> satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+            by apply n11, n25
+        box b27a: let y
+          box b27b: assume n27: y in x
+            n28a: trans(A) and x in A                         by both n2, n4
+            n28b: (trans(A) and x in A) and y in x            by both n28a, n27
+            n28: y in A                                       by apply lema_transitivo_elemento(A, x, y), n28b
+            n29: y in A -> satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+                by n26(y)
+            n30: y in A -> (satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans),
+                anadir(anadir(s, x), y)) <-> y in x -> trans(y))
+                by n24(y)
+            n31a: satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+                by apply n29, n28
+            n31: trans(y)                                     by apply n30, n28, n31a, n27
+          n32: y in x -> trans(y)                             by intro b27b
+        n33: forall y: y in x -> trans(y)                     by intro b27a
+      box b34a: assume n34: forall y: y in x -> trans(y)
+        box b35a: let y
+          n35: y in x -> trans(y)                             by n34(y)
+          n36: y in A -> (satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans),
+              anadir(anadir(s, x), y)) <-> y in x -> trans(y))
+              by n24(y)
+          box b37a: assume n37a: y in A
+            n37b: satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+                by apply n36, n37a, n35
+          n37: y in A -> satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+              by intro b37a
+        n38: forall y: y in A
+            -> satisface(A, pert(A), cod_imp(cod_per(0, 1), cod_trans), anadir(anadir(s, x), y))
+            by intro b35a
+        n39: satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x))
+            by apply n11, n38
+      n40: satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x)) <-> forall y:
+          y in x -> trans(y)
+          by iff b25a, b34a
+    n41: (trans(A) and s in finseq(A)) and x in A
+        -> (satisface(A, pert(A), cod_un(cod_imp(cod_per(0, 1), cod_trans)), anadir(s, x)) <-> forall y:
+        y in x -> trans(y))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,63 @@
+# lema:union-de-funciones-acordes
+# Lema
+theorem lema_union_de_funciones_acordes: forall p, q: (fun(p) and fun(q))
+    and (forall i, k, l: tuple(i, k) in p and tuple(i, l) in q -> k = l) -> fun(p cup q)
+proof
+  box b1a: let p, q
+    box b1b: assume n1: (fun(p) and fun(q))
+        and (forall i, k, l: tuple(i, k) in p and tuple(i, l) in q -> k = l)
+      n2: fun(p)                                              by part n1
+      n3: fun(q)                                              by part n1
+      n4: forall i, k, l: tuple(i, k) in p and tuple(i, l) in q -> k = l  by part n1
+      n5: rel(p) and (forall a, b, c: tuple(a, b) in p and tuple(a, c) in p -> b = c)
+          by apply def fun(p), n2
+      n6: rel(q) and (forall a, b, c: tuple(a, b) in q and tuple(a, c) in q -> b = c)
+          by apply def fun(q), n3
+      n7: rel(p)                                              by part n5
+      n8: rel(q)                                              by part n6
+      n9a: rel(p) and rel(q)                                  by both n7, n8
+      n9: rel(p cup q)                                        by apply prop_union_relaciones(p, q), n9a
+      n10: forall a, b, c: tuple(a, b) in p and tuple(a, c) in p -> b = c  by part n5
+      n11: forall a, b, c: tuple(a, b) in q and tuple(a, c) in q -> b = c  by part n6
+      box b12a: let a, b, c
+        box b12b: assume n12: tuple(a, b) in (p cup q) and tuple(a, c) in (p cup q)
+          n13: tuple(a, b) in (p cup q)                       by part n12
+          n14: tuple(a, c) in (p cup q)                       by part n12
+          n15: tuple(a, b) in p or tuple(a, b) in q           by apply prop_union_elementos(p, q, tuple(a, b)), n13
+          n16: tuple(a, c) in p or tuple(a, c) in q           by apply prop_union_elementos(p, q, tuple(a, c)), n14
+          n17: tuple(a, b) in p and tuple(a, c) in p -> b = c  by n10(a, b, c)
+          n18: tuple(a, b) in q and tuple(a, c) in q -> b = c  by n11(a, b, c)
+          n19: tuple(a, b) in p and tuple(a, c) in q -> b = c  by n4(a, b, c)
+          n20: tuple(a, c) in p and tuple(a, b) in q -> c = b  by n4(a, c, b)
+          box b21a: assume n21: c = b
+            n22a: b = b                                       by refl
+            n22: b = c                                        by rewrite n21, n22a
+          n23: c = b -> b = c                                 by intro b21a
+          box b24a: assume n24a: tuple(a, b) in p
+            box b24b: assume n24b: tuple(a, c) in p
+              n24c: tuple(a, b) in p and tuple(a, c) in p     by both n24a, n24b
+              n24d: b = c                                     by apply n17, n24c
+            box b24c: assume n24e: tuple(a, c) in q
+              n24f: tuple(a, b) in p and tuple(a, c) in q     by both n24a, n24e
+              n24g: b = c                                     by apply n19, n24f
+            n24h: b = c                                       by cases n16, b24b, b24c
+          box b24d: assume n24i: tuple(a, b) in q
+            box b24e: assume n24j: tuple(a, c) in p
+              n24k: tuple(a, c) in p and tuple(a, b) in q     by both n24j, n24i
+              n24l: c = b                                     by apply n20, n24k
+              n24m: c = c                                     by refl
+              n24n: b = c                                     by rewrite n24l, n24m
+            box b24f: assume n24o: tuple(a, c) in q
+              n24p: tuple(a, b) in q and tuple(a, c) in q     by both n24i, n24o
+              n24q: b = c                                     by apply n18, n24p
+            n24r: b = c                                       by cases n16, b24e, b24f
+          n24: b = c                                          by cases n15, b24a, b24d
+        n25: tuple(a, b) in (p cup q) and tuple(a, c) in (p cup q) -> b = c  by intro b12b
+      n26: forall a, b, c: tuple(a, b) in (p cup q) and tuple(a, c) in (p cup q) -> b = c  by intro b12a
+      n27: rel(p cup q) and (forall a, b, c: tuple(a, b) in (p cup q) and tuple(a, c) in (p cup q) -> b = c)
+          by both n9, n26
+      n28: fun(p cup q)                                       by apply def fun(p cup q), n27
+    n29: (fun(p) and fun(q)) and (forall i, k, l: tuple(i, k) in p and tuple(i, l) in q -> k = l)
+        -> fun(p cup q)
+        by intro b1b
+qed by intro b1a

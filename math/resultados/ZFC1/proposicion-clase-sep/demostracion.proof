@@ -1,0 +1,25 @@
+# prop:clase-sep
+# Proposición
+theorem prop_clase_sep[P(_, _), M(_)]: (forall a: M(a) -> M(sep{x => P(x, a)}(a))) -> forall a: M(a)
+    -> exists b: M(b) and (forall x: M(x) -> (x in b <-> x in a and P(x, a)))
+proof
+  box b1a: assume n1: forall a: M(a) -> M(sep{x => P(x, a)}(a))
+    box b2a: let a
+      box b2b: assume n2: M(a)
+        n3: M(a) -> M(sep{x => P(x, a)}(a))                   by n1(a)
+        n4: M(sep{x => P(x, a)}(a))                           by apply n3, n2
+        box b5a: let x
+          box b5b: assume n5: M(x)
+            n6: x in sep{x => P(x, a)}(a) <-> x in a and P(x, a)
+                by prop_separacion_elementos{x => P(x, a)}(a, x)
+          n7: M(x) -> (x in sep{x => P(x, a)}(a) <-> x in a and P(x, a))  by intro b5b
+        n8: forall x: M(x) -> (x in sep{x' => P(x', a)}(a) <-> x in a and P(x, a))  by intro b5a
+        n9: M(sep{x => P(x, a)}(a))
+            and (forall x: M(x) -> (x in sep{x' => P(x', a)}(a) <-> x in a and P(x, a)))
+            by both n4, n8
+        n10: exists b: M(b) and (forall x: M(x) -> (x in b <-> x in a and P(x, a)))
+            by witness sep{x => P(x, a)}(a) for n9
+      n11: M(a) -> exists b: M(b) and (forall x: M(x) -> (x in b <-> x in a and P(x, a)))  by intro b2b
+    n12: forall a: M(a) -> exists b: M(b) and (forall x: M(x) -> (x in b <-> x in a and P(x, a)))
+        by intro b2a
+qed by intro b1a

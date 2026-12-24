@@ -1,0 +1,50 @@
+# lema:forma-normal-exponentes-menores
+# Lema
+theorem lema_forma_normal_exponentes_menores: forall gamma, m, rho, b, k, delta:
+    ((((ordinal(gamma) and 1 < gamma) and m in omega) and for_nor(gamma, rho, m, b, k))
+    and ordinal(delta)) and rho < pot_ord(gamma, delta) -> forall i: i in m -> val(b, i) < delta
+proof
+  box b1a: let gamma, m, rho, b, k, delta
+    box b1b: assume n1:
+        ((((ordinal(gamma) and 1 < gamma) and m in omega) and for_nor(gamma, rho, m, b, k))
+        and ordinal(delta)) and rho < pot_ord(gamma, delta)
+      n2: ordinal(gamma) and 1 < gamma                        by part n1
+      n3: m in omega                                          by part n1
+      n4: for_nor(gamma, rho, m, b, k)                        by part n1
+      n5: ordinal(delta)                                      by part n1
+      n6: rho < pot_ord(gamma, delta)                         by part n1
+      n7: ordinal(gamma)                                      by part n1
+      n8: forall m: m in omega -> forall alpha, b, k: for_nor(gamma, alpha, m, b, k) -> forall i: i in m
+          -> pot_ord(gamma, val(b, i)) <= alpha
+          by apply lema_forma_normal_exponentes(gamma), n2
+      n9: m in omega -> forall alpha, b, k: for_nor(gamma, alpha, m, b, k) -> forall i: i in m
+          -> pot_ord(gamma, val(b, i)) <= alpha
+          by n8(m)
+      n10: forall alpha, b, k: for_nor(gamma, alpha, m, b, k) -> forall i: i in m
+          -> pot_ord(gamma, val(b, i)) <= alpha
+          by apply n9, n3
+      n11: for_nor(gamma, rho, m, b, k) -> forall i: i in m -> pot_ord(gamma, val(b, i)) <= rho
+          by n10(rho, b, k)
+      n12: forall i: i in m -> pot_ord(gamma, val(b, i)) <= rho  by apply n11, n4
+      box b13a: let i
+        box b13b: assume n13: i in m
+          n14: i in m -> pot_ord(gamma, val(b, i)) <= rho     by n12(i)
+          n15: pot_ord(gamma, val(b, i)) <= rho               by apply n14, n13
+          n16a: for_nor(gamma, rho, m, b, k) and i in m       by both n4, n13
+          n16: ordinal(val(b, i))
+              by apply lema_forma_normal_exponente_ordinal(gamma, rho, m, b, k, i), n16a
+          n17a: ordinal(gamma) and ordinal(delta)             by both n7, n5
+          n17: ordinal(pot_ord(gamma, delta))                 by apply prop_potencia_ordinal_cerrada(gamma, delta), n17a
+          n18: pot_ord(gamma, val(b, i)) < pot_ord(gamma, delta)
+              by apply aux_odn_tr_md(pot_ord(gamma, delta), pot_ord(gamma, val(b, i)), rho), n17, n15, n6
+          n19a: (ordinal(gamma) and 1 < gamma) and ordinal(val(b, i))  by both n2, n16
+          n19b: ((ordinal(gamma) and 1 < gamma) and ordinal(val(b, i))) and ordinal(delta)  by both n19a, n5
+          n19: pot_ord(gamma, val(b, i)) < pot_ord(gamma, delta) <-> val(b, i) < delta
+              by apply prop_potencia_ordinal_estricta_derecha(gamma, val(b, i), delta), n19b
+          n20: val(b, i) < delta                              by apply n19, n18
+        n21: i in m -> val(b, i) < delta                      by intro b13b
+      n22: forall i: i in m -> val(b, i) < delta              by intro b13a
+    n23: ((((ordinal(gamma) and 1 < gamma) and m in omega) and for_nor(gamma, rho, m, b, k))
+        and ordinal(delta)) and rho < pot_ord(gamma, delta) -> forall i: i in m -> val(b, i) < delta
+        by intro b1b
+qed by intro b1a

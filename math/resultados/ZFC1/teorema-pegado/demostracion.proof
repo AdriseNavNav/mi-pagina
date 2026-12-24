@@ -1,0 +1,76 @@
+# teo:pegado
+# Teorema (Pegado)
+theorem teo_pegado: forall F: (forall f: f in F -> fun(f))
+    and (forall f, g, x: ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x))
+    -> fun(union(F))
+proof
+  box b1a: let F
+    box b1b: assume n1: (forall f: f in F -> fun(f))
+        and (forall f, g, x: ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x))
+      n2: forall f: f in F -> fun(f)                          by part n1
+      n3: forall f, g, x: ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x)
+          by part n1
+      box b4a: let p
+        box b4b: assume n4: p in union(F)
+          n5: exists f: f in F and p in f                     by apply prop_union_general_elementos(F, p), n4
+          box b6a: let f; assume n6: f in F and p in f
+            n7: f in F                                        by part n6
+            n8: p in f                                        by part n6
+            n9: f in F -> fun(f)                              by n2(f)
+            n10: fun(f)                                       by apply n9, n7
+            n11: rel(f) and (forall u, v, w: tuple(u, v) in f and tuple(u, w) in f -> v = w)
+                by apply def fun(f), n10
+            n12: rel(f)                                       by part n11
+            n13: forall q: q in f -> exists a, b: q = tuple(a, b)  by apply def rel(f), n12
+            n14: p in f -> exists a, b: p = tuple(a, b)       by n13(p)
+            n15: exists a, b: p = tuple(a, b)                 by apply n14, n8
+          n16: exists a, b: p = tuple(a, b)                   by obtain n5, b6a
+        n17: p in union(F) -> exists a, b: p = tuple(a, b)    by intro b4b
+      n18: forall p: p in union(F) -> exists a, b: p = tuple(a, b)  by intro b4a
+      n19: rel(union(F))                                      by apply def rel(union(F)), n18
+      box b20a: let x, y, z
+        box b20b: assume n20: tuple(x, y) in union(F) and tuple(x, z) in union(F)
+          n21: tuple(x, y) in union(F)                        by part n20
+          n22: tuple(x, z) in union(F)                        by part n20
+          n23: exists f: f in F and tuple(x, y) in f
+              by apply prop_union_general_elementos(F, tuple(x, y)), n21
+          n24: exists g: g in F and tuple(x, z) in g
+              by apply prop_union_general_elementos(F, tuple(x, z)), n22
+          box b25a: let f; assume n25: f in F and tuple(x, y) in f
+            box b26a: let g; assume n26: g in F and tuple(x, z) in g
+              n27: f in F                                     by part n25
+              n28: tuple(x, y) in f                           by part n25
+              n29: g in F                                     by part n26
+              n30: tuple(x, z) in g                           by part n26
+              n31: f in F -> fun(f)                           by n2(f)
+              n32: g in F -> fun(g)                           by n2(g)
+              n33: fun(f)                                     by apply n31, n27
+              n34: fun(g)                                     by apply n32, n29
+              n35a: fun(f) and tuple(x, y) in f               by both n33, n28
+              n35: val(f, x) = y                              by apply prop_valor_caracterizacion(f, x, y), n35a
+              n36a: fun(g) and tuple(x, z) in g               by both n34, n30
+              n36: val(g, x) = z                              by apply prop_valor_caracterizacion(g, x, z), n36a
+              n37: x in dom(f) and y in im(f)                 by apply prop_componentes_dominio_imagen(f, x, y), n28
+              n38: x in dom(g) and z in im(g)                 by apply prop_componentes_dominio_imagen(g, x, z), n30
+              n39: ((f in F and g in F) and x in dom(f)) and x in dom(g) -> val(f, x) = val(g, x)
+                  by n3(f, g, x)
+              n40a: f in F and g in F                         by both n27, n29
+              n40b: x in dom(f)                               by part n37
+              n40c: (f in F and g in F) and x in dom(f)       by both n40a, n40b
+              n40d: x in dom(g)                               by part n38
+              n40: ((f in F and g in F) and x in dom(f)) and x in dom(g)  by both n40c, n40d
+              n41: val(f, x) = val(g, x)                      by apply n39, n40
+              n42: y = val(g, x)                              by rewrite n35, n41
+              n43: y = z                                      by rewrite n42, n36
+            n44: y = z                                        by obtain n24, b26a
+          n45: y = z                                          by obtain n23, b25a
+        n46: tuple(x, y) in union(F) and tuple(x, z) in union(F) -> y = z  by intro b20b
+      n47: forall x, y, z: tuple(x, y) in union(F) and tuple(x, z) in union(F) -> y = z  by intro b20a
+      n48a: rel(union(F)) and (forall x, y, z: tuple(x, y) in union(F) and tuple(x, z) in union(F) -> y = z)
+          by both n19, n47
+      n48: fun(union(F))                                      by apply def fun(union(F)), n48a
+    n49: (forall f: f in F -> fun(f))
+        and (forall f, g, x: ((f in F and g in F) and x in dom(f)) and x in dom(g)
+        -> val(f, x) = val(g, x)) -> fun(union(F))
+        by intro b1b
+qed by intro b1a

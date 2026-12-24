@@ -1,0 +1,67 @@
+# prop:potencia-unitario
+# Proposición
+theorem prop_potencia_unitario: forall a: power(pair(a, a)) = pair(empty, pair(a, a))
+proof
+  box b1a: let a
+    n1: empty subset pair(a, a)                               by prop_vacio_subconjunto(pair(a, a))
+    n2: pair(a, a) subset pair(a, a)                          by prop_inclusion_reflexiva(pair(a, a))
+    box b3a: let z
+      n3: z in power(pair(a, a)) <-> z subset pair(a, a)      by prop_potencia_elementos(pair(a, a), z)
+      n4: z in pair(empty, pair(a, a)) <-> z = empty or z = pair(a, a)
+          by prop_par_elementos(empty, pair(a, a), z)
+      box b5a: assume n5: z subset pair(a, a)
+        n6: forall w: w in z -> w in pair(a, a)               by apply def subset(z, pair(a, a)), n5
+        n7: a in z or not a in z                              by ej_tercio_excluso{a in z}
+        box b8a: assume n8: a in z
+          box b9a: let w
+            n9: w in z -> w in pair(a, a)                     by n6(w)
+            n10: w in pair(a, a) <-> w = a                    by prop_unitario_elementos(a, w)
+            box b11a: assume n11: w = a
+              n12: w in z                                     by rewrite n11, n8
+            n13: w = a -> w in z                              by intro b11a
+            box b14a: assume n14a: w in z
+              n14b: w in pair(a, a)                           by apply n9, n14a
+            box b14b: assume n14c: w in pair(a, a)
+              n14d: w = a                                     by apply n10, n14c
+              n14e: w in z                                    by apply n13, n14d
+            n14: w in z <-> w in pair(a, a)                   by iff b14a, b14b
+          n15: forall w: w in z <-> w in pair(a, a)           by intro b9a
+          n16: z = pair(a, a)                                 by apply Ext(z, pair(a, a)), n15
+          n17: z = empty or z = pair(a, a)                    by either n16
+        box b18a: assume n18: not a in z
+          box b19a: let w
+            box b19b: assume n19: w in z
+              n20: w in z -> w in pair(a, a)                  by n6(w)
+              n21: w in pair(a, a)                            by apply n20, n19
+              n22: w = a                                      by apply prop_unitario_elementos(a, w), n21
+              n23: a in z                                     by rewrite n22, n19
+              n24: false                                      by apply n18, n23
+            n25: not w in z                                   by intro b19b
+          n26: forall w: not w in z                           by intro b19a
+          n27: z = empty                                      by apply def empty(z), n26
+          n28: z = empty or z = pair(a, a)                    by either n27
+        n29: z = empty or z = pair(a, a)                      by cases n7, b8a, b18a
+      n30: z subset pair(a, a) -> z = empty or z = pair(a, a)  by intro b5a
+      box b31a: assume n31: z = empty
+        n32: z subset pair(a, a)                              by rewrite n31, n1
+      n33: z = empty -> z subset pair(a, a)                   by intro b31a
+      box b34a: assume n34: z = pair(a, a)
+        n35: z subset pair(a, a)                              by rewrite n34, n2
+      n36: z = pair(a, a) -> z subset pair(a, a)              by intro b34a
+      box b37a: assume n37a: z in power(pair(a, a))
+        n37b: z subset pair(a, a)                             by apply n3, n37a
+        n37c: z = empty or z = pair(a, a)                     by apply n30, n37b
+        n37d: z in pair(empty, pair(a, a))                    by apply n4, n37c
+      box b37b: assume n37e: z in pair(empty, pair(a, a))
+        n37f: z = empty or z = pair(a, a)                     by apply n4, n37e
+        box b37c: assume n37g: z = empty
+          n37h: z subset pair(a, a)                           by apply n33, n37g
+        box b37d: assume n37i: z = pair(a, a)
+          n37j: z subset pair(a, a)                           by apply n36, n37i
+        n37k: z subset pair(a, a)                             by cases n37f, b37c, b37d
+        n37l: z in power(pair(a, a))                          by apply n3, n37k
+      n37: z in power(pair(a, a)) <-> z in pair(empty, pair(a, a))  by iff b37a, b37b
+    n38: forall z: z in power(pair(a, a)) <-> z in pair(empty, pair(a, a))  by intro b3a
+    n39: power(pair(a, a)) = pair(empty, pair(a, a))
+        by apply Ext(power(pair(a, a)), pair(empty, pair(a, a))), n38
+qed by intro b1a

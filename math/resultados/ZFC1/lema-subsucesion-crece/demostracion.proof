@@ -1,0 +1,38 @@
+# lema:subsucesion-crece
+# Lema
+theorem lema_subsucesion_crece: forall g: app(g, omega, omega)
+    and (forall k: k in omega -> val(g, k) < val(g, suc(k))) -> forall n: n in omega -> n <= val(g, n)
+proof
+  box b1a: let g
+    box b1b: assume n1: app(g, omega, omega) and (forall k: k in omega -> val(g, k) < val(g, suc(k)))
+      n2: app(g, omega, omega)                                by part n1
+      n3: forall k: k in omega -> val(g, k) < val(g, suc(k))  by part n1
+      n4a: app(g, omega, omega) and 0 in omega                by both n2, prop_cero_en_omega
+      n4: val(g, 0) in omega                                  by apply prop_aplicacion_valor(g, omega, omega, 0), n4a
+      n5: 0 <= val(g, 0)                                      by apply aux_nat_cero(val(g, 0)), n4
+      box b6a: let n
+        box b6b: assume n6: n in omega and n <= val(g, n)
+          n7: n in omega                                      by part n6
+          n8: n <= val(g, n)                                  by part n6
+          n9: n in omega -> val(g, n) < val(g, suc(n))        by n3(n)
+          n10: val(g, n) < val(g, suc(n))                     by apply n9, n7
+          n11a: suc(n) in omega                               by apply prop_sucesor_en_omega(n), n7
+          n11b: app(g, omega, omega) and suc(n) in omega      by both n2, n11a
+          n11c: val(g, suc(n)) in omega                       by apply prop_aplicacion_valor(g, omega, omega, suc(n)), n11b
+          n11d: n < val(g, suc(n))                            by apply aux_nat_tr_md(val(g, suc(n)), n, val(g, n)), n11c, n8, n10
+          n11: suc(n) <= val(g, suc(n))                       by apply aux_nat_suc(val(g, suc(n)), n), n11c, n11d
+        n12: n in omega and n <= val(g, n) -> suc(n) <= val(g, suc(n))  by intro b6b
+        box b13a: assume n13a: n in omega
+          box b13b: assume n13b: n <= val(g, n)
+            n13c: n in omega and n <= val(g, n)               by both n13a, n13b
+            n13d: suc(n) <= val(g, suc(n))                    by apply n12, n13c
+          n13e: n <= val(g, n) -> suc(n) <= val(g, suc(n))    by intro b13b
+        n13: n in omega -> n <= val(g, n) -> suc(n) <= val(g, suc(n))  by intro b13a
+      n14: forall n: n in omega -> n <= val(g, n) -> suc(n) <= val(g, suc(n))  by intro b6a
+      n15a: 0 <= val(g, 0) and (forall n: n in omega -> n <= val(g, n) -> suc(n) <= val(g, suc(n)))
+          by both n5, n14
+      n15: forall n: n in omega -> n <= val(g, n)             by apply cor_induccion_esquema{x => x <= val(g, x)}, n15a
+    n16: app(g, omega, omega) and (forall k: k in omega -> val(g, k) < val(g, suc(k))) -> forall n:
+        n in omega -> n <= val(g, n)
+        by intro b1b
+qed by intro b1a

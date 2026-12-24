@@ -1,0 +1,74 @@
+# lema:sobreyeccion-corta-acotada
+# Lema
+theorem lema_sobreyeccion_corta_acotada: forall kappa, delta, g, A, f:
+    (((ordinal(kappa) and ordinal(delta)) and delta < cofinalidad(kappa)) and sobre(g, delta, A))
+    and app(f, A, kappa) -> exists beta: beta in kappa and im(f) subset beta
+proof
+  box b1a: let kappa, delta, g, A, f
+    box b1b: assume n1:
+        (((ordinal(kappa) and ordinal(delta)) and delta < cofinalidad(kappa)) and sobre(g, delta, A))
+        and app(f, A, kappa)
+      n2: ordinal(kappa)                                      by part n1
+      n3: ordinal(delta)                                      by part n1
+      n4: delta < cofinalidad(kappa)                          by part n1
+      n5: sobre(g, delta, A)                                  by part n1
+      n6: app(f, A, kappa)                                    by part n1
+      n7: app(g, delta, A) and im(g) = A                      by apply def sobre(g, delta, A), n5
+      n8: app(g, delta, A)                                    by part n7
+      n9: im(g) = A                                           by part n7
+      n10a: app(g, delta, A) and app(f, A, kappa)             by both n8, n6
+      n10: app(comp(f, g), delta, kappa)                      by apply prop_composicion_aplicacion(g, delta, A, f, kappa), n10a
+      n11a: (ordinal(kappa) and ordinal(delta)) and delta < cofinalidad(kappa)  by part n1
+      n11b: ((ordinal(kappa) and ordinal(delta)) and delta < cofinalidad(kappa))
+          and app(comp(f, g), delta, kappa)
+          by both n11a, n10
+      n11: exists gamma: gamma in kappa and (forall xi: xi in delta -> val(comp(f, g), xi) in gamma)
+          by apply lema_bajo_cofinalidad_acotado(kappa, delta, comp(f, g)), n11b
+      n12: (fun(f) and dom(f) = A) and im(f) subset kappa     by apply def app(f, A, kappa), n6
+      n13: fun(f)                                             by part n12
+      n14: dom(f) = A                                         by part n12
+      n15: (fun(g) and dom(g) = delta) and im(g) subset A     by apply def app(g, delta, A), n8
+      n16: fun(g)                                             by part n15
+      n17: dom(g) = delta                                     by part n15
+      box b18a: let gamma; assume n18: gamma in kappa
+          and (forall xi: xi in delta -> val(comp(f, g), xi) in gamma)
+        n19: gamma in kappa                                   by part n18
+        n20: forall xi: xi in delta -> val(comp(f, g), xi) in gamma  by part n18
+        box b21a: let y
+          box b21b: assume n21: y in im(f)
+            n22: exists x: x in dom(f) and y = val(f, x)
+                by apply prop_imagen_funcion_elementos(f, y), n13, n21
+            box b23a: let x; assume n23: x in dom(f) and y = val(f, x)
+              n24: x in dom(f)                                by part n23
+              n25: y = val(f, x)                              by part n23
+              n26: x in A                                     by rewrite n14, n24
+              n27: x in im(g)                                 by rewrite n9, n26
+              n28: exists xi: xi in dom(g) and x = val(g, xi)
+                  by apply prop_imagen_funcion_elementos(g, x), n16, n27
+              box b29a: let xi; assume n29: xi in dom(g) and x = val(g, xi)
+                n30: xi in dom(g)                             by part n29
+                n31: x = val(g, xi)                           by part n29
+                n32: xi in delta                              by rewrite n17, n30
+                n33: val(g, xi) in dom(f)                     by rewrite n31, n24
+                n34a: fun(g) and fun(f)                       by both n16, n13
+                n34b: (fun(g) and fun(f)) and xi in dom(g)    by both n34a, n30
+                n34c: ((fun(g) and fun(f)) and xi in dom(g)) and val(g, xi) in dom(f)  by both n34b, n33
+                n34: val(comp(f, g), xi) = val(f, val(g, xi))
+                    by apply prop_composicion_valor(g, f, xi), n34c
+                n35: xi in delta -> val(comp(f, g), xi) in gamma  by n20(xi)
+                n36: val(comp(f, g), xi) in gamma             by apply n35, n32
+                n37: val(f, val(g, xi)) in gamma              by rewrite n34, n36
+                n38: val(f, x) in gamma                       by rewrite n31, n37
+                n39: y in gamma                               by rewrite n25, n38
+              n40: y in gamma                                 by obtain n28, b29a
+            n41: y in gamma                                   by obtain n22, b23a
+          n42: y in im(f) -> y in gamma                       by intro b21b
+        n43: forall y: y in im(f) -> y in gamma               by intro b21a
+        n44: im(f) subset gamma                               by apply def subset(im(f), gamma), n43
+        n45: gamma in kappa and im(f) subset gamma            by both n19, n44
+        n46: exists gamma: gamma in kappa and im(f) subset gamma  by witness gamma for n45
+      n47: exists gamma: gamma in kappa and im(f) subset gamma  by obtain n11, b18a
+    n48: (((ordinal(kappa) and ordinal(delta)) and delta < cofinalidad(kappa)) and sobre(g, delta, A))
+        and app(f, A, kappa) -> exists gamma: gamma in kappa and im(f) subset gamma
+        by intro b1b
+qed by intro b1a

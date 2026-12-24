@@ -1,0 +1,26 @@
+# lema:composicion-aplicacion-valor
+# Lema
+theorem lema_composicion_aplicacion_valor: forall f, A, B, g, C, x: (app(f, A, B) and app(g, B, C))
+    and x in A -> val(comp(g, f), x) = val(g, val(f, x))
+proof
+  box b1a: let f, A, B, g, C, x
+    box b1b: assume n1: (app(f, A, B) and app(g, B, C)) and x in A
+      n2: app(f, A, B)                                        by part n1
+      n3: app(g, B, C)                                        by part n1
+      n4: x in A                                              by part n1
+      n5: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n6: (fun(g) and dom(g) = B) and im(g) subset C          by apply def app(g, B, C), n3
+      n7: dom(f) = A                                          by part n5
+      n8: dom(g) = B                                          by part n6
+      n9a: app(f, A, B) and x in A                            by both n2, n4
+      n9: val(f, x) in B                                      by apply prop_aplicacion_valor(f, A, B, x), n9a
+      n10: x in dom(f)                                        by rewrite n7, n4
+      n11: val(f, x) in dom(g)                                by rewrite n8, n9
+      n12a: fun(f)                                            by part n5
+      n12b: fun(g)                                            by part n6
+      n12c: fun(f) and fun(g)                                 by both n12a, n12b
+      n12d: (fun(f) and fun(g)) and x in dom(f)               by both n12c, n10
+      n12: ((fun(f) and fun(g)) and x in dom(f)) and val(f, x) in dom(g)  by both n12d, n11
+      n13: val(comp(g, f), x) = val(g, val(f, x))             by apply prop_composicion_valor(f, g, x), n12
+    n14: (app(f, A, B) and app(g, B, C)) and x in A -> val(comp(g, f), x) = val(g, val(f, x))  by intro b1b
+qed by intro b1a

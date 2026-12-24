@@ -1,0 +1,53 @@
+# lema:exponente-natural-menor
+# Lema
+theorem lema_exponente_natural_menor: forall b, e: (b in omega and 1 < b) and e in omega
+    -> e < pot_ord(b, e)
+proof
+  box b1a: let b, e
+    box b1b: assume n1: (b in omega and 1 < b) and e in omega
+      n2: b in omega                                          by part n1
+      n3: 1 < b                                               by part n1
+      n4: e in omega                                          by part n1
+      n5: ordinal(b)                                          by apply prop_natural_ordinal(b), n2
+      n6: pot_ord(b, 0) = 1                                   by prop_potencia_ordinal_cero(b)
+      n7a: 0 < 1                                              by rewrite def 1, prop_menor_que_sucesor(0)
+      n7: 0 < pot_ord(b, 0)                                   by rewrite n6, n7a
+      box b8a: let k
+        box b8b: assume n8: k in omega and k < pot_ord(b, k)
+          n9: k in omega                                      by part n8
+          n10: k < pot_ord(b, k)                              by part n8
+          n11: ordinal(k)                                     by apply prop_natural_ordinal(k), n9
+          n12: k < suc(k)                                     by prop_menor_que_sucesor(k)
+          n13: ordinal(suc(k))                                by apply prop_sucesor_ordinal(k), n11
+          n14a: ordinal(b) and 1 < b                          by both n5, n3
+          n14b: (ordinal(b) and 1 < b) and ordinal(k)         by both n14a, n11
+          n14c: ((ordinal(b) and 1 < b) and ordinal(k)) and ordinal(suc(k))  by both n14b, n13
+          n14: pot_ord(b, k) < pot_ord(b, suc(k)) <-> k < suc(k)
+              by apply prop_potencia_ordinal_estricta_derecha(b, k, suc(k)), n14c
+          n15: pot_ord(b, k) < pot_ord(b, suc(k))             by apply n14, n12
+          n16a: ordinal(b) and ordinal(suc(k))                by both n5, n13
+          n16: ordinal(pot_ord(b, suc(k)))                    by apply prop_potencia_ordinal_cerrada(b, suc(k)), n16a
+          n17a: b in omega and k in omega                     by both n2, n9
+          n17b: pot_ord(b, k) in omega                        by apply cor_potencia_ordinal_natural_cerrada(b, k), n17a
+          n17c: suc(k) <= pot_ord(b, k)                       by apply aux_nat_suc(pot_ord(b, k), k), n17b, n10
+          n17d: suc(k) in omega                               by apply prop_sucesor_en_omega(k), n9
+          n17e: b in omega and suc(k) in omega                by both n2, n17d
+          n17f: pot_ord(b, suc(k)) in omega                   by apply cor_potencia_ordinal_natural_cerrada(b, suc(k)), n17e
+          n17: suc(k) < pot_ord(b, suc(k))
+              by apply aux_nat_tr_md(pot_ord(b, suc(k)), suc(k), pot_ord(b, k)), n17f, n17c, n15
+        n18: k in omega and k < pot_ord(b, k) -> suc(k) < pot_ord(b, suc(k))  by intro b8b
+        box b19a: assume n19a: k in omega
+          box b19b: assume n19b: k < pot_ord(b, k)
+            n19c: k in omega and k < pot_ord(b, k)            by both n19a, n19b
+            n19d: suc(k) < pot_ord(b, suc(k))                 by apply n18, n19c
+          n19e: k < pot_ord(b, k) -> suc(k) < pot_ord(b, suc(k))  by intro b19b
+        n19: k in omega -> k < pot_ord(b, k) -> suc(k) < pot_ord(b, suc(k))  by intro b19a
+      n20: forall k: k in omega -> k < pot_ord(b, k) -> suc(k) < pot_ord(b, suc(k))  by intro b8a
+      n21a: 0 < pot_ord(b, 0) and (forall k: k in omega -> k < pot_ord(b, k) -> suc(k) < pot_ord(b, suc(k)))
+          by both n7, n20
+      n21: forall k: k in omega -> k < pot_ord(b, k)
+          by apply cor_induccion_esquema{x => x < pot_ord(b, x)}, n21a
+      n22: e in omega -> e < pot_ord(b, e)                    by n21(e)
+      n23: e < pot_ord(b, e)                                  by apply n22, n4
+    n24: (b in omega and 1 < b) and e in omega -> e < pot_ord(b, e)  by intro b1b
+qed by intro b1a

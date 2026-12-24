@@ -1,0 +1,30 @@
+# prop:coleccion-implica-reemplazo
+# Proposición
+theorem prop_coleccion_implica_reemplazo[P(_, _)]: forall a:
+    ((forall x: x in a -> exists y: P(x, y)) -> exists b: forall x: x in a -> exists y: y in b
+    and P(x, y)) -> (forall x: x in a -> exists! y: P(x, y)) -> exists b: forall x: x in a -> exists y:
+    y in b and P(x, y)
+proof
+  box b1a: let a
+    box b1b: assume n1: (forall x: x in a -> exists y: P(x, y)) -> exists b: forall x: x in a -> exists y:
+        y in b and P(x, y)
+      box b2a: assume n2: forall x: x in a -> exists! y: P(x, y)
+        box b3a: let x
+          box b3b: assume n3: x in a
+            n4: x in a -> exists! y: P(x, y)                  by n2(x)
+            n5: exists! y: P(x, y)                            by apply n4, n3
+            box b6a: let y; assume n6: P(x, y) and (forall z: P(x, z) -> z = y)
+              n7: P(x, y)                                     by part n6
+              n8: exists y: P(x, y)                           by witness y for n7
+            n9: exists y: P(x, y)                             by obtain n5, b6a
+          n10: x in a -> exists y: P(x, y)                    by intro b3b
+        n11: forall x: x in a -> exists y: P(x, y)            by intro b3a
+        n12: exists b: forall x: x in a -> exists y: y in b and P(x, y)  by apply n1, n11
+      n13: (forall x: x in a -> exists! y: P(x, y)) -> exists b: forall x: x in a -> exists y: y in b
+          and P(x, y)
+          by intro b2a
+    n14: ((forall x: x in a -> exists y: P(x, y)) -> exists b: forall x: x in a -> exists y: y in b
+        and P(x, y)) -> (forall x: x in a -> exists! y: P(x, y)) -> exists b: forall x: x in a
+        -> exists y: y in b and P(x, y)
+        by intro b1b
+qed by intro b1a

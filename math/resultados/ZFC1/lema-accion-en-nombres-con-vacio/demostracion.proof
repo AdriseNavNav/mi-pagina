@@ -1,0 +1,58 @@
+# lema:accion-en-nombres-con-vacio
+# Lema
+theorem lema_accion_en_nombres_con_vacio: forall P, R, h, z, b: ord_cond(P, R)
+    and isomorfismo(h, P, R, P, R)
+    -> (z in accion(h, prod(b, pair(empty, empty))) <-> exists y: y in b and z = tuple(accion(h, y), empty))
+proof
+  box b1a: let P, R, h, z, b
+    box b1b: assume n1: ord_cond(P, R) and isomorfismo(h, P, R, P, R)
+      n2: ord_cond(P, R)                                      by part n1
+      n3: isomorfismo(h, P, R, P, R)                          by part n1
+      n4: (app(h, P, P) and fun(h)) and dom(h) = P            by apply lema_automorfismo_aplicacion(h, P, R), n3
+      n5: fun(h)                                              by part n4
+      n6: dom(h) = P                                          by part n4
+      n7: val(h, empty) = empty                               by apply lema_automorfismo_vacia(P, R, h), n1
+      n8: empty in P                                          by apply prop_condicion_vacia(P, R), n2
+      n9: empty in dom(h)                                     by rewrite n6, n8
+      box b10a: assume n10: z in accion(h, prod(b, pair(empty, empty)))
+        n11: exists y, p: (tuple(y, p) in prod(b, pair(empty, empty)) and p in dom(h))
+            and z = tuple(accion(h, y), val(h, p))
+            by apply prop_accion_elementos(h, z, prod(b, pair(empty, empty))), n5, n10
+        box b12a: let y, p; assume n12: (tuple(y, p) in prod(b, pair(empty, empty)) and p in dom(h))
+            and z = tuple(accion(h, y), val(h, p))
+          n13: tuple(y, p) in prod(b, pair(empty, empty))     by part n12
+          n14: z = tuple(accion(h, y), val(h, p))             by part n12
+          n15: y in b and p in pair(empty, empty)
+              by apply prop_par_en_producto(b, pair(empty, empty), y, p), n13
+          n16: y in b                                         by part n15
+          n17: p in pair(empty, empty)                        by part n15
+          n18: p = empty                                      by apply prop_unitario_elementos(empty, p), n17
+          n19a: z = tuple(accion(h, y), val(h, empty))        by rewrite n18, n14
+          n19: z = tuple(accion(h, y), empty)                 by rewrite n7, n19a
+          n20: y in b and z = tuple(accion(h, y), empty)      by both n16, n19
+          n21: exists y: y in b and z = tuple(accion(h, y), empty)  by witness y for n20
+        n22: exists y: y in b and z = tuple(accion(h, y), empty)  by obtain n11, b12a
+      box b23a: assume n23: exists y: y in b and z = tuple(accion(h, y), empty)
+        box b24a: let y; assume n24: y in b and z = tuple(accion(h, y), empty)
+          n25: y in b                                         by part n24
+          n26: z = tuple(accion(h, y), empty)                 by part n24
+          n27: empty in pair(empty, empty)                    by prop_unitario_pertenece(empty)
+          n28: y in b and empty in pair(empty, empty)         by both n25, n27
+          n29: tuple(y, empty) in prod(b, pair(empty, empty))
+              by apply prop_par_en_producto(b, pair(empty, empty), y, empty), n28
+          n30a: fun(h) and tuple(y, empty) in prod(b, pair(empty, empty))  by both n5, n29
+          n30: (fun(h) and tuple(y, empty) in prod(b, pair(empty, empty))) and empty in dom(h)
+              by both n30a, n9
+          n31: tuple(accion(h, y), val(h, empty)) in accion(h, prod(b, pair(empty, empty)))
+              by apply lema_par_en_accion(h, y, empty, prod(b, pair(empty, empty))), n30
+          n32a: tuple(accion(h, y), empty) in accion(h, prod(b, pair(empty, empty)))  by rewrite n7, n31
+          n32: z in accion(h, prod(b, pair(empty, empty)))    by rewrite n26, n32a
+        n33: z in accion(h, prod(b, pair(empty, empty)))      by obtain n23, b24a
+      n34: z in accion(h, prod(b, pair(empty, empty))) <-> exists y: y in b
+          and z = tuple(accion(h, y), empty)
+          by iff b10a, b23a
+    n35: ord_cond(P, R) and isomorfismo(h, P, R, P, R)
+        -> (z in accion(h, prod(b, pair(empty, empty))) <-> exists y: y in b
+        and z = tuple(accion(h, y), empty))
+        by intro b1b
+qed by intro b1a

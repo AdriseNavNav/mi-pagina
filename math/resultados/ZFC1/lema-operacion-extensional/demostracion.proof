@@ -1,0 +1,32 @@
+# lema:operacion-extensional
+# Lema (Operaciones con los mismos valores)
+theorem lema_operacion_extensional: forall f, X, Y, B, g, C:
+    (app(f, prod(X, Y), B) and app(g, prod(X, Y), C))
+    and (forall a, b: a in X and b in Y -> val(f, tuple(a, b)) = val(g, tuple(a, b))) -> f = g
+proof
+  box b1a: let f, X, Y, B, g, C
+    box b1b: assume n1: (app(f, prod(X, Y), B) and app(g, prod(X, Y), C))
+        and (forall a, b: a in X and b in Y -> val(f, tuple(a, b)) = val(g, tuple(a, b)))
+      n2: app(f, prod(X, Y), B) and app(g, prod(X, Y), C)     by part n1
+      n3: forall a, b: a in X and b in Y -> val(f, tuple(a, b)) = val(g, tuple(a, b))  by part n1
+      box b4a: let x
+        box b4b: assume n4: x in prod(X, Y)
+          n5: exists a, b: (a in X and b in Y) and x = tuple(a, b)
+              by apply prop_producto_elementos(X, Y, x), n4
+          box b6a: let a, b; assume n6: (a in X and b in Y) and x = tuple(a, b)
+            n7: a in X and b in Y                             by part n6
+            n8: x = tuple(a, b)                               by part n6
+            n9: a in X and b in Y -> val(f, tuple(a, b)) = val(g, tuple(a, b))  by n3(a, b)
+            n10: val(f, tuple(a, b)) = val(g, tuple(a, b))    by apply n9, n7
+            n11: val(f, x) = val(g, x)                        by rewrite n8, n10
+          n12: val(f, x) = val(g, x)                          by obtain n5, b6a
+        n13: x in prod(X, Y) -> val(f, x) = val(g, x)         by intro b4b
+      n14: forall x: x in prod(X, Y) -> val(f, x) = val(g, x)  by intro b4a
+      n15a: (app(f, prod(X, Y), B) and app(g, prod(X, Y), C))
+          and (forall x: x in prod(X, Y) -> val(f, x) = val(g, x))
+          by both n2, n14
+      n15: f = g                                              by apply lema_aplicacion_extensional(f, prod(X, Y), B, g, C), n15a
+    n16: (app(f, prod(X, Y), B) and app(g, prod(X, Y), C))
+        and (forall a, b: a in X and b in Y -> val(f, tuple(a, b)) = val(g, tuple(a, b))) -> f = g
+        by intro b1b
+qed by intro b1a

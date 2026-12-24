@@ -1,0 +1,42 @@
+# prop:divide-transitiva
+# Proposición
+theorem prop_divide_transitiva: forall a, b, c: divide(a, b) and divide(b, c) -> divide(a, c)
+proof
+  box b1a: let a, b, c
+    box b1b: assume n1: divide(a, b) and divide(b, c)
+      n2: divide(a, b)                                        by part n1
+      n3: divide(b, c)                                        by part n1
+      n4: exists k: k in ZZ and b = val(por_ZZ, tuple(a, k))  by apply lema_divide_cociente(a, b), n2
+      n5: exists j: j in ZZ and c = val(por_ZZ, tuple(b, j))  by apply lema_divide_cociente(b, c), n3
+      box b6a: let k; assume n6: k in ZZ and b = val(por_ZZ, tuple(a, k))
+        n7: b = val(por_ZZ, tuple(a, k))                      by part n6
+        box b8a: let j; assume n8: j in ZZ and c = val(por_ZZ, tuple(b, j))
+          n9: c = val(por_ZZ, tuple(b, j))                    by part n8
+          n10a: a in ZZ                                       by apply lema_divisor_entero(a, b), n2
+          n10b: k in ZZ                                       by part n6
+          n10c: anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and k in ZZ  by both teo_Z_anillo, n10b
+          n10d: j in ZZ                                       by part n8
+          n10e: (anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ) and k in ZZ) and j in ZZ  by both n10c, n10d
+          n10f: val(por_ZZ, tuple(k, j)) in ZZ
+              by apply prop_anillo_producto(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, k, j), n10e
+          n10g: a in ZZ and val(por_ZZ, tuple(k, j)) in ZZ    by both n10a, n10f
+          n10: divide(a, val(por_ZZ, tuple(a, val(por_ZZ, tuple(k, j)))))
+              by apply lema_divide_producto(a, val(por_ZZ, tuple(k, j))), n10g
+          n11a: anillo(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ)   by part n10c
+          n11b: val(por_ZZ, tuple(val(por_ZZ, tuple(a, k)), j)) = val(por_ZZ,
+              tuple(a, val(por_ZZ, tuple(k, j))))
+              by apply aux_an_as(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, a, k, j), n11a, n10a, n10b, n10d
+          n11c: val(por_ZZ, tuple(val(por_ZZ, tuple(a, k)), j)) = val(por_ZZ,
+              tuple(val(por_ZZ, tuple(a, k)), j))
+              by refl
+          n11d: val(por_ZZ, tuple(a, val(por_ZZ, tuple(k, j)))) = val(por_ZZ,
+              tuple(val(por_ZZ, tuple(a, k)), j))
+              by rewrite n11b, n11c
+          n11e: val(por_ZZ, tuple(a, val(por_ZZ, tuple(k, j)))) = val(por_ZZ, tuple(b, j))
+              by rewrite n7, n11d
+          n11: val(por_ZZ, tuple(a, val(por_ZZ, tuple(k, j)))) = c  by rewrite n9, n11e
+          n12: divide(a, c)                                   by rewrite n11, n10
+        n13: divide(a, c)                                     by obtain n5, b8a
+      n14: divide(a, c)                                       by obtain n4, b6a
+    n15: divide(a, b) and divide(b, c) -> divide(a, c)        by intro b1b
+qed by intro b1a

@@ -1,0 +1,119 @@
+# lema:quitar-existe
+# Lema
+theorem lema_quitar_existe: forall f, A, n, b: (app(f, A, suc(n)) and iny(f)) and b in A -> exists g:
+    app(g, dif(A, pair(b, b)), n)
+    and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b) or val(f, x) != n
+    and val(g, x) = val(f, x))
+proof
+  box b1a: let f, A, n, b
+    box b1b: assume n1: (app(f, A, suc(n)) and iny(f)) and b in A
+      n2: app(f, A, suc(n))                                   by part n1
+      n3: iny(f)                                              by part n1
+      n4: b in A                                              by part n1
+      n5: (fun(f) and dom(f) = A) and im(f) subset suc(n)     by apply def app(f, A, suc(n)), n2
+      n6: fun(f)                                              by part n5
+      n7: dom(f) = A                                          by part n5
+      n8: iny(f) <-> forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c
+          by apply prop_inyectiva_valores(f), n6
+      n9: forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c  by apply n8, n3
+      n10a: app(f, A, suc(n)) and b in A                      by both n2, n4
+      n10: val(f, b) in suc(n)                                by apply prop_aplicacion_valor(f, A, suc(n), b), n10a
+      n11: val(f, b) in suc(n) <-> val(f, b) in n or val(f, b) = n  by prop_sucesor_elementos(n, val(f, b))
+      n12: b in dom(f)                                        by rewrite n7, n4
+      box b13a: let x
+        box b13b: assume n13: x in dif(A, pair(b, b))
+          n14: exists! y: val(f, x) = n and y = val(f, b) or val(f, x) != n and y = val(f, x)
+              by lema_existe_unico_casos{val(f, x) = n}(val(f, b), val(f, x))
+        n15: x in dif(A, pair(b, b)) -> exists! y: val(f, x) = n and y = val(f, b) or val(f, x) != n
+            and y = val(f, x)
+            by intro b13b
+      n16: forall x: x in dif(A, pair(b, b)) -> exists! y: val(f, x) = n and y = val(f, b)
+          or val(f, x) != n and y = val(f, x)
+          by intro b13a
+      box b17a: let x, y
+        box b17b: assume n17: x in dif(A, pair(b, b))
+            and (val(f, x) = n and y = val(f, b) or val(f, x) != n and y = val(f, x))
+          n18: x in dif(A, pair(b, b))                        by part n17
+          n19: val(f, x) = n and y = val(f, b) or val(f, x) != n and y = val(f, x)  by part n17
+          n20: x in A and not x in pair(b, b)                 by apply prop_diferencia_elementos(A, pair(b, b), x), n18
+          n21: x in A                                         by part n20
+          n22: not x in pair(b, b)                            by part n20
+          n23: x in pair(b, b) <-> x = b                      by prop_unitario_elementos(b, x)
+          n24a: app(f, A, suc(n)) and x in A                  by both n2, n21
+          n24: val(f, x) in suc(n)                            by apply prop_aplicacion_valor(f, A, suc(n), x), n24a
+          n25: val(f, x) in suc(n) <-> val(f, x) in n or val(f, x) = n
+              by prop_sucesor_elementos(n, val(f, x))
+          n26: x in dom(f)                                    by rewrite n7, n21
+          n27: (x in dom(f) and b in dom(f)) and val(f, x) = val(f, b) -> x = b  by n9(x, b)
+          box b28a: assume n28: val(f, x) = n and val(f, b) = n
+            n29: val(f, x) = n                                by part n28
+            n30: val(f, b) = n                                by part n28
+            n31: val(f, x) = val(f, b)                        by rewrite n30, n29
+            n32a: x in dom(f) and b in dom(f)                 by both n26, n12
+            n32: (x in dom(f) and b in dom(f)) and val(f, x) = val(f, b)  by both n32a, n31
+            n33: x = b                                        by apply n27, n32
+            n34a: x in pair(b, b)                             by apply n23, n33
+            n34: false                                        by apply n22, n34a
+          n35: not (val(f, x) = n and val(f, b) = n)          by intro b28a
+          box b36a: assume n36: val(f, x) = n and y = val(f, b)
+            n37: y = val(f, b)                                by part n36
+            n38a: val(f, x) = n                               by part n36
+            n38b: val(f, b) in n or val(f, b) = n             by apply n11, n10
+            box b38a: assume n38c: val(f, b) in n
+            box b38b: assume n38d: val(f, b) = n
+              n38e: val(f, x) = n and val(f, b) = n           by both n38a, n38d
+              n38f: false                                     by apply n35, n38e
+              n38g: val(f, b) in n                            by absurd n38f
+            n38: val(f, b) in n                               by cases n38b, b38a, b38b
+            n39: y in n                                       by rewrite n37, n38
+          box b40a: assume n40: val(f, x) != n and y = val(f, x)
+            n41: y = val(f, x)                                by part n40
+            n42a: val(f, x) != n                              by part n40
+            n42b: val(f, x) in n or val(f, x) = n             by apply n25, n24
+            box b42a: assume n42c: val(f, x) in n
+            box b42b: assume n42d: val(f, x) = n
+              n42e: false                                     by apply n42a, n42d
+              n42f: val(f, x) in n                            by absurd n42e
+            n42: val(f, x) in n                               by cases n42b, b42a, b42b
+            n43: y in n                                       by rewrite n41, n42
+          n44: y in n                                         by cases n19, b36a, b40a
+        n45: x in dif(A, pair(b, b))
+            and (val(f, x) = n and y = val(f, b) or val(f, x) != n and y = val(f, x)) -> y in n
+            by intro b17b
+      n46: forall x, y: x in dif(A, pair(b, b))
+          and (val(f, x) = n and y = val(f, b) or val(f, x) != n and y = val(f, x)) -> y in n
+          by intro b17a
+      n47a: (forall x: x in dif(A, pair(b, b)) -> exists! y: val(f, x) = n and y = val(f, b)
+          or val(f, x) != n and y = val(f, x))
+          and (forall x, y: x in dif(A, pair(b, b))
+          and (val(f, x) = n and y = val(f, b) or val(f, x) != n and y = val(f, x)) -> y in n)
+          by both n16, n46
+      n47: exists! g: app(g, dif(A, pair(b, b)), n)
+          and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+          or val(f, x) != n and val(g, x) = val(f, x))
+          by apply lem_funcion_termino{x, y => val(f, x) = n and y = val(f, b) or val(f, x) != n
+              and y = val(f, x)}(dif(A, pair(b, b)), n), n47a
+      box b48a: let g; assume n48:
+          (app(g, dif(A, pair(b, b)), n)
+          and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+          or val(f, x) != n and val(g, x) = val(f, x)))
+          and (forall v: app(v, dif(A, pair(b, b)), n)
+          and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(v, x) = val(f, b)
+          or val(f, x) != n and val(v, x) = val(f, x)) -> v = g)
+        n49: app(g, dif(A, pair(b, b)), n)
+            and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+            or val(f, x) != n and val(g, x) = val(f, x))
+            by part n48
+        n50: exists g: app(g, dif(A, pair(b, b)), n)
+            and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+            or val(f, x) != n and val(g, x) = val(f, x))
+            by witness g for n49
+      n51: exists g: app(g, dif(A, pair(b, b)), n)
+          and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+          or val(f, x) != n and val(g, x) = val(f, x))
+          by obtain n47, b48a
+    n52: (app(f, A, suc(n)) and iny(f)) and b in A -> exists g: app(g, dif(A, pair(b, b)), n)
+        and (forall x: x in dif(A, pair(b, b)) -> val(f, x) = n and val(g, x) = val(f, b)
+        or val(f, x) != n and val(g, x) = val(f, x))
+        by intro b1b
+qed by intro b1a

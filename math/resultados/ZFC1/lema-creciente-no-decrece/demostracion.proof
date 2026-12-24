@@ -1,0 +1,79 @@
+# lema:creciente-no-decrece
+# Lema
+theorem lema_creciente_no_decrece[U(_, _)]: forall c, delta:
+    (ordinal(delta) and (forall xi: xi in delta -> ordinal(desc{x => U(xi, x)}(c))))
+    and (forall xi, eta: xi in eta and eta in delta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c))
+    -> forall xi: xi in delta -> xi <= desc{x => U(xi, x)}(c)
+proof
+  box b1a: let c, delta
+    box b1b: assume n1: (ordinal(delta) and (forall xi: xi in delta -> ordinal(desc{x => U(xi, x)}(c))))
+        and (forall xi, eta: xi in eta and eta in delta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c))
+      n2: ordinal(delta)                                      by part n1
+      n3: forall xi: xi in delta -> ordinal(desc{x => U(xi, x)}(c))  by part n1
+      n4: forall xi, eta: xi in eta and eta in delta -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)
+          by part n1
+      box b5a: let alpha
+        box b5b: assume n5: ordinal(alpha)
+            and (forall beta: beta in alpha -> beta in delta -> beta <= desc{x => U(beta, x)}(c))
+          n6: ordinal(alpha)                                  by part n5
+          n7: forall beta: beta in alpha -> beta in delta -> beta <= desc{x => U(beta, x)}(c)  by part n5
+          box b8a: assume n8: alpha in delta
+            n9: alpha in delta -> ordinal(desc{x => U(alpha, x)}(c))  by n3(alpha)
+            n10: ordinal(desc{x => U(alpha, x)}(c))           by apply n9, n8
+            box b11a: let beta
+              box b11b: assume n11: beta in alpha
+                n12a: beta < alpha                            by apply def <(beta, alpha), n11
+                n12b: alpha < delta                           by apply def <(alpha, delta), n8
+                n12c: beta < delta                            by apply aux_odn_tr(delta, beta, alpha), n2, n12a, n12b
+                n12: beta in delta                            by apply def <(beta, delta), n12c
+                n13: beta in alpha -> beta in delta -> beta <= desc{x => U(beta, x)}(c)  by n7(beta)
+                n14: beta <= desc{x => U(beta, x)}(c)         by apply n13, n11, n12
+                n15: beta in alpha and alpha in delta
+                    -> desc{x => U(beta, x)}(c) < desc{x => U(alpha, x)}(c)
+                    by n4(beta, alpha)
+                n16a: beta in alpha and alpha in delta        by both n11, n8
+                n16: desc{x => U(beta, x)}(c) < desc{x => U(alpha, x)}(c)  by apply n15, n16a
+                n17a: ordinal(alpha) and beta < alpha         by both n6, n12a
+                n17: ordinal(beta)                            by apply lema_menor_ordinal(alpha, beta), n17a
+                n18a: ordinal(desc{x => U(alpha, x)}(c))
+                    and desc{x => U(beta, x)}(c) < desc{x => U(alpha, x)}(c)
+                    by both n10, n16
+                n18: ordinal(desc{x => U(beta, x)}(c))
+                    by apply lema_menor_ordinal(desc{x => U(alpha, x)}(c), desc{x => U(beta, x)}(c)), n18a
+                n19a: beta < desc{x => U(alpha, x)}(c)
+                    by apply aux_odn_tr_md(desc{x => U(alpha, x)}(c), beta, desc{x => U(beta, x)}(c)),
+                        n10, n14, n16
+                n19: beta in desc{x => U(alpha, x)}(c)
+                    by apply def <(beta, desc{x => U(alpha, x)}(c)), n19a
+              n20: beta in alpha -> beta in desc{x => U(alpha, x)}(c)  by intro b11b
+            n21: forall beta: beta in alpha -> beta in desc{x => U(alpha, x)}(c)  by intro b11a
+            n22: alpha subset desc{x => U(alpha, x)}(c)
+                by apply def subset(alpha, desc{x => U(alpha, x)}(c)), n21
+            n23: alpha <= desc{x => U(alpha, x)}(c)
+                by apply aux_odn_sub(alpha, desc{x => U(alpha, x)}(c)), n6, n10, n22
+          n24: alpha in delta -> alpha <= desc{x => U(alpha, x)}(c)  by intro b8a
+        n25: ordinal(alpha)
+            and (forall beta: beta in alpha -> beta in delta -> beta <= desc{x => U(beta, x)}(c))
+            -> alpha in delta -> alpha <= desc{x => U(alpha, x)}(c)
+            by intro b5b
+      n26: forall alpha: ordinal(alpha)
+          and (forall beta: beta in alpha -> beta in delta -> beta <= desc{x => U(beta, x)}(c))
+          -> alpha in delta -> alpha <= desc{x => U(alpha, x)}(c)
+          by intro b5a
+      n27: forall alpha: ordinal(alpha) -> alpha in delta -> alpha <= desc{x => U(alpha, x)}(c)
+          by apply teo_induccion_transfinita{x => x in delta -> x <= desc{x' => U(x, x')}(c)}, n26
+      box b28a: let xi
+        n28: ordinal(xi) -> xi in delta -> xi <= desc{x => U(xi, x)}(c)  by n27(xi)
+        n29: ordinal(delta) and xi in delta -> ordinal(xi)    by lem_elemento_ordinal(delta, xi)
+        box b30a: assume n30a: xi in delta
+          n30b: ordinal(delta) and xi in delta                by both n2, n30a
+          n30c: ordinal(xi)                                   by apply n29, n30b
+          n30d: xi <= desc{x => U(xi, x)}(c)                  by apply n28, n30c, n30a
+        n30: xi in delta -> xi <= desc{x => U(xi, x)}(c)      by intro b30a
+      n31: forall xi: xi in delta -> xi <= desc{x => U(xi, x)}(c)  by intro b28a
+    n32: (ordinal(delta) and (forall xi: xi in delta -> ordinal(desc{x => U(xi, x)}(c))))
+        and (forall xi, eta: xi in eta and eta in delta
+        -> desc{x => U(xi, x)}(c) < desc{x => U(eta, x)}(c)) -> forall xi: xi in delta
+        -> xi <= desc{x => U(xi, x)}(c)
+        by intro b1b
+qed by intro b1a

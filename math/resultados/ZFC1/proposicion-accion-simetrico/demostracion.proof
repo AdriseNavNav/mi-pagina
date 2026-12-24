@@ -1,0 +1,90 @@
+# prop:accion-simetrico
+# Proposición
+theorem prop_accion_simetrico: forall F, P, R, h, x: (sis_sim(F, P, R) and h in union(F))
+    and nom_sim(F, x) -> nom_sim(F, accion(h, x))
+proof
+  box b1a: let F, P, R, h, x
+    box b1b: assume n1: (sis_sim(F, P, R) and h in union(F)) and nom_sim(F, x)
+      n2: sis_sim(F, P, R)                                    by part n1
+      n3: h in union(F)                                       by part n1
+      n4: nom_sim(F, x)                                       by part n1
+      n5: (((ord_cond(P, R) and grupo_aut(union(F), P, R)) and (forall E: E in F -> id(P) in E))
+          and (forall E, D: E in F and D in F -> exists C: C in F and C subset cap(E, D)))
+          and (forall E, h: E in F and h in union(F) -> exists D: D in F
+          and (forall g: g in D -> comp(inversa(h), comp(g, h)) in E))
+          by apply def sis_sim(F, P, R), n2
+      n6: forall E, h: E in F and h in union(F) -> exists D: D in F
+          and (forall g: g in D -> comp(inversa(h), comp(g, h)) in E)
+          by part n5
+      n7: exists E: E in F and (forall h: h in E -> accion(h, x) = x)  by apply def nom_sim(F, x), n4
+      n8: sis_sim(F, P, R) and h in union(F)                  by part n1
+      n9: isomorfismo(h, P, R, P, R) and inversa(h) in union(F)
+          by apply lema_sistema_automorfismo(F, P, R, h), n8
+      n10: isomorfismo(h, P, R, P, R)                         by part n9
+      n11: (app(h, P, P) and fun(h)) and dom(h) = P           by apply lema_automorfismo_aplicacion(h, P, R), n10
+      n12: app(h, P, P)                                       by part n11
+      n13: isomorfismo(inversa(h), P, R, P, R)                by apply prop_iso_inversa(h, P, R, P, R), n10
+      n14: (app(inversa(h), P, P) and fun(inversa(h))) and dom(inversa(h)) = P
+          by apply lema_automorfismo_aplicacion(inversa(h), P, R), n13
+      n15: app(inversa(h), P, P)                              by part n14
+      box b16a: let E; assume n16: E in F and (forall h: h in E -> accion(h, x) = x)
+        n17: E in F                                           by part n16
+        n18: forall h: h in E -> accion(h, x) = x             by part n16
+        n19: E in F and h in union(F) -> exists D: D in F
+            and (forall g: g in D -> comp(inversa(h), comp(g, h)) in E)
+            by n6(E, h)
+        n20a: E in F and h in union(F)                        by both n17, n3
+        n20: exists D: D in F and (forall g: g in D -> comp(inversa(h), comp(g, h)) in E)
+            by apply n19, n20a
+        box b21a: let D; assume n21: D in F and (forall g: g in D -> comp(inversa(h), comp(g, h)) in E)
+          n22: D in F                                         by part n21
+          n23: forall g: g in D -> comp(inversa(h), comp(g, h)) in E  by part n21
+          box b24a: let g
+            box b24b: assume n24: g in D
+              n25a: sis_sim(F, P, R) and D in F               by both n2, n22
+              n25: (sis_sim(F, P, R) and D in F) and g in D   by both n25a, n24
+              n26: g in union(F) and isomorfismo(g, P, R, P, R)
+                  by apply lema_elemento_del_sistema(F, P, R, D, g), n25
+              n27: isomorfismo(g, P, R, P, R)                 by part n26
+              n28: (app(g, P, P) and fun(g)) and dom(g) = P
+                  by apply lema_automorfismo_aplicacion(g, P, R), n27
+              n29: app(g, P, P)                               by part n28
+              n30: app(h, P, P) and app(g, P, P)              by both n12, n29
+              n31: app(comp(g, h), P, P)                      by apply prop_composicion_aplicacion(h, P, P, g, P), n30
+              n32: app(comp(g, h), P, P) and app(inversa(h), P, P)  by both n31, n15
+              n33: forall x:
+                  accion(inversa(h), accion(comp(g, h), x)) = accion(comp(inversa(h), comp(g, h)), x)
+                  by apply prop_accion_compuesta(comp(g, h), P, inversa(h)), n32
+              n34: accion(inversa(h), accion(comp(g, h), x)) = accion(comp(inversa(h), comp(g, h)), x)
+                  by n33(x)
+              n35: g in D -> comp(inversa(h), comp(g, h)) in E  by n23(g)
+              n36: comp(inversa(h), comp(g, h)) in E          by apply n35, n24
+              n37: comp(inversa(h), comp(g, h)) in E -> accion(comp(inversa(h), comp(g, h)), x) = x
+                  by n18(comp(inversa(h), comp(g, h)))
+              n38: accion(comp(inversa(h), comp(g, h)), x) = x  by apply n37, n36
+              n39: accion(id(P), accion(comp(g, h), x)) = accion(comp(g, h), x)
+                  by apply lema_identidad_en_la_accion(comp(g, h), P, x), n31
+              n40: isomorfismo(h, P, R, P, R)
+                  and accion(id(P), accion(comp(g, h), x)) = accion(comp(g, h), x)
+                  by both n10, n39
+              n41: accion(h, accion(inversa(h), accion(comp(g, h), x))) = accion(comp(g, h), x)
+                  and accion(inversa(h), accion(h, accion(comp(g, h), x))) = accion(comp(g, h), x)
+                  by apply lema_accion_e_inversa(h, P, R, accion(comp(g, h), x)), n40
+              n42: accion(h, accion(inversa(h), accion(comp(g, h), x))) = accion(comp(g, h), x)  by part n41
+              n43a: accion(h, accion(comp(inversa(h), comp(g, h)), x)) = accion(comp(g, h), x)
+                  by rewrite n34, n42
+              n43: accion(h, x) = accion(comp(g, h), x)       by rewrite n38, n43a
+              n44: forall x: accion(g, accion(h, x)) = accion(comp(g, h), x)
+                  by apply prop_accion_compuesta(h, P, g), n30
+              n45: accion(g, accion(h, x)) = accion(comp(g, h), x)  by n44(x)
+              n46: accion(g, accion(h, x)) = accion(h, x)     by rewrite n43, n45
+            n47: g in D -> accion(g, accion(h, x)) = accion(h, x)  by intro b24b
+          n48: forall g: g in D -> accion(g, accion(h, x)) = accion(h, x)  by intro b24a
+          n49: D in F and (forall g: g in D -> accion(g, accion(h, x)) = accion(h, x))  by both n22, n48
+          n50: exists E: E in F and (forall g: g in E -> accion(g, accion(h, x)) = accion(h, x))
+              by witness D for n49
+          n51: nom_sim(F, accion(h, x))                       by apply def nom_sim(F, accion(h, x)), n50
+        n52: nom_sim(F, accion(h, x))                         by obtain n20, b21a
+      n53: nom_sim(F, accion(h, x))                           by obtain n7, b16a
+    n54: (sis_sim(F, P, R) and h in union(F)) and nom_sim(F, x) -> nom_sim(F, accion(h, x))  by intro b1b
+qed by intro b1a

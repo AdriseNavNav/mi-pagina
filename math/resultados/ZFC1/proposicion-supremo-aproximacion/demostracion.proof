@@ -1,0 +1,56 @@
+# prop:supremo-aproximacion
+# Proposición (Aproximación al supremo)
+theorem prop_supremo_aproximacion: forall A, mas_A, cero_A, menor_A, s, X, e:
+    (grupo_ord(A, mas_A, cero_A, menor_A) and supremo(s, X, A, menor_A)) and tuple(e, s) in menor_A
+    -> exists x: x in X and tuple(e, x) in menor_A
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, s, X, e
+    box b1b: assume n1: (grupo_ord(A, mas_A, cero_A, menor_A) and supremo(s, X, A, menor_A))
+        and tuple(e, s) in menor_A
+      n2: supremo(s, X, A, menor_A)                           by part n1
+      n3: tuple(e, s) in menor_A                              by part n1
+      n4: cota(s, X, A, menor_A)                              by apply lema_supremo_cota(s, X, A, menor_A), n2
+      box b5a: assume n5: not (exists x: x in X and tuple(e, x) in menor_A)
+        box b6a: let x
+          box b6b: assume n6: x in X
+            n7a: grupo_ord(A, mas_A, cero_A, menor_A)         by part n1
+            n7b: grupo_ord(A, mas_A, cero_A, menor_A) and cota(s, X, A, menor_A)  by both n7a, n4
+            n7c: (grupo_ord(A, mas_A, cero_A, menor_A) and cota(s, X, A, menor_A)) and x in X
+                by both n7b, n6
+            n7: x in A                                        by apply lema_cota_superior_contenido(A, mas_A, cero_A, menor_A, s, X, x), n7c
+            box b8a: assume n8: tuple(e, x) in menor_A
+              n9: x in X and tuple(e, x) in menor_A           by both n6, n8
+              n10: exists x: x in X and tuple(e, x) in menor_A  by witness x for n9
+              n11: false                                      by apply n5, n10
+            n12: not tuple(e, x) in menor_A                   by intro b8a
+            n13a: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+                and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+                -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+                by apply def grupo_ord(A, mas_A, cero_A, menor_A), n7a
+            n13b: ord_total(menor_A, A)                       by part n13a
+            n13c: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(e, s) in menor_A  by both n7a, n3
+            n13d: e in A and s in A                           by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, e, s), n13c
+            n13e: e in A                                      by part n13d
+            n13: tuple(x, e) in menor_A or x = e              by apply aux_tot_nm(menor_A, A, e, x), n13b, n13e, n7, n12
+          n14: x in X -> tuple(x, e) in menor_A or x = e      by intro b6b
+        n15: forall x: x in X -> tuple(x, e) in menor_A or x = e  by intro b6a
+        n16a: grupo_ord(A, mas_A, cero_A, menor_A)            by part n1
+        n16b: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(e, s) in menor_A  by both n16a, n3
+        n16c: e in A and s in A                               by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, e, s), n16b
+        n16: e in A                                           by part n16c
+        n17: e in A and (forall x: x in X -> tuple(x, e) in menor_A or x = e)  by both n16, n15
+        n18: cota(e, X, A, menor_A)                           by apply def cota(e, X, A, menor_A), n17
+        n19a: supremo(s, X, A, menor_A) and cota(e, X, A, menor_A)  by both n2, n18
+        n19: tuple(s, e) in menor_A or s = e                  by apply lema_supremo_minima(s, X, A, menor_A, e), n19a
+        n20a: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+            and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+            by apply def grupo_ord(A, mas_A, cero_A, menor_A), n16a
+        n20b: ord_total(menor_A, A)                           by part n20a
+        n20c: tuple(s, s) in menor_A                          by apply aux_tot_tr_md(menor_A, A, s, e, s), n20b, n19, n3
+        n20: false                                            by apply aux_tot_irr(menor_A, A, s), n20b, n20c
+      n21: exists x: x in X and tuple(e, x) in menor_A        by contradiction b5a
+    n22: (grupo_ord(A, mas_A, cero_A, menor_A) and supremo(s, X, A, menor_A)) and tuple(e, s) in menor_A
+        -> exists x: x in X and tuple(e, x) in menor_A
+        by intro b1b
+qed by intro b1a

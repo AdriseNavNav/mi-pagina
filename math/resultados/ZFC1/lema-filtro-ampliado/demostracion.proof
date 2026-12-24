@@ -1,0 +1,144 @@
+# lema:filtro-ampliado
+# Lema
+theorem lema_filtro_ampliado: forall F, E, X: filtro(F, E) and (forall Y: Y in F -> cap(Y, X) != empty)
+    -> filtro(sep{x => exists Y: Y in F and cap(Y, X) subset x}(power(E)), E)
+proof
+  box b1a: let F, E, X
+    box b1b: assume n1: filtro(F, E) and (forall Y: Y in F -> cap(Y, X) != empty)
+      n2: filtro(F, E)                                        by part n1
+      n3: forall Y: Y in F -> cap(Y, X) != empty              by part n1
+      n4: (((F subset power(E) and E in F) and not empty in F)
+          and (forall X, Y: X in F and Y in F -> cap(X, Y) in F))
+          and (forall X, Y: (X in F and X subset Y) and Y subset E -> Y in F)
+          by apply def filtro(F, E), n2
+      box b5a: let Z
+        box b5b: assume n5: Z in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          n6: Z subset E and (exists Y: Y in F and cap(Y, X) subset Z)
+              by apply lema_filtro_ampliado_elementos(Z, F, X, E), n5
+          n7: Z subset E                                      by part n6
+          n8: Z in power(E)                                   by apply prop_potencia_elementos(E, Z), n7
+        n9: Z in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) -> Z in power(E)  by intro b5b
+      n10: forall Z: Z in sep{Z' => exists Y: Y in F and cap(Y, X) subset Z'}(power(E)) -> Z in power(E)
+          by intro b5a
+      n11: sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) subset power(E)
+          by apply def subset(sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)), power(E)), n10
+      n12: E in F                                             by part n4
+      n13: cap(E, X) subset E                                 by prop_interseccion_contenida(E, X)
+      n14: E in F and cap(E, X) subset E                      by both n12, n13
+      n15: exists Y: Y in F and cap(Y, X) subset E            by witness E for n14
+      n16: E subset E                                         by prop_inclusion_reflexiva(E)
+      n17a: E subset E and (exists Y: Y in F and cap(Y, X) subset E)  by both n16, n15
+      n17: E in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          by apply lema_filtro_ampliado_elementos(E, F, X, E), n17a
+      box b18a: assume n18: empty in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+        n19: empty subset E and (exists Y: Y in F and cap(Y, X) subset empty)
+            by apply lema_filtro_ampliado_elementos(empty, F, X, E), n18
+        n20: exists Y: Y in F and cap(Y, X) subset empty      by part n19
+        box b21a: let Y; assume n21: Y in F and cap(Y, X) subset empty
+          n22: cap(Y, X) subset empty                         by part n21
+          n23: cap(Y, X) = empty                              by apply prop_subconjunto_vacio(cap(Y, X)), n22
+          n24: Y in F -> cap(Y, X) != empty                   by n3(Y)
+          n25a: Y in F                                        by part n21
+          n25: false                                          by apply n24, n25a, n23
+        n26: false                                            by obtain n20, b21a
+      n27: not empty in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))  by intro b18a
+      box b28a: let U, V
+        box b28b: assume n28: U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+            and V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          n29: U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))  by part n28
+          n30: V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))  by part n28
+          n31: U subset E and (exists Y: Y in F and cap(Y, X) subset U)
+              by apply lema_filtro_ampliado_elementos(U, F, X, E), n29
+          n32: V subset E and (exists Y: Y in F and cap(Y, X) subset V)
+              by apply lema_filtro_ampliado_elementos(V, F, X, E), n30
+          n33: U subset E                                     by part n31
+          n34: exists Y: Y in F and cap(Y, X) subset U        by part n31
+          n35: exists Y: Y in F and cap(Y, X) subset V        by part n32
+          n36: cap(U, V) subset U                             by prop_interseccion_contenida(U, V)
+          n37a: cap(U, V) subset U and U subset E             by both n36, n33
+          n37: cap(U, V) subset E                             by apply prop_inclusion_transitiva(cap(U, V), U, E), n37a
+          box b38a: let Y; assume n38: Y in F and cap(Y, X) subset U
+            box b39a: let Z; assume n39: Z in F and cap(Z, X) subset V
+              n40: Y in F                                     by part n38
+              n41: Z in F                                     by part n39
+              n42a: filtro(F, E) and Y in F                   by both n2, n40
+              n42b: (filtro(F, E) and Y in F) and Z in F      by both n42a, n41
+              n42: cap(Y, Z) in F                             by apply lema_filtro_interseccion(F, E, Y, Z), n42b
+              n43: cap(Y, X) subset U                         by part n38
+              n44: cap(Z, X) subset V                         by part n39
+              n45a: cap(Y, X) subset U and cap(Z, X) subset V  by both n43, n44
+              n45: cap(cap(Y, Z), X) subset cap(U, V)
+                  by apply lema_interseccion_dos_cotas(Y, X, U, Z, V), n45a
+              n46: cap(Y, Z) in F and cap(cap(Y, Z), X) subset cap(U, V)  by both n42, n45
+              n47: exists W: W in F and cap(W, X) subset cap(U, V)  by witness cap(Y, Z) for n46
+              n48a: cap(U, V) subset E and (exists W: W in F and cap(W, X) subset cap(U, V))
+                  by both n37, n47
+              n48: cap(U, V) in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+                  by apply lema_filtro_ampliado_elementos(cap(U, V), F, X, E), n48a
+            n49: cap(U, V) in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+                by obtain n35, b39a
+          n50: cap(U, V) in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))  by obtain n34, b38a
+        n51: U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+            and V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+            -> cap(U, V) in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+            by intro b28b
+      n52: forall U, V: U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          and V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          -> cap(U, V) in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          by intro b28a
+      box b53a: let U, V
+        box b53b: assume n53:
+            (U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) and U subset V) and V subset E
+          n54: U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))  by part n53
+          n55: U subset V                                     by part n53
+          n56: V subset E                                     by part n53
+          n57: U subset E and (exists Y: Y in F and cap(Y, X) subset U)
+              by apply lema_filtro_ampliado_elementos(U, F, X, E), n54
+          n58: exists Y: Y in F and cap(Y, X) subset U        by part n57
+          box b59a: let Y; assume n59: Y in F and cap(Y, X) subset U
+            n60: cap(Y, X) subset U                           by part n59
+            n61a: cap(Y, X) subset U and U subset V           by both n60, n55
+            n61: cap(Y, X) subset V                           by apply prop_inclusion_transitiva(cap(Y, X), U, V), n61a
+            n62a: Y in F                                      by part n59
+            n62: Y in F and cap(Y, X) subset V                by both n62a, n61
+            n63: exists Y: Y in F and cap(Y, X) subset V      by witness Y for n62
+            n64a: V subset E and (exists Y: Y in F and cap(Y, X) subset V)  by both n56, n63
+            n64: V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+                by apply lema_filtro_ampliado_elementos(V, F, X, E), n64a
+          n65: V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))  by obtain n58, b59a
+        n66: (U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) and U subset V)
+            and V subset E -> V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+            by intro b53b
+      n67: forall U, V: (U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) and U subset V)
+          and V subset E -> V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          by intro b53a
+      n68a: sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) subset power(E)
+          and E in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          by both n11, n17
+      n68b: (sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) subset power(E)
+          and E in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)))
+          and not empty in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          by both n68a, n27
+      n68c: ((sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) subset power(E)
+          and E in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)))
+          and not empty in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)))
+          and (forall U, V: U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          and V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          -> cap(U, V) in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)))
+          by both n68b, n52
+      n68: (((sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) subset power(E)
+          and E in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)))
+          and not empty in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)))
+          and (forall U, V: U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          and V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))
+          -> cap(U, V) in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E))))
+          and (forall U, V:
+          (U in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)) and U subset V) and V subset E
+          -> V in sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)))
+          by both n68c, n67
+      n69: filtro(sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)), E)
+          by apply def filtro(sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)), E), n68
+    n70: filtro(F, E) and (forall Y: Y in F -> cap(Y, X) != empty)
+        -> filtro(sep{Z => exists Y: Y in F and cap(Y, X) subset Z}(power(E)), E)
+        by intro b1b
+qed by intro b1a

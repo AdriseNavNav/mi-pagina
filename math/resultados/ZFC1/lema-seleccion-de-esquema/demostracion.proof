@@ -1,0 +1,65 @@
+# lema:seleccion-de-esquema
+# Lema
+theorem lema_seleccion_de_esquema[P(_, _)]: forall R, F, Z, g:
+    (((forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y))) and fun(g))
+    and g subset R) and dom(g) = F -> app(g, F, Z) and (forall x: x in F -> P(x, val(g, x)))
+proof
+  box b1a: let R, F, Z, g
+    box b1b: assume n1:
+        (((forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y)))
+        and fun(g)) and g subset R) and dom(g) = F
+      n2: forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y))  by part n1
+      n3: fun(g)                                              by part n1
+      n4: g subset R                                          by part n1
+      n5: dom(g) = F                                          by part n1
+      n6: forall p: p in g -> p in R                          by apply def subset(g, R), n4
+      box b7a: let x
+        box b7b: assume n7: x in F
+          n8: x in dom(g)                                     by rewrite n5, n7
+          n9a: fun(g) and x in dom(g)                         by both n3, n8
+          n9: tuple(x, val(g, x)) in g                        by apply prop_valor_par(g, x), n9a
+          n10: tuple(x, val(g, x)) in g -> tuple(x, val(g, x)) in R  by n6(tuple(x, val(g, x)))
+          n11: tuple(x, val(g, x)) in R                       by apply n10, n9
+          n12: tuple(x, val(g, x)) in R <-> tuple(x, val(g, x)) in prod(F, Z)
+              and (exists u, z: tuple(x, val(g, x)) = tuple(u, z) and P(u, z))
+              by n2(tuple(x, val(g, x)))
+          n13a: tuple(x, val(g, x)) in prod(F, Z)
+              and (exists u, z: tuple(x, val(g, x)) = tuple(u, z) and P(u, z))
+              by apply n12, n11
+          n13: tuple(x, val(g, x)) in prod(F, Z)              by part n13a
+          n14: exists u, z: tuple(x, val(g, x)) = tuple(u, z) and P(u, z)  by part n13a
+          n15: x in F and val(g, x) in Z                      by apply prop_par_en_producto(F, Z, x, val(g, x)), n13
+          n16: P(x, val(g, x))                                by apply lema_par_testigo{x, y => P(x, y)}(x, val(g, x)), n14
+          n17a: val(g, x) in Z                                by part n15
+          n17: val(g, x) in Z and P(x, val(g, x))             by both n17a, n16
+        n18: x in F -> val(g, x) in Z and P(x, val(g, x))     by intro b7b
+        box b19a: assume n19a: x in F
+          n19b: val(g, x) in Z and P(x, val(g, x))            by apply n18, n19a
+          n19c: val(g, x) in Z                                by part n19b
+        n19: x in F -> val(g, x) in Z                         by intro b19a
+      n20: forall x: x in F -> val(g, x) in Z                 by intro b7a
+      n21a: fun(g) and dom(g) = F                             by both n3, n5
+      n21b: (fun(g) and dom(g) = F) and (forall x: x in F -> val(g, x) in Z)  by both n21a, n20
+      n21: app(g, F, Z)                                       by apply lema_aplicacion_por_valores(g, F, Z), n21b
+      box b22a: let x
+        box b22b: assume n22: x in F
+          n23: x in dom(g)                                    by rewrite n5, n22
+          n24a: fun(g) and x in dom(g)                        by both n3, n23
+          n24: tuple(x, val(g, x)) in g                       by apply prop_valor_par(g, x), n24a
+          n25: tuple(x, val(g, x)) in g -> tuple(x, val(g, x)) in R  by n6(tuple(x, val(g, x)))
+          n26: tuple(x, val(g, x)) in R <-> tuple(x, val(g, x)) in prod(F, Z)
+              and (exists u, z: tuple(x, val(g, x)) = tuple(u, z) and P(u, z))
+              by n2(tuple(x, val(g, x)))
+          n27a: tuple(x, val(g, x)) in R                      by apply n25, n24
+          n27b: tuple(x, val(g, x)) in prod(F, Z)
+              and (exists u, z: tuple(x, val(g, x)) = tuple(u, z) and P(u, z))
+              by apply n26, n27a
+          n27: exists u, z: tuple(x, val(g, x)) = tuple(u, z) and P(u, z)  by part n27b
+          n28: P(x, val(g, x))                                by apply lema_par_testigo{x, y => P(x, y)}(x, val(g, x)), n27
+        n29: x in F -> P(x, val(g, x))                        by intro b22b
+      n30: forall x: x in F -> P(x, val(g, x))                by intro b22a
+      n31: app(g, F, Z) and (forall x: x in F -> P(x, val(g, x)))  by both n21, n30
+    n32: (((forall p: p in R <-> p in prod(F, Z) and (exists x, y: p = tuple(x, y) and P(x, y)))
+        and fun(g)) and g subset R) and dom(g) = F -> app(g, F, Z) and (forall x: x in F -> P(x, val(g, x)))
+        by intro b1b
+qed by intro b1a

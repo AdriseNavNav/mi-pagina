@@ -1,0 +1,120 @@
+# prop:potencia-par
+# Proposición
+theorem prop_potencia_par: forall a, b:
+    power(pair(a, b)) = ((pair(empty, pair(a, a)) cup pair(pair(b, b), pair(b, b))) cup pair(pair(a, b),
+    pair(a, b)))
+proof
+  box b1a: let a, b
+    n1: empty subset pair(a, b)                               by prop_vacio_subconjunto(pair(a, b))
+    box b2a: let w
+      n2: w in pair(a, b) <-> w = a or w = b                  by prop_par_elementos(a, b, w)
+      n3: w in pair(a, a) <-> w = a                           by prop_unitario_elementos(a, w)
+      box b4a: assume n4a: w in pair(a, a)
+        n4b: w = a                                            by apply n3, n4a
+        n4c: w = a or w = b                                   by either n4b
+        n4d: w in pair(a, b)                                  by apply n2, n4c
+      n4: w in pair(a, a) -> w in pair(a, b)                  by intro b4a
+    n5: forall w: w in pair(a, a) -> w in pair(a, b)          by intro b2a
+    n6: pair(a, a) subset pair(a, b)                          by apply def subset(pair(a, a), pair(a, b)), n5
+    box b7a: let w
+      n7: w in pair(a, b) <-> w = a or w = b                  by prop_par_elementos(a, b, w)
+      n8: w in pair(b, b) <-> w = b                           by prop_unitario_elementos(b, w)
+      box b9a: assume n9a: w in pair(b, b)
+        n9b: w = b                                            by apply n8, n9a
+        n9c: w = a or w = b                                   by either n9b
+        n9d: w in pair(a, b)                                  by apply n7, n9c
+      n9: w in pair(b, b) -> w in pair(a, b)                  by intro b9a
+    n10: forall w: w in pair(b, b) -> w in pair(a, b)         by intro b7a
+    n11: pair(b, b) subset pair(a, b)                         by apply def subset(pair(b, b), pair(a, b)), n10
+    n12: pair(a, b) subset pair(a, b)                         by prop_inclusion_reflexiva(pair(a, b))
+    n13: pair(a, b) = pair(b, a)                              by prop_par_conmutativo(a, b)
+    box b14a: let z
+      n14: z in power(pair(a, b)) <-> z subset pair(a, b)     by prop_potencia_elementos(pair(a, b), z)
+      n15: z in ((pair(empty, pair(a, a)) cup pair(pair(b, b), pair(b, b))) cup pair(pair(a, b),
+          pair(a, b))) <-> ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)
+          by prop_cuarteto_elementos(empty, pair(a, a), pair(b, b), pair(a, b), z)
+      box b16a: assume n16: z subset pair(a, b)
+        n17: a in z or not a in z                             by ej_tercio_excluso{a in z}
+        n18: b in z or not b in z                             by ej_tercio_excluso{b in z}
+        box b19a: assume n19: a in z
+          box b20a: assume n20: b in z
+            n21a: z subset pair(a, b) and a in z              by both n16, n19
+            n21b: (z subset pair(a, b) and a in z) and b in z  by both n21a, n20
+            n21: z = pair(a, b)                               by apply lema_subconjunto_par_ambos(a, b, z), n21b
+            n22: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by either n21
+          box b23a: assume n23: not b in z
+            n24a: z subset pair(a, b) and a in z              by both n16, n19
+            n24b: (z subset pair(a, b) and a in z) and not b in z  by both n24a, n23
+            n24: z = pair(a, a)                               by apply lema_subconjunto_par_uno(a, b, z), n24b
+            n25a: z = empty or z = pair(a, a)                 by either n24
+            n25b: (z = empty or z = pair(a, a)) or z = pair(b, b)  by either n25a
+            n25: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by either n25b
+          n26: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by cases n18, b20a, b23a
+        box b27a: assume n27: not a in z
+          box b28a: assume n28: b in z
+            n29: z subset pair(b, a)                          by rewrite n13, n16
+            n30a: z subset pair(b, a) and b in z              by both n29, n28
+            n30b: (z subset pair(b, a) and b in z) and not a in z  by both n30a, n27
+            n30: z = pair(b, b)                               by apply lema_subconjunto_par_uno(b, a, z), n30b
+            n31a: (z = empty or z = pair(a, a)) or z = pair(b, b)  by either n30
+            n31: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by either n31a
+          box b32a: assume n32: not b in z
+            n33a: z subset pair(a, b) and not a in z          by both n16, n27
+            n33b: (z subset pair(a, b) and not a in z) and not b in z  by both n33a, n32
+            n33: z = empty                                    by apply lema_subconjunto_par_ninguno(a, b, z), n33b
+            n34a: z = empty or z = pair(a, a)                 by either n33
+            n34b: (z = empty or z = pair(a, a)) or z = pair(b, b)  by either n34a
+            n34: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by either n34b
+          n35: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by cases n18, b28a, b32a
+        n36: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by cases n17, b19a, b27a
+      n37: z subset pair(a, b) -> ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)
+          by intro b16a
+      box b38a: assume n38: z = empty
+        n39: z subset pair(a, b)                              by rewrite n38, n1
+      n40: z = empty -> z subset pair(a, b)                   by intro b38a
+      box b41a: assume n41: z = pair(a, a)
+        n42: z subset pair(a, b)                              by rewrite n41, n6
+      n43: z = pair(a, a) -> z subset pair(a, b)              by intro b41a
+      box b44a: assume n44: z = pair(b, b)
+        n45: z subset pair(a, b)                              by rewrite n44, n11
+      n46: z = pair(b, b) -> z subset pair(a, b)              by intro b44a
+      box b47a: assume n47: z = pair(a, b)
+        n48: z subset pair(a, b)                              by rewrite n47, n12
+      n49: z = pair(a, b) -> z subset pair(a, b)              by intro b47a
+      box b50a: assume n50a: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)
+        box b50b: assume n50b: z = empty
+          n50c: z subset pair(a, b)                           by apply n40, n50b
+        box b50c: assume n50d: z = pair(a, a)
+          n50e: z subset pair(a, b)                           by apply n43, n50d
+        box b50d: assume n50f: z = pair(b, b)
+          n50g: z subset pair(a, b)                           by apply n46, n50f
+        box b50e: assume n50h: z = pair(a, b)
+          n50i: z subset pair(a, b)                           by apply n49, n50h
+        n50j: z subset pair(a, b)                             by cases n50a, b50b, b50c, b50d, b50e
+      n50: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b) -> z subset pair(a, b)
+          by intro b50a
+      box b51a: assume n51a: z in power(pair(a, b))
+        n51b: z subset pair(a, b)                             by apply n14, n51a
+        n51c: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by apply n37, n51b
+        n51d: z in ((pair(empty, pair(a, a)) cup pair(pair(b, b), pair(b, b))) cup pair(pair(a, b),
+            pair(a, b)))
+            by apply n15, n51c
+      box b51b: assume n51e:
+          z in ((pair(empty, pair(a, a)) cup pair(pair(b, b), pair(b, b))) cup pair(pair(a, b), pair(a, b)))
+        n51f: ((z = empty or z = pair(a, a)) or z = pair(b, b)) or z = pair(a, b)  by apply n15, n51e
+        n51g: z subset pair(a, b)                             by apply n50, n51f
+        n51h: z in power(pair(a, b))                          by apply n14, n51g
+      n51: z in power(pair(a, b))
+          <-> z in ((pair(empty, pair(a, a)) cup pair(pair(b, b), pair(b, b))) cup pair(pair(a, b),
+          pair(a, b)))
+          by iff b51a, b51b
+    n52: forall z: z in power(pair(a, b))
+        <-> z in ((pair(empty, pair(a, a)) cup pair(pair(b, b), pair(b, b))) cup pair(pair(a, b),
+        pair(a, b)))
+        by intro b14a
+    n53: power(pair(a,
+        b)) = ((pair(empty, pair(a, a)) cup pair(pair(b, b), pair(b, b))) cup pair(pair(a, b), pair(a, b)))
+        by apply Ext(power(pair(a, b)),
+            (pair(empty, pair(a, a)) cup pair(pair(b, b), pair(b, b))) cup pair(pair(a, b), pair(a, b))),
+            n52
+qed by intro b1a

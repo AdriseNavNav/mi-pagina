@@ -1,0 +1,65 @@
+# prop:producto-general-elementos
+# Proposición
+theorem prop_producto_general_elementos: forall A, f: fun(A)
+    -> (f in prod_gen(A) <-> (fun(f) and dom(f) = dom(A))
+    and (forall i: i in dom(A) -> val(f, i) in val(A, i)))
+proof
+  box b1a: let A, f
+    box b1b: assume n1: fun(A)
+      n2: prod_gen(A) = sep{g => forall i: i in dom(A)
+          -> val(g, i) in val(A, i)}(funcs(dom(A), union(im(A))))
+          by def prod_gen(A)
+      n3: f in sep{g => forall i: i in dom(A) -> val(g, i) in val(A, i)}(funcs(dom(A), union(im(A))))
+          <-> f in funcs(dom(A), union(im(A))) and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+          by prop_separacion_elementos{x => forall i: i in dom(A)
+              -> val(x, i) in val(A, i)}(funcs(dom(A), union(im(A))), f)
+      n4: f in prod_gen(A) <-> f in funcs(dom(A), union(im(A)))
+          and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+          by rewrite n2, n3
+      n5: f in funcs(dom(A), union(im(A))) <-> app(f, dom(A), union(im(A)))
+          by prop_conjunto_funciones_elementos(f, dom(A), union(im(A)))
+      box b6a: assume n6: f in prod_gen(A)
+        n7: f in funcs(dom(A), union(im(A))) and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+            by apply n4, n6
+        n8: f in funcs(dom(A), union(im(A)))                  by part n7
+        n9: forall i: i in dom(A) -> val(f, i) in val(A, i)   by part n7
+        n10: app(f, dom(A), union(im(A)))                     by apply n5, n8
+        n11: (fun(f) and dom(f) = dom(A)) and im(f) subset union(im(A))
+            by apply def app(f, dom(A), union(im(A))), n10
+        n12a: fun(f) and dom(f) = dom(A)                      by part n11
+        n12: (fun(f) and dom(f) = dom(A)) and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+            by both n12a, n9
+      box b13a: assume n13: (fun(f) and dom(f) = dom(A))
+          and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+        n14: fun(f)                                           by part n13
+        n15: dom(f) = dom(A)                                  by part n13
+        n16: forall i: i in dom(A) -> val(f, i) in val(A, i)  by part n13
+        n17: im(f) subset union(im(A)) <-> forall i: i in dom(f) -> val(f, i) in union(im(A))
+            by apply prop_imagen_contenida(f, union(im(A))), n14
+        box b18a: let i
+          box b18b: assume n18: i in dom(f)
+            n19: i in dom(A)                                  by rewrite n15, n18
+            n20: i in dom(A) -> val(f, i) in val(A, i)        by n16(i)
+            n21: val(f, i) in val(A, i)                       by apply n20, n19
+            n22a: fun(A) and i in dom(A)                      by both n1, n19
+            n22: val(A, i) in im(A)                           by apply prop_valor_en_imagen(A, i), n22a
+            n23: val(A, i) in im(A) and val(f, i) in val(A, i)  by both n22, n21
+            n24: exists w: w in im(A) and val(f, i) in w      by witness val(A, i) for n23
+            n25: val(f, i) in union(im(A))                    by apply prop_union_general_elementos(im(A), val(f, i)), n24
+          n26: i in dom(f) -> val(f, i) in union(im(A))       by intro b18b
+        n27: forall i: i in dom(f) -> val(f, i) in union(im(A))  by intro b18a
+        n28: im(f) subset union(im(A))                        by apply n17, n27
+        n29a: fun(f) and dom(f) = dom(A)                      by part n13
+        n29: (fun(f) and dom(f) = dom(A)) and im(f) subset union(im(A))  by both n29a, n28
+        n30: app(f, dom(A), union(im(A)))                     by apply def app(f, dom(A), union(im(A))), n29
+        n31: f in funcs(dom(A), union(im(A)))                 by apply n5, n30
+        n32a: f in funcs(dom(A), union(im(A))) and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+            by both n31, n16
+        n32: f in prod_gen(A)                                 by apply n4, n32a
+      n33: f in prod_gen(A) <-> (fun(f) and dom(f) = dom(A))
+          and (forall i: i in dom(A) -> val(f, i) in val(A, i))
+          by iff b6a, b13a
+    n34: fun(A) -> (f in prod_gen(A) <-> (fun(f) and dom(f) = dom(A))
+        and (forall i: i in dom(A) -> val(f, i) in val(A, i)))
+        by intro b1b
+qed by intro b1a

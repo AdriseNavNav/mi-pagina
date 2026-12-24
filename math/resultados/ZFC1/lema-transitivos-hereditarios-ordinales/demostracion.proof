@@ -1,0 +1,38 @@
+# lema:transitivos-hereditarios-ordinales
+# Lema
+theorem lema_transitivos_hereditarios_ordinales: forall x: trans(x) and (forall x': x' in x -> trans(x'))
+    -> ordinal(x)
+proof
+  box b1a: let x
+    box b1b: assume n1: forall y: y in x -> trans(y) and (forall x': x' in y -> trans(x')) -> ordinal(y)
+      box b2a: assume n2: trans(x) and (forall u: u in x -> trans(u))
+        n3: trans(x)                                          by part n2
+        n4: forall u: u in x -> trans(u)                      by part n2
+        box b5a: let y
+          box b5b: assume n5: y in x
+            n6: y in x -> trans(y)                            by n4(y)
+            n7: trans(y)                                      by apply n6, n5
+            box b8a: let z
+              box b8b: assume n8: z in y
+                n9a: trans(x) and y in x                      by both n3, n5
+                n9b: (trans(x) and y in x) and z in y         by both n9a, n8
+                n9: z in x                                    by apply lema_transitivo_elemento(x, y, z), n9b
+                n10: z in x -> trans(z)                       by n4(z)
+                n11: trans(z)                                 by apply n10, n9
+              n12: z in y -> trans(z)                         by intro b8b
+            n13: forall u: u in y -> trans(u)                 by intro b8a
+            n14: trans(y) and (forall u: u in y -> trans(u))  by both n7, n13
+            n15: y in x -> trans(y) and (forall u: u in y -> trans(u)) -> ordinal(y)  by n1(y)
+            n16: ordinal(y)                                   by apply n15, n5, n14
+          n17: y in x -> ordinal(y)                           by intro b5b
+        n18: forall y: y in x -> ordinal(y)                   by intro b5a
+        n19a: trans(x) and (forall y: y in x -> ordinal(y))   by both n3, n18
+        n19: ordinal(x)                                       by apply teo_transitivo_de_ordinales(x), n19a
+      n20: trans(x) and (forall u: u in x -> trans(u)) -> ordinal(x)  by intro b2a
+    n21: (forall y: y in x -> trans(y) and (forall x': x' in y -> trans(x')) -> ordinal(y)) -> trans(x)
+        and (forall u: u in x -> trans(u)) -> ordinal(x)
+        by intro b1b
+  n22: forall x: (forall y: y in x -> trans(y) and (forall x': x' in y -> trans(x')) -> ordinal(y))
+      -> trans(x) and (forall x': x' in x -> trans(x')) -> ordinal(x)
+      by intro b1a
+qed by apply teo_induccion_pertenencia{x => trans(x) and (forall u: u in x -> trans(u)) -> ordinal(x)}, n22

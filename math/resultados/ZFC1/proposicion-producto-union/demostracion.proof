@@ -1,0 +1,76 @@
+# prop:producto-union
+# Proposición
+theorem prop_producto_union: forall A, B, C: prod(A, B cup C) = (prod(A, B) cup prod(A, C))
+proof
+  box b1a: let A, B, C
+    n1: rel(prod(A, B cup C))                                 by prop_producto_relacion(A, B cup C)
+    n2: rel(prod(A, B))                                       by prop_producto_relacion(A, B)
+    n3: rel(prod(A, C))                                       by prop_producto_relacion(A, C)
+    n4a: rel(prod(A, B)) and rel(prod(A, C))                  by both n2, n3
+    n4: rel(prod(A, B) cup prod(A, C))                        by apply prop_union_relaciones(prod(A, B), prod(A, C)), n4a
+    box b5a: let a, b
+      n5: tuple(a, b) in prod(A, B) <-> a in A and b in B     by prop_par_en_producto(A, B, a, b)
+      n6: tuple(a, b) in prod(A, C) <-> a in A and b in C     by prop_par_en_producto(A, C, a, b)
+      box b7a: assume n7: tuple(a, b) in prod(A, B cup C)
+        n8: a in A and b in (B cup C)                         by apply prop_par_en_producto(A, B cup C, a, b), n7
+        n9: b in (B cup C)                                    by part n8
+        n10: b in B or b in C                                 by apply prop_union_elementos(B, C, b), n9
+        n11a: a in A                                          by part n8
+        box b11a: assume n11b: b in B
+          n11c: a in A and b in B                             by both n11a, n11b
+          n11d: tuple(a, b) in prod(A, B)                     by apply n5, n11c
+          n11e: tuple(a, b) in prod(A, B) or tuple(a, b) in prod(A, C)  by either n11d
+        box b11b: assume n11f: b in C
+          n11g: a in A and b in C                             by both n11a, n11f
+          n11h: tuple(a, b) in prod(A, C)                     by apply n6, n11g
+          n11i: tuple(a, b) in prod(A, B) or tuple(a, b) in prod(A, C)  by either n11h
+        n11: tuple(a, b) in prod(A, B) or tuple(a, b) in prod(A, C)  by cases n10, b11a, b11b
+        n12: tuple(a, b) in (prod(A, B) cup prod(A, C))
+            by apply prop_union_elementos(prod(A, B), prod(A, C), tuple(a, b)), n11
+      n13: tuple(a, b) in prod(A, B cup C) -> tuple(a, b) in (prod(A, B) cup prod(A, C))  by intro b7a
+    n14: forall a, b: tuple(a, b) in prod(A, B cup C) -> tuple(a, b) in (prod(A, B) cup prod(A, C))
+        by intro b5a
+    box b15a: let a, b
+      n15: tuple(a, b) in prod(A, B) <-> a in A and b in B    by prop_par_en_producto(A, B, a, b)
+      n16: tuple(a, b) in prod(A, C) <-> a in A and b in C    by prop_par_en_producto(A, C, a, b)
+      box b17a: assume n17: tuple(a, b) in (prod(A, B) cup prod(A, C))
+        n18: tuple(a, b) in prod(A, B) or tuple(a, b) in prod(A, C)
+            by apply prop_union_elementos(prod(A, B), prod(A, C), tuple(a, b)), n17
+        box b19a: assume n19a: tuple(a, b) in prod(A, B)
+          n19b: a in A and b in B                             by apply n15, n19a
+          n19c: a in A                                        by part n19b
+        box b19b: assume n19d: tuple(a, b) in prod(A, C)
+          n19e: a in A and b in C                             by apply n16, n19d
+          n19f: a in A                                        by part n19e
+        n19: a in A                                           by cases n18, b19a, b19b
+        box b20a: assume n20a: tuple(a, b) in prod(A, B)
+          n20b: a in A and b in B                             by apply n15, n20a
+          n20c: b in B                                        by part n20b
+          n20d: b in B or b in C                              by either n20c
+        box b20b: assume n20e: tuple(a, b) in prod(A, C)
+          n20f: a in A and b in C                             by apply n16, n20e
+          n20g: b in C                                        by part n20f
+          n20h: b in B or b in C                              by either n20g
+        n20: b in B or b in C                                 by cases n18, b20a, b20b
+        n21: b in (B cup C)                                   by apply prop_union_elementos(B, C, b), n20
+        n22a: a in A and b in (B cup C)                       by both n19, n21
+        n22: tuple(a, b) in prod(A, B cup C)                  by apply prop_par_en_producto(A, B cup C, a, b), n22a
+      n23: tuple(a, b) in (prod(A, B) cup prod(A, C)) -> tuple(a, b) in prod(A, B cup C)  by intro b17a
+    n24: forall a, b: tuple(a, b) in (prod(A, B) cup prod(A, C)) -> tuple(a, b) in prod(A, B cup C)
+        by intro b15a
+    n25a: rel(prod(A, B cup C))
+        and (forall a, b: tuple(a, b) in prod(A, B cup C) -> tuple(a, b) in (prod(A, B) cup prod(A, C)))
+        by both n1, n14
+    n25: prod(A, B cup C) subset (prod(A, B) cup prod(A, C))
+        by apply lema_relacion_inclusion(prod(A, B cup C), prod(A, B) cup prod(A, C)), n25a
+    n26a: rel(prod(A, B) cup prod(A, C))
+        and (forall a, b: tuple(a, b) in (prod(A, B) cup prod(A, C)) -> tuple(a, b) in prod(A, B cup C))
+        by both n4, n24
+    n26: (prod(A, B) cup prod(A, C)) subset prod(A, B cup C)
+        by apply lema_relacion_inclusion(prod(A, B) cup prod(A, C), prod(A, B cup C)), n26a
+    n27a: prod(A, B cup C) subset (prod(A, B) cup prod(A, C))
+        and (prod(A, B) cup prod(A, C)) subset prod(A, B cup C)
+        by both n25, n26
+    n27: prod(A, B cup C) = (prod(A, B) cup prod(A, C))
+        by apply teo_doble_inclusion(prod(A, B cup C), prod(A, B) cup prod(A, C)), n27a
+qed by intro b1a

@@ -1,0 +1,69 @@
+# lema:forma-normal-agrega-orden
+# Lema
+theorem lema_forma_normal_agrega_orden: forall m, b, delta, d:
+    ((m in omega and (forall i, j: i in j and j in m -> val(b, i) < val(b, j)))
+    and (forall i: i in m -> val(b, i) < delta))
+    and (((fun(d) and dom(d) = suc(m)) and val(d, m) = delta)
+    and (forall x: x in m -> val(d, x) = val(b, x))) -> forall i, j: i in j and j in suc(m)
+    -> val(d, i) < val(d, j)
+proof
+  box b1a: let m, b, delta, d
+    box b1b: assume n1:
+        ((m in omega and (forall i, j: i in j and j in m -> val(b, i) < val(b, j)))
+        and (forall i: i in m -> val(b, i) < delta))
+        and (((fun(d) and dom(d) = suc(m)) and val(d, m) = delta)
+        and (forall x: x in m -> val(d, x) = val(b, x)))
+      n2: m in omega                                          by part n1
+      n3: forall i, j: i in j and j in m -> val(b, i) < val(b, j)  by part n1
+      n4: forall i: i in m -> val(b, i) < delta               by part n1
+      n5: val(d, m) = delta                                   by part n1
+      n6: forall x: x in m -> val(d, x) = val(b, x)           by part n1
+      n7: ordinal(m)                                          by apply prop_natural_ordinal(m), n2
+      box b8a: let i, j
+        box b8b: assume n8: i in j and j in suc(m)
+          n9: i in j                                          by part n8
+          n10: j in suc(m)                                    by part n8
+          n11a: i < j                                         by apply def <(i, j), n9
+          n11b: j < suc(m)                                    by apply def <(j, suc(m)), n10
+          n11c: j <= m                                        by apply aux_ord_msuc(j, m), n11b
+          n11d: i < m                                         by apply aux_nat_tr_dm(m, i, j), n2, n11a, n11c
+          n11: i in m                                         by apply def <(i, m), n11d
+          n12: i in m -> val(d, i) = val(b, i)                by n6(i)
+          n13: val(d, i) = val(b, i)                          by apply n12, n11
+          box b14a: assume n14a: not (j in m or j = m)
+            box b14b: assume n14b: j in m
+              n14c: j in m or j = m                           by either n14b
+              n14d: false                                     by apply n14a, n14c
+            n14e: not j in m                                  by intro b14b
+            box b14c: assume n14f: j = m
+              n14g: j in m or j = m                           by either n14f
+              n14h: false                                     by apply n14a, n14g
+            n14i: j != m                                      by intro b14c
+            n14j: j < m                                       by apply aux_ord_dn(j, m), n11c, n14i
+            n14k: j in m                                      by apply def <(j, m), n14j
+            n14l: false                                       by apply n14e, n14k
+          n14: j in m or j = m                                by contradiction b14a
+          box b15a: assume n15: j in m
+            n16: j in m -> val(d, j) = val(b, j)              by n6(j)
+            n17: val(d, j) = val(b, j)                        by apply n16, n15
+            n18: i in j and j in m -> val(b, i) < val(b, j)   by n3(i, j)
+            n19a: i in j and j in m                           by both n9, n15
+            n19: val(b, i) < val(b, j)                        by apply n18, n19a
+            n20a: val(d, i) < val(b, j)                       by rewrite n13, n19
+            n20: val(d, i) < val(d, j)                        by rewrite n17, n20a
+          box b21a: assume n21: j = m
+            n22: i in m -> val(b, i) < delta                  by n4(i)
+            n23: val(b, i) < delta                            by apply n22, n11
+            n24a: val(d, i) < delta                           by rewrite n13, n23
+            n24: val(d, i) < val(d, m)                        by rewrite n5, n24a
+            n25: val(d, i) < val(d, j)                        by rewrite n21, n24
+          n26: val(d, i) < val(d, j)                          by cases n14, b15a, b21a
+        n27: i in j and j in suc(m) -> val(d, i) < val(d, j)  by intro b8b
+      n28: forall i, j: i in j and j in suc(m) -> val(d, i) < val(d, j)  by intro b8a
+    n29: ((m in omega and (forall i, j: i in j and j in m -> val(b, i) < val(b, j)))
+        and (forall i: i in m -> val(b, i) < delta))
+        and (((fun(d) and dom(d) = suc(m)) and val(d, m) = delta)
+        and (forall x: x in m -> val(d, x) = val(b, x))) -> forall i, j: i in j and j in suc(m)
+        -> val(d, i) < val(d, j)
+        by intro b1b
+qed by intro b1a

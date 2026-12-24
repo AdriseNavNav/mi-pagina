@@ -1,0 +1,57 @@
+# lema:infinito-inyeccion-sucesor
+# Lema
+theorem lema_infinito_inyeccion_sucesor: forall A, k: (not finito(A) and k in omega) and dominado(k, A)
+    -> dominado(suc(k), A)
+proof
+  box b1a: let A, k
+    box b1b: assume n1: (not finito(A) and k in omega) and dominado(k, A)
+      n2: not finito(A)                                       by part n1
+      n3: k in omega                                          by part n1
+      n4: dominado(k, A)                                      by part n1
+      n5: exists f: app(f, k, A) and iny(f)                   by apply def dominado(k, A), n4
+      box b6a: let g; assume n6: app(g, k, A) and iny(g)
+        n7: app(g, k, A)                                      by part n6
+        n8: biy(g, k, im(g))                                  by apply lema_inyectiva_imagen(g, k, A), n6
+        n9: exists f: biy(f, k, im(g))                        by witness g for n8
+        n10: equip(k, im(g))                                  by apply def equip(k, im(g)), n9
+        n11: (fun(g) and dom(g) = k) and im(g) subset A       by apply def app(g, k, A), n7
+        n12: im(g) subset A                                   by part n11
+        box b13a: assume n13: im(g) = A
+          n14: equip(k, A)                                    by rewrite n13, n10
+          n15: equip(A, k)                                    by apply prop_equipotencia_simetrica(k, A), n14
+          n16a: k in omega and equip(A, k)                    by both n3, n15
+          n16: finito(A)                                      by apply lema_finito_intro(k, A), n16a
+          n17: false                                          by apply n2, n16
+        n18: im(g) != A                                       by intro b13a
+        n19a: im(g) subset A and im(g) != A                   by both n12, n18
+        n19: exists a: a in A and not a in im(g)              by apply lema_subconjunto_distinto(im(g), A), n19a
+        box b20a: let a; assume n20: a in A and not a in im(g)
+          n21: a in A                                         by part n20
+          n22: not a in im(g)                                 by part n20
+          n23: dominado(k, im(g))                             by apply prop_equipotencia_dominacion(k, im(g)), n10
+          n24: biy(prod(pair(k, k), pair(a, a)), pair(k, k), pair(a, a))  by lema_unitario_biyeccion(k, a)
+          n25: exists f: biy(f, pair(k, k), pair(a, a))       by witness prod(pair(k, k), pair(a, a)) for n24
+          n26: equip(pair(k, k), pair(a, a))                  by apply def equip(pair(k, k), pair(a, a)), n25
+          n27: dominado(pair(k, k), pair(a, a))
+              by apply prop_equipotencia_dominacion(pair(k, k), pair(a, a)), n26
+          n28: cap(im(g), pair(a, a)) = empty                 by apply lema_disjunto_unitario(a, im(g)), n22
+          n29a: dominado(k, im(g)) and dominado(pair(k, k), pair(a, a))  by both n23, n27
+          n29b: (dominado(k, im(g)) and dominado(pair(k, k), pair(a, a))) and cap(im(g), pair(a, a)) = empty
+              by both n29a, n28
+          n29: dominado(k cup pair(k, k), im(g) cup pair(a, a))
+              by apply prop_union_dominada(k, im(g), pair(k, k), pair(a, a)), n29b
+          n30: pair(a, a) subset A                            by apply lema_unitario_contenido(a, A), n21
+          n31a: im(g) subset A and pair(a, a) subset A        by both n12, n30
+          n31: (im(g) cup pair(a, a)) subset A                by apply prop_union_minima(im(g), pair(a, a), A), n31a
+          n32: dominado(im(g) cup pair(a, a), A)
+              by apply prop_inclusion_dominacion(im(g) cup pair(a, a), A), n31
+          n33a: dominado(k cup pair(k, k), im(g) cup pair(a, a)) and dominado(im(g) cup pair(a, a), A)
+              by both n29, n32
+          n33: dominado(k cup pair(k, k), A)
+              by apply prop_dominacion_transitiva(k cup pair(k, k), im(g) cup pair(a, a), A), n33a
+          n34: suc(k) = (k cup pair(k, k))                    by def suc(k)
+          n35: dominado(suc(k), A)                            by rewrite n34, n33
+        n36: dominado(suc(k), A)                              by obtain n19, b20a
+      n37: dominado(suc(k), A)                                by obtain n5, b6a
+    n38: (not finito(A) and k in omega) and dominado(k, A) -> dominado(suc(k), A)  by intro b1b
+qed by intro b1a

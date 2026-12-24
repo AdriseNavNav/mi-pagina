@@ -1,0 +1,42 @@
+# lema:sucp-producto-uno
+# Lema
+theorem lema_sucp_producto_uno: forall s, k: suc_primos(s, k)
+    and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) = uno_ZZ -> k = 0
+proof
+  box b1a: let s, k
+    box b1b: assume n1: suc_primos(s, k) and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) = uno_ZZ
+      n2: suc_primos(s, k)                                    by part n1
+      n3: prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) = uno_ZZ         by part n1
+      n4: app(s, omega, ZZ) and k in omega                    by apply lema_sucp_datos(s, k), n2
+      box b5a: assume n5: k != 0
+        n6a: k in omega                                       by part n4
+        n6: 0 < k                                             by apply aux_nat_pos(k), n6a, n5
+        n7: 0 in omega                                        by prop_cero_en_omega
+        n8a: suc_primos(s, k) and 0 in omega                  by both n2, n7
+        n8b: (suc_primos(s, k) and 0 in omega) and 0 < k      by both n8a, n6
+        n8: primo(val(s, 0))                                  by apply lema_sucp_primo(s, k, 0), n8b
+        n9: tuple(uno_ZZ, val(s, 0)) in menor_ZZ              by apply lema_primo_mayor_uno(val(s, 0)), n8
+        n10a: app(s, omega, ZZ)                               by part n4
+        n10b: app(s, omega, ZZ) and 0 in omega                by both n10a, n7
+        n10: forall n: n in omega -> 0 < n -> divide(val(s, 0), prod_fin(ZZ, por_ZZ, uno_ZZ, s, n))
+            by apply lema_factor_divide_producto(s, 0), n10b
+        n11: k in omega -> 0 < k -> divide(val(s, 0), prod_fin(ZZ, por_ZZ, uno_ZZ, s, k))  by n10(k)
+        n12: divide(val(s, 0), prod_fin(ZZ, por_ZZ, uno_ZZ, s, k))  by apply n11, n6a, n6
+        n13: divide(val(s, 0), uno_ZZ)                        by rewrite n3, n12
+        n14: tuple(cero_ZZ, uno_ZZ) in menor_ZZ
+            by apply prop_cero_menor_uno(ZZ, mas_ZZ, por_ZZ, cero_ZZ, uno_ZZ, menor_ZZ),
+                teo_Z_anillo_ordenado
+        n15a: divide(val(s, 0), uno_ZZ) and tuple(cero_ZZ, uno_ZZ) in menor_ZZ  by both n13, n14
+        n15: tuple(val(s, 0), uno_ZZ) in menor_ZZ or val(s, 0) = uno_ZZ
+            by apply cor_divisor_menor(val(s, 0), uno_ZZ), n15a
+        n16a: (grupo(ZZ, mas_ZZ, cero_ZZ) and ord_total(menor_ZZ, ZZ))
+            and (forall x, y, z: ((x in ZZ and y in ZZ) and z in ZZ) and tuple(x, y) in menor_ZZ
+            -> tuple(val(mas_ZZ, tuple(x, z)), val(mas_ZZ, tuple(y, z))) in menor_ZZ)
+            by apply def grupo_ord(ZZ, mas_ZZ, cero_ZZ, menor_ZZ), teo_Z_grupo_ordenado
+        n16b: ord_total(menor_ZZ, ZZ)                         by part n16a
+        n16c: tuple(uno_ZZ, uno_ZZ) in menor_ZZ
+            by apply aux_tot_tr_dm(menor_ZZ, ZZ, uno_ZZ, val(s, 0), uno_ZZ), n16b, n9, n15
+        n16: false                                            by apply aux_tot_irr(menor_ZZ, ZZ, uno_ZZ), n16b, n16c
+      n17: k = 0                                              by contradiction b5a
+    n18: suc_primos(s, k) and prod_fin(ZZ, por_ZZ, uno_ZZ, s, k) = uno_ZZ -> k = 0  by intro b1b
+qed by intro b1a

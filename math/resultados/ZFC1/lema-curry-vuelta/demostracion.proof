@@ -1,0 +1,76 @@
+# lema:curry-vuelta
+# Lema
+theorem lema_curry_vuelta: forall G, A, B, C: G in funcs(A, funcs(B, C)) -> exists F:
+    F in funcs(prod(A, B), C)
+    and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+proof
+  box b1a: let G, A, B, C
+    box b1b: assume n1: G in funcs(A, funcs(B, C))
+      n2: app(G, A, funcs(B, C))                              by apply prop_conjunto_funciones_elementos(G, A, funcs(B, C)), n1
+      box b3a: let a, b
+        box b3b: assume n3: a in A and b in B
+          n4: a in A                                          by part n3
+          n5: b in B                                          by part n3
+          n6a: app(G, A, funcs(B, C)) and a in A              by both n2, n4
+          n6: val(G, a) in funcs(B, C)                        by apply prop_aplicacion_valor(G, A, funcs(B, C), a), n6a
+          n7: app(val(G, a), B, C)                            by apply prop_conjunto_funciones_elementos(val(G, a), B, C), n6
+          n8a: app(val(G, a), B, C) and b in B                by both n7, n5
+          n8: val(val(G, a), b) in C                          by apply prop_aplicacion_valor(val(G, a), B, C, b), n8a
+        n9: a in A and b in B -> val(val(G, a), b) in C       by intro b3b
+      n10: forall a, b: a in A and b in B -> val(val(G, a), b) in C  by intro b3a
+      box b11a: assume n11a: forall a, b: a in A and b in B -> val(val(G, a), b) in C
+        box b11b: let a
+          box b11c: let b
+            n11b: a in A and b in B -> desc{x => x = val(val(G, a), b)}(G) in C
+                by rewrite aux_desc_termino(G, val(val(G, a), b)), n11a(a, b)
+          n11c: forall b: a in A and b in B -> desc{x => x = val(val(G, a), b)}(G) in C  by intro b11c
+        n11d: forall a, b: a in A and b in B -> desc{x => x = val(val(G, a), b)}(G) in C  by intro b11b
+        n11e: exists f: app(f, prod(A, B), C)
+            and (forall a, b: a in A and b in B
+            -> val(f, tuple(a, b)) = desc{x => x = val(val(G, a), b)}(G))
+            by apply lema_funcion_explicita_pares{x, y, z => z = val(val(G, x), y)}(G, A, B, C), n11d
+        box b11d: let F; assume n11f: app(F, prod(A, B), C)
+            and (forall a, b: a in A and b in B
+            -> val(F, tuple(a, b)) = desc{x => x = val(val(G, a), b)}(G))
+          n11g: app(F, prod(A, B), C)                         by part n11f
+          n11h: forall a, b: a in A and b in B -> val(F, tuple(a, b)) = desc{x => x = val(val(G, a), b)}(G)
+              by part n11f
+          box b11e: let a
+            box b11f: let b
+              n11i: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)
+                  by rewrite aux_desc_termino(G, val(val(G, a), b)), n11h(a, b)
+            n11j: forall b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)  by intro b11f
+          n11k: forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)  by intro b11e
+          n11l: app(F, prod(A, B), C)
+              and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+              by both n11g, n11k
+          n11m: exists F: app(F, prod(A, B), C)
+              and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+              by witness F for n11l
+        n11n: exists F: app(F, prod(A, B), C)
+            and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+            by obtain n11e, b11d
+      n11o: (forall a, b: a in A and b in B -> val(val(G, a), b) in C) -> exists F: app(F, prod(A, B), C)
+          and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+          by intro b11a
+      n11: exists F: app(F, prod(A, B), C)
+          and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+          by apply n11o, n10
+      box b12a: let F; assume n12: app(F, prod(A, B), C)
+          and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+        n13: app(F, prod(A, B), C)                            by part n12
+        n14: forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)  by part n12
+        n15: F in funcs(prod(A, B), C)                        by apply prop_conjunto_funciones_elementos(F, prod(A, B), C), n13
+        n16: F in funcs(prod(A, B), C)
+            and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+            by both n15, n14
+        n17: exists F: F in funcs(prod(A, B), C)
+            and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+            by witness F for n16
+      n18: exists F: F in funcs(prod(A, B), C)
+          and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+          by obtain n11, b12a
+    n19: G in funcs(A, funcs(B, C)) -> exists F: F in funcs(prod(A, B), C)
+        and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b))
+        by intro b1b
+qed by intro b1a

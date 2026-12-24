@@ -1,0 +1,53 @@
+# lema:polinomio-producto-uno
+# Lema
+theorem lema_polinomio_producto_uno: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+    uno_P: anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) -> forall x: x in P
+    -> val(por_P, tuple(x, uno_P)) = x
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+      n2: forall p, q: p in P and q in P -> val(por_P, tuple(p, q)) = val(por_P, tuple(q, p))
+          by apply lema_polinomio_producto_conmutativo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P,
+              cero_P, uno_P), n1
+      box b3a: let p
+        box b3b: assume n3: p in P
+          n4: uno_P in P
+              by apply lema_polinomio_uno_en(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+                  uno_P), n1
+          n5a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+          n5: uno_P = monomio(A, cero_A, uno_A, 0)
+              by apply prop_polinomio_uno(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A),
+                  n5a
+          n6a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and uno_P in P
+              by both n5a, n4
+          n6b: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and uno_P in P)
+              and p in P
+              by both n6a, n3
+          n6: val(por_P, tuple(uno_P, p)) = prod_suc(A, mas_A, por_A, cero_A, uno_P, p)
+              by apply prop_polinomio_producto_valor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A,
+                  cero_A, uno_A, uno_P, p), n6b
+          n7a: anillo(A, mas_A, por_A, cero_A, uno_A)         by part n1
+          n7b: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+              by both n5a, n3
+          n7c: app(p, omega, A)
+              by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+                  uno_A, p), n7b
+          n7d: anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)  by both n7a, n7c
+          n7: prod_suc(A, mas_A, por_A, cero_A, monomio(A, cero_A, uno_A, 0), p) = p
+              by apply prop_monomio_uno_neutro(A, mas_A, por_A, cero_A, uno_A, p), n7d
+          n8a: p in P and uno_P in P                          by both n3, n4
+          n8: val(por_P, tuple(p, uno_P)) = val(por_P, tuple(uno_P, p))  by apply n2(p, uno_P), n8a
+          n9a: val(por_P, tuple(p, uno_P)) = prod_suc(A, mas_A, por_A, cero_A, uno_P, p)  by rewrite n8, n6
+          n9b: val(por_P, tuple(p, uno_P)) = prod_suc(A, mas_A, por_A, cero_A,
+              monomio(A, cero_A, uno_A, 0), p)
+              by rewrite n5, n9a
+          n9: val(por_P, tuple(p, uno_P)) = p                 by rewrite n7, n9b
+        n10: p in P -> val(por_P, tuple(p, uno_P)) = p        by intro b3b
+      n11: forall p: p in P -> val(por_P, tuple(p, uno_P)) = p  by intro b3a
+    n12: anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) -> forall p: p in P
+        -> val(por_P, tuple(p, uno_P)) = p
+        by intro b1b
+qed by intro b1a

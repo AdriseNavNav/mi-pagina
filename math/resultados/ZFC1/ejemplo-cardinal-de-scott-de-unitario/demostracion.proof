@@ -1,0 +1,71 @@
+# ej:cardinal-de-scott-de-unitario
+# Ejemplo
+theorem ej_cardinal_de_scott_de_unitario: forall a:
+    scott(pair(a, a)) = pair(pair(empty, empty), pair(empty, empty))
+proof
+  box b1a: let a
+    n1: forall x: bien_fundado(x)                             by teo_todo_bien_fundado
+    n2: rango(pair(empty, empty)) = suc(0)                    by lema_rango_de_unitario_del_vacio
+    n3: equip(pair(empty, empty), pair(a, a))                 by prop_unitarios_equipotentes(empty, a)
+    box b4a: let B
+      box b4b: assume n4: B in scott(pair(a, a))
+        n5: equip(B, pair(a, a)) and (forall C: equip(C, pair(a, a)) -> rango(B) <= rango(C))
+            by apply prop_cardinal_de_scott_elementos(B, pair(a, a)), n4
+        n6: equip(B, pair(a, a))                              by part n5
+        n7: forall C: equip(C, pair(a, a)) -> rango(B) <= rango(C)  by part n5
+        n8: equip(pair(empty, empty), pair(a, a)) -> rango(B) <= rango(pair(empty, empty))
+            by n7(pair(empty, empty))
+        n9: rango(B) <= rango(pair(empty, empty))             by apply n8, n3
+        n10: exists c: B = pair(c, c)                         by apply lema_equipotente_a_unitario(B, a), n6
+        box b11a: let c; assume n11: B = pair(c, c)
+          n12: bien_fundado(c)                                by n1(c)
+          n13: rango(pair(c, c)) = suc(rango(c))              by apply prop_rango_de_unitario(c), n12
+          n14: rango(B) = suc(rango(c))                       by rewrite n11, n13
+          n15: ordinal(rango(c))                              by prop_rango_ordinal(c)
+          n16a: rango(c) < rango(B)                           by rewrite n14, prop_menor_que_sucesor(rango(c))
+          n16b: rango(c) < rango(pair(empty, empty))
+              by apply aux_odn_tr_dm(rango(pair(empty, empty)), rango(c), rango(B)),
+                  prop_rango_ordinal(pair(empty, empty)), n16a, n9
+          n16c: rango(c) < suc(0)                             by rewrite n2, n16b
+          n16d: rango(c) <= 0                                 by apply aux_ord_msuc(rango(c), 0), n16c
+          n16e: 0 <= rango(c)                                 by apply aux_odn_cero(rango(c)), n15
+          n16: rango(c) = 0                                   by apply aux_nat_anti(0, rango(c)), prop_cero_en_omega, n16d, n16e
+          n17: c = empty                                      by apply lema_rango_cero(c), n16
+          n18: B = pair(empty, empty)                         by rewrite n17, n11
+          n19: B in pair(pair(empty, empty), pair(empty, empty))
+              by apply prop_unitario_elementos(pair(empty, empty), B), n18
+        n20: B in pair(pair(empty, empty), pair(empty, empty))  by obtain n10, b11a
+      box b21a: assume n21: B in pair(pair(empty, empty), pair(empty, empty))
+        n22: B = pair(empty, empty)                           by apply prop_unitario_elementos(pair(empty, empty), B), n21
+        box b23a: let C
+          box b23b: assume n23: equip(C, pair(a, a))
+            n24: exists c: C = pair(c, c)                     by apply lema_equipotente_a_unitario(C, a), n23
+            box b25a: let c; assume n25: C = pair(c, c)
+              n26: bien_fundado(c)                            by n1(c)
+              n27: rango(pair(c, c)) = suc(rango(c))          by apply prop_rango_de_unitario(c), n26
+              n28: rango(C) = suc(rango(c))                   by rewrite n25, n27
+              n29: ordinal(rango(c))                          by prop_rango_ordinal(c)
+              n30a: 0 <= rango(c)                             by apply aux_odn_cero(rango(c)), n29
+              n30b: ordinal(suc(rango(c)))                    by apply prop_sucesor_ordinal(rango(c)), n29
+              n30c: 0 < suc(rango(c))
+                  by apply aux_odn_tr_md(suc(rango(c)), 0, rango(c)), n30b, n30a,
+                      prop_menor_que_sucesor(rango(c))
+              n30d: suc(0) <= suc(rango(c))                   by apply aux_odn_suc(suc(rango(c)), 0), n30b, n30c
+              n30e: rango(pair(empty, empty)) <= suc(rango(c))  by rewrite n2, n30d
+              n30: rango(pair(empty, empty)) <= rango(C)      by rewrite n28, n30e
+            n31: rango(pair(empty, empty)) <= rango(C)        by obtain n24, b25a
+          n32: equip(C, pair(a, a)) -> rango(pair(empty, empty)) <= rango(C)  by intro b23b
+        n33: forall C: equip(C, pair(a, a)) -> rango(pair(empty, empty)) <= rango(C)  by intro b23a
+        n34: equip(pair(empty, empty), pair(a, a))
+            and (forall C: equip(C, pair(a, a)) -> rango(pair(empty, empty)) <= rango(C))
+            by both n3, n33
+        n35: pair(empty, empty) in scott(pair(a, a))
+            by apply prop_cardinal_de_scott_elementos(pair(empty, empty), pair(a, a)), n34
+        n36: B in scott(pair(a, a))                           by rewrite n22, n35
+      n37: B in scott(pair(a, a)) <-> B in pair(pair(empty, empty), pair(empty, empty))  by iff b4b, b21a
+    n38: forall B: B in scott(pair(a, a)) <-> B in pair(pair(empty, empty), pair(empty, empty))
+        by intro b4a
+    n39: scott(pair(a, a)) = pair(pair(empty, empty), pair(empty, empty))
+        by apply cor_igualdad_extensional(scott(pair(a, a)),
+            pair(pair(empty, empty), pair(empty, empty))), n38
+qed by intro b1a

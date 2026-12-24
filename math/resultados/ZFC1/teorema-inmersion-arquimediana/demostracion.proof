@@ -1,0 +1,84 @@
+# teo:inmersion-arquimediana
+# Teorema (Cuerpos arquimedianos)
+theorem teo_inmersion_arquimediana: forall A, mas_A, por_A, cero_A, uno_A, menor_A:
+    cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) -> exists h:
+    homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR)
+    and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, menor_A
+    box b1b: assume n1: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A)
+      n2: exists! f: app(f, A, RR)
+          and (forall x: x in A
+          -> val(f, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ))
+          by apply lema_corte_inducido_funcion(A, mas_A, por_A, cero_A, uno_A, menor_A), n1
+      box b3a: let h; assume n3:
+          (app(h, A, RR)
+          and (forall x: x in A
+          -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ)))
+          and (forall f: app(f, A, RR)
+          and (forall x: x in A
+          -> val(f, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ))
+          -> f = h)
+        n4: app(h, A, RR)
+            and (forall x: x in A
+            -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ))
+            by part n3
+        n5: forall x: x in A
+            -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ)
+            by part n3
+        n6a: app(h, A, RR)                                    by part n3
+        n6b: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and app(h, A, RR)  by both n1, n6a
+        n6c: (cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and app(h, A, RR))
+            and (forall x: x in A
+            -> val(h, x) = sep{x' => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x'), x) in menor_A}(QQ))
+            by both n6b, n5
+        n6: homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR)
+            by apply lema_corte_inducido_homomorfismo(A, mas_A, por_A, cero_A, uno_A, menor_A, h), n6c
+        box b7a: let x, y
+          box b7b: assume n7: tuple(x, y) in menor_A
+            n8a: cuerpo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+                by apply prop_arquimediano_cuerpo(A, mas_A, por_A, cero_A, uno_A, menor_A), n1
+            n8b: anillo_ord(A, mas_A, por_A, cero_A, uno_A, menor_A)
+                by apply prop_cuerpoord_anillo(A, mas_A, por_A, cero_A, uno_A, menor_A), n8a
+            n8c: grupo_ord(A, mas_A, cero_A, menor_A)
+                by apply prop_anord_grupoord(A, mas_A, por_A, cero_A, uno_A, menor_A), n8b
+            n8d: grupo_ord(A, mas_A, cero_A, menor_A) and tuple(x, y) in menor_A  by both n8c, n7
+            n8: x in A and y in A                             by apply prop_grupoord_elementos(A, mas_A, cero_A, menor_A, x, y), n8d
+            n9a: x in A                                       by part n8
+            n9b: y in A                                       by part n8
+            n9: x in A -> val(h,
+                x) = sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ)
+                by n5(x)
+            n10: y in A -> val(h,
+                y) = sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), y) in menor_A}(QQ)
+                by n5(y)
+            n11: val(h, x) = sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ)
+                by apply n9, n9a
+            n12: val(h, y) = sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), y) in menor_A}(QQ)
+                by apply n10, n9b
+            n13a: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) and tuple(x, y) in menor_A
+                by both n1, n7
+            n13: tuple(sep{r => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, r), x) in menor_A}(QQ),
+                sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), y) in menor_A}(QQ)) in menor_RR
+                by apply lema_corte_inducido_creciente(A, mas_A, por_A, cero_A, uno_A, menor_A, x, y), n13a
+            n14a: tuple(val(h, x),
+                sep{x => tuple(rac_en(A, mas_A, por_A, cero_A, uno_A, x), y) in menor_A}(QQ)) in menor_RR
+                by rewrite n11, n13
+            n14: tuple(val(h, x), val(h, y)) in menor_RR      by rewrite n12, n14a
+          n15: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR  by intro b7b
+        n16: forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR  by intro b7a
+        n17: homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR)
+            and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+            by both n6, n16
+        n18: exists h:
+            homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR)
+            and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+            by witness h for n17
+      n19: exists h: homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR)
+          and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+          by obtain n2, b3a
+    n20: cuerpo_arq(A, mas_A, por_A, cero_A, uno_A, menor_A) -> exists h:
+        homomorfismo(h, A, mas_A, por_A, cero_A, uno_A, RR, mas_RR, por_RR, cero_RR, uno_RR)
+        and (forall x, y: tuple(x, y) in menor_A -> tuple(val(h, x), val(h, y)) in menor_RR)
+        by intro b1b
+qed by intro b1a

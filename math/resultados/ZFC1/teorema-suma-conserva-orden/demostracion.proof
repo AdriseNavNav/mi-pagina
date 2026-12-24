@@ -1,0 +1,45 @@
+# teo:suma-conserva-orden
+# Teorema
+theorem teo_suma_conserva_orden: forall m, n, k: (m in omega and n in omega) and k in omega
+    -> (m < n <-> m + k < n + k)
+proof
+  box b1a: let m, n, k
+    box b1b: assume n1: (m in omega and n in omega) and k in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: k in omega                                          by part n1
+      box b5a: assume n5: m < n
+        n6a: ((m in omega and n in omega) and k in omega) and m < n  by both n1, n5
+        n6: m + k < n + k                                     by apply lema_suma_conserva_menor(m, n, k), n6a
+      box b7a: assume n7: m + k < n + k
+        n8a: m in omega and n in omega                        by part n1
+        n8: (m < n or m = n) or n < m                         by apply teo_tricotomia(m, n), n8a
+        n9a: n in omega and k in omega                        by both n3, n4
+        n9: n + k in omega                                    by apply prop_suma_en_omega(n, k), n9a
+        n10a: m in omega and k in omega                       by both n2, n4
+        n10: m + k in omega                                   by apply prop_suma_en_omega(m, k), n10a
+        box b11a: assume n11: m = n
+          n12: n + k < n + k                                  by rewrite n11, n7
+          n13: not n + k < n + k                              by apply teo_orden_irreflexivo(n + k), n9
+          n14: false                                          by apply n13, n12
+        n15: m != n                                           by intro b11a
+        box b16a: assume n16: n < m
+          n17a: n in omega and m in omega                     by both n3, n2
+          n17b: (n in omega and m in omega) and k in omega    by both n17a, n4
+          n17c: ((n in omega and m in omega) and k in omega) and n < m  by both n17b, n16
+          n17: n + k < m + k                                  by apply lema_suma_conserva_menor(n, m, k), n17c
+          n18a: m + k in omega and n + k < m + k              by both n10, n17
+          n18: not m + k < n + k                              by apply prop_orden_asimetrico(m + k, n + k), n18a
+          n19: false                                          by apply n18, n7
+        n20: not n < m                                        by intro b16a
+        box b21a: assume n21a: m < n
+        box b21b: assume n21b: m = n
+          n21c: false                                         by apply n15, n21b
+          n21d: m < n                                         by absurd n21c
+        box b21c: assume n21e: n < m
+          n21f: false                                         by apply n20, n21e
+          n21g: m < n                                         by absurd n21f
+        n21: m < n                                            by cases n8, b21a, b21b, b21c
+      n22: m < n <-> m + k < n + k                            by iff b5a, b7a
+    n23: (m in omega and n in omega) and k in omega -> (m < n <-> m + k < n + k)  by intro b1b
+qed by intro b1a

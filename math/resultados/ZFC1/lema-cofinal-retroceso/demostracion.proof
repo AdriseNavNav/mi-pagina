@@ -1,0 +1,140 @@
+# lema:cofinal-retroceso
+# Lema
+theorem lema_cofinal_retroceso: forall lambda, epsilon, p, q, delta:
+    (((ordinal(lambda) and ordinal(epsilon)) and cofinal(p, epsilon, lambda))
+    and (forall xi, eta: xi in eta and eta in epsilon -> val(p, xi) in val(p, eta)))
+    and cofinal(q, delta, lambda) -> exists f: cofinal(f, delta, epsilon)
+proof
+  box b1a: let lambda, epsilon, p, q, delta
+    box b1b: assume n1:
+        (((ordinal(lambda) and ordinal(epsilon)) and cofinal(p, epsilon, lambda))
+        and (forall xi, eta: xi in eta and eta in epsilon -> val(p, xi) in val(p, eta)))
+        and cofinal(q, delta, lambda)
+      n2: ordinal(lambda)                                     by part n1
+      n3: ordinal(epsilon)                                    by part n1
+      n4: cofinal(p, epsilon, lambda)                         by part n1
+      n5: forall xi, eta: xi in eta and eta in epsilon -> val(p, xi) in val(p, eta)  by part n1
+      n6: cofinal(q, delta, lambda)                           by part n1
+      n7: app(p, epsilon, lambda)                             by apply lema_cofinal_aplicacion(p, epsilon, lambda), n4
+      n8: app(q, delta, lambda)                               by apply lema_cofinal_aplicacion(q, delta, lambda), n6
+      box b9a: let z
+        box b9b: assume n9: z in delta
+          n10a: app(q, delta, lambda) and z in delta          by both n8, n9
+          n10: val(q, z) in lambda                            by apply prop_aplicacion_valor(q, delta, lambda, z), n10a
+          n11a: ordinal(epsilon) and cofinal(p, epsilon, lambda)  by both n3, n4
+          n11b: (ordinal(epsilon) and cofinal(p, epsilon, lambda)) and val(q, z) in lambda
+              by both n11a, n10
+          n11: exists! alpha: (ordinal(alpha) and (alpha in epsilon and val(q, z) <= val(p, alpha)))
+              and (forall beta: beta in alpha -> not (beta in epsilon and val(q, z) <= val(p, beta)))
+              by apply lema_cofinal_retroceso_valor(epsilon, p, lambda, val(q, z)), n11b
+        n12: z in delta -> exists! alpha:
+            (ordinal(alpha) and (alpha in epsilon and val(q, z) <= val(p, alpha)))
+            and (forall beta: beta in alpha -> not (beta in epsilon and val(q, z) <= val(p, beta)))
+            by intro b9b
+      n13: forall z: z in delta -> exists! alpha:
+          (ordinal(alpha) and (alpha in epsilon and val(q, z) <= val(p, alpha)))
+          and (forall beta: beta in alpha -> not (beta in epsilon and val(q, z) <= val(p, beta)))
+          by intro b9a
+      n14: exists h: (fun(h) and dom(h) = delta)
+          and (forall z: z in delta
+          -> (ordinal(val(h, z)) and (val(h, z) in epsilon and val(q, z) <= val(p, val(h, z))))
+          and (forall beta: beta in val(h, z) -> not (beta in epsilon and val(q, z) <= val(p, beta))))
+          by apply teo_reemplazo_funcion{x,
+              y => (ordinal(y) and (y in epsilon and val(q, x) <= val(p, y)))
+              and (forall beta: beta in y -> not (beta in epsilon and val(q, x) <= val(p, beta)))}(delta),
+              n13
+      box b15a: let h; assume n15: (fun(h) and dom(h) = delta)
+          and (forall z: z in delta
+          -> (ordinal(val(h, z)) and (val(h, z) in epsilon and val(q, z) <= val(p, val(h, z))))
+          and (forall beta: beta in val(h, z) -> not (beta in epsilon and val(q, z) <= val(p, beta))))
+        n16: fun(h)                                           by part n15
+        n17: dom(h) = delta                                   by part n15
+        n18: forall z: z in delta
+            -> (ordinal(val(h, z)) and (val(h, z) in epsilon and val(q, z) <= val(p, val(h, z))))
+            and (forall beta: beta in val(h, z) -> not (beta in epsilon and val(q, z) <= val(p, beta)))
+            by part n15
+        box b19a: let z
+          n19: z in delta
+              -> (ordinal(val(h, z)) and (val(h, z) in epsilon and val(q, z) <= val(p, val(h, z))))
+              and (forall beta: beta in val(h, z) -> not (beta in epsilon and val(q, z) <= val(p, beta)))
+              by n18(z)
+          box b20a: assume n20a: z in delta
+            n20b: (ordinal(val(h, z)) and (val(h, z) in epsilon and val(q, z) <= val(p, val(h, z))))
+                and (forall beta: beta in val(h, z) -> not (beta in epsilon and val(q, z) <= val(p, beta)))
+                by apply n19, n20a
+            n20c: val(h, z) in epsilon                        by part n20b
+          n20: z in delta -> val(h, z) in epsilon             by intro b20a
+        n21: forall z: z in delta -> val(h, z) in epsilon     by intro b19a
+        n22a: fun(h) and dom(h) = delta                       by part n15
+        n22b: (fun(h) and dom(h) = delta) and (forall z: z in delta -> val(h, z) in epsilon)
+            by both n22a, n21
+        n22: app(h, delta, epsilon)                           by apply lema_aplicacion_por_valores(h, delta, epsilon), n22b
+        box b23a: let xi
+          box b23b: assume n23: xi in epsilon
+            n24a: app(p, epsilon, lambda) and xi in epsilon   by both n7, n23
+            n24: val(p, xi) in lambda                         by apply prop_aplicacion_valor(p, epsilon, lambda, xi), n24a
+            n25a: cofinal(q, delta, lambda) and val(p, xi) in lambda  by both n6, n24
+            n25: exists zeta: zeta in delta and val(p, xi) <= val(q, zeta)
+                by apply lema_cofinal_alcanza(q, delta, lambda, val(p, xi)), n25a
+            box b26a: let zeta; assume n26: zeta in delta and val(p, xi) <= val(q, zeta)
+              n27: zeta in delta                              by part n26
+              n28: val(p, xi) <= val(q, zeta)                 by part n26
+              n29: zeta in delta
+                  -> (ordinal(val(h, zeta))
+                  and (val(h, zeta) in epsilon and val(q, zeta) <= val(p, val(h, zeta))))
+                  and (forall beta: beta in val(h, zeta)
+                  -> not (beta in epsilon and val(q, zeta) <= val(p, beta)))
+                  by n18(zeta)
+              n30a: (ordinal(val(h, zeta))
+                  and (val(h, zeta) in epsilon and val(q, zeta) <= val(p, val(h, zeta))))
+                  and (forall beta: beta in val(h, zeta)
+                  -> not (beta in epsilon and val(q, zeta) <= val(p, beta)))
+                  by apply n29, n27
+              n30: val(h, zeta) in epsilon                    by part n30a
+              n31: val(q, zeta) <= val(p, val(h, zeta))       by part n30a
+              n32a: app(q, delta, lambda) and zeta in delta   by both n8, n27
+              n32: val(q, zeta) in lambda                     by apply prop_aplicacion_valor(q, delta, lambda, zeta), n32a
+              n33a: app(p, epsilon, lambda) and val(h, zeta) in epsilon  by both n7, n30
+              n33: val(p, val(h, zeta)) in lambda
+                  by apply prop_aplicacion_valor(p, epsilon, lambda, val(h, zeta)), n33a
+              n34a: ordinal(lambda) and val(p, xi) in lambda  by both n2, n24
+              n34: ordinal(val(p, xi))                        by apply lem_elemento_ordinal(lambda, val(p, xi)), n34a
+              n35a: ordinal(lambda) and val(q, zeta) in lambda  by both n2, n32
+              n35: ordinal(val(q, zeta))                      by apply lem_elemento_ordinal(lambda, val(q, zeta)), n35a
+              n36a: ordinal(lambda) and val(p, val(h, zeta)) in lambda  by both n2, n33
+              n36: ordinal(val(p, val(h, zeta)))
+                  by apply lem_elemento_ordinal(lambda, val(p, val(h, zeta))), n36a
+              n37: val(p, xi) <= val(p, val(h, zeta))
+                  by apply aux_odn_tr_d(val(p, val(h, zeta)), val(p, xi), val(q, zeta)), n36, n28, n31
+              n38a: ordinal(lambda) and ordinal(epsilon)      by part n1
+              n38b: (ordinal(lambda) and ordinal(epsilon)) and app(p, epsilon, lambda)  by both n38a, n7
+              n38c: ((ordinal(lambda) and ordinal(epsilon)) and app(p, epsilon, lambda))
+                  and (forall xi, eta: xi in eta and eta in epsilon -> val(p, xi) in val(p, eta))
+                  by both n38b, n5
+              n38d: (((ordinal(lambda) and ordinal(epsilon)) and app(p, epsilon, lambda))
+                  and (forall xi', eta: xi' in eta and eta in epsilon -> val(p, xi') in val(p, eta)))
+                  and xi in epsilon
+                  by both n38c, n23
+              n38: ((((ordinal(lambda) and ordinal(epsilon)) and app(p, epsilon, lambda))
+                  and (forall xi', eta: xi' in eta and eta in epsilon -> val(p, xi') in val(p, eta)))
+                  and xi in epsilon) and val(h, zeta) in epsilon
+                  by both n38d, n30
+              n39: xi <= val(h, zeta) <-> val(p, xi) <= val(p, val(h, zeta))
+                  by apply lema_creciente_valores(lambda, epsilon, p, xi, val(h, zeta)), n38
+              n40: xi <= val(h, zeta)                         by apply n39, n37
+              n41: zeta in delta and xi <= val(h, zeta)       by both n27, n40
+              n42: exists zeta: zeta in delta and xi <= val(h, zeta)  by witness zeta for n41
+            n43: exists zeta: zeta in delta and xi <= val(h, zeta)  by obtain n25, b26a
+          n44: xi in epsilon -> exists zeta: zeta in delta and xi <= val(h, zeta)  by intro b23b
+        n45: forall xi: xi in epsilon -> exists zeta: zeta in delta and xi <= val(h, zeta)  by intro b23a
+        n46: app(h, delta, epsilon)
+            and (forall xi: xi in epsilon -> exists zeta: zeta in delta and xi <= val(h, zeta))
+            by both n22, n45
+        n47: cofinal(h, delta, epsilon)                       by apply def cofinal(h, delta, epsilon), n46
+        n48: exists h: cofinal(h, delta, epsilon)             by witness h for n47
+      n49: exists h: cofinal(h, delta, epsilon)               by obtain n14, b15a
+    n50: (((ordinal(lambda) and ordinal(epsilon)) and cofinal(p, epsilon, lambda))
+        and (forall xi, eta: xi in eta and eta in epsilon -> val(p, xi) in val(p, eta)))
+        and cofinal(q, delta, lambda) -> exists h: cofinal(h, delta, epsilon)
+        by intro b1b
+qed by intro b1a

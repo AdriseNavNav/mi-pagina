@@ -1,0 +1,48 @@
+# lema:cofinal-por-sobreyeccion
+# Lema
+theorem lema_cofinal_por_sobreyeccion: forall f, beta, lambda, g, delta: cofinal(f, beta, lambda)
+    and sobre(g, delta, beta) -> cofinal(comp(f, g), delta, lambda)
+proof
+  box b1a: let f, beta, lambda, g, delta
+    box b1b: assume n1: cofinal(f, beta, lambda) and sobre(g, delta, beta)
+      n2: cofinal(f, beta, lambda)                            by part n1
+      n3: sobre(g, delta, beta)                               by part n1
+      n4: app(f, beta, lambda)                                by apply lema_cofinal_aplicacion(f, beta, lambda), n2
+      n5: app(g, delta, beta) and im(g) = beta                by apply def sobre(g, delta, beta), n3
+      n6: app(g, delta, beta)                                 by part n5
+      n7a: app(g, delta, beta) and app(f, beta, lambda)       by both n6, n4
+      n7: app(comp(f, g), delta, lambda)
+          by apply prop_composicion_aplicacion(g, delta, beta, f, lambda), n7a
+      box b8a: let gamma
+        box b8b: assume n8: gamma in lambda
+          n9a: cofinal(f, beta, lambda) and gamma in lambda   by both n2, n8
+          n9: exists xi: xi in beta and gamma <= val(f, xi)
+              by apply lema_cofinal_alcanza(f, beta, lambda, gamma), n9a
+          box b10a: let xi; assume n10: xi in beta and gamma <= val(f, xi)
+            n11: xi in beta                                   by part n10
+            n12: gamma <= val(f, xi)                          by part n10
+            n13a: sobre(g, delta, beta) and xi in beta        by both n3, n11
+            n13: exists zeta: zeta in delta and xi = val(g, zeta)
+                by apply lema_sobreyectiva_preimagen(g, delta, beta, xi), n13a
+            box b14a: let zeta; assume n14: zeta in delta and xi = val(g, zeta)
+              n15: zeta in delta                              by part n14
+              n16: xi = val(g, zeta)                          by part n14
+              n17a: (app(g, delta, beta) and app(f, beta, lambda)) and zeta in delta  by both n7a, n15
+              n17: val(comp(f, g), zeta) = val(f, val(g, zeta))
+                  by apply lema_composicion_valor_aplicacion(g, delta, beta, f, lambda, zeta), n17a
+              n18a: gamma <= val(f, val(g, zeta))             by rewrite n16, n12
+              n18: gamma <= val(comp(f, g), zeta)             by rewrite n17, n18a
+              n19: zeta in delta and gamma <= val(comp(f, g), zeta)  by both n15, n18
+              n20: exists xi: xi in delta and gamma <= val(comp(f, g), xi)  by witness zeta for n19
+            n21: exists xi: xi in delta and gamma <= val(comp(f, g), xi)  by obtain n13, b14a
+          n22: exists xi: xi in delta and gamma <= val(comp(f, g), xi)  by obtain n9, b10a
+        n23: gamma in lambda -> exists xi: xi in delta and gamma <= val(comp(f, g), xi)  by intro b8b
+      n24: forall gamma: gamma in lambda -> exists xi: xi in delta and gamma <= val(comp(f, g), xi)
+          by intro b8a
+      n25: app(comp(f, g), delta, lambda)
+          and (forall gamma: gamma in lambda -> exists xi: xi in delta and gamma <= val(comp(f, g), xi))
+          by both n7, n24
+      n26: cofinal(comp(f, g), delta, lambda)                 by apply def cofinal(comp(f, g), delta, lambda), n25
+    n27: cofinal(f, beta, lambda) and sobre(g, delta, beta) -> cofinal(comp(f, g), delta, lambda)
+        by intro b1b
+qed by intro b1a

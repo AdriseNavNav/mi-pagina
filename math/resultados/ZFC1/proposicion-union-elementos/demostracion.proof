@@ -1,0 +1,37 @@
+# prop:union-elementos
+# Proposición
+theorem prop_union_elementos: forall x, y, z: z in x cup y <-> z in x or z in y
+proof
+  box b1_30: let x, y, z
+    n1: x cup y = union(pair(x, y))                           by def cup(x, y)
+    n2: z in union(pair(x, y)) <-> exists w: w in pair(x, y) and z in w
+        by prop_union_general_elementos(pair(x, y), z)
+    n3: z in x cup y <-> exists w: w in pair(x, y) and z in w    by rewrite n1, n2
+    n4: x in pair(x, y) and y in pair(x, y)                   by prop_par_pertenece(x, y)
+    n5: x in pair(x, y)                                       by part n4
+    n6: y in pair(x, y)                                       by part n4
+    box b7_20: assume n7: z in x cup y
+      n8: exists w: w in pair(x, y) and z in w                by apply n3, n7
+      box b9_19: let w; assume n9: w in pair(x, y) and z in w
+        n10: w in pair(x, y)                                  by part n9
+        n11: z in w                                           by part n9
+        n12: w = x or w = y                                   by apply prop_par_elementos(x, y, w), n10
+        box b13_15: assume n13: w = x
+          n14: z in x                                         by rewrite n13, n11
+          n15: z in x or z in y                               by either n14
+        box b16_18: assume n16: w = y
+          n17: z in y                                         by rewrite n16, n11
+          n18: z in x or z in y                               by either n17
+        n19: z in x or z in y                                 by cases n12, b13_15, b16_18
+      n20: z in x or z in y                                   by obtain n8, b9_19
+    box b21_29: assume n21: z in x or z in y
+      box b22_24: assume n22: z in x
+        n23: x in pair(x, y) and z in x                       by both n5, n22
+        n24: exists w: w in pair(x, y) and z in w             by witness x for n23
+      box b25_27: assume n25: z in y
+        n26: y in pair(x, y) and z in y                       by both n6, n25
+        n27: exists w: w in pair(x, y) and z in w             by witness y for n26
+      n28: exists w: w in pair(x, y) and z in w               by cases n21, b22_24, b25_27
+      n29: z in x cup y                                       by apply n3, n28
+    n30: z in x cup y <-> z in x or z in y                    by iff b7_20, b21_29
+qed by intro b1_30

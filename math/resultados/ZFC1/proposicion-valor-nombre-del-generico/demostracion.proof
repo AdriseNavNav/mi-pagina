@@ -1,0 +1,56 @@
+# prop:valor-nombre-del-generico
+# Proposición
+theorem prop_valor_nombre_del_generico: forall G, P: G subset P and empty in G -> valn(G, nom_gen(P)) = G
+proof
+  box b1a: let G, P
+    box b1b: assume n1: G subset P and empty in G
+      n2: G subset P                                          by part n1
+      n3: empty in G                                          by part n1
+      n4: nom_gen(P) = nom_gen(P)                             by refl
+      n5: forall z: z in nom_gen(P) <-> exists p: p in P and z = tuple(nomc(p), p)
+          by apply def nom_gen(P, nom_gen(P)), n4
+      box b6a: let z
+        n6: z in valn(G, nom_gen(P)) <-> exists u, q: (q in G and tuple(u, q) in nom_gen(P))
+            and z = valn(G, u)
+            by prop_valor_nombre_elementos(z, G, nom_gen(P))
+        box b7a: assume n7: z in valn(G, nom_gen(P))
+          n8: exists u, q: (q in G and tuple(u, q) in nom_gen(P)) and z = valn(G, u)  by apply n6, n7
+          box b9a: let u, q; assume n9: (q in G and tuple(u, q) in nom_gen(P)) and z = valn(G, u)
+            n10: q in G                                       by part n9
+            n11: tuple(u, q) in nom_gen(P)                    by part n9
+            n12: z = valn(G, u)                               by part n9
+            n13: tuple(u, q) in nom_gen(P) <-> exists p: p in P and tuple(u, q) = tuple(nomc(p), p)
+                by n5(tuple(u, q))
+            n14: exists p: p in P and tuple(u, q) = tuple(nomc(p), p)  by apply n13, n11
+            box b15a: let p; assume n15: p in P and tuple(u, q) = tuple(nomc(p), p)
+              n16: tuple(u, q) = tuple(nomc(p), p)            by part n15
+              n17: u = nomc(p) and q = p                      by apply teo_par_ordenado(u, q, nomc(p), p), n16
+              n18: u = nomc(p)                                by part n17
+              n19: q = p                                      by part n17
+              n20: valn(G, nomc(p)) = p                       by apply prop_valor_nombre_canonico(G, p), n3
+              n21a: valn(G, u) = p                            by rewrite n18, n20
+              n21b: z = p                                     by rewrite n12, n21a
+              n21: z = q                                      by rewrite n19, n21b
+              n22: z in G                                     by rewrite n21, n10
+            n23: z in G                                       by obtain n14, b15a
+          n24: z in G                                         by obtain n8, b9a
+        box b25a: assume n25: z in G
+          n26a: G subset P and z in G                         by both n2, n25
+          n26: z in P                                         by apply lema_elemento_de_contenido(G, P, z), n26a
+          n27: tuple(nomc(z), z) = tuple(nomc(z), z)          by refl
+          n28: z in P and tuple(nomc(z), z) = tuple(nomc(z), z)  by both n26, n27
+          n29: exists p: p in P and tuple(nomc(z), z) = tuple(nomc(p), p)  by witness z for n28
+          n30: tuple(nomc(z), z) in nom_gen(P) <-> exists p: p in P
+              and tuple(nomc(z), z) = tuple(nomc(p), p)
+              by n5(tuple(nomc(z), z))
+          n31: tuple(nomc(z), z) in nom_gen(P)                by apply n30, n29
+          n32a: z in G and tuple(nomc(z), z) in nom_gen(P)    by both n25, n31
+          n32: valn(G, nomc(z)) in valn(G, nom_gen(P))
+              by apply lema_valor_de_coordenada(z, G, nomc(z), nom_gen(P)), n32a
+          n33: valn(G, nomc(z)) = z                           by apply prop_valor_nombre_canonico(G, z), n3
+          n34: z in valn(G, nom_gen(P))                       by rewrite n33, n32
+        n35: z in valn(G, nom_gen(P)) <-> z in G              by iff b7a, b25a
+      n36: forall z: z in valn(G, nom_gen(P)) <-> z in G      by intro b6a
+      n37: valn(G, nom_gen(P)) = G                            by apply cor_igualdad_extensional(valn(G, nom_gen(P)), G), n36
+    n38: G subset P and empty in G -> valn(G, nom_gen(P)) = G  by intro b1b
+qed by intro b1a

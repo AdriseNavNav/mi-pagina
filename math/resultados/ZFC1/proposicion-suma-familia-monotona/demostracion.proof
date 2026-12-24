@@ -1,0 +1,37 @@
+# prop:suma-familia-monotona
+# Proposición
+theorem prop_suma_familia_monotona: forall L, K: (fun(L) and dom(K) = dom(L))
+    and (forall i: i in dom(K) -> val(K, i) subset val(L, i)) -> suma_fam(K) subset suma_fam(L)
+proof
+  box b1a: let L, K
+    box b1b: assume n1: (fun(L) and dom(K) = dom(L))
+        and (forall i: i in dom(K) -> val(K, i) subset val(L, i))
+      n2: fun(L)                                              by part n1
+      n3: dom(K) = dom(L)                                     by part n1
+      n4: forall i: i in dom(K) -> val(K, i) subset val(L, i)  by part n1
+      box b5a: let p
+        box b5b: assume n5: p in suma_fam(K)
+          n6: (p = tuple(pri(p), seg(p)) and seg(p) in dom(K)) and pri(p) in val(K, seg(p))
+              by apply lema_suma_familia_elemento(p, K), n5
+          n7: seg(p) in dom(K)                                by part n6
+          n8: pri(p) in val(K, seg(p))                        by part n6
+          n9: seg(p) in dom(K) -> val(K, seg(p)) subset val(L, seg(p))  by n4(seg(p))
+          n10: val(K, seg(p)) subset val(L, seg(p))           by apply n9, n7
+          n11: forall a: a in val(K, seg(p)) -> a in val(L, seg(p))
+              by apply def subset(val(K, seg(p)), val(L, seg(p))), n10
+          n12: pri(p) in val(K, seg(p)) -> pri(p) in val(L, seg(p))  by n11(pri(p))
+          n13: pri(p) in val(L, seg(p))                       by apply n12, n8
+          n14: seg(p) in dom(L)                               by rewrite n3, n7
+          n15a: p = tuple(pri(p), seg(p))                     by part n6
+          n15b: fun(L) and p = tuple(pri(p), seg(p))          by both n2, n15a
+          n15c: (fun(L) and p = tuple(pri(p), seg(p))) and seg(p) in dom(L)  by both n15b, n14
+          n15: ((fun(L) and p = tuple(pri(p), seg(p))) and seg(p) in dom(L)) and pri(p) in val(L, seg(p))
+              by both n15c, n13
+          n16: p in suma_fam(L)                               by apply lema_suma_familia_de_coordenadas(L, p), n15
+        n17: p in suma_fam(K) -> p in suma_fam(L)             by intro b5b
+      n18: forall p: p in suma_fam(K) -> p in suma_fam(L)     by intro b5a
+      n19: suma_fam(K) subset suma_fam(L)                     by apply def subset(suma_fam(K), suma_fam(L)), n18
+    n20: (fun(L) and dom(K) = dom(L)) and (forall i: i in dom(K) -> val(K, i) subset val(L, i))
+        -> suma_fam(K) subset suma_fam(L)
+        by intro b1b
+qed by intro b1a

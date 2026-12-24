@@ -1,0 +1,30 @@
+# prop:hs-coordenada
+# Proposición
+theorem prop_hs_coordenada: forall F, x, y, p: her_sim(F, x) and tuple(y, p) in x -> her_sim(F, y)
+proof
+  box b1a: let F, x, y, p
+    box b1b: assume n1: her_sim(F, x) and tuple(y, p) in x
+      n2: her_sim(F, x)                                       by part n1
+      n3: tuple(y, p) in x                                    by part n1
+      n4: exists A: x in A
+          and (forall y: y in A -> nom_sim(F, y) and (forall z, p: tuple(z, p) in y -> z in A))
+          by apply def her_sim(F, x), n2
+      box b5a: let A; assume n5: x in A
+          and (forall y: y in A -> nom_sim(F, y) and (forall z, p: tuple(z, p) in y -> z in A))
+        n6: x in A                                            by part n5
+        n7: forall y: y in A -> nom_sim(F, y) and (forall z, p: tuple(z, p) in y -> z in A)  by part n5
+        n8: x in A -> nom_sim(F, x) and (forall z, p: tuple(z, p) in x -> z in A)  by n7(x)
+        n9: nom_sim(F, x) and (forall z, p: tuple(z, p) in x -> z in A)  by apply n8, n6
+        n10: forall z, p: tuple(z, p) in x -> z in A          by part n9
+        n11: tuple(y, p) in x -> y in A                       by n10(y, p)
+        n12: y in A                                           by apply n11, n3
+        n13: y in A and (forall y': y' in A -> nom_sim(F, y')
+            and (forall z, p: tuple(z, p) in y' -> z in A))
+            by both n12, n7
+        n14: exists A: y in A
+            and (forall y': y' in A -> nom_sim(F, y') and (forall z, p: tuple(z, p) in y' -> z in A))
+            by witness A for n13
+        n15: her_sim(F, y)                                    by apply def her_sim(F, y), n14
+      n16: her_sim(F, y)                                      by obtain n4, b5a
+    n17: her_sim(F, x) and tuple(y, p) in x -> her_sim(F, y)  by intro b1b
+qed by intro b1a

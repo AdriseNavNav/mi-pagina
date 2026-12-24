@@ -1,0 +1,59 @@
+# lema:division-trivial
+# Lema
+theorem lema_division_trivial: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p,
+    d, m: (((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and d in P) and grado_men(cero_A, p, m) -> exists q, r:
+    ((q in P and r in P) and p = val(mas_P, tuple(val(por_P, tuple(d, q)), r))) and grado_men(cero_A, r, m)
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p, d, m
+    box b1b: assume n1:
+        (((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and d in P) and grado_men(cero_A, p, m)
+      n2a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n2b: grupo(P, mas_P, cero_P)
+          by apply lema_polinomios_grupo(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n2a
+      n2c: ((((app(mas_P, prod(P, P), P) and cero_P in P)
+          and (forall x, y, z: (x in P and y in P) and z in P
+          -> val(mas_P, tuple(val(mas_P, tuple(x, y)), z)) = val(mas_P,
+          tuple(x, val(mas_P, tuple(y, z))))))
+          and (forall x, y: x in P and y in P -> val(mas_P, tuple(x, y)) = val(mas_P, tuple(y, x))))
+          and (forall x: x in P -> val(mas_P, tuple(x, cero_P)) = x))
+          and (forall x: x in P -> exists y: y in P and val(mas_P, tuple(x, y)) = cero_P)
+          by apply def grupo(P, mas_P, cero_P), n2b
+      n2: cero_P in P                                         by part n2c
+      n3a: anillo(P, mas_P, por_P, cero_P, uno_P)
+          by apply teo_anillo_polinomios(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P),
+              n2a
+      n3b: p = p                                              by refl
+      n3c: p in P                                             by part n1
+      n3d: val(mas_P, tuple(cero_P, p)) = p                   by apply aux_gr_ni(P, mas_P, cero_P, p), n2b, n3c
+      n3e: d in P                                             by part n1
+      n3f: val(por_P, tuple(d, cero_P)) = cero_P
+          by apply aux_an_cd(P, mas_P, por_P, cero_P, uno_P, d), n3a, n3e
+      n3g: p = val(mas_P, tuple(cero_P, p))                   by rewrite n3d, n3b
+      n3: p = val(mas_P, tuple(val(por_P, tuple(d, cero_P)), p))  by rewrite n3f, n3g
+      n4a: cero_P in P and p in P                             by both n2, n3c
+      n4b: (cero_P in P and p in P) and p = val(mas_P, tuple(val(por_P, tuple(d, cero_P)), p))
+          by both n4a, n3
+      n4c: grado_men(cero_A, p, m)                            by part n1
+      n4: ((cero_P in P and p in P) and p = val(mas_P, tuple(val(por_P, tuple(d, cero_P)), p)))
+          and grado_men(cero_A, p, m)
+          by both n4b, n4c
+      n5: exists r: ((cero_P in P and r in P) and p = val(mas_P, tuple(val(por_P, tuple(d, cero_P)), r)))
+          and grado_men(cero_A, r, m)
+          by witness p for n4
+      n6: exists q, r: ((q in P and r in P) and p = val(mas_P, tuple(val(por_P, tuple(d, q)), r)))
+          and grado_men(cero_A, r, m)
+          by witness cero_P for n5
+    n7: (((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and d in P) and grado_men(cero_A, p, m) -> exists q, r:
+        ((q in P and r in P) and p = val(mas_P, tuple(val(por_P, tuple(d, q)), r)))
+        and grado_men(cero_A, r, m)
+        by intro b1b
+qed by intro b1a

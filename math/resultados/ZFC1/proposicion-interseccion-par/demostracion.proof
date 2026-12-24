@@ -1,0 +1,47 @@
+# prop:interseccion-par
+# Proposición
+theorem prop_interseccion_par: forall x, y: inter(pair(x, y)) = cap(x, y)
+proof
+  box b1a: let x, y
+    n1: x in pair(x, y) and y in pair(x, y)                   by prop_par_pertenece(x, y)
+    n2: x in pair(x, y)                                       by part n1
+    n3: y in pair(x, y)                                       by part n1
+    n4: exists v: v in pair(x, y)                             by witness x for n2
+    n5: pair(x, y) != empty                                   by apply prop_no_vacio(pair(x, y)), n4
+    n6: forall z: z in inter(pair(x, y)) <-> forall w: w in pair(x, y) -> z in w
+        by apply prop_interseccion_general_elementos(pair(x, y)), n5
+    box b7a: let z
+      n7: z in inter(pair(x, y)) <-> forall w: w in pair(x, y) -> z in w  by n6(z)
+      n8: z in cap(x, y) <-> z in x and z in y                by prop_interseccion_elementos(x, y, z)
+      box b9a: assume n9: forall w: w in pair(x, y) -> z in w
+        n10: x in pair(x, y) -> z in x                        by n9(x)
+        n11: y in pair(x, y) -> z in y                        by n9(y)
+        n12: z in x                                           by apply n10, n2
+        n13: z in y                                           by apply n11, n3
+        n14: z in x and z in y                                by both n12, n13
+      box b15a: assume n15: z in x and z in y
+        box b16a: let w
+          box b16b: assume n16: w in pair(x, y)
+            n17: w = x or w = y                               by apply prop_par_elementos(x, y, w), n16
+            box b18a: assume n18: w = x
+              n19: z in x                                     by part n15
+              n20: z in w                                     by rewrite n18, n19
+            box b21a: assume n21: w = y
+              n22: z in y                                     by part n15
+              n23: z in w                                     by rewrite n21, n22
+            n24: z in w                                       by cases n17, b18a, b21a
+          n25: w in pair(x, y) -> z in w                      by intro b16b
+        n26: forall w: w in pair(x, y) -> z in w              by intro b16a
+      n27: (forall w: w in pair(x, y) -> z in w) <-> z in x and z in y  by iff b9a, b15a
+      box b28a: assume n28a: z in inter(pair(x, y))
+        n28b: forall w: w in pair(x, y) -> z in w             by apply n7, n28a
+        n28c: z in x and z in y                               by apply n27, n28b
+        n28d: z in cap(x, y)                                  by apply n8, n28c
+      box b28b: assume n28e: z in cap(x, y)
+        n28f: z in x and z in y                               by apply n8, n28e
+        n28g: forall w: w in pair(x, y) -> z in w             by apply n27, n28f
+        n28h: z in inter(pair(x, y))                          by apply n7, n28g
+      n28: z in inter(pair(x, y)) <-> z in cap(x, y)          by iff b28a, b28b
+    n29: forall z: z in inter(pair(x, y)) <-> z in cap(x, y)  by intro b7a
+    n30: inter(pair(x, y)) = cap(x, y)                        by apply Ext(inter(pair(x, y)), cap(x, y)), n29
+qed by intro b1a

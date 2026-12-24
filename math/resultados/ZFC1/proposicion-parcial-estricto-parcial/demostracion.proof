@@ -1,0 +1,41 @@
+# prop:parcial-estricto-parcial
+# Proposición
+theorem prop_parcial_estricto_parcial: forall R, A: ord_parcial(R, A) -> (dif(R, id(A)) cup id(A)) = R
+proof
+  box b1a: let R, A
+    box b1b: assume n1: ord_parcial(R, A)
+      n2: ((R subset prod(A, A) and reflexiva(R, A)) and antisimetrica(R)) and transitiva(R)
+          by apply def ord_parcial(R, A), n1
+      n3: reflexiva(R, A)                                     by part n2
+      n4: id(A) subset R                                      by apply lema_identidad_en_reflexiva(R, A), n3
+      n5: forall z: z in id(A) -> z in R                      by apply def subset(id(A), R), n4
+      box b6a: let z
+        n6: z in (dif(R, id(A)) cup id(A)) <-> z in dif(R, id(A)) or z in id(A)
+            by prop_union_elementos(dif(R, id(A)), id(A), z)
+        n7: z in dif(R, id(A)) <-> z in R and not z in id(A)  by prop_diferencia_elementos(R, id(A), z)
+        n8: z in id(A) -> z in R                              by n5(z)
+        box b9a: assume n9a: z in (dif(R, id(A)) cup id(A))
+          n9b: z in dif(R, id(A)) or z in id(A)               by apply n6, n9a
+          box b9b: assume n9c: z in dif(R, id(A))
+            n9d: z in R and not z in id(A)                    by apply n7, n9c
+            n9e: z in R                                       by part n9d
+          box b9c: assume n9f: z in id(A)
+            n9g: z in R                                       by apply n8, n9f
+          n9h: z in R                                         by cases n9b, b9b, b9c
+        box b9d: assume n9i: z in R
+          box b9e: assume n9j: z in dif(R, id(A))
+            n9k: z in dif(R, id(A)) or z in id(A)             by either n9j
+          box b9f: assume n9l: not z in dif(R, id(A))
+            box b9g: assume n9m: not z in id(A)
+              n9n: z in R and not z in id(A)                  by both n9i, n9m
+              n9o: z in dif(R, id(A))                         by apply n7, n9n
+              n9p: false                                      by apply n9l, n9o
+            n9q: z in id(A)                                   by contradiction b9g
+            n9r: z in dif(R, id(A)) or z in id(A)             by either n9q
+          n9s: z in dif(R, id(A)) or z in id(A)               by cases ej_tercio_excluso{z in dif(R, id(A))}, b9e, b9f
+          n9t: z in (dif(R, id(A)) cup id(A))                 by apply n6, n9s
+        n9: z in (dif(R, id(A)) cup id(A)) <-> z in R         by iff b9a, b9d
+      n10: forall z: z in (dif(R, id(A)) cup id(A)) <-> z in R  by intro b6a
+      n11: (dif(R, id(A)) cup id(A)) = R                      by apply Ext(dif(R, id(A)) cup id(A), R), n10
+    n12: ord_parcial(R, A) -> (dif(R, id(A)) cup id(A)) = R   by intro b1b
+qed by intro b1a

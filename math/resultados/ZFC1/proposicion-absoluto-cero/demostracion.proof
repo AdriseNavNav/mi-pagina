@@ -1,0 +1,64 @@
+# prop:absoluto-cero
+# Proposición
+theorem prop_absoluto_cero: forall A, mas_A, cero_A, menor_A, x: grupo_ord(A, mas_A, cero_A, menor_A)
+    and x in A -> (abs(A, mas_A, cero_A, menor_A, x) = cero_A <-> x = cero_A)
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, x
+    box b1b: assume n1: grupo_ord(A, mas_A, cero_A, menor_A) and x in A
+      box b2a: assume n2: abs(A, mas_A, cero_A, menor_A, x) = cero_A
+        n3: tuple(x, abs(A, mas_A, cero_A, menor_A, x)) in menor_A or x = abs(A, mas_A, cero_A, menor_A, x)
+            by apply prop_absoluto_mayor(A, mas_A, cero_A, menor_A, x), n1
+        n4: tuple(opuesto(A, mas_A, cero_A, x), abs(A, mas_A, cero_A, menor_A, x)) in menor_A
+            or opuesto(A, mas_A, cero_A, x) = abs(A, mas_A, cero_A, menor_A, x)
+            by apply prop_absoluto_mayor_opuesto(A, mas_A, cero_A, menor_A, x), n1
+        n5a: grupo_ord(A, mas_A, cero_A, menor_A)             by part n1
+        n5b: grupo(A, mas_A, cero_A)                          by apply prop_grupoord_grupo(A, mas_A, cero_A, menor_A), n5a
+        n5c: x in A                                           by part n1
+        n5d: val(mas_A, tuple(x, cero_A)) = x                 by apply aux_gr_nd(A, mas_A, cero_A, x), n5b, n5c
+        n5e: val(mas_A, tuple(cero_A, x)) = x                 by apply aux_gr_ni(A, mas_A, cero_A, x), n5b, n5c
+        n5f: val(mas_A, tuple(x, cero_A)) = val(mas_A, tuple(cero_A, x))  by rewrite n5e, n5d
+        n5g: val(mas_A, tuple(x, abs(A, mas_A, cero_A, menor_A, x))) = val(mas_A, tuple(cero_A, x))
+            by rewrite n2, n5f
+        n5h: ((((app(mas_A, prod(A, A), A) and cero_A in A)
+            and (forall x, y, z: (x in A and y in A) and z in A
+            -> val(mas_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+            tuple(x, val(mas_A, tuple(y, z))))))
+            and (forall x, y: x in A and y in A -> val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))))
+            and (forall x: x in A -> val(mas_A, tuple(x, cero_A)) = x))
+            and (forall x: x in A -> exists y: y in A and val(mas_A, tuple(x, y)) = cero_A)
+            by apply def grupo(A, mas_A, cero_A), n5b
+        n5i: cero_A in A                                      by part n5h
+        n5j: tuple(x, cero_A) in menor_A or x = cero_A
+            by apply aux_go_fd(A, mas_A, cero_A, menor_A, x, cero_A, x,
+                abs(A, mas_A, cero_A, menor_A, x)), n5a, n5c, n5i, n5c, n3, n5g
+        n5k: val(mas_A, tuple(cero_A, cero_A)) = cero_A
+            by apply aux_gr_nd(A, mas_A, cero_A, cero_A), n5b, n5i
+        n5l: val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, x))) = cero_A
+            by apply aux_gr_od(A, mas_A, cero_A, x), n5b, n5c
+        n5m: val(mas_A, tuple(cero_A, cero_A)) = val(mas_A, tuple(x, opuesto(A, mas_A, cero_A, x)))
+            by rewrite n5l, n5k
+        n5n: val(mas_A, tuple(cero_A, abs(A, mas_A, cero_A, menor_A, x))) = val(mas_A,
+            tuple(x, opuesto(A, mas_A, cero_A, x)))
+            by rewrite n2, n5m
+        n5o: opuesto(A, mas_A, cero_A, x) in A                by apply aux_gr_op(A, mas_A, cero_A, x), n5b, n5c
+        n5p: tuple(cero_A, x) in menor_A or cero_A = x
+            by apply aux_go_fd(A, mas_A, cero_A, menor_A, cero_A, x, opuesto(A, mas_A, cero_A, x),
+                abs(A, mas_A, cero_A, menor_A, x)), n5a, n5i, n5c, n5o, n4, n5n
+        n5q: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+            and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+            -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+            by apply def grupo_ord(A, mas_A, cero_A, menor_A), n5a
+        n5r: ord_total(menor_A, A)                            by part n5q
+        n5: x = cero_A                                        by apply aux_tot_anti(menor_A, A, x, cero_A), n5r, n5j, n5p
+      box b6a: assume n6: x = cero_A
+        n7a: cero_A = cero_A                                  by refl
+        n7b: cero_A = x                                       by rewrite n6, n7a
+        n7: tuple(cero_A, x) in menor_A or cero_A = x         by either n7b
+        n8: abs(A, mas_A, cero_A, menor_A, x) = x
+            by apply prop_absoluto_no_negativo(cero_A, x, menor_A, A, mas_A), n7
+        n9: abs(A, mas_A, cero_A, menor_A, x) = cero_A        by rewrite n8, n6
+      n10: abs(A, mas_A, cero_A, menor_A, x) = cero_A <-> x = cero_A  by iff b2a, b6a
+    n11: grupo_ord(A, mas_A, cero_A, menor_A) and x in A
+        -> (abs(A, mas_A, cero_A, menor_A, x) = cero_A <-> x = cero_A)
+        by intro b1b
+qed by intro b1a

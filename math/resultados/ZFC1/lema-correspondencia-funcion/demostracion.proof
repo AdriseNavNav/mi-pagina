@@ -1,0 +1,69 @@
+# lema:correspondencia-funcion
+# Lema
+theorem lema_correspondencia_funcion[P(_, _)]: forall A, B:
+    (forall x: x in A -> exists y: y in B and P(x, y))
+    and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z) -> exists f:
+    app(f, A, B) and (forall x: x in A -> P(x, val(f, x)))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: (forall x: x in A -> exists y: y in B and P(x, y))
+        and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z)
+      n2: forall x: x in A -> exists y: y in B and P(x, y)    by part n1
+      n3: forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z  by part n1
+      box b4a: let x
+        box b4b: assume n4: x in A
+          n5: x in A -> exists y: y in B and P(x, y)          by n2(x)
+          n6: exists y: y in B and P(x, y)                    by apply n5, n4
+          box b7a: let y; assume n7: y in B and P(x, y)
+            box b8a: let z
+              box b8b: assume n8: z in B and P(x, z)
+                n9: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z  by n3(x, y, z)
+                n10a: y in B                                  by part n7
+                n10b: x in A and y in B                       by both n4, n10a
+                n10c: z in B                                  by part n8
+                n10d: (x in A and y in B) and z in B          by both n10b, n10c
+                n10e: P(x, y)                                 by part n7
+                n10f: ((x in A and y in B) and z in B) and P(x, y)  by both n10d, n10e
+                n10g: P(x, z)                                 by part n8
+                n10h: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z)  by both n10f, n10g
+                n10: y = z                                    by apply n9, n10h
+                n11a: z = z                                   by refl
+                n11: z = y                                    by rewrite n10, n11a
+              n12: z in B and P(x, z) -> z = y                by intro b8b
+            n13: forall z: z in B and P(x, z) -> z = y        by intro b8a
+            n14: (y in B and P(x, y)) and (forall z: z in B and P(x, z) -> z = y)  by both n7, n13
+            n15: exists! y: y in B and P(x, y)                by witness y for n14
+          n16: exists! y: y in B and P(x, y)                  by obtain n6, b7a
+        n17: x in A -> exists! y: y in B and P(x, y)          by intro b4b
+      n18: forall x: x in A -> exists! y: y in B and P(x, y)  by intro b4a
+      box b19a: let x, y
+        box b19b: assume n19a: x in A and (y in B and P(x, y))
+          n19b: y in B                                        by part n19a
+        n19: x in A and (y in B and P(x, y)) -> y in B        by intro b19b
+      n20: forall x, y: x in A and (y in B and P(x, y)) -> y in B  by intro b19a
+      n21a: (forall x: x in A -> exists! y: y in B and P(x, y))
+          and (forall x, y: x in A and (y in B and P(x, y)) -> y in B)
+          by both n18, n20
+      n21: exists! f: app(f, A, B) and (forall a: a in A -> val(f, a) in B and P(a, val(f, a)))
+          by apply lem_funcion_termino{x, y => y in B and P(x, y)}(A, B), n21a
+      box b22a: let g; assume n22:
+          (app(g, A, B) and (forall a: a in A -> val(g, a) in B and P(a, val(g, a))))
+          and (forall w: app(w, A, B) and (forall a: a in A -> val(w, a) in B and P(a, val(w, a))) -> w = g)
+        n23: app(g, A, B) and (forall a: a in A -> val(g, a) in B and P(a, val(g, a)))  by part n22
+        n24: app(g, A, B)                                     by part n22
+        n25: forall a: a in A -> val(g, a) in B and P(a, val(g, a))  by part n22
+        box b26a: let x
+          n26: x in A -> val(g, x) in B and P(x, val(g, x))   by n25(x)
+          box b27a: assume n27a: x in A
+            n27b: val(g, x) in B and P(x, val(g, x))          by apply n26, n27a
+            n27c: P(x, val(g, x))                             by part n27b
+          n27: x in A -> P(x, val(g, x))                      by intro b27a
+        n28: forall x: x in A -> P(x, val(g, x))              by intro b26a
+        n29: app(g, A, B) and (forall x: x in A -> P(x, val(g, x)))  by both n24, n28
+        n30: exists f: app(f, A, B) and (forall x: x in A -> P(x, val(f, x)))  by witness g for n29
+      n31: exists f: app(f, A, B) and (forall x: x in A -> P(x, val(f, x)))  by obtain n21, b22a
+    n32: (forall x: x in A -> exists y: y in B and P(x, y))
+        and (forall x, y, z: (((x in A and y in B) and z in B) and P(x, y)) and P(x, z) -> y = z)
+        -> exists f: app(f, A, B) and (forall x: x in A -> P(x, val(f, x)))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,32 @@
+# prop:producto-bien-fundado
+# Proposición
+theorem prop_producto_bien_fundado: forall A, B: bien_fundado(A) and bien_fundado(B)
+    -> bien_fundado(prod(A, B))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: bien_fundado(A) and bien_fundado(B)
+      n2: bien_fundado(A)                                     by part n1
+      n3: bien_fundado(B)                                     by part n1
+      box b4a: let p
+        box b4b: assume n4: p in prod(A, B)
+          n5: exists x, y: (x in A and y in B) and p = tuple(x, y)
+              by apply prop_producto_elementos(A, B, p), n4
+          box b6a: let x; assume n6: exists y: (x in A and y in B) and p = tuple(x, y)
+            box b7a: let y; assume n7: (x in A and y in B) and p = tuple(x, y)
+              n8: x in A                                      by part n7
+              n9: y in B                                      by part n7
+              n10: p = tuple(x, y)                            by part n7
+              n11a: bien_fundado(A) and x in A                by both n2, n8
+              n11: bien_fundado(x)                            by apply prop_elemento_bien_fundado(A, x), n11a
+              n12a: bien_fundado(B) and y in B                by both n3, n9
+              n12: bien_fundado(y)                            by apply prop_elemento_bien_fundado(B, y), n12a
+              n13a: bien_fundado(x) and bien_fundado(y)       by both n11, n12
+              n13: bien_fundado(tuple(x, y))                  by apply prop_par_ordenado_bien_fundado(x, y), n13a
+              n14: bien_fundado(p)                            by rewrite n10, n13
+            n15: bien_fundado(p)                              by obtain n6, b7a
+          n16: bien_fundado(p)                                by obtain n5, b6a
+        n17: p in prod(A, B) -> bien_fundado(p)               by intro b4b
+      n18: forall p: p in prod(A, B) -> bien_fundado(p)       by intro b4a
+      n19: bien_fundado(prod(A, B))                           by apply teo_bien_fundado_por_elementos(prod(A, B)), n18
+    n20: bien_fundado(A) and bien_fundado(B) -> bien_fundado(prod(A, B))  by intro b1b
+qed by intro b1a

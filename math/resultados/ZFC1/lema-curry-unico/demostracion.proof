@@ -1,0 +1,54 @@
+# lema:curry-unico
+# Lema
+theorem lema_curry_unico: forall G, A, B, C, H, F:
+    ((G in funcs(A, funcs(B, C)) and H in funcs(A, funcs(B, C)))
+    and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)))
+    and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(H, a), b)) -> G = H
+proof
+  box b1a: let G, A, B, C, H, F
+    box b1b: assume n1:
+        ((G in funcs(A, funcs(B, C)) and H in funcs(A, funcs(B, C)))
+        and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)))
+        and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(H, a), b))
+      n2: G in funcs(A, funcs(B, C))                          by part n1
+      n3: H in funcs(A, funcs(B, C))                          by part n1
+      n4: forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)  by part n1
+      n5: forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(H, a), b)  by part n1
+      n6: app(G, A, funcs(B, C))                              by apply prop_conjunto_funciones_elementos(G, A, funcs(B, C)), n2
+      n7: app(H, A, funcs(B, C))                              by apply prop_conjunto_funciones_elementos(H, A, funcs(B, C)), n3
+      box b8a: let a
+        box b8b: assume n8: a in A
+          n9a: app(G, A, funcs(B, C)) and a in A              by both n6, n8
+          n9: val(G, a) in funcs(B, C)                        by apply prop_aplicacion_valor(G, A, funcs(B, C), a), n9a
+          n10a: app(H, A, funcs(B, C)) and a in A             by both n7, n8
+          n10: val(H, a) in funcs(B, C)                       by apply prop_aplicacion_valor(H, A, funcs(B, C), a), n10a
+          n11: app(val(G, a), B, C)                           by apply prop_conjunto_funciones_elementos(val(G, a), B, C), n9
+          n12: app(val(H, a), B, C)                           by apply prop_conjunto_funciones_elementos(val(H, a), B, C), n10
+          box b13a: let b
+            box b13b: assume n13: b in B
+              n14: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)  by n4(a, b)
+              n15a: a in A and b in B                         by both n8, n13
+              n15: val(F, tuple(a, b)) = val(val(G, a), b)    by apply n14, n15a
+              n16: a in A and b in B -> val(F, tuple(a, b)) = val(val(H, a), b)  by n5(a, b)
+              n17: val(F, tuple(a, b)) = val(val(H, a), b)    by apply n16, n15a
+              n18: val(val(G, a), b) = val(val(H, a), b)      by rewrite n15, n17
+            n19: b in B -> val(val(G, a), b) = val(val(H, a), b)  by intro b13b
+          n20: forall b: b in B -> val(val(G, a), b) = val(val(H, a), b)  by intro b13a
+          n21a: app(val(G, a), B, C) and app(val(H, a), B, C)  by both n11, n12
+          n21b: (app(val(G, a), B, C) and app(val(H, a), B, C))
+              and (forall b: b in B -> val(val(G, a), b) = val(val(H, a), b))
+              by both n21a, n20
+          n21: val(G, a) = val(H, a)
+              by apply lema_aplicacion_extensional(val(G, a), B, C, val(H, a), C), n21b
+        n22: a in A -> val(G, a) = val(H, a)                  by intro b8b
+      n23: forall a: a in A -> val(G, a) = val(H, a)          by intro b8a
+      n24a: app(G, A, funcs(B, C)) and app(H, A, funcs(B, C))  by both n6, n7
+      n24b: (app(G, A, funcs(B, C)) and app(H, A, funcs(B, C)))
+          and (forall a: a in A -> val(G, a) = val(H, a))
+          by both n24a, n23
+      n24: G = H                                              by apply lema_aplicacion_extensional(G, A, funcs(B, C), H, funcs(B, C)), n24b
+    n25: ((G in funcs(A, funcs(B, C)) and H in funcs(A, funcs(B, C)))
+        and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(G, a), b)))
+        and (forall a, b: a in A and b in B -> val(F, tuple(a, b)) = val(val(H, a), b)) -> G = H
+        by intro b1b
+qed by intro b1a

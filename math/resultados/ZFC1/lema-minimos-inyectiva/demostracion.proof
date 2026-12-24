@@ -1,0 +1,92 @@
+# lema:minimos-inyectiva
+# Lema
+theorem lema_minimos_inyectiva[P(_, _)]: forall A, j, g, B, kappa:
+    (((forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z) and (iny(j) and dom(j) = A))
+    and app(g, B, kappa))
+    and (forall y: y in B
+    -> (ordinal(val(g, y)) and (exists u: (u in A and val(g, y) = val(j, u)) and P(u, y)))
+    and (forall beta: beta in val(g, y) -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+    -> iny(g)
+proof
+  box b1a: let A, j, g, B, kappa
+    box b1b: assume n1:
+        (((forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z) and (iny(j) and dom(j) = A))
+        and app(g, B, kappa))
+        and (forall y: y in B
+        -> (ordinal(val(g, y)) and (exists u: (u in A and val(g, y) = val(j, u)) and P(u, y)))
+        and (forall beta: beta in val(g, y) -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+      n2: forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z  by part n1
+      n3: iny(j)                                              by part n1
+      n4: dom(j) = A                                          by part n1
+      n5: app(g, B, kappa)                                    by part n1
+      n6: forall y: y in B
+          -> (ordinal(val(g, y)) and (exists u: (u in A and val(g, y) = val(j, u)) and P(u, y)))
+          and (forall beta: beta in val(g, y) -> not (exists u: (u in A and beta = val(j, u)) and P(u, y)))
+          by part n1
+      n7: fun(j)                                              by apply prop_inyectiva_es_funcion(j), n3
+      n8: forall a, c: (a in dom(j) and c in dom(j)) and val(j, a) = val(j, c) -> a = c
+          by apply prop_inyectiva_valores(j), n7, n3
+      n9: (fun(g) and dom(g) = B) and im(g) subset kappa      by apply def app(g, B, kappa), n5
+      n10: fun(g)                                             by part n9
+      n11: dom(g) = B                                         by part n9
+      box b12a: let a, c
+        box b12b: assume n12: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c)
+          n13: a in dom(g)                                    by part n12
+          n14: c in dom(g)                                    by part n12
+          n15: val(g, a) = val(g, c)                          by part n12
+          n16: a in B                                         by rewrite n11, n13
+          n17: c in B                                         by rewrite n11, n14
+          n18: a in B -> (ordinal(val(g, a))
+              and (exists u: (u in A and val(g, a) = val(j, u)) and P(u, a)))
+              and (forall beta: beta in val(g, a)
+              -> not (exists u: (u in A and beta = val(j, u)) and P(u, a)))
+              by n6(a)
+          n19: c in B -> (ordinal(val(g, c))
+              and (exists u: (u in A and val(g, c) = val(j, u)) and P(u, c)))
+              and (forall beta: beta in val(g, c)
+              -> not (exists u: (u in A and beta = val(j, u)) and P(u, c)))
+              by n6(c)
+          n20a: (ordinal(val(g, a)) and (exists u: (u in A and val(g, a) = val(j, u)) and P(u, a)))
+              and (forall beta: beta in val(g, a)
+              -> not (exists u: (u in A and beta = val(j, u)) and P(u, a)))
+              by apply n18, n16
+          n20: exists u: (u in A and val(g, a) = val(j, u)) and P(u, a)  by part n20a
+          n21a: (ordinal(val(g, c)) and (exists u: (u in A and val(g, c) = val(j, u)) and P(u, c)))
+              and (forall beta: beta in val(g, c)
+              -> not (exists u: (u in A and beta = val(j, u)) and P(u, c)))
+              by apply n19, n17
+          n21: exists u: (u in A and val(g, c) = val(j, u)) and P(u, c)  by part n21a
+          box b22a: let x; assume n22: (x in A and val(g, a) = val(j, x)) and P(x, a)
+            box b23a: let z; assume n23: (z in A and val(g, c) = val(j, z)) and P(z, c)
+              n24: x in A                                     by part n22
+              n25: z in A                                     by part n23
+              n26: x in dom(j)                                by rewrite n4, n24
+              n27: z in dom(j)                                by rewrite n4, n25
+              n28: val(g, a) = val(j, x)                      by part n22
+              n29: val(g, c) = val(j, z)                      by part n23
+              n30a: val(g, a) = val(j, z)                     by rewrite n15, n29
+              n30: val(j, x) = val(j, z)                      by rewrite n28, n30a
+              n31: (x in dom(j) and z in dom(j)) and val(j, x) = val(j, z) -> x = z  by n8(x, z)
+              n32a: x in dom(j) and z in dom(j)               by both n26, n27
+              n32b: (x in dom(j) and z in dom(j)) and val(j, x) = val(j, z)  by both n32a, n30
+              n32: x = z                                      by apply n31, n32b
+              n33: P(z, c)                                    by part n23
+              n34: P(x, c)                                    by rewrite n32, n33
+              n35: (x in A and P(x, a)) and P(x, c) -> a = c  by n2(x, a, c)
+              n36a: P(x, a)                                   by part n22
+              n36b: x in A and P(x, a)                        by both n24, n36a
+              n36c: (x in A and P(x, a)) and P(x, c)          by both n36b, n34
+              n36: a = c                                      by apply n35, n36c
+            n37: a = c                                        by obtain n21, b23a
+          n38: a = c                                          by obtain n20, b22a
+        n39: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c  by intro b12b
+      n40: forall a, c: (a in dom(g) and c in dom(g)) and val(g, a) = val(g, c) -> a = c  by intro b12a
+      n41: iny(g)                                             by apply prop_inyectiva_valores(g), n10, n40
+    n42: (((forall x, y, z: (x in A and P(x, y)) and P(x, z) -> y = z) and (iny(j) and dom(j) = A))
+        and app(g, B, kappa))
+        and (forall y: y in B
+        -> (ordinal(val(g, y)) and (exists u: (u in A and val(g, y) = val(j, u)) and P(u, y)))
+        and (forall beta: beta in val(g, y) -> not (exists u: (u in A and beta = val(j, u)) and P(u, y))))
+        -> iny(g)
+        by intro b1b
+qed by intro b1a

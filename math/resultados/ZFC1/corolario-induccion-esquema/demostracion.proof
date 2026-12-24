@@ -1,0 +1,46 @@
+# cor:induccion-esquema
+# Corolario (Esquema de inducción)
+theorem cor_induccion_esquema[P(_)]: P(0) and (forall n: n in omega -> P(n) -> P(suc(n))) -> forall n:
+    n in omega -> P(n)
+proof
+  box b1a: assume n1: P(0) and (forall n: n in omega -> P(n) -> P(suc(n)))
+    n2: P(0)                                                  by part n1
+    n3: forall n: n in omega -> P(n) -> P(suc(n))             by part n1
+    box b4a: let u
+      box b4b: assume n4: u in sep{n => P(n)}(omega)
+        n5: u in omega and P(u)                               by apply prop_separacion_elementos{x => P(x)}(omega, u), n4
+        n6: u in omega                                        by part n5
+      n7: u in sep{n => P(n)}(omega) -> u in omega            by intro b4b
+    n8: forall u: u in sep{n => P(n)}(omega) -> u in omega    by intro b4a
+    n9: sep{n => P(n)}(omega) subset omega                    by apply def subset(sep{n => P(n)}(omega), omega), n8
+    n10: 0 in omega                                           by prop_cero_en_omega
+    n11: 0 in omega and P(0)                                  by both n10, n2
+    n12: 0 in sep{n => P(n)}(omega)                           by apply prop_separacion_elementos{x => P(x)}(omega, 0), n11
+    box b13a: let m
+      box b13b: assume n13: m in sep{n => P(n)}(omega)
+        n14: m in omega and P(m)                              by apply prop_separacion_elementos{x => P(x)}(omega, m), n13
+        n15: m in omega                                       by part n14
+        n16: P(m)                                             by part n14
+        n17: m in omega -> P(m) -> P(suc(m))                  by n3(m)
+        n18: P(m) -> P(suc(m))                                by apply n17, n15
+        n19: P(suc(m))                                        by apply n18, n16
+        n20: suc(m) in omega                                  by apply prop_sucesor_en_omega(m), n15
+        n21: suc(m) in omega and P(suc(m))                    by both n20, n19
+        n22: suc(m) in sep{n => P(n)}(omega)
+            by apply prop_separacion_elementos{x => P(x)}(omega, suc(m)), n21
+      n23: m in sep{n => P(n)}(omega) -> suc(m) in sep{n => P(n)}(omega)  by intro b13b
+    n24: forall m: m in sep{n => P(n)}(omega) -> suc(m) in sep{n => P(n)}(omega)  by intro b13a
+    n25a: sep{n => P(n)}(omega) subset omega and 0 in sep{n => P(n)}(omega)  by both n9, n12
+    n25b: (sep{n => P(n)}(omega) subset omega and 0 in sep{n => P(n)}(omega))
+        and (forall m: m in sep{n => P(n)}(omega) -> suc(m) in sep{n => P(n)}(omega))
+        by both n25a, n24
+    n25: sep{n => P(n)}(omega) = omega                        by apply teo_induccion(sep{n => P(n)}(omega)), n25b
+    box b26a: let n
+      box b26b: assume n26: n in omega
+        n27: n in sep{n => P(n)}(omega)                       by rewrite n25, n26
+        n28: n in omega and P(n)                              by apply prop_separacion_elementos{x => P(x)}(omega, n), n27
+        n29: P(n)                                             by part n28
+      n30: n in omega -> P(n)                                 by intro b26b
+    n31: forall n: n in omega -> P(n)                         by intro b26a
+  n32: P(0) and (forall n: n in omega -> P(n) -> P(suc(n))) -> forall n: n in omega -> P(n)  by intro b1a
+qed by n32

@@ -1,0 +1,48 @@
+# teo:suma-cancelativa
+# Teorema (Cancelación)
+theorem teo_suma_cancelativa: forall m, n, k: ((m in omega and n in omega) and k in omega)
+    and m + k = n + k -> m = n
+proof
+  box b1a: let m, n, k
+    box b1b: assume n1: ((m in omega and n in omega) and k in omega) and m + k = n + k
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: k in omega                                          by part n1
+      n5: m + k = n + k                                       by part n1
+      box b6a: assume n6: m + 0 = n + 0
+        n7: m + 0 = m                                         by apply teo_suma_cero(m), n2
+        n8: n + 0 = n                                         by apply teo_suma_cero(n), n3
+        n9: m = n + 0                                         by rewrite n7, n6
+        n10: m = n                                            by rewrite n9, n8
+      n11: m + 0 = n + 0 -> m = n                             by intro b6a
+      box b12a: let j
+        box b12b: assume n12: j in omega
+          box b13a: assume n13: m + j = n + j -> m = n
+            box b14a: assume n14: m + suc(j) = n + suc(j)
+              n15a: m in omega and j in omega                 by both n2, n12
+              n15: m + suc(j) = suc(m + j)                    by apply teo_suma_sucesor(m, j), n15a
+              n16a: n in omega and j in omega                 by both n3, n12
+              n16: n + suc(j) = suc(n + j)                    by apply teo_suma_sucesor(n, j), n16a
+              n17: suc(m + j) = n + suc(j)                    by rewrite n15, n14
+              n18: suc(m + j) = suc(n + j)                    by rewrite n17, n16
+              n19: m + j in omega                             by apply prop_suma_en_omega(m, j), n15a
+              n20: n + j in omega                             by apply prop_suma_en_omega(n, j), n16a
+              n21a: m + j in omega and n + j in omega         by both n19, n20
+              n21b: (m + j in omega and n + j in omega) and suc(m + j) = suc(n + j)  by both n21a, n18
+              n21: m + j = n + j                              by apply teo_sucesor_inyectivo(m + j, n + j), n21b
+              n22: m = n                                      by apply n13, n21
+            n23: m + suc(j) = n + suc(j) -> m = n             by intro b14a
+          n24: (m + j = n + j -> m = n) -> m + suc(j) = n + suc(j) -> m = n  by intro b13a
+        n25: j in omega -> (m + j = n + j -> m = n) -> m + suc(j) = n + suc(j) -> m = n  by intro b12b
+      n26: forall j: j in omega -> (m + j = n + j -> m = n) -> m + suc(j) = n + suc(j) -> m = n
+          by intro b12a
+      n27a: (m + 0 = n + 0 -> m = n)
+          and (forall j: j in omega -> (m + j = n + j -> m = n) -> m + suc(j) = n + suc(j) -> m = n)
+          by both n11, n26
+      n27: forall j: j in omega -> m + j = n + j -> m = n
+          by apply cor_induccion_esquema{x => m + x = n + x -> m = n}, n27a
+      n28: k in omega -> m + k = n + k -> m = n               by n27(k)
+      n29: m + k = n + k -> m = n                             by apply n28, n4
+      n30: m = n                                              by apply n29, n5
+    n31: ((m in omega and n in omega) and k in omega) and m + k = n + k -> m = n  by intro b1b
+qed by intro b1a

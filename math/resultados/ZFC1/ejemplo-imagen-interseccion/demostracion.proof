@@ -1,0 +1,61 @@
+# ej:imagen-interseccion
+# Ejemplo
+theorem ej_imagen_interseccion: forall x, y: x != y
+    -> x in cap(imagen(pair(tuple(x, x), tuple(y, x)), pair(x, x)),
+    imagen(pair(tuple(x, x), tuple(y, x)), pair(y, y)))
+    and imagen(pair(tuple(x, x), tuple(y, x)), cap(pair(x, x), pair(y, y))) = empty
+proof
+  box b1a: let x, y
+    box b1b: assume n1: x != y
+      n2: tuple(x, x) in pair(tuple(x, x), tuple(y, x)) and tuple(y, x) in pair(tuple(x, x), tuple(y, x))
+          by prop_par_pertenece(tuple(x, x), tuple(y, x))
+      n3: tuple(x, x) in pair(tuple(x, x), tuple(y, x))       by part n2
+      n4: tuple(y, x) in pair(tuple(x, x), tuple(y, x))       by part n2
+      n5: x in pair(x, x)                                     by prop_unitario_pertenece(x)
+      n6: y in pair(y, y)                                     by prop_unitario_pertenece(y)
+      n7: x in pair(x, x) and tuple(x, x) in pair(tuple(x, x), tuple(y, x))  by both n5, n3
+      n8: exists a: a in pair(x, x) and tuple(a, x) in pair(tuple(x, x), tuple(y, x))  by witness x for n7
+      n9: x in imagen(pair(tuple(x, x), tuple(y, x)), pair(x, x))
+          by apply prop_imagen_conjunto_elementos(pair(tuple(x, x), tuple(y, x)), pair(x, x), x), n8
+      n10: y in pair(y, y) and tuple(y, x) in pair(tuple(x, x), tuple(y, x))  by both n6, n4
+      n11: exists a: a in pair(y, y) and tuple(a, x) in pair(tuple(x, x), tuple(y, x))  by witness y for n10
+      n12: x in imagen(pair(tuple(x, x), tuple(y, x)), pair(y, y))
+          by apply prop_imagen_conjunto_elementos(pair(tuple(x, x), tuple(y, x)), pair(y, y), x), n11
+      n13a: x in imagen(pair(tuple(x, x), tuple(y, x)), pair(x, x))
+          and x in imagen(pair(tuple(x, x), tuple(y, x)), pair(y, y))
+          by both n9, n12
+      n13: x in cap(imagen(pair(tuple(x, x), tuple(y, x)), pair(x, x)),
+          imagen(pair(tuple(x, x), tuple(y, x)), pair(y, y)))
+          by apply prop_interseccion_elementos(imagen(pair(tuple(x, x), tuple(y, x)), pair(x, x)),
+              imagen(pair(tuple(x, x), tuple(y, x)), pair(y, y)), x), n13a
+      box b14a: let b
+        box b14b: assume n14: b in imagen(pair(tuple(x, x), tuple(y, x)), cap(pair(x, x), pair(y, y)))
+          n15: exists a: a in cap(pair(x, x), pair(y, y)) and tuple(a, b) in pair(tuple(x, x), tuple(y, x))
+              by apply prop_imagen_conjunto_elementos(pair(tuple(x, x), tuple(y, x)),
+                  cap(pair(x, x), pair(y, y)), b), n14
+          box b16a: let a; assume n16: a in cap(pair(x, x), pair(y, y))
+              and tuple(a, b) in pair(tuple(x, x), tuple(y, x))
+            n17: a in cap(pair(x, x), pair(y, y))             by part n16
+            n18: a in pair(x, x) and a in pair(y, y)
+                by apply prop_interseccion_elementos(pair(x, x), pair(y, y), a), n17
+            n19: a in pair(x, x)                              by part n18
+            n20: a in pair(y, y)                              by part n18
+            n21: a = x                                        by apply prop_unitario_elementos(x, a), n19
+            n22: a = y                                        by apply prop_unitario_elementos(y, a), n20
+            n23: x = y                                        by rewrite n21, n22
+            n24: false                                        by apply n1, n23
+          n25: false                                          by obtain n15, b16a
+        n26: not b in imagen(pair(tuple(x, x), tuple(y, x)), cap(pair(x, x), pair(y, y)))  by intro b14b
+      n27: forall b: not b in imagen(pair(tuple(x, x), tuple(y, x)), cap(pair(x, x), pair(y, y)))
+          by intro b14a
+      n28: imagen(pair(tuple(x, x), tuple(y, x)), cap(pair(x, x), pair(y, y))) = empty
+          by apply def empty(imagen(pair(tuple(x, x), tuple(y, x)), cap(pair(x, x), pair(y, y)))), n27
+      n29: x in cap(imagen(pair(tuple(x, x), tuple(y, x)), pair(x, x)),
+          imagen(pair(tuple(x, x), tuple(y, x)), pair(y, y)))
+          and imagen(pair(tuple(x, x), tuple(y, x)), cap(pair(x, x), pair(y, y))) = empty
+          by both n13, n28
+    n30: x != y -> x in cap(imagen(pair(tuple(x, x), tuple(y, x)), pair(x, x)),
+        imagen(pair(tuple(x, x), tuple(y, x)), pair(y, y)))
+        and imagen(pair(tuple(x, x), tuple(y, x)), cap(pair(x, x), pair(y, y))) = empty
+        by intro b1b
+qed by intro b1a

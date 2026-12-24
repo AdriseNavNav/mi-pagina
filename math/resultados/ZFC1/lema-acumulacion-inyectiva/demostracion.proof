@@ -1,0 +1,109 @@
+# lema:acumulacion-inyectiva
+# Lema
+theorem lema_acumulacion_inyectiva: forall J, A, u, v, P, q, Q:
+    ((((app(J, prod(A, A), A) and iny(J)) and app(u, omega, A)) and app(v, omega, A))
+    and ((app(P, omega, A) and val(P, 0) = q)
+    and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+    and ((app(Q, omega, A) and val(Q, 0) = q)
+    and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k))))) -> forall n:
+    n in omega -> val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i)
+proof
+  box b1a: let J, A, u, v, P, q, Q
+    box b1b: assume n1:
+        ((((app(J, prod(A, A), A) and iny(J)) and app(u, omega, A)) and app(v, omega, A))
+        and ((app(P, omega, A) and val(P, 0) = q)
+        and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+        and ((app(Q, omega, A) and val(Q, 0) = q)
+        and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k)))))
+      box b2a: let i
+        box b2b: assume n2: i < 0
+          n3: i in 0                                          by apply def <(i, 0), n2
+          n4: not i in 0                                      by prop_cero_sin_elementos(i)
+          n5a: false                                          by apply n4, n3
+          n5: val(u, i) = val(v, i)                           by absurd n5a
+        n6: i < 0 -> val(u, i) = val(v, i)                    by intro b2b
+        box b7a: assume n7a: i in omega
+          n7b: i < 0 -> val(u, i) = val(v, i)                 by n6
+        n7: i in omega -> i < 0 -> val(u, i) = val(v, i)      by intro b7a
+      n8: forall i: i in omega -> i < 0 -> val(u, i) = val(v, i)  by intro b2a
+      box b9a: assume n9a: val(P, 0) = val(Q, 0)
+        n9b: forall i: i in omega -> i < 0 -> val(u, i) = val(v, i)  by n8
+      n9: val(P, 0) = val(Q, 0) -> forall i: i in omega -> i < 0 -> val(u, i) = val(v, i)  by intro b9a
+      box b10a: let n
+        box b10b: assume n10: n in omega
+            and (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+          n11: n in omega                                     by part n10
+          n12: val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i)  by part n10
+          box b13a: assume n13: val(P, suc(n)) = val(Q, suc(n))
+            n14a: (((((app(J, prod(A, A), A) and iny(J)) and app(u, omega, A)) and app(v, omega, A))
+                and ((app(P, omega, A) and val(P, 0) = q)
+                and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+                and ((app(Q, omega, A) and val(Q, 0) = q)
+                and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k))))))
+                and n in omega
+                by both n1, n11
+            n14b: ((((((app(J, prod(A, A), A) and iny(J)) and app(u, omega, A)) and app(v, omega, A))
+                and ((app(P, omega, A) and val(P, 0) = q)
+                and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+                and ((app(Q, omega, A) and val(Q, 0) = q)
+                and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k))))))
+                and n in omega) and val(P, suc(n)) = val(Q, suc(n))
+                by both n14a, n13
+            n14: val(P, n) = val(Q, n) and val(u, n) = val(v, n)
+                by apply lema_acumulacion_paso(J, A, u, v, P, q, Q, n), n14b
+            n15: val(P, n) = val(Q, n)                        by part n14
+            n16: val(u, n) = val(v, n)                        by part n14
+            n17: forall i: i in omega -> i < n -> val(u, i) = val(v, i)  by apply n12, n15
+            n18a: n in omega and (forall i: i in omega -> i < n -> val(u, i) = val(v, i))  by both n11, n17
+            n18b: (n in omega and (forall i: i in omega -> i < n -> val(u, i) = val(v, i)))
+                and val(u, n) = val(v, n)
+                by both n18a, n16
+            n18: forall i: i in omega -> i < suc(n) -> val(u, i) = val(v, i)
+                by apply lema_coinciden_sucesor(n, u, v), n18b
+          n19: val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+              -> val(u, i) = val(v, i)
+              by intro b13a
+        n20: n in omega
+            and (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+            -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+            -> val(u, i) = val(v, i)
+            by intro b10b
+        box b21a: assume n21a: n in omega
+          box b21b: assume n21b: val(P, n) = val(Q, n) -> forall i: i in omega -> i < n
+              -> val(u, i) = val(v, i)
+            n21c: n in omega
+                and (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+                by both n21a, n21b
+            n21d: val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+                -> val(u, i) = val(v, i)
+                by apply n20, n21c
+          n21e: (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+              -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+              -> val(u, i) = val(v, i)
+              by intro b21b
+        n21: n in omega
+            -> (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+            -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n)
+            -> val(u, i) = val(v, i)
+            by intro b21a
+      n22: forall n: n in omega
+          -> (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+          -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n) -> val(u, i) = val(v, i)
+          by intro b10a
+      n23a: (val(P, 0) = val(Q, 0) -> forall i: i in omega -> i < 0 -> val(u, i) = val(v, i))
+          and (forall n: n in omega
+          -> (val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i))
+          -> val(P, suc(n)) = val(Q, suc(n)) -> forall i: i in omega -> i < suc(n) -> val(u, i) = val(v, i))
+          by both n9, n22
+      n23: forall n: n in omega -> val(P, n) = val(Q, n) -> forall i: i in omega -> i < n
+          -> val(u, i) = val(v, i)
+          by apply cor_induccion_esquema{x => val(P, x) = val(Q, x) -> forall i: i in omega -> i < x
+              -> val(u, i) = val(v, i)}, n23a
+    n24: ((((app(J, prod(A, A), A) and iny(J)) and app(u, omega, A)) and app(v, omega, A))
+        and ((app(P, omega, A) and val(P, 0) = q)
+        and (forall k: k in omega -> val(P, suc(k)) = val(J, tuple(val(P, k), val(u, k))))))
+        and ((app(Q, omega, A) and val(Q, 0) = q)
+        and (forall k: k in omega -> val(Q, suc(k)) = val(J, tuple(val(Q, k), val(v, k))))) -> forall n:
+        n in omega -> val(P, n) = val(Q, n) -> forall i: i in omega -> i < n -> val(u, i) = val(v, i)
+        by intro b1b
+qed by intro b1a

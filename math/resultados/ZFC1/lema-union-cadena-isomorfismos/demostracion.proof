@@ -1,0 +1,114 @@
+# lema:union-cadena-isomorfismos
+# Lema
+theorem lema_union_cadena_isomorfismos: forall f, R, Q:
+    ((fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) subset val(f, suc(n))))
+    and (forall n: n in omega -> forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+    -> (tuple(x, u) in R <-> tuple(y, v) in Q)) -> forall x, y, u, v: tuple(x, y) in union(im(f))
+    and tuple(u, v) in union(im(f)) -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+proof
+  box b1a: let f, R, Q
+    box b1b: assume n1:
+        ((fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) subset val(f, suc(n))))
+        and (forall n: n in omega -> forall x, y, u, v: tuple(x, y) in val(f, n)
+        and tuple(u, v) in val(f, n) -> (tuple(x, u) in R <-> tuple(y, v) in Q))
+      n2: fun(f)                                              by part n1
+      n3: dom(f) = omega                                      by part n1
+      n4: forall n: n in omega -> val(f, n) subset val(f, suc(n))  by part n1
+      n5: forall n: n in omega -> forall x, y, u, v: tuple(x, y) in val(f, n) and tuple(u, v) in val(f, n)
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by part n1
+      n6: forall n: n in omega -> forall m: m in omega and m <= n -> val(f, m) subset val(f, n)
+          by apply lema_cadena_creciente(f), n4
+      box b7a: let x, y, u, v
+        box b7b: assume n7: tuple(x, y) in union(im(f)) and tuple(u, v) in union(im(f))
+          n8: tuple(x, y) in union(im(f))                     by part n7
+          n9: tuple(u, v) in union(im(f))                     by part n7
+          n10: exists i: i in dom(f) and tuple(x, y) in val(f, i)
+              by apply prop_union_familia_elementos(f, tuple(x, y)), n2, n8
+          n11: exists j: j in dom(f) and tuple(u, v) in val(f, j)
+              by apply prop_union_familia_elementos(f, tuple(u, v)), n2, n9
+          box b12a: let i; assume n12: i in dom(f) and tuple(x, y) in val(f, i)
+            n13: i in dom(f)                                  by part n12
+            n14: i in omega                                   by rewrite n3, n13
+            n15: tuple(x, y) in val(f, i)                     by part n12
+            box b16a: let j; assume n16: j in dom(f) and tuple(u, v) in val(f, j)
+              n17: j in dom(f)                                by part n16
+              n18: j in omega                                 by rewrite n3, n17
+              n19: tuple(u, v) in val(f, j)                   by part n16
+              n20a: i in omega and j in omega                 by both n14, n18
+              n20: (i < j or i = j) or j < i                  by apply teo_tricotomia(i, j), n20a
+              n21: i <= j <-> i < j or i = j                  by def <=(i, j)
+              n22: j <= i <-> j < i or j = i                  by def <=(j, i)
+              box b23a: assume n23a: i < j
+                n23b: i < j or i = j                          by either n23a
+                n23c: i <= j                                  by apply n21, n23b
+                n23d: i <= j or j <= i                        by either n23c
+              box b23b: assume n23e: i = j
+                n23f: i = i                                   by refl
+                n23g: j = i                                   by rewrite n23e, n23f
+                n23h: j < i or j = i                          by either n23g
+                n23i: j <= i                                  by apply n22, n23h
+                n23j: i <= j or j <= i                        by either n23i
+              box b23c: assume n23k: j < i
+                n23l: j < i or j = i                          by either n23k
+                n23m: j <= i                                  by apply n22, n23l
+                n23n: i <= j or j <= i                        by either n23m
+              n23: i <= j or j <= i                           by cases n20, b23a, b23b, b23c
+              box b24a: assume n24: i <= j
+                n25: j in omega -> forall m: m in omega and m <= j -> val(f, m) subset val(f, j)  by n6(j)
+                n26: forall m: m in omega and m <= j -> val(f, m) subset val(f, j)  by apply n25, n18
+                n27: i in omega and i <= j -> val(f, i) subset val(f, j)  by n26(i)
+                n28a: i in omega and i <= j                   by both n14, n24
+                n28: val(f, i) subset val(f, j)               by apply n27, n28a
+                n29: forall z: z in val(f, i) -> z in val(f, j)
+                    by apply def subset(val(f, i), val(f, j)), n28
+                n30: tuple(x, y) in val(f, i) -> tuple(x, y) in val(f, j)  by n29(tuple(x, y))
+                n31: j in omega -> forall x, y, u, v: tuple(x, y) in val(f, j)
+                    and tuple(u, v) in val(f, j) -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                    by n5(j)
+                n32: forall x, y, u, v: tuple(x, y) in val(f, j) and tuple(u, v) in val(f, j)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                    by apply n31, n18
+                n33: tuple(x, y) in val(f, j) and tuple(u, v) in val(f, j)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                    by n32(x, y, u, v)
+                n34a: tuple(x, y) in val(f, j)                by apply n30, n15
+                n34b: tuple(x, y) in val(f, j) and tuple(u, v) in val(f, j)  by both n34a, n19
+                n34: tuple(x, u) in R <-> tuple(y, v) in Q    by apply n33, n34b
+              box b35a: assume n35: j <= i
+                n36: i in omega -> forall m: m in omega and m <= i -> val(f, m) subset val(f, i)  by n6(i)
+                n37: forall m: m in omega and m <= i -> val(f, m) subset val(f, i)  by apply n36, n14
+                n38: j in omega and j <= i -> val(f, j) subset val(f, i)  by n37(j)
+                n39a: j in omega and j <= i                   by both n18, n35
+                n39: val(f, j) subset val(f, i)               by apply n38, n39a
+                n40: forall z: z in val(f, j) -> z in val(f, i)
+                    by apply def subset(val(f, j), val(f, i)), n39
+                n41: tuple(u, v) in val(f, j) -> tuple(u, v) in val(f, i)  by n40(tuple(u, v))
+                n42: i in omega -> forall x, y, u, v: tuple(x, y) in val(f, i)
+                    and tuple(u, v) in val(f, i) -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                    by n5(i)
+                n43: forall x, y, u, v: tuple(x, y) in val(f, i) and tuple(u, v) in val(f, i)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                    by apply n42, n14
+                n44: tuple(x, y) in val(f, i) and tuple(u, v) in val(f, i)
+                    -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+                    by n43(x, y, u, v)
+                n45a: tuple(u, v) in val(f, i)                by apply n41, n19
+                n45b: tuple(x, y) in val(f, i) and tuple(u, v) in val(f, i)  by both n15, n45a
+                n45: tuple(x, u) in R <-> tuple(y, v) in Q    by apply n44, n45b
+              n46: tuple(x, u) in R <-> tuple(y, v) in Q      by cases n23, b24a, b35a
+            n47: tuple(x, u) in R <-> tuple(y, v) in Q        by obtain n11, b16a
+          n48: tuple(x, u) in R <-> tuple(y, v) in Q          by obtain n10, b12a
+        n49: tuple(x, y) in union(im(f)) and tuple(u, v) in union(im(f))
+            -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+            by intro b7b
+      n50: forall x, y, u, v: tuple(x, y) in union(im(f)) and tuple(u, v) in union(im(f))
+          -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+          by intro b7a
+    n51: ((fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, n) subset val(f, suc(n))))
+        and (forall n: n in omega -> forall x, y, u, v: tuple(x, y) in val(f, n)
+        and tuple(u, v) in val(f, n) -> (tuple(x, u) in R <-> tuple(y, v) in Q)) -> forall x, y, u, v:
+        tuple(x, y) in union(im(f)) and tuple(u, v) in union(im(f))
+        -> (tuple(x, u) in R <-> tuple(y, v) in Q)
+        by intro b1b
+qed by intro b1a

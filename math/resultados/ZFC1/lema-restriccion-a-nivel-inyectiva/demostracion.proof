@@ -1,0 +1,97 @@
+# lema:restriccion-a-nivel-inyectiva
+# Lema
+theorem lema_restriccion_a_nivel_inyectiva: forall kappa, g, x:
+    ((ordinal(kappa) and app(g, nic(kappa), kappa)) and x in nic(kappa))
+    and (forall y: y in nic(kappa)
+    and tuple(y, x) in sep{x' => rango_L(pri(x')) in rango_L(seg(x'))}(prod(nic(kappa), nic(kappa)))
+    -> forall v: v in nic(kappa) and val(g, y) = val(g, v) -> y = v) -> iny(restr(g, nic(rango_L(x))))
+proof
+  box b1a: let kappa, g, x
+    box b1b: assume n1: ((ordinal(kappa) and app(g, nic(kappa), kappa)) and x in nic(kappa))
+        and (forall y: y in nic(kappa)
+        and tuple(y, x) in sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(nic(kappa), nic(kappa)))
+        -> forall v: v in nic(kappa) and val(g, y) = val(g, v) -> y = v)
+      n2: ordinal(kappa)                                      by part n1
+      n3: app(g, nic(kappa), kappa)                           by part n1
+      n4: x in nic(kappa)                                     by part n1
+      n5: forall y: y in nic(kappa)
+          and tuple(y, x) in sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(nic(kappa), nic(kappa)))
+          -> forall v: v in nic(kappa) and val(g, y) = val(g, v) -> y = v
+          by part n1
+      n6a: ordinal(kappa) and x in nic(kappa)                 by both n2, n4
+      n6: construible(x)                                      by apply prop_elemento_de_nivel_es_construible(kappa, x), n6a
+      n7a: ordinal(kappa) and construible(x)                  by both n2, n6
+      n7: rango_L(x) in kappa                                 by apply teo_nivel_por_rango_construible(kappa, x), n7a, n4
+      n8: ordinal(rango_L(x))                                 by prop_rango_construible_ordinal(x)
+      n9a: rango_L(x) < kappa                                 by apply def <(rango_L(x), kappa), n7
+      n9: rango_L(x) <= kappa                                 by apply aux_ord_md(rango_L(x), kappa), n9a
+      n10a: ordinal(rango_L(x)) and ordinal(kappa)            by both n8, n2
+      n10b: (ordinal(rango_L(x)) and ordinal(kappa)) and rango_L(x) <= kappa  by both n10a, n9
+      n10: nic(rango_L(x)) subset nic(kappa)
+          by apply teo_niveles_construibles_crecientes(rango_L(x), kappa), n10b
+      n11a: app(g, nic(kappa), kappa) and nic(rango_L(x)) subset nic(kappa)  by both n3, n10
+      n11: app(restr(g, nic(rango_L(x))), nic(rango_L(x)), kappa)
+          by apply prop_restriccion_aplicacion(g, nic(kappa), kappa, nic(rango_L(x))), n11a
+      n12: (fun(g) and dom(g) = nic(kappa)) and im(g) subset kappa
+          by apply def app(g, nic(kappa), kappa), n3
+      n13: fun(g)                                             by part n12
+      n14: dom(g) = nic(kappa)                                by part n12
+      n15: pred(nic(kappa), x,
+          sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(nic(kappa), nic(kappa)))) = nic(rango_L(x))
+          by apply lema_predecesores_construibles(kappa, x), n6a
+      box b16a: let y, v
+        box b16b: assume n16: (y in nic(rango_L(x)) and v in nic(rango_L(x)))
+            and val(restr(g, nic(rango_L(x))), y) = val(restr(g, nic(rango_L(x))), v)
+          n17: y in nic(rango_L(x))                           by part n16
+          n18: v in nic(rango_L(x))                           by part n16
+          n19: val(restr(g, nic(rango_L(x))), y) = val(restr(g, nic(rango_L(x))), v)  by part n16
+          n20a: nic(rango_L(x)) subset nic(kappa) and y in nic(rango_L(x))  by both n10, n17
+          n20: y in nic(kappa)                                by apply lema_elemento_de_contenido(nic(rango_L(x)), nic(kappa), y), n20a
+          n21a: nic(rango_L(x)) subset nic(kappa) and v in nic(rango_L(x))  by both n10, n18
+          n21: v in nic(kappa)                                by apply lema_elemento_de_contenido(nic(rango_L(x)), nic(kappa), v), n21a
+          n22: y in dom(g)                                    by rewrite n14, n20
+          n23: v in dom(g)                                    by rewrite n14, n21
+          n24a: fun(g) and y in dom(g)                        by both n13, n22
+          n24b: (fun(g) and y in dom(g)) and y in nic(rango_L(x))  by both n24a, n17
+          n24: val(restr(g, nic(rango_L(x))), y) = val(g, y)
+              by apply prop_restriccion_valor(g, y, nic(rango_L(x))), n24b
+          n25a: fun(g) and v in dom(g)                        by both n13, n23
+          n25b: (fun(g) and v in dom(g)) and v in nic(rango_L(x))  by both n25a, n18
+          n25: val(restr(g, nic(rango_L(x))), v) = val(g, v)
+              by apply prop_restriccion_valor(g, v, nic(rango_L(x))), n25b
+          n26a: val(restr(g, nic(rango_L(x))), y) = val(g, v)  by rewrite n19, n25
+          n26: val(g, y) = val(g, v)                          by rewrite n24, n26a
+          n27: y in pred(nic(kappa), x,
+              sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(nic(kappa), nic(kappa))))
+              by rewrite n15, n17
+          n28: y in nic(kappa)
+              and tuple(y, x) in sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(nic(kappa), nic(kappa)))
+              by apply prop_segmento_inicial_elementos(nic(kappa), x,
+                  sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(nic(kappa), nic(kappa))), y), n27
+          n29: y in nic(kappa)
+              and tuple(y,
+              x) in sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(nic(kappa), nic(kappa)))
+              -> forall v: v in nic(kappa) and val(g, y) = val(g, v) -> y = v
+              by n5(y)
+          n30: forall v: v in nic(kappa) and val(g, y) = val(g, v) -> y = v  by apply n29, n28
+          n31: v in nic(kappa) and val(g, y) = val(g, v) -> y = v  by n30(v)
+          n32a: v in nic(kappa) and val(g, y) = val(g, v)     by both n21, n26
+          n32: y = v                                          by apply n31, n32a
+        n33: (y in nic(rango_L(x)) and v in nic(rango_L(x)))
+            and val(restr(g, nic(rango_L(x))), y) = val(restr(g, nic(rango_L(x))), v) -> y = v
+            by intro b16b
+      n34: forall y, v: (y in nic(rango_L(x)) and v in nic(rango_L(x)))
+          and val(restr(g, nic(rango_L(x))), y) = val(restr(g, nic(rango_L(x))), v) -> y = v
+          by intro b16a
+      n35a: app(restr(g, nic(rango_L(x))), nic(rango_L(x)), kappa)
+          and (forall y, v: (y in nic(rango_L(x)) and v in nic(rango_L(x)))
+          and val(restr(g, nic(rango_L(x))), y) = val(restr(g, nic(rango_L(x))), v) -> y = v)
+          by both n11, n34
+      n35: iny(restr(g, nic(rango_L(x))))
+          by apply lema_inyectiva_de_valores(restr(g, nic(rango_L(x))), nic(rango_L(x)), kappa), n35a
+    n36: ((ordinal(kappa) and app(g, nic(kappa), kappa)) and x in nic(kappa))
+        and (forall y: y in nic(kappa)
+        and tuple(y, x) in sep{x => rango_L(pri(x)) in rango_L(seg(x))}(prod(nic(kappa), nic(kappa)))
+        -> forall v: v in nic(kappa) and val(g, y) = val(g, v) -> y = v) -> iny(restr(g, nic(rango_L(x))))
+        by intro b1b
+qed by intro b1a

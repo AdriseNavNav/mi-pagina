@@ -1,0 +1,61 @@
+# lema:transversal-univoca
+# Lema
+theorem lema_transversal_univoca: forall R, t, u, a, b:
+    ((forall y:
+    y in sep{x => exists y': y' in dom(R) and x = sep{x' => exists b': x' = tuple(y', b')}(R)}(power(R))
+    -> exists! z: z in y and z in t) and tuple(u, a) in cap(t, R)) and tuple(u, b) in cap(t, R) -> a = b
+proof
+  box b1a: let R, t, u, a, b
+    box b1b: assume n1:
+        ((forall y:
+        y in sep{Z => exists y': y' in dom(R) and Z = sep{x => exists b': x = tuple(y', b')}(R)}(power(R))
+        -> exists! z: z in y and z in t) and tuple(u, a) in cap(t, R)) and tuple(u, b) in cap(t, R)
+      n2: forall y:
+          y in sep{Z => exists y': y' in dom(R) and Z = sep{x => exists b: x = tuple(y', b)}(R)}(power(R))
+          -> exists! z: z in y and z in t
+          by part n1
+      n3: tuple(u, a) in cap(t, R)                            by part n1
+      n4: tuple(u, b) in cap(t, R)                            by part n1
+      n5: tuple(u, a) in t and tuple(u, a) in R               by apply prop_interseccion_elementos(t, R, tuple(u, a)), n3
+      n6: tuple(u, b) in t and tuple(u, b) in R               by apply prop_interseccion_elementos(t, R, tuple(u, b)), n4
+      n7: tuple(u, a) in R                                    by part n5
+      n8: tuple(u, b) in R                                    by part n6
+      n9: u in dom(R) and a in im(R)                          by apply prop_componentes_dominio_imagen(R, u, a), n7
+      n10: u in dom(R)                                        by part n9
+      n11: sep{x => exists b: x = tuple(u, b)}(R) = sep{x => exists b: x = tuple(u, b)}(R)  by refl
+      n12: u in dom(R) and sep{x => exists b: x = tuple(u, b)}(R) = sep{x => exists b: x = tuple(u, b)}(R)
+          by both n10, n11
+      n13: exists y: y in dom(R)
+          and sep{x => exists b: x = tuple(u, b)}(R) = sep{x => exists b: x = tuple(y, b)}(R)
+          by witness u for n12
+      n14: sep{x => exists b: x = tuple(u, b)}(R) in sep{Z => exists y: y in dom(R)
+          and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R))
+          by apply lema_rebanadas_miembros(sep{x => exists b: x = tuple(u, b)}(R), R), n13
+      n15: sep{x => exists b: x = tuple(u, b)}(R) in sep{Z => exists y: y in dom(R)
+          and Z = sep{x => exists b: x = tuple(y, b)}(R)}(power(R)) -> exists! z:
+          z in sep{x => exists b: x = tuple(u, b)}(R) and z in t
+          by n2(sep{x => exists b: x = tuple(u, b)}(R))
+      n16: exists! z: z in sep{x => exists b: x = tuple(u, b)}(R) and z in t  by apply n15, n14
+      n17: tuple(u, a) in sep{x => exists b: x = tuple(u, b)}(R)  by apply lema_rebanada_par(u, a, R), n7
+      n18: tuple(u, b) in sep{x => exists b': x = tuple(u, b')}(R)  by apply lema_rebanada_par(u, b, R), n8
+      n19a: tuple(u, a) in t                                  by part n5
+      n19: tuple(u, a) in sep{x => exists b: x = tuple(u, b)}(R) and tuple(u, a) in t  by both n17, n19a
+      n20a: tuple(u, b) in t                                  by part n6
+      n20: tuple(u, b) in sep{x => exists b': x = tuple(u, b')}(R) and tuple(u, b) in t  by both n18, n20a
+      box b21a: let z; assume n21: (z in sep{x => exists b: x = tuple(u, b)}(R) and z in t)
+          and (forall v: v in sep{x => exists b: x = tuple(u, b)}(R) and v in t -> v = z)
+        n22: forall v: v in sep{x => exists b: x = tuple(u, b)}(R) and v in t -> v = z  by part n21
+        n23: tuple(u, a) in sep{x => exists b: x = tuple(u, b)}(R) and tuple(u, a) in t -> tuple(u, a) = z
+            by n22(tuple(u, a))
+        n24: tuple(u, b) in sep{x => exists b': x = tuple(u, b')}(R) and tuple(u, b) in t -> tuple(u, b) = z
+            by n22(tuple(u, b))
+        n25: tuple(u, a) = z                                  by apply n23, n19
+        n26: tuple(u, b) = z                                  by apply n24, n20
+        n27: tuple(u, a) = tuple(u, b)                        by rewrite n26, n25
+        n28: a = b                                            by apply lema_par_ordenado_segunda(u, a, b), n27
+      n29: a = b                                              by obtain n16, b21a
+    n30: ((forall y:
+        y in sep{Z => exists y': y' in dom(R) and Z = sep{x => exists b': x = tuple(y', b')}(R)}(power(R))
+        -> exists! z: z in y and z in t) and tuple(u, a) in cap(t, R)) and tuple(u, b) in cap(t, R) -> a = b
+        by intro b1b
+qed by intro b1a

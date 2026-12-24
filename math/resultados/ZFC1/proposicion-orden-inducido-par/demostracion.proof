@@ -1,0 +1,59 @@
+# prop:orden-inducido-par
+# Proposición
+theorem prop_orden_inducido_par: forall x, y, R, g, B: tuple(x, y) in ord_ind(R, g, B)
+    <-> (x in B and y in B) and tuple(val(g, x), val(g, y)) in R
+proof
+  box b1a: let x, y, R, g, B
+    n1: ord_ind(R, g, B) = sep{p => exists u, v: p = tuple(u, v)
+        and tuple(val(g, u), val(g, v)) in R}(prod(B, B))
+        by def ord_ind(R, g, B)
+    n2: tuple(x, y) in sep{p => exists u, v: p = tuple(u, v)
+        and tuple(val(g, u), val(g, v)) in R}(prod(B, B)) <-> tuple(x, y) in prod(B, B)
+        and (exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R)
+        by prop_separacion_elementos{x => exists u, v: x = tuple(u, v)
+            and tuple(val(g, u), val(g, v)) in R}(prod(B, B), tuple(x, y))
+    n3: tuple(x, y) in ord_ind(R, g, B) <-> tuple(x, y) in prod(B, B)
+        and (exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R)
+        by rewrite n1, n2
+    n4: tuple(x, y) in prod(B, B) <-> x in B and y in B       by prop_par_en_producto(B, B, x, y)
+    box b5a: assume n5: exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R
+      box b6a: let u; assume n6: exists v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R
+        box b7a: let v; assume n7: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R
+          n8: tuple(x, y) = tuple(u, v)                       by part n7
+          n9: tuple(val(g, u), val(g, v)) in R                by part n7
+          n10: x = u and y = v                                by apply teo_par_ordenado(x, y, u, v), n8
+          n11: x = u                                          by part n10
+          n12: y = v                                          by part n10
+          n13a: tuple(val(g, x), val(g, v)) in R              by rewrite n11, n9
+          n13: tuple(val(g, x), val(g, y)) in R               by rewrite n12, n13a
+        n14: tuple(val(g, x), val(g, y)) in R                 by obtain n6, b7a
+      n15: tuple(val(g, x), val(g, y)) in R                   by obtain n5, b6a
+    box b16a: assume n16: tuple(val(g, x), val(g, y)) in R
+      n17: tuple(x, y) = tuple(x, y)                          by refl
+      n18: tuple(x, y) = tuple(x, y) and tuple(val(g, x), val(g, y)) in R  by both n17, n16
+      n19: exists v: tuple(x, y) = tuple(x, v) and tuple(val(g, x), val(g, v)) in R  by witness y for n18
+      n20: exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R  by witness x for n19
+    n21: (exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R)
+        <-> tuple(val(g, x), val(g, y)) in R
+        by iff b5a, b16a
+    box b22a: assume n22a: tuple(x, y) in ord_ind(R, g, B)
+      n22b: tuple(x, y) in prod(B, B)
+          and (exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R)
+          by apply n3, n22a
+      n22c: tuple(x, y) in prod(B, B)                         by part n22b
+      n22d: x in B and y in B                                 by apply n4, n22c
+      n22e: exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R  by part n22b
+      n22f: tuple(val(g, x), val(g, y)) in R                  by apply n21, n22e
+      n22g: (x in B and y in B) and tuple(val(g, x), val(g, y)) in R  by both n22d, n22f
+    box b22b: assume n22h: (x in B and y in B) and tuple(val(g, x), val(g, y)) in R
+      n22i: x in B and y in B                                 by part n22h
+      n22j: tuple(x, y) in prod(B, B)                         by apply n4, n22i
+      n22k: tuple(val(g, x), val(g, y)) in R                  by part n22h
+      n22l: exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R  by apply n21, n22k
+      n22m: tuple(x, y) in prod(B, B)
+          and (exists u, v: tuple(x, y) = tuple(u, v) and tuple(val(g, u), val(g, v)) in R)
+          by both n22j, n22l
+      n22n: tuple(x, y) in ord_ind(R, g, B)                   by apply n3, n22m
+    n22: tuple(x, y) in ord_ind(R, g, B) <-> (x in B and y in B) and tuple(val(g, x), val(g, y)) in R
+        by iff b22a, b22b
+qed by intro b1a

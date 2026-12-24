@@ -1,0 +1,69 @@
+# lema:inyeccion-explicita
+# Lema
+theorem lema_inyeccion_explicita[T(_, _)]: forall c, A, B:
+    (forall x: x in A -> desc{x' => T(x, x')}(c) in B)
+    and (forall x, z: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x' => T(z, x')}(c) -> x = z)
+    -> dominado(A, B)
+proof
+  box b1a: let c, A, B
+    box b1b: assume n1: (forall x: x in A -> desc{x' => T(x, x')}(c) in B)
+        and (forall x, z: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x' => T(z, x')}(c)
+        -> x = z)
+      n2: forall x: x in A -> desc{x' => T(x, x')}(c) in B    by part n1
+      n3: forall x, z: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x' => T(z, x')}(c) -> x = z
+          by part n1
+      box b4a: let x
+        box b4b: assume n4: x in A
+          n5: x in A -> desc{x' => T(x, x')}(c) in B          by n2(x)
+          n6: desc{x' => T(x, x')}(c) in B                    by apply n5, n4
+          n7: desc{x' => T(x, x')}(c) = desc{x' => T(x, x')}(c)  by refl
+          n8: desc{x' => T(x, x')}(c) in B and desc{x' => T(x, x')}(c) = desc{x' => T(x, x')}(c)
+              by both n6, n7
+          n9: exists y: y in B and y = desc{x' => T(x, x')}(c)  by witness desc{x' => T(x, x')}(c) for n8
+        n10: x in A -> exists y: y in B and y = desc{x' => T(x, x')}(c)  by intro b4b
+      n11: forall x: x in A -> exists y: y in B and y = desc{x' => T(x, x')}(c)  by intro b4a
+      box b12a: let x, y, z
+        box b12b: assume n12: (((x in A and y in B) and z in B) and y = desc{x' => T(x, x')}(c))
+            and z = desc{x' => T(x, x')}(c)
+          n13: y = desc{x' => T(x, x')}(c)                    by part n12
+          n14: z = desc{x' => T(x, x')}(c)                    by part n12
+          n15: y = z                                          by rewrite n14, n13
+        n16: (((x in A and y in B) and z in B) and y = desc{x' => T(x, x')}(c))
+            and z = desc{x' => T(x, x')}(c) -> y = z
+            by intro b12b
+      n17: forall x, y, z: (((x in A and y in B) and z in B) and y = desc{x' => T(x, x')}(c))
+          and z = desc{x' => T(x, x')}(c) -> y = z
+          by intro b12a
+      box b18a: let x, z, y
+        box b18b: assume n18: (((x in A and z in A) and y in B) and y = desc{x' => T(x, x')}(c))
+            and y = desc{x => T(z, x)}(c)
+          n19: y = desc{x' => T(x, x')}(c)                    by part n18
+          n20: y = desc{x => T(z, x)}(c)                      by part n18
+          n21: desc{x' => T(x, x')}(c) = desc{x => T(z, x)}(c)  by rewrite n19, n20
+          n22: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x => T(z, x)}(c) -> x = z  by n3(x, z)
+          n23a: x in A and z in A                             by part n18
+          n23b: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x => T(z, x)}(c)  by both n23a, n21
+          n23: x = z                                          by apply n22, n23b
+        n24: (((x in A and z in A) and y in B) and y = desc{x' => T(x, x')}(c))
+            and y = desc{x => T(z, x)}(c) -> x = z
+            by intro b18b
+      n25: forall x, z, y: (((x in A and z in A) and y in B) and y = desc{x' => T(x, x')}(c))
+          and y = desc{x' => T(z, x')}(c) -> x = z
+          by intro b18a
+      n26a: (forall x: x in A -> exists y: y in B and y = desc{x' => T(x, x')}(c))
+          and (forall x, y, z: (((x in A and y in B) and z in B) and y = desc{x' => T(x, x')}(c))
+          and z = desc{x' => T(x, x')}(c) -> y = z)
+          by both n11, n17
+      n26b: ((forall x: x in A -> exists y: y in B and y = desc{x' => T(x, x')}(c))
+          and (forall x, y, z: (((x in A and y in B) and z in B) and y = desc{x' => T(x, x')}(c))
+          and z = desc{x' => T(x, x')}(c) -> y = z))
+          and (forall x, z, y: (((x in A and z in A) and y in B) and y = desc{x' => T(x, x')}(c))
+          and y = desc{x' => T(z, x')}(c) -> x = z)
+          by both n26a, n25
+      n26: dominado(A, B)
+          by apply lema_correspondencia_dominacion{x, y => y = desc{x' => T(x, x')}(c)}(A, B), n26b
+    n27: (forall x: x in A -> desc{x' => T(x, x')}(c) in B)
+        and (forall x, z: (x in A and z in A) and desc{x' => T(x, x')}(c) = desc{x' => T(z, x')}(c)
+        -> x = z) -> dominado(A, B)
+        by intro b1b
+qed by intro b1a

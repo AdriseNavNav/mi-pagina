@@ -1,0 +1,67 @@
+# prop:de-morgan-interseccion
+# Proposición (De Morgan)
+theorem prop_de_morgan_interseccion: forall x, y, z: dif(x, cap(y, z)) = (dif(x, y) cup dif(x, z))
+proof
+  box b1a: let x, y, z
+    box b1b: let w
+      n1: w in dif(x, cap(y, z)) <-> w in x and not w in cap(y, z)
+          by prop_diferencia_elementos(x, cap(y, z), w)
+      n2: w in cap(y, z) <-> w in y and w in z                by prop_interseccion_elementos(y, z, w)
+      n3: w in (dif(x, y) cup dif(x, z)) <-> w in dif(x, y) or w in dif(x, z)
+          by prop_union_elementos(dif(x, y), dif(x, z), w)
+      n4: w in dif(x, y) <-> w in x and not w in y            by prop_diferencia_elementos(x, y, w)
+      n5: w in dif(x, z) <-> w in x and not w in z            by prop_diferencia_elementos(x, z, w)
+      box b6a: assume n6a: w in dif(x, cap(y, z))
+        n6b: w in x and not w in cap(y, z)                    by apply n1, n6a
+        n6c: w in x                                           by part n6b
+        n6d: not w in cap(y, z)                               by part n6b
+        box b6b: assume n6e: w in dif(x, y)
+          n6f: w in dif(x, y) or w in dif(x, z)               by either n6e
+        box b6c: assume n6g: not w in dif(x, y)
+          box b6d: assume n6h: w in z
+            box b6e: assume n6i: not w in y
+              n6j: w in x and not w in y                      by both n6c, n6i
+              n6k: w in dif(x, y)                             by apply n4, n6j
+              n6l: false                                      by apply n6g, n6k
+              n6m: false                                      by n6l
+            n6n: w in y                                       by contradiction b6e
+            n6o: w in y and w in z                            by both n6n, n6h
+            n6p: w in cap(y, z)                               by apply n2, n6o
+            n6q: false                                        by apply n6d, n6p
+          n6r: not w in z                                     by intro b6d
+          n6s: w in x and not w in z                          by both n6c, n6r
+          n6t: w in dif(x, z)                                 by apply n5, n6s
+          n6u: w in dif(x, y) or w in dif(x, z)               by either n6t
+        n6v: w in dif(x, y) or w in dif(x, z)                 by cases ej_tercio_excluso{w in dif(x, y)}, b6b, b6c
+        n6w: w in (dif(x, y) cup dif(x, z))                   by apply n3, n6v
+      box b6f: assume n6x: w in (dif(x, y) cup dif(x, z))
+        n6y: w in dif(x, y) or w in dif(x, z)                 by apply n3, n6x
+        box b6g: assume n6z: w in dif(x, y)
+          n6aa: w in x and not w in y                         by apply n4, n6z
+          n6ab: w in x                                        by part n6aa
+        box b6h: assume n6ac: w in dif(x, z)
+          n6ad: w in x and not w in z                         by apply n5, n6ac
+          n6ae: w in x                                        by part n6ad
+        n6af: w in x                                          by cases n6y, b6g, b6h
+        box b6i: assume n6ag: w in cap(y, z)
+          n6ah: w in y and w in z                             by apply n2, n6ag
+          n6ai: w in y                                        by part n6ah
+          n6aj: w in z                                        by part n6ah
+          box b6j: assume n6ak: w in dif(x, y)
+          box b6k: assume n6al: w in dif(x, z)
+            n6am: w in x and not w in z                       by apply n5, n6al
+            n6an: not w in z                                  by part n6am
+            n6ao: false                                       by apply n6an, n6aj
+            n6ap: w in dif(x, y)                              by absurd n6ao
+          n6aq: w in dif(x, y)                                by cases n6y, b6j, b6k
+          n6ar: w in x and not w in y                         by apply n4, n6aq
+          n6as: not w in y                                    by part n6ar
+          n6at: false                                         by apply n6as, n6ai
+        n6au: not w in cap(y, z)                              by intro b6i
+        n6av: w in x and not w in cap(y, z)                   by both n6af, n6au
+        n6aw: w in dif(x, cap(y, z))                          by apply n1, n6av
+      n6: w in dif(x, cap(y, z)) <-> w in (dif(x, y) cup dif(x, z))  by iff b6a, b6f
+    n7: forall w: w in dif(x, cap(y, z)) <-> w in (dif(x, y) cup dif(x, z))  by intro b1b
+    n8: dif(x, cap(y, z)) = (dif(x, y) cup dif(x, z))
+        by apply Ext(dif(x, cap(y, z)), dif(x, y) cup dif(x, z)), n7
+qed by intro b1a

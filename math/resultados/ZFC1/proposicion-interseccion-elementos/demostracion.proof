@@ -1,0 +1,39 @@
+# prop:interseccion-elementos
+# Proposición
+theorem prop_interseccion_elementos: forall x, y, z: z in cap(x, y) <-> z in x and z in y
+proof
+  box b1a: let x, y, z
+    n1: cap(x, y) = sep{w => w in y}(x)                       by def cap(x, y)
+    n2: z in sep{w => w in y}(x) <-> z in x and z in y        by prop_separacion_elementos{x => x in y}(x, z)
+    n3: z in cap(x, y) <-> z in x and z in y                  by rewrite n1, n2
+qed by intro b1a
+
+# (auxiliar)
+theorem aux_sep_igual[P(_), Q(_)]: forall a: (forall x: x in a -> (P(x) <-> Q(x)))
+    -> sep{x => P(x)}(a) = sep{x => Q(x)}(a)
+proof
+  box b1: let a
+    box b2: assume n1: forall x: x in a -> (P(x) <-> Q(x))
+      box b3: let z
+        box b4: assume n2: z in sep{x => P(x)}(a)
+          n3: z in a and P(z)                                 by apply prop_separacion_elementos{x => P(x)}(a, z), n2
+          n4: z in a                                          by part n3
+          n5: P(z)                                            by part n3
+          n6: P(z) <-> Q(z)                                   by apply n1(z), n4
+          n7: Q(z)                                            by apply n6, n5
+          n8: z in a and Q(z)                                 by both n4, n7
+          n9: z in sep{x => Q(x)}(a)                          by apply prop_separacion_elementos{x => Q(x)}(a, z), n8
+        box b5: assume n10: z in sep{x => Q(x)}(a)
+          n11: z in a and Q(z)                                by apply prop_separacion_elementos{x => Q(x)}(a, z), n10
+          n12: z in a                                         by part n11
+          n13: Q(z)                                           by part n11
+          n14: P(z) <-> Q(z)                                  by apply n1(z), n12
+          n15: P(z)                                           by apply n14, n13
+          n16: z in a and P(z)                                by both n12, n15
+          n17: z in sep{x => P(x)}(a)                         by apply prop_separacion_elementos{x => P(x)}(a, z), n16
+        n18: z in sep{x => P(x)}(a) <-> z in sep{x => Q(x)}(a)  by iff b4, b5
+      n19: forall z: z in sep{x => P(x)}(a) <-> z in sep{x => Q(x)}(a)  by intro b3
+      n20: sep{x => P(x)}(a) = sep{x => Q(x)}(a)
+          by apply Ext(sep{x => P(x)}(a), sep{x => Q(x)}(a)), n19
+    n21: (forall x: x in a -> (P(x) <-> Q(x))) -> sep{x => P(x)}(a) = sep{x => Q(x)}(a)  by intro b2
+qed by intro b1

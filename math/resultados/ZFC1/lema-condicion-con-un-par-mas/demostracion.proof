@@ -1,0 +1,59 @@
+# lema:condicion-con-un-par-mas
+# Lema
+theorem lema_condicion_con_un_par_mas: forall p, I, i, k:
+    ((p in fun_fin(I) and i in I) and not i in dom(p)) and k in 2
+    -> (p cup pair(tuple(i, k), tuple(i, k))) in fun_fin(I)
+proof
+  box b1a: let p, I, i, k
+    box b1b: assume n1: ((p in fun_fin(I) and i in I) and not i in dom(p)) and k in 2
+      n2: p in fun_fin(I)                                     by part n1
+      n3: not i in dom(p)                                     by part n1
+      n4: (p subset prod(I, 2) and finito(p)) and fun(p)
+          by apply prop_funciones_finitas_elementos(p, I), n2
+      n5: p subset prod(I, 2)                                 by part n4
+      n6: finito(p)                                           by part n4
+      n7: fun(p)                                              by part n4
+      n8a: i in I                                             by part n1
+      n8b: k in 2                                             by part n1
+      n8: i in I and k in 2                                   by both n8a, n8b
+      n9: tuple(i, k) in prod(I, 2)                           by apply prop_par_en_producto(I, 2, i, k), n8
+      n10: pair(tuple(i, k), tuple(i, k)) subset prod(I, 2)
+          by apply lema_unitario_contenido(tuple(i, k), prod(I, 2)), n9
+      n11: p subset prod(I, 2) and pair(tuple(i, k), tuple(i, k)) subset prod(I, 2)  by both n5, n10
+      n12: (p cup pair(tuple(i, k), tuple(i, k))) subset prod(I, 2)
+          by apply prop_union_minima(p, pair(tuple(i, k), tuple(i, k)), prod(I, 2)), n11
+      n13: finito(p cup pair(tuple(i, k), tuple(i, k)))       by apply lema_finito_anadir(p, tuple(i, k)), n6
+      n14: fun(pair(tuple(i, k), tuple(i, k)))                by lema_funcion_de_un_par(i, k)
+      box b15a: let j, a, b
+        box b15b: assume n15: tuple(j, a) in p and tuple(j, b) in pair(tuple(i, k), tuple(i, k))
+          n16: tuple(j, a) in p                               by part n15
+          n17: tuple(j, b) in pair(tuple(i, k), tuple(i, k))  by part n15
+          n18: tuple(j, b) = tuple(i, k)                      by apply prop_unitario_elementos(tuple(i, k), tuple(j, b)), n17
+          n19: j = i and b = k                                by apply teo_par_ordenado(j, b, i, k), n18
+          n20: j = i                                          by part n19
+          n21: j in dom(p) and a in im(p)                     by apply prop_componentes_dominio_imagen(p, j, a), n16
+          n22: j in dom(p)                                    by part n21
+          n23: i in dom(p)                                    by rewrite n20, n22
+          n24: false                                          by apply n3, n23
+          n25: a = b                                          by absurd n24
+        n26: tuple(j, a) in p and tuple(j, b) in pair(tuple(i, k), tuple(i, k)) -> a = b  by intro b15b
+      n27: forall j, a, b: tuple(j, a) in p and tuple(j, b) in pair(tuple(i, k), tuple(i, k)) -> a = b
+          by intro b15a
+      n28a: fun(p) and fun(pair(tuple(i, k), tuple(i, k)))    by both n7, n14
+      n28: (fun(p) and fun(pair(tuple(i, k), tuple(i, k))))
+          and (forall j, a, b: tuple(j, a) in p and tuple(j, b) in pair(tuple(i, k), tuple(i, k)) -> a = b)
+          by both n28a, n27
+      n29: fun(p cup pair(tuple(i, k), tuple(i, k)))
+          by apply lema_union_de_funciones_acordes(p, pair(tuple(i, k), tuple(i, k))), n28
+      n30a: (p cup pair(tuple(i, k), tuple(i, k))) subset prod(I, 2)
+          and finito(p cup pair(tuple(i, k), tuple(i, k)))
+          by both n12, n13
+      n30: ((p cup pair(tuple(i, k), tuple(i, k))) subset prod(I, 2)
+          and finito(p cup pair(tuple(i, k), tuple(i, k)))) and fun(p cup pair(tuple(i, k), tuple(i, k)))
+          by both n30a, n29
+      n31: (p cup pair(tuple(i, k), tuple(i, k))) in fun_fin(I)
+          by apply prop_funciones_finitas_elementos(p cup pair(tuple(i, k), tuple(i, k)), I), n30
+    n32: ((p in fun_fin(I) and i in I) and not i in dom(p)) and k in 2
+        -> (p cup pair(tuple(i, k), tuple(i, k))) in fun_fin(I)
+        by intro b1b
+qed by intro b1a

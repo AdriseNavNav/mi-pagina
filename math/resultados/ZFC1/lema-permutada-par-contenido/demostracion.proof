@@ -1,0 +1,69 @@
+# lema:permutada-par-contenido
+# Lema
+theorem lema_permutada_par_contenido[T(_, _)]: forall e, a, b, c, d, w:
+    ((forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+    and pair(desc{x => T(pair(a, a), x)}(e),
+    desc{x => T(pair(a, b), x)}(e)) = pair(desc{x => T(pair(c, c), x)}(e),
+    desc{x => T(pair(c, d), x)}(e))) and w in tuple(a, b) -> w in tuple(c, d)
+proof
+  box b1a: let e, a, b, c, d, w
+    box b1b: assume n1:
+        ((forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+        and pair(desc{x => T(pair(a, a), x)}(e),
+        desc{x => T(pair(a, b), x)}(e)) = pair(desc{x => T(pair(c, c), x)}(e),
+        desc{x => T(pair(c, d), x)}(e))) and w in tuple(a, b)
+      n2: forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x  by part n1
+      n3: pair(desc{x => T(pair(a, a), x)}(e),
+          desc{x => T(pair(a, b), x)}(e)) = pair(desc{x => T(pair(c, c), x)}(e),
+          desc{x => T(pair(c, d), x)}(e))
+          by part n1
+      n4: w in tuple(a, b)                                    by part n1
+      n5: tuple(a, b) = pair(pair(a, a), pair(a, b))          by def tuple(a, b)
+      n6: tuple(c, d) = pair(pair(c, c), pair(c, d))          by def tuple(c, d)
+      n7: w in pair(pair(a, a), pair(a, b))                   by rewrite n5, n4
+      n8: w = pair(a, a) or w = pair(a, b)                    by apply prop_par_elementos(pair(a, a), pair(a, b), w), n7
+      box b9a: assume n9: w = pair(a, a)
+        n10a: desc{x => T(w, x)}(e) = desc{x => T(w, x)}(e)   by refl
+        n10: desc{x => T(w, x)}(e) = desc{x => T(pair(a, a), x)}(e)  by rewrite n9, n10a
+        n11: desc{x => T(w, x)}(e) = desc{x => T(pair(a, a), x)}(e)
+            or desc{x => T(w, x)}(e) = desc{x => T(pair(a, b), x)}(e)
+            by either n10
+      box b12a: assume n12: w = pair(a, b)
+        n13a: desc{x => T(w, x)}(e) = desc{x => T(w, x)}(e)   by refl
+        n13: desc{x => T(w, x)}(e) = desc{x => T(pair(a, b), x)}(e)  by rewrite n12, n13a
+        n14: desc{x => T(w, x)}(e) = desc{x => T(pair(a, a), x)}(e)
+            or desc{x => T(w, x)}(e) = desc{x => T(pair(a, b), x)}(e)
+            by either n13
+      n15: desc{x => T(w, x)}(e) = desc{x => T(pair(a, a), x)}(e)
+          or desc{x => T(w, x)}(e) = desc{x => T(pair(a, b), x)}(e)
+          by cases n8, b9a, b12a
+      n16: desc{x => T(w, x)}(e) in pair(desc{x => T(pair(a, a), x)}(e), desc{x => T(pair(a, b), x)}(e))
+          by apply prop_par_elementos(desc{x => T(pair(a, a), x)}(e), desc{x => T(pair(a, b), x)}(e),
+              desc{x => T(w, x)}(e)), n15
+      n17: desc{x => T(w, x)}(e) in pair(desc{x => T(pair(c, c), x)}(e), desc{x => T(pair(c, d), x)}(e))
+          by rewrite n3, n16
+      n18: desc{x => T(w, x)}(e) = desc{x => T(pair(c, c), x)}(e)
+          or desc{x => T(w, x)}(e) = desc{x => T(pair(c, d), x)}(e)
+          by apply prop_par_elementos(desc{x => T(pair(c, c), x)}(e), desc{x => T(pair(c, d), x)}(e),
+              desc{x => T(w, x)}(e)), n17
+      box b19a: assume n19: desc{x => T(w, x)}(e) = desc{x => T(pair(c, c), x)}(e)
+        n20a: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+            and desc{x => T(w, x)}(e) = desc{x => T(pair(c, c), x)}(e)
+            by both n2, n19
+        n20: w = pair(c, c)                                   by apply lema_involucion_inyectiva{x, y => T(x, y)}(e, w, pair(c, c)), n20a
+        n21: w = pair(c, c) or w = pair(c, d)                 by either n20
+      box b22a: assume n22: desc{x => T(w, x)}(e) = desc{x => T(pair(c, d), x)}(e)
+        n23a: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+            and desc{x => T(w, x)}(e) = desc{x => T(pair(c, d), x)}(e)
+            by both n2, n22
+        n23: w = pair(c, d)                                   by apply lema_involucion_inyectiva{x, y => T(x, y)}(e, w, pair(c, d)), n23a
+        n24: w = pair(c, c) or w = pair(c, d)                 by either n23
+      n25: w = pair(c, c) or w = pair(c, d)                   by cases n18, b19a, b22a
+      n26: w in pair(pair(c, c), pair(c, d))                  by apply prop_par_elementos(pair(c, c), pair(c, d), w), n25
+      n27: w in tuple(c, d)                                   by rewrite n6, n26
+    n28: ((forall x: desc{x' => T(desc{x'' => T(x, x'')}(e), x')}(e) = x)
+        and pair(desc{x => T(pair(a, a), x)}(e),
+        desc{x => T(pair(a, b), x)}(e)) = pair(desc{x => T(pair(c, c), x)}(e),
+        desc{x => T(pair(c, d), x)}(e))) and w in tuple(a, b) -> w in tuple(c, d)
+        by intro b1b
+qed by intro b1a

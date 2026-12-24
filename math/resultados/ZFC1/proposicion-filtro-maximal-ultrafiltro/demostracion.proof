@@ -1,0 +1,73 @@
+# prop:filtro-maximal-ultrafiltro
+# Proposición
+theorem prop_filtro_maximal_ultrafiltro: forall U, E: filtro(U, E)
+    and (forall F: filtro(F, E) and U subset F -> F = U) -> ultrafiltro(U, E)
+proof
+  box b1a: let U, E
+    box b1b: assume n1: filtro(U, E) and (forall F: filtro(F, E) and U subset F -> F = U)
+      n2: filtro(U, E)                                        by part n1
+      n3: forall F: filtro(F, E) and U subset F -> F = U      by part n1
+      box b4a: let X
+        box b4b: assume n4: X subset E
+          box b5a: assume n5: not X in U
+            box b6a: assume n6: forall Y: Y in U -> cap(Y, X) != empty
+              n7a: filtro(U, E) and (forall Y: Y in U -> cap(Y, X) != empty)  by both n2, n6
+              n7: filtro(sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E)), E)
+                  by apply lema_filtro_ampliado(U, E, X), n7a
+              n8a: filtro(U, E) and X subset E                by both n2, n4
+              n8: U subset sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E))
+                  and X in sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E))
+                  by apply lema_filtro_ampliado_contiene(U, E, X), n8a
+              n9: filtro(sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E)), E)
+                  and U subset sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E))
+                  -> sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E)) = U
+                  by n3(sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E)))
+              n10a: U subset sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E))  by part n8
+              n10b: filtro(sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E)), E)
+                  and U subset sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E))
+                  by both n7, n10a
+              n10: sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E)) = U  by apply n9, n10b
+              n11: X in sep{x => exists Y: Y in U and cap(Y, X) subset x}(power(E))  by part n8
+              n12: X in U                                     by rewrite n10, n11
+              n13: false                                      by apply n5, n12
+            n14: not (forall Y: Y in U -> cap(Y, X) != empty)  by intro b6a
+            n15: exists Y: not (Y in U -> cap(Y, X) != empty)
+                by apply prop_der_neg_forall{x => x in U -> cap(x, X) != empty}, n14
+            box b16a: let Y; assume n16: not (Y in U -> cap(Y, X) != empty)
+              box b17a: assume n17a: not Y in U
+                box b17b: assume n17b: Y in U
+                  n17c: false                                 by apply n17a, n17b
+                  n17d: cap(Y, X) != empty                    by absurd n17c
+                n17e: Y in U -> cap(Y, X) != empty            by intro b17b
+                n17f: false                                   by apply n16, n17e
+              n17: Y in U                                     by contradiction b17a
+              box b18a: assume n18a: cap(Y, X) != empty
+                box b18b: assume n18b: Y in U
+                  n18c: cap(Y, X) != empty                    by n18a
+                n18d: Y in U -> cap(Y, X) != empty            by intro b18b
+                n18e: false                                   by apply n16, n18d
+              n18: cap(Y, X) = empty                          by contradiction b18a
+              n19a: filtro(U, E) and Y in U                   by both n2, n17
+              n19: Y subset E                                 by apply lema_filtro_subconjunto(U, E, Y), n19a
+              n20a: Y subset E and cap(Y, X) = empty          by both n19, n18
+              n20: Y subset dif(E, X)                         by apply lema_disjunto_en_complemento(Y, E, X), n20a
+              n21: dif(E, X) subset E                         by lema_diferencia_contenida(E, X)
+              n22a: (filtro(U, E) and Y in U) and Y subset dif(E, X)  by both n19a, n20
+              n22b: ((filtro(U, E) and Y in U) and Y subset dif(E, X)) and dif(E, X) subset E
+                  by both n22a, n21
+              n22: dif(E, X) in U                             by apply lema_filtro_mayor(U, E, Y, dif(E, X)), n22b
+            n23: dif(E, X) in U                               by obtain n15, b16a
+          n24: not X in U -> dif(E, X) in U                   by intro b5a
+          box b25a: assume n25a: X in U
+            n25b: X in U or dif(E, X) in U                    by either n25a
+          box b25b: assume n25c: not X in U
+            n25d: dif(E, X) in U                              by apply n24, n25c
+            n25e: X in U or dif(E, X) in U                    by either n25d
+          n25: X in U or dif(E, X) in U                       by cases ej_tercio_excluso{X in U}, b25a, b25b
+        n26: X subset E -> X in U or dif(E, X) in U           by intro b4b
+      n27: forall X: X subset E -> X in U or dif(E, X) in U   by intro b4a
+      n28: filtro(U, E) and (forall X: X subset E -> X in U or dif(E, X) in U)  by both n2, n27
+      n29: ultrafiltro(U, E)                                  by apply def ultrafiltro(U, E), n28
+    n30: filtro(U, E) and (forall F: filtro(F, E) and U subset F -> F = U) -> ultrafiltro(U, E)
+        by intro b1b
+qed by intro b1a

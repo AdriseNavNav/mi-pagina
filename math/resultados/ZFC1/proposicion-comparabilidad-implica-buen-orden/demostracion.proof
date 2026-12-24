@@ -1,0 +1,19 @@
+# prop:comparabilidad-implica-buen-orden
+# Proposición
+theorem prop_comparabilidad_implica_buen_orden: (forall A, B: dominado(A, B) or dominado(B, A))
+    -> forall A: exists R: buen_orden(R, A)
+proof
+  box b1a: assume n1: forall A, B: dominado(A, B) or dominado(B, A)
+    box b2a: let A
+      n2: dominado(A, hartogs(A)) or dominado(hartogs(A), A)  by n1(A, hartogs(A))
+      n3: not dominado(hartogs(A), A)                         by teo_hartogs(A)
+      box b4a: assume n4a: dominado(A, hartogs(A))
+      box b4b: assume n4b: dominado(hartogs(A), A)
+        n4c: false                                            by apply n3, n4b
+        n4d: dominado(A, hartogs(A))                          by absurd n4c
+      n4: dominado(A, hartogs(A))                             by cases n2, b4a, b4b
+      n5: ordinal(hartogs(A))                                 by prop_hartogs_ordinal(A)
+      n6a: ordinal(hartogs(A)) and dominado(A, hartogs(A))    by both n5, n4
+      n6: exists R: buen_orden(R, A)                          by apply lema_buen_orden_por_dominacion(hartogs(A), A), n6a
+    n7: forall A: exists R: buen_orden(R, A)                  by intro b2a
+qed by intro b1a

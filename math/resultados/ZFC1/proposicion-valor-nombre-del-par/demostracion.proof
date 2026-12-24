@@ -1,0 +1,49 @@
+# prop:valor-nombre-del-par
+# Proposición
+theorem prop_valor_nombre_del_par: forall G, x, y: empty in G
+    -> valn(G, nom_par(x, y)) = pair(valn(G, x), valn(G, y))
+proof
+  box b1a: let G, x, y
+    box b1b: assume n1: empty in G
+      n2: nom_par(x, y) = prod(pair(x, y), pair(empty, empty))  by def nom_par(x, y)
+      box b3a: let z
+        n3: z in valn(G, prod(pair(x, y), pair(empty, empty))) <-> exists u: u in pair(x, y)
+            and z = valn(G, u)
+            by apply prop_valor_de_nombres_con_vacio(G, z, pair(x, y)), n1
+        box b4a: assume n4: z in valn(G, nom_par(x, y))
+          n5: z in valn(G, prod(pair(x, y), pair(empty, empty)))  by rewrite n2, n4
+          n6: exists u: u in pair(x, y) and z = valn(G, u)    by apply n3, n5
+          box b7a: let u; assume n7: u in pair(x, y) and z = valn(G, u)
+            n8: u in pair(x, y)                               by part n7
+            n9: z = valn(G, u)                                by part n7
+            n10: u = x or u = y                               by apply prop_par_elementos(x, y, u), n8
+            box b11a: assume n11: u = x
+              n12: z = valn(G, x)                             by rewrite n11, n9
+              n13: z = valn(G, x) or z = valn(G, y)           by either n12
+            box b14a: assume n14: u = y
+              n15: z = valn(G, y)                             by rewrite n14, n9
+              n16: z = valn(G, x) or z = valn(G, y)           by either n15
+            n17: z = valn(G, x) or z = valn(G, y)             by cases n10, b11a, b14a
+            n18: z in pair(valn(G, x), valn(G, y))
+                by apply prop_par_elementos(valn(G, x), valn(G, y), z), n17
+          n19: z in pair(valn(G, x), valn(G, y))              by obtain n6, b7a
+        box b20a: assume n20: z in pair(valn(G, x), valn(G, y))
+          n21: z = valn(G, x) or z = valn(G, y)               by apply prop_par_elementos(valn(G, x), valn(G, y), z), n20
+          n22: x in pair(x, y) and y in pair(x, y)            by prop_par_pertenece(x, y)
+          box b23a: assume n23: z = valn(G, x)
+            n24a: x in pair(x, y)                             by part n22
+            n24: x in pair(x, y) and z = valn(G, x)           by both n24a, n23
+            n25: exists u: u in pair(x, y) and z = valn(G, u)  by witness x for n24
+          box b26a: assume n26: z = valn(G, y)
+            n27a: y in pair(x, y)                             by part n22
+            n27: y in pair(x, y) and z = valn(G, y)           by both n27a, n26
+            n28: exists u: u in pair(x, y) and z = valn(G, u)  by witness y for n27
+          n29: exists u: u in pair(x, y) and z = valn(G, u)   by cases n21, b23a, b26a
+          n30: z in valn(G, prod(pair(x, y), pair(empty, empty)))  by apply n3, n29
+          n31: z in valn(G, nom_par(x, y))                    by rewrite n2, n30
+        n32: z in valn(G, nom_par(x, y)) <-> z in pair(valn(G, x), valn(G, y))  by iff b4a, b20a
+      n33: forall z: z in valn(G, nom_par(x, y)) <-> z in pair(valn(G, x), valn(G, y))  by intro b3a
+      n34: valn(G, nom_par(x, y)) = pair(valn(G, x), valn(G, y))
+          by apply cor_igualdad_extensional(valn(G, nom_par(x, y)), pair(valn(G, x), valn(G, y))), n33
+    n35: empty in G -> valn(G, nom_par(x, y)) = pair(valn(G, x), valn(G, y))  by intro b1b
+qed by intro b1a

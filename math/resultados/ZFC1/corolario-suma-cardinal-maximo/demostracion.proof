@@ -1,0 +1,57 @@
+# cor:suma-cardinal-maximo
+# Corolario
+theorem cor_suma_cardinal_maximo: forall kappa, lambda: (cardinal(kappa) and cardinal(lambda))
+    and (omega <= kappa or omega <= lambda) -> suma_card(kappa, lambda) = (kappa cup lambda)
+proof
+  box b1a: let kappa, lambda
+    box b1b: assume n1: (cardinal(kappa) and cardinal(lambda)) and (omega <= kappa or omega <= lambda)
+      n2: cardinal(kappa)                                     by part n1
+      n3: cardinal(lambda)                                    by part n1
+      n4: omega <= kappa or omega <= lambda                   by part n1
+      n5: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n6: ordinal(lambda)                                     by apply prop_cardinal_es_ordinal(lambda), n3
+      box b7a: assume n7: kappa <= lambda
+        box b8a: assume n8: omega <= kappa
+          n9: omega <= lambda                                 by apply aux_odn_tr_d(lambda, omega, kappa), n6, n8, n7
+        n10: omega <= kappa -> omega <= lambda                by intro b8a
+        box b11a: assume n11a: omega <= kappa
+          n11b: omega <= lambda                               by apply n10, n11a
+        box b11b: assume n11c: omega <= lambda
+        n11: omega <= lambda                                  by cases n4, b11a, b11b
+        n12a: cardinal(lambda) and omega <= lambda            by both n3, n11
+        n12b: (cardinal(lambda) and omega <= lambda) and cardinal(kappa)  by both n12a, n2
+        n12c: ((cardinal(lambda) and omega <= lambda) and cardinal(kappa)) and kappa <= lambda
+            by both n12b, n7
+        n12: suma_card(lambda, kappa) = lambda                by apply teo_suma_cardinal_infinita(lambda, kappa), n12c
+        n13: suma_card(kappa, lambda) = suma_card(lambda, kappa)
+            by prop_suma_cardinal_conmutativa(kappa, lambda)
+        n14a: ordinal(lambda) and kappa <= lambda             by both n6, n7
+        n14: (kappa cup lambda) = lambda                      by apply prop_union_dos_ordinales_mayor(lambda, kappa), n14a
+        n15a: suma_card(kappa, lambda) = lambda               by rewrite n12, n13
+        n15: suma_card(kappa, lambda) = (kappa cup lambda)    by rewrite n14, n15a
+      box b16a: assume n16: not kappa <= lambda
+        n17a: lambda < kappa                                  by apply aux_odn_nd(kappa, lambda), n5, n6, n16
+        n17: lambda <= kappa                                  by apply aux_ord_md(lambda, kappa), n17a
+        box b18a: assume n18: omega <= lambda
+          n19: omega <= kappa                                 by apply aux_odn_tr_d(kappa, omega, lambda), n5, n18, n17
+        n20: omega <= lambda -> omega <= kappa                by intro b18a
+        box b21a: assume n21a: omega <= kappa
+        box b21b: assume n21b: omega <= lambda
+          n21c: omega <= kappa                                by apply n20, n21b
+        n21: omega <= kappa                                   by cases n4, b21a, b21b
+        n22a: cardinal(kappa) and omega <= kappa              by both n2, n21
+        n22b: (cardinal(kappa) and omega <= kappa) and cardinal(lambda)  by both n22a, n3
+        n22c: ((cardinal(kappa) and omega <= kappa) and cardinal(lambda)) and lambda <= kappa
+            by both n22b, n17
+        n22: suma_card(kappa, lambda) = kappa                 by apply teo_suma_cardinal_infinita(kappa, lambda), n22c
+        n23a: ordinal(kappa) and lambda <= kappa              by both n5, n17
+        n23: (lambda cup kappa) = kappa                       by apply prop_union_dos_ordinales_mayor(kappa, lambda), n23a
+        n24: (kappa cup lambda) = (lambda cup kappa)          by prop_union_conmutativa(kappa, lambda)
+        n25a: suma_card(kappa, lambda) = (lambda cup kappa)   by rewrite n23, n22
+        n25: suma_card(kappa, lambda) = (kappa cup lambda)    by rewrite n24, n25a
+      n26: kappa <= lambda or not kappa <= lambda             by ej_tercio_excluso{kappa <= lambda}
+      n27: suma_card(kappa, lambda) = (kappa cup lambda)      by cases n26, b7a, b16a
+    n28: (cardinal(kappa) and cardinal(lambda)) and (omega <= kappa or omega <= lambda)
+        -> suma_card(kappa, lambda) = (kappa cup lambda)
+        by intro b1b
+qed by intro b1a

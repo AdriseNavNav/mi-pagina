@@ -1,0 +1,62 @@
+# lema:funciones-bajo-cofinalidad
+# Lema
+theorem lema_funciones_bajo_cofinalidad: forall mu, lambda, A:
+    ((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu))
+    and (forall i: i in mu -> dominado(funcs(lambda, i), A)) -> dominado(funcs(lambda, mu), prod(A, mu))
+proof
+  box b1a: let mu, lambda, A
+    box b1b: assume n1: ((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu))
+        and (forall i: i in mu -> dominado(funcs(lambda, i), A))
+      n2: forall i: i in mu -> dominado(funcs(lambda, i), A)  by part n1
+      box b3a: let G; assume n3a: (fun(G) and dom(G) = mu)
+          and (forall x: x in mu -> val(G, x) = desc{x' => x' = funcs(lambda, x)}(mu))
+        n3b: fun(G) and dom(G) = mu                           by part n3a
+        n3c: forall x: x in mu -> val(G, x) = desc{x' => x' = funcs(lambda, x)}(mu)  by part n3a
+        box b3b: let i
+          n3d: i in mu -> val(G, i) = funcs(lambda, i)
+              by rewrite aux_desc_termino(mu, funcs(lambda, i)), n3c(i)
+        n3e: forall i: i in mu -> val(G, i) = funcs(lambda, i)  by intro b3b
+        n3f: (fun(G) and dom(G) = mu) and (forall i: i in mu -> val(G, i) = funcs(lambda, i))
+            by both n3b, n3e
+        n3g: exists G: (fun(G) and dom(G) = mu) and (forall i: i in mu -> val(G, i) = funcs(lambda, i))
+            by witness G for n3f
+      n3: exists G: (fun(G) and dom(G) = mu) and (forall i: i in mu -> val(G, i) = funcs(lambda, i))
+          by obtain lema_funcion_de_termino{x, y => y = funcs(lambda, x)}(mu, mu), b3a
+      box b4a: let G; assume n4: (fun(G) and dom(G) = mu)
+          and (forall i: i in mu -> val(G, i) = funcs(lambda, i))
+        n5: fun(G)                                            by part n4
+        n6: dom(G) = mu                                       by part n4
+        n7: forall i: i in mu -> val(G, i) = funcs(lambda, i)  by part n4
+        n8: forall i: i in dom(G) -> val(G, i) = funcs(lambda, i)  by rewrite n6, n7
+        n9a: (ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)  by part n1
+        n9b: ((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)) and fun(G)  by both n9a, n5
+        n9c: (((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)) and fun(G)) and dom(G) = mu
+            by both n9b, n6
+        n9: ((((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu)) and fun(G))
+            and dom(G) = mu) and (forall i: i in dom(G) -> val(G, i) = funcs(lambda, i))
+            by both n9c, n8
+        n10: funcs(lambda, mu) subset union(im(G))            by apply lema_funciones_acotadas(mu, lambda, G), n9
+        box b11a: let i
+          n11: i in mu -> dominado(funcs(lambda, i), A)       by n2(i)
+          n12: i in dom(G) -> val(G, i) = funcs(lambda, i)    by n8(i)
+          box b13a: assume n13: i in dom(G)
+            n14: i in mu                                      by rewrite n6, n13
+            n15: dominado(funcs(lambda, i), A)                by apply n11, n14
+            n16: val(G, i) = funcs(lambda, i)                 by apply n12, n13
+            n17: dominado(val(G, i), A)                       by rewrite n16, n15
+          n18: i in dom(G) -> dominado(val(G, i), A)          by intro b13a
+        n19: forall i: i in dom(G) -> dominado(val(G, i), A)  by intro b11a
+        n20a: fun(G) and (forall i: i in dom(G) -> dominado(val(G, i), A))  by both n5, n19
+        n20: dominado(union(im(G)), prod(A, dom(G)))          by apply cor_union_familia_cota(G, A), n20a
+        n21: dominado(union(im(G)), prod(A, mu))              by rewrite n6, n20
+        n22: dominado(funcs(lambda, mu), union(im(G)))
+            by apply prop_inclusion_dominacion(funcs(lambda, mu), union(im(G))), n10
+        n23a: dominado(funcs(lambda, mu), union(im(G))) and dominado(union(im(G)), prod(A, mu))
+            by both n22, n21
+        n23: dominado(funcs(lambda, mu), prod(A, mu))
+            by apply prop_dominacion_transitiva(funcs(lambda, mu), union(im(G)), prod(A, mu)), n23a
+      n24: dominado(funcs(lambda, mu), prod(A, mu))           by obtain n3, b4a
+    n25: ((ordinal(mu) and ordinal(lambda)) and lambda < cofinalidad(mu))
+        and (forall i: i in mu -> dominado(funcs(lambda, i), A)) -> dominado(funcs(lambda, mu), prod(A, mu))
+        by intro b1b
+qed by intro b1a

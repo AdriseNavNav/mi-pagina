@@ -1,0 +1,26 @@
+# lema:eleccion-partes
+# Lema
+theorem lema_eleccion_partes: forall c, A, X: (elec(c, dif(power(A), pair(empty, empty))) and X subset A)
+    and X != empty -> val(c, X) in X
+proof
+  box b1a: let c, A, X
+    box b1b: assume n1: (elec(c, dif(power(A), pair(empty, empty))) and X subset A) and X != empty
+      n2: elec(c, dif(power(A), pair(empty, empty)))          by part n1
+      n3: X subset A                                          by part n1
+      n4: X in power(A)                                       by apply prop_potencia_elementos(A, X), n3
+      n5: X in pair(empty, empty) <-> X = empty               by prop_unitario_elementos(empty, X)
+      n6: X in dif(power(A), pair(empty, empty)) <-> X in power(A) and not X in pair(empty, empty)
+          by prop_diferencia_elementos(power(A), pair(empty, empty), X)
+      box b7a: assume n7a: X in pair(empty, empty)
+        n7b: X != empty                                       by part n1
+        n7c: X = empty                                        by apply n5, n7a
+        n7d: false                                            by apply n7b, n7c
+      n7e: not X in pair(empty, empty)                        by intro b7a
+      n7f: X in power(A) and not X in pair(empty, empty)      by both n4, n7e
+      n7: X in dif(power(A), pair(empty, empty))              by apply n6, n7f
+      n8a: elec(c, dif(power(A), pair(empty, empty))) and X in dif(power(A), pair(empty, empty))
+          by both n2, n7
+      n8: val(c, X) in X                                      by apply lema_eleccion_valor(c, dif(power(A), pair(empty, empty)), X), n8a
+    n9: (elec(c, dif(power(A), pair(empty, empty))) and X subset A) and X != empty -> val(c, X) in X
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,95 @@
+# lema:union-inyectivas
+# Lema
+theorem lema_union_inyectivas: forall f, g: ((iny(f) and iny(g)) and cap(dom(f), dom(g)) = empty)
+    and cap(im(f), im(g)) = empty -> iny(f cup g)
+proof
+  box b1a: let f, g
+    box b1b: assume n1: (iny(f) and iny(g)) and (cap(dom(f), dom(g)) = empty and cap(im(f), im(g)) = empty)
+      n2: iny(f)                                              by part n1
+      n3: iny(g)                                              by part n1
+      n4: cap(dom(f), dom(g)) = empty                         by part n1
+      n5: cap(im(f), im(g)) = empty                           by part n1
+      n6: fun(f) and (forall a, c, b: tuple(a, b) in f and tuple(c, b) in f -> a = c)
+          by apply def iny(f), n2
+      n7: fun(g) and (forall a, c, b: tuple(a, b) in g and tuple(c, b) in g -> a = c)
+          by apply def iny(g), n3
+      n8: fun(f)                                              by part n6
+      n9: fun(g)                                              by part n7
+      n10a: fun(f) and fun(g)                                 by both n8, n9
+      n10b: (fun(f) and fun(g)) and cap(dom(f), dom(g)) = empty  by both n10a, n4
+      n10: fun(f cup g)                                       by apply lema_union_funciones(f, g), n10b
+      n11: forall a, c, b: tuple(a, b) in f and tuple(c, b) in f -> a = c  by part n6
+      n12: forall a, c, b: tuple(a, b) in g and tuple(c, b) in g -> a = c  by part n7
+      box b13a: let a, c, b
+        box b13b: assume n13: tuple(a, b) in (f cup g) and tuple(c, b) in (f cup g)
+          n14: tuple(a, b) in (f cup g)                       by part n13
+          n15: tuple(c, b) in (f cup g)                       by part n13
+          n16: tuple(a, b) in f or tuple(a, b) in g           by apply prop_union_elementos(f, g, tuple(a, b)), n14
+          n17: tuple(c, b) in f or tuple(c, b) in g           by apply prop_union_elementos(f, g, tuple(c, b)), n15
+          n18: tuple(a, b) in f and tuple(c, b) in f -> a = c  by n11(a, c, b)
+          n19: tuple(a, b) in g and tuple(c, b) in g -> a = c  by n12(a, c, b)
+          n20: not (b in im(f) and b in im(g))                by apply lema_disjuntos(im(f), im(g), b), n5
+          n21: tuple(a, b) in f -> a in dom(f) and b in im(f)  by prop_componentes_dominio_imagen(f, a, b)
+          n22: tuple(c, b) in f -> c in dom(f) and b in im(f)  by prop_componentes_dominio_imagen(f, c, b)
+          n23: tuple(a, b) in g -> a in dom(g) and b in im(g)  by prop_componentes_dominio_imagen(g, a, b)
+          n24: tuple(c, b) in g -> c in dom(g) and b in im(g)  by prop_componentes_dominio_imagen(g, c, b)
+          box b25a: assume n25a: tuple(a, b) in f and tuple(c, b) in g
+            n25b: tuple(a, b) in f                            by part n25a
+            n25c: a in dom(f) and b in im(f)                  by apply n21, n25b
+            n25d: b in im(f)                                  by part n25c
+            n25e: tuple(c, b) in g                            by part n25a
+            n25f: c in dom(g) and b in im(g)                  by apply n24, n25e
+            n25g: b in im(g)                                  by part n25f
+            n25h: b in im(f) and b in im(g)                   by both n25d, n25g
+            n25i: false                                       by apply n20, n25h
+          n25: not (tuple(a, b) in f and tuple(c, b) in g)    by intro b25a
+          box b26a: assume n26a: tuple(a, b) in g and tuple(c, b) in f
+            n26b: tuple(c, b) in f                            by part n26a
+            n26c: c in dom(f) and b in im(f)                  by apply n22, n26b
+            n26d: b in im(f)                                  by part n26c
+            n26e: tuple(a, b) in g                            by part n26a
+            n26f: a in dom(g) and b in im(g)                  by apply n23, n26e
+            n26g: b in im(g)                                  by part n26f
+            n26h: b in im(f) and b in im(g)                   by both n26d, n26g
+            n26i: false                                       by apply n20, n26h
+          n26: not (tuple(a, b) in g and tuple(c, b) in f)    by intro b26a
+          box b27a: assume n27a: tuple(a, b) in f
+            box b27b: assume n27b: tuple(c, b) in f
+            box b27c: assume n27c: tuple(c, b) in g
+              n27d: tuple(a, b) in f and tuple(c, b) in g     by both n27a, n27c
+              n27e: false                                     by apply n25, n27d
+              n27f: tuple(c, b) in f                          by absurd n27e
+            n27g: tuple(c, b) in f                            by cases n17, b27b, b27c
+            n27h: tuple(a, b) in f and tuple(c, b) in f       by both n27a, n27g
+            n27i: a = c                                       by apply n18, n27h
+          box b27d: assume n27j: tuple(a, b) in g
+            box b27e: assume n27k: tuple(c, b) in f
+              n27l: tuple(a, b) in g and tuple(c, b) in f     by both n27j, n27k
+              n27m: false                                     by apply n26, n27l
+              n27n: tuple(c, b) in g                          by absurd n27m
+            box b27f: assume n27o: tuple(c, b) in g
+            n27p: tuple(c, b) in g                            by cases n17, b27e, b27f
+            n27q: tuple(a, b) in g and tuple(c, b) in g       by both n27j, n27p
+            n27r: a = c                                       by apply n19, n27q
+          n27: a = c                                          by cases n16, b27a, b27d
+        n28: tuple(a, b) in (f cup g) and tuple(c, b) in (f cup g) -> a = c  by intro b13b
+      n29: forall a, c, b: tuple(a, b) in (f cup g) and tuple(c, b) in (f cup g) -> a = c  by intro b13a
+      n30a: fun(f cup g)
+          and (forall a, c, b: tuple(a, b) in (f cup g) and tuple(c, b) in (f cup g) -> a = c)
+          by both n10, n29
+      n30: iny(f cup g)                                       by apply def iny(f cup g), n30a
+    n31: (iny(f) and iny(g)) and (cap(dom(f), dom(g)) = empty and cap(im(f), im(g)) = empty) -> iny(f cup g)
+        by intro b1b
+    box b31a: assume n31a: ((iny(f) and iny(g)) and cap(dom(f), dom(g)) = empty)
+        and cap(im(f), im(g)) = empty
+      n31b: iny(f) and iny(g)                                 by part n31a
+      n31c: cap(dom(f), dom(g)) = empty                       by part n31a
+      n31d: cap(im(f), im(g)) = empty                         by part n31a
+      n31e: cap(dom(f), dom(g)) = empty and cap(im(f), im(g)) = empty  by both n31c, n31d
+      n31f: (iny(f) and iny(g)) and (cap(dom(f), dom(g)) = empty and cap(im(f), im(g)) = empty)
+          by both n31b, n31e
+      n31g: iny(f cup g)                                      by apply n31, n31f
+    n31h: ((iny(f) and iny(g)) and cap(dom(f), dom(g)) = empty) and cap(im(f), im(g)) = empty
+        -> iny(f cup g)
+        by intro b31a
+qed by intro b1a

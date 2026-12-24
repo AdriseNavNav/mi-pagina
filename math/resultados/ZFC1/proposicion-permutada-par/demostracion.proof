@@ -1,0 +1,25 @@
+# prop:permutada-par
+# Proposición
+theorem prop_permutada_par[T(_, _)]: forall c:
+    (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall x, y: exists z:
+    x in desc{x' => T(z, x')}(c) and y in desc{x' => T(z, x')}(c)
+proof
+  box b1a: let c
+    box b1b: assume n1: forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x
+      box b2a: let x, y
+        n2: desc{x' => T(desc{x'' => T(pair(x, y), x'')}(c), x')}(c) = pair(x, y)  by n1(pair(x, y))
+        n3: x in pair(x, y) and y in pair(x, y)               by prop_par_pertenece(x, y)
+        n4a: x in pair(x, y)                                  by part n3
+        n4b: y in pair(x, y)                                  by part n3
+        n4c: x in desc{x' => T(desc{x'' => T(pair(x, y), x'')}(c), x')}(c)  by rewrite n2, n4a
+        n4d: y in desc{x' => T(desc{x'' => T(pair(x, y), x'')}(c), x')}(c)  by rewrite n2, n4b
+        n4: x in desc{x' => T(desc{x'' => T(pair(x, y), x'')}(c), x')}(c)
+            and y in desc{x' => T(desc{x'' => T(pair(x, y), x'')}(c), x')}(c)
+            by both n4c, n4d
+        n5: exists z: x in desc{x => T(z, x)}(c) and y in desc{x => T(z, x)}(c)
+            by witness desc{x' => T(pair(x, y), x')}(c) for n4
+      n6: forall x, y: exists z: x in desc{x' => T(z, x')}(c) and y in desc{x' => T(z, x')}(c)  by intro b2a
+    n7: (forall x: desc{x' => T(desc{x'' => T(x, x'')}(c), x')}(c) = x) -> forall x, y: exists z:
+        x in desc{x' => T(z, x')}(c) and y in desc{x' => T(z, x')}(c)
+        by intro b1b
+qed by intro b1a

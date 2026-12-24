@@ -1,0 +1,121 @@
+# prop:filtro-frechet
+# Proposición
+theorem prop_filtro_frechet: forall E: not finito(E) -> filtro(sep{x => finito(dif(E, x))}(power(E)), E)
+proof
+  box b1a: let E
+    box b1b: assume n1: not finito(E)
+      n2: sep{X => finito(dif(E, X))}(power(E)) subset power(E)
+          by lema_separacion_contenida{x, y => finito(dif(E, x))}(power(E))
+      box b3a: let X
+        n3: X in sep{X => finito(dif(E, X))}(power(E)) <-> X in power(E) and finito(dif(E, X))
+            by prop_separacion_elementos{x => finito(dif(E, x))}(power(E), X)
+        n4: X in power(E) <-> X subset E                      by prop_potencia_elementos(E, X)
+        box b5a: assume n5a: X in sep{X => finito(dif(E, X))}(power(E))
+          n5b: X in power(E) and finito(dif(E, X))            by apply n3, n5a
+          n5c: X in power(E)                                  by part n5b
+          n5d: X subset E                                     by apply n4, n5c
+          n5e: finito(dif(E, X))                              by part n5b
+          n5f: X subset E and finito(dif(E, X))               by both n5d, n5e
+        box b5b: assume n5g: X subset E and finito(dif(E, X))
+          n5h: X subset E                                     by part n5g
+          n5i: X in power(E)                                  by apply n4, n5h
+          n5j: finito(dif(E, X))                              by part n5g
+          n5k: X in power(E) and finito(dif(E, X))            by both n5i, n5j
+          n5l: X in sep{X => finito(dif(E, X))}(power(E))     by apply n3, n5k
+        n5: X in sep{X => finito(dif(E, X))}(power(E)) <-> X subset E and finito(dif(E, X))  by iff b5a, b5b
+      n6: forall X: X in sep{X' => finito(dif(E, X'))}(power(E)) <-> X subset E and finito(dif(E, X))
+          by intro b3a
+      n7: E subset E                                          by prop_inclusion_reflexiva(E)
+      n8: dif(E, E) = empty                                   by apply prop_inclusion_diferencia(E, E), n7
+      n9: finito(empty)                                       by prop_vacio_finito
+      n10: finito(dif(E, E))                                  by rewrite n8, n9
+      n11: E in sep{X => finito(dif(E, X))}(power(E)) <-> E subset E and finito(dif(E, E))  by n6(E)
+      n12a: E subset E and finito(dif(E, E))                  by both n7, n10
+      n12: E in sep{X => finito(dif(E, X))}(power(E))         by apply n11, n12a
+      n13: empty in sep{X => finito(dif(E, X))}(power(E)) <-> empty subset E and finito(dif(E, empty))
+          by n6(empty)
+      n14: dif(E, empty) = E                                  by prop_diferencia_vacio(E)
+      n15: not finito(dif(E, empty))                          by rewrite n14, n1
+      box b16a: assume n16a: empty in sep{X => finito(dif(E, X))}(power(E))
+        n16b: empty subset E and finito(dif(E, empty))        by apply n13, n16a
+        n16c: finito(dif(E, empty))                           by part n16b
+        n16d: false                                           by apply n15, n16c
+      n16: not empty in sep{X => finito(dif(E, X))}(power(E))  by intro b16a
+      box b17a: let X, Y
+        box b17b: assume n17: X in sep{X => finito(dif(E, X))}(power(E))
+            and Y in sep{X => finito(dif(E, X))}(power(E))
+          n18: X in sep{X => finito(dif(E, X))}(power(E)) <-> X subset E and finito(dif(E, X))  by n6(X)
+          n19: Y in sep{X => finito(dif(E, X))}(power(E)) <-> Y subset E and finito(dif(E, Y))  by n6(Y)
+          n20a: X in sep{X => finito(dif(E, X))}(power(E))    by part n17
+          n20b: Y in sep{X => finito(dif(E, X))}(power(E))    by part n17
+          n20c: X subset E and finito(dif(E, X))              by apply n18, n20a
+          n20: X subset E                                     by part n20c
+          n21: finito(dif(E, X))                              by part n20c
+          n22a: Y subset E and finito(dif(E, Y))              by apply n19, n20b
+          n22: finito(dif(E, Y))                              by part n22a
+          n23: cap(X, Y) subset X                             by prop_interseccion_contenida(X, Y)
+          n24a: cap(X, Y) subset X and X subset E             by both n23, n20
+          n24: cap(X, Y) subset E                             by apply prop_inclusion_transitiva(cap(X, Y), X, E), n24a
+          n25: dif(E, cap(X, Y)) = (dif(E, X) cup dif(E, Y))  by prop_de_morgan_interseccion(E, X, Y)
+          n26a: finito(dif(E, X)) and finito(dif(E, Y))       by both n21, n22
+          n26: finito(dif(E, X) cup dif(E, Y))                by apply prop_union_finita(dif(E, X), dif(E, Y)), n26a
+          n27: finito(dif(E, cap(X, Y)))                      by rewrite n25, n26
+          n28: cap(X, Y) in sep{X => finito(dif(E, X))}(power(E)) <-> cap(X, Y) subset E
+              and finito(dif(E, cap(X, Y)))
+              by n6(cap(X, Y))
+          n29a: cap(X, Y) subset E and finito(dif(E, cap(X, Y)))  by both n24, n27
+          n29: cap(X, Y) in sep{X => finito(dif(E, X))}(power(E))  by apply n28, n29a
+        n30: X in sep{X => finito(dif(E, X))}(power(E)) and Y in sep{X => finito(dif(E, X))}(power(E))
+            -> cap(X, Y) in sep{X => finito(dif(E, X))}(power(E))
+            by intro b17b
+      n31: forall X, Y: X in sep{X' => finito(dif(E, X'))}(power(E))
+          and Y in sep{X' => finito(dif(E, X'))}(power(E))
+          -> cap(X, Y) in sep{X' => finito(dif(E, X'))}(power(E))
+          by intro b17a
+      box b32a: let X, Y
+        box b32b: assume n32: (X in sep{X => finito(dif(E, X))}(power(E)) and X subset Y) and Y subset E
+          n33: X in sep{X => finito(dif(E, X))}(power(E)) <-> X subset E and finito(dif(E, X))  by n6(X)
+          n34a: Y subset E                                    by part n32
+          n34b: X in sep{X => finito(dif(E, X))}(power(E))    by part n32
+          n34c: X subset E and finito(dif(E, X))              by apply n33, n34b
+          n34: finito(dif(E, X))                              by part n34c
+          n35: X subset Y                                     by part n32
+          n36: dif(E, Y) subset dif(E, X)                     by apply lema_diferencia_antitona(X, Y, E), n35
+          n37a: finito(dif(E, X)) and dif(E, Y) subset dif(E, X)  by both n34, n36
+          n37: finito(dif(E, Y))                              by apply cor_subconjunto_finito(dif(E, X), dif(E, Y)), n37a
+          n38: Y in sep{X => finito(dif(E, X))}(power(E)) <-> Y subset E and finito(dif(E, Y))  by n6(Y)
+          n39a: Y subset E and finito(dif(E, Y))              by both n34a, n37
+          n39: Y in sep{X => finito(dif(E, X))}(power(E))     by apply n38, n39a
+        n40: (X in sep{X => finito(dif(E, X))}(power(E)) and X subset Y) and Y subset E
+            -> Y in sep{X => finito(dif(E, X))}(power(E))
+            by intro b32b
+      n41: forall X, Y: (X in sep{X' => finito(dif(E, X'))}(power(E)) and X subset Y) and Y subset E
+          -> Y in sep{X' => finito(dif(E, X'))}(power(E))
+          by intro b32a
+      n42a: sep{X => finito(dif(E, X))}(power(E)) subset power(E)
+          and E in sep{X => finito(dif(E, X))}(power(E))
+          by both n2, n12
+      n42b: (sep{X => finito(dif(E, X))}(power(E)) subset power(E)
+          and E in sep{X => finito(dif(E, X))}(power(E)))
+          and not empty in sep{X => finito(dif(E, X))}(power(E))
+          by both n42a, n16
+      n42c: ((sep{X => finito(dif(E, X))}(power(E)) subset power(E)
+          and E in sep{X => finito(dif(E, X))}(power(E)))
+          and not empty in sep{X => finito(dif(E, X))}(power(E)))
+          and (forall X, Y: X in sep{X' => finito(dif(E, X'))}(power(E))
+          and Y in sep{X' => finito(dif(E, X'))}(power(E))
+          -> cap(X, Y) in sep{X' => finito(dif(E, X'))}(power(E)))
+          by both n42b, n31
+      n42: (((sep{X => finito(dif(E, X))}(power(E)) subset power(E)
+          and E in sep{X => finito(dif(E, X))}(power(E)))
+          and not empty in sep{X => finito(dif(E, X))}(power(E)))
+          and (forall X, Y: X in sep{X' => finito(dif(E, X'))}(power(E))
+          and Y in sep{X' => finito(dif(E, X'))}(power(E))
+          -> cap(X, Y) in sep{X' => finito(dif(E, X'))}(power(E))))
+          and (forall X, Y: (X in sep{X' => finito(dif(E, X'))}(power(E)) and X subset Y) and Y subset E
+          -> Y in sep{X' => finito(dif(E, X'))}(power(E)))
+          by both n42c, n41
+      n43: filtro(sep{X => finito(dif(E, X))}(power(E)), E)
+          by apply def filtro(sep{X => finito(dif(E, X))}(power(E)), E), n42
+    n44: not finito(E) -> filtro(sep{X => finito(dif(E, X))}(power(E)), E)  by intro b1b
+qed by intro b1a

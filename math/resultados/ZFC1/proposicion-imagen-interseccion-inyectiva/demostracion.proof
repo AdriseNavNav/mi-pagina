@@ -1,0 +1,48 @@
+# prop:imagen-interseccion-inyectiva
+# Proposición
+theorem prop_imagen_interseccion_inyectiva: forall f, X, Y: iny(f)
+    -> imagen(f, cap(X, Y)) = cap(imagen(f, X), imagen(f, Y))
+proof
+  box b1a: let f, X, Y
+    box b1b: assume n1: iny(f)
+      n2: fun(f) and (forall u, c, b: tuple(u, b) in f and tuple(c, b) in f -> u = c)
+          by apply def iny(f), n1
+      n3: forall u, c, b: tuple(u, b) in f and tuple(c, b) in f -> u = c  by part n2
+      n4: imagen(f, cap(X, Y)) subset cap(imagen(f, X), imagen(f, Y))  by prop_imagen_interseccion(f, X, Y)
+      box b5a: let y
+        box b5b: assume n5: y in cap(imagen(f, X), imagen(f, Y))
+          n6: y in imagen(f, X) and y in imagen(f, Y)
+              by apply prop_interseccion_elementos(imagen(f, X), imagen(f, Y), y), n5
+          n7: y in imagen(f, X)                               by part n6
+          n8: y in imagen(f, Y)                               by part n6
+          n9: exists x: x in X and tuple(x, y) in f           by apply prop_imagen_conjunto_elementos(f, X, y), n7
+          n10: exists z: z in Y and tuple(z, y) in f          by apply prop_imagen_conjunto_elementos(f, Y, y), n8
+          box b11a: let x; assume n11: x in X and tuple(x, y) in f
+            box b12a: let z; assume n12: z in Y and tuple(z, y) in f
+              n13: tuple(x, y) in f and tuple(z, y) in f -> x = z  by n3(x, z, y)
+              n14a: tuple(x, y) in f                          by part n11
+              n14b: tuple(z, y) in f                          by part n12
+              n14c: tuple(x, y) in f and tuple(z, y) in f     by both n14a, n14b
+              n14: x = z                                      by apply n13, n14c
+              n15: z in Y                                     by part n12
+              n16: x in Y                                     by rewrite n14, n15
+              n17: x in X                                     by part n11
+              n18: x in X and x in Y                          by both n17, n16
+              n19: x in cap(X, Y)                             by apply prop_interseccion_elementos(X, Y, x), n18
+              n20: tuple(x, y) in f                           by n14a
+              n21: x in cap(X, Y) and tuple(x, y) in f        by both n19, n14a
+              n22: exists u: u in cap(X, Y) and tuple(u, y) in f  by witness x for n21
+              n23: y in imagen(f, cap(X, Y))                  by apply prop_imagen_conjunto_elementos(f, cap(X, Y), y), n22
+            n24: y in imagen(f, cap(X, Y))                    by obtain n10, b12a
+          n25: y in imagen(f, cap(X, Y))                      by obtain n9, b11a
+        n26: y in cap(imagen(f, X), imagen(f, Y)) -> y in imagen(f, cap(X, Y))  by intro b5b
+      n27: forall y: y in cap(imagen(f, X), imagen(f, Y)) -> y in imagen(f, cap(X, Y))  by intro b5a
+      n28: cap(imagen(f, X), imagen(f, Y)) subset imagen(f, cap(X, Y))
+          by apply def subset(cap(imagen(f, X), imagen(f, Y)), imagen(f, cap(X, Y))), n27
+      n29a: imagen(f, cap(X, Y)) subset cap(imagen(f, X), imagen(f, Y))
+          and cap(imagen(f, X), imagen(f, Y)) subset imagen(f, cap(X, Y))
+          by both n4, n28
+      n29: imagen(f, cap(X, Y)) = cap(imagen(f, X), imagen(f, Y))
+          by apply teo_doble_inclusion(imagen(f, cap(X, Y)), cap(imagen(f, X), imagen(f, Y))), n29a
+    n30: iny(f) -> imagen(f, cap(X, Y)) = cap(imagen(f, X), imagen(f, Y))  by intro b1b
+qed by intro b1a

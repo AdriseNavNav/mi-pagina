@@ -1,0 +1,54 @@
+# prop:inyectiva-valores
+# Proposición
+theorem prop_inyectiva_valores: forall f: fun(f)
+    -> (iny(f) <-> forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c)
+proof
+  box b1a: let f
+    box b1b: assume n1: fun(f)
+      box b2a: assume n2: iny(f)
+        n3: fun(f) and (forall a, c, b: tuple(a, b) in f and tuple(c, b) in f -> a = c)
+            by apply def iny(f), n2
+        n4: forall a, c, b: tuple(a, b) in f and tuple(c, b) in f -> a = c  by part n3
+        box b5a: let a, c
+          box b5b: assume n5: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c)
+            n6: a in dom(f)                                   by part n5
+            n7: c in dom(f)                                   by part n5
+            n8: val(f, a) = val(f, c)                         by part n5
+            n9a: fun(f) and a in dom(f)                       by both n1, n6
+            n9: tuple(a, val(f, a)) in f                      by apply prop_valor_par(f, a), n9a
+            n10a: fun(f) and c in dom(f)                      by both n1, n7
+            n10: tuple(c, val(f, c)) in f                     by apply prop_valor_par(f, c), n10a
+            n11: tuple(a, val(f, c)) in f                     by rewrite n8, n9
+            n12: tuple(a, val(f, c)) in f and tuple(c, val(f, c)) in f -> a = c  by n4(a, c, val(f, c))
+            n13a: tuple(a, val(f, c)) in f and tuple(c, val(f, c)) in f  by both n11, n10
+            n13: a = c                                        by apply n12, n13a
+          n14: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c  by intro b5b
+        n15: forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c  by intro b5a
+      box b16a: assume n16: forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c
+        box b17a: let a, c, y
+          box b17b: assume n17: tuple(a, y) in f and tuple(c, y) in f
+            n18: tuple(a, y) in f                             by part n17
+            n19: tuple(c, y) in f                             by part n17
+            n20: a in dom(f) and y in im(f)                   by apply prop_componentes_dominio_imagen(f, a, y), n18
+            n21: c in dom(f) and y in im(f)                   by apply prop_componentes_dominio_imagen(f, c, y), n19
+            n22a: fun(f) and tuple(a, y) in f                 by both n1, n18
+            n22: val(f, a) = y                                by apply prop_valor_caracterizacion(f, a, y), n22a
+            n23a: fun(f) and tuple(c, y) in f                 by both n1, n19
+            n23: val(f, c) = y                                by apply prop_valor_caracterizacion(f, c, y), n23a
+            n24: val(f, a) = val(f, c)                        by rewrite n23, n22
+            n25: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c  by n16(a, c)
+            n26a: a in dom(f)                                 by part n20
+            n26b: c in dom(f)                                 by part n21
+            n26c: a in dom(f) and c in dom(f)                 by both n26a, n26b
+            n26: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c)  by both n26c, n24
+            n27: a = c                                        by apply n25, n26
+          n28: tuple(a, y) in f and tuple(c, y) in f -> a = c  by intro b17b
+        n29: forall a, c, b: tuple(a, b) in f and tuple(c, b) in f -> a = c  by intro b17a
+        n30a: fun(f) and (forall a, c, b: tuple(a, b) in f and tuple(c, b) in f -> a = c)  by both n1, n29
+        n30: iny(f)                                           by apply def iny(f), n30a
+      n31: iny(f) <-> forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c) -> a = c
+          by iff b2a, b16a
+    n32: fun(f) -> (iny(f) <-> forall a, c: (a in dom(f) and c in dom(f)) and val(f, a) = val(f, c)
+        -> a = c)
+        by intro b1b
+qed by intro b1a

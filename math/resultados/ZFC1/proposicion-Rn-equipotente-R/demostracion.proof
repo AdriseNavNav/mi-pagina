@@ -1,0 +1,48 @@
+# prop:Rn-equipotente-R
+# Proposición
+theorem prop_Rn_equipotente_R: forall n: n in omega -> equip(funcs(suc(n), RR), RR)
+proof
+  n1: equip(funcs(pair(empty, empty), RR), RR)                by prop_funciones_desde_unitario(empty, RR)
+  n2: 1 = pair(empty, empty)                                  by lema_uno_unitario
+  n3: 1 = suc(0)                                              by def 1
+  n4a: equip(funcs(1, RR), RR)                                by rewrite n2, n1
+  n4: equip(funcs(suc(0), RR), RR)                            by rewrite n3, n4a
+  n5: equip(prod(RR, RR), RR)                                 by teo_R_por_R
+  box b6a: let n
+    box b6b: assume n6: n in omega and equip(funcs(suc(n), RR), RR)
+      n7: n in omega                                          by part n6
+      n8: equip(funcs(suc(n), RR), RR)                        by part n6
+      n9: suc(suc(n)) = (suc(n) cup pair(suc(n), suc(n)))     by def suc(suc(n))
+      n10: suc(n) in omega                                    by apply prop_sucesor_en_omega(n), n7
+      n11: not suc(n) in suc(n)                               by apply teo_natural_no_pertenece(suc(n)), n10
+      n12: equip(funcs(suc(n) cup pair(suc(n), suc(n)), RR), prod(funcs(suc(n), RR), RR))
+          by apply lema_funciones_anadir_equipotente(suc(n), suc(n), RR), n11
+      n13: equip(RR, RR)                                      by prop_equipotencia_reflexiva(RR)
+      n14a: equip(funcs(suc(n), RR), RR) and equip(RR, RR)    by both n8, n13
+      n14: equip(prod(funcs(suc(n), RR), RR), prod(RR, RR))
+          by apply prop_producto_equipotente(funcs(suc(n), RR), RR, RR, RR), n14a
+      n15a: equip(funcs(suc(n) cup pair(suc(n), suc(n)), RR), prod(funcs(suc(n), RR), RR))
+          and equip(prod(funcs(suc(n), RR), RR), prod(RR, RR))
+          by both n12, n14
+      n15: equip(funcs(suc(n) cup pair(suc(n), suc(n)), RR), prod(RR, RR))
+          by apply prop_equipotencia_transitiva(funcs(suc(n) cup pair(suc(n), suc(n)), RR),
+              prod(funcs(suc(n), RR), RR), prod(RR, RR)), n15a
+      n16a: equip(funcs(suc(n) cup pair(suc(n), suc(n)), RR), prod(RR, RR)) and equip(prod(RR, RR), RR)
+          by both n15, n5
+      n16: equip(funcs(suc(n) cup pair(suc(n), suc(n)), RR), RR)
+          by apply prop_equipotencia_transitiva(funcs(suc(n) cup pair(suc(n), suc(n)), RR), prod(RR, RR),
+              RR), n16a
+      n17: equip(funcs(suc(suc(n)), RR), RR)                  by rewrite n9, n16
+    n18: n in omega and equip(funcs(suc(n), RR), RR) -> equip(funcs(suc(suc(n)), RR), RR)  by intro b6b
+    box b19a: assume n19a: n in omega
+      box b19b: assume n19b: equip(funcs(suc(n), RR), RR)
+        n19c: n in omega and equip(funcs(suc(n), RR), RR)     by both n19a, n19b
+        n19d: equip(funcs(suc(suc(n)), RR), RR)               by apply n18, n19c
+      n19e: equip(funcs(suc(n), RR), RR) -> equip(funcs(suc(suc(n)), RR), RR)  by intro b19b
+    n19: n in omega -> equip(funcs(suc(n), RR), RR) -> equip(funcs(suc(suc(n)), RR), RR)  by intro b19a
+  n20: forall n: n in omega -> equip(funcs(suc(n), RR), RR) -> equip(funcs(suc(suc(n)), RR), RR)
+      by intro b6a
+  n21a: equip(funcs(suc(0), RR), RR)
+      and (forall n: n in omega -> equip(funcs(suc(n), RR), RR) -> equip(funcs(suc(suc(n)), RR), RR))
+      by both n4, n20
+qed by apply cor_induccion_esquema{x => equip(funcs(suc(x), RR), RR)}, n21a

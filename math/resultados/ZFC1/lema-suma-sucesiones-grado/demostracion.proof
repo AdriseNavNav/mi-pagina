@@ -1,0 +1,50 @@
+# lema:suma-sucesiones-grado
+# Lema
+theorem lema_suma_sucesiones_grado: forall A, mas_A, cero_A, u, p, q, n:
+    ((grupo(A, mas_A, cero_A)
+    and (forall i: i in omega -> val(u, i) = val(mas_A, tuple(val(p, i), val(q, i)))))
+    and grado_men(cero_A, p, n)) and grado_men(cero_A, q, n) -> grado_men(cero_A, u, n)
+proof
+  box b1a: let A, mas_A, cero_A, u, p, q, n
+    box b1b: assume n1:
+        ((grupo(A, mas_A, cero_A)
+        and (forall i: i in omega -> val(u, i) = val(mas_A, tuple(val(p, i), val(q, i)))))
+        and grado_men(cero_A, p, n)) and grado_men(cero_A, q, n)
+      n2: forall i: i in omega -> val(u, i) = val(mas_A, tuple(val(p, i), val(q, i)))  by part n1
+      n3: grado_men(cero_A, p, n)                             by part n1
+      n4: grado_men(cero_A, q, n)                             by part n1
+      box b5a: let k
+        box b5b: assume n5: k in omega and n <= k
+          n6a: k in omega                                     by part n5
+          n6b: grado_men(cero_A, p, n) and k in omega         by both n3, n6a
+          n6c: n <= k                                         by part n5
+          n6d: (grado_men(cero_A, p, n) and k in omega) and n <= k  by both n6b, n6c
+          n6: val(p, k) = cero_A                              by apply prop_grado_menor_valor(cero_A, p, n, k), n6d
+          n7a: grado_men(cero_A, q, n) and k in omega         by both n4, n6a
+          n7b: (grado_men(cero_A, q, n) and k in omega) and n <= k  by both n7a, n6c
+          n7: val(q, k) = cero_A                              by apply prop_grado_menor_valor(cero_A, q, n, k), n7b
+          n8: k in omega -> val(u, k) = val(mas_A, tuple(val(p, k), val(q, k)))  by n2(k)
+          n9: val(u, k) = val(mas_A, tuple(val(p, k), val(q, k)))  by apply n8, n6a
+          n10a: val(u, k) = val(mas_A, tuple(cero_A, val(q, k)))  by rewrite n6, n9
+          n10: val(u, k) = val(mas_A, tuple(cero_A, cero_A))  by rewrite n7, n10a
+          n11a: grupo(A, mas_A, cero_A)                       by part n1
+          n11b: ((((app(mas_A, prod(A, A), A) and cero_A in A)
+              and (forall x, y, z: (x in A and y in A) and z in A
+              -> val(mas_A, tuple(val(mas_A, tuple(x, y)), z)) = val(mas_A,
+              tuple(x, val(mas_A, tuple(y, z))))))
+              and (forall x, y: x in A and y in A -> val(mas_A, tuple(x, y)) = val(mas_A, tuple(y, x))))
+              and (forall x: x in A -> val(mas_A, tuple(x, cero_A)) = x))
+              and (forall x: x in A -> exists y: y in A and val(mas_A, tuple(x, y)) = cero_A)
+              by apply def grupo(A, mas_A, cero_A), n11a
+          n11c: cero_A in A                                   by part n11b
+          n11: val(mas_A, tuple(cero_A, cero_A)) = cero_A
+              by apply aux_gr_nd(A, mas_A, cero_A, cero_A), n11a, n11c
+          n12: val(u, k) = cero_A                             by rewrite n11, n10
+        n13: k in omega and n <= k -> val(u, k) = cero_A      by intro b5b
+      n14: forall k: k in omega and n <= k -> val(u, k) = cero_A  by intro b5a
+      n15: grado_men(cero_A, u, n)                            by apply def grado_men(cero_A, u, n), n14
+    n16: ((grupo(A, mas_A, cero_A)
+        and (forall i: i in omega -> val(u, i) = val(mas_A, tuple(val(p, i), val(q, i)))))
+        and grado_men(cero_A, p, n)) and grado_men(cero_A, q, n) -> grado_men(cero_A, u, n)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,43 @@
+# lema:valores-del-colapso-bien-fundados
+# Lema
+theorem lema_valores_del_colapso_bien_fundados: forall R, A, F: bien_fundada(R, A) and colapso(F, A, R)
+    -> forall x: x in A -> bien_fundado(val(F, x))
+proof
+  box b1a: let R, A, F
+    box b1b: assume n1: bien_fundada(R, A) and colapso(F, A, R)
+      n2: bien_fundada(R, A)                                  by part n1
+      n3: colapso(F, A, R)                                    by part n1
+      box b4a: let x
+        box b4b: assume n4: x in A and (forall y: y in A and tuple(y, x) in R -> bien_fundado(val(F, y)))
+          n5: x in A                                          by part n4
+          n6: forall y: y in A and tuple(y, x) in R -> bien_fundado(val(F, y))  by part n4
+          box b7a: let z
+            box b7b: assume n7: z in val(F, x)
+              n8a: colapso(F, A, R) and x in A                by both n3, n5
+              n8: exists b: (b in A and tuple(b, x) in R) and z = val(F, b)
+                  by apply prop_colapso_elementos(F, A, R, x, z), n8a, n7
+              box b9a: let b; assume n9: (b in A and tuple(b, x) in R) and z = val(F, b)
+                n10: b in A and tuple(b, x) in R -> bien_fundado(val(F, b))  by n6(b)
+                n11a: b in A and tuple(b, x) in R             by part n9
+                n11: bien_fundado(val(F, b))                  by apply n10, n11a
+                n12: z = val(F, b)                            by part n9
+                n13: bien_fundado(z)                          by rewrite n12, n11
+              n14: bien_fundado(z)                            by obtain n8, b9a
+            n15: z in val(F, x) -> bien_fundado(z)            by intro b7b
+          n16: forall z: z in val(F, x) -> bien_fundado(z)    by intro b7a
+          n17: bien_fundado(val(F, x))                        by apply teo_bien_fundado_por_elementos(val(F, x)), n16
+        n18: x in A and (forall y: y in A and tuple(y, x) in R -> bien_fundado(val(F, y)))
+            -> bien_fundado(val(F, x))
+            by intro b4b
+      n19: forall x: x in A and (forall y: y in A and tuple(y, x) in R -> bien_fundado(val(F, y)))
+          -> bien_fundado(val(F, x))
+          by intro b4a
+      n20a: bien_fundada(R, A)
+          and (forall x: x in A and (forall y: y in A and tuple(y, x) in R -> bien_fundado(val(F, y)))
+          -> bien_fundado(val(F, x)))
+          by both n2, n19
+      n20: forall x: x in A -> bien_fundado(val(F, x))
+          by apply teo_induccion_bien_fundada{x => bien_fundado(val(F, x))}(R, A), n20a
+    n21: bien_fundada(R, A) and colapso(F, A, R) -> forall x: x in A -> bien_fundado(val(F, x))
+        by intro b1b
+qed by intro b1a

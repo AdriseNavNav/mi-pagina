@@ -1,0 +1,57 @@
+# lema:elecciones-finitas-crecen
+# Lema
+theorem lema_elecciones_finitas_crecen: forall g, A:
+    app(g, omega, sep{x => forall i: i in dom(x) -> val(x, i) in val(A, i)}(finseq(union(im(A)))))
+    and (forall n: n in omega -> dom(val(g, suc(n))) = suc(dom(val(g, n)))) -> forall n: n in omega
+    -> n <= dom(val(g, n))
+proof
+  box b1a: let g, A
+    box b1b: assume n1:
+        app(g, omega, sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+        and (forall n: n in omega -> dom(val(g, suc(n))) = suc(dom(val(g, n))))
+      n2: app(g, omega, sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+          by part n1
+      n3: forall n: n in omega -> dom(val(g, suc(n))) = suc(dom(val(g, n)))  by part n1
+      n4: 0 in omega                                          by prop_cero_en_omega
+      n5a: app(g, omega, sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+          and 0 in omega
+          by both n2, n4
+      n5: val(g, 0) in sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+          by apply prop_aplicacion_valor(g, omega,
+              sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))), 0), n5a
+      n6: dom(val(g, 0)) in omega                             by apply lema_elecciones_finitas_dominio(val(g, 0), A), n5
+      n7: 0 <= dom(val(g, 0))                                 by apply aux_nat_cero(dom(val(g, 0))), n6
+      box b8a: let k
+        box b8b: assume n8: k in omega
+          box b9a: assume n9: k <= dom(val(g, k))
+            n10a: app(g, omega,
+                sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+                and k in omega
+                by both n2, n8
+            n10: val(g, k) in sep{s => forall i: i in dom(s)
+                -> val(s, i) in val(A, i)}(finseq(union(im(A))))
+                by apply prop_aplicacion_valor(g, omega,
+                    sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))), k),
+                    n10a
+            n11: dom(val(g, k)) in omega                      by apply lema_elecciones_finitas_dominio(val(g, k), A), n10
+            n12: k in omega -> dom(val(g, suc(k))) = suc(dom(val(g, k)))  by n3(k)
+            n13: dom(val(g, suc(k))) = suc(dom(val(g, k)))    by apply n12, n8
+            n14a: suc(dom(val(g, k))) in omega                by apply prop_sucesor_en_omega(dom(val(g, k))), n11
+            n14b: k < suc(dom(val(g, k)))
+                by apply aux_nat_tr_md(suc(dom(val(g, k))), k, dom(val(g, k))), n14a, n9,
+                    prop_menor_que_sucesor(dom(val(g, k)))
+            n14: suc(k) <= suc(dom(val(g, k)))                by apply aux_nat_suc(suc(dom(val(g, k))), k), n14a, n14b
+            n15: suc(k) <= dom(val(g, suc(k)))                by rewrite n13, n14
+          n16: k <= dom(val(g, k)) -> suc(k) <= dom(val(g, suc(k)))  by intro b9a
+        n17: k in omega -> k <= dom(val(g, k)) -> suc(k) <= dom(val(g, suc(k)))  by intro b8b
+      n18: forall k: k in omega -> k <= dom(val(g, k)) -> suc(k) <= dom(val(g, suc(k)))  by intro b8a
+      n19a: 0 <= dom(val(g, 0))
+          and (forall k: k in omega -> k <= dom(val(g, k)) -> suc(k) <= dom(val(g, suc(k))))
+          by both n7, n18
+      n19: forall n: n in omega -> n <= dom(val(g, n))
+          by apply cor_induccion_esquema{x => x <= dom(val(g, x))}, n19a
+    n20: app(g, omega, sep{s => forall i: i in dom(s) -> val(s, i) in val(A, i)}(finseq(union(im(A)))))
+        and (forall n: n in omega -> dom(val(g, suc(n))) = suc(dom(val(g, n)))) -> forall n: n in omega
+        -> n <= dom(val(g, n))
+        by intro b1b
+qed by intro b1a

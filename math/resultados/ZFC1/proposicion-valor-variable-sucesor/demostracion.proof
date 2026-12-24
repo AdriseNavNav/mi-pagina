@@ -1,0 +1,52 @@
+# prop:valor-variable-sucesor
+# Proposición
+theorem prop_valor_variable_sucesor: forall s, M, x, i: (s in finseq(M) and x in M) and i in dom(s)
+    -> valv(anadir(s, x), suc(i)) = valv(s, i)
+proof
+  box b1a: let s, M, x, i
+    box b1b: assume n1: (s in finseq(M) and x in M) and i in dom(s)
+      n2: s in finseq(M)                                      by part n1
+      n3: s in finseq(M) and x in M                           by part n1
+      n4: i in dom(s)                                         by part n1
+      n5: dom(s) in omega and app(s, dom(s), M)               by apply lema_sucesion_dominio(s, M), n2
+      n6: dom(s) in omega                                     by part n5
+      n7: trans(omega)                                        by teo_omega_transitivo
+      n8a: trans(omega) and dom(s) in omega                   by both n7, n6
+      n8b: (trans(omega) and dom(s) in omega) and i in dom(s)  by both n8a, n4
+      n8: i in omega                                          by apply lema_transitivo_elemento(omega, dom(s), i), n8b
+      n9a: dom(s) in omega and i in dom(s)                    by both n6, n4
+      n9: exists p: p in omega and suc(p) + i = dom(s)        by apply lema_posicion_de_variable(dom(s), i), n9a
+      box b10a: let p; assume n10: p in omega and suc(p) + i = dom(s)
+        n11: p in omega                                       by part n10
+        n12: suc(p) + i = dom(s)                              by part n10
+        n13a: s in finseq(M) and p in omega                   by both n2, n11
+        n13b: (s in finseq(M) and p in omega) and i in omega  by both n13a, n8
+        n13c: ((s in finseq(M) and p in omega) and i in omega) and suc(p) + i = dom(s)  by both n13b, n12
+        n13: valv(s, i) = val(s, p)                           by apply lema_valor_variable(s, M, p, i), n13c
+        n14: suc(p) in omega                                  by apply prop_sucesor_en_omega(p), n11
+        n15a: suc(p) in omega and i in omega                  by both n14, n8
+        n15: suc(p) + suc(i) = suc(suc(p) + i)                by apply teo_suma_sucesor(suc(p), i), n15a
+        n16: dom(anadir(s, x)) = suc(dom(s))                  by apply prop_anadir_dominio(s, M, x), n3
+        n17a: suc(p) + suc(i) = suc(dom(s))                   by rewrite n12, n15
+        n17: suc(p) + suc(i) = dom(anadir(s, x))              by rewrite n16, n17a
+        n18: anadir(s, x) in finseq(M)                        by apply prop_anadir_sucesion(s, M, x), n3
+        n19: suc(i) in omega                                  by apply prop_sucesor_en_omega(i), n8
+        n20a: anadir(s, x) in finseq(M) and p in omega        by both n18, n11
+        n20b: (anadir(s, x) in finseq(M) and p in omega) and suc(i) in omega  by both n20a, n19
+        n20c: ((anadir(s, x) in finseq(M) and p in omega) and suc(i) in omega)
+            and suc(p) + suc(i) = dom(anadir(s, x))
+            by both n20b, n17
+        n20: valv(anadir(s, x), suc(i)) = val(anadir(s, x), p)
+            by apply lema_valor_variable(anadir(s, x), M, p, suc(i)), n20c
+        n21a: p in omega and i in omega                       by both n11, n8
+        n21b: (p in omega and i in omega) and dom(s) in omega  by both n21a, n6
+        n21c: ((p in omega and i in omega) and dom(s) in omega) and suc(p) + i = dom(s)  by both n21b, n12
+        n21: p in dom(s)                                      by apply lema_posicion_en_dominio(p, i, dom(s)), n21c
+        n22a: (s in finseq(M) and x in M) and p in dom(s)     by both n3, n21
+        n22: val(anadir(s, x), p) = val(s, p)                 by apply prop_anadir_anteriores(s, M, x, p), n22a
+        n23a: valv(anadir(s, x), suc(i)) = val(s, p)          by rewrite n20, n22
+        n23: valv(anadir(s, x), suc(i)) = valv(s, i)          by rewrite n13, n23a
+      n24: valv(anadir(s, x), suc(i)) = valv(s, i)            by obtain n9, b10a
+    n25: (s in finseq(M) and x in M) and i in dom(s) -> valv(anadir(s, x), suc(i)) = valv(s, i)
+        by intro b1b
+qed by intro b1a

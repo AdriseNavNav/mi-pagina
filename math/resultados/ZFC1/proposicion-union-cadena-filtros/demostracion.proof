@@ -1,0 +1,122 @@
+# prop:union-cadena-filtros
+# Proposición
+theorem prop_union_cadena_filtros: forall C, E: (C != empty and cadena_inc(C))
+    and (forall F: F in C -> filtro(F, E)) -> filtro(union(C), E)
+proof
+  box b1a: let C, E
+    box b1b: assume n1: (C != empty and cadena_inc(C)) and (forall F: F in C -> filtro(F, E))
+      n2: C != empty                                          by part n1
+      n3: cadena_inc(C)                                       by part n1
+      n4: forall F: F in C -> filtro(F, E)                    by part n1
+      n5: exists F: F in C                                    by apply prop_no_vacio(C), n2
+      box b6a: let F
+        box b6b: assume n6: F in C
+          n7: F in C -> filtro(F, E)                          by n4(F)
+          n8: filtro(F, E)                                    by apply n7, n6
+          n9: (((F subset power(E) and E in F) and not empty in F)
+              and (forall X, Y: X in F and Y in F -> cap(X, Y) in F))
+              and (forall X, Y: (X in F and X subset Y) and Y subset E -> Y in F)
+              by apply def filtro(F, E), n8
+          n10: (F subset power(E) and E in F) and not empty in F  by part n9
+        n11: F in C -> (F subset power(E) and E in F) and not empty in F  by intro b6b
+      n12: forall F: F in C -> (F subset power(E) and E in F) and not empty in F  by intro b6a
+      box b13a: let F
+        box b13b: assume n13: F in C
+          n14: F in C -> (F subset power(E) and E in F) and not empty in F  by n12(F)
+          n15a: (F subset power(E) and E in F) and not empty in F  by apply n14, n13
+          n15: F subset power(E)                              by part n15a
+        n16: F in C -> F subset power(E)                      by intro b13b
+      n17: forall F: F in C -> F subset power(E)              by intro b13a
+      n18: union(C) subset power(E)                           by apply prop_union_minima_general(C, power(E)), n17
+      box b19a: let F; assume n19: F in C
+        n20: F in C -> (F subset power(E) and E in F) and not empty in F  by n12(F)
+        n21a: (F subset power(E) and E in F) and not empty in F  by apply n20, n19
+        n21b: E in F                                          by part n21a
+        n21: F in C and E in F                                by both n19, n21b
+        n22: exists w: w in C and E in w                      by witness F for n21
+        n23: E in union(C)                                    by apply prop_union_general_elementos(C, E), n22
+      n24: E in union(C)                                      by obtain n5, b19a
+      box b25a: assume n25: empty in union(C)
+        n26: exists w: w in C and empty in w                  by apply prop_union_general_elementos(C, empty), n25
+        box b27a: let F; assume n27: F in C and empty in F
+          n28: F in C -> (F subset power(E) and E in F) and not empty in F  by n12(F)
+          n29a: F in C                                        by part n27
+          n29b: empty in F                                    by part n27
+          n29c: (F subset power(E) and E in F) and not empty in F  by apply n28, n29a
+          n29d: not empty in F                                by part n29c
+          n29: false                                          by apply n29d, n29b
+        n30: false                                            by obtain n26, b27a
+      n31: not empty in union(C)                              by intro b25a
+      box b32a: let X, Y
+        box b32b: assume n32: X in union(C) and Y in union(C)
+          n33: X in union(C)                                  by part n32
+          n34: Y in union(C)                                  by part n32
+          n35: exists w: w in C and X in w                    by apply prop_union_general_elementos(C, X), n33
+          n36: exists w: w in C and Y in w                    by apply prop_union_general_elementos(C, Y), n34
+          box b37a: let F; assume n37: F in C and X in F
+            box b38a: let G; assume n38: G in C and Y in G
+              n39: F in C                                     by part n37
+              n40: G in C                                     by part n38
+              n41a: cadena_inc(C) and F in C                  by both n3, n39
+              n41b: (cadena_inc(C) and F in C) and G in C     by both n41a, n40
+              n41: exists Z: (Z in C and F subset Z) and G subset Z
+                  by apply lema_cadena_mayor(C, F, G), n41b
+              box b42a: let Z; assume n42: (Z in C and F subset Z) and G subset Z
+                n43: Z in C                                   by part n42
+                n44: F subset Z                               by part n42
+                n45: G subset Z                               by part n42
+                n46: forall z: z in F -> z in Z               by apply def subset(F, Z), n44
+                n47: forall z: z in G -> z in Z               by apply def subset(G, Z), n45
+                n48: X in F -> X in Z                         by n46(X)
+                n49: Y in G -> Y in Z                         by n47(Y)
+                n50: Z in C -> filtro(Z, E)                   by n4(Z)
+                n51: filtro(Z, E)                             by apply n50, n43
+                n52a: X in F                                  by part n37
+                n52: X in Z                                   by apply n48, n52a
+                n53a: Y in G                                  by part n38
+                n53: Y in Z                                   by apply n49, n53a
+                n54a: filtro(Z, E) and X in Z                 by both n51, n52
+                n54b: (filtro(Z, E) and X in Z) and Y in Z    by both n54a, n53
+                n54: cap(X, Y) in Z                           by apply lema_filtro_interseccion(Z, E, X, Y), n54b
+                n55: Z in C and cap(X, Y) in Z                by both n43, n54
+                n56: exists w: w in C and cap(X, Y) in w      by witness Z for n55
+                n57: cap(X, Y) in union(C)                    by apply prop_union_general_elementos(C, cap(X, Y)), n56
+              n58: cap(X, Y) in union(C)                      by obtain n41, b42a
+            n59: cap(X, Y) in union(C)                        by obtain n36, b38a
+          n60: cap(X, Y) in union(C)                          by obtain n35, b37a
+        n61: X in union(C) and Y in union(C) -> cap(X, Y) in union(C)  by intro b32b
+      n62: forall X, Y: X in union(C) and Y in union(C) -> cap(X, Y) in union(C)  by intro b32a
+      box b63a: let X, Y
+        box b63b: assume n63: (X in union(C) and X subset Y) and Y subset E
+          n64: X in union(C)                                  by part n63
+          n65: X subset Y                                     by part n63
+          n66: Y subset E                                     by part n63
+          n67: exists w: w in C and X in w                    by apply prop_union_general_elementos(C, X), n64
+          box b68a: let F; assume n68: F in C and X in F
+            n69: F in C -> filtro(F, E)                       by n4(F)
+            n70a: F in C                                      by part n68
+            n70: filtro(F, E)                                 by apply n69, n70a
+            n71: X in F                                       by part n68
+            n72a: filtro(F, E) and X in F                     by both n70, n71
+            n72b: (filtro(F, E) and X in F) and X subset Y    by both n72a, n65
+            n72c: ((filtro(F, E) and X in F) and X subset Y) and Y subset E  by both n72b, n66
+            n72: Y in F                                       by apply lema_filtro_mayor(F, E, X, Y), n72c
+            n73: F in C and Y in F                            by both n70a, n72
+            n74: exists w: w in C and Y in w                  by witness F for n73
+            n75: Y in union(C)                                by apply prop_union_general_elementos(C, Y), n74
+          n76: Y in union(C)                                  by obtain n67, b68a
+        n77: (X in union(C) and X subset Y) and Y subset E -> Y in union(C)  by intro b63b
+      n78: forall X, Y: (X in union(C) and X subset Y) and Y subset E -> Y in union(C)  by intro b63a
+      n79a: union(C) subset power(E) and E in union(C)        by both n18, n24
+      n79b: (union(C) subset power(E) and E in union(C)) and not empty in union(C)  by both n79a, n31
+      n79c: ((union(C) subset power(E) and E in union(C)) and not empty in union(C))
+          and (forall X, Y: X in union(C) and Y in union(C) -> cap(X, Y) in union(C))
+          by both n79b, n62
+      n79: (((union(C) subset power(E) and E in union(C)) and not empty in union(C))
+          and (forall X, Y: X in union(C) and Y in union(C) -> cap(X, Y) in union(C)))
+          and (forall X, Y: (X in union(C) and X subset Y) and Y subset E -> Y in union(C))
+          by both n79c, n78
+      n80: filtro(union(C), E)                                by apply def filtro(union(C), E), n79
+    n81: (C != empty and cadena_inc(C)) and (forall F: F in C -> filtro(F, E)) -> filtro(union(C), E)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,69 @@
+# teo:equivalencia-cociente-relacion
+# Teorema
+theorem teo_equivalencia_cociente_relacion: forall R, A: equivalencia(R, A) -> rel_part(cociente(A, R)) = R
+proof
+  box b1a: let R, A
+    box b1b: assume n1: equivalencia(R, A)
+      n2: ((R subset prod(A, A) and reflexiva(R, A)) and simetrica(R)) and transitiva(R)
+          by apply def equivalencia(R, A), n1
+      n3: R subset prod(A, A)                                 by part n2
+      n4: simetrica(R)                                        by part n2
+      n5: transitiva(R)                                       by part n2
+      n6: forall x, b: tuple(x, b) in R -> tuple(b, x) in R   by apply def simetrica(R), n4
+      n7: forall x, b, c: tuple(x, b) in R and tuple(b, c) in R -> tuple(x, c) in R
+          by apply def transitiva(R), n5
+      n8: rel(prod(A, A))                                     by prop_producto_relacion(A, A)
+      n9a: rel(prod(A, A)) and R subset prod(A, A)            by both n8, n3
+      n9: rel(R)                                              by apply prop_subconjunto_relacion(prod(A, A), R), n9a
+      n10: rel(rel_part(cociente(A, R)))                      by prop_relacion_particion_relacion(cociente(A, R))
+      n11: forall p: p in R -> p in prod(A, A)                by apply def subset(R, prod(A, A)), n3
+      box b12a: let a, b
+        n12: tuple(a, b) in rel_part(cociente(A, R)) <-> exists X: (X in cociente(A, R) and a in X)
+            and b in X
+            by prop_relacion_particion_par(cociente(A, R), a, b)
+        box b13a: assume n13: tuple(a, b) in rel_part(cociente(A, R))
+          n14: exists X: (X in cociente(A, R) and a in X) and b in X  by apply n12, n13
+          box b15a: let X; assume n15: (X in cociente(A, R) and a in X) and b in X
+            n16: X in cociente(A, R)                          by part n15
+            n17: a in X                                       by part n15
+            n18: b in X                                       by part n15
+            n19: X in cociente(A, R) <-> exists c: c in A and X = clase(c, R)
+                by apply prop_cociente_elementos(A, R, X), n3
+            n20: exists c: c in A and X = clase(c, R)         by apply n19, n16
+            box b21a: let c; assume n21: c in A and X = clase(c, R)
+              n22: X = clase(c, R)                            by part n21
+              n23: a in clase(c, R)                           by rewrite n22, n17
+              n24: b in clase(c, R)                           by rewrite n22, n18
+              n25: tuple(c, a) in R                           by apply prop_clase_elementos(c, R, a), n23
+              n26: tuple(c, b) in R                           by apply prop_clase_elementos(c, R, b), n24
+              n27: tuple(c, a) in R -> tuple(a, c) in R       by n6(c, a)
+              n28: tuple(a, c) in R and tuple(c, b) in R -> tuple(a, b) in R  by n7(a, c, b)
+              n29a: tuple(a, c) in R                          by apply n27, n25
+              n29b: tuple(a, c) in R and tuple(c, b) in R     by both n29a, n26
+              n29: tuple(a, b) in R                           by apply n28, n29b
+            n30: tuple(a, b) in R                             by obtain n20, b21a
+          n31: tuple(a, b) in R                               by obtain n14, b15a
+        box b32a: assume n32: tuple(a, b) in R
+          n33: tuple(a, b) in R -> tuple(a, b) in prod(A, A)  by n11(tuple(a, b))
+          n34: tuple(a, b) in prod(A, A)                      by apply n33, n32
+          n35: a in A and b in A                              by apply prop_par_en_producto(A, A, a, b), n34
+          n36: a in A                                         by part n35
+          n37a: R subset prod(A, A) and a in A                by both n3, n36
+          n37: clase(a, R) in cociente(A, R)                  by apply prop_clase_en_cociente(R, A, a), n37a
+          n38a: equivalencia(R, A) and a in A                 by both n1, n36
+          n38: a in clase(a, R)                               by apply prop_clase_contiene(R, A, a), n38a
+          n39: b in clase(a, R)                               by apply prop_clase_elementos(a, R, b), n32
+          n40a: clase(a, R) in cociente(A, R) and a in clase(a, R)  by both n37, n38
+          n40: (clase(a, R) in cociente(A, R) and a in clase(a, R)) and b in clase(a, R)  by both n40a, n39
+          n41: exists X: (X in cociente(A, R) and a in X) and b in X  by witness clase(a, R) for n40
+          n42: tuple(a, b) in rel_part(cociente(A, R))        by apply n12, n41
+        n43: tuple(a, b) in rel_part(cociente(A, R)) <-> tuple(a, b) in R  by iff b13a, b32a
+      n44: forall a, b: tuple(a, b) in rel_part(cociente(A, R)) <-> tuple(a, b) in R  by intro b12a
+      n45a: rel(rel_part(cociente(A, R))) and rel(R)          by both n10, n9
+      n45b: (rel(rel_part(cociente(A, R))) and rel(R))
+          and (forall a, b: tuple(a, b) in rel_part(cociente(A, R)) <-> tuple(a, b) in R)
+          by both n45a, n44
+      n45: rel_part(cociente(A, R)) = R
+          by apply teo_relacion_extensional(rel_part(cociente(A, R)), R), n45b
+    n46: equivalencia(R, A) -> rel_part(cociente(A, R)) = R   by intro b1b
+qed by intro b1a

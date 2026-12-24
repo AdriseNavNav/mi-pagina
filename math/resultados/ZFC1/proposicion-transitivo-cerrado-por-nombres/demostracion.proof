@@ -1,0 +1,30 @@
+# prop:transitivo-cerrado-por-nombres
+# Proposición
+theorem prop_transitivo_cerrado_por_nombres: forall M: trans(M) -> cerr_nom(M)
+proof
+  box b1a: let M
+    box b1b: assume n1: trans(M)
+      box b2a: let x, y, p
+        box b2b: assume n2: x in M and tuple(y, p) in x
+          n3: x in M                                          by part n2
+          n4: tuple(y, p) in x                                by part n2
+          n5a: trans(M) and x in M                            by both n1, n3
+          n5b: (trans(M) and x in M) and tuple(y, p) in x     by both n5a, n4
+          n5: tuple(y, p) in M                                by apply lema_transitivo_elemento(M, x, tuple(y, p)), n5b
+          n6: tuple(y, p) = pair(pair(y, y), pair(y, p))      by def tuple(y, p)
+          n7: pair(y, y) in pair(pair(y, y), pair(y, p)) and pair(y, p) in pair(pair(y, y), pair(y, p))
+              by prop_par_pertenece(pair(y, y), pair(y, p))
+          n8: pair(y, y) in pair(pair(y, y), pair(y, p))      by part n7
+          n9: pair(y, y) in tuple(y, p)                       by rewrite n6, n8
+          n10a: trans(M) and tuple(y, p) in M                 by both n1, n5
+          n10b: (trans(M) and tuple(y, p) in M) and pair(y, y) in tuple(y, p)  by both n10a, n9
+          n10: pair(y, y) in M                                by apply lema_transitivo_elemento(M, tuple(y, p), pair(y, y)), n10b
+          n11: y in pair(y, y)                                by prop_unitario_pertenece(y)
+          n12a: trans(M) and pair(y, y) in M                  by both n1, n10
+          n12b: (trans(M) and pair(y, y) in M) and y in pair(y, y)  by both n12a, n11
+          n12: y in M                                         by apply lema_transitivo_elemento(M, pair(y, y), y), n12b
+        n13: x in M and tuple(y, p) in x -> y in M            by intro b2b
+      n14: forall x, y, p: x in M and tuple(y, p) in x -> y in M  by intro b2a
+      n15: cerr_nom(M)                                        by apply def cerr_nom(M), n14
+    n16: trans(M) -> cerr_nom(M)                              by intro b1b
+qed by intro b1a

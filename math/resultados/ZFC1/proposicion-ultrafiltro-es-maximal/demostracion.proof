@@ -1,0 +1,33 @@
+# prop:ultrafiltro-es-maximal
+# Proposición
+theorem prop_ultrafiltro_es_maximal: forall U, E, F: (ultrafiltro(U, E) and filtro(F, E)) and U subset F
+    -> F = U
+proof
+  box b1a: let U, E, F
+    box b1b: assume n1: (ultrafiltro(U, E) and filtro(F, E)) and U subset F
+      n2: ultrafiltro(U, E)                                   by part n1
+      n3: filtro(F, E)                                        by part n1
+      n4: U subset F                                          by part n1
+      n5: forall z: z in U -> z in F                          by apply def subset(U, F), n4
+      box b6a: let X
+        box b6b: assume n6: X in F
+          n7a: filtro(F, E) and X in F                        by both n3, n6
+          n7: X subset E                                      by apply lema_filtro_subconjunto(F, E, X), n7a
+          n8a: ultrafiltro(U, E) and X subset E               by both n2, n7
+          n8: dif(E, X) in U <-> not X in U                   by apply prop_ultrafiltro_complemento(U, E, X), n8a
+          box b9a: assume n9: not X in U
+            n10: dif(E, X) in U                               by apply n8, n9
+            n11: dif(E, X) in U -> dif(E, X) in F             by n5(dif(E, X))
+            n12: dif(E, X) in F                               by apply n11, n10
+            n13a: (filtro(F, E) and X in F) and dif(E, X) in F  by both n7a, n12
+            n13: cap(X, dif(E, X)) != empty                   by apply lema_filtro_sin_disjuntos(F, E, X, dif(E, X)), n13a
+            n14: cap(X, dif(E, X)) = empty                    by lema_diferencia_disjunta(X, E)
+            n15: false                                        by apply n13, n14
+          n16: X in U                                         by contradiction b9a
+        n17: X in F -> X in U                                 by intro b6b
+      n18: forall X: X in F -> X in U                         by intro b6a
+      n19: F subset U                                         by apply def subset(F, U), n18
+      n20a: F subset U and U subset F                         by both n19, n4
+      n20: F = U                                              by apply teo_doble_inclusion(F, U), n20a
+    n21: (ultrafiltro(U, E) and filtro(F, E)) and U subset F -> F = U  by intro b1b
+qed by intro b1a

@@ -1,0 +1,89 @@
+# lema:limite-fuerte-por-acotacion
+# Lema
+theorem lema_limite_fuerte_por_acotacion: forall kappa: (cardinal(kappa) and omega in kappa)
+    and (forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists beta:
+    beta in kappa and im(f) subset beta) -> lim_fuerte(kappa)
+proof
+  box b1a: let kappa
+    box b1b: assume n1: (cardinal(kappa) and omega in kappa)
+        and (forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists gamma:
+        gamma in kappa and im(f) subset gamma)
+      n2: cardinal(kappa)                                     by part n1
+      n3: omega in kappa                                      by part n1
+      n4: forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists gamma:
+          gamma in kappa and im(f) subset gamma
+          by part n1
+      n5: ordinal(kappa)                                      by apply prop_cardinal_es_ordinal(kappa), n2
+      n6: ordinal(omega)                                      by prop_omega_ordinal
+      n7a: omega < kappa                                      by apply def <(omega, kappa), n3
+      n7: omega <= kappa                                      by apply aux_ord_md(omega, kappa), n7a
+      box b8a: let lambda
+        box b8b: assume n8: cardinal(lambda) and lambda < kappa
+          n9: cardinal(lambda)                                by part n8
+          n10: lambda < kappa                                 by part n8
+          n11: lambda in kappa                                by apply def <(lambda, kappa), n10
+          n12: card(lambda) = lambda                          by apply cor_cardinal_de_cardinal(lambda), n9
+          n13: card(power(lambda)) = pot_card(2, card(lambda))  by teo_cardinal_de_partes(lambda)
+          n14: card(power(lambda)) = pot_card(2, lambda)      by rewrite n12, n13
+          n15: ordinal(card(power(lambda)))
+              by apply prop_cardinal_es_ordinal(card(power(lambda))),
+                  prop_cardinal_de_conjunto_es_cardinal(power(lambda))
+          box b16a: assume n16: not card(power(lambda)) < kappa
+            n17: kappa <= card(power(lambda))                 by apply aux_odn_nm(card(power(lambda)), kappa), n15, n5, n16
+            n18a: ordinal(card(power(lambda))) and kappa <= card(power(lambda))  by both n15, n17
+            n18: dominado(kappa, card(power(lambda)))
+                by apply lema_menor_igual_dominado(card(power(lambda)), kappa), n18a
+            n19: equip(power(lambda), card(power(lambda)))    by teo_equipotente_a_su_cardinal(power(lambda))
+            n20: equip(card(power(lambda)), power(lambda))
+                by apply prop_equipotencia_simetrica(power(lambda), card(power(lambda))), n19
+            n21: dominado(card(power(lambda)), power(lambda))
+                by apply prop_equipotencia_dominacion(card(power(lambda)), power(lambda)), n20
+            n22a: dominado(kappa, card(power(lambda))) and dominado(card(power(lambda)), power(lambda))
+                by both n18, n21
+            n22: dominado(kappa, power(lambda))
+                by apply prop_dominacion_transitiva(kappa, card(power(lambda)), power(lambda)), n22a
+            n23: exists z: z in kappa                         by witness omega for n3
+            n24: kappa != empty                               by apply prop_no_vacio(kappa), n23
+            n25a: dominado(kappa, power(lambda)) and kappa != empty  by both n22, n24
+            n25: exists g: sobre(g, power(lambda), kappa)
+                by apply prop_dominacion_sobreyeccion(kappa, power(lambda)), n25a
+            box b26a: let g; assume n26: sobre(g, power(lambda), kappa)
+              n27: app(g, power(lambda), kappa) and im(g) = kappa
+                  by apply def sobre(g, power(lambda), kappa), n26
+              n28: app(g, power(lambda), kappa)               by part n27
+              n29: im(g) = kappa                              by part n27
+              n30: lambda in kappa -> forall f: app(f, power(lambda), kappa) -> exists gamma:
+                  gamma in kappa and im(f) subset gamma
+                  by n4(lambda)
+              n31: forall f: app(f, power(lambda), kappa) -> exists gamma: gamma in kappa
+                  and im(f) subset gamma
+                  by apply n30, n11
+              n32: app(g, power(lambda), kappa) -> exists beta: beta in kappa and im(g) subset beta
+                  by n31(g)
+              n33: exists beta: beta in kappa and im(g) subset beta  by apply n32, n28
+              box b34a: let beta; assume n34: beta in kappa and im(g) subset beta
+                n35: beta in kappa                            by part n34
+                n36: im(g) subset beta                        by part n34
+                n37: kappa subset beta                        by rewrite n29, n36
+                n38a: kappa subset beta and beta in kappa     by both n37, n35
+                n38: beta in beta                             by apply lema_elemento_de_contenido(kappa, beta, beta), n38a
+                n39a: ordinal(kappa) and beta in kappa        by both n5, n35
+                n39: ordinal(beta)                            by apply lem_elemento_ordinal(kappa, beta), n39a
+                n40a: beta < beta                             by apply def <(beta, beta), n38
+                n40: false                                    by apply aux_odn_irr(beta), n39, n40a
+              n41: false                                      by obtain n33, b34a
+            n42: false                                        by obtain n25, b26a
+          n43: card(power(lambda)) < kappa                    by contradiction b16a
+          n44: pot_card(2, lambda) < kappa                    by rewrite n14, n43
+        n45: cardinal(lambda) and lambda < kappa -> pot_card(2, lambda) < kappa  by intro b8b
+      n46: forall lambda: cardinal(lambda) and lambda < kappa -> pot_card(2, lambda) < kappa  by intro b8a
+      n47a: cardinal(kappa) and omega <= kappa                by both n2, n7
+      n47: (cardinal(kappa) and omega <= kappa)
+          and (forall lambda: cardinal(lambda) and lambda < kappa -> pot_card(2, lambda) < kappa)
+          by both n47a, n46
+      n48: lim_fuerte(kappa)                                  by apply def lim_fuerte(kappa), n47
+    n49: (cardinal(kappa) and omega in kappa)
+        and (forall alpha: alpha in kappa -> forall f: app(f, power(alpha), kappa) -> exists gamma:
+        gamma in kappa and im(f) subset gamma) -> lim_fuerte(kappa)
+        by intro b1b
+qed by intro b1a

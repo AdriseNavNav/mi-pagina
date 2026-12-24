@@ -1,0 +1,34 @@
+# lema:factorial-anillo-sucesor
+# Lema
+theorem lema_factorial_anillo_sucesor: forall A, mas_A, por_A, cero_A, uno_A, n:
+    anillo(A, mas_A, por_A, cero_A, uno_A) and n in omega
+    -> nat_en(A, mas_A, cero_A, uno_A, fact(suc(n))) = val(por_A,
+    tuple(nat_en(A, mas_A, cero_A, uno_A, fact(n)), nat_en(A, mas_A, cero_A, uno_A, suc(n))))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, n
+    box b1b: assume n1: anillo(A, mas_A, por_A, cero_A, uno_A) and n in omega
+      n2: n in omega                                          by part n1
+      n3: fact(suc(n)) = fact(n) * suc(n)                     by apply prop_factorial_sucesor(n), n2
+      n4a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n4b: fact(n) in omega                                   by apply prop_factorial_natural(n), n2
+      n4c: anillo(A, mas_A, por_A, cero_A, uno_A) and fact(n) in omega  by both n4a, n4b
+      n4: forall m: m in omega
+          -> nat_en(A, mas_A, cero_A, uno_A, fact(n) * m) = val(por_A,
+          tuple(nat_en(A, mas_A, cero_A, uno_A, fact(n)), nat_en(A, mas_A, cero_A, uno_A, m)))
+          by apply prop_natural_anillo_producto(A, mas_A, por_A, cero_A, uno_A, fact(n)), n4c
+      n5: suc(n) in omega                                     by apply prop_sucesor_en_omega(n), n2
+      n6: suc(n) in omega
+          -> nat_en(A, mas_A, cero_A, uno_A, fact(n) * suc(n)) = val(por_A,
+          tuple(nat_en(A, mas_A, cero_A, uno_A, fact(n)), nat_en(A, mas_A, cero_A, uno_A, suc(n))))
+          by n4(suc(n))
+      n7: nat_en(A, mas_A, cero_A, uno_A, fact(n) * suc(n)) = val(por_A,
+          tuple(nat_en(A, mas_A, cero_A, uno_A, fact(n)), nat_en(A, mas_A, cero_A, uno_A, suc(n))))
+          by apply n6, n5
+      n8: nat_en(A, mas_A, cero_A, uno_A, fact(suc(n))) = val(por_A,
+          tuple(nat_en(A, mas_A, cero_A, uno_A, fact(n)), nat_en(A, mas_A, cero_A, uno_A, suc(n))))
+          by rewrite n3, n7
+    n9: anillo(A, mas_A, por_A, cero_A, uno_A) and n in omega
+        -> nat_en(A, mas_A, cero_A, uno_A, fact(suc(n))) = val(por_A,
+        tuple(nat_en(A, mas_A, cero_A, uno_A, fact(n)), nat_en(A, mas_A, cero_A, uno_A, suc(n))))
+        by intro b1b
+qed by intro b1a

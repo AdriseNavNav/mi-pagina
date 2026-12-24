@@ -1,0 +1,60 @@
+# teo:de-morgan-interseccion-familia
+# Teorema (De Morgan para familias)
+theorem teo_de_morgan_interseccion_familia: forall U, F: F subset power(U) and F != empty
+    -> dif(U, inter(F)) = union(sep{x => dif(U, x) in F}(power(U)))
+proof
+  box b1a: let U, F
+    box b1b: assume n1: F subset power(U) and F != empty
+      n2: F subset power(U)                                   by part n1
+      n3: F != empty                                          by part n1
+      n4: forall z: z in inter(F) <-> forall C: C in F -> z in C
+          by apply prop_interseccion_general_elementos(F), n3
+      box b5a: let z
+        n5: z in inter(F) <-> forall C: C in F -> z in C      by n4(z)
+        n6: z in dif(U, inter(F)) <-> z in U and not z in inter(F)
+            by prop_diferencia_elementos(U, inter(F), z)
+        n7: z in union(sep{B => dif(U, B) in F}(power(U))) <-> exists B:
+            B in sep{B' => dif(U, B') in F}(power(U)) and z in B
+            by prop_union_general_elementos(sep{B => dif(U, B) in F}(power(U)), z)
+        n8: (exists B: B in sep{B' => dif(U, B') in F}(power(U)) and z in B) -> z in U
+            and not (forall C: C in F -> z in C)
+            by lema_de_morgan_interseccion_vuelta(U, F, z)
+        box b9a: assume n9: z in U and not (forall C: C in F -> z in C)
+          n10: z in U                                         by part n9
+          n11: not (forall C: C in F -> z in C)               by part n9
+          n12a: F subset power(U) and z in U                  by both n2, n10
+          n12b: (F subset power(U) and z in U) and not (forall C: C in F -> z in C)  by both n12a, n11
+          n12: exists B: B in sep{B' => dif(U, B') in F}(power(U)) and z in B
+              by apply lema_de_morgan_interseccion_ida(U, F, z), n12b
+        n13: z in U and not (forall C: C in F -> z in C) -> exists B:
+            B in sep{B' => dif(U, B') in F}(power(U)) and z in B
+            by intro b9a
+        box b14a: assume n14a: z in dif(U, inter(F))
+          n14b: z in U and not z in inter(F)                  by apply n6, n14a
+          n14c: z in U                                        by part n14b
+          box b14b: assume n14d: forall C: C in F -> z in C
+            n14e: z in inter(F)                               by apply n5, n14d
+            n14f: not z in inter(F)                           by part n14b
+            n14g: false                                       by apply n14f, n14e
+          n14h: not (forall C: C in F -> z in C)              by intro b14b
+          n14i: z in U and not (forall C: C in F -> z in C)   by both n14c, n14h
+          n14j: exists B: B in sep{B' => dif(U, B') in F}(power(U)) and z in B  by apply n13, n14i
+          n14k: z in union(sep{B => dif(U, B) in F}(power(U)))  by apply n7, n14j
+        box b14c: assume n14l: z in union(sep{B => dif(U, B) in F}(power(U)))
+          n14m: exists B: B in sep{B' => dif(U, B') in F}(power(U)) and z in B  by apply n7, n14l
+          n14n: z in U and not (forall C: C in F -> z in C)   by apply n8, n14m
+          n14o: z in U                                        by part n14n
+          box b14d: assume n14p: z in inter(F)
+            n14q: forall C: C in F -> z in C                  by apply n5, n14p
+            n14r: not (forall C: C in F -> z in C)            by part n14n
+            n14s: false                                       by apply n14r, n14q
+          n14t: not z in inter(F)                             by intro b14d
+          n14u: z in U and not z in inter(F)                  by both n14o, n14t
+          n14v: z in dif(U, inter(F))                         by apply n6, n14u
+        n14: z in dif(U, inter(F)) <-> z in union(sep{B => dif(U, B) in F}(power(U)))  by iff b14a, b14c
+      n15: forall z: z in dif(U, inter(F)) <-> z in union(sep{B => dif(U, B) in F}(power(U)))  by intro b5a
+      n16: dif(U, inter(F)) = union(sep{B => dif(U, B) in F}(power(U)))
+          by apply Ext(dif(U, inter(F)), union(sep{B => dif(U, B) in F}(power(U)))), n15
+    n17: F subset power(U) and F != empty -> dif(U, inter(F)) = union(sep{B => dif(U, B) in F}(power(U)))
+        by intro b1b
+qed by intro b1a

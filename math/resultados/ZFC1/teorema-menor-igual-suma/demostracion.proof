@@ -1,0 +1,79 @@
+# teo:menor-igual-suma
+# Teorema
+theorem teo_menor_igual_suma: forall m, n: m in omega and n in omega
+    -> (m <= n <-> exists j: j in omega and m + j = n)
+proof
+  box b1a: let m, n
+    box b1b: assume n1: m in omega and n in omega
+      n2: m in omega                                          by part n1
+      n3: n in omega                                          by part n1
+      n4: 0 in omega                                          by prop_cero_en_omega
+      box b5a: assume n5: m <= 0
+        n6: m < 0 or m = 0                                    by apply def <=(m, 0), n5
+        box b7a: assume n7: m < 0
+          n8: m in 0                                          by apply def <(m, 0), n7
+          n9: not m in 0                                      by prop_cero_sin_elementos(m)
+          n10: false                                          by apply n9, n8
+          n11: exists j: j in omega and m + j = 0             by absurd n10
+        box b12a: assume n12: m = 0
+          n13: m + 0 = m                                      by apply teo_suma_cero(m), n2
+          n14: m + 0 = 0                                      by rewrite n13, n12
+          n15: 0 in omega and m + 0 = 0                       by both n4, n14
+          n16: exists j: j in omega and m + j = 0             by witness 0 for n15
+        n17: exists j: j in omega and m + j = 0               by cases n6, b7a, b12a
+      n18: m <= 0 -> exists j: j in omega and m + j = 0       by intro b5a
+      box b19a: let k
+        box b19b: assume n19: k in omega
+          box b20a: assume n20: m <= k -> exists j: j in omega and m + j = k
+            box b21a: assume n21: m <= suc(k)
+              n22: m < suc(k) or m = suc(k)                   by apply def <=(m, suc(k)), n21
+              box b23a: assume n23: m < suc(k)
+                n24: m <= k                                   by apply prop_menor_sucesor(m, k), n23
+                n25: exists j: j in omega and m + j = k       by apply n20, n24
+                box b26a: let j; assume n26: j in omega and m + j = k
+                  n27: j in omega                             by part n26
+                  n28: m + j = k                              by part n26
+                  n29: suc(j) in omega                        by apply prop_sucesor_en_omega(j), n27
+                  n30a: m in omega and j in omega             by both n2, n27
+                  n30: m + suc(j) = suc(m + j)                by apply teo_suma_sucesor(m, j), n30a
+                  n31: m + suc(j) = suc(k)                    by rewrite n28, n30
+                  n32: suc(j) in omega and m + suc(j) = suc(k)  by both n29, n31
+                  n33: exists j: j in omega and m + j = suc(k)  by witness suc(j) for n32
+                n34: exists j: j in omega and m + j = suc(k)  by obtain n25, b26a
+              box b35a: assume n35: m = suc(k)
+                n36: m + 0 = m                                by apply teo_suma_cero(m), n2
+                n37: m + 0 = suc(k)                           by rewrite n36, n35
+                n38: 0 in omega and m + 0 = suc(k)            by both n4, n37
+                n39: exists j: j in omega and m + j = suc(k)  by witness 0 for n38
+              n40: exists j: j in omega and m + j = suc(k)    by cases n22, b23a, b35a
+            n41: m <= suc(k) -> exists j: j in omega and m + j = suc(k)  by intro b21a
+          n42: (m <= k -> exists j: j in omega and m + j = k) -> m <= suc(k) -> exists j: j in omega
+              and m + j = suc(k)
+              by intro b20a
+        n43: k in omega -> (m <= k -> exists j: j in omega and m + j = k) -> m <= suc(k) -> exists j:
+            j in omega and m + j = suc(k)
+            by intro b19b
+      n44: forall k: k in omega -> (m <= k -> exists j: j in omega and m + j = k) -> m <= suc(k)
+          -> exists j: j in omega and m + j = suc(k)
+          by intro b19a
+      n45a: (m <= 0 -> exists j: j in omega and m + j = 0)
+          and (forall k: k in omega -> (m <= k -> exists j: j in omega and m + j = k) -> m <= suc(k)
+          -> exists j: j in omega and m + j = suc(k))
+          by both n18, n44
+      n45: forall k: k in omega -> m <= k -> exists j: j in omega and m + j = k
+          by apply cor_induccion_esquema{x => m <= x -> exists j: j in omega and m + j = x}, n45a
+      n46: n in omega -> m <= n -> exists j: j in omega and m + j = n  by n45(n)
+      n47: m <= n -> exists j: j in omega and m + j = n       by apply n46, n3
+      box b48a: assume n48: m <= n
+        n49: exists j: j in omega and m + j = n               by apply n47, n48
+      box b50a: assume n50: exists j: j in omega and m + j = n
+        box b51a: let j; assume n51: j in omega and m + j = n
+          n52: j in omega                                     by part n51
+          n53: m + j = n                                      by part n51
+          n54a: m in omega and j in omega                     by both n2, n52
+          n54: m <= m + j                                     by apply lema_suma_mayor_igual(m, j), n54a
+          n55: m <= n                                         by rewrite n53, n54
+        n56: m <= n                                           by obtain n50, b51a
+      n57: m <= n <-> exists j: j in omega and m + j = n      by iff b48a, b50a
+    n58: m in omega and n in omega -> (m <= n <-> exists j: j in omega and m + j = n)  by intro b1b
+qed by intro b1a

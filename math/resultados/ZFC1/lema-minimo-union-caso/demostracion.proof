@@ -1,0 +1,88 @@
+# lema:minimo-union-caso
+# Lema
+theorem lema_minimo_union_caso: forall f, Q, d, e, Y, Z, X:
+    (((((app(f, Q, RR) and d in Q) and e in Q)
+    and (tuple(val(f, d), val(f, e)) in menor_RR or val(f, d) = val(f, e)))
+    and (forall z: z in Q and z in Y -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)))
+    and (forall z: z in Q and z in Z -> tuple(val(f, e), val(f, z)) in menor_RR or val(f, e) = val(f, z)))
+    and (forall z: z in Q and z in X -> z in Y or z in Z) -> exists d': d' in Q
+    and (forall z: z in Q and z in X -> tuple(val(f, d'), val(f, z)) in menor_RR or val(f, d') = val(f, z))
+proof
+  box b1a: let f, Q, d, e, Y, Z, X
+    box b1b: assume n1:
+        (((((app(f, Q, RR) and d in Q) and e in Q)
+        and (tuple(val(f, d), val(f, e)) in menor_RR or val(f, d) = val(f, e)))
+        and (forall z: z in Q and z in Y -> tuple(val(f, d), val(f, z)) in menor_RR
+        or val(f, d) = val(f, z)))
+        and (forall z: z in Q and z in Z -> tuple(val(f, e), val(f, z)) in menor_RR
+        or val(f, e) = val(f, z))) and (forall z: z in Q and z in X -> z in Y or z in Z)
+      n2: d in Q                                              by part n1
+      n3: e in Q                                              by part n1
+      n4: tuple(val(f, d), val(f, e)) in menor_RR or val(f, d) = val(f, e)  by part n1
+      n5: forall z: z in Q and z in Y -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)
+          by part n1
+      n6: forall z: z in Q and z in Z -> tuple(val(f, e), val(f, z)) in menor_RR or val(f, e) = val(f, z)
+          by part n1
+      n7: forall z: z in Q and z in X -> z in Y or z in Z     by part n1
+      n8a: app(f, Q, RR) and d in Q                           by part n1
+      n8: val(f, d) in RR                                     by apply prop_aplicacion_valor(f, Q, RR, d), n8a
+      n9a: app(f, Q, RR)                                      by part n1
+      n9b: app(f, Q, RR) and e in Q                           by both n9a, n3
+      n9: val(f, e) in RR                                     by apply prop_aplicacion_valor(f, Q, RR, e), n9b
+      box b10a: let z
+        box b10b: assume n10: z in Q and z in X
+          n11: z in Q                                         by part n10
+          n12a: app(f, Q, RR) and z in Q                      by both n9a, n11
+          n12: val(f, z) in RR                                by apply prop_aplicacion_valor(f, Q, RR, z), n12a
+          n13: z in Q and z in X -> z in Y or z in Z          by n7(z)
+          n14: z in Y or z in Z                               by apply n13, n10
+          n15: z in Q and z in Y -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)
+              by n5(z)
+          n16: z in Q and z in Z -> tuple(val(f, e), val(f, z)) in menor_RR or val(f, e) = val(f, z)
+              by n6(z)
+          box b17a: assume n17a: z in Y
+            n17b: z in Q and z in Y                           by both n11, n17a
+            n17c: tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)  by apply n15, n17b
+            n17d: (tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z))
+                or (tuple(val(f, e), val(f, z)) in menor_RR or val(f, e) = val(f, z))
+                by either n17c
+          box b17b: assume n17e: z in Z
+            n17f: z in Q and z in Z                           by both n11, n17e
+            n17g: tuple(val(f, e), val(f, z)) in menor_RR or val(f, e) = val(f, z)  by apply n16, n17f
+            n17h: (tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z))
+                or (tuple(val(f, e), val(f, z)) in menor_RR or val(f, e) = val(f, z))
+                by either n17g
+          n17: (tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z))
+              or (tuple(val(f, e), val(f, z)) in menor_RR or val(f, e) = val(f, z))
+              by cases n14, b17a, b17b
+          box b18a: assume n18: tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)
+          box b19a: assume n19: tuple(val(f, e), val(f, z)) in menor_RR or val(f, e) = val(f, z)
+            n20a: (grupo(RR, mas_RR, cero_RR) and ord_total(menor_RR, RR))
+                and (forall x, y, z: ((x in RR and y in RR) and z in RR) and tuple(x, y) in menor_RR
+                -> tuple(val(mas_RR, tuple(x, z)), val(mas_RR, tuple(y, z))) in menor_RR)
+                by apply def grupo_ord(RR, mas_RR, cero_RR, menor_RR), teo_R_grupo_ordenado
+            n20b: ord_total(menor_RR, RR)                     by part n20a
+            n20: tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)
+                by apply aux_tot_tr_d(menor_RR, RR, val(f, d), val(f, e), val(f, z)), n20b, n4, n19
+          n21: tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)  by cases n17, b18a, b19a
+        n22: z in Q and z in X -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)
+            by intro b10b
+      n23: forall z: z in Q and z in X -> tuple(val(f, d), val(f, z)) in menor_RR or val(f, d) = val(f, z)
+          by intro b10a
+      n24: d in Q and (forall z: z in Q and z in X -> tuple(val(f, d), val(f, z)) in menor_RR
+          or val(f, d) = val(f, z))
+          by both n2, n23
+      n25: exists d: d in Q
+          and (forall z: z in Q and z in X -> tuple(val(f, d), val(f, z)) in menor_RR
+          or val(f, d) = val(f, z))
+          by witness d for n24
+    n26: (((((app(f, Q, RR) and d in Q) and e in Q)
+        and (tuple(val(f, d), val(f, e)) in menor_RR or val(f, d) = val(f, e)))
+        and (forall z: z in Q and z in Y -> tuple(val(f, d), val(f, z)) in menor_RR
+        or val(f, d) = val(f, z)))
+        and (forall z: z in Q and z in Z -> tuple(val(f, e), val(f, z)) in menor_RR
+        or val(f, e) = val(f, z))) and (forall z: z in Q and z in X -> z in Y or z in Z) -> exists d':
+        d' in Q and (forall z: z in Q and z in X -> tuple(val(f, d'), val(f, z)) in menor_RR
+        or val(f, d') = val(f, z))
+        by intro b1b
+qed by intro b1a

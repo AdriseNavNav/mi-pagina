@@ -1,0 +1,49 @@
+# lema:union-familia-induccion
+# Lema
+theorem lema_union_familia_induccion: forall X: finito(X) -> (forall x: x in X -> finito(x))
+    -> finito(union(X))
+proof
+  n1: union(empty) = empty                                    by prop_union_vacia
+  n2: finito(empty)                                           by prop_vacio_finito
+  n3: finito(union(empty))                                    by rewrite n1, n2
+  box b4a: assume n4a: forall x: x in empty -> finito(x)
+    n4b: finito(union(empty))                                 by n3
+  n4: (forall x: x in empty -> finito(x)) -> finito(union(empty))  by intro b4a
+  box b5a: let Y, b
+    box b5b: assume n5: (finito(Y) and not b in Y) and ((forall x: x in Y -> finito(x)) -> finito(union(Y)))
+      n6: (forall x: x in Y -> finito(x)) -> finito(union(Y))  by part n5
+      box b7a: assume n7: forall x: x in (Y cup pair(b, b)) -> finito(x)
+        box b8a: let x
+          box b8b: assume n8: x in Y
+            n9: x in Y or x in pair(b, b)                     by either n8
+            n10: x in (Y cup pair(b, b))                      by apply prop_union_elementos(Y, pair(b, b), x), n9
+            n11: x in (Y cup pair(b, b)) -> finito(x)         by n7(x)
+            n12: finito(x)                                    by apply n11, n10
+          n13: x in Y -> finito(x)                            by intro b8b
+        n14: forall x: x in Y -> finito(x)                    by intro b8a
+        n15: finito(union(Y))                                 by apply n6, n14
+        n16: b in pair(b, b)                                  by prop_unitario_pertenece(b)
+        n17: b in Y or b in pair(b, b)                        by either n16
+        n18: b in (Y cup pair(b, b))                          by apply prop_union_elementos(Y, pair(b, b), b), n17
+        n19: b in (Y cup pair(b, b)) -> finito(b)             by n7(b)
+        n20: finito(b)                                        by apply n19, n18
+        n21a: finito(union(Y)) and finito(b)                  by both n15, n20
+        n21: finito(union(Y) cup b)                           by apply prop_union_finita(union(Y), b), n21a
+        n22: union(Y cup pair(b, b)) = (union(Y) cup union(pair(b, b)))
+            by prop_union_de_union(Y, pair(b, b))
+        n23: union(pair(b, b)) = b                            by prop_union_unitario(b)
+        n24: union(Y cup pair(b, b)) = (union(Y) cup b)       by rewrite n23, n22
+        n25: finito(union(Y cup pair(b, b)))                  by rewrite n24, n21
+      n26: (forall x: x in (Y cup pair(b, b)) -> finito(x)) -> finito(union(Y cup pair(b, b)))  by intro b7a
+    n27: (finito(Y) and not b in Y) and ((forall x: x in Y -> finito(x)) -> finito(union(Y)))
+        -> (forall x: x in (Y cup pair(b, b)) -> finito(x)) -> finito(union(Y cup pair(b, b)))
+        by intro b5b
+  n28: forall Y, b: (finito(Y) and not b in Y) and ((forall x: x in Y -> finito(x)) -> finito(union(Y)))
+      -> (forall x: x in (Y cup pair(b, b)) -> finito(x)) -> finito(union(Y cup pair(b, b)))
+      by intro b5a
+  n29a: ((forall x: x in empty -> finito(x)) -> finito(union(empty)))
+      and (forall Y, b: (finito(Y) and not b in Y)
+      and ((forall x: x in Y -> finito(x)) -> finito(union(Y)))
+      -> (forall x: x in (Y cup pair(b, b)) -> finito(x)) -> finito(union(Y cup pair(b, b))))
+      by both n4, n28
+qed by apply lem_induccion_finitos{x => (forall x': x' in x -> finito(x')) -> finito(union(x))}, n29a

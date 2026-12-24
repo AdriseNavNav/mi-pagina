@@ -1,0 +1,41 @@
+# prop:producto-distribuye
+# Proposición
+theorem prop_producto_distribuye: forall A, B, C:
+    equip(prod(A, uniondis(B, C)), uniondis(prod(A, B), prod(A, C)))
+proof
+  box b1a: let A, B, C
+    n1: uniondis(B, C) = (prod(B, pair(0, 0)) cup prod(C, pair(1, 1)))  by def uniondis(B, C)
+    n2: prod(A, prod(B, pair(0, 0)) cup prod(C, pair(1, 1))) = (prod(A, prod(B, pair(0, 0))) cup prod(A,
+        prod(C, pair(1, 1))))
+        by prop_producto_union(A, prod(B, pair(0, 0)), prod(C, pair(1, 1)))
+    n3: prod(A, cap(prod(B, pair(0, 0)), prod(C, pair(1, 1)))) = cap(prod(A, prod(B, pair(0, 0))),
+        prod(A, prod(C, pair(1, 1))))
+        by prop_producto_interseccion(A, prod(B, pair(0, 0)), prod(C, pair(1, 1)))
+    n4: cap(prod(B, pair(0, 0)), prod(C, pair(1, 1))) = empty  by lema_copias_suma_disjuntas(B, C)
+    n5: prod(A, empty) = empty                                by prop_producto_vacio_der(A)
+    n6a: prod(A, cap(prod(B, pair(0, 0)), prod(C, pair(1, 1)))) = empty  by rewrite n4, n5
+    n6: cap(prod(A, prod(B, pair(0, 0))), prod(A, prod(C, pair(1, 1)))) = empty  by rewrite n3, n6a
+    n7: equip(prod(B, pair(0, 0)), B)                         by lema_producto_unitario_equipotente(B, 0)
+    n8: equip(prod(C, pair(1, 1)), C)                         by lema_producto_unitario_equipotente(C, 1)
+    n9: equip(A, A)                                           by prop_equipotencia_reflexiva(A)
+    n10a: equip(A, A) and equip(prod(B, pair(0, 0)), B)       by both n9, n7
+    n10: equip(prod(A, prod(B, pair(0, 0))), prod(A, B))
+        by apply prop_producto_equipotente(A, A, prod(B, pair(0, 0)), B), n10a
+    n11a: equip(A, A) and equip(prod(C, pair(1, 1)), C)       by both n9, n8
+    n11: equip(prod(A, prod(C, pair(1, 1))), prod(A, C))
+        by apply prop_producto_equipotente(A, A, prod(C, pair(1, 1)), C), n11a
+    n12a: equip(prod(A, prod(B, pair(0, 0))), prod(A, B))
+        and equip(prod(A, prod(C, pair(1, 1))), prod(A, C))
+        by both n10, n11
+    n12b: (equip(prod(A, prod(B, pair(0, 0))), prod(A, B))
+        and equip(prod(A, prod(C, pair(1, 1))), prod(A, C)))
+        and cap(prod(A, prod(B, pair(0, 0))), prod(A, prod(C, pair(1, 1)))) = empty
+        by both n12a, n6
+    n12: equip(prod(A, prod(B, pair(0, 0))) cup prod(A, prod(C, pair(1, 1))),
+        uniondis(prod(A, B), prod(A, C)))
+        by apply prop_union_de_disjuntos_equipotente(prod(A, prod(B, pair(0, 0))), prod(A, B),
+            prod(A, prod(C, pair(1, 1))), prod(A, C)), n12b
+    n13a: equip(prod(A, prod(B, pair(0, 0)) cup prod(C, pair(1, 1))), uniondis(prod(A, B), prod(A, C)))
+        by rewrite n2, n12
+    n13: equip(prod(A, uniondis(B, C)), uniondis(prod(A, B), prod(A, C)))  by rewrite n1, n13a
+qed by intro b1a

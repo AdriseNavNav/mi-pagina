@@ -1,0 +1,133 @@
+# prop:recursion-casos-limite
+# Proposición
+theorem prop_recursion_casos_limite[T(_, _, _), U(_, _)]: forall c, a, lambda:
+    (forall beta: ordinal(beta) -> exists f:
+    ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+    and (forall gamma: suc(gamma) in suc(beta)
+    -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+    and (forall zeta: zeta in suc(beta) and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))))
+    and desc{x => U(beta, x)}(c) = val(f, beta)) and limite(lambda) -> forall y:
+    y in desc{x => U(lambda, x)}(c) <-> exists beta: beta in lambda and y in desc{x => U(beta, x)}(c)
+proof
+  box b1a: let c, a, lambda
+    box b1b: assume n1:
+        (forall beta: ordinal(beta) -> exists f:
+        ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+        and (forall gamma: suc(gamma) in suc(beta)
+        -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+        and (forall zeta: zeta in suc(beta) and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))))
+        and desc{x => U(beta, x)}(c) = val(f, beta)) and limite(lambda)
+      n2: limite(lambda)                                      by part n1
+      n3a: ordinal(lambda)                                    by apply prop_limite_ordinal(lambda), n2
+      n3: ordinal(suc(lambda))                                by apply prop_sucesor_ordinal(lambda), n3a
+      n4a: forall beta: ordinal(beta) -> exists f:
+          ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+          and (forall gamma: suc(gamma) in suc(beta)
+          -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(beta) and limite(zeta)
+          -> val(f, zeta) = union(im(restr(f, zeta))))) and desc{x => U(beta, x)}(c) = val(f, beta)
+          by part n1
+      n4: (forall beta: ordinal(beta) -> exists f:
+          ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+          and (forall gamma: suc(gamma) in suc(beta)
+          -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(beta) and limite(zeta)
+          -> val(f, zeta) = union(im(restr(f, zeta))))) and desc{x => U(beta, x)}(c) = val(f, beta))
+          and ordinal(suc(lambda))
+          by both n4a, n3
+      n5: exists g:
+          ((((fun(g) and dom(g) = suc(lambda)) and (0 in suc(lambda) -> val(g, 0) = a))
+          and (forall gamma: suc(gamma) in suc(lambda)
+          -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(lambda) and limite(zeta)
+          -> val(g, zeta) = union(im(restr(g, zeta)))))
+          and (forall gamma: gamma in suc(lambda) -> val(g, gamma) = desc{x => U(gamma, x)}(c))
+          by apply lema_recursion_casos_computo{x, y, z => T(x, y, z); x, y => U(x, y)}(c, a,
+              suc(lambda)), n4
+      box b6a: let g; assume n6:
+          ((((fun(g) and dom(g) = suc(lambda)) and (0 in suc(lambda) -> val(g, 0) = a))
+          and (forall gamma: suc(gamma) in suc(lambda)
+          -> val(g, suc(gamma)) = desc{x => T(gamma, val(g, gamma), x)}(c)))
+          and (forall zeta: zeta in suc(lambda) and limite(zeta)
+          -> val(g, zeta) = union(im(restr(g, zeta)))))
+          and (forall gamma: gamma in suc(lambda) -> val(g, gamma) = desc{x => U(gamma, x)}(c))
+        n7: forall gamma: gamma in suc(lambda) -> val(g, gamma) = desc{x => U(gamma, x)}(c)  by part n6
+        n8: forall zeta: zeta in suc(lambda) and limite(zeta) -> val(g, zeta) = union(im(restr(g, zeta)))
+            by part n6
+        n9: fun(g)                                            by part n6
+        n10: dom(g) = suc(lambda)                             by part n6
+        n11: lambda in suc(lambda)                            by prop_pertenece_sucesor(lambda)
+        n12: lambda in suc(lambda) and limite(lambda) -> val(g, lambda) = union(im(restr(g, lambda)))
+            by n8(lambda)
+        n13a: lambda in suc(lambda) and limite(lambda)        by both n11, n2
+        n13: val(g, lambda) = union(im(restr(g, lambda)))     by apply n12, n13a
+        n14: lambda in suc(lambda) -> val(g, lambda) = desc{x => U(lambda, x)}(c)  by n7(lambda)
+        n15: val(g, lambda) = desc{x => U(lambda, x)}(c)      by apply n14, n11
+        n16: desc{x => U(lambda, x)}(c) = union(im(restr(g, lambda)))  by rewrite n15, n13
+        n17: lambda subset suc(lambda)                        by prop_contenido_sucesor(lambda)
+        n18: lambda subset dom(g)                             by rewrite n10, n17
+        n19a: fun(g) and lambda subset dom(g)                 by both n9, n18
+        n19: forall y: y in union(im(restr(g, lambda))) <-> exists beta: beta in lambda
+            and y in val(g, beta)
+            by apply lema_union_de_valores(g, lambda), n19a
+        box b20a: let y
+          n20: y in union(im(restr(g, lambda))) <-> exists beta: beta in lambda and y in val(g, beta)
+              by n19(y)
+          box b21a: assume n21: exists beta: beta in lambda and y in val(g, beta)
+            box b22a: let beta; assume n22: beta in lambda and y in val(g, beta)
+              n23: beta in lambda                             by part n22
+              n24: y in val(g, beta)                          by part n22
+              n25a: beta < lambda                             by apply def <(beta, lambda), n23
+              n25b: beta < suc(lambda)
+                  by apply aux_odn_tr(suc(lambda), beta, lambda), n3, n25a, prop_menor_que_sucesor(lambda)
+              n25: beta in suc(lambda)                        by apply def <(beta, suc(lambda)), n25b
+              n26: beta in suc(lambda) -> val(g, beta) = desc{x => U(beta, x)}(c)  by n7(beta)
+              n27: val(g, beta) = desc{x => U(beta, x)}(c)    by apply n26, n25
+              n28: y in desc{x => U(beta, x)}(c)              by rewrite n27, n24
+              n29: beta in lambda and y in desc{x => U(beta, x)}(c)  by both n23, n28
+              n30: exists beta: beta in lambda and y in desc{x => U(beta, x)}(c)  by witness beta for n29
+            n31: exists beta: beta in lambda and y in desc{x => U(beta, x)}(c)  by obtain n21, b22a
+          box b32a: assume n32: exists beta: beta in lambda and y in desc{x => U(beta, x)}(c)
+            box b33a: let beta; assume n33: beta in lambda and y in desc{x => U(beta, x)}(c)
+              n34: beta in lambda                             by part n33
+              n35: y in desc{x => U(beta, x)}(c)              by part n33
+              n36a: beta < lambda                             by apply def <(beta, lambda), n34
+              n36b: beta < suc(lambda)
+                  by apply aux_odn_tr(suc(lambda), beta, lambda), n3, n36a, prop_menor_que_sucesor(lambda)
+              n36: beta in suc(lambda)                        by apply def <(beta, suc(lambda)), n36b
+              n37: beta in suc(lambda) -> val(g, beta) = desc{x => U(beta, x)}(c)  by n7(beta)
+              n38: val(g, beta) = desc{x => U(beta, x)}(c)    by apply n37, n36
+              n39: y in val(g, beta)                          by rewrite n38, n35
+              n40: beta in lambda and y in val(g, beta)       by both n34, n39
+              n41: exists beta: beta in lambda and y in val(g, beta)  by witness beta for n40
+            n42: exists beta: beta in lambda and y in val(g, beta)  by obtain n32, b33a
+          n43: (exists beta: beta in lambda and y in val(g, beta)) <-> exists beta: beta in lambda
+              and y in desc{x => U(beta, x)}(c)
+              by iff b21a, b32a
+          box b44a: assume n44a: y in union(im(restr(g, lambda)))
+            n44b: exists beta: beta in lambda and y in val(g, beta)  by apply n20, n44a
+            n44c: exists beta: beta in lambda and y in desc{x => U(beta, x)}(c)  by apply n43, n44b
+          box b44b: assume n44d: exists beta: beta in lambda and y in desc{x => U(beta, x)}(c)
+            n44e: exists beta: beta in lambda and y in val(g, beta)  by apply n43, n44d
+            n44f: y in union(im(restr(g, lambda)))            by apply n20, n44e
+          n44: y in union(im(restr(g, lambda))) <-> exists beta: beta in lambda
+              and y in desc{x => U(beta, x)}(c)
+              by iff b44a, b44b
+          n45: y in desc{x => U(lambda, x)}(c) <-> exists beta: beta in lambda
+              and y in desc{x => U(beta, x)}(c)
+              by rewrite n16, n44
+        n46: forall y: y in desc{x => U(lambda, x)}(c) <-> exists beta: beta in lambda
+            and y in desc{x => U(beta, x)}(c)
+            by intro b20a
+      n47: forall y: y in desc{x => U(lambda, x)}(c) <-> exists beta: beta in lambda
+          and y in desc{x => U(beta, x)}(c)
+          by obtain n5, b6a
+    n48: (forall beta: ordinal(beta) -> exists f:
+        ((((fun(f) and dom(f) = suc(beta)) and (0 in suc(beta) -> val(f, 0) = a))
+        and (forall gamma: suc(gamma) in suc(beta)
+        -> val(f, suc(gamma)) = desc{x => T(gamma, val(f, gamma), x)}(c)))
+        and (forall zeta: zeta in suc(beta) and limite(zeta) -> val(f, zeta) = union(im(restr(f, zeta)))))
+        and desc{x => U(beta, x)}(c) = val(f, beta)) and limite(lambda) -> forall y:
+        y in desc{x => U(lambda, x)}(c) <-> exists beta: beta in lambda and y in desc{x => U(beta, x)}(c)
+        by intro b1b
+qed by intro b1a

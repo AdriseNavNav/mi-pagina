@@ -1,0 +1,54 @@
+# lema:csb-punto-fijo
+# Lema
+theorem lema_csb_punto_fijo: forall g, B, A, f: app(g, B, A) -> exists C: C subset A
+    and dif(A, C) = imagen(g, dif(B, imagen(f, C)))
+proof
+  box b1a: let g, B, A, f
+    box b1b: assume n1: app(g, B, A)
+      n2: (fun(g) and dom(g) = B) and im(g) subset A          by apply def app(g, B, A), n1
+      n3: im(g) subset A                                      by part n2
+      n4: exists H: app(H, power(A), power(A))
+          and (forall X: X in power(A) -> val(H, X) = dif(A, imagen(g, dif(B, imagen(f, X)))))
+          by lema_csb_operador(A, g, B, f)
+      box b5a: let H; assume n5: app(H, power(A), power(A))
+          and (forall X: X in power(A) -> val(H, X) = dif(A, imagen(g, dif(B, imagen(f, X)))))
+        n6: app(H, power(A), power(A))                        by part n5
+        n7: forall X: X in power(A) -> val(H, X) = dif(A, imagen(g, dif(B, imagen(f, X))))  by part n5
+        box b8a: let X, Y
+          box b8b: assume n8: X subset Y and Y subset A
+            n9a: X subset Y                                   by part n8
+            n9b: (forall X': X' in power(A) -> val(H, X') = dif(A, imagen(g, dif(B, imagen(f, X')))))
+                and X subset Y
+                by both n7, n9a
+            n9c: Y subset A                                   by part n8
+            n9d: ((forall X': X' in power(A) -> val(H, X') = dif(A, imagen(g, dif(B, imagen(f, X')))))
+                and X subset Y) and Y subset A
+                by both n9b, n9c
+            n9: val(H, X) subset val(H, Y)                    by apply lema_csb_monotona(A, H, g, B, f, X, Y), n9d
+          n10: X subset Y and Y subset A -> val(H, X) subset val(H, Y)  by intro b8b
+        n11: forall X, Y: X subset Y and Y subset A -> val(H, X) subset val(H, Y)  by intro b8a
+        n12a: app(H, power(A), power(A))
+            and (forall X, Y: X subset Y and Y subset A -> val(H, X) subset val(H, Y))
+            by both n6, n11
+        n12: exists C: C subset A and val(H, C) = C           by apply lem_knaster_tarski(H, A), n12a
+        box b13a: let C; assume n13: C subset A and val(H, C) = C
+          n14: C subset A                                     by part n13
+          n15: val(H, C) = C                                  by part n13
+          n16: C in power(A)                                  by apply prop_potencia_elementos(A, C), n14
+          n17: C in power(A) -> val(H, C) = dif(A, imagen(g, dif(B, imagen(f, C))))  by n7(C)
+          n18: val(H, C) = dif(A, imagen(g, dif(B, imagen(f, C))))  by apply n17, n16
+          n19: C = dif(A, imagen(g, dif(B, imagen(f, C))))    by rewrite n15, n18
+          n20: imagen(g, dif(B, imagen(f, C))) subset im(g)
+              by lema_imagen_conjunto_contenida(g, dif(B, imagen(f, C)))
+          n21a: imagen(g, dif(B, imagen(f, C))) subset im(g) and im(g) subset A  by both n20, n3
+          n21: imagen(g, dif(B, imagen(f, C))) subset A
+              by apply prop_inclusion_transitiva(imagen(g, dif(B, imagen(f, C))), im(g), A), n21a
+          n22: dif(A, dif(A, imagen(g, dif(B, imagen(f, C))))) = imagen(g, dif(B, imagen(f, C)))
+              by apply lema_complemento_complemento(imagen(g, dif(B, imagen(f, C))), A), n21
+          n23: dif(A, C) = imagen(g, dif(B, imagen(f, C)))    by rewrite n19, n22
+          n24: C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C)))  by both n14, n23
+          n25: exists C: C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C)))  by witness C for n24
+        n26: exists C: C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C)))  by obtain n12, b13a
+      n27: exists C: C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C)))  by obtain n4, b5a
+    n28: app(g, B, A) -> exists C: C subset A and dif(A, C) = imagen(g, dif(B, imagen(f, C)))  by intro b1b
+qed by intro b1a

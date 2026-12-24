@@ -1,0 +1,147 @@
+# lema:polinomio-horner-sucesor
+# Lema
+theorem lema_polinomio_horner_sucesor: forall A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+    uno_P, p, m:
+    ((anillo(A, mas_A, por_A, cero_A, uno_A)
+    and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+    and m in omega
+    -> val(val(mas_P,
+    tuple(monomio(A, cero_A, val(p, 0), 0),
+    val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), suc(m)) = val(p, suc(m))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P, uno_P, p, m
+    box b1b: assume n1:
+        ((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and m in omega
+      n2: 0 in omega                                          by prop_cero_en_omega
+      n3a: m in omega                                         by part n1
+      n3: suc(m) in omega                                     by apply prop_sucesor_en_omega(m), n3a
+      n4a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)  by part n1
+      n4b: p in P                                             by part n1
+      n4c: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A) and p in P
+          by both n4a, n4b
+      n4d: app(p, omega, A)
+          by apply lema_polinomio_sucesion(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A,
+              p), n4c
+      n4e: app(p, omega, A) and 0 in omega                    by both n4d, n2
+      n4: val(p, 0) in A                                      by apply prop_aplicacion_valor(p, omega, A, 0), n4e
+      n5a: anillo(A, mas_A, por_A, cero_A, uno_A)             by part n1
+      n5b: ((((((grupo(A, mas_A, cero_A) and app(por_A, prod(A, A), A)) and uno_A in A)
+          and uno_A != cero_A)
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(val(por_A, tuple(x, y)), z)) = val(por_A,
+          tuple(x, val(por_A, tuple(y, z))))))
+          and (forall x, y: x in A and y in A -> val(por_A, tuple(x, y)) = val(por_A, tuple(y, x))))
+          and (forall x: x in A -> val(por_A, tuple(x, uno_A)) = x))
+          and (forall x, y, z: (x in A and y in A) and z in A
+          -> val(por_A, tuple(x, val(mas_A, tuple(y, z)))) = val(mas_A,
+          tuple(val(por_A, tuple(x, y)), val(por_A, tuple(x, z)))))
+          by apply def anillo(A, mas_A, por_A, cero_A, uno_A), n5a
+      n5: uno_A in A                                          by part n5b
+      n6a: grupo(A, mas_A, cero_A)                            by part n5b
+      n6b: grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by both n6a, n4a
+      n6c: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A
+          by both n6b, n5
+      n6d: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and uno_A in A)
+          and 1 in omega
+          by both n6c, prop_uno_en_omega
+      n6e: monomio(A, cero_A, uno_A, 1) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              uno_A, 1), n6d
+      n6f: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, uno_A, 1) in P
+          by both n4a, n6e
+      n6g: desplazada(p) in P
+          by apply lema_polinomio_desplazado_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, p), n4c
+      n6h: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, uno_A, 1) in P) and desplazada(p) in P
+          by both n6f, n6g
+      n6: val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))) in P
+          by apply lema_polinomio_producto_en(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, monomio(A, cero_A, uno_A, 1), desplazada(p)), n6h
+      n7a: (grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and val(p, 0) in A
+          by both n6b, n4
+      n7b: ((grupo(A, mas_A, cero_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+          and val(p, 0) in A) and 0 in omega
+          by both n7a, n2
+      n7: monomio(A, cero_A, val(p, 0), 0) in P
+          by apply lema_monomio_polinomio(A, mas_A, cero_A, P, mas_P, por_P, cero_P, uno_P, por_A, uno_A,
+              val(p, 0), 0), n7b
+      n8a: polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, val(p, 0), 0) in P
+          by both n4a, n7
+      n8b: (polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, val(p, 0), 0) in P)
+          and val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))) in P
+          by both n8a, n6
+      n8c: ((polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          and monomio(A, cero_A, val(p, 0), 0) in P)
+          and val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))) in P) and suc(m) in omega
+          by both n8b, n3
+      n8: val(val(mas_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), suc(m)) = val(mas_A,
+          tuple(val(monomio(A, cero_A, val(p, 0), 0), suc(m)),
+          val(val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))), suc(m))))
+          by apply prop_polinomio_suma_valor(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A,
+              uno_A, monomio(A, cero_A, val(p, 0), 0),
+              val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))), suc(m)), n8c
+      n9a: 0 <= m                                             by apply aux_nat_cero(m), n3a
+      n9b: 0 < suc(m)                                         by apply aux_nat_tr_md(suc(m), 0, m), n3, n9a, prop_menor_que_sucesor(m)
+      n9: suc(m) != 0                                         by apply aux_nat_en(suc(m), 0), n3, n9b
+      n10a: grupo(A, mas_A, cero_A) and val(p, 0) in A        by both n6a, n4
+      n10b: (grupo(A, mas_A, cero_A) and val(p, 0) in A) and suc(m) in omega  by both n10a, n3
+      n10c: ((grupo(A, mas_A, cero_A) and val(p, 0) in A) and suc(m) in omega) and suc(m) != 0
+          by both n10b, n9
+      n10: val(monomio(A, cero_A, val(p, 0), 0), suc(m)) = cero_A
+          by apply prop_monomio_otro(A, mas_A, cero_A, val(p, 0), suc(m), 0), n10c
+      n11a: anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)
+          by part n1
+      n11b: (anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+          and desplazada(p) in P
+          by both n11a, n6g
+      n11c: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+          and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A))
+          and desplazada(p) in P) and m in omega
+          by both n11b, n3a
+      n11: val(val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))),
+          suc(m)) = val(desplazada(p), m)
+          by apply lema_indeterminada_por_sucesor(A, mas_A, por_A, cero_A, uno_A, P, mas_P, por_P, cero_P,
+              uno_P, desplazada(p), m), n11c
+      n12a: app(p, omega, A) and m in omega                   by both n4d, n3a
+      n12: val(desplazada(p), m) = val(p, suc(m))             by apply prop_desplazada_valor(p, A, m), n12a
+      n13a: app(p, omega, A) and suc(m) in omega              by both n4d, n3
+      n13b: val(p, suc(m)) in A                               by apply prop_aplicacion_valor(p, omega, A, suc(m)), n13a
+      n13c: val(mas_A, tuple(cero_A, val(p, suc(m)))) = val(p, suc(m))
+          by apply aux_gr_ni(A, mas_A, cero_A, val(p, suc(m))), n6a, n13b
+      n13d: val(mas_A, tuple(cero_A, val(desplazada(p), m))) = val(p, suc(m))  by rewrite n12, n13c
+      n13e: val(mas_A,
+          tuple(cero_A,
+          val(val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))), suc(m)))) = val(p, suc(m))
+          by rewrite n11, n13d
+      n13f: val(mas_A,
+          tuple(val(monomio(A, cero_A, val(p, 0), 0), suc(m)),
+          val(val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))), suc(m)))) = val(p, suc(m))
+          by rewrite n10, n13e
+      n13: val(val(mas_P,
+          tuple(monomio(A, cero_A, val(p, 0), 0),
+          val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), suc(m)) = val(p, suc(m))
+          by rewrite n8, n13f
+    n14: ((anillo(A, mas_A, por_A, cero_A, uno_A)
+        and polinomios(P, mas_P, por_P, cero_P, uno_P, A, mas_A, por_A, cero_A, uno_A)) and p in P)
+        and m in omega
+        -> val(val(mas_P,
+        tuple(monomio(A, cero_A, val(p, 0), 0),
+        val(por_P, tuple(monomio(A, cero_A, uno_A, 1), desplazada(p))))), suc(m)) = val(p, suc(m))
+        by intro b1b
+qed by intro b1a

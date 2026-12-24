@@ -1,0 +1,67 @@
+# lema:orden-inducido-conexo
+# Lema
+theorem lema_orden_inducido_conexo: forall g, B, A, R: (app(g, B, A) and iny(g)) and conexa(R, A)
+    -> conexa(ord_ind(R, g, B), B)
+proof
+  box b1a: let g, B, A, R
+    box b1b: assume n1: (app(g, B, A) and iny(g)) and conexa(R, A)
+      n2: app(g, B, A)                                        by part n1
+      n3: iny(g)                                              by part n1
+      n4: conexa(R, A)                                        by part n1
+      n5: forall a, b: a in A and b in A -> (tuple(a, b) in R or a = b) or tuple(b, a) in R
+          by apply def conexa(R, A), n4
+      box b6a: let x, y
+        box b6b: assume n6: x in B and y in B
+          n7: x in B                                          by part n6
+          n8: y in B                                          by part n6
+          n9a: app(g, B, A) and x in B                        by both n2, n7
+          n9: val(g, x) in A                                  by apply prop_aplicacion_valor(g, B, A, x), n9a
+          n10a: app(g, B, A) and y in B                       by both n2, n8
+          n10: val(g, y) in A                                 by apply prop_aplicacion_valor(g, B, A, y), n10a
+          n11: val(g, x) in A and val(g, y) in A
+              -> (tuple(val(g, x), val(g, y)) in R or val(g, x) = val(g, y))
+              or tuple(val(g, y), val(g, x)) in R
+              by n5(val(g, x), val(g, y))
+          n12: (((app(g, B, A) and iny(g)) and x in B) and y in B) and val(g, x) = val(g, y) -> x = y
+              by lema_inyectiva_cancela(g, B, A, x, y)
+          n13: tuple(x, y) in ord_ind(R, g, B) <-> (x in B and y in B) and tuple(val(g, x), val(g, y)) in R
+              by prop_orden_inducido_par(x, y, R, g, B)
+          n14: tuple(y, x) in ord_ind(R, g, B) <-> (y in B and x in B) and tuple(val(g, y), val(g, x)) in R
+              by prop_orden_inducido_par(y, x, R, g, B)
+          n15a: val(g, x) in A and val(g, y) in A             by both n9, n10
+          n15b: (tuple(val(g, x), val(g, y)) in R or val(g, x) = val(g, y))
+              or tuple(val(g, y), val(g, x)) in R
+              by apply n11, n15a
+          box b15a: assume n15c: tuple(val(g, x), val(g, y)) in R
+            n15d: (x in B and y in B) and tuple(val(g, x), val(g, y)) in R  by both n6, n15c
+            n15e: tuple(x, y) in ord_ind(R, g, B)             by apply n13, n15d
+            n15f: tuple(x, y) in ord_ind(R, g, B) or x = y    by either n15e
+            n15g: (tuple(x, y) in ord_ind(R, g, B) or x = y) or tuple(y, x) in ord_ind(R, g, B)
+                by either n15f
+          box b15b: assume n15h: val(g, x) = val(g, y)
+            n15i: app(g, B, A) and iny(g)                     by part n1
+            n15j: (app(g, B, A) and iny(g)) and x in B        by both n15i, n7
+            n15k: ((app(g, B, A) and iny(g)) and x in B) and y in B  by both n15j, n8
+            n15l: (((app(g, B, A) and iny(g)) and x in B) and y in B) and val(g, x) = val(g, y)
+                by both n15k, n15h
+            n15m: x = y                                       by apply n12, n15l
+            n15n: tuple(x, y) in ord_ind(R, g, B) or x = y    by either n15m
+            n15o: (tuple(x, y) in ord_ind(R, g, B) or x = y) or tuple(y, x) in ord_ind(R, g, B)
+                by either n15n
+          box b15c: assume n15p: tuple(val(g, y), val(g, x)) in R
+            n15q: y in B and x in B                           by both n8, n7
+            n15r: (y in B and x in B) and tuple(val(g, y), val(g, x)) in R  by both n15q, n15p
+            n15s: tuple(y, x) in ord_ind(R, g, B)             by apply n14, n15r
+            n15t: (tuple(x, y) in ord_ind(R, g, B) or x = y) or tuple(y, x) in ord_ind(R, g, B)
+                by either n15s
+          n15: (tuple(x, y) in ord_ind(R, g, B) or x = y) or tuple(y, x) in ord_ind(R, g, B)
+              by cases n15b, b15a, b15b, b15c
+        n16: x in B and y in B -> (tuple(x, y) in ord_ind(R, g, B) or x = y)
+            or tuple(y, x) in ord_ind(R, g, B)
+            by intro b6b
+      n17: forall x, y: x in B and y in B -> (tuple(x, y) in ord_ind(R, g, B) or x = y)
+          or tuple(y, x) in ord_ind(R, g, B)
+          by intro b6a
+      n18: conexa(ord_ind(R, g, B), B)                        by apply def conexa(ord_ind(R, g, B), B), n17
+    n19: (app(g, B, A) and iny(g)) and conexa(R, A) -> conexa(ord_ind(R, g, B), B)  by intro b1b
+qed by intro b1a

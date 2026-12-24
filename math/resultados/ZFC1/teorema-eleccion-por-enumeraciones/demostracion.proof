@@ -1,0 +1,52 @@
+# teo:eleccion-por-enumeraciones
+# Teorema
+theorem teo_eleccion_por_enumeraciones:
+    (forall A: exists alpha, h: ((ordinal(alpha) and fun(h)) and dom(h) = alpha) and A subset im(h))
+    -> forall x: not empty in x -> exists f: fun(f)
+    and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+proof
+  box b1a: assume n1: forall A: exists alpha, h: ((ordinal(alpha) and fun(h)) and dom(h) = alpha)
+      and A subset im(h)
+    box b2a: let A
+      n2: exists alpha, h: ((ordinal(alpha) and fun(h)) and dom(h) = alpha) and A subset im(h)  by n1(A)
+      box b3a: let alpha, h; assume n3: ((ordinal(alpha) and fun(h)) and dom(h) = alpha) and A subset im(h)
+        n4: ordinal(alpha)                                    by part n3
+        n5a: fun(h)                                           by part n3
+        n5b: dom(h) = alpha                                   by part n3
+        n5: fun(h) and dom(h) = alpha                         by both n5a, n5b
+        n6: A subset im(h)                                    by part n3
+        n7: app(h, alpha, im(h))                              by apply lema_funcion_sobre_imagen(h, alpha), n5
+        n8: im(h) = im(h)                                     by refl
+        n9: app(h, alpha, im(h)) and im(h) = im(h)            by both n7, n8
+        n10: sobre(h, alpha, im(h))                           by apply def sobre(h, alpha, im(h)), n9
+        n11: dominado(alpha, alpha)                           by prop_dominacion_reflexiva(alpha)
+        n12a: ordinal(alpha) and dominado(alpha, alpha)       by both n4, n11
+        n12: (ordinal(alpha) and dominado(alpha, alpha)) and sobre(h, alpha, im(h))  by both n12a, n10
+        n13: dominado(im(h), alpha)
+            by apply prop_sobreyeccion_ordinal_dominado(alpha, alpha, h, im(h)), n12
+        n14: dominado(A, im(h))                               by apply prop_inclusion_dominacion(A, im(h)), n6
+        n15: dominado(A, im(h)) and dominado(im(h), alpha)    by both n14, n13
+        n16: dominado(A, alpha)                               by apply prop_dominacion_transitiva(A, im(h), alpha), n15
+        n17: ordinal(alpha) and dominado(A, alpha)            by both n4, n16
+        n18: exists R: buen_orden(R, A)                       by apply lema_buen_orden_por_dominacion(alpha, A), n17
+      n19: exists R: buen_orden(R, A)                         by obtain n2, b3a
+    n20: forall A: exists R: buen_orden(R, A)                 by intro b2a
+    n21: forall x: not empty in x -> exists f: elec(f, x)     by apply prop_buen_orden_implica_eleccion, n20
+    box b22a: let x
+      box b22b: assume n22: not empty in x
+        n23: not empty in x -> exists f: elec(f, x)           by n21(x)
+        n24: exists f: elec(f, x)                             by apply n23, n22
+        box b25a: let f; assume n25: elec(f, x)
+          n26: fun(f) and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+              by apply prop_eleccion_da_debil(f, x), n25
+          n27: exists f: fun(f) and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+              by witness f for n26
+        n28: exists f: fun(f) and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+            by obtain n24, b25a
+      n29: not empty in x -> exists f: fun(f)
+          and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+          by intro b22b
+    n30: forall x: not empty in x -> exists f: fun(f)
+        and (forall y: y in x -> exists z: z in y and tuple(y, z) in f)
+        by intro b22a
+qed by intro b1a

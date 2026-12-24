@@ -1,0 +1,133 @@
+# lema:producto-sucesiones-un-termino
+# Lema
+theorem lema_producto_sucesiones_un_termino: forall A, mas_A, por_A, cero_A, uno_A, p, q, m, n:
+    (((((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+    and m in omega) and n in omega) and m <= n)
+    and (forall i: i in omega -> i <= n and i != m
+    -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A)
+    -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = val(por_A, tuple(val(p, m), val(q, n - m)))
+proof
+  box b1a: let A, mas_A, por_A, cero_A, uno_A, p, q, m, n
+    box b1b: assume n1:
+        (((((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+        and m in omega) and n in omega) and m <= n)
+        and (forall i: i in omega -> i <= n and i != m
+        -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A)
+      n2a: app(p, omega, A)                                   by part n1
+      n2b: app(q, omega, A)                                   by part n1
+      n2: app(p, omega, A) and app(q, omega, A)               by both n2a, n2b
+      n3: m in omega                                          by part n1
+      n4: n in omega                                          by part n1
+      n5: m <= n                                              by part n1
+      n6: forall i: i in omega -> i <= n and i != m -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A
+          by part n1
+      n7a: (anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A)  by part n1
+      n7: app(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A)
+          by apply lema_producto_sucesiones_termino_aplicacion(A, mas_A, por_A, cero_A, uno_A, p, q, n), n7a
+      box b8a: let i
+        box b8b: assume n8: i in omega and (i < suc(n) and i != m)
+          n9: i in omega                                      by part n8
+          n10: i < suc(n)                                     by part n8
+          n11: i <= n                                         by apply aux_ord_msuc(i, n), n10
+          n12: i in omega -> i <= n and i != m -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A
+              by n6(i)
+          n13a: i != m                                        by part n8
+          n13b: i <= n and i != m                             by both n11, n13a
+          n13: val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A  by apply n12, n9, n13b
+          n14a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+              and i in omega
+              by both n7a, n9
+          n14: val(sep{v => exists i', y: v = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = val(por_A,
+              tuple(val(p, i), val(q, n - i)))
+              by apply lema_producto_sucesiones_termino_valor(A, mas_A, por_A, cero_A, uno_A, p, q, i, n),
+                  n14a
+          n15: val(sep{v => exists i', y: v = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+              by rewrite n13, n14
+        n16: i in omega and (i < suc(n) and i != m)
+            -> val(sep{v => exists i', y: v = tuple(i', y)
+            and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+            by intro b8b
+        box b17a: assume n17a: i in omega
+          box b17b: assume n17b: i < suc(n) and i != m
+            n17c: i in omega and (i < suc(n) and i != m)      by both n17a, n17b
+            n17d: val(sep{v => exists i', y: v = tuple(i', y)
+                and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+                by apply n16, n17c
+          n17e: i < suc(n) and i != m
+              -> val(sep{v => exists i', y: v = tuple(i', y)
+              and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+              by intro b17b
+        n17: i in omega -> i < suc(n) and i != m
+            -> val(sep{v => exists i', y: v = tuple(i', y)
+            and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+            by intro b17a
+      n18: forall i: i in omega -> i < suc(n) and i != m
+          -> val(sep{v => exists i', y: v = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A
+          by intro b8a
+      n19a: suc(n) in omega                                   by apply prop_sucesor_en_omega(n), n4
+      n19: m < suc(n)                                         by apply aux_nat_tr_md(suc(n), m, n), n19a, n5, prop_menor_que_sucesor(n)
+      n20: suc(n) in omega                                    by n19a
+      n21a: anillo(A, mas_A, por_A, cero_A, uno_A)            by part n1
+      n21b: grupo(A, mas_A, cero_A)                           by apply prop_anillo_grupo(A, mas_A, por_A, cero_A, uno_A), n21a
+      n21c: grupo(A, mas_A, cero_A)
+          and app(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A)
+          by both n21b, n7
+      n21d: (grupo(A, mas_A, cero_A)
+          and app(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), omega, A)) and m in omega
+          by both n21c, n3
+      n21e: m < suc(n)
+          and (forall i: i in omega -> i < suc(n) and i != m
+          -> val(sep{v => exists i', y: v = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A)
+          by both n19, n18
+      n21f: forall n': n' in omega -> m < n'
+          and (forall i: i in omega -> i < n' and i != m
+          -> val(sep{v => exists i', y: v = tuple(i', y)
+          and y = val(por_A, tuple(val(p, i'), val(q, n - i')))}(prod(omega, A)), i) = cero_A)
+          -> suma_fin(A, mas_A, cero_A,
+          sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)),
+          n') = val(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), m)
+          by apply lema_suma_finita_un_termino(A, mas_A, cero_A,
+              sep{v => exists i, y: v = tuple(i, y)
+              and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), m), n21d
+      n21: suma_fin(A, mas_A, cero_A,
+          sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)),
+          suc(n)) = val(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), m)
+          by apply n21f(suc(n)), n19a, n21e
+      n22a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+          and m in omega
+          by part n1
+      n22: val(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), m) = val(por_A,
+          tuple(val(p, m), val(q, n - m)))
+          by apply lema_producto_sucesiones_termino_valor(A, mas_A, por_A, cero_A, uno_A, p, q, m, n), n22a
+      n23a: ((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+          and n in omega
+          by both n7a, n4
+      n23: val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = suma_fin(A, mas_A, cero_A,
+          sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), suc(n))
+          by apply prop_producto_sucesiones_valor(A, mas_A, por_A, cero_A, uno_A, p, q, n), n23a
+      n24a: val(prod_suc(A, mas_A, por_A, cero_A, p, q),
+          n) = val(sep{v => exists i, y: v = tuple(i, y)
+          and y = val(por_A, tuple(val(p, i), val(q, n - i)))}(prod(omega, A)), m)
+          by rewrite n23, n21
+      n24: val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = val(por_A, tuple(val(p, m), val(q, n - m)))
+          by rewrite n22, n24a
+    n25: (((((anillo(A, mas_A, por_A, cero_A, uno_A) and app(p, omega, A)) and app(q, omega, A))
+        and m in omega) and n in omega) and m <= n)
+        and (forall i: i in omega -> i <= n and i != m
+        -> val(por_A, tuple(val(p, i), val(q, n - i))) = cero_A)
+        -> val(prod_suc(A, mas_A, por_A, cero_A, p, q), n) = val(por_A, tuple(val(p, m), val(q, n - m)))
+        by intro b1b
+qed by intro b1a

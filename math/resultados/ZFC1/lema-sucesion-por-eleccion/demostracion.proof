@@ -1,0 +1,184 @@
+# lema:sucesion-por-eleccion
+# Lema
+theorem lema_sucesion_por_eleccion: forall A, R, c:
+    (A != empty and (forall a: a in A -> exists b: b in A and tuple(a, b) in R))
+    and elec(c, dif(power(A), pair(empty, empty))) -> exists f: app(f, omega, A)
+    and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+proof
+  box b1a: let A, R, c
+    box b1b: assume n1: (A != empty and (forall a: a in A -> exists b: b in A and tuple(a, b) in R))
+        and elec(c, dif(power(A), pair(empty, empty)))
+      n2: A != empty                                          by part n1
+      n3: forall a: a in A -> exists b: b in A and tuple(a, b) in R  by part n1
+      n4: elec(c, dif(power(A), pair(empty, empty)))          by part n1
+      box b5a: let u
+        box b5b: assume n5: u in A
+          n6: u in A -> exists b: b in A and tuple(u, b) in R  by n3(u)
+          n7: exists b: b in A and tuple(u, b) in R           by apply n6, n5
+          box b8a: let b; assume n8: b in A and tuple(u, b) in R
+            n9: b in sep{y => tuple(u, y) in R}(A) <-> b in A and tuple(u, b) in R
+                by prop_separacion_elementos{x => tuple(u, x) in R}(A, b)
+            n10: b in sep{y => tuple(u, y) in R}(A)           by apply n9, n8
+            n11: exists z: z in sep{y => tuple(u, y) in R}(A)  by witness b for n10
+            n12: sep{y => tuple(u, y) in R}(A) != empty
+                by apply prop_no_vacio(sep{y => tuple(u, y) in R}(A)), n11
+          n13: sep{y => tuple(u, y) in R}(A) != empty         by obtain n7, b8a
+          n14: sep{y => tuple(u, y) in R}(A) subset A
+              by lema_separacion_contenida{x, y => tuple(u, x) in R}(A)
+          n15a: elec(c, dif(power(A), pair(empty, empty))) and sep{y => tuple(u, y) in R}(A) subset A
+              by both n4, n14
+          n15b: (elec(c, dif(power(A), pair(empty, empty))) and sep{y => tuple(u, y) in R}(A) subset A)
+              and sep{y => tuple(u, y) in R}(A) != empty
+              by both n15a, n13
+          n15: val(c, sep{y => tuple(u, y) in R}(A)) in sep{y => tuple(u, y) in R}(A)
+              by apply lema_eleccion_partes(c, A, sep{y => tuple(u, y) in R}(A)), n15b
+          n16: val(c, sep{y => tuple(u, y) in R}(A)) in sep{y => tuple(u, y) in R}(A)
+              <-> val(c, sep{y => tuple(u, y) in R}(A)) in A
+              and tuple(u, val(c, sep{y => tuple(u, y) in R}(A))) in R
+              by prop_separacion_elementos{x => tuple(u, x) in R}(A, val(c, sep{y => tuple(u, y) in R}(A)))
+          n17: val(c, sep{y => tuple(u, y) in R}(A)) in A
+              and tuple(u, val(c, sep{y => tuple(u, y) in R}(A))) in R
+              by apply n16, n15
+        n18: u in A -> val(c, sep{y => tuple(u, y) in R}(A)) in A
+            and tuple(u, val(c, sep{y => tuple(u, y) in R}(A))) in R
+            by intro b5b
+      n19: forall a: a in A -> val(c, sep{x => tuple(a, x) in R}(A)) in A
+          and tuple(a, val(c, sep{x => tuple(a, x) in R}(A))) in R
+          by intro b5a
+      box b20a: let a
+        box b20b: assume n20: a in A
+          n21: a in A -> val(c, sep{y => tuple(a, y) in R}(A)) in A
+              and tuple(a, val(c, sep{y => tuple(a, y) in R}(A))) in R
+              by n19(a)
+          n22a: val(c, sep{y => tuple(a, y) in R}(A)) in A
+              and tuple(a, val(c, sep{y => tuple(a, y) in R}(A))) in R
+              by apply n21, n20
+          n22: val(c, sep{y => tuple(a, y) in R}(A)) in A     by part n22a
+        n23: a in A -> val(c, sep{y => tuple(a, y) in R}(A)) in A  by intro b20b
+      n24: forall a: a in A -> val(c, sep{x => tuple(a, x) in R}(A)) in A  by intro b20a
+      box b25a: assume n25a: forall a: a in A -> val(c, sep{x => tuple(a, x) in R}(A)) in A
+        box b25b: let x
+          n25b: x in A -> desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A) in A
+              by rewrite aux_desc_termino(A, val(c, sep{x' => tuple(x, x') in R}(A))), n25a(x)
+        n25c: forall x: x in A -> desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A) in A
+            by intro b25b
+        n25d: exists! f: app(f, A, A)
+            and (forall x: x in A
+            -> val(f, x) = desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A))
+            by apply lema_funcion_explicita{x, y => y = val(c, sep{x' => tuple(x, x') in R}(A))}(A, A, A),
+                n25c
+        box b25c: let g; assume n25e:
+            (app(g, A, A)
+            and (forall x: x in A
+            -> val(g, x) = desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A)))
+            and (forall y: app(y, A, A)
+            and (forall x: x in A
+            -> val(y, x) = desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A)) -> y = g)
+          n25f: app(g, A, A)                                  by part n25e
+          n25g: forall x: x in A
+              -> val(g, x) = desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A)
+              by part n25e
+          box b25d: let a
+            n25h: a in A -> val(g, a) = val(c, sep{y => tuple(a, y) in R}(A))
+                by rewrite aux_desc_termino(A, val(c, sep{y => tuple(a, y) in R}(A))), n25g(a)
+          n25i: forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A))  by intro b25d
+          n25j: app(g, A, A) and (forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A)))
+              by both n25f, n25i
+          n25k: forall y: app(y, A, A)
+              and (forall x: x in A
+              -> val(y, x) = desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A)) -> y = g
+              by part n25e
+          box b25e: let w
+            box b25f: assume n25l: app(w, A, A)
+                and (forall a: a in A -> val(w, a) = val(c, sep{x => tuple(a, x) in R}(A)))
+              n25m: app(w, A, A)                              by part n25l
+              n25n: forall a: a in A -> val(w, a) = val(c, sep{x => tuple(a, x) in R}(A))  by part n25l
+              box b25g: let x
+                n25o: x in A -> val(w, x) = desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A)
+                    by rewrite aux_desc_termino(A, val(c, sep{x' => tuple(x, x') in R}(A))), n25n(x)
+              n25p: forall x: x in A
+                  -> val(w, x) = desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A)
+                  by intro b25g
+              n25q: app(w, A, A)
+                  and (forall x: x in A
+                  -> val(w, x) = desc{x' => x' = val(c, sep{x'' => tuple(x, x'') in R}(A))}(A))
+                  by both n25m, n25p
+              n25r: w = g                                     by apply n25k(w), n25q
+            n25s: app(w, A, A) and (forall a: a in A -> val(w, a) = val(c, sep{x => tuple(a, x) in R}(A)))
+                -> w = g
+                by intro b25f
+          n25t: forall w: app(w, A, A)
+              and (forall a: a in A -> val(w, a) = val(c, sep{x => tuple(a, x) in R}(A))) -> w = g
+              by intro b25e
+          n25u: (app(g, A, A) and (forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A))))
+              and (forall w: app(w, A, A)
+              and (forall a: a in A -> val(w, a) = val(c, sep{x => tuple(a, x) in R}(A))) -> w = g)
+              by both n25j, n25t
+          n25v: exists! g: app(g, A, A)
+              and (forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A)))
+              by witness g for n25u
+        n25w: exists! g: app(g, A, A)
+            and (forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A)))
+            by obtain n25d, b25c
+      n25x: (forall a: a in A -> val(c, sep{x => tuple(a, x) in R}(A)) in A) -> exists! g: app(g, A, A)
+          and (forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A)))
+          by intro b25a
+      n25: exists! g: app(g, A, A)
+          and (forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A)))
+          by apply n25x, n24
+      n26: exists z: z in A                                   by apply prop_no_vacio(A), n2
+      box b27a: let g; assume n27:
+          (app(g, A, A) and (forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A))))
+          and (forall w: app(w, A, A)
+          and (forall a: a in A -> val(w, a) = val(c, sep{x => tuple(a, x) in R}(A))) -> w = g)
+        n28: app(g, A, A)                                     by part n27
+        n29: forall a: a in A -> val(g, a) = val(c, sep{x => tuple(a, x) in R}(A))  by part n27
+        box b30a: let d; assume n30: d in A
+          n31a: d in A and app(g, A, A)                       by both n30, n28
+          n31: exists! f: (app(f, omega, A) and val(f, 0) = d)
+              and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n)))
+              by apply teo_recursion(d, A, g), n31a
+          box b32a: let f; assume n32:
+              ((app(f, omega, A) and val(f, 0) = d)
+              and (forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))))
+              and (forall w: (app(w, omega, A) and val(w, 0) = d)
+              and (forall n: n in omega -> val(w, suc(n)) = val(g, val(w, n))) -> w = f)
+            n33: app(f, omega, A)                             by part n32
+            n34: forall n: n in omega -> val(f, suc(n)) = val(g, val(f, n))  by part n32
+            box b35a: let n
+              box b35b: assume n35: n in omega
+                n36a: app(f, omega, A) and n in omega         by both n33, n35
+                n36: val(f, n) in A                           by apply prop_aplicacion_valor(f, omega, A, n), n36a
+                n37: n in omega -> val(f, suc(n)) = val(g, val(f, n))  by n34(n)
+                n38: val(f, suc(n)) = val(g, val(f, n))       by apply n37, n35
+                n39: val(f, n) in A -> val(g, val(f, n)) = val(c, sep{x => tuple(val(f, n), x) in R}(A))
+                    by n29(val(f, n))
+                n40: val(g, val(f, n)) = val(c, sep{x => tuple(val(f, n), x) in R}(A))  by apply n39, n36
+                n41: val(f, n) in A -> val(c, sep{x => tuple(val(f, n), x) in R}(A)) in A
+                    and tuple(val(f, n), val(c, sep{x => tuple(val(f, n), x) in R}(A))) in R
+                    by n19(val(f, n))
+                n42a: val(c, sep{x => tuple(val(f, n), x) in R}(A)) in A
+                    and tuple(val(f, n), val(c, sep{x => tuple(val(f, n), x) in R}(A))) in R
+                    by apply n41, n36
+                n42: tuple(val(f, n), val(c, sep{x => tuple(val(f, n), x) in R}(A))) in R  by part n42a
+                n43a: tuple(val(f, n), val(g, val(f, n))) in R  by rewrite n40, n42
+                n43: tuple(val(f, n), val(f, suc(n))) in R    by rewrite n38, n43a
+              n44: n in omega -> tuple(val(f, n), val(f, suc(n))) in R  by intro b35b
+            n45: forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R  by intro b35a
+            n46: app(f, omega, A) and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+                by both n33, n45
+            n47: exists f: app(f, omega, A)
+                and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+                by witness f for n46
+          n48: exists f: app(f, omega, A)
+              and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+              by obtain n31, b32a
+        n49: exists f: app(f, omega, A) and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+            by obtain n26, b30a
+      n50: exists f: app(f, omega, A) and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+          by obtain n25, b27a
+    n51: (A != empty and (forall a: a in A -> exists b: b in A and tuple(a, b) in R))
+        and elec(c, dif(power(A), pair(empty, empty))) -> exists f: app(f, omega, A)
+        and (forall n: n in omega -> tuple(val(f, n), val(f, suc(n))) in R)
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,73 @@
+# teo:goodstein
+# Teorema (Goodstein)
+theorem teo_goodstein: forall m: m in omega -> exists k: k in omega and val(goodstein(m), k) = 0
+proof
+  box b1a: let m
+    box b1b: assume n1: m in omega
+      box b2a: assume n2: not (exists k: k in omega and val(goodstein(m), k) = 0)
+        n3: forall k: not (k in omega and val(goodstein(m), k) = 0)
+            by apply prop_der_neg_exists{x => x in omega and val(goodstein(m), x) = 0}, n2
+        n4: 0 in omega                                        by prop_cero_en_omega
+        n5: ordinal(omega)                                    by prop_omega_ordinal
+        n6a: m in omega and m in omega                        by both n1, n1
+        n6: exists alpha: ordinal(alpha)
+            and (exists n: n in omega and alpha = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n)))
+            by apply lema_goodstein_ordinal(m, m), n6a
+        n7: exists alpha:
+            (ordinal(alpha)
+            and (exists n: n in omega and alpha = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n))))
+            and (forall beta: beta in alpha
+            -> not (exists n: n in omega and beta = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n))))
+            by apply teo_minimo_ordinales{x => exists n: n in omega
+                and x = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n))}, n6
+        box b8a: let alpha; assume n8:
+            (ordinal(alpha)
+            and (exists n: n in omega and alpha = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n))))
+            and (forall beta: beta in alpha
+            -> not (exists n: n in omega and beta = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n))))
+          n9: exists n: n in omega and alpha = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n))
+              by part n8
+          n10: forall beta: beta in alpha
+              -> not (exists n: n in omega and beta = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n)))
+              by part n8
+          box b11a: let k; assume n11: k in omega
+              and alpha = cam_base(suma_ord(k, 2), omega, val(goodstein(m), k))
+            n12: k in omega                                   by part n11
+            n13: alpha = cam_base(suma_ord(k, 2), omega, val(goodstein(m), k))  by part n11
+            n14: not (k in omega and val(goodstein(m), k) = 0)  by n3(k)
+            box b15a: assume n15a: val(goodstein(m), k) = 0
+              n15b: k in omega and val(goodstein(m), k) = 0   by both n12, n15a
+              n15c: false                                     by apply n14, n15b
+            n15: val(goodstein(m), k) != 0                    by intro b15a
+            n16a: m in omega and k in omega                   by both n1, n12
+            n16b: (m in omega and k in omega) and val(goodstein(m), k) != 0  by both n16a, n15
+            n16: cam_base(suma_ord(suc(k), 2), omega,
+                val(goodstein(m), suc(k))) < cam_base(suma_ord(k, 2), omega, val(goodstein(m), k))
+                by apply lema_goodstein_descenso(m, k), n16b
+            n17: cam_base(suma_ord(suc(k), 2), omega, val(goodstein(m), suc(k))) < alpha
+                by rewrite n13, n16
+            n18: cam_base(suma_ord(suc(k), 2), omega, val(goodstein(m), suc(k))) in alpha
+                by apply def <(cam_base(suma_ord(suc(k), 2), omega, val(goodstein(m), suc(k))), alpha), n17
+            n19: cam_base(suma_ord(suc(k), 2), omega, val(goodstein(m), suc(k))) in alpha
+                -> not (exists n: n in omega
+                and cam_base(suma_ord(suc(k), 2), omega,
+                val(goodstein(m), suc(k))) = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n)))
+                by n10(cam_base(suma_ord(suc(k), 2), omega, val(goodstein(m), suc(k))))
+            n20: suc(k) in omega                              by apply prop_sucesor_en_omega(k), n12
+            n21: cam_base(suma_ord(suc(k), 2), omega,
+                val(goodstein(m), suc(k))) = cam_base(suma_ord(suc(k), 2), omega, val(goodstein(m), suc(k)))
+                by refl
+            n22: suc(k) in omega
+                and cam_base(suma_ord(suc(k), 2), omega,
+                val(goodstein(m), suc(k))) = cam_base(suma_ord(suc(k), 2), omega, val(goodstein(m), suc(k)))
+                by both n20, n21
+            n23: exists n: n in omega
+                and cam_base(suma_ord(suc(k), 2), omega,
+                val(goodstein(m), suc(k))) = cam_base(suma_ord(n, 2), omega, val(goodstein(m), n))
+                by witness suc(k) for n22
+            n24: false                                        by apply n19, n18, n23
+          n25: false                                          by obtain n9, b11a
+        n26: false                                            by obtain n7, b8a
+      n27: exists k: k in omega and val(goodstein(m), k) = 0  by contradiction b2a
+    n28: m in omega -> exists k: k in omega and val(goodstein(m), k) = 0  by intro b1b
+qed by intro b1a

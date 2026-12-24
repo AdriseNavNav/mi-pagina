@@ -1,0 +1,74 @@
+# teo:forma-normal-existencia
+# Teorema (Existencia de la forma normal)
+theorem teo_forma_normal_existencia: forall gamma, alpha: (ordinal(gamma) and 1 < gamma)
+    and ordinal(alpha) -> exists m, b, k: m in omega and for_nor(gamma, alpha, m, b, k)
+proof
+  box b1a: let gamma, alpha
+    box b1b: assume n1: (ordinal(gamma) and 1 < gamma) and ordinal(alpha)
+      n2: ordinal(gamma) and 1 < gamma                        by part n1
+      n3: ordinal(alpha)                                      by part n1
+      box b4a: let theta
+        box b4b: assume n4: ordinal(theta)
+            and (forall beta: beta in theta -> exists m, b, k: m in omega and for_nor(gamma, beta, m, b, k))
+          n5: ordinal(theta)                                  by part n4
+          n6: forall beta: beta in theta -> exists m, b, k: m in omega and for_nor(gamma, beta, m, b, k)
+              by part n4
+          box b7a: assume n7a: not (theta = 0 or 0 < theta)
+            box b7b: assume n7b: theta = 0
+              n7c: theta = 0 or 0 < theta                     by either n7b
+              n7d: false                                      by apply n7a, n7c
+            n7e: theta != 0                                   by intro b7b
+            box b7c: assume n7f: 0 < theta
+              n7g: theta = 0 or 0 < theta                     by either n7f
+              n7h: false                                      by apply n7a, n7g
+            n7i: not 0 < theta                                by intro b7c
+            n7j: 0 < theta                                    by apply aux_odn_pos(theta), n5, n7e
+            n7k: false                                        by apply n7i, n7j
+          n7: theta = 0 or 0 < theta                          by contradiction b7a
+          box b8a: assume n8: theta = 0
+            n9: for_nor(gamma, 0, 0, empty, empty)            by lema_forma_normal_cero(gamma)
+            n10: for_nor(gamma, theta, 0, empty, empty)       by rewrite n8, n9
+            n11: 0 in omega                                   by prop_cero_en_omega
+            n12: 0 in omega and for_nor(gamma, theta, 0, empty, empty)  by both n11, n10
+            n13: exists k: 0 in omega and for_nor(gamma, theta, 0, empty, k)  by witness empty for n12
+            n14: exists b, k: 0 in omega and for_nor(gamma, theta, 0, b, k)  by witness empty for n13
+            n15: exists m, b, k: m in omega and for_nor(gamma, theta, m, b, k)  by witness 0 for n14
+          box b16a: assume n16: 0 < theta
+            n17a: (ordinal(gamma) and 1 < gamma) and ordinal(theta)  by both n2, n5
+            n17b: ((ordinal(gamma) and 1 < gamma) and ordinal(theta)) and 0 < theta  by both n17a, n16
+            n17: exists epsilon, c, rho:
+                ((((ordinal(epsilon) and 0 < c) and c < gamma) and rho < pot_ord(gamma, epsilon))
+                and theta = suma_ord(prod_ord(pot_ord(gamma, epsilon), c), rho)) and rho < theta
+                by apply lema_forma_normal_descomposicion(gamma, theta), n17b
+            n18a: (ordinal(gamma) and 1 < gamma)
+                and (forall beta: beta in theta -> exists m, b, k: m in omega
+                and for_nor(gamma, beta, m, b, k))
+                by both n2, n6
+            n18b: ((ordinal(gamma) and 1 < gamma)
+                and (forall beta: beta in theta -> exists m, b, k: m in omega
+                and for_nor(gamma, beta, m, b, k)))
+                and (exists epsilon, c, rho:
+                ((((ordinal(epsilon) and 0 < c) and c < gamma) and rho < pot_ord(gamma, epsilon))
+                and theta = suma_ord(prod_ord(pot_ord(gamma, epsilon), c), rho)) and rho < theta)
+                by both n18a, n17
+            n18: exists m, b, k: m in omega and for_nor(gamma, theta, m, b, k)
+                by apply lema_forma_normal_existencia_paso(gamma, theta), n18b
+          n19: exists m, b, k: m in omega and for_nor(gamma, theta, m, b, k)  by cases n7, b8a, b16a
+        n20: ordinal(theta)
+            and (forall beta: beta in theta -> exists m, b, k: m in omega
+            and for_nor(gamma, beta, m, b, k)) -> exists m, b, k: m in omega
+            and for_nor(gamma, theta, m, b, k)
+            by intro b4b
+      n21: forall theta: ordinal(theta)
+          and (forall beta: beta in theta -> exists m, b, k: m in omega and for_nor(gamma, beta, m, b, k))
+          -> exists m, b, k: m in omega and for_nor(gamma, theta, m, b, k)
+          by intro b4a
+      n22: forall theta: ordinal(theta) -> exists m, b, k: m in omega and for_nor(gamma, theta, m, b, k)
+          by apply teo_induccion_transfinita{x => exists m, b, k: m in omega
+              and for_nor(gamma, x, m, b, k)}, n21
+      n23: ordinal(alpha) -> exists m, b, k: m in omega and for_nor(gamma, alpha, m, b, k)  by n22(alpha)
+      n24: exists m, b, k: m in omega and for_nor(gamma, alpha, m, b, k)  by apply n23, n3
+    n25: (ordinal(gamma) and 1 < gamma) and ordinal(alpha) -> exists m, b, k: m in omega
+        and for_nor(gamma, alpha, m, b, k)
+        by intro b1b
+qed by intro b1a

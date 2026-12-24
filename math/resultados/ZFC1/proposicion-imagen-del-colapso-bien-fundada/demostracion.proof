@@ -1,0 +1,29 @@
+# prop:imagen-del-colapso-bien-fundada
+# Proposición
+theorem prop_imagen_del_colapso_bien_fundada: forall R, A, F: bien_fundada(R, A) and colapso(F, A, R)
+    -> bien_fundado(im(F))
+proof
+  box b1a: let R, A, F
+    box b1b: assume n1: bien_fundada(R, A) and colapso(F, A, R)
+      n2: colapso(F, A, R)                                    by part n1
+      n3: forall x: x in A -> bien_fundado(val(F, x))
+          by apply lema_valores_del_colapso_bien_fundados(R, A, F), n1
+      n4: fun(F) and dom(F) = A                               by apply lema_colapso_funcion(F, A, R), n2
+      n5: fun(F)                                              by part n4
+      n6: dom(F) = A                                          by part n4
+      box b7a: let y
+        box b7b: assume n7: y in im(F)
+          n8: exists a: a in dom(F) and y = val(F, a)         by apply prop_imagen_funcion_elementos(F, y), n5, n7
+          box b9a: let a; assume n9: a in dom(F) and y = val(F, a)
+            n10: a in dom(F)                                  by part n9
+            n11: y = val(F, a)                                by part n9
+            n12: a in A                                       by rewrite n6, n10
+            n13: a in A -> bien_fundado(val(F, a))            by n3(a)
+            n14: bien_fundado(val(F, a))                      by apply n13, n12
+            n15: bien_fundado(y)                              by rewrite n11, n14
+          n16: bien_fundado(y)                                by obtain n8, b9a
+        n17: y in im(F) -> bien_fundado(y)                    by intro b7b
+      n18: forall y: y in im(F) -> bien_fundado(y)            by intro b7a
+      n19: bien_fundado(im(F))                                by apply teo_bien_fundado_por_elementos(im(F)), n18
+    n20: bien_fundada(R, A) and colapso(F, A, R) -> bien_fundado(im(F))  by intro b1b
+qed by intro b1a

@@ -1,0 +1,93 @@
+# prop:normal-limite
+# Proposición
+theorem prop_normal_limite[U(_, _)]: forall c, gamma:
+    (((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+    and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+    and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+    xi in eta and y in desc{x => U(xi, x)}(c))) and limite(gamma)
+    -> limite(desc{x => U(gamma, x)}(c))
+proof
+  box b1a: let c, gamma
+    box b1b: assume n1:
+        (((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+        and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+        and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+        xi in eta and y in desc{x => U(xi, x)}(c))) and limite(gamma)
+      n2: ((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+          and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+          and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c))
+          by part n1
+      n3: limite(gamma)                                       by part n1
+      n4: forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c))  by part n1
+      n5: forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c)
+          by part n1
+      n6: ordinal(gamma)                                      by apply prop_limite_ordinal(gamma), n3
+      n7: ordinal(gamma) -> ordinal(desc{x => U(gamma, x)}(c))  by n4(gamma)
+      n8: ordinal(desc{x => U(gamma, x)}(c))                  by apply n7, n6
+      n9: (((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+          and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+          and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+          xi in eta and y in desc{x => U(xi, x)}(c))) and ordinal(gamma)
+          by both n2, n6
+      n10: gamma <= desc{x => U(gamma, x)}(c)
+          by apply prop_normal_no_decrece{x, y => U(x, y)}(c, gamma), n9
+      n11: 0 < gamma                                          by apply prop_limite_positivo(gamma), n3
+      n12a: 0 < desc{x => U(gamma, x)}(c)
+          by apply aux_odn_tr_dm(desc{x => U(gamma, x)}(c), 0, gamma), n8, n11, n10
+      n12: desc{x => U(gamma, x)}(c) != 0                     by apply aux_odn_en(desc{x => U(gamma, x)}(c), 0), n8, n12a
+      n13: forall beta: ordinal(beta) -> forall xi: xi in beta
+          -> desc{x => U(xi, x)}(c) < desc{x => U(beta, x)}(c)
+          by apply teo_normal_creciente{x, y => U(x, y)}(c), n2
+      n14: ordinal(gamma) -> forall xi: xi in gamma -> desc{x => U(xi, x)}(c) < desc{x => U(gamma, x)}(c)
+          by n13(gamma)
+      n15: forall xi: xi in gamma -> desc{x => U(xi, x)}(c) < desc{x => U(gamma, x)}(c)  by apply n14, n6
+      n16: limite(gamma) -> forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta: beta in gamma
+          and y in desc{x => U(beta, x)}(c)
+          by n5(gamma)
+      n17: forall y: y in desc{x => U(gamma, x)}(c) <-> exists beta: beta in gamma
+          and y in desc{x => U(beta, x)}(c)
+          by apply n16, n3
+      box b18a: let delta
+        box b18b: assume n18: delta in desc{x => U(gamma, x)}(c)
+          n19: delta in desc{x => U(gamma, x)}(c) <-> exists beta: beta in gamma
+              and delta in desc{x => U(beta, x)}(c)
+              by n17(delta)
+          n20: exists beta: beta in gamma and delta in desc{x => U(beta, x)}(c)  by apply n19, n18
+          box b21a: let beta; assume n21: beta in gamma and delta in desc{x => U(beta, x)}(c)
+            n22: delta in desc{x => U(beta, x)}(c)            by part n21
+            n23: beta in gamma -> desc{x => U(beta, x)}(c) < desc{x => U(gamma, x)}(c)  by n15(beta)
+            n24a: beta in gamma                               by part n21
+            n24: desc{x => U(beta, x)}(c) < desc{x => U(gamma, x)}(c)  by apply n23, n24a
+            n25a: ordinal(desc{x => U(gamma, x)}(c))
+                and desc{x => U(beta, x)}(c) < desc{x => U(gamma, x)}(c)
+                by both n8, n24
+            n25: ordinal(desc{x => U(beta, x)}(c))
+                by apply lema_menor_ordinal(desc{x => U(gamma, x)}(c), desc{x => U(beta, x)}(c)), n25a
+            n26a: delta < desc{x => U(beta, x)}(c)            by apply def <(delta, desc{x => U(beta, x)}(c)), n22
+            n26b: suc(delta) <= desc{x => U(beta, x)}(c)
+                by apply aux_odn_suc(desc{x => U(beta, x)}(c), delta), n25, n26a
+            n26c: suc(delta) < desc{x => U(gamma, x)}(c)
+                by apply aux_odn_tr_md(desc{x => U(gamma, x)}(c), suc(delta), desc{x => U(beta, x)}(c)),
+                    n8, n26b, n24
+            n26: suc(delta) in desc{x => U(gamma, x)}(c)
+                by apply def <(suc(delta), desc{x => U(gamma, x)}(c)), n26c
+          n27: suc(delta) in desc{x => U(gamma, x)}(c)        by obtain n20, b21a
+        n28: delta in desc{x => U(gamma, x)}(c) -> suc(delta) in desc{x => U(gamma, x)}(c)  by intro b18b
+      n29: forall delta: delta in desc{x => U(gamma, x)}(c) -> suc(delta) in desc{x => U(gamma, x)}(c)
+          by intro b18a
+      n30: limite(desc{x => U(gamma, x)}(c)) <-> desc{x => U(gamma, x)}(c) != 0
+          and (forall delta: delta in desc{x => U(gamma, x)}(c) -> suc(delta) in desc{x => U(gamma, x)}(c))
+          by apply teo_caracterizacion_limite(desc{x => U(gamma, x)}(c)), n8
+      n31a: desc{x => U(gamma, x)}(c) != 0
+          and (forall delta: delta in desc{x => U(gamma, x)}(c) -> suc(delta) in desc{x => U(gamma, x)}(c))
+          by both n12, n29
+      n31: limite(desc{x => U(gamma, x)}(c))                  by apply n30, n31a
+    n32: (((forall xi: ordinal(xi) -> ordinal(desc{x => U(xi, x)}(c)))
+        and (forall xi: ordinal(xi) -> desc{x => U(xi, x)}(c) < desc{x => U(suc(xi), x)}(c)))
+        and (forall eta: limite(eta) -> forall y: y in desc{x => U(eta, x)}(c) <-> exists xi:
+        xi in eta and y in desc{x => U(xi, x)}(c))) and limite(gamma)
+        -> limite(desc{x => U(gamma, x)}(c))
+        by intro b1b
+qed by intro b1a

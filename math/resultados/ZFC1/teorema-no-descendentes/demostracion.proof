@@ -1,0 +1,42 @@
+# teo:no-descendentes
+# Teorema
+theorem teo_no_descendentes:
+    not (exists f: (fun(f) and dom(f) = omega) and (forall n: n in omega -> val(f, suc(n)) in val(f, n)))
+proof
+  box b1a: assume n1: exists f: (fun(f) and dom(f) = omega)
+      and (forall n: n in omega -> val(f, suc(n)) in val(f, n))
+    box b2a: let f; assume n2: (fun(f) and dom(f) = omega)
+        and (forall n: n in omega -> val(f, suc(n)) in val(f, n))
+      n3: fun(f)                                              by part n2
+      n4: dom(f) = omega                                      by part n2
+      n5: forall n: n in omega -> val(f, suc(n)) in val(f, n)  by part n2
+      n6: 0 in omega                                          by prop_cero_en_omega
+      n7: 0 in dom(f)                                         by rewrite n4, n6
+      n8a: fun(f) and 0 in dom(f)                             by both n3, n7
+      n8: val(f, 0) in im(f)                                  by apply prop_valor_en_imagen(f, 0), n8a
+      n9: exists u: u in im(f)                                by witness val(f, 0) for n8
+      n10: exists u: u in im(f) and not (exists z: z in u and z in im(f))  by apply Fund(im(f)), n9
+      box b11a: let u; assume n11: u in im(f) and not (exists z: z in u and z in im(f))
+        n12: u in im(f)                                       by part n11
+        n13: not (exists z: z in u and z in im(f))            by part n11
+        n14: u in im(f) <-> exists a: a in dom(f) and u = val(f, a)
+            by apply prop_imagen_funcion_elementos(f, u), n3
+        n15: exists a: a in dom(f) and u = val(f, a)          by apply n14, n12
+        box b16a: let n; assume n16: n in dom(f) and u = val(f, n)
+          n17: n in dom(f)                                    by part n16
+          n18: u = val(f, n)                                  by part n16
+          n19: n in omega                                     by rewrite n4, n17
+          n20: n in omega -> val(f, suc(n)) in val(f, n)      by n5(n)
+          n21: val(f, suc(n)) in val(f, n)                    by apply n20, n19
+          n22: val(f, suc(n)) in u                            by rewrite n18, n21
+          n23: suc(n) in omega                                by apply prop_sucesor_en_omega(n), n19
+          n24: suc(n) in dom(f)                               by rewrite n4, n23
+          n25a: fun(f) and suc(n) in dom(f)                   by both n3, n24
+          n25: val(f, suc(n)) in im(f)                        by apply prop_valor_en_imagen(f, suc(n)), n25a
+          n26: val(f, suc(n)) in u and val(f, suc(n)) in im(f)  by both n22, n25
+          n27: exists z: z in u and z in im(f)                by witness val(f, suc(n)) for n26
+          n28: false                                          by apply n13, n27
+        n29: false                                            by obtain n15, b16a
+      n30: false                                              by obtain n10, b11a
+    n31: false                                                by obtain n1, b2a
+qed by intro b1a

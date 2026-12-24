@@ -1,0 +1,58 @@
+# cor:ultrafiltro-no-principal
+# Corolario
+theorem cor_ultrafiltro_no_principal: forall E: not finito(E) -> exists U: ultrafiltro(U, E)
+    and (forall a: a in E -> U != sep{x => a in x}(power(E)))
+proof
+  box b1a: let E
+    box b1b: assume n1: not finito(E)
+      n2: filtro(sep{X => finito(dif(E, X))}(power(E)), E)    by apply prop_filtro_frechet(E), n1
+      n3: exists U: sep{X => finito(dif(E, X))}(power(E)) subset U and ultrafiltro(U, E)
+          by apply teo_ultrafiltro(sep{X => finito(dif(E, X))}(power(E)), E), n2
+      box b4a: let U; assume n4: sep{X => finito(dif(E, X))}(power(E)) subset U and ultrafiltro(U, E)
+        n5: sep{X => finito(dif(E, X))}(power(E)) subset U    by part n4
+        n6: ultrafiltro(U, E)                                 by part n4
+        n7: forall z: z in sep{X => finito(dif(E, X))}(power(E)) -> z in U
+            by apply def subset(sep{X => finito(dif(E, X))}(power(E)), U), n5
+        box b8a: let a
+          box b8b: assume n8: a in E
+            n9: dif(E, pair(a, a)) in sep{X => finito(dif(E, X))}(power(E))
+                <-> dif(E, pair(a, a)) in power(E) and finito(dif(E, dif(E, pair(a, a))))
+                by prop_separacion_elementos{x => finito(dif(E, x))}(power(E), dif(E, pair(a, a)))
+            n10: dif(E, pair(a, a)) subset E                  by lema_diferencia_contenida(E, pair(a, a))
+            n11: dif(E, pair(a, a)) in power(E)
+                by apply prop_potencia_elementos(E, dif(E, pair(a, a))), n10
+            n12: dif(E, dif(E, pair(a, a))) = cap(E, pair(a, a))  by prop_diferencia_doble(E, pair(a, a))
+            n13: cap(E, pair(a, a)) subset pair(a, a)         by cor_interseccion_contenida_der(E, pair(a, a))
+            n14: finito(pair(a, a))                           by lema_unitario_finito(a)
+            n15a: finito(pair(a, a)) and cap(E, pair(a, a)) subset pair(a, a)  by both n14, n13
+            n15: finito(cap(E, pair(a, a)))
+                by apply cor_subconjunto_finito(pair(a, a), cap(E, pair(a, a))), n15a
+            n16: finito(dif(E, dif(E, pair(a, a))))           by rewrite n12, n15
+            n17: dif(E, pair(a, a)) in sep{X => finito(dif(E, X))}(power(E)) -> dif(E, pair(a, a)) in U
+                by n7(dif(E, pair(a, a)))
+            n18a: dif(E, pair(a, a)) in power(E) and finito(dif(E, dif(E, pair(a, a))))  by both n11, n16
+            n18b: dif(E, pair(a, a)) in sep{X => finito(dif(E, X))}(power(E))  by apply n9, n18a
+            n18: dif(E, pair(a, a)) in U                      by apply n17, n18b
+            box b19a: assume n19: U = sep{X => a in X}(power(E))
+              n20: dif(E, pair(a, a)) in sep{X => a in X}(power(E))  by rewrite n19, n18
+              n21: dif(E, pair(a, a)) subset E and a in dif(E, pair(a, a))
+                  by apply lema_principal_elementos(dif(E, pair(a, a)), a, E), n20
+              n22: a in dif(E, pair(a, a)) <-> a in E and not a in pair(a, a)
+                  by prop_diferencia_elementos(E, pair(a, a), a)
+              n23: a in pair(a, a)                            by prop_unitario_pertenece(a)
+              n24a: a in dif(E, pair(a, a))                   by part n21
+              n24b: a in E and not a in pair(a, a)            by apply n22, n24a
+              n24c: not a in pair(a, a)                       by part n24b
+              n24: false                                      by apply n24c, n23
+            n25: U != sep{X => a in X}(power(E))              by intro b19a
+          n26: a in E -> U != sep{X => a in X}(power(E))      by intro b8b
+        n27: forall a: a in E -> U != sep{x => a in x}(power(E))  by intro b8a
+        n28: ultrafiltro(U, E) and (forall a: a in E -> U != sep{x => a in x}(power(E)))  by both n6, n27
+        n29: exists U: ultrafiltro(U, E) and (forall a: a in E -> U != sep{x => a in x}(power(E)))
+            by witness U for n28
+      n30: exists U: ultrafiltro(U, E) and (forall a: a in E -> U != sep{x => a in x}(power(E)))
+          by obtain n3, b4a
+    n31: not finito(E) -> exists U: ultrafiltro(U, E)
+        and (forall a: a in E -> U != sep{x => a in x}(power(E)))
+        by intro b1b
+qed by intro b1a

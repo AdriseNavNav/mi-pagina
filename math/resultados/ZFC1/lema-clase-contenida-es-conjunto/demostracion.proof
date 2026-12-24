@@ -1,0 +1,41 @@
+# lema:clase-contenida-es-conjunto
+# Lema
+theorem lema_clase_contenida_es_conjunto[P(_)]: forall c: (forall u: P(u) -> u in c) -> exists! s:
+    forall u: u in s <-> P(u)
+proof
+  box b1a: let c
+    box b1b: assume n1: forall x: P(x) -> x in c
+      box b2a: let x
+        n2: x in sep{x => P(x)}(c) <-> x in c and P(x)        by prop_separacion_elementos{x => P(x)}(c, x)
+        n3: P(x) -> x in c                                    by n1(x)
+        box b4a: assume n4a: x in sep{x => P(x)}(c)
+          n4b: x in c and P(x)                                by apply n2, n4a
+          n4c: P(x)                                           by part n4b
+        box b4b: assume n4d: P(x)
+          n4e: x in c                                         by apply n3, n4d
+          n4f: x in c and P(x)                                by both n4e, n4d
+          n4g: x in sep{x => P(x)}(c)                         by apply n2, n4f
+        n4: x in sep{x => P(x)}(c) <-> P(x)                   by iff b4a, b4b
+      n5: forall x: x in sep{x' => P(x')}(c) <-> P(x)         by intro b2a
+      box b6a: let t
+        box b6b: assume n6: forall x: x in t <-> P(x)
+          box b7a: let x
+            n7: x in t <-> P(x)                               by n6(x)
+            n8: x in sep{x => P(x)}(c) <-> P(x)               by n5(x)
+            box b9a: assume n9a: x in t
+              n9b: P(x)                                       by apply n7, n9a
+              n9c: x in sep{x => P(x)}(c)                     by apply n8, n9b
+            box b9b: assume n9d: x in sep{x => P(x)}(c)
+              n9e: P(x)                                       by apply n8, n9d
+              n9f: x in t                                     by apply n7, n9e
+            n9: x in t <-> x in sep{x => P(x)}(c)             by iff b9a, b9b
+          n10: forall x: x in t <-> x in sep{x' => P(x')}(c)  by intro b7a
+          n11: t = sep{x => P(x)}(c)                          by apply cor_igualdad_extensional(t, sep{x => P(x)}(c)), n10
+        n12: (forall x: x in t <-> P(x)) -> t = sep{x => P(x)}(c)  by intro b6b
+      n13: forall t: (forall u: u in t <-> P(u)) -> t = sep{x => P(x)}(c)  by intro b6a
+      n14: (forall x: x in sep{x' => P(x')}(c) <-> P(x))
+          and (forall t: (forall u: u in t <-> P(u)) -> t = sep{x => P(x)}(c))
+          by both n5, n13
+      n15: exists! s: forall u: u in s <-> P(u)               by witness sep{x => P(x)}(c) for n14
+    n16: (forall x: P(x) -> x in c) -> exists! s: forall u: u in s <-> P(u)  by intro b1b
+qed by intro b1a

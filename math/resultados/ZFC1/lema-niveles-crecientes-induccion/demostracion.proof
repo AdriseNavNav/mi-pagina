@@ -1,0 +1,78 @@
+# lema:niveles-crecientes-induccion
+# Lema
+theorem lema_niveles_crecientes_induccion: forall gamma: ordinal(gamma) -> forall alpha: ordinal(alpha)
+    -> gamma <= alpha -> niv(gamma) subset niv(alpha)
+proof
+  box b1a: let gamma
+    box b1b: assume n1: ordinal(gamma)
+      n2: niv(gamma) subset niv(gamma)                        by prop_inclusion_reflexiva(niv(gamma))
+      box b3a: assume n3: gamma <= 0
+        n4: ordinal(0)                                        by prop_cero_ordinal
+        n5a: 0 <= gamma                                       by apply aux_odn_cero(gamma), n1
+        n5: gamma = 0                                         by apply aux_nat_anti(0, gamma), prop_cero_en_omega, n3, n5a
+        n6: niv(gamma) subset niv(0)                          by rewrite n5, n2
+      n7: gamma <= 0 -> niv(gamma) subset niv(0)              by intro b3a
+      box b8a: let alpha
+        box b8b: assume n8: ordinal(alpha) and (gamma <= alpha -> niv(gamma) subset niv(alpha))
+          n9: ordinal(alpha)                                  by part n8
+          n10: gamma <= alpha -> niv(gamma) subset niv(alpha)  by part n8
+          box b11a: assume n11: gamma <= suc(alpha)
+            n12: gamma = suc(alpha) or gamma != suc(alpha)    by ej_tercio_excluso{gamma = suc(alpha)}
+            box b13a: assume n13: gamma = suc(alpha)
+              n14: niv(gamma) subset niv(suc(alpha))          by rewrite n13, n2
+            box b15a: assume n15: gamma != suc(alpha)
+              n16a: gamma < suc(alpha)                        by apply aux_ord_dn(gamma, suc(alpha)), n11, n15
+              n16: gamma <= alpha                             by apply aux_ord_msuc(gamma, alpha), n16a
+              n17: niv(gamma) subset niv(alpha)               by apply n10, n16
+              n18: niv(alpha) subset niv(suc(alpha))          by apply prop_nivel_contenido_en_sucesor(alpha), n9
+              n19a: niv(gamma) subset niv(alpha) and niv(alpha) subset niv(suc(alpha))  by both n17, n18
+              n19: niv(gamma) subset niv(suc(alpha))
+                  by apply prop_inclusion_transitiva(niv(gamma), niv(alpha), niv(suc(alpha))), n19a
+            n20: niv(gamma) subset niv(suc(alpha))            by cases n12, b13a, b15a
+          n21: gamma <= suc(alpha) -> niv(gamma) subset niv(suc(alpha))  by intro b11a
+        n22: ordinal(alpha) and (gamma <= alpha -> niv(gamma) subset niv(alpha)) -> gamma <= suc(alpha)
+            -> niv(gamma) subset niv(suc(alpha))
+            by intro b8b
+      n23: forall alpha: ordinal(alpha) and (gamma <= alpha -> niv(gamma) subset niv(alpha))
+          -> gamma <= suc(alpha) -> niv(gamma) subset niv(suc(alpha))
+          by intro b8a
+      box b24a: let alpha
+        box b24b: assume n24: limite(alpha)
+            and (forall beta: beta in alpha -> gamma <= beta -> niv(gamma) subset niv(beta))
+          n25: limite(alpha)                                  by part n24
+          n26: ordinal(alpha)                                 by apply prop_limite_ordinal(alpha), n25
+          box b27a: assume n27: gamma <= alpha
+            n28: gamma = alpha or gamma != alpha              by ej_tercio_excluso{gamma = alpha}
+            box b29a: assume n29: gamma = alpha
+              n30: niv(gamma) subset niv(alpha)               by rewrite n29, n2
+            box b31a: assume n31: gamma != alpha
+              n32a: gamma < alpha                             by apply aux_ord_dn(gamma, alpha), n27, n31
+              n32: gamma in alpha                             by apply def <(gamma, alpha), n32a
+              n33a: limite(alpha) and gamma in alpha          by both n25, n32
+              n33: niv(gamma) subset niv(alpha)               by apply lema_nivel_contenido_en_limite(alpha, gamma), n33a
+            n34: niv(gamma) subset niv(alpha)                 by cases n28, b29a, b31a
+          n35: gamma <= alpha -> niv(gamma) subset niv(alpha)  by intro b27a
+        n36: limite(alpha)
+            and (forall beta: beta in alpha -> gamma <= beta -> niv(gamma) subset niv(beta))
+            -> gamma <= alpha -> niv(gamma) subset niv(alpha)
+            by intro b24b
+      n37: forall alpha: limite(alpha)
+          and (forall beta: beta in alpha -> gamma <= beta -> niv(gamma) subset niv(beta))
+          -> gamma <= alpha -> niv(gamma) subset niv(alpha)
+          by intro b24a
+      n38a: (gamma <= 0 -> niv(gamma) subset niv(0))
+          and (forall alpha: ordinal(alpha) and (gamma <= alpha -> niv(gamma) subset niv(alpha))
+          -> gamma <= suc(alpha) -> niv(gamma) subset niv(suc(alpha)))
+          by both n7, n23
+      n38: ((gamma <= 0 -> niv(gamma) subset niv(0))
+          and (forall alpha: ordinal(alpha) and (gamma <= alpha -> niv(gamma) subset niv(alpha))
+          -> gamma <= suc(alpha) -> niv(gamma) subset niv(suc(alpha))))
+          and (forall alpha: limite(alpha)
+          and (forall beta: beta in alpha -> gamma <= beta -> niv(gamma) subset niv(beta))
+          -> gamma <= alpha -> niv(gamma) subset niv(alpha))
+          by both n38a, n37
+      n39: forall alpha: ordinal(alpha) -> gamma <= alpha -> niv(gamma) subset niv(alpha)
+          by apply cor_induccion_transfinita_casos{x => gamma <= x -> niv(gamma) subset niv(x)}, n38
+    n40: ordinal(gamma) -> forall alpha: ordinal(alpha) -> gamma <= alpha -> niv(gamma) subset niv(alpha)
+        by intro b1b
+qed by intro b1a

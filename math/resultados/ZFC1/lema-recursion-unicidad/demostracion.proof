@@ -1,0 +1,69 @@
+# lema:recursion-unicidad
+# Lema
+theorem lema_recursion_unicidad: forall f, A, a, g, h:
+    ((app(f, omega, A) and val(f, 0) = a)
+    and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n)))))
+    and ((app(h, omega, A) and val(h, 0) = a)
+    and (forall n: n in omega -> val(h, suc(n)) = val(g, tuple(n, val(h, n))))) -> f = h
+proof
+  box b1a: let f, A, a, g, h
+    box b1b: assume n1:
+        ((app(f, omega, A) and val(f, 0) = a)
+        and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n)))))
+        and ((app(h, omega, A) and val(h, 0) = a)
+        and (forall n: n in omega -> val(h, suc(n)) = val(g, tuple(n, val(h, n)))))
+      n2: (app(f, omega, A) and val(f, 0) = a)
+          and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n))))
+          by part n1
+      n3: (app(h, omega, A) and val(h, 0) = a)
+          and (forall n: n in omega -> val(h, suc(n)) = val(g, tuple(n, val(h, n))))
+          by part n1
+      n4: app(f, omega, A)                                    by part n1
+      n5: val(f, 0) = a                                       by part n1
+      n6: forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n)))  by part n1
+      n7: app(h, omega, A)                                    by part n1
+      n8: val(h, 0) = a                                       by part n1
+      n9: forall n: n in omega -> val(h, suc(n)) = val(g, tuple(n, val(h, n)))  by part n1
+      n10: val(f, 0) = val(h, 0)                              by rewrite n8, n5
+      box b11a: let k
+        box b11b: assume n11: k in omega
+          box b12a: assume n12: val(f, k) = val(h, k)
+            n13: k in omega -> val(f, suc(k)) = val(g, tuple(k, val(f, k)))  by n6(k)
+            n14: val(f, suc(k)) = val(g, tuple(k, val(f, k)))  by apply n13, n11
+            n15: k in omega -> val(h, suc(k)) = val(g, tuple(k, val(h, k)))  by n9(k)
+            n16: val(h, suc(k)) = val(g, tuple(k, val(h, k)))  by apply n15, n11
+            n17: val(f, suc(k)) = val(g, tuple(k, val(h, k)))  by rewrite n12, n14
+            n18: val(f, suc(k)) = val(h, suc(k))              by rewrite n16, n17
+          n19: val(f, k) = val(h, k) -> val(f, suc(k)) = val(h, suc(k))  by intro b12a
+        n20: k in omega -> val(f, k) = val(h, k) -> val(f, suc(k)) = val(h, suc(k))  by intro b11b
+      n21: forall k: k in omega -> val(f, k) = val(h, k) -> val(f, suc(k)) = val(h, suc(k))  by intro b11a
+      n22a: val(f, 0) = val(h, 0)
+          and (forall k: k in omega -> val(f, k) = val(h, k) -> val(f, suc(k)) = val(h, suc(k)))
+          by both n10, n21
+      n22: forall n: n in omega -> val(f, n) = val(h, n)
+          by apply cor_induccion_esquema{x => val(f, x) = val(h, x)}, n22a
+      n23: (fun(f) and dom(f) = omega) and im(f) subset A     by apply def app(f, omega, A), n4
+      n24: (fun(h) and dom(h) = omega) and im(h) subset A     by apply def app(h, omega, A), n7
+      n25: fun(f)                                             by part n23
+      n26: dom(f) = omega                                     by part n23
+      n27: fun(h)                                             by part n24
+      n28: dom(h) = omega                                     by part n24
+      n29: dom(f) = dom(h)                                    by rewrite n28, n26
+      box b30a: let u
+        box b30b: assume n30: u in dom(f)
+          n31: u in omega                                     by rewrite n26, n30
+          n32: u in omega -> val(f, u) = val(h, u)            by n22(u)
+          n33: val(f, u) = val(h, u)                          by apply n32, n31
+        n34: u in dom(f) -> val(f, u) = val(h, u)             by intro b30b
+      n35: forall u: u in dom(f) -> val(f, u) = val(h, u)     by intro b30a
+      n36a: fun(f) and fun(h)                                 by both n25, n27
+      n36b: (fun(f) and fun(h)) and dom(f) = dom(h)           by both n36a, n29
+      n36c: ((fun(f) and fun(h)) and dom(f) = dom(h)) and (forall u: u in dom(f) -> val(f, u) = val(h, u))
+          by both n36b, n35
+      n36: f = h                                              by apply teo_ext_funciones(f, h), n36c
+    n37: ((app(f, omega, A) and val(f, 0) = a)
+        and (forall n: n in omega -> val(f, suc(n)) = val(g, tuple(n, val(f, n)))))
+        and ((app(h, omega, A) and val(h, 0) = a)
+        and (forall n: n in omega -> val(h, suc(n)) = val(g, tuple(n, val(h, n))))) -> f = h
+        by intro b1b
+qed by intro b1a

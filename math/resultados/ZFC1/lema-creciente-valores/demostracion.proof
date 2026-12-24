@@ -1,0 +1,73 @@
+# lema:creciente-valores
+# Lema
+theorem lema_creciente_valores: forall lambda, beta, f, xi, eta:
+    ((((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+    and (forall xi', eta': xi' in eta' and eta' in beta -> val(f, xi') in val(f, eta'))) and xi in beta)
+    and eta in beta -> (xi <= eta <-> val(f, xi) <= val(f, eta))
+proof
+  box b1a: let lambda, beta, f, xi, eta
+    box b1b: assume n1:
+        ((((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+        and (forall xi', eta': xi' in eta' and eta' in beta -> val(f, xi') in val(f, eta')))
+        and xi in beta) and eta in beta
+      n2: ordinal(lambda)                                     by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: app(f, beta, lambda)                                by part n1
+      n5: forall xi, eta: xi in eta and eta in beta -> val(f, xi) in val(f, eta)  by part n1
+      n6: xi in beta                                          by part n1
+      n7: eta in beta                                         by part n1
+      n8a: ordinal(beta) and xi in beta                       by both n3, n6
+      n8: ordinal(xi)                                         by apply lem_elemento_ordinal(beta, xi), n8a
+      n9a: ordinal(beta) and eta in beta                      by both n3, n7
+      n9: ordinal(eta)                                        by apply lem_elemento_ordinal(beta, eta), n9a
+      n10a: app(f, beta, lambda) and xi in beta               by both n4, n6
+      n10: val(f, xi) in lambda                               by apply prop_aplicacion_valor(f, beta, lambda, xi), n10a
+      n11a: app(f, beta, lambda) and eta in beta              by both n4, n7
+      n11: val(f, eta) in lambda                              by apply prop_aplicacion_valor(f, beta, lambda, eta), n11a
+      n12a: ordinal(lambda) and val(f, xi) in lambda          by both n2, n10
+      n12: ordinal(val(f, xi))                                by apply lem_elemento_ordinal(lambda, val(f, xi)), n12a
+      n13a: ordinal(lambda) and val(f, eta) in lambda         by both n2, n11
+      n13: ordinal(val(f, eta))                               by apply lem_elemento_ordinal(lambda, val(f, eta)), n13a
+      box b14a: assume n14: xi <= eta
+        box b15a: assume n15a: not (xi in eta or xi = eta)
+          box b15b: assume n15b: xi in eta
+            n15c: xi in eta or xi = eta                       by either n15b
+            n15d: false                                       by apply n15a, n15c
+          n15e: not xi in eta                                 by intro b15b
+          box b15c: assume n15f: xi = eta
+            n15g: xi in eta or xi = eta                       by either n15f
+            n15h: false                                       by apply n15a, n15g
+          n15i: xi != eta                                     by intro b15c
+          n15j: xi < eta                                      by apply aux_ord_dn(xi, eta), n14, n15i
+          n15k: xi in eta                                     by apply def <(xi, eta), n15j
+          n15l: false                                         by apply n15e, n15k
+        n15: xi in eta or xi = eta                            by contradiction b15a
+        box b16a: assume n16: xi in eta
+          n17: xi in eta and eta in beta -> val(f, xi) in val(f, eta)  by n5(xi, eta)
+          n18a: xi in eta and eta in beta                     by both n16, n7
+          n18: val(f, xi) in val(f, eta)                      by apply n17, n18a
+          n19a: val(f, xi) < val(f, eta)                      by apply def <(val(f, xi), val(f, eta)), n18
+          n19: val(f, xi) <= val(f, eta)                      by apply aux_ord_md(val(f, xi), val(f, eta)), n19a
+        box b20a: assume n20: xi = eta
+          n21: val(f, xi) = val(f, xi)                        by refl
+          n22: val(f, xi) = val(f, eta)                       by rewrite n20, n21
+          n23: val(f, xi) <= val(f, eta)                      by apply aux_ord_ig(val(f, xi), val(f, eta)), n22
+        n24: val(f, xi) <= val(f, eta)                        by cases n15, b16a, b20a
+      box b25a: assume n25: val(f, xi) <= val(f, eta)
+        box b26a: assume n26: not xi <= eta
+          n27a: eta < xi                                      by apply aux_odn_nd(xi, eta), n8, n9, n26
+          n27: eta in xi                                      by apply def <(eta, xi), n27a
+          n28: eta in xi and xi in beta -> val(f, eta) in val(f, xi)  by n5(eta, xi)
+          n29a: eta in xi and xi in beta                      by both n27, n6
+          n29: val(f, eta) in val(f, xi)                      by apply n28, n29a
+          n30a: val(f, eta) < val(f, xi)                      by apply def <(val(f, eta), val(f, xi)), n29
+          n30b: val(f, xi) < val(f, xi)
+              by apply aux_odn_tr_md(val(f, xi), val(f, xi), val(f, eta)), n12, n25, n30a
+          n30: false                                          by apply aux_odn_irr(val(f, xi)), n12, n30b
+        n31: xi <= eta                                        by contradiction b26a
+      n32: xi <= eta <-> val(f, xi) <= val(f, eta)            by iff b14a, b25a
+    n33: ((((ordinal(lambda) and ordinal(beta)) and app(f, beta, lambda))
+        and (forall xi', eta': xi' in eta' and eta' in beta -> val(f, xi') in val(f, eta')))
+        and xi in beta) and eta in beta -> (xi <= eta <-> val(f, xi) <= val(f, eta))
+        by intro b1b
+qed by intro b1a

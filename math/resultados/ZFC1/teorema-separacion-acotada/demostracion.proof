@@ -1,0 +1,44 @@
+# teo:separacion-acotada
+# Teorema (Separación acotada)
+theorem teo_separacion_acotada[P(_)]: (exists a: forall u: P(u) -> u in a) -> exists! b: forall u: u in b
+    <-> P(u)
+proof
+  box b1_20: assume n1: exists a: forall u: P(u) -> u in a
+    box b2_19: let a; assume n2: forall u: P(u) -> u in a
+      n3: exists b: forall u: u in b <-> u in a and P(u)      by Sep{u => P(u)}(a)
+      box b4_18: let b; assume n4: forall u: u in b <-> u in a and P(u)
+        box b5_7: let z
+          n5: z in b <-> z in a and P(z)                      by n4(z)
+          n6: P(z) -> z in a                                  by n2(z)
+          box b7a: assume n7b: z in b
+            n7c: z in a and P(z)                              by apply n5, n7b
+            n7d: P(z)                                         by part n7c
+          box b7e: assume n7f: P(z)
+            n7g: z in a                                       by apply n6, n7f
+            n7h: z in a and P(z)                              by both n7g, n7f
+            n7i: z in b                                       by apply n5, n7h
+          n7: z in b <-> P(z)                                 by iff b7a, b7e
+        n8: forall u: u in b <-> P(u)                         by intro b5_7
+        box b9_15: let c
+          box b9_14: assume n9: forall u: u in c <-> P(u)
+            box b10_12: let z
+              n10: z in c <-> P(z)                            by n9(z)
+              n11: z in b <-> P(z)                            by n8(z)
+              box b12a: assume n12b: z in c
+                n12c: P(z)                                    by apply n10, n12b
+                n12d: z in b                                  by apply n11, n12c
+              box b12e: assume n12f: z in b
+                n12g: P(z)                                    by apply n11, n12f
+                n12h: z in c                                  by apply n10, n12g
+              n12: z in c <-> z in b                          by iff b12a, b12e
+            n13: forall z: z in c <-> z in b                  by intro b10_12
+            n14: c = b                                        by apply Ext(c, b), n13
+          n15: (forall u: u in c <-> P(u)) -> c = b           by intro b9_14
+        n16: forall c: (forall u: u in c <-> P(u)) -> c = b   by intro b9_15
+        n17: (forall u: u in b <-> P(u)) and (forall c: (forall u: u in c <-> P(u)) -> c = b)
+            by both n8, n16
+        n18: exists! b: forall u: u in b <-> P(u)             by witness b for n17
+      n19: exists! b: forall u: u in b <-> P(u)               by obtain n3, b4_18
+    n20: exists! b: forall u: u in b <-> P(u)                 by obtain n1, b2_19
+  n21: (exists a: forall u: P(u) -> u in a) -> exists! b: forall u: u in b <-> P(u)    by intro b1_20
+qed by n21

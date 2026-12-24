@@ -1,0 +1,50 @@
+# teo:caracterizacion-limite
+# Teorema
+theorem teo_caracterizacion_limite: forall lambda: ordinal(lambda)
+    -> (limite(lambda) <-> lambda != 0 and (forall y: y in lambda -> suc(y) in lambda))
+proof
+  box b1a: let lambda
+    box b1b: assume n1: ordinal(lambda)
+      box b2a: assume n2: limite(lambda)
+        n3: (ordinal(lambda) and lambda != 0) and not (exists beta: ordinal(beta) and lambda = suc(beta))
+            by apply def limite(lambda), n2
+        box b4a: let beta
+          n4: limite(lambda) and beta < lambda -> suc(beta) < lambda  by prop_limite_sucesores(lambda, beta)
+          n5: beta < lambda <-> beta in lambda                by def <(beta, lambda)
+          n6: suc(beta) < lambda <-> suc(beta) in lambda      by def <(suc(beta), lambda)
+          box b7a: assume n7a: beta in lambda
+            n7b: beta < lambda                                by apply n5, n7a
+            n7c: limite(lambda) and beta < lambda             by both n2, n7b
+            n7d: suc(beta) < lambda                           by apply n4, n7c
+            n7e: suc(beta) in lambda                          by apply n6, n7d
+          n7: beta in lambda -> suc(beta) in lambda           by intro b7a
+        n8: forall beta: beta in lambda -> suc(beta) in lambda  by intro b4a
+        n9a: lambda != 0                                      by part n3
+        n9: lambda != 0 and (forall beta: beta in lambda -> suc(beta) in lambda)  by both n9a, n8
+      box b10a: assume n10: lambda != 0 and (forall beta: beta in lambda -> suc(beta) in lambda)
+        n11: forall beta: beta in lambda -> suc(beta) in lambda  by part n10
+        box b12a: assume n12: exists beta: ordinal(beta) and lambda = suc(beta)
+          box b13a: let beta; assume n13: ordinal(beta) and lambda = suc(beta)
+            n14: lambda = suc(beta)                           by part n13
+            n15: ordinal(beta)                                by part n13
+            n16a: beta < lambda                               by rewrite n14, prop_menor_que_sucesor(beta)
+            n16: beta in lambda                               by apply def <(beta, lambda), n16a
+            n17: beta in lambda -> suc(beta) in lambda        by n11(beta)
+            n18: suc(beta) in lambda                          by apply n17, n16
+            n19a: suc(beta) < lambda                          by apply def <(suc(beta), lambda), n18
+            n19b: suc(beta) < suc(beta)                       by rewrite n14, n19a
+            n19c: ordinal(suc(beta))                          by apply prop_sucesor_ordinal(beta), n15
+            n19: false                                        by apply aux_odn_irr(suc(beta)), n19c, n19b
+          n20: false                                          by obtain n12, b13a
+        n21: not (exists beta: ordinal(beta) and lambda = suc(beta))  by intro b12a
+        n22a: lambda != 0                                     by part n10
+        n22b: ordinal(lambda) and lambda != 0                 by both n1, n22a
+        n22: (ordinal(lambda) and lambda != 0) and not (exists beta: ordinal(beta) and lambda = suc(beta))
+            by both n22b, n21
+        n23: limite(lambda)                                   by apply def limite(lambda), n22
+      n24: limite(lambda) <-> lambda != 0 and (forall beta: beta in lambda -> suc(beta) in lambda)
+          by iff b2a, b10a
+    n25: ordinal(lambda)
+        -> (limite(lambda) <-> lambda != 0 and (forall beta: beta in lambda -> suc(beta) in lambda))
+        by intro b1b
+qed by intro b1a

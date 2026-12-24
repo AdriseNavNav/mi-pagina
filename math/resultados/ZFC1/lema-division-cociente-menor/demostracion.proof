@@ -1,0 +1,66 @@
+# lema:division-cociente-menor
+# Lema
+theorem lema_division_cociente_menor: forall n, q, s, r, t:
+    ((((n in omega and q in omega) and s in omega) and q < s) and r < n) and t < n -> n * q + r != n * s + t
+proof
+  box b1a: let n, q, s, r, t
+    box b1b: assume n1: ((((n in omega and q in omega) and s in omega) and q < s) and r < n) and t < n
+      n2: n in omega                                          by part n1
+      n3: q in omega                                          by part n1
+      n4: s in omega                                          by part n1
+      n5: q < s                                               by part n1
+      n6: r < n                                               by part n1
+      n7: t < n                                               by part n1
+      n8a: n in omega and r < n                               by both n2, n6
+      n8: r in omega                                          by apply lema_menor_natural(n, r), n8a
+      n9a: n in omega and t < n                               by both n2, n7
+      n9: t in omega                                          by apply lema_menor_natural(n, t), n9a
+      n10a: n in omega and q in omega                         by part n1
+      n10: n * q in omega                                     by apply prop_producto_en_omega(n, q), n10a
+      n11a: r in omega and n in omega                         by both n8, n2
+      n11b: (r in omega and n in omega) and n * q in omega    by both n11a, n10
+      n11c: ((r in omega and n in omega) and n * q in omega) and r < n  by both n11b, n6
+      n11: n * q + r < n * q + n                              by apply cor_suma_conserva_menor_izq(r, n, n * q), n11c
+      n12: n * suc(q) = n * q + n                             by apply teo_producto_sucesor(n, q), n10a
+      n13: n * q + r < n * suc(q)                             by rewrite n12, n11
+      n14a: s in omega and q < s                              by both n4, n5
+      n14: suc(q) <= s                                        by apply lem_menor_sucesor_menor_igual(s, q), n14a
+      n15: suc(q) in omega                                    by apply prop_sucesor_en_omega(q), n3
+      n16a: suc(q) in omega and s in omega                    by both n15, n4
+      n16: suc(q) <= s <-> exists d: d in omega and suc(q) + d = s
+          by apply teo_menor_igual_suma(suc(q), s), n16a
+      n17: exists d: d in omega and suc(q) + d = s            by apply n16, n14
+      n18a: n in omega and suc(q) in omega                    by both n2, n15
+      n18: n * suc(q) in omega                                by apply prop_producto_en_omega(n, suc(q)), n18a
+      box b19a: let d; assume n19: d in omega and suc(q) + d = s
+        n20: d in omega                                       by part n19
+        n21: suc(q) + d = s                                   by part n19
+        n22a: (n in omega and suc(q) in omega) and d in omega  by both n18a, n20
+        n22: n * (suc(q) + d) = n * suc(q) + n * d            by apply teo_producto_distributivo(n, suc(q), d), n22a
+        n23: n * s = n * suc(q) + n * d                       by rewrite n21, n22
+        n24a: n in omega and d in omega                       by both n2, n20
+        n24: n * d in omega                                   by apply prop_producto_en_omega(n, d), n24a
+        n25a: n * suc(q) in omega and n * d in omega          by both n18, n24
+        n25: n * suc(q) <= n * suc(q) + n * d                 by apply lema_suma_mayor_igual(n * suc(q), n * d), n25a
+        n26: n * suc(q) <= n * s                              by rewrite n23, n25
+      n27: n * suc(q) <= n * s                                by obtain n17, b19a
+      n28a: n in omega and s in omega                         by both n2, n4
+      n28: n * s in omega                                     by apply prop_producto_en_omega(n, s), n28a
+      n29a: n * s in omega and t in omega                     by both n28, n9
+      n29: n * s <= n * s + t                                 by apply lema_suma_mayor_igual(n * s, t), n29a
+      n30: n * s + t in omega                                 by apply prop_suma_en_omega(n * s, t), n29a
+      n31a: n * s in omega and n * q + r < n * suc(q)         by both n28, n13
+      n31b: (n * s in omega and n * q + r < n * suc(q)) and n * suc(q) <= n * s  by both n31a, n27
+      n31: n * q + r < n * s                                  by apply lema_menor_menor_igual(n * s, n * q + r, n * suc(q)), n31b
+      n32a: n * s + t in omega and n * q + r < n * s          by both n30, n31
+      n32b: (n * s + t in omega and n * q + r < n * s) and n * s <= n * s + t  by both n32a, n29
+      n32: n * q + r < n * s + t                              by apply lema_menor_menor_igual(n * s + t, n * q + r, n * s), n32b
+      box b33a: assume n33: n * q + r = n * s + t
+        n34: n * s + t < n * s + t                            by rewrite n33, n32
+        n35: not n * s + t < n * s + t                        by apply teo_orden_irreflexivo(n * s + t), n30
+        n36: false                                            by apply n35, n34
+      n37: n * q + r != n * s + t                             by intro b33a
+    n38: ((((n in omega and q in omega) and s in omega) and q < s) and r < n) and t < n
+        -> n * q + r != n * s + t
+        by intro b1b
+qed by intro b1a

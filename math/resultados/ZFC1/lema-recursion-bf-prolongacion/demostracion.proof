@@ -1,0 +1,171 @@
+# lema:recursion-bf-prolongacion
+# Lema
+theorem lema_recursion_bf_prolongacion[T(_, _, _)]: forall c, B, A, R, F, m, G:
+    (((((B subset A and (forall a: a in B -> pred(A, a, R) subset B))
+    and ((fun(F) and dom(F) = B)
+    and (forall a: a in B -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c)))) and m in A)
+    and not m in B) and pred(A, m, R) subset B)
+    and (((fun(G) and dom(G) = (dom(F) cup pair(m, m)))
+    and (forall x: x in dom(F) -> val(G, x) = val(F, x)))
+    and val(G, m) = desc{x => T(m, restr(F, pred(A, m, R)), x)}(c))
+    -> ((B cup pair(m, m)) subset A
+    and (forall a: a in (B cup pair(m, m)) -> pred(A, a, R) subset (B cup pair(m, m))))
+    and ((fun(G) and dom(G) = (B cup pair(m, m)))
+    and (forall a: a in (B cup pair(m, m)) -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)))
+proof
+  box b1a: let c, B, A, R, F, m, G
+    box b1b: assume n1:
+        (((((B subset A and (forall a: a in B -> pred(A, a, R) subset B))
+        and ((fun(F) and dom(F) = B)
+        and (forall a: a in B -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c)))) and m in A)
+        and not m in B) and pred(A, m, R) subset B)
+        and (((fun(G) and dom(G) = (dom(F) cup pair(m, m)))
+        and (forall x: x in dom(F) -> val(G, x) = val(F, x)))
+        and val(G, m) = desc{x => T(m, restr(F, pred(A, m, R)), x)}(c))
+      n2: B subset A                                          by part n1
+      n3: forall a: a in B -> pred(A, a, R) subset B          by part n1
+      n4: fun(F)                                              by part n1
+      n5: dom(F) = B                                          by part n1
+      n6: forall a: a in B -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c)  by part n1
+      n7: m in A                                              by part n1
+      n8: pred(A, m, R) subset B                              by part n1
+      n9: fun(G)                                              by part n1
+      n10: dom(G) = (dom(F) cup pair(m, m))                   by part n1
+      n11: forall x: x in dom(F) -> val(G, x) = val(F, x)     by part n1
+      n12: val(G, m) = desc{x => T(m, restr(F, pred(A, m, R)), x)}(c)  by part n1
+      n13: B subset (B cup pair(m, m))                        by prop_union_contiene(B, pair(m, m))
+      n14: dom(G) = (B cup pair(m, m))                        by rewrite n5, n10
+      n15: forall x: x in B -> val(G, x) = val(F, x)          by rewrite n5, n11
+      box b16a: let u
+        box b16b: assume n16: u in (B cup pair(m, m))
+          n17: u in B or u in pair(m, m)                      by apply prop_union_elementos(B, pair(m, m), u), n16
+          box b18a: assume n18: u in B
+            n19: u in B -> pred(A, u, R) subset B             by n3(u)
+            n20: pred(A, u, R) subset B                       by apply n19, n18
+            n21: u in B -> val(G, u) = val(F, u)              by n15(u)
+            n22: val(G, u) = val(F, u)                        by apply n21, n18
+            n23: u in B -> val(F, u) = desc{x => T(u, restr(F, pred(A, u, R)), x)}(c)  by n6(u)
+            n24: val(F, u) = desc{x => T(u, restr(F, pred(A, u, R)), x)}(c)  by apply n23, n18
+            n25: val(G, u) = desc{x => T(u, restr(F, pred(A, u, R)), x)}(c)  by rewrite n22, n24
+            n26a: B subset A and u in B                       by both n2, n18
+            n26: u in A                                       by apply lema_elemento_de_contenido(B, A, u), n26a
+            n27a: u in A and pred(A, u, R) subset B           by both n26, n20
+            n27: (u in A and pred(A, u, R) subset B)
+                and val(G, u) = desc{x => T(u, restr(F, pred(A, u, R)), x)}(c)
+                by both n27a, n25
+          box b28a: assume n28: u in pair(m, m)
+            n29: u = m                                        by apply prop_unitario_elementos(m, u), n28
+            n30a: m in A and pred(A, m, R) subset B           by both n7, n8
+            n30: (m in A and pred(A, m, R) subset B)
+                and val(G, m) = desc{x => T(m, restr(F, pred(A, m, R)), x)}(c)
+                by both n30a, n12
+            n31a: u in A                                      by rewrite n29, n7
+            n31b: pred(A, u, R) subset B                      by rewrite n29, n8
+            n31c: u in A and pred(A, u, R) subset B           by both n31a, n31b
+            n31d: val(G, u) = desc{x => T(u, restr(F, pred(A, u, R)), x)}(c)  by rewrite n29, n12
+            n31: (u in A and pred(A, u, R) subset B)
+                and val(G, u) = desc{x => T(u, restr(F, pred(A, u, R)), x)}(c)
+                by both n31c, n31d
+          n32: (u in A and pred(A, u, R) subset B)
+              and val(G, u) = desc{x => T(u, restr(F, pred(A, u, R)), x)}(c)
+              by cases n17, b18a, b28a
+          n33: pred(A, u, R) subset B                         by part n32
+          n34a: pred(A, u, R) subset B and B subset (B cup pair(m, m))  by both n33, n13
+          n34: pred(A, u, R) subset (B cup pair(m, m))
+              by apply prop_inclusion_transitiva(pred(A, u, R), B, B cup pair(m, m)), n34a
+          n35: pred(A, u, R) subset dom(G)                    by rewrite n14, n34
+          n36: pred(A, u, R) subset dom(F)                    by rewrite n5, n33
+          box b37a: let y
+            box b37b: assume n37: y in pred(A, u, R)
+              n38a: pred(A, u, R) subset B and y in pred(A, u, R)  by both n33, n37
+              n38: y in B                                     by apply lema_elemento_de_contenido(pred(A, u, R), B, y), n38a
+              n39: y in B -> val(G, y) = val(F, y)            by n15(y)
+              n40: val(G, y) = val(F, y)                      by apply n39, n38
+            n41: y in pred(A, u, R) -> val(G, y) = val(F, y)  by intro b37b
+          n42: forall y: y in pred(A, u, R) -> val(G, y) = val(F, y)  by intro b37a
+          n43a: fun(G) and fun(F)                             by both n9, n4
+          n43b: (fun(G) and fun(F)) and pred(A, u, R) subset dom(G)  by both n43a, n35
+          n43c: ((fun(G) and fun(F)) and pred(A, u, R) subset dom(G)) and pred(A, u, R) subset dom(F)
+              by both n43b, n36
+          n43: (((fun(G) and fun(F)) and pred(A, u, R) subset dom(G)) and pred(A, u, R) subset dom(F))
+              and (forall y: y in pred(A, u, R) -> val(G, y) = val(F, y))
+              by both n43c, n42
+          n44: restr(G, pred(A, u, R)) = restr(F, pred(A, u, R))
+              by apply lema_restricciones_iguales(G, F, pred(A, u, R)), n43
+          n45: val(G, u) = desc{x => T(u, restr(F, pred(A, u, R)), x)}(c)  by part n32
+          n46: val(G, u) = desc{x => T(u, restr(G, pred(A, u, R)), x)}(c)  by rewrite n44, n45
+          n47a: u in A                                        by part n32
+          n47b: u in A and pred(A, u, R) subset (B cup pair(m, m))  by both n47a, n34
+          n47: (u in A and pred(A, u, R) subset (B cup pair(m, m)))
+              and val(G, u) = desc{x => T(u, restr(G, pred(A, u, R)), x)}(c)
+              by both n47b, n46
+        n48: u in (B cup pair(m, m)) -> (u in A and pred(A, u, R) subset (B cup pair(m, m)))
+            and val(G, u) = desc{x => T(u, restr(G, pred(A, u, R)), x)}(c)
+            by intro b16b
+      n49: forall u: u in (B cup pair(m, m)) -> (u in A and pred(A, u, R) subset (B cup pair(m, m)))
+          and val(G, u) = desc{x => T(u, restr(G, pred(A, u, R)), x)}(c)
+          by intro b16a
+      box b50a: let u
+        n50: u in (B cup pair(m, m)) -> (u in A and pred(A, u, R) subset (B cup pair(m, m)))
+            and val(G, u) = desc{x => T(u, restr(G, pred(A, u, R)), x)}(c)
+            by n49(u)
+        box b51a: assume n51a: u in (B cup pair(m, m))
+          n51b: (u in A and pred(A, u, R) subset (B cup pair(m, m)))
+              and val(G, u) = desc{x => T(u, restr(G, pred(A, u, R)), x)}(c)
+              by apply n50, n51a
+          n51c: u in A                                        by part n51b
+        n51: u in (B cup pair(m, m)) -> u in A                by intro b51a
+      n52: forall u: u in (B cup pair(m, m)) -> u in A        by intro b50a
+      n53: (B cup pair(m, m)) subset A                        by apply def subset(B cup pair(m, m), A), n52
+      box b54a: let a
+        n54: a in (B cup pair(m, m)) -> (a in A and pred(A, a, R) subset (B cup pair(m, m)))
+            and val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)
+            by n49(a)
+        box b55a: assume n55a: a in (B cup pair(m, m))
+          n55b: (a in A and pred(A, a, R) subset (B cup pair(m, m)))
+              and val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)
+              by apply n54, n55a
+          n55c: pred(A, a, R) subset (B cup pair(m, m))       by part n55b
+        n55: a in (B cup pair(m, m)) -> pred(A, a, R) subset (B cup pair(m, m))  by intro b55a
+      n56: forall a: a in (B cup pair(m, m)) -> pred(A, a, R) subset (B cup pair(m, m))  by intro b54a
+      box b57a: let a
+        n57: a in (B cup pair(m, m)) -> (a in A and pred(A, a, R) subset (B cup pair(m, m)))
+            and val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)
+            by n49(a)
+        box b58a: assume n58a: a in (B cup pair(m, m))
+          n58b: (a in A and pred(A, a, R) subset (B cup pair(m, m)))
+              and val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)
+              by apply n57, n58a
+          n58c: val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)  by part n58b
+        n58: a in (B cup pair(m, m)) -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)
+            by intro b58a
+      n59: forall a: a in (B cup pair(m, m)) -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)
+          by intro b57a
+      n60a: (B cup pair(m, m)) subset A
+          and (forall a: a in (B cup pair(m, m)) -> pred(A, a, R) subset (B cup pair(m, m)))
+          by both n53, n56
+      n60b: fun(G) and dom(G) = (B cup pair(m, m))            by both n9, n14
+      n60c: (fun(G) and dom(G) = (B cup pair(m, m)))
+          and (forall a: a in (B cup pair(m, m))
+          -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c))
+          by both n60b, n59
+      n60: ((B cup pair(m, m)) subset A
+          and (forall a: a in (B cup pair(m, m)) -> pred(A, a, R) subset (B cup pair(m, m))))
+          and ((fun(G) and dom(G) = (B cup pair(m, m)))
+          and (forall a: a in (B cup pair(m, m))
+          -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)))
+          by both n60a, n60c
+    n61: (((((B subset A and (forall a: a in B -> pred(A, a, R) subset B))
+        and ((fun(F) and dom(F) = B)
+        and (forall a: a in B -> val(F, a) = desc{x => T(a, restr(F, pred(A, a, R)), x)}(c)))) and m in A)
+        and not m in B) and pred(A, m, R) subset B)
+        and (((fun(G) and dom(G) = (dom(F) cup pair(m, m)))
+        and (forall x: x in dom(F) -> val(G, x) = val(F, x)))
+        and val(G, m) = desc{x => T(m, restr(F, pred(A, m, R)), x)}(c))
+        -> ((B cup pair(m, m)) subset A
+        and (forall a: a in (B cup pair(m, m)) -> pred(A, a, R) subset (B cup pair(m, m))))
+        and ((fun(G) and dom(G) = (B cup pair(m, m)))
+        and (forall a: a in (B cup pair(m, m))
+        -> val(G, a) = desc{x => T(a, restr(G, pred(A, a, R)), x)}(c)))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,62 @@
+# prop:rango-valor-nombre
+# Proposición
+theorem prop_rango_valor_nombre: forall G, x: rango(valn(G, x)) <= rango(x)
+proof
+  box b1a: let G, x
+    box b1b: let alpha
+      box b1c: assume n1: ordinal(alpha)
+          and (forall beta: beta in alpha -> forall u: rango(u) = beta -> rango(valn(G, u)) <= rango(u))
+        n2: forall beta: beta in alpha -> forall u: rango(u) = beta -> rango(valn(G, u)) <= rango(u)
+            by part n1
+        box b3a: let u
+          box b3b: assume n3: rango(u) = alpha
+            box b4a: let z
+              box b4b: assume n4: z in valn(G, u)
+                n5: exists y, p: (p in G and tuple(y, p) in u) and z = valn(G, y)
+                    by apply prop_valor_nombre_elementos(z, G, u), n4
+                box b6a: let y, p; assume n6: (p in G and tuple(y, p) in u) and z = valn(G, y)
+                  n7: tuple(y, p) in u                        by part n6
+                  n8: z = valn(G, y)                          by part n6
+                  n9: rango(y) in rango(u)                    by apply lema_rango_de_coordenada(y, p, u), n7
+                  n10: rango(y) in alpha                      by rewrite n3, n9
+                  n11: rango(y) in alpha -> forall u: rango(u) = rango(y) -> rango(valn(G, u)) <= rango(u)
+                      by n2(rango(y))
+                  n12: forall u: rango(u) = rango(y) -> rango(valn(G, u)) <= rango(u)  by apply n11, n10
+                  n13: rango(y) = rango(y) -> rango(valn(G, y)) <= rango(y)  by n12(y)
+                  n14: rango(y) = rango(y)                    by refl
+                  n15: rango(valn(G, y)) <= rango(y)          by apply n13, n14
+                  n16: rango(z) <= rango(y)                   by rewrite n8, n15
+                  n17a: rango(y) < rango(u)                   by apply def <(rango(y), rango(u)), n9
+                  n17b: rango(z) < rango(u)
+                      by apply aux_odn_tr_md(rango(u), rango(z), rango(y)), prop_rango_ordinal(u), n16, n17a
+                  n17: rango(z) in rango(u)                   by apply def <(rango(z), rango(u)), n17b
+                n18: rango(z) in rango(u)                     by obtain n5, b6a
+              n19: z in valn(G, u) -> rango(z) in rango(u)    by intro b4b
+            n20: forall z: z in valn(G, u) -> rango(z) in rango(u)  by intro b4a
+            n21: bien_fundado(valn(G, u))                     by teo_todo_bien_fundado(valn(G, u))
+            n22: ordinal(rango(u))                            by prop_rango_ordinal(u)
+            n23a: bien_fundado(valn(G, u)) and ordinal(rango(u))  by both n21, n22
+            n23: rango(valn(G, u)) <= rango(u) <-> forall z: z in valn(G, u) -> rango(z) in rango(u)
+                by apply teo_rango_menor_igual(valn(G, u), rango(u)), n23a
+            n24: rango(valn(G, u)) <= rango(u)                by apply n23, n20
+          n25: rango(u) = alpha -> rango(valn(G, u)) <= rango(u)  by intro b3b
+        n26: forall u: rango(u) = alpha -> rango(valn(G, u)) <= rango(u)  by intro b3a
+      n27: ordinal(alpha)
+          and (forall beta: beta in alpha -> forall u: rango(u) = beta -> rango(valn(G, u)) <= rango(u))
+          -> forall u: rango(u) = alpha -> rango(valn(G, u)) <= rango(u)
+          by intro b1c
+    n28: forall alpha: ordinal(alpha)
+        and (forall beta: beta in alpha -> forall u: rango(u) = beta -> rango(valn(G, u)) <= rango(u))
+        -> forall u: rango(u) = alpha -> rango(valn(G, u)) <= rango(u)
+        by intro b1b
+    n29: forall alpha: ordinal(alpha) -> forall u: rango(u) = alpha -> rango(valn(G, u)) <= rango(u)
+        by apply teo_induccion_transfinita{x => forall u: rango(u) = x -> rango(valn(G, u)) <= rango(u)},
+            n28
+    n30: ordinal(rango(x)) -> forall u: rango(u) = rango(x) -> rango(valn(G, u)) <= rango(u)
+        by n29(rango(x))
+    n31: ordinal(rango(x))                                    by prop_rango_ordinal(x)
+    n32: forall u: rango(u) = rango(x) -> rango(valn(G, u)) <= rango(u)  by apply n30, n31
+    n33: rango(x) = rango(x) -> rango(valn(G, x)) <= rango(x)  by n32(x)
+    n34: rango(x) = rango(x)                                  by refl
+    n35: rango(valn(G, x)) <= rango(x)                        by apply n33, n34
+qed by intro b1a

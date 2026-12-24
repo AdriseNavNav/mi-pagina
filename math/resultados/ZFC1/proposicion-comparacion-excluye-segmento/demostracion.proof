@@ -1,0 +1,31 @@
+# prop:comparacion-excluye-segmento
+# Proposición
+theorem prop_comparacion_excluye_segmento: forall Q, B, A, R: buen_orden(Q, B) and isomorfos(A, R, B, Q)
+    -> not (exists b: b in B and isomorfos(A, R, pred(B, b, Q), Q))
+proof
+  box b1a: let Q, B, A, R
+    box b1b: assume n1: buen_orden(Q, B) and isomorfos(A, R, B, Q)
+      n2: buen_orden(Q, B)                                    by part n1
+      n3: isomorfos(A, R, B, Q)                               by part n1
+      n4: forall X: X subset B and X != empty -> exists m: m in X
+          and (forall x: x in X -> not tuple(x, m) in Q)
+          by apply prop_buen_orden_bien_fundado(Q, B), n2
+      n5: isomorfos(B, Q, A, R)                               by apply cor_isomorfos_simetrica(A, R, B, Q), n3
+      box b6a: assume n6: exists b: b in B and isomorfos(A, R, pred(B, b, Q), Q)
+        box b7a: let b; assume n7: b in B and isomorfos(A, R, pred(B, b, Q), Q)
+          n8: b in B                                          by part n7
+          n9: isomorfos(A, R, pred(B, b, Q), Q)               by part n7
+          n10a: isomorfos(B, Q, A, R) and isomorfos(A, R, pred(B, b, Q), Q)  by both n5, n9
+          n10: isomorfos(B, Q, pred(B, b, Q), Q)
+              by apply cor_isomorfos_transitiva(B, Q, A, R, pred(B, b, Q), Q), n10a
+          n11a: (forall X: X subset B and X != empty -> exists m: m in X
+              and (forall x: x in X -> not tuple(x, m) in Q)) and b in B
+              by both n4, n8
+          n11: not isomorfos(B, Q, pred(B, b, Q), Q)          by apply cor_rigidez_buen_orden(B, Q, b), n11a
+          n12: false                                          by apply n11, n10
+        n13: false                                            by obtain n6, b7a
+      n14: not (exists b: b in B and isomorfos(A, R, pred(B, b, Q), Q))  by intro b6a
+    n15: buen_orden(Q, B) and isomorfos(A, R, B, Q)
+        -> not (exists b: b in B and isomorfos(A, R, pred(B, b, Q), Q))
+        by intro b1b
+qed by intro b1a

@@ -1,0 +1,48 @@
+# prop:dominio-union
+# Proposición
+theorem prop_dominio_union: forall R, Q: dom(R cup Q) = (dom(R) cup dom(Q))
+proof
+  box b1a: let R, Q
+    box b1b: let a
+      box b1c: assume n1: a in dom(R cup Q)
+        n2: exists c: tuple(a, c) in (R cup Q)                by apply prop_dominio_elementos(R cup Q, a), n1
+        box b3a: let b; assume n3: tuple(a, b) in (R cup Q)
+          n4: tuple(a, b) in R or tuple(a, b) in Q            by apply prop_union_elementos(R, Q, tuple(a, b)), n3
+          n5: tuple(a, b) in R -> a in dom(R) and b in im(R)  by prop_componentes_dominio_imagen(R, a, b)
+          n6: tuple(a, b) in Q -> a in dom(Q) and b in im(Q)  by prop_componentes_dominio_imagen(Q, a, b)
+          box b7a: assume n7a: tuple(a, b) in R
+            n7b: a in dom(R) and b in im(R)                   by apply n5, n7a
+            n7c: a in dom(R)                                  by part n7b
+            n7d: a in dom(R) or a in dom(Q)                   by either n7c
+          box b7b: assume n7e: tuple(a, b) in Q
+            n7f: a in dom(Q) and b in im(Q)                   by apply n6, n7e
+            n7g: a in dom(Q)                                  by part n7f
+            n7h: a in dom(R) or a in dom(Q)                   by either n7g
+          n7: a in dom(R) or a in dom(Q)                      by cases n4, b7a, b7b
+        n8: a in dom(R) or a in dom(Q)                        by obtain n2, b3a
+        n9: a in (dom(R) cup dom(Q))                          by apply prop_union_elementos(dom(R), dom(Q), a), n8
+      n10: a in dom(R cup Q) -> a in (dom(R) cup dom(Q))      by intro b1c
+      box b11a: assume n11: a in (dom(R) cup dom(Q))
+        n12: a in dom(R) or a in dom(Q)                       by apply prop_union_elementos(dom(R), dom(Q), a), n11
+        box b13a: assume n13: a in dom(R)
+          n14: exists b: tuple(a, b) in R                     by apply prop_dominio_elementos(R, a), n13
+          box b15a: let b; assume n15: tuple(a, b) in R
+            n16: tuple(a, b) in R or tuple(a, b) in Q         by either n15
+            n17: tuple(a, b) in (R cup Q)                     by apply prop_union_elementos(R, Q, tuple(a, b)), n16
+            n18: exists c: tuple(a, c) in (R cup Q)           by witness b for n17
+          n19: exists c: tuple(a, c) in (R cup Q)             by obtain n14, b15a
+        box b20a: assume n20: a in dom(Q)
+          n21: exists b: tuple(a, b) in Q                     by apply prop_dominio_elementos(Q, a), n20
+          box b22a: let b; assume n22: tuple(a, b) in Q
+            n23: tuple(a, b) in R or tuple(a, b) in Q         by either n22
+            n24: tuple(a, b) in (R cup Q)                     by apply prop_union_elementos(R, Q, tuple(a, b)), n23
+            n25: exists c: tuple(a, c) in (R cup Q)           by witness b for n24
+          n26: exists c: tuple(a, c) in (R cup Q)             by obtain n21, b22a
+        n27: exists c: tuple(a, c) in (R cup Q)               by cases n12, b13a, b20a
+        n28: a in dom(R cup Q)                                by apply prop_dominio_elementos(R cup Q, a), n27
+      n29: a in (dom(R) cup dom(Q)) -> a in dom(R cup Q)      by intro b11a
+      n30: a in dom(R cup Q) <-> a in (dom(R) cup dom(Q))     by iff b1c, b11a
+    n31: forall a: a in dom(R cup Q) <-> a in (dom(R) cup dom(Q))  by intro b1b
+    n32: dom(R cup Q) = (dom(R) cup dom(Q))
+        by apply cor_igualdad_extensional(dom(R cup Q), dom(R) cup dom(Q)), n31
+qed by intro b1a

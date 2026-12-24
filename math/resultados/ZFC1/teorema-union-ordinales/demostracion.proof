@@ -1,0 +1,43 @@
+# teo:union-ordinales
+# Teorema (La unión de un conjunto de ordinales)
+theorem teo_union_ordinales: forall X: (forall x: x in X -> ordinal(x)) -> ordinal(union(X))
+proof
+  box b1a: let X
+    box b1b: assume n1: forall x: x in X -> ordinal(x)
+      box b2a: let u, v
+        box b2b: assume n2: v in u and u in union(X)
+          n3: v in u                                          by part n2
+          n4: u in union(X)                                   by part n2
+          n5: exists w: w in X and u in w                     by apply prop_union_general_elementos(X, u), n4
+          box b6a: let w; assume n6: w in X and u in w
+            n7: w in X -> ordinal(w)                          by n1(w)
+            n8a: w in X                                       by part n6
+            n8b: ordinal(w)                                   by apply n7, n8a
+            n8c: ordinal(w) and v in u                        by both n8b, n3
+            n8d: u in w                                       by part n6
+            n8: (ordinal(w) and v in u) and u in w            by both n8c, n8d
+            n9: v in w                                        by apply prop_orden_ordinal_transitivo(w, v, u), n8
+            n10: w in X and v in w                            by both n8a, n9
+            n11: exists w: w in X and v in w                  by witness w for n10
+            n12: v in union(X)                                by apply prop_union_general_elementos(X, v), n11
+          n13: v in union(X)                                  by obtain n5, b6a
+        n14: v in u and u in union(X) -> v in union(X)        by intro b2b
+      n15: forall u, v: v in u and u in union(X) -> v in union(X)  by intro b2a
+      n16: trans(union(X))                                    by apply def trans(union(X)), n15
+      box b17a: let x
+        box b17b: assume n17: x in union(X)
+          n18: exists w: w in X and x in w                    by apply prop_union_general_elementos(X, x), n17
+          box b19a: let w; assume n19: w in X and x in w
+            n20: w in X -> ordinal(w)                         by n1(w)
+            n21a: w in X                                      by part n19
+            n21b: ordinal(w)                                  by apply n20, n21a
+            n21c: x in w                                      by part n19
+            n21: ordinal(w) and x in w                        by both n21b, n21c
+            n22: ordinal(x)                                   by apply lem_elemento_ordinal(w, x), n21
+          n23: ordinal(x)                                     by obtain n18, b19a
+        n24: x in union(X) -> ordinal(x)                      by intro b17b
+      n25: forall x: x in union(X) -> ordinal(x)              by intro b17a
+      n26: trans(union(X)) and (forall x: x in union(X) -> ordinal(x))  by both n16, n25
+      n27: ordinal(union(X))                                  by apply teo_transitivo_de_ordinales(union(X)), n26
+    n28: (forall x: x in X -> ordinal(x)) -> ordinal(union(X))  by intro b1b
+qed by intro b1a

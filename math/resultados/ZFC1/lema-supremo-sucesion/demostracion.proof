@@ -1,0 +1,125 @@
+# lema:supremo-sucesion
+# Lema
+theorem lema_supremo_sucesion: forall x, c: (app(x, omega, RR) and c in RR)
+    and (forall n: n in omega -> tuple(val(x, n), c) in menor_RR or val(x, n) = c) -> exists L:
+    ((L in RR and (forall n: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L))
+    and (tuple(L, c) in menor_RR or L = c))
+    and (forall e: tuple(e, L) in menor_RR -> exists n: n in omega and tuple(e, val(x, n)) in menor_RR)
+proof
+  box b1a: let x, c
+    box b1b: assume n1: (app(x, omega, RR) and c in RR)
+        and (forall n: n in omega -> tuple(val(x, n), c) in menor_RR or val(x, n) = c)
+      n2: app(x, omega, RR)                                   by part n1
+      n3: c in RR                                             by part n1
+      n4: forall n: n in omega -> tuple(val(x, n), c) in menor_RR or val(x, n) = c  by part n1
+      n5: im(x) subset RR and (forall y: y in im(x) <-> exists n: n in omega and val(x, n) = y)
+          by apply lema_imagen_aplicacion(x, omega, RR), n2
+      n6: im(x) subset RR                                     by part n5
+      n7: forall y: y in im(x) <-> exists n: n in omega and val(x, n) = y  by part n5
+      box b8a: let n
+        box b8b: assume n8: n in omega
+          n9: val(x, n) = val(x, n)                           by refl
+          n10: n in omega and val(x, n) = val(x, n)           by both n8, n9
+          n11: exists k: k in omega and val(x, k) = val(x, n)  by witness n for n10
+          n12: val(x, n) in im(x) <-> exists k: k in omega and val(x, k) = val(x, n)  by n7(val(x, n))
+          n13: val(x, n) in im(x)                             by apply n12, n11
+        n14: n in omega -> val(x, n) in im(x)                 by intro b8b
+      n15: forall n: n in omega -> val(x, n) in im(x)         by intro b8a
+      n16: 0 in omega                                         by prop_cero_en_omega
+      n17: 0 in omega -> val(x, 0) in im(x)                   by n15(0)
+      n18: val(x, 0) in im(x)                                 by apply n17, n16
+      n19: exists z: z in im(x)                               by witness val(x, 0) for n18
+      n20: im(x) != empty                                     by apply prop_no_vacio(im(x)), n19
+      box b21a: let y
+        box b21b: assume n21: y in im(x)
+          n22: y in im(x) <-> exists n: n in omega and val(x, n) = y  by n7(y)
+          n23: exists n: n in omega and val(x, n) = y         by apply n22, n21
+          box b24a: let n; assume n24: n in omega and val(x, n) = y
+            n25: n in omega                                   by part n24
+            n26: val(x, n) = y                                by part n24
+            n27: n in omega -> tuple(val(x, n), c) in menor_RR or val(x, n) = c  by n4(n)
+            n28: tuple(val(x, n), c) in menor_RR or val(x, n) = c  by apply n27, n25
+            n29: tuple(y, c) in menor_RR or y = c             by rewrite n26, n28
+          n30: tuple(y, c) in menor_RR or y = c               by obtain n23, b24a
+        n31: y in im(x) -> tuple(y, c) in menor_RR or y = c   by intro b21b
+      n32: forall y: y in im(x) -> tuple(y, c) in menor_RR or y = c  by intro b21a
+      n33: c in RR and (forall y: y in im(x) -> tuple(y, c) in menor_RR or y = c)  by both n3, n32
+      n34: cota(c, im(x), RR, menor_RR)                       by apply def cota(c, im(x), RR, menor_RR), n33
+      n35a: completo(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR) and im(x) subset RR
+          by both teo_R_completo, n6
+      n35b: (completo(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR) and im(x) subset RR) and im(x) != empty
+          by both n35a, n20
+      n35c: ((completo(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR) and im(x) subset RR)
+          and im(x) != empty) and cota(c, im(x), RR, menor_RR)
+          by both n35b, n34
+      n35: exists L: supremo(L, im(x), RR, menor_RR)
+          by apply prop_completo_supremo(RR, mas_RR, por_RR, cero_RR, uno_RR, menor_RR, im(x), c), n35c
+      box b36a: let L; assume n36: supremo(L, im(x), RR, menor_RR)
+        n37: cota(L, im(x), RR, menor_RR)                     by apply lema_supremo_cota(L, im(x), RR, menor_RR), n36
+        n38: L in RR                                          by apply lema_cota_superior_en(L, im(x), RR, menor_RR), n37
+        n39a: supremo(L, im(x), RR, menor_RR) and cota(c, im(x), RR, menor_RR)  by both n36, n34
+        n39: tuple(L, c) in menor_RR or L = c                 by apply lema_supremo_minima(L, im(x), RR, menor_RR, c), n39a
+        box b40a: let n
+          box b40b: assume n40: n in omega
+            n41: n in omega -> val(x, n) in im(x)             by n15(n)
+            n42: val(x, n) in im(x)                           by apply n41, n40
+            n43a: cota(L, im(x), RR, menor_RR) and val(x, n) in im(x)  by both n37, n42
+            n43: tuple(val(x, n), L) in menor_RR or val(x, n) = L
+                by apply lema_cota_superior_elemento(L, im(x), RR, menor_RR, val(x, n)), n43a
+          n44: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L  by intro b40b
+        n45: forall n: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L  by intro b40a
+        box b46a: let e
+          box b46b: assume n46: tuple(e, L) in menor_RR
+            n47a: grupo_ord(RR, mas_RR, cero_RR, menor_RR) and supremo(L, im(x), RR, menor_RR)
+                by both teo_R_grupo_ordenado, n36
+            n47b: (grupo_ord(RR, mas_RR, cero_RR, menor_RR) and supremo(L, im(x), RR, menor_RR))
+                and tuple(e, L) in menor_RR
+                by both n47a, n46
+            n47: exists y: y in im(x) and tuple(e, y) in menor_RR
+                by apply prop_supremo_aproximacion(RR, mas_RR, cero_RR, menor_RR, L, im(x), e), n47b
+            box b48a: let y; assume n48: y in im(x) and tuple(e, y) in menor_RR
+              n49: y in im(x)                                 by part n48
+              n50: tuple(e, y) in menor_RR                    by part n48
+              n51: y in im(x) <-> exists n: n in omega and val(x, n) = y  by n7(y)
+              n52: exists n: n in omega and val(x, n) = y     by apply n51, n49
+              box b53a: let n; assume n53: n in omega and val(x, n) = y
+                n54: n in omega                               by part n53
+                n55: val(x, n) = y                            by part n53
+                n56: tuple(e, val(x, n)) in menor_RR          by rewrite n55, n50
+                n57: n in omega and tuple(e, val(x, n)) in menor_RR  by both n54, n56
+                n58: exists n: n in omega and tuple(e, val(x, n)) in menor_RR  by witness n for n57
+              n59: exists n: n in omega and tuple(e, val(x, n)) in menor_RR  by obtain n52, b53a
+            n60: exists n: n in omega and tuple(e, val(x, n)) in menor_RR  by obtain n47, b48a
+          n61: tuple(e, L) in menor_RR -> exists n: n in omega and tuple(e, val(x, n)) in menor_RR
+              by intro b46b
+        n62: forall e: tuple(e, L) in menor_RR -> exists n: n in omega and tuple(e, val(x, n)) in menor_RR
+            by intro b46a
+        n63a: L in RR and (forall n: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L)
+            by both n38, n45
+        n63b: (L in RR and (forall n: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L))
+            and (tuple(L, c) in menor_RR or L = c)
+            by both n63a, n39
+        n63: ((L in RR and (forall n: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L))
+            and (tuple(L, c) in menor_RR or L = c))
+            and (forall e: tuple(e, L) in menor_RR -> exists n: n in omega
+            and tuple(e, val(x, n)) in menor_RR)
+            by both n63b, n62
+        n64: exists L:
+            ((L in RR and (forall n: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L))
+            and (tuple(L, c) in menor_RR or L = c))
+            and (forall e: tuple(e, L) in menor_RR -> exists n: n in omega
+            and tuple(e, val(x, n)) in menor_RR)
+            by witness L for n63
+      n65: exists L:
+          ((L in RR and (forall n: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L))
+          and (tuple(L, c) in menor_RR or L = c))
+          and (forall e: tuple(e, L) in menor_RR -> exists n: n in omega
+          and tuple(e, val(x, n)) in menor_RR)
+          by obtain n35, b36a
+    n66: (app(x, omega, RR) and c in RR)
+        and (forall n: n in omega -> tuple(val(x, n), c) in menor_RR or val(x, n) = c) -> exists L:
+        ((L in RR and (forall n: n in omega -> tuple(val(x, n), L) in menor_RR or val(x, n) = L))
+        and (tuple(L, c) in menor_RR or L = c))
+        and (forall e: tuple(e, L) in menor_RR -> exists n: n in omega and tuple(e, val(x, n)) in menor_RR)
+        by intro b1b
+qed by intro b1a

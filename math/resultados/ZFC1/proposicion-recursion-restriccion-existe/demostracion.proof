@@ -1,0 +1,120 @@
+# prop:recursion-restriccion-existe
+# Proposición
+theorem prop_recursion_restriccion_existe[P(_, _)]: forall delta: (forall x: exists! y: P(x, y))
+    and ordinal(delta) -> exists! f: (fun(f) and dom(f) = delta)
+    and (forall beta: beta in delta -> exists k:
+    ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+    and P(k, val(f, beta)))
+proof
+  box b1a: let delta
+    box b1b: assume n1: (forall x: exists! y: P(x, y)) and ordinal(delta)
+      n2: forall x: exists! y: P(x, y)                        by part n1
+      n3: ordinal(delta)                                      by part n1
+      box b4a: let beta
+        n4: ordinal(delta) and beta in delta -> ordinal(beta)  by lem_elemento_ordinal(delta, beta)
+        n5: (forall x: exists! y: P(x, y)) and ordinal(beta) -> exists! y: exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)
+            by teo_recursion_transfinita{x, y => P(x, y)}(beta)
+        box b6a: assume n6a: beta in delta
+          n6b: ordinal(delta) and beta in delta               by both n3, n6a
+          n6c: ordinal(beta)                                  by apply n4, n6b
+          n6d: (forall x: exists! y: P(x, y)) and ordinal(beta)  by both n2, n6c
+          n6e: exists! y: exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, y)
+              by apply n5, n6d
+        n6: beta in delta -> exists! y: exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, y)
+            by intro b6a
+      n7: forall beta: beta in delta -> exists! y: exists k:
+          ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+          and P(k, y)
+          by intro b4a
+      n8: exists f: (fun(f) and dom(f) = delta)
+          and (forall beta: beta in delta -> exists k:
+          ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+          and P(k, val(f, beta)))
+          by apply teo_reemplazo_funcion{x, y => exists k:
+              ((fun(k) and dom(k) = x) and (forall xi: xi in x -> P(restr(k, xi), val(k, xi))))
+              and P(k, y)}(delta), n7
+      box b9a: let f; assume n9: (fun(f) and dom(f) = delta)
+          and (forall beta: beta in delta -> exists k:
+          ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+          and P(k, val(f, beta)))
+        box b10a: let g
+          n10: ((forall beta: beta in delta -> exists! y: exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, y))
+              and ((fun(g) and dom(g) = delta)
+              and (forall beta: beta in delta -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(g, beta)))))
+              and ((fun(f) and dom(f) = delta)
+              and (forall beta: beta in delta -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(f, beta)))) -> g = f
+              by prop_funcion_formula_unica{x, y => exists k:
+                  ((fun(k) and dom(k) = x) and (forall xi: xi in x -> P(restr(k, xi), val(k, xi))))
+                  and P(k, y)}(delta, g, f)
+          box b11a: assume n11a: (fun(g) and dom(g) = delta)
+              and (forall beta: beta in delta -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(g, beta)))
+            n11b: (forall beta: beta in delta -> exists! y: exists k:
+                ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                and P(k, y))
+                and ((fun(g) and dom(g) = delta)
+                and (forall beta: beta in delta -> exists k:
+                ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                and P(k, val(g, beta))))
+                by both n7, n11a
+            n11c: ((forall beta: beta in delta -> exists! y: exists k:
+                ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                and P(k, y))
+                and ((fun(g) and dom(g) = delta)
+                and (forall beta: beta in delta -> exists k:
+                ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                and P(k, val(g, beta)))))
+                and ((fun(f) and dom(f) = delta)
+                and (forall beta: beta in delta -> exists k:
+                ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+                and P(k, val(f, beta))))
+                by both n11b, n9
+            n11d: g = f                                       by apply n10, n11c
+          n11: (fun(g) and dom(g) = delta)
+              and (forall beta: beta in delta -> exists k:
+              ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+              and P(k, val(g, beta))) -> g = f
+              by intro b11a
+        n12: forall g: (fun(g) and dom(g) = delta)
+            and (forall beta: beta in delta -> exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, val(g, beta))) -> g = f
+            by intro b10a
+        n13: ((fun(f) and dom(f) = delta)
+            and (forall beta: beta in delta -> exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, val(f, beta))))
+            and (forall g: (fun(g) and dom(g) = delta)
+            and (forall beta: beta in delta -> exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, val(g, beta))) -> g = f)
+            by both n9, n12
+        n14: exists! f: (fun(f) and dom(f) = delta)
+            and (forall beta: beta in delta -> exists k:
+            ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+            and P(k, val(f, beta)))
+            by witness f for n13
+      n15: exists! f: (fun(f) and dom(f) = delta)
+          and (forall beta: beta in delta -> exists k:
+          ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+          and P(k, val(f, beta)))
+          by obtain n8, b9a
+    n16: (forall x: exists! y: P(x, y)) and ordinal(delta) -> exists! f: (fun(f) and dom(f) = delta)
+        and (forall beta: beta in delta -> exists k:
+        ((fun(k) and dom(k) = beta) and (forall xi: xi in beta -> P(restr(k, xi), val(k, xi))))
+        and P(k, val(f, beta)))
+        by intro b1b
+qed by intro b1a

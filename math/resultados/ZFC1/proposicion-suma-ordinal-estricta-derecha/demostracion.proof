@@ -1,0 +1,144 @@
+# prop:suma-ordinal-estricta-derecha
+# Proposición
+theorem prop_suma_ordinal_estricta_derecha: forall alpha, beta, gamma: (ordinal(alpha) and ordinal(beta))
+    and ordinal(gamma) -> (suma_ord(alpha, beta) < suma_ord(alpha, gamma) <-> beta < gamma)
+proof
+  box b1a: let alpha, beta, gamma
+    box b1b: assume n1: (ordinal(alpha) and ordinal(beta)) and ordinal(gamma)
+      n2: ordinal(alpha)                                      by part n1
+      n3: ordinal(beta)                                       by part n1
+      n4: ordinal(gamma)                                      by part n1
+      n5: ((forall xi: ordinal(xi) -> ordinal(suma_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> suma_ord(alpha, xi) < suma_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in suma_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in suma_ord(alpha, xi))
+          by apply lema_suma_ordinal_normal(alpha), n2
+      box b6a: assume n6a:
+          ((((forall xi: ordinal(xi) -> ordinal(suma_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> suma_ord(alpha, xi) < suma_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in suma_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in suma_ord(alpha, xi))) and ordinal(beta)) and ordinal(gamma)
+        n6b: forall xi: ordinal(xi) -> ordinal(suma_ord(alpha, xi))  by part n5
+        box b6b: let beta'
+          n6c: ordinal(beta') -> ordinal(desc{x => x = suma_ord(alpha, beta')}(alpha))
+              by rewrite aux_desc_termino(alpha, suma_ord(alpha, beta')), n6b(beta')
+        n6d: forall beta: ordinal(beta) -> ordinal(desc{x => x = suma_ord(alpha, beta)}(alpha))
+            by intro b6b
+        n6e: forall xi: ordinal(xi) -> suma_ord(alpha, xi) < suma_ord(alpha, suc(xi))  by part n5
+        box b6c: let beta'
+          n6f: ordinal(beta') -> desc{x => x = suma_ord(alpha, beta')}(alpha) < suma_ord(alpha, suc(beta'))
+              by rewrite aux_desc_termino(alpha, suma_ord(alpha, beta')), n6e(beta')
+          n6g: ordinal(beta')
+              -> desc{x => x = suma_ord(alpha, beta')}(alpha) < desc{x => x = suma_ord(alpha,
+              suc(beta'))}(alpha)
+              by rewrite aux_desc_termino(alpha, suma_ord(alpha, suc(beta'))), n6f
+        n6h: forall beta: ordinal(beta)
+            -> desc{x => x = suma_ord(alpha, beta)}(alpha) < desc{x => x = suma_ord(alpha,
+            suc(beta))}(alpha)
+            by intro b6c
+        n6i: (forall beta: ordinal(beta) -> ordinal(desc{x => x = suma_ord(alpha, beta)}(alpha)))
+            and (forall beta: ordinal(beta)
+            -> desc{x => x = suma_ord(alpha, beta)}(alpha) < desc{x => x = suma_ord(alpha,
+            suc(beta))}(alpha))
+            by both n6d, n6h
+        n6j: forall delta: limite(delta) -> forall y: y in suma_ord(alpha, delta) <-> exists xi:
+            xi in delta and y in suma_ord(alpha, xi)
+            by part n5
+        box b6d: let gamma'
+          box b6e: assume n6k: limite(gamma')
+            n6l: forall y: y in suma_ord(alpha, gamma') <-> exists xi: xi in gamma'
+                and y in suma_ord(alpha, xi)
+                by apply n6j(gamma'), n6k
+            box b6f: let y
+              box b6g: assume n6m: y in desc{x => x = suma_ord(alpha, gamma')}(alpha)
+                n6n: y in suma_ord(alpha, gamma')
+                    by rewrite aux_desc_termino(alpha, suma_ord(alpha, gamma')), n6m
+                n6o: exists xi: xi in gamma' and y in suma_ord(alpha, xi)  by apply n6l(y), n6n
+                box b6h: let beta'; assume n6p: beta' in gamma' and y in suma_ord(alpha, beta')
+                  n6q: beta' in gamma'                        by part n6p
+                  n6r: y in suma_ord(alpha, beta')            by part n6p
+                  n6s: y in desc{x => x = suma_ord(alpha, beta')}(alpha)
+                      by rewrite aux_desc_termino(alpha, suma_ord(alpha, beta')), n6r
+                  n6t: beta' in gamma' and y in desc{x => x = suma_ord(alpha, beta')}(alpha)
+                      by both n6q, n6s
+                  n6u: exists beta: beta in gamma' and y in desc{x => x = suma_ord(alpha, beta)}(alpha)
+                      by witness beta' for n6t
+                n6v: exists beta: beta in gamma' and y in desc{x => x = suma_ord(alpha, beta)}(alpha)
+                    by obtain n6o, b6h
+              box b6i: assume n6w: exists beta: beta in gamma'
+                  and y in desc{x => x = suma_ord(alpha, beta)}(alpha)
+                box b6j: let xi; assume n6x: xi in gamma' and y in desc{x => x = suma_ord(alpha, xi)}(alpha)
+                  n6y: xi in gamma'                           by part n6x
+                  n6z: y in desc{x => x = suma_ord(alpha, xi)}(alpha)  by part n6x
+                  n6aa: y in suma_ord(alpha, xi)
+                      by rewrite aux_desc_termino(alpha, suma_ord(alpha, xi)), n6z
+                  n6ab: xi in gamma' and y in suma_ord(alpha, xi)  by both n6y, n6aa
+                  n6ac: exists xi: xi in gamma' and y in suma_ord(alpha, xi)  by witness xi for n6ab
+                n6ad: exists xi: xi in gamma' and y in suma_ord(alpha, xi)  by obtain n6w, b6j
+                n6ae: y in suma_ord(alpha, gamma')            by apply n6l(y), n6ad
+                n6af: y in desc{x => x = suma_ord(alpha, gamma')}(alpha)
+                    by rewrite aux_desc_termino(alpha, suma_ord(alpha, gamma')), n6ae
+              n6ag: y in desc{x => x = suma_ord(alpha, gamma')}(alpha) <-> exists beta: beta in gamma'
+                  and y in desc{x => x = suma_ord(alpha, beta)}(alpha)
+                  by iff b6g, b6i
+            n6ah: forall y: y in desc{x => x = suma_ord(alpha, gamma')}(alpha) <-> exists beta:
+                beta in gamma' and y in desc{x => x = suma_ord(alpha, beta)}(alpha)
+                by intro b6f
+          n6ai: limite(gamma') -> forall y: y in desc{x => x = suma_ord(alpha, gamma')}(alpha)
+              <-> exists beta: beta in gamma' and y in desc{x => x = suma_ord(alpha, beta)}(alpha)
+              by intro b6e
+        n6aj: forall gamma: limite(gamma) -> forall y: y in desc{x => x = suma_ord(alpha, gamma)}(alpha)
+            <-> exists beta: beta in gamma and y in desc{x => x = suma_ord(alpha, beta)}(alpha)
+            by intro b6d
+        n6ak: ((forall beta: ordinal(beta) -> ordinal(desc{x => x = suma_ord(alpha, beta)}(alpha)))
+            and (forall beta: ordinal(beta)
+            -> desc{x => x = suma_ord(alpha, beta)}(alpha) < desc{x => x = suma_ord(alpha,
+            suc(beta))}(alpha)))
+            and (forall gamma: limite(gamma) -> forall y:
+            y in desc{x => x = suma_ord(alpha, gamma)}(alpha) <-> exists beta: beta in gamma
+            and y in desc{x => x = suma_ord(alpha, beta)}(alpha))
+            by both n6i, n6aj
+        n6al: (((forall beta': ordinal(beta') -> ordinal(desc{x => x = suma_ord(alpha, beta')}(alpha)))
+            and (forall beta': ordinal(beta')
+            -> desc{x => x = suma_ord(alpha, beta')}(alpha) < desc{x => x = suma_ord(alpha,
+            suc(beta'))}(alpha)))
+            and (forall gamma: limite(gamma) -> forall y:
+            y in desc{x => x = suma_ord(alpha, gamma)}(alpha) <-> exists beta': beta' in gamma
+            and y in desc{x => x = suma_ord(alpha, beta')}(alpha))) and ordinal(beta)
+            by both n6ak, n3
+        n6am: ((((forall beta': ordinal(beta') -> ordinal(desc{x => x = suma_ord(alpha, beta')}(alpha)))
+            and (forall beta': ordinal(beta')
+            -> desc{x => x = suma_ord(alpha, beta')}(alpha) < desc{x => x = suma_ord(alpha,
+            suc(beta'))}(alpha)))
+            and (forall gamma': limite(gamma') -> forall y:
+            y in desc{x => x = suma_ord(alpha, gamma')}(alpha) <-> exists beta': beta' in gamma'
+            and y in desc{x => x = suma_ord(alpha, beta')}(alpha))) and ordinal(beta)) and ordinal(gamma)
+            by both n6al, n4
+        n6an: desc{x => x = suma_ord(alpha, beta)}(alpha) < desc{x => x = suma_ord(alpha, gamma)}(alpha)
+            <-> beta < gamma
+            by apply prop_normal_refleja{x, y => y = suma_ord(alpha, x)}(alpha, beta, gamma), n6am
+        n6ao: suma_ord(alpha, beta) < desc{x => x = suma_ord(alpha, gamma)}(alpha) <-> beta < gamma
+            by rewrite aux_desc_termino(alpha, suma_ord(alpha, beta)), n6an
+        n6ap: suma_ord(alpha, beta) < suma_ord(alpha, gamma) <-> beta < gamma
+            by rewrite aux_desc_termino(alpha, suma_ord(alpha, gamma)), n6ao
+      n6aq: ((((forall xi: ordinal(xi) -> ordinal(suma_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> suma_ord(alpha, xi) < suma_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in suma_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in suma_ord(alpha, xi))) and ordinal(beta)) and ordinal(gamma)
+          -> (suma_ord(alpha, beta) < suma_ord(alpha, gamma) <-> beta < gamma)
+          by intro b6a
+      n6ar: (((forall xi: ordinal(xi) -> ordinal(suma_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> suma_ord(alpha, xi) < suma_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in suma_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in suma_ord(alpha, xi))) and ordinal(beta)
+          by both n5, n3
+      n6as: ((((forall xi: ordinal(xi) -> ordinal(suma_ord(alpha, xi)))
+          and (forall xi: ordinal(xi) -> suma_ord(alpha, xi) < suma_ord(alpha, suc(xi))))
+          and (forall delta: limite(delta) -> forall y: y in suma_ord(alpha, delta) <-> exists xi:
+          xi in delta and y in suma_ord(alpha, xi))) and ordinal(beta)) and ordinal(gamma)
+          by both n6ar, n4
+      n6: suma_ord(alpha, beta) < suma_ord(alpha, gamma) <-> beta < gamma  by apply n6aq, n6as
+    n7: (ordinal(alpha) and ordinal(beta)) and ordinal(gamma)
+        -> (suma_ord(alpha, beta) < suma_ord(alpha, gamma) <-> beta < gamma)
+        by intro b1b
+qed by intro b1a

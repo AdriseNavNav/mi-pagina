@@ -1,0 +1,142 @@
+# lema:codigo-funcion
+# Lema
+theorem lema_codigo_funcion: forall r, A, J: app(r, A, omega) and app(J, prod(omega, omega), omega)
+    -> exists! c: app(c, finseq(A), omega)
+    and (forall a: a in finseq(A) -> exists P:
+    ((app(P, omega, omega) and val(P, 0) = 0)
+    and (forall k: k in omega
+    -> val(P, suc(k)) = val(J,
+    tuple(val(P, k), val(comp(r, a) cup prod(dif(omega, dom(a)), pair(0, 0)), k)))))
+    and val(c, a) = val(J, tuple(dom(a), val(P, dom(a)))))
+proof
+  box b1a: let r, A, J
+    box b1b: assume n1: app(r, A, omega) and app(J, prod(omega, omega), omega)
+      n2: app(r, A, omega)                                    by part n1
+      n3: app(J, prod(omega, omega), omega)                   by part n1
+      n4: 0 in omega                                          by prop_cero_en_omega
+      box b5a: let x
+        box b5b: assume n5: x in finseq(A)
+          n6a: app(r, A, omega) and x in finseq(A)            by both n2, n5
+          n6: app(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), omega, omega)
+              by apply lema_prolongacion_aplicacion(r, A, x), n6a
+          n7a: app(J, prod(omega, omega), omega) and 0 in omega  by both n3, n4
+          n7b: (app(J, prod(omega, omega), omega) and 0 in omega)
+              and app(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), omega, omega)
+              by both n7a, n6
+          n7: exists! P: (app(P, omega, omega) and val(P, 0) = 0)
+              and (forall k: k in omega
+              -> val(P, suc(k)) = val(J,
+              tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k))))
+              by apply teo_operacion_iterada(J, omega, 0,
+                  comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0))), n7b
+          n8: exists! y: exists P:
+              ((app(P, omega, omega) and val(P, 0) = 0)
+              and (forall k: k in omega
+              -> val(P, suc(k)) = val(J,
+              tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+              and y = val(J, tuple(dom(x), val(P, dom(x))))
+              by apply lema_codigo_unico(J, comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), dom(x)), n7
+        n9: x in finseq(A) -> exists! y: exists P:
+            ((app(P, omega, omega) and val(P, 0) = 0)
+            and (forall k: k in omega
+            -> val(P, suc(k)) = val(J,
+            tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+            and y = val(J, tuple(dom(x), val(P, dom(x))))
+            by intro b5b
+      n10: forall x: x in finseq(A) -> exists! y: exists P:
+          ((app(P, omega, omega) and val(P, 0) = 0)
+          and (forall k: k in omega
+          -> val(P, suc(k)) = val(J,
+          tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+          and y = val(J, tuple(dom(x), val(P, dom(x))))
+          by intro b5a
+      box b11a: let x, y
+        box b11b: assume n11: x in finseq(A)
+            and (exists P:
+            ((app(P, omega, omega) and val(P, 0) = 0)
+            and (forall k: k in omega
+            -> val(P, suc(k)) = val(J,
+            tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+            and y = val(J, tuple(dom(x), val(P, dom(x)))))
+          n12: x in finseq(A)                                 by part n11
+          n13: exists P:
+              ((app(P, omega, omega) and val(P, 0) = 0)
+              and (forall k: k in omega
+              -> val(P, suc(k)) = val(J,
+              tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+              and y = val(J, tuple(dom(x), val(P, dom(x))))
+              by part n11
+          n14: dom(x) in omega and app(x, dom(x), A)          by apply lema_sucesion_dominio(x, A), n12
+          n15: dom(x) in omega                                by part n14
+          box b16a: let P; assume n16:
+              ((app(P, omega, omega) and val(P, 0) = 0)
+              and (forall k: k in omega
+              -> val(P, suc(k)) = val(J,
+              tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+              and y = val(J, tuple(dom(x), val(P, dom(x))))
+            n17: app(P, omega, omega)                         by part n16
+            n18: y = val(J, tuple(dom(x), val(P, dom(x))))    by part n16
+            n19a: app(P, omega, omega) and dom(x) in omega    by both n17, n15
+            n19: val(P, dom(x)) in omega                      by apply prop_aplicacion_valor(P, omega, omega, dom(x)), n19a
+            n20: dom(x) in omega and val(P, dom(x)) in omega  by both n15, n19
+            n21: tuple(dom(x), val(P, dom(x))) in prod(omega, omega)
+                by apply prop_par_en_producto(omega, omega, dom(x), val(P, dom(x))), n20
+            n22a: app(J, prod(omega, omega), omega) and tuple(dom(x), val(P, dom(x))) in prod(omega, omega)
+                by both n3, n21
+            n22: val(J, tuple(dom(x), val(P, dom(x)))) in omega
+                by apply prop_aplicacion_valor(J, prod(omega, omega), omega,
+                    tuple(dom(x), val(P, dom(x)))), n22a
+            n23: y in omega                                   by rewrite n18, n22
+          n24: y in omega                                     by obtain n13, b16a
+        n25: x in finseq(A)
+            and (exists P:
+            ((app(P, omega, omega) and val(P, 0) = 0)
+            and (forall k: k in omega
+            -> val(P, suc(k)) = val(J,
+            tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+            and y = val(J, tuple(dom(x), val(P, dom(x))))) -> y in omega
+            by intro b11b
+      n26: forall x, y: x in finseq(A)
+          and (exists P:
+          ((app(P, omega, omega) and val(P, 0) = 0)
+          and (forall k: k in omega
+          -> val(P, suc(k)) = val(J,
+          tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+          and y = val(J, tuple(dom(x), val(P, dom(x))))) -> y in omega
+          by intro b11a
+      n27a: (forall x: x in finseq(A) -> exists! y: exists P:
+          ((app(P, omega, omega) and val(P, 0) = 0)
+          and (forall k: k in omega
+          -> val(P, suc(k)) = val(J,
+          tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+          and y = val(J, tuple(dom(x), val(P, dom(x)))))
+          and (forall x, y: x in finseq(A)
+          and (exists P:
+          ((app(P, omega, omega) and val(P, 0) = 0)
+          and (forall k: k in omega
+          -> val(P, suc(k)) = val(J,
+          tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+          and y = val(J, tuple(dom(x), val(P, dom(x))))) -> y in omega)
+          by both n10, n26
+      n27: exists! c: app(c, finseq(A), omega)
+          and (forall a: a in finseq(A) -> exists P:
+          ((app(P, omega, omega) and val(P, 0) = 0)
+          and (forall k: k in omega
+          -> val(P, suc(k)) = val(J,
+          tuple(val(P, k), val(comp(r, a) cup prod(dif(omega, dom(a)), pair(0, 0)), k)))))
+          and val(c, a) = val(J, tuple(dom(a), val(P, dom(a)))))
+          by apply lem_funcion_termino{x, y => exists P:
+              ((app(P, omega, omega) and val(P, 0) = 0)
+              and (forall k: k in omega
+              -> val(P, suc(k)) = val(J,
+              tuple(val(P, k), val(comp(r, x) cup prod(dif(omega, dom(x)), pair(0, 0)), k)))))
+              and y = val(J, tuple(dom(x), val(P, dom(x))))}(finseq(A), omega), n27a
+    n28: app(r, A, omega) and app(J, prod(omega, omega), omega) -> exists! c: app(c, finseq(A), omega)
+        and (forall a: a in finseq(A) -> exists P:
+        ((app(P, omega, omega) and val(P, 0) = 0)
+        and (forall k: k in omega
+        -> val(P, suc(k)) = val(J,
+        tuple(val(P, k), val(comp(r, a) cup prod(dif(omega, dom(a)), pair(0, 0)), k)))))
+        and val(c, a) = val(J, tuple(dom(a), val(P, dom(a)))))
+        by intro b1b
+qed by intro b1a

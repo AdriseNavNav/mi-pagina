@@ -1,0 +1,35 @@
+# lema:sobreyectiva-de-valores
+# Lema
+theorem lema_sobreyectiva_de_valores: forall f, A, B: app(f, A, B)
+    and (forall y: y in B -> exists a: a in A and val(f, a) = y) -> sobre(f, A, B)
+proof
+  box b1a: let f, A, B
+    box b1b: assume n1: app(f, A, B) and (forall y: y in B -> exists x: x in A and val(f, x) = y)
+      n2: app(f, A, B)                                        by part n1
+      n3: forall y: y in B -> exists x: x in A and val(f, x) = y  by part n1
+      n4: (fun(f) and dom(f) = A) and im(f) subset B          by apply def app(f, A, B), n2
+      n5: fun(f)                                              by part n4
+      n6: dom(f) = A                                          by part n4
+      n7: im(f) subset B                                      by part n4
+      box b8a: let y
+        box b8b: assume n8: y in B
+          n9: y in B -> exists x: x in A and val(f, x) = y    by n3(y)
+          n10: exists x: x in A and val(f, x) = y             by apply n9, n8
+          box b11a: let x; assume n11: x in A and val(f, x) = y
+            n12: x in A                                       by part n11
+            n13: val(f, x) = y                                by part n11
+            n14: x in dom(f)                                  by rewrite n6, n12
+            n15a: fun(f) and x in dom(f)                      by both n5, n14
+            n15: val(f, x) in im(f)                           by apply prop_valor_en_imagen(f, x), n15a
+            n16: y in im(f)                                   by rewrite n13, n15
+          n17: y in im(f)                                     by obtain n10, b11a
+        n18: y in B -> y in im(f)                             by intro b8b
+      n19: forall y: y in B -> y in im(f)                     by intro b8a
+      n20: B subset im(f)                                     by apply def subset(B, im(f)), n19
+      n21a: im(f) subset B and B subset im(f)                 by both n7, n20
+      n21: im(f) = B                                          by apply teo_doble_inclusion(im(f), B), n21a
+      n22: app(f, A, B) and im(f) = B                         by both n2, n21
+      n23: sobre(f, A, B)                                     by apply def sobre(f, A, B), n22
+    n24: app(f, A, B) and (forall y: y in B -> exists x: x in A and val(f, x) = y) -> sobre(f, A, B)
+        by intro b1b
+qed by intro b1a

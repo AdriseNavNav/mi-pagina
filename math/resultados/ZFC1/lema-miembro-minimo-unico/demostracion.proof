@@ -1,0 +1,47 @@
+# lema:miembro-minimo-unico
+# Lema
+theorem lema_miembro_minimo_unico: forall R, x, y: (buen_orden(R, union(x)) and not empty in x) and y in x
+    -> exists! m: m in y and (forall z: z in y -> m = z or tuple(m, z) in R)
+proof
+  box b1a: let R, x, y
+    box b1b: assume n1: (buen_orden(R, union(x)) and not empty in x) and y in x
+      n2: buen_orden(R, union(x))                             by part n1
+      n3: y in x                                              by part n1
+      n4: y subset union(x)                                   by apply prop_union_cota(x, y), n3
+      box b5a: assume n5: y = empty
+        n6: empty in x                                        by rewrite n5, n3
+        n7a: not empty in x                                   by part n1
+        n7: false                                             by apply n7a, n6
+      n8: y != empty                                          by intro b5a
+      n9a: buen_orden(R, union(x)) and y subset union(x)      by both n2, n4
+      n9b: (buen_orden(R, union(x)) and y subset union(x)) and y != empty  by both n9a, n8
+      n9: exists m: m in y and (forall z: z in y -> m = z or tuple(m, z) in R)
+          by apply prop_buen_orden_minimo(R, union(x), y), n9b
+      n10: ord_total(R, union(x))
+          and (forall X: X subset union(x) and X != empty -> exists m: m in X
+          and (forall x': x' in X -> not tuple(x', m) in R))
+          by apply def buen_orden(R, union(x)), n2
+      n11: ord_total(R, union(x))                             by part n10
+      n12: ord_estricto(R, union(x)) and conexa(R, union(x))  by apply def ord_total(R, union(x)), n11
+      n13: ord_estricto(R, union(x))                          by part n12
+      box b14a: let m; assume n14: m in y and (forall z: z in y -> m = z or tuple(m, z) in R)
+        box b15a: let n
+          box b15b: assume n15: n in y and (forall z: z in y -> n = z or tuple(n, z) in R)
+            n16a: ord_estricto(R, union(x)) and (n in y and (forall z: z in y -> n = z or tuple(n, z) in R))
+                by both n13, n15
+            n16b: (ord_estricto(R, union(x))
+                and (n in y and (forall z: z in y -> n = z or tuple(n, z) in R)))
+                and (m in y and (forall z: z in y -> m = z or tuple(m, z) in R))
+                by both n16a, n14
+            n16: n = m                                        by apply prop_buen_orden_minimo_unico(R, union(x), y, n, m), n16b
+          n17: n in y and (forall z: z in y -> n = z or tuple(n, z) in R) -> n = m  by intro b15b
+        n18: forall n: n in y and (forall z: z in y -> n = z or tuple(n, z) in R) -> n = m  by intro b15a
+        n19: (m in y and (forall z: z in y -> m = z or tuple(m, z) in R))
+            and (forall n: n in y and (forall z: z in y -> n = z or tuple(n, z) in R) -> n = m)
+            by both n14, n18
+        n20: exists! m: m in y and (forall z: z in y -> m = z or tuple(m, z) in R)  by witness m for n19
+      n21: exists! m: m in y and (forall z: z in y -> m = z or tuple(m, z) in R)  by obtain n9, b14a
+    n22: (buen_orden(R, union(x)) and not empty in x) and y in x -> exists! m: m in y
+        and (forall z: z in y -> m = z or tuple(m, z) in R)
+        by intro b1b
+qed by intro b1a

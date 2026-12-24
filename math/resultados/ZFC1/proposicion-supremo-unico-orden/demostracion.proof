@@ -1,0 +1,33 @@
+# prop:supremo-unico-orden
+# Proposición (Unicidad del supremo)
+theorem prop_supremo_unico_orden: forall A, mas_A, cero_A, menor_A, s, X, t:
+    (grupo_ord(A, mas_A, cero_A, menor_A) and supremo(s, X, A, menor_A)) and supremo(t, X, A, menor_A)
+    -> s = t
+proof
+  box b1a: let A, mas_A, cero_A, menor_A, s, X, t
+    box b1b: assume n1: (grupo_ord(A, mas_A, cero_A, menor_A) and supremo(s, X, A, menor_A))
+        and supremo(t, X, A, menor_A)
+      n2: supremo(s, X, A, menor_A)                           by part n1
+      n3: supremo(t, X, A, menor_A)                           by part n1
+      n4: cota(s, X, A, menor_A)                              by apply lema_supremo_cota(s, X, A, menor_A), n2
+      n5: cota(t, X, A, menor_A)                              by apply lema_supremo_cota(t, X, A, menor_A), n3
+      n6a: supremo(s, X, A, menor_A) and cota(t, X, A, menor_A)  by both n2, n5
+      n6: tuple(s, t) in menor_A or s = t                     by apply lema_supremo_minima(s, X, A, menor_A, t), n6a
+      n7a: supremo(t, X, A, menor_A) and cota(s, X, A, menor_A)  by both n3, n4
+      n7: tuple(t, s) in menor_A or t = s                     by apply lema_supremo_minima(t, X, A, menor_A, s), n7a
+      n8a: grupo_ord(A, mas_A, cero_A, menor_A)               by part n1
+      n8b: (grupo(A, mas_A, cero_A) and ord_total(menor_A, A))
+          and (forall x, y, z: ((x in A and y in A) and z in A) and tuple(x, y) in menor_A
+          -> tuple(val(mas_A, tuple(x, z)), val(mas_A, tuple(y, z))) in menor_A)
+          by apply def grupo_ord(A, mas_A, cero_A, menor_A), n8a
+      n8c: ord_total(menor_A, A)                              by part n8b
+      n8: not tuple(s, t) in menor_A                          by apply aux_tot_d_nm(menor_A, A, t, s), n8c, n7
+      box b9a: assume n9a: tuple(s, t) in menor_A
+        n9b: false                                            by apply n8, n9a
+        n9c: s = t                                            by absurd n9b
+      box b9b: assume n9d: s = t
+      n9: s = t                                               by cases n6, b9a, b9b
+    n10: (grupo_ord(A, mas_A, cero_A, menor_A) and supremo(s, X, A, menor_A))
+        and supremo(t, X, A, menor_A) -> s = t
+        by intro b1b
+qed by intro b1a

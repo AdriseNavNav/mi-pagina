@@ -1,0 +1,69 @@
+# lema:omega-sucesiones
+# Lema
+theorem lema_omega_sucesiones: forall q, A: q in A -> dominado(omega, finseq(A))
+proof
+  box b1a: let q, A
+    box b1b: assume n1: q in A
+      box b2a: let x
+        box b2b: assume n2: x in omega
+          n3: exists! y: y = prod(x, pair(q, q))              by lema_existe_unico_termino(prod(x, pair(q, q)))
+        n4: x in omega -> exists! y: y = prod(x, pair(q, q))  by intro b2b
+      n5: forall x: x in omega -> exists! y: y = prod(x, pair(q, q))  by intro b2a
+      box b6a: let x, y
+        box b6b: assume n6: x in omega and y = prod(x, pair(q, q))
+          n7: x in omega                                      by part n6
+          n8: y = prod(x, pair(q, q))                         by part n6
+          n9: app(prod(x, pair(q, q)), x, A)                  by apply lema_constante_aplicacion(q, A, x), n1
+          n10: x in omega and app(prod(x, pair(q, q)), x, A)  by both n7, n9
+          n11: exists n: n in omega and app(prod(x, pair(q, q)), n, A)  by witness x for n10
+          n12: prod(x, pair(q, q)) in finseq(A)
+              by apply prop_sucesiones_finitas_elementos(prod(x, pair(q, q)), A), n11
+          n13: y in finseq(A)                                 by rewrite n8, n12
+        n14: x in omega and y = prod(x, pair(q, q)) -> y in finseq(A)  by intro b6b
+      n15: forall x, y: x in omega and y = prod(x, pair(q, q)) -> y in finseq(A)  by intro b6a
+      n16a: (forall x: x in omega -> exists! y: y = prod(x, pair(q, q)))
+          and (forall x, y: x in omega and y = prod(x, pair(q, q)) -> y in finseq(A))
+          by both n5, n15
+      n16: exists! m: app(m, omega, finseq(A)) and (forall a: a in omega -> val(m, a) = prod(a, pair(q, q)))
+          by apply lem_funcion_termino{x, y => y = prod(x, pair(q, q))}(omega, finseq(A)), n16a
+      box b17a: let m; assume n17:
+          (app(m, omega, finseq(A)) and (forall a: a in omega -> val(m, a) = prod(a, pair(q, q))))
+          and (forall w: app(w, omega, finseq(A))
+          and (forall a: a in omega -> val(w, a) = prod(a, pair(q, q))) -> w = m)
+        n18: app(m, omega, finseq(A))                         by part n17
+        n19: forall a: a in omega -> val(m, a) = prod(a, pair(q, q))  by part n17
+        n20: (fun(m) and dom(m) = omega) and im(m) subset finseq(A)
+            by apply def app(m, omega, finseq(A)), n18
+        n21: fun(m)                                           by part n20
+        n22: dom(m) = omega                                   by part n20
+        box b23a: let a, c
+          box b23b: assume n23: (a in dom(m) and c in dom(m)) and val(m, a) = val(m, c)
+            n24a: a in dom(m)                                 by part n23
+            n24b: c in dom(m)                                 by part n23
+            n24c: val(m, a) = val(m, c)                       by part n23
+            n24d: a in omega                                  by rewrite n22, n24a
+            n24e: c in omega                                  by rewrite n22, n24b
+            n24f: a in omega and c in omega                   by both n24d, n24e
+            n24: (a in omega and c in omega) and val(m, a) = val(m, c)  by both n24f, n24c
+            n25: a in omega                                   by n24d
+            n26: c in omega                                   by n24e
+            n27: val(m, a) = val(m, c)                        by n24c
+            n28: a in omega -> val(m, a) = prod(a, pair(q, q))  by n19(a)
+            n29: val(m, a) = prod(a, pair(q, q))              by apply n28, n24d
+            n30: c in omega -> val(m, c) = prod(c, pair(q, q))  by n19(c)
+            n31: val(m, c) = prod(c, pair(q, q))              by apply n30, n24e
+            n32: prod(a, pair(q, q)) = val(m, c)              by rewrite n29, n24c
+            n33: prod(a, pair(q, q)) = prod(c, pair(q, q))    by rewrite n32, n31
+            n34a: q in A and prod(a, pair(q, q)) = prod(c, pair(q, q))  by both n1, n33
+            n34: a = c                                        by apply lema_constante_inyectiva(q, A, a, c), n34a
+          n35: (a in dom(m) and c in dom(m)) and val(m, a) = val(m, c) -> a = c  by intro b23b
+        n36: forall a, c: (a in dom(m) and c in dom(m)) and val(m, a) = val(m, c) -> a = c  by intro b23a
+        n37: iny(m) <-> forall a, c: (a in dom(m) and c in dom(m)) and val(m, a) = val(m, c) -> a = c
+            by apply prop_inyectiva_valores(m), n21
+        n38: iny(m)                                           by apply n37, n36
+        n39: app(m, omega, finseq(A)) and iny(m)              by both n18, n38
+        n40: exists m: app(m, omega, finseq(A)) and iny(m)    by witness m for n39
+        n41: dominado(omega, finseq(A))                       by apply def dominado(omega, finseq(A)), n40
+      n42: dominado(omega, finseq(A))                         by obtain n16, b17a
+    n43: q in A -> dominado(omega, finseq(A))                 by intro b1b
+qed by intro b1a

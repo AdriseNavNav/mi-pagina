@@ -1,0 +1,35 @@
+# lema:intercambio-coordenadas
+# Lema
+theorem lema_intercambio_coordenadas: forall p, A, B: p in prod(A, B)
+    -> tuple(seg(p), pri(p)) in prod(B, A)
+    and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p
+proof
+  box b1a: let p, A, B
+    box b1b: assume n1: p in prod(A, B)
+      n2: (pri(p) in A and seg(p) in B) and p = tuple(pri(p), seg(p))
+          by apply prop_coordenadas(p, A, B), n1
+      n3: p = tuple(pri(p), seg(p))                           by part n2
+      n4: tuple(seg(p), pri(p)) in prod(B, A) <-> seg(p) in B and pri(p) in A
+          by prop_par_en_producto(B, A, seg(p), pri(p))
+      n5a: seg(p) in B                                        by part n2
+      n5b: pri(p) in A                                        by part n2
+      n5c: seg(p) in B and pri(p) in A                        by both n5a, n5b
+      n5: tuple(seg(p), pri(p)) in prod(B, A)                 by apply n4, n5c
+      n6: pri(tuple(seg(p), pri(p))) = seg(p)                 by prop_primera_coordenada(seg(p), pri(p))
+      n7: seg(tuple(seg(p), pri(p))) = pri(p)                 by prop_segunda_coordenada(seg(p), pri(p))
+      n8a: tuple(seg(tuple(seg(p), pri(p))),
+          pri(tuple(seg(p), pri(p)))) = tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p))))
+          by refl
+      n8b: tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = tuple(pri(p),
+          pri(tuple(seg(p), pri(p))))
+          by rewrite n7, n8a
+      n8c: tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = tuple(pri(p), seg(p))
+          by rewrite n6, n8b
+      n8: tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p  by rewrite n3, n8c
+      n9: tuple(seg(p), pri(p)) in prod(B, A)
+          and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p
+          by both n5, n8
+    n10: p in prod(A, B) -> tuple(seg(p), pri(p)) in prod(B, A)
+        and tuple(seg(tuple(seg(p), pri(p))), pri(tuple(seg(p), pri(p)))) = p
+        by intro b1b
+qed by intro b1a

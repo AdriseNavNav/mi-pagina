@@ -1,0 +1,68 @@
+# prop:sucesiones-finitas-dominadas
+# Proposición
+theorem prop_sucesiones_finitas_dominadas: forall A, B: dominado(A, B) -> dominado(finseq(A), finseq(B))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: dominado(A, B)
+      n2: exists r: app(r, A, B) and iny(r)                   by apply def dominado(A, B), n1
+      box b3a: let r; assume n3: app(r, A, B) and iny(r)
+        n4: app(r, A, B)                                      by part n3
+        box b5a: let u
+          box b5b: assume n5: u in finseq(A)
+            n6a: app(r, A, B) and u in finseq(A)              by both n4, n5
+            n6: comp(r, u) in finseq(B) and app(comp(r, u), dom(u), B)
+                by apply lema_sucesion_compuesta(r, A, B, u), n6a
+            n7: comp(r, u) in finseq(B)                       by part n6
+          n8: u in finseq(A) -> comp(r, u) in finseq(B)       by intro b5b
+        n9: forall u: u in finseq(A) -> comp(r, u) in finseq(B)  by intro b5a
+        box b10a: let u, v
+          box b10b: assume n10: (u in finseq(A) and v in finseq(A)) and comp(r, u) = comp(r, v)
+            n11a: u in finseq(A)                              by part n10
+            n11b: (app(r, A, B) and iny(r)) and u in finseq(A)  by both n3, n11a
+            n11c: v in finseq(A)                              by part n10
+            n11d: ((app(r, A, B) and iny(r)) and u in finseq(A)) and v in finseq(A)  by both n11b, n11c
+            n11e: comp(r, u) = comp(r, v)                     by part n10
+            n11: (((app(r, A, B) and iny(r)) and u in finseq(A)) and v in finseq(A))
+                and comp(r, u) = comp(r, v)
+                by both n11d, n11e
+            n12: u = v                                        by apply lema_sucesion_compuesta_inyectiva(r, A, B, u, v), n11
+          n13: (u in finseq(A) and v in finseq(A)) and comp(r, u) = comp(r, v) -> u = v  by intro b10b
+        n14: forall u, v: (u in finseq(A) and v in finseq(A)) and comp(r, u) = comp(r, v) -> u = v
+            by intro b10a
+        box b15a: assume n15a: (forall u: u in finseq(A) -> comp(r, u) in finseq(B))
+            and (forall u, v: (u in finseq(A) and v in finseq(A)) and comp(r, u) = comp(r, v) -> u = v)
+          box b15b: let x
+            n15b: x in finseq(A) -> desc{x' => x' = comp(r, x)}(r) in finseq(B)
+                by rewrite aux_desc_termino(r, comp(r, x)), n9(x)
+          n15c: forall x: x in finseq(A) -> desc{x' => x' = comp(r, x)}(r) in finseq(B)  by intro b15b
+          box b15c: let x
+            box b15d: let z
+              n15d: (x in finseq(A) and z in finseq(A)) and desc{x' => x' = comp(r, x)}(r) = comp(r, z)
+                  -> x = z
+                  by rewrite aux_desc_termino(r, comp(r, x)), n14(x, z)
+              n15e: (x in finseq(A) and z in finseq(A))
+                  and desc{x' => x' = comp(r, x)}(r) = desc{x => x = comp(r, z)}(r) -> x = z
+                  by rewrite aux_desc_termino(r, comp(r, z)), n15d
+            n15f: forall z: (x in finseq(A) and z in finseq(A))
+                and desc{x' => x' = comp(r, x)}(r) = desc{x => x = comp(r, z)}(r) -> x = z
+                by intro b15d
+          n15g: forall x, z: (x in finseq(A) and z in finseq(A))
+              and desc{x' => x' = comp(r, x)}(r) = desc{x' => x' = comp(r, z)}(r) -> x = z
+              by intro b15c
+          n15h: (forall x: x in finseq(A) -> desc{x' => x' = comp(r, x)}(r) in finseq(B))
+              and (forall x, z: (x in finseq(A) and z in finseq(A))
+              and desc{x' => x' = comp(r, x)}(r) = desc{x' => x' = comp(r, z)}(r) -> x = z)
+              by both n15c, n15g
+          n15i: dominado(finseq(A), finseq(B))
+              by apply lema_inyeccion_explicita{x, y => y = comp(r, x)}(r, finseq(A), finseq(B)), n15h
+        n15j: (forall u: u in finseq(A) -> comp(r, u) in finseq(B))
+            and (forall u, v: (u in finseq(A) and v in finseq(A)) and comp(r, u) = comp(r, v) -> u = v)
+            -> dominado(finseq(A), finseq(B))
+            by intro b15a
+        n15k: (forall u: u in finseq(A) -> comp(r, u) in finseq(B))
+            and (forall u, v: (u in finseq(A) and v in finseq(A)) and comp(r, u) = comp(r, v) -> u = v)
+            by both n9, n14
+        n15: dominado(finseq(A), finseq(B))                   by apply n15j, n15k
+      n16: dominado(finseq(A), finseq(B))                     by obtain n2, b3a
+    n17: dominado(A, B) -> dominado(finseq(A), finseq(B))     by intro b1b
+qed by intro b1a

@@ -1,0 +1,49 @@
+# lema:grafo-valor
+# Lema
+theorem lema_grafo_valor[P(_, _)]: forall A, B: (forall x: x in A -> exists! y: P(x, y))
+    and (forall x, y: x in A and P(x, y) -> y in B) -> forall x: x in A
+    -> P(x, val(sep{x' => exists x'', y: x' = tuple(x'', y) and P(x'', y)}(prod(A, B)), x))
+proof
+  box b1a: let A, B
+    box b1b: assume n1: (forall x: x in A -> exists! y: P(x, y))
+        and (forall x, y: x in A and P(x, y) -> y in B)
+      n2: forall x: x in A -> exists! y: P(x, y)              by part n1
+      n3: forall x, y: x in A and P(x, y) -> y in B           by part n1
+      n4: forall a, b: tuple(a, b) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+          <-> a in A and P(a, b)
+          by apply lema_grafo_par{x, y => P(x, y)}(A, B), n3
+      n5: app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B)
+          by apply lema_grafo_funcion{x, y => P(x, y)}(A, B), n1
+      n6: (fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+          and dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) = A)
+          and im(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) subset B
+          by apply def app(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), A, B), n5
+      n7: fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))  by part n6
+      n8: dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))) = A  by part n6
+      box b9a: let a
+        box b9b: assume n9: a in A
+          n10: a in dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))  by rewrite n8, n9
+          n11a: fun(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+              and a in dom(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)))
+              by both n7, n10
+          n11: tuple(a,
+              val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)),
+              a)) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B))
+              by apply prop_valor_par(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a),
+                  n11a
+          n12: tuple(a,
+              val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)),
+              a)) in sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)) <-> a in A
+              and P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+              by n4(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+          n13a: a in A and P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+              by apply n12, n11
+          n13: P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))  by part n13a
+        n14: a in A -> P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+            by intro b9b
+      n15: forall a: a in A -> P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+          by intro b9a
+    n16: (forall x: x in A -> exists! y: P(x, y)) and (forall x, y: x in A and P(x, y) -> y in B)
+        -> forall a: a in A -> P(a, val(sep{p => exists x, y: p = tuple(x, y) and P(x, y)}(prod(A, B)), a))
+        by intro b1b
+qed by intro b1a

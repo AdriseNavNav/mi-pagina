@@ -1,0 +1,95 @@
+# lema:union-dominada-por-termino
+# Lema
+theorem lema_union_dominada_por_termino[T(_, _)]: forall c, kappa, W, A:
+    (((ordinal(kappa) and omega <= kappa) and dominado(W, kappa))
+    and (forall w: w in W -> dominado(desc{x => T(w, x)}(c), kappa)))
+    and (forall q: q in A -> exists w: w in W and q in desc{x => T(w, x)}(c)) -> dominado(A, kappa)
+proof
+  box b1a: let c, kappa, W, A
+    box b1b: assume n1:
+        (((ordinal(kappa) and omega <= kappa) and dominado(W, kappa))
+        and (forall w: w in W -> dominado(desc{x => T(w, x)}(c), kappa)))
+        and (forall q: q in A -> exists w: w in W and q in desc{x => T(w, x)}(c))
+      n2: ordinal(kappa)                                      by part n1
+      n3: dominado(W, kappa)                                  by part n1
+      n4: forall w: w in W -> dominado(desc{x => T(w, x)}(c), kappa)  by part n1
+      n5: forall q: q in A -> exists w: w in W and q in desc{x => T(w, x)}(c)  by part n1
+      n6: exists F: forall y: y in F <-> exists x: x in W and y = desc{x' => T(x, x')}(c)
+          by lema_imagen_de_un_termino{x, y => T(x, y)}(c, W)
+      box b7a: let F; assume n7: forall y: y in F <-> exists x: x in W and y = desc{x' => T(x, x')}(c)
+        box b8a: let q
+          n8: q in F <-> exists x: x in W and q = desc{x' => T(x, x')}(c)  by n7(q)
+          box b9a: assume n9a: q in F
+            n9b: exists x: x in W and q = desc{x' => T(x, x')}(c)  by apply n8, n9a
+          n9: q in F -> exists x: x in W and q = desc{x' => T(x, x')}(c)  by intro b9a
+        n10: forall q: q in F -> exists x: x in W and q = desc{x' => T(x, x')}(c)  by intro b8a
+        box b11a: let u, v, z
+          box b11b: assume n11: (u in W and v = desc{x => T(u, x)}(c)) and z = desc{x => T(u, x)}(c)
+            n12: v = desc{x => T(u, x)}(c)                    by part n11
+            n13: z = desc{x => T(u, x)}(c)                    by part n11
+            n14: v = z                                        by rewrite n13, n12
+          n15: (u in W and v = desc{x => T(u, x)}(c)) and z = desc{x => T(u, x)}(c) -> v = z  by intro b11b
+        n16: forall x, y, z: (x in W and y = desc{x' => T(x, x')}(c)) and z = desc{x' => T(x, x')}(c)
+            -> y = z
+            by intro b11a
+        n17a: ordinal(kappa) and dominado(W, kappa)           by both n2, n3
+        n17b: (ordinal(kappa) and dominado(W, kappa))
+            and (forall q: q in F -> exists x: x in W and q = desc{x' => T(x, x')}(c))
+            by both n17a, n10
+        n17c: ((ordinal(kappa) and dominado(W, kappa))
+            and (forall q: q in F -> exists x: x in W and q = desc{x' => T(x, x')}(c)))
+            and (forall x, y, z: (x in W and y = desc{x' => T(x, x')}(c)) and z = desc{x' => T(x, x')}(c)
+            -> y = z)
+            by both n17b, n16
+        n17: dominado(F, kappa)
+            by apply teo_imagen_dominada{x, y => y = desc{x' => T(x, x')}(c)}(kappa, W, F), n17c
+        box b18a: let x
+          box b18b: assume n18: x in F
+            n19: x in F -> exists r: r in W and x = desc{x => T(r, x)}(c)  by n10(x)
+            n20: exists r: r in W and x = desc{x => T(r, x)}(c)  by apply n19, n18
+            box b21a: let r; assume n21: r in W and x = desc{x => T(r, x)}(c)
+              n22: r in W                                     by part n21
+              n23: x = desc{x => T(r, x)}(c)                  by part n21
+              n24: r in W -> dominado(desc{x => T(r, x)}(c), kappa)  by n4(r)
+              n25: dominado(desc{x => T(r, x)}(c), kappa)     by apply n24, n22
+              n26: dominado(x, kappa)                         by rewrite n23, n25
+            n27: dominado(x, kappa)                           by obtain n20, b21a
+          n28: x in F -> dominado(x, kappa)                   by intro b18b
+        n29: forall x: x in F -> dominado(x, kappa)           by intro b18a
+        n30a: ordinal(kappa) and omega <= kappa               by part n1
+        n30b: (ordinal(kappa) and omega <= kappa) and dominado(F, kappa)  by both n30a, n17
+        n30: ((ordinal(kappa) and omega <= kappa) and dominado(F, kappa))
+            and (forall x: x in F -> dominado(x, kappa))
+            by both n30b, n29
+        n31: dominado(union(F), kappa)                        by apply teo_union_de_dominados(kappa, F), n30
+        box b32a: let q
+          box b32b: assume n32: q in A
+            n33: q in A -> exists w: w in W and q in desc{x => T(w, x)}(c)  by n5(q)
+            n34: exists w: w in W and q in desc{x => T(w, x)}(c)  by apply n33, n32
+            box b35a: let w; assume n35: w in W and q in desc{x => T(w, x)}(c)
+              n36: w in W                                     by part n35
+              n37: q in desc{x => T(w, x)}(c)                 by part n35
+              n38: desc{x => T(w, x)}(c) = desc{x => T(w, x)}(c)  by refl
+              n39: w in W and desc{x => T(w, x)}(c) = desc{x => T(w, x)}(c)  by both n36, n38
+              n40: exists x: x in W and desc{x' => T(w, x')}(c) = desc{x' => T(x, x')}(c)
+                  by witness w for n39
+              n41: desc{x => T(w, x)}(c) in F <-> exists x: x in W
+                  and desc{x' => T(w, x')}(c) = desc{x' => T(x, x')}(c)
+                  by n7(desc{x => T(w, x)}(c))
+              n42: desc{x => T(w, x)}(c) in F                 by apply n41, n40
+              n43: desc{x => T(w, x)}(c) in F and q in desc{x => T(w, x)}(c)  by both n42, n37
+              n44: exists u: u in F and q in u                by witness desc{x => T(w, x)}(c) for n43
+              n45: q in union(F)                              by apply prop_union_general_elementos(F, q), n44
+            n46: q in union(F)                                by obtain n34, b35a
+          n47: q in A -> q in union(F)                        by intro b32b
+        n48: forall q: q in A -> q in union(F)                by intro b32a
+        n49: A subset union(F)                                by apply def subset(A, union(F)), n48
+        n50: dominado(A, union(F))                            by apply prop_inclusion_dominacion(A, union(F)), n49
+        n51a: dominado(A, union(F)) and dominado(union(F), kappa)  by both n50, n31
+        n51: dominado(A, kappa)                               by apply prop_dominacion_transitiva(A, union(F), kappa), n51a
+      n52: dominado(A, kappa)                                 by obtain n6, b7a
+    n53: (((ordinal(kappa) and omega <= kappa) and dominado(W, kappa))
+        and (forall w: w in W -> dominado(desc{x => T(w, x)}(c), kappa)))
+        and (forall q: q in A -> exists w: w in W and q in desc{x => T(w, x)}(c)) -> dominado(A, kappa)
+        by intro b1b
+qed by intro b1a
