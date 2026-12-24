@@ -3,7 +3,6 @@
 // Cada libro tiene su PDF y sus láminas en public/libros/<carpeta>/. Lo que se lee en la web se
 // genera al construirla, directamente de sus fuentes en math/ (ver src/lib/zfc/libro.ts).
 
-import { site } from "./site";
 import { libroZfc, type LibroZfc } from "./zfc/libro";
 
 export type Anexo = {
@@ -33,8 +32,8 @@ export type Libro = {
   };
   /** Lámina de la portada, dentro de /public. */
   portada: string;
-  /** Todos los .proof en un solo archivo. Pesa demasiado para servirlo desde la web: se descarga del repositorio. */
-  codigo: { ruta: string; tamano: string };
+  /** Dirección de todos los .proof en un solo archivo. Pesa demasiado para servirlo desde la web: se descarga del repositorio. */
+  codigo: string;
   etiquetas: string[];
   anexos: Anexo[];
   contenido: () => LibroZfc;
@@ -61,7 +60,7 @@ export const libros: Libro[] = [
       fecha: "2026-12-19",
     },
     portada: "/libros/zfc/portadas/portada.jpg",
-    codigo: { ruta: `${site.github}/mi-pagina/raw/master/math/resultados/ZFC1/ZFC1.proof`, tamano: "35 MB" },
+    codigo: "https://raw.githubusercontent.com/AdriseNavNav/mi-pagina/master/math/resultados/ZFC1/ZFC1.proof",
     etiquetas: ["Lógica", "Teoría de conjuntos", "Fundamentos"],
     anexos: [
       {

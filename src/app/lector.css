@@ -53,7 +53,7 @@ html[data-tam="maximo"] .lector { --l-tam: 26.5px; }
 /* ───────────── Disposición ───────────── */
 .lector-dos-columnas { min-height: calc(100vh - var(--cabecera)); }
 .lector-pagina { padding: 0 1.25rem 6rem; }
-.texto-libro, .vecinas { max-width: 46rem; margin-inline: auto; }
+.texto-libro, .vecinas { max-width: 70rem; margin-inline: auto; }
 
 .lector-barra {
   position: sticky;
@@ -95,11 +95,11 @@ html[data-tam="maximo"] .lector { --l-tam: 26.5px; }
 
 /* En pantallas anchas el índice está fijo, así que no depende de por dónde vaya la página. */
 @media (min-width: 64rem) {
-  :root { --orilla: max(0px, (100vw - 80rem) / 2); --indice: calc(var(--orilla) + 20rem); }
-  .lector-dos-columnas { padding: 0 var(--orilla) 0 var(--indice); }
+  :root { --indice: 20rem; }
+  .lector-dos-columnas { padding-left: var(--indice); }
   .lector-lateral {
     width: var(--indice);
-    padding: 1.5rem 1rem 0 calc(var(--orilla) + 1rem);
+    padding: 1.5rem 1rem 0;
     overscroll-behavior: auto;
     visibility: visible;
     transform: none;
@@ -141,12 +141,8 @@ html[data-tam="maximo"] .lector { --l-tam: 26.5px; }
 }
 html[data-tema="claro"] .boton-tema span { rotate: 180deg; }
 
-.menu-lenguaje { position: relative; flex-shrink: 0; }
+.menu-lenguaje { position: relative; display: flex; flex-shrink: 0; }
 .menu-lenguaje-rotulo { color: var(--l-suave); }
-@media (max-width: 40rem) {
-  .lector-barra .menu-lenguaje .boton-lector { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; height: 2.3rem; align-content: center; line-height: 1.2; text-align: left; }
-  .lector-barra .menu-lenguaje-rotulo { grid-column: 1 / -1; font-size: 0.68rem; }
-}
 .menu-lenguaje-opciones {
   position: absolute;
   top: calc(100% + 0.3rem);
@@ -331,7 +327,7 @@ html[data-tema="claro"] .boton-tema span { rotate: 180deg; }
 /* ───────────── Resultados ───────────── */
 .resultado { margin: 2em 0; }
 .resultado-cabecera { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.3rem 1rem; }
-.resultado-cabecera .menu-lenguaje { margin-left: auto; }
+.resultado-botones { display: flex; gap: 0.4rem; margin-left: auto; }
 .resultado-cabecera h3 { flex: 1 1 min-content; padding-top: 0.15em; color: var(--l-titulo); line-height: 1.4; }
 .resultado-rotulo { font-weight: 700; }
 .texto-libro .resultado-rotulo a { color: inherit; text-decoration-color: transparent; }
@@ -363,10 +359,9 @@ html[data-tema="claro"] .boton-tema span { rotate: 180deg; }
 .texto-libro .requiere p { margin: 0.4em 0; }
 .ax { font-family: var(--font-sans), sans-serif; font-size: 0.92em; }
 
-.caja { margin: 1em 0; padding: 0.8em 1.1em; border: 1px solid; border-radius: 5px; }
 .caja-rotulo { margin-bottom: 0.4em; font-family: var(--font-sans), sans-serif; font-size: 0.8rem; font-weight: 600; }
-.caja > :last-child > :last-child { margin-bottom: 0; }
-.caja-formal { border-color: var(--l-verde-borde); background: var(--l-verde-fondo); }
+.caja-formal { position: relative; margin: 1em 0; padding: 0.8em 1.1em; border: 1px solid var(--l-verde-borde); border-radius: 5px; background: var(--l-verde-fondo); }
+.caja-formal > div > :last-child { margin-bottom: 0; }
 .caja-formal .caja-rotulo { color: var(--l-verde); }
 
 /* Derivación formal: cerrada es solo su nombre y, al abrirla, el cuadro se dibuja a su alrededor mientras se despliega. */
@@ -379,8 +374,7 @@ html[data-tema="claro"] .boton-tema span { rotate: 180deg; }
   z-index: -1;
   border: 1px solid var(--l-dorado-borde);
   border-radius: inherit;
-  /* Las piedras del muro, muy tenues, como guía de los niveles. */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='76'%3E%3Cpath d='M0 1L48 0L97 2L150 .5L190 1M0 39L60 38L120 40L190 39M52 1L51 38M148 40L150 76' fill='none' stroke='%23c9a227' stroke-opacity='.09'/%3E%3C/svg%3E") var(--l-dorado-fondo);
+  background: var(--l-dorado-fondo);
   opacity: 0;
   transition: opacity 0.45s;
 }
@@ -389,6 +383,20 @@ html[data-tema="claro"] .boton-tema span { rotate: 180deg; }
 .caja-derivacion[open]::details-content { block-size: auto; opacity: 1; }
 .caja-derivacion > .caja-rotulo { width: fit-content; margin: 0; color: var(--l-dorado); cursor: pointer; }
 .caja-derivacion[open] > .caja-rotulo { margin-bottom: 0.4em; }
+
+/* Descargar una caja como imagen: discreto, en su esquina. */
+.descargar-caja { display: inline-flex; align-items: center; gap: 0.4rem; height: 1.75rem; padding: 0 0.4rem; border-radius: 4px; font-family: var(--font-sans), sans-serif; font-size: 0.75rem; color: var(--l-suave); cursor: pointer; }
+.descargar-caja:hover { background: color-mix(in srgb, var(--l-texto) 9%, transparent); color: var(--l-titulo); }
+.descargar-caja:disabled { opacity: 0.4; cursor: progress; }
+.caja-formal > .descargar-caja, .caja-derivacion .descargar-caja { position: absolute; top: 0.45rem; right: 0.5rem; }
+
+/* La copia de la caja que se dibuja al descargarla: con el ancho de su contenido y sin nada recortado. */
+.copia-caja { position: absolute; top: 0; left: -99999px; width: fit-content; max-width: 46rem; font-size: 17.5px; font-variant-ligatures: none; hyphens: none; }
+.copia-caja:has(.caja-derivacion) { max-width: none; }
+.copia-caja * { overflow: visible !important; transition: none !important; }
+.copia-caja summary { list-style: none; }
+.copia-caja > .resultado, .copia-caja > .caja-formal, .copia-caja > .caja-derivacion { margin: 0; }
+.copia-caja .caja-derivacion .requiere { width: 0; min-width: 100%; }
 
 .formal-linea { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 0.6em; margin: 0.5em 0; }
 .formal-formula { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; text-align: center; }
@@ -420,7 +428,7 @@ html[data-tema="claro"] .boton-tema span { rotate: 180deg; }
 
 /* ───────────── Derivaciones de Fitch ───────────── */
 .derivacion { margin-top: 0.8em; overflow-x: auto; }
-.fitch { display: grid; grid-template-columns: auto minmax(max-content, 1fr) auto; width: max-content; min-width: 100%; font-size: 0.93em; line-height: 1.45; }
+.fitch { display: grid; grid-template-columns: auto minmax(max-content, 1fr) auto; width: max-content; min-width: min(100%, 46rem); font-size: 0.93em; line-height: 1.45; }
 .fitch-numero { padding: 0.24em 0.9em 0.24em 0; font-variant-numeric: tabular-nums; text-align: right; color: var(--l-suave); }
 .fitch-cuerpo { display: flex; white-space: nowrap; }
 .fitch-nivel { flex-shrink: 0; width: var(--nivel, 1.7em); border-left: 1px solid currentColor; }

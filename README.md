@@ -36,6 +36,7 @@ Para actualizar el libro, copia encima los archivos nuevos y vuelve a construir.
 | Páginas del libro | `src/app/libros/[slug]/(lector)/` | `/libros/teoria-formal-de-conjuntos-zfc/capitulo-6/6-1` |
 | Página de cada resultado | `src/app/math/proposition/[carpeta]/` | `/math/proposition/teorema-doble-inclusion` |
 | Selector «Lenguaje», cuadros, visor de código y botón «Regresar» | `src/components/libro/` | |
+| Descarga de una caja como SVG (se dibuja en el navegador) | `src/lib/caja-svg.ts` | |
 | Estilo del lector | `src/app/lector.css` | |
 
 En un `.tex` se puede insertar un componente de React con `\web{<Componente prop="valor" />}`.

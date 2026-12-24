@@ -14,7 +14,7 @@ export default function BotonesLector({ conLenguaje = true }: { conLenguaje?: bo
 
   return (
     <div className="flex items-center gap-2" role="toolbar" aria-label="Opciones de lectura">
-      {conLenguaje && <MenuLenguaje rotulo="Lenguaje por defecto" valor={lenguaje} alElegir={setLenguaje} />}
+      {conLenguaje && <MenuLenguaje nombre="Lenguaje por defecto" rotulo={false} valor={lenguaje} alElegir={setLenguaje} />}
       <button type="button" className="boton-lector" onClick={() => setTam(TAMANOS[i - 1])} disabled={i === 0} aria-label="Letra más pequeña">
         A−
       </button>
