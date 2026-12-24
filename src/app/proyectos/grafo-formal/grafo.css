@@ -1,0 +1,242 @@
+/* El grafo ocupa toda la pantalla: lo demás flota encima y pesa lo menos posible. */
+
+body:has(.grafo) > footer { display: none; }
+
+.grafo {
+  --g-azul: #7cc0ff;
+  --g-rojo: #ff6b75;
+  --g-naranja: #ff9a70;
+  position: relative;
+  height: calc(100dvh - var(--cabecera) - 1px);
+  overflow: hidden;
+  background: #060a08;
+  color: var(--color-texto);
+}
+.grafo-escena, .grafo-lienzo, .grafo-nombres, .grafo-muro { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grafo-lienzo { cursor: grab; touch-action: none; outline: none; }
+.grafo-lienzo:active { cursor: grabbing; }
+.grafo-lienzo:focus-visible { box-shadow: inset 0 0 0 2px var(--color-acento); }
+.grafo-nombres { pointer-events: none; font-family: var(--font-titulo), serif; }
+
+/* El muro de piedra del sitio, a oscuras. Solo se ve donde lo toca la luz del cursor. */
+.grafo-muro {
+  --x: 50%;
+  --y: 45%;
+  background: linear-gradient(#5f8f70, #5f8f70), var(--muro) center / cover;
+  background-blend-mode: multiply, normal;
+  opacity: 0.5;
+  mask: radial-gradient(circle 24rem at var(--x) var(--y), rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.3) 55%, rgb(0 0 0 / 0.12));
+}
+
+.grafo-titulo { position: absolute; z-index: 2; top: 1.1rem; left: 1.4rem; max-width: 19rem; pointer-events: none; text-shadow: 0 0 12px #060a08, 0 0 4px #060a08; }
+.grafo-titulo h1 { font-family: var(--font-titulo), serif; font-size: clamp(1.55rem, 2.6vw, 2.15rem); font-weight: 600; line-height: 1.05; color: #fff; text-wrap: balance; }
+.grafo-titulo p { margin-top: 0.4rem; font-size: 0.8rem; color: var(--color-texto-suave); }
+.grafo-espera { position: absolute; inset: 0; display: grid; place-content: center; padding: 2rem; font-family: var(--font-titulo), serif; font-size: 1.5rem; font-style: italic; text-align: center; color: var(--color-texto-suave); }
+
+.grafo :is(button, input, a, summary):focus-visible { outline: 2px solid var(--color-acento); outline-offset: 2px; }
+.grafo button { cursor: pointer; }
+.grafo button:disabled { cursor: default; }
+
+/* ── Esquinas ── */
+.grafo-esquina { position: absolute; z-index: 4; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; }
+.grafo-boton {
+  display: grid;
+  place-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid rgb(234 241 236 / 0.16);
+  border-radius: 4px;
+  background: rgb(11 16 13 / 0.78);
+  color: var(--color-texto-suave);
+  font-size: 1.05rem;
+  transition: color 0.2s, border-color 0.2s;
+}
+.grafo-boton:hover, .grafo-boton[aria-expanded="true"] { border-color: rgb(61 220 132 / 0.6); color: #fff; }
+.grafo-zoom { position: absolute; z-index: 2; left: 1rem; bottom: 5rem; display: grid; gap: 0.35rem; }
+
+.grafo-buscador { position: relative; width: 16.5rem; }
+.grafo-buscador input {
+  width: 100%;
+  height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 1px solid rgb(234 241 236 / 0.16);
+  border-radius: 4px;
+  background: rgb(11 16 13 / 0.78);
+  color: var(--color-texto);
+  font-size: 0.88rem;
+}
+.grafo-buscador input::placeholder { color: #8b9b91; }
+.grafo-buscador ul, .grafo-ayuda {
+  position: absolute;
+  top: 2.6rem;
+  right: 0;
+  border: 1px solid rgb(234 241 236 / 0.16);
+  border-radius: 5px;
+  background: #101713;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.6);
+}
+.grafo-buscador ul { left: 0; max-height: min(26rem, 60vh); overflow: auto; padding: 0.3rem; }
+.grafo-buscador li { padding: 0.45rem 0.6rem; border-radius: 3px; font-size: 0.88rem; line-height: 1.3; cursor: pointer; }
+.grafo-buscador li:is([aria-selected="true"], :hover):not(.grafo-nada) { background: rgb(61 220 132 / 0.13); }
+.grafo-buscador small, .grafo-vecinos small { display: block; font-size: 0.76rem; color: var(--color-texto-suave); }
+.grafo .grafo-nada { padding: 0.45rem 0.6rem; color: var(--color-texto-suave); font-size: 0.84rem; cursor: default; }
+
+.grafo-ayuda { width: min(22rem, calc(100vw - 2rem)); padding: 1rem 1.15rem; font-size: 0.86rem; line-height: 1.55; }
+.grafo-ayuda ul { margin: 0.8rem 0; }
+.grafo-ayuda li { position: relative; padding: 0.18rem 0 0.18rem 1.5rem; }
+.grafo-ayuda i { position: absolute; left: 0.2rem; top: 0.62em; width: 0.62rem; height: 0.62rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 9px currentColor; }
+.grafo-ayuda p:last-child { color: var(--color-texto-suave); }
+[data-luz="aceptado"] { color: var(--g-azul); }
+.grafo-ayuda [data-luz="negado"] { color: var(--g-rojo); background: none; border: 2px solid; }
+[data-luz="demostrado"] { color: var(--color-acento); }
+.grafo-ayuda [data-luz="definicion"] { color: var(--color-dorado); border-radius: 0; rotate: 45deg; }
+[data-luz="refutado"] { color: var(--g-naranja); }
+.grafo-ayuda [data-luz="oscuro"] { color: #56665d; box-shadow: none; }
+
+/* ── La teoría, escrita como en el libro: axiomas ⊢ lo que demuestran ── */
+.grafo-pie { position: absolute; z-index: 2; inset: auto 0 0; display: grid; justify-items: center; gap: 0.6rem; padding: 0 1rem max(1rem, env(safe-area-inset-bottom)); pointer-events: none; }
+.grafo-pie > * { pointer-events: auto; }
+.grafo-teoria { display: flex; align-items: center; gap: 0.9rem; max-width: 100%; padding: 0.3rem 0.45rem 0.3rem 0.6rem; border-radius: 5px; background: rgb(8 12 10 / 0.8); }
+.grafo-formula { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.05rem 0.1rem; }
+.grafo-sigla { padding: 0.25rem 0.42rem; border-radius: 3px; font-size: 0.86rem; color: #82928a; transition: color 0.4s, background-color 0.2s; }
+.grafo-sigla:hover, .grafo-sigla[aria-pressed="true"] { background: rgb(234 241 236 / 0.1); }
+.grafo-sigla[data-estado="1"] { color: var(--g-azul); }
+.grafo-sigla[data-estado="2"] { color: var(--g-rojo); }
+.grafo-sigla[data-estado="3"] { color: var(--color-acento); }
+.grafo-sigla[data-estado="4"] { color: var(--g-naranja); }
+.grafo-sigla[data-estado="5"] { color: var(--color-aviso); }
+.grafo-cuenta { margin-left: 0.5rem; font-family: var(--font-titulo), serif; font-variant-numeric: lining-nums tabular-nums; font-size: 1.35rem; line-height: 1; white-space: nowrap; color: var(--color-texto-suave); }
+.grafo-cuenta strong { font-weight: 600; color: var(--color-acento); }
+.grafo-cuenta[data-contradiccion] strong { color: var(--color-aviso); }
+.grafo-cuenta em { margin-left: 0.6rem; font-style: normal; color: var(--g-naranja); }
+.grafo-teorias { display: flex; flex-shrink: 0; padding-left: 0.6rem; border-left: 1px solid rgb(234 241 236 / 0.16); }
+.grafo-teorias button { padding: 0.25rem 0.5rem; border-radius: 3px; font-size: 0.82rem; color: var(--color-texto-suave); }
+.grafo-teorias button:hover { background: rgb(234 241 236 / 0.1); color: #fff; }
+.grafo-contradiccion { max-width: 40rem; padding: 0.6rem 0.9rem; border: 1px solid var(--color-aviso); border-radius: 5px; background: #24101a; font-size: 0.88rem; line-height: 1.5; }
+.grafo-contradiccion strong { color: #ff9dc2; }
+.grafo-salidas button { margin: 0.2rem 0.15rem 0; padding: 0.05rem 0.5rem; border: 1px solid rgb(232 88 143 / 0.6); border-radius: 3px; }
+.grafo-salidas button:hover { background: rgb(232 88 143 / 0.25); }
+
+/* ── Panel del enunciado ── */
+.grafo-panel {
+  position: absolute;
+  z-index: 3;
+  top: 4.1rem;
+  right: 1rem;
+  bottom: 1rem;
+  width: 25.5rem;
+  height: fit-content;
+  max-height: calc(100% - 5.1rem);
+  overflow: auto;
+  padding: 1.2rem 1.3rem 1.3rem;
+  border-radius: 5px 3px 6px 4px;
+  box-shadow: 0 16px 60px rgb(0 0 0 / 0.55);
+  animation: grafo-asomar 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* El panel es oscuro aunque el lector esté en claro: aquí siempre es de noche. */
+html .grafo .grafo-panel.lector {
+  --l-tam: 16px;
+  --l-fondo: #101713;
+  --l-texto: #dbe5df;
+  --l-titulo: #f6fbf8;
+  --l-suave: #9aaba1;
+  --l-borde: rgb(234 241 236 / 0.13);
+  --l-acento: #3ddc84;
+  --l-azul: #8fcbea;
+  --l-verde: #7ddfa8;
+  background: rgb(16 23 19 / 0.985);
+  color-scheme: dark;
+}
+@keyframes grafo-asomar { from { opacity: 0; transform: translateX(1rem); } }
+.grafo-cerrar { position: absolute; top: 0.6rem; right: 0.6rem; width: 2rem; height: 2rem; border-radius: 3px; font-size: 1.4rem; line-height: 1; color: var(--l-suave); }
+.grafo-cerrar:hover { background: rgb(234 241 236 / 0.1); color: #fff; }
+.grafo-lugar { padding-right: 2rem; font-size: 0.82rem; color: var(--l-suave); }
+.grafo-lugar a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.grafo-panel h2 { margin-top: 0.15rem; padding-right: 1.5rem; font-family: var(--font-titulo), serif; font-variant-numeric: lining-nums; font-size: 1.85rem; font-weight: 600; line-height: 1.1; color: #fff; text-wrap: balance; overflow-wrap: break-word; }
+.grafo-situacion { margin-top: 0.45rem; font-size: 0.88rem; color: var(--l-suave); }
+[data-estado="1"] > .grafo-situacion { color: var(--g-azul); }
+[data-estado="2"] > .grafo-situacion { color: var(--g-rojo); }
+[data-estado="3"] > .grafo-situacion { color: var(--color-acento); }
+[data-estado="4"] > .grafo-situacion { color: var(--g-naranja); }
+[data-estado="5"] > .grafo-situacion { color: #ff9dc2; }
+
+.grafo-decidir { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.grafo-decidir button { flex: 1; padding: 0.5rem 0.4rem; border: 1px solid color-mix(in srgb, var(--tono) 55%, transparent); border-radius: 4px; font-size: 0.86rem; color: var(--tono); transition: background-color 0.2s; }
+.grafo-decidir [data-valor="si"] { --tono: var(--g-azul); }
+.grafo-decidir [data-valor="no"] { --tono: var(--g-rojo); }
+.grafo-decidir button:hover { background: color-mix(in srgb, var(--tono) 14%, transparent); }
+.grafo-decidir button[aria-pressed="true"] { background: var(--tono); color: #0b0f0d; font-weight: 600; }
+
+.grafo-lenguajes { display: flex; gap: 1.1rem; margin-top: 1.2rem; border-bottom: 1px solid var(--l-borde); }
+.grafo-lenguajes button { margin-bottom: -1px; padding: 0.35rem 0; border-bottom: 2px solid transparent; font-size: 0.86rem; color: var(--l-suave); }
+.grafo-lenguajes button:hover:not(:disabled) { color: #fff; }
+.grafo-lenguajes button[aria-pressed="true"] { border-color: var(--color-acento); color: #fff; }
+.grafo-lenguajes button:disabled { opacity: 0.4; }
+.grafo .grafo-enunciado { max-width: none; margin: 0.9rem 0; padding: 0; font-size: 1.03rem; }
+.grafo .grafo-enunciado > div > :first-child { margin-top: 0; }
+.grafo .grafo-enunciado > div > :last-child { margin-bottom: 0; }
+.grafo-enunciado .formal-linea { justify-content: flex-start; }
+.grafo-enunciado .katex-display { overflow-x: auto; overflow-y: hidden; }
+.grafo-cargando { color: var(--l-suave); }
+html .grafo .grafo-codigo.codigo-proof {
+  --c-fondo: #0b100d;
+  --c-texto: #d4d4d4;
+  --c-borde: rgb(234 241 236 / 0.13);
+  --c-control: #c586c0;
+  --c-funcion: #dcdcaa;
+  --c-definicion: #569cd6;
+  --c-caja: #4ec9b0;
+  --c-etiqueta: #569cd6;
+  --c-numero: #b5cea8;
+  font-family: var(--font-mono);
+}
+.grafo .grafo-codigo { margin: 0; padding: 0.7rem 0.85rem; overflow: auto; font-size: 12.5px; line-height: 1.6; }
+.grafo-linea { display: block; white-space: pre-wrap; padding-left: 2ch; text-indent: -2ch; }
+.grafo-linea * { text-indent: 0; }
+.grafo-demostracion { font-size: 0.88rem; color: var(--color-acento); text-decoration: underline; text-underline-offset: 3px; }
+
+.grafo-panel section { margin-top: 1.2rem; }
+.grafo-panel h3 { font-size: 0.82rem; color: var(--l-suave); }
+.grafo-axiomas { display: flex; flex-wrap: wrap; align-items: center; margin: 0.15rem 0 0 -0.42rem; }
+.grafo-completar { margin: 0.3rem 0 0 0.42rem; padding: 0.25rem 0.7rem; border: 1px solid color-mix(in srgb, var(--g-azul) 55%, transparent); border-radius: 4px; font-size: 0.82rem; color: var(--g-azul); }
+.grafo-completar:hover { background: color-mix(in srgb, var(--g-azul) 14%, transparent); }
+
+.grafo-vecinos { margin-top: 0.7rem; border-top: 1px solid var(--l-borde); }
+.grafo-vecinos summary { padding: 0.6rem 0 0; font-size: 0.88rem; cursor: pointer; }
+.grafo-vecinos summary span { color: var(--l-suave); }
+.grafo-vecinos ul { margin-top: 0.4rem; }
+.grafo-vecinos button { display: block; width: 100%; padding: 0.35rem 0.5rem 0.35rem 1.4rem; border-radius: 3px; font-size: 0.88rem; line-height: 1.3; text-align: left; background: radial-gradient(circle at 0.65rem 0.85rem, var(--punto, #56665d) 0.2rem, transparent 0.24rem); }
+.grafo-vecinos button:hover { background-color: rgb(61 220 132 / 0.12); }
+.grafo-vecinos [data-estado="1"] { --punto: var(--g-azul); }
+.grafo-vecinos [data-estado="2"] { --punto: var(--g-rojo); }
+.grafo-vecinos [data-estado="3"] { --punto: var(--color-acento); }
+.grafo-vecinos [data-estado="3"][data-clase="definicion"] { --punto: var(--color-dorado); }
+.grafo-vecinos [data-estado="4"] { --punto: var(--g-naranja); }
+.grafo-vecinos [data-estado="5"] { --punto: var(--color-aviso); }
+
+/* La mariposa se posa en lo demostrado. */
+.grafo-mariposa { position: absolute; top: 0; left: 0; width: 2.1rem; aspect-ratio: 525 / 475; margin: -0.95rem 0 0 -1.05rem; rotate: 24deg; perspective: 20rem; pointer-events: none; filter: drop-shadow(0 0 6px rgb(61 220 132 / 0.7)); }
+
+@media (min-width: 48.01rem) {
+  .grafo-escena[data-abierto] .grafo-pie { right: 27rem; }
+}
+@media (max-width: 48rem) {
+  .grafo-titulo { top: 3.9rem; left: 1rem; max-width: 13rem; }
+  .grafo-titulo h1 { font-size: 1.3rem; }
+  .grafo-titulo p { display: none; }
+  .grafo:has(.grafo-escena[data-abierto]) .grafo-titulo { display: none; }
+  .grafo-esquina { left: 1rem; }
+  .grafo-buscador { flex: 1; width: auto; }
+  .grafo-buscador input { font-size: 16px; }
+  .grafo-zoom { display: none; }
+  .grafo-pie { padding-inline: 0.5rem; padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  .grafo-teoria { gap: 0.4rem; }
+  .grafo-teorias { flex-direction: column; }
+  .grafo-escena[data-abierto] .grafo-teoria { display: none; }
+  .grafo-escena[data-abierto] .grafo-pie { bottom: 56%; }
+  .grafo-panel { inset: auto 0 0; width: auto; height: 56%; max-height: none; border-radius: 10px 10px 0 0; }
+  @keyframes grafo-asomar { from { opacity: 0; transform: translateY(2rem); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grafo-panel { animation: none; }
+}

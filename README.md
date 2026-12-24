@@ -40,3 +40,14 @@ Para actualizar el libro, copia encima los archivos nuevos y vuelve a construir.
 | Estilo del lector | `src/app/lector.css` | |
 
 En un `.tex` se puede insertar un componente de React con `\web{<Componente prop="valor" />}`.
+
+## El grafo formal
+
+`/proyectos/grafo-formal` dibuja todos los resultados del libro y lo que usa cada uno. También sale de `math/`: al añadir resultados y volver a construir, aparecen solos.
+
+- Las dependencias se leen de `requiere` en cada `ficha.json`. Los metarresultados (`"estado": "no_aplica"`) no entran porque no las registran.
+- `src/lib/grafo/datos.ts` arma los datos y `trazado.ts` calcula dónde va cada nodo.
+- `src/lib/grafo/teoria.ts` decide qué se demuestra y qué se refuta con lo que se acepta o se niega.
+- `src/lib/grafo/equivalencias.ts` anota las demostraciones que dan la vuelta, como «el lema de Zorn implica elección». Es lo único escrito a mano: añade ahí otras equivalencias.
+- `src/components/grafo/` tiene el dibujo en WebGL (`cielo.ts`, `sombreadores.ts`), el panel y el buscador.
+- La imagen de la tarjeta de Proyectos es `public/images/grafo-formal.webp`.
