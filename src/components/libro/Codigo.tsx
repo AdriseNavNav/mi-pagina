@@ -53,6 +53,9 @@ const suscribir = (o: () => void) => {
   return () => oyentes.delete(o);
 };
 
+/** Lo que ya se copió: el botón sigue diciéndolo aunque se cambie de lenguaje y se vuelva. */
+const copiados = new Set<string>();
+
 const Linea = memo(function Linea({ texto, numero, conSimbolos, nombres }: { texto: string; numero: number; conSimbolos: boolean; nombres: Record<string, string> }) {
   return (
     <div className="codigo-linea">
@@ -99,7 +102,8 @@ function tamano(bytes: number) {
 export default function Codigo({ carpeta, lineas, bytes, axiomas }: Props) {
   const [archivo, setArchivo] = useState<{ lineas: string[]; nombres: Record<string, string> } | "error" | null>(null);
   const [intento, setIntento] = useState(0);
-  const [copiado, setCopiado] = useState(false);
+  const [copiado, setCopiado] = useState(() => copiados.has(carpeta));
+  const [veces, setVeces] = useState(0);
   const conSimbolos = useSyncExternalStore(suscribir, leerSimbolos, () => true);
   const marco = useRef<HTMLDivElement>(null);
   const [desde, setDesde] = useState(0);
@@ -126,8 +130,9 @@ export default function Codigo({ carpeta, lineas, bytes, axiomas }: Props) {
 
   async function copiar() {
     await navigator.clipboard.writeText(await leerArchivo(carpeta));
+    copiados.add(carpeta);
     setCopiado(true);
-    setTimeout(() => setCopiado(false), 2000);
+    setVeces((n) => n + 1);
   }
 
   return (
@@ -141,8 +146,12 @@ export default function Codigo({ carpeta, lineas, bytes, axiomas }: Props) {
           <button type="button" aria-pressed={conSimbolos} onClick={() => cambiarSimbolos(!conSimbolos)} title="Dibuja forall, exists, ->… como símbolos. El archivo no cambia.">
             ∀ Símbolos
           </button>
-          <button type="button" onClick={copiar} disabled={!listo}>
-            {copiado ? "Copiado" : "Copiar"}
+          <button type="button" onClick={copiar} disabled={!listo} className="codigo-copiar" data-recien={veces > 0 || undefined}>
+            {/* La clave repite el efecto cada vez que se copia. */}
+            <svg key={veces} viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              {copiado ? <path d="M2.5 8.5l3.6 3.6 7.4-8" pathLength="1" /> : <path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" />}
+            </svg>
+            <span aria-live="polite">{copiado ? "Copiado" : "Copiar"}</span>
           </button>
           <a href={url} target="_blank" rel="noreferrer">
             Abrir archivo
