@@ -8,9 +8,14 @@ export const LENGUAJES = ["natural", "formulas", "codigo"] as const;
 export type Lenguaje = (typeof LENGUAJES)[number];
 export const NOMBRES: Record<Lenguaje, string> = { natural: "Natural", formulas: "Fórmulas", codigo: "Código" };
 
-// En sessionStorage: se recuerda mientras dure la pestaña. Una pestaña nueva siempre empieza en natural.
+// En sessionStorage: se recuerda mientras dure la pestaña. Una pestaña nueva empieza en el lenguaje que
+// pida su dirección (?lenguaje=codigo) o, si no pide ninguno, en natural.
 const DEFECTO = "lector-lenguaje-defecto";
 const PROPIOS = "lector-lenguaje-resultados";
+
+const PARAMETRO = "lenguaje";
+/** Dirección que se abre en un lenguaje dado. */
+export const conLenguaje = (ruta: string, l: Lenguaje) => (l === "natural" ? ruta : `${ruta}?${PARAMETRO}=${l}`);
 
 type Estado = { defecto: Lenguaje; propios: Record<string, Lenguaje> };
 const INICIAL: Estado = { defecto: "natural", propios: {} };
@@ -21,7 +26,7 @@ function leer(): Estado {
   if (estado) return estado;
   estado = INICIAL;
   try {
-    const defecto = sessionStorage.getItem(DEFECTO) as Lenguaje;
+    const defecto = (sessionStorage.getItem(DEFECTO) ?? new URLSearchParams(location.search).get(PARAMETRO)) as Lenguaje;
     estado = {
       defecto: LENGUAJES.includes(defecto) ? defecto : "natural",
       propios: JSON.parse(sessionStorage.getItem(PROPIOS) ?? "{}"),

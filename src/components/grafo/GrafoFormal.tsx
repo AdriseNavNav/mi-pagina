@@ -83,12 +83,13 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
   const nombres = useRef<HTMLDivElement>(null);
   const mariposa = useRef<HTMLSpanElement>(null);
   const luz = useRef<HTMLDivElement>(null);
+  const resplandor = useRef<HTMLDivElement>(null);
   const cielo = useRef<Cielo>(null);
   const recuperar = useEffectEvent(alRecuperar);
 
   useEffect(() => {
     try {
-      cielo.current = new Cielo(lienzo.current!, nombres.current!, grafo, teoria.deducir(aceptar(teoria.axiomas)).nivelMaximo || 1, {
+      cielo.current = new Cielo(lienzo.current!, nombres.current!, resplandor.current!, grafo, teoria.deducir(aceptar(teoria.axiomas)).nivelMaximo || 1, {
         alElegir: (i) => {
           setElegido(i);
           setAyuda(false);
@@ -167,6 +168,7 @@ function Escena({ grafo, alFallar, alRecuperar }: { grafo: Grafo; alFallar: (e: 
     >
       <div className="grafo-fondo" aria-hidden />
       <div ref={luz} className="grafo-luz" aria-hidden />
+      <div ref={resplandor} className="grafo-resplandor" aria-hidden />
       <canvas ref={lienzo} className="grafo-lienzo" tabIndex={0} role="application" aria-label="Grafo de dependencias. Flechas para moverse, más y menos para acercarse, 0 para verlo entero. Para elegir un enunciado, usa el buscador." />
       <div ref={nombres} className="grafo-nombres" aria-hidden />
       {elegido >= 0 && deduccion.estado[elegido] === DEMOSTRADO && (

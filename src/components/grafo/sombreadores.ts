@@ -212,21 +212,3 @@ void main() {
   }
   sale = vec4(vColor * luz + dot(vColor, vec3(.33)) * centro * (1. - vForma.x) * .35, 0.);
 }`;
-
-/** Resplandor de fondo: una imagen pequeña, difuminada de antemano, que se estira. */
-export const NIEBLA_V = `${COMUN}
-uniform vec4 uCaja;  // x, y, ancho, alto
-out vec2 vLugar;
-void main() {
-  vLugar = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-  gl_Position = aPantalla(lugar(uCaja.xy + vLugar * uCaja.zw));
-}`;
-
-export const NIEBLA_F = `#version 300 es
-precision mediump float;
-uniform sampler2D uNieblaAntes;
-uniform sampler2D uNiebla;
-uniform float uMezcla;
-uniform float uFuerza;
-in vec2 vLugar; out vec4 sale;
-void main() { sale = vec4(mix(texture(uNieblaAntes, vLugar).rgb, texture(uNiebla, vLugar).rgb, uMezcla) * uFuerza, 0.); }`;
