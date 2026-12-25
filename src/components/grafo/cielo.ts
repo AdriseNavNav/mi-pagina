@@ -4,11 +4,12 @@
 // - Solo se dibuja cuando algo cambia. En reposo no hace nada.
 // - Solo se dibuja lo que está en pantalla y, de lejos, solo las ramas principales: las demás
 //   están plegadas y se abren al acercarse.
-// - Mientras algo se mueve, si el equipo no llega, baja la resolución; al parar vuelve a ser nítido.
+// - Solo mientras se mueve la cámara, si el equipo no llega, baja la resolución. Lo demás (la luz que se
+//   enciende, lo elegido) se dibuja siempre nítido, aunque salgan menos cuadros.
 
 import { ACEPTADO, CONTRADICCION, NEGADO, OSCURO, REFUTADO, type Deduccion, type Grafo } from "@/lib/grafo/teoria";
 import { Nombres, type Candidato } from "./nombres";
-import { colorDeNivel, ESTRELLAS_F, ESTRELLAS_V, FILA, FLECHAS_F, FLECHAS_V, NIEBLA_F, NIEBLA_V, RAMAS_F, RAMAS_V } from "./sombreadores";
+import { colorDeNivel, ESTRELLAS_F, ESTRELLAS_V, FILA, FLECHAS_F, FLECHAS_V, RAMAS_F, RAMAS_V } from "./sombreadores";
 
 type Camara = { x: number; y: number; z: number };
 export type Margen = { arriba: number; derecha: number; abajo: number; izquierda: number };
@@ -34,8 +35,10 @@ const ARCOS = 160;
 const HILOS = 6;
 const TENUE = 0.3;
 /** Lo que tarda la luz en llegar al último nivel, y los pulsos en apagarse, en segundos. */
-const OLEADA = 2.6;
+const OLEADA = 1.8;
 const PULSOS = 5;
+/** Lo mínimo a lo que baja la resolución al moverse. */
+const CALIDAD_MINIMA = 0.6;
 /** Números por rama y por estrella. */
 const RAMA = 12;
 const ESTRELLA = 7;
@@ -43,16 +46,17 @@ const ANCHO_NIEBLA = 160;
 
 export class Cielo {
   private gl: WebGL2RenderingContext;
-  private programas: Record<"ramas" | "flechas" | "estrellas" | "niebla", Programa>;
+  private programas: Record<"ramas" | "flechas" | "estrellas", Programa>;
   private ramas: Lote;
   private arcos: Lote;
   /** De cada axioma a los resultados más importantes que lo usan y no cuelgan de él. Se ven siempre. */
   private hilos: Lote;
   private estrellas: Lote;
-  private texturas: Record<"antes" | "ahora" | "foco" | "nieblaAntes" | "niebla", WebGLTexture>;
+  private texturas: Record<"antes" | "ahora" | "foco", WebGLTexture>;
   private filas: number;
   private estados: Uint8Array;
-  private niebla: Uint8Array;
+  /** El resplandor: el de ahora y el de antes, que se funden. */
+  private nieblas: HTMLCanvasElement[];
   private altoNiebla: number;
   private estado: Uint8Array;
   private nombres: Nombres;
@@ -83,14 +87,18 @@ export class Cielo {
   /** Lo que tardaría la luz en llegar al nivel más hondo, y lo que tarda en llegar al último de ahora. */
   private oleada = 0;
   private dura = 0;
-  private entrada = true;
 
   private cuadro = 0;
+  private estrenado = false;
   private antes = 0;
   private seguidos = 0;
   /** Fracción de la resolución que aguanta este equipo mientras algo se mueve. */
   private calidad = 1;
   private demora = 12;
+  /** Lo que tardaban los cuadros antes de bajar la resolución la última vez. */
+  private demoraPrevia = 0;
+  /** Cuadros seguidos moviendo la cámara. */
+  private movidos = 0;
   private nombrado = { x: 0, y: 0, z: 0, cuando: 0 };
   private renombrar = true;
 
@@ -101,6 +109,7 @@ export class Cielo {
   constructor(
     private lienzo: HTMLCanvasElement,
     capa: HTMLElement,
+    private resplandor: HTMLElement,
     private grafo: Grafo,
     /** El nivel más hondo de la teoría completa: ahí la paleta llega al magenta. */
     private nivelMaximo: number,
@@ -113,7 +122,7 @@ export class Cielo {
     if (lienzo.clientHeight > lienzo.clientWidth) this.grafo = { ...grafo, nodos: grafo.nodos.map((n) => ({ ...n, x: -n.y, y: n.x })) };
     this.nombres = new Nombres(capa);
     this.topePunto = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as Float32Array)[1];
-    this.programas = { ramas: this.programa(RAMAS_V, RAMAS_F), flechas: this.programa(FLECHAS_V, FLECHAS_F), estrellas: this.programa(ESTRELLAS_V, ESTRELLAS_F), niebla: this.programa(NIEBLA_V, NIEBLA_F) };
+    this.programas = { ramas: this.programa(RAMAS_V, RAMAS_F), flechas: this.programa(FLECHAS_V, FLECHAS_F), estrellas: this.programa(ESTRELLAS_V, ESTRELLAS_F) };
 
     const { nodos } = this.grafo;
     for (const n of nodos) {
@@ -158,13 +167,17 @@ export class Cielo {
     this.estado = new Uint8Array(nodos.length);
     const { x0, x1, y0, y1 } = this.limites;
     this.altoNiebla = Math.max(16, Math.round((ANCHO_NIEBLA * (y1 - y0)) / (x1 - x0)));
-    this.niebla = new Uint8Array(ANCHO_NIEBLA * this.altoNiebla * 4);
+    this.nieblas = [0, 1].map(() => {
+      const c = resplandor.appendChild(document.createElement("canvas"));
+      c.width = ANCHO_NIEBLA;
+      c.height = this.altoNiebla;
+      c.style.opacity = "0";
+      return c;
+    });
     this.texturas = {
       antes: this.textura(FILA, this.filas, gl.RGBA8, gl.RGBA, this.estados),
       ahora: this.textura(FILA, this.filas, gl.RGBA8, gl.RGBA, this.estados),
       foco: this.textura(FILA, this.filas, gl.R8, gl.RED, new Uint8Array(FILA * this.filas)),
-      nieblaAntes: this.textura(ANCHO_NIEBLA, this.altoNiebla, gl.RGBA8, gl.RGBA, this.niebla, true),
-      niebla: this.textura(ANCHO_NIEBLA, this.altoNiebla, gl.RGBA8, gl.RGBA, this.niebla, true),
     };
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
@@ -174,8 +187,6 @@ export class Cielo {
     this.observador.observe(lienzo);
     this.medir();
     this.encuadrar();
-    // Al entrar, la cámara está sobre las raíces y se aleja mientras se enciende el árbol.
-    this.camara = this.quieto.matches ? { ...this.meta } : { x: 0, y: 0, z: this.meta.z * 2.2 };
   }
 
   cerrar() {
@@ -183,6 +194,7 @@ export class Cielo {
     this.soltar.abort();
     this.observador.disconnect();
     this.nombres.vaciar();
+    this.resplandor.replaceChildren();
   }
 
   // ── Lo que se le pide desde fuera ─────────────────────────────────────────
@@ -201,11 +213,13 @@ export class Cielo {
     }
     this.estado = d.estado;
     this.subir(texturas.ahora, FILA, this.filas, gl.RGBA, this.estados);
-    this.subir(texturas.nieblaAntes, ANCHO_NIEBLA, this.altoNiebla, gl.RGBA, this.niebla);
-    this.niebla = this.difuminar(d, profundo);
-    this.subir(texturas.niebla, ANCHO_NIEBLA, this.altoNiebla, gl.RGBA, this.niebla);
     this.dura = this.quieto.matches ? 0 : Math.min(OLEADA, d.nivelMaximo * 0.09);
     this.oleada = this.dura * (this.nivelMaximo / Math.max(1, d.nivelMaximo));
+    const [vieja, nueva] = (this.nieblas = this.nieblas.reverse());
+    nueva.getContext("2d")!.putImageData(this.difuminar(d, profundo), 0, 0);
+    nueva.style.transition = vieja.style.transition = `opacity ${this.dura + 0.6}s`;
+    nueva.style.opacity = "1";
+    vieja.style.opacity = "0";
     this.cambio = this.pulsos = performance.now();
     this.renombrar = true;
     this.pedir();
@@ -246,7 +260,6 @@ export class Cielo {
   volarA(nodo: number) {
     const { x, y } = this.grafo.nodos[nodo];
     this.meta = { x, y, z: Math.max(this.meta.z, 0.6) };
-    this.entrada = false;
     this.pedir();
   }
 
@@ -284,13 +297,11 @@ export class Cielo {
     const z = Math.min(ZOOM_MAXIMO, Math.max(this.zoomEntero() * 0.6, m.z * factor));
     // El punto que está bajo el cursor no se mueve.
     this.meta = { x: m.x + (px - cx) / m.z - (px - cx) / z, y: m.y + (py - cy) / m.z - (py - cy) / z, z };
-    this.entrada = false;
     this.pedir();
   }
 
   private mover(dx: number, dy: number) {
     this.meta = { ...this.meta, x: this.meta.x - dx / this.meta.z, y: this.meta.y - dy / this.meta.z };
-    this.entrada = false;
     this.pedir();
   }
 
@@ -416,11 +427,17 @@ export class Cielo {
     const paso = this.seguidos === 0 ? 0.016 : Math.min(0.1, (ahora - this.antes) / 1000);
     if (this.seguidos > 0) this.medirRitmo(ahora - this.antes);
     this.antes = ahora;
+    // Al entrar, la cámara ya está en su sitio: el primer cuadro es el definitivo y solo se enciende la luz.
+    if (!this.estrenado) this.camara = { ...this.meta };
+    this.estrenado = true;
 
     const { camara, meta } = this;
-    const suave = this.quieto.matches ? 1 : 1 - Math.exp(-paso * (this.entrada ? 1.8 : 9));
+    const suave = this.quieto.matches ? 1 : 1 - Math.exp(-paso * 15);
     const lejos = Math.abs(meta.x - camara.x) * camara.z + Math.abs(meta.y - camara.y) * camara.z + Math.abs(Math.log(meta.z / camara.z)) * 300;
-    if (lejos > 0.3) {
+    // El último medio píxel no se ve: mejor parar y dibujar nítido.
+    const moviendo = lejos > 1;
+    this.movidos = moviendo ? this.movidos + 1 : 0;
+    if (moviendo) {
       camara.x += (meta.x - camara.x) * suave;
       camara.y += (meta.y - camara.y) * suave;
       camara.z *= (meta.z / camara.z) ** suave;
@@ -431,13 +448,14 @@ export class Cielo {
 
     const tiempo = performance.now();
     const cambiando = tiempo - this.cambio < (this.dura + 1) * 1000;
-    const latiendo = !this.quieto.matches && tiempo - this.pulsos < PULSOS * 1000;
-    const sigue = lejos > 0.3 || cambiando || latiendo || this.enfocado !== enfoque;
+    // Los pulsos son un adorno: si el equipo va justo, no se dibujan.
+    const latiendo = !this.quieto.matches && this.calidad === 1 && this.demora < 24 && tiempo - this.pulsos < PULSOS * 1000;
+    const sigue = moviendo || cambiando || latiendo || this.enfocado !== enfoque;
 
-    // El último cuadro, el que se queda, va siempre a toda resolución.
-    this.ajustar(sigue ? this.calidad : 1);
+    this.ajustar(moviendo ? this.calidad : 1);
     this.reunir();
     this.pintar(tiempo, latiendo);
+    this.ponerResplandor();
     this.ponerNombres(tiempo, sigue);
     if (this.elegido >= 0) this.sucesos.alMover(...this.enPantalla(this.elegido), this.camara.z);
 
@@ -448,9 +466,15 @@ export class Cielo {
   /** Baja o sube la resolución según lo que tarden los cuadros. */
   private medirRitmo(ms: number) {
     this.demora += (Math.min(ms, 120) - this.demora) * 0.2;
-    if (this.seguidos % 8 !== 0) return;
-    if (this.demora > 24) this.calidad = Math.max(0.35, this.calidad * 0.8);
-    else if (this.demora < 17.5 && this.calidad < 1) this.calidad = Math.min(1, this.calidad * 1.1);
+    if (this.movidos === 0 || this.movidos % 6 !== 0) return;
+    if (this.demora > 26 && this.calidad > CALIDAD_MINIMA) {
+      // Si bajarla no sirvió (una pantalla a 30 Hz, por ejemplo), se deja nítido.
+      if (this.calidad < 1 && this.demora > this.demoraPrevia * 0.93) this.calidad = 1;
+      else {
+        this.demoraPrevia = this.demora;
+        this.calidad = Math.max(CALIDAD_MINIMA, this.calidad * 0.8);
+      }
+    } else if (this.demora < 15 && this.calidad < 1) this.calidad = Math.min(1, this.calidad * 1.25);
   }
 
   private ajustar(calidad: number) {
@@ -518,14 +542,14 @@ export class Cielo {
   }
 
   private pintar(tiempo: number, latiendo: boolean) {
-    const { gl, programas, camara, texturas, limites } = this;
+    const { gl, programas, camara, texturas } = this;
     const dpr = this.lienzo.width / this.ancho;
     const [cx, cy] = this.centro();
     const desde = (tiempo - this.cambio) / 1000;
     gl.viewport(0, 0, this.lienzo.width, this.lienzo.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const nombres = { uAntes: texturas.antes, uAhora: texturas.ahora, uFoco: texturas.foco, uNieblaAntes: texturas.nieblaAntes, uNiebla: texturas.niebla };
+    const nombres = { uAntes: texturas.antes, uAhora: texturas.ahora, uFoco: texturas.foco };
     Object.values(nombres).forEach((t, k) => {
       gl.activeTexture(gl.TEXTURE0 + k);
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -543,16 +567,7 @@ export class Cielo {
       return p.u;
     };
 
-    let u = usar(programas.niebla);
-    const [mx, my] = this.margenNiebla();
-    gl.uniform4f(u("uCaja"), limites.x0 - mx, limites.y0 - my, limites.x1 - limites.x0 + 2 * mx, limites.y1 - limites.y0 + 2 * my);
-    gl.uniform1f(u("uMezcla"), this.quieto.matches ? 1 : Math.min(1, desde / (this.dura + 0.6)));
-    // De cerca se desvanece: si no, llenaría la pantalla de un solo color.
-    gl.uniform1f(u("uFuerza"), (1 - 0.75 * this.enfocado) * Math.min(1, (1.6 * this.zoomEntero()) / camara.z));
-    gl.bindVertexArray(null);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-    u = usar(programas.ramas);
+    let u = usar(programas.ramas);
     gl.uniform1f(u("uReloj"), (tiempo / 1000) % 1000);
     gl.uniform1f(u("uPulso"), latiendo ? Math.min(1, PULSOS - (tiempo - this.pulsos) / 1000) : 0);
     gl.bindVertexArray(this.ramas.vao);
@@ -574,6 +589,20 @@ export class Cielo {
     gl.bindVertexArray(this.estrellas.vao);
     gl.drawArrays(gl.POINTS, 0, this.estrellas.cuantos);
     gl.bindVertexArray(null);
+  }
+
+  /** El resplandor es una imagen muy pequeña que estira el navegador: así no se calcula píxel a píxel. */
+  private ponerResplandor() {
+    const { limites, camara } = this;
+    const [cx, cy] = this.centro();
+    const [mx, my] = this.margenNiebla();
+    const px = (limites.x0 - mx - camara.x) * camara.z + cx;
+    const py = (limites.y0 - my - camara.y) * camara.z + cy;
+    const w = (limites.x1 - limites.x0 + 2 * mx) * camara.z;
+    const h = (limites.y1 - limites.y0 + 2 * my) * camara.z;
+    this.resplandor.style.transform = `translate(${px}px, ${py}px) scale(${w / ANCHO_NIEBLA}, ${h / this.altoNiebla})`;
+    // De cerca se desvanece: si no, llenaría la pantalla de un solo color.
+    this.resplandor.style.opacity = String((1 - 0.75 * this.enfocado) * Math.min(1, (1.6 * this.zoomEntero()) / camara.z));
   }
 
   // ── Nombres ───────────────────────────────────────────────────────────────
@@ -688,9 +717,14 @@ export class Cielo {
         luz = sale;
       }
     }
-    const imagen = new Uint8Array(w * h * 4);
-    // Se comprime para que donde hay mucho no se queme.
-    for (let i = 0; i < w * h; i++) for (let k = 0; k < 3; k++) imagen[i * 4 + k] = 120 * (1 - Math.exp(-luz[i * 3 + k] * 1.5));
+    const imagen = new ImageData(w, h);
+    for (let i = 0; i < w * h; i++) {
+      // Se comprime para que donde hay mucho no se queme. El color va a tope y la fuerza, en el alfa.
+      const c = [0, 1, 2].map((k) => 120 * (1 - Math.exp(-luz[i * 3 + k] * 1.5)));
+      const alfa = Math.max(...c, 1);
+      for (let k = 0; k < 3; k++) imagen.data[i * 4 + k] = (c[k] / alfa) * 255;
+      imagen.data[i * 4 + 3] = alfa;
+    }
     return imagen;
   }
 
@@ -714,13 +748,13 @@ export class Cielo {
     return { id, u };
   }
 
-  private textura(w: number, h: number, interno: number, formato: number, datos: Uint8Array, suave = false) {
+  private textura(w: number, h: number, interno: number, formato: number, datos: Uint8Array) {
     const { gl } = this;
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage2D(gl.TEXTURE_2D, 0, interno, w, h, 0, formato, gl.UNSIGNED_BYTE, datos);
-    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, suave ? gl.LINEAR : gl.NEAREST);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
     return t;
   }

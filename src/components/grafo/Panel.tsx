@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Texto from "@/components/libro/Texto";
 import { ACEPTADO, CONTRADICCION, DEMOSTRADO, NEGADO, REFUTADO, RUTA, type Deduccion, type Eleccion, type Enunciado, type Teoria } from "@/lib/grafo/teoria";
-import { LENGUAJES, NOMBRES, type Lenguaje } from "@/lib/lenguaje";
+import { conLenguaje, LENGUAJES, NOMBRES, type Lenguaje } from "@/lib/lenguaje";
 import { anchoSimbolo, colorear } from "@/lib/proof";
 import { detalle } from "./Buscador";
 
@@ -89,7 +89,7 @@ export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alD
     e.preventDefault();
     const i = nodos.findIndex((x) => destino.endsWith(`/${x.id}`));
     if (i >= 0) alElegir(i);
-    else window.open(destino, "_blank", "noopener");
+    else window.open(conLenguaje(destino, lenguaje), "_blank", "noopener");
   }
 
   return (
@@ -139,13 +139,13 @@ export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alD
           {listo.nociones.map((d, k) => (
             <span key={d.href}>
               {k > 0 && ", "}
-              <a href={d.href} target="_blank" rel="noopener">{d.nombre}</a>
+              <a href={conLenguaje(d.href, lenguaje)} target="_blank" rel="noopener">{d.nombre}</a>
             </span>
           ))}
         </p>
       )}
       {listo && (
-        <a className="grafo-demostracion" href={listo.href} target="_blank" rel="noopener">
+        <a className="grafo-demostracion" href={conLenguaje(listo.href, lenguaje)} target="_blank" rel="noopener">
           {n.axioma ? "Abrir su página" : "Ver la demostración completa"} <span aria-label="(en otra pestaña)">↗</span>
         </a>
       )}
