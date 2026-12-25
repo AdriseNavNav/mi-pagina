@@ -52,6 +52,9 @@ vec3 deNivel(float l) {
   ${PALETA_GLSL}
   return c;
 }
+// Con un nodo elegido: dorado, lo que usa; violeta, lo que lo usa.
+const vec3 ORIGEN = vec3(1., .72, .24);
+const vec3 DESTINO = vec3(.70, .42, 1.);
 vec3 tinte(float estado, float nivel) {
   if (estado == 0.) return vec3(.40, .50, .50);
   if (estado == 1.) return vec3(.40, .72, 1.);
@@ -93,7 +96,9 @@ void main() {
   float brillo = mix(la.brillo, lb.brillo, t) * mix(.5, 1., viva) + 1.4 * mix(la.destello, lb.destello, t);
   brillo *= mix(1., juntos ? 1.35 : .12, uEnfocado) * aModo.x;
   if (aModo.y > 0.) brillo = juntos ? max(brillo, .35) * aModo.y * uEnfocado : 0.;
-  vColor = mix(la.color, lb.color, t) * brillo;
+  vec3 color = mix(la.color, lb.color, t);
+  if (juntos) color = mix(color, fa == 1. || fb == 1. ? ORIGEN : DESTINO, .9 * uEnfocado);
+  vColor = color * brillo;
   vNivel = viva * (1. + mix(la.nivel, lb.nivel, t));
   float grosor = mix(aDatos.x, aDatos.y, t) * pow(uCamara.z / uDpr / .25, .5) * .5 * uDpr;
   vNucleo = max(grosor, .55 * uDpr);
@@ -123,6 +128,48 @@ void main() {
   sale = vec4(vColor * (nucleo * (.5 + 1.1 * pulso) + borde * borde * (.2 + .5 * pulso)), 0.);
 }`;
 
+/** Una punta de flecha en cada rama: va de lo que se usa a lo que se demuestra con ello. */
+export const FLECHAS_V = `${COMUN}
+layout(location=1) in vec4 aPuntas;
+layout(location=2) in vec2 aControl;
+layout(location=3) in vec4 aDatos;
+layout(location=4) in vec2 aModo;
+out vec3 vColor; out vec2 vPunta;
+void main() {
+  int a = int(aDatos.z), b = int(aDatos.w);
+  Luz la = luz(a, 0.), lb = luz(b, 0.);
+  float fa = foco(a), fb = foco(b);
+  bool juntos = fa > 0. && fb > 0. && (fa == fb || fa == 3. || fb == 3.);
+  float viva = la.estado == 0. || lb.estado == 0. ? .5 : 1.;
+  float brillo = mix(la.brillo, lb.brillo, .5) * viva * mix(1., juntos ? 1.35 : .12, uEnfocado) * aModo.x;
+  if (aModo.y > 0.) brillo = juntos ? max(brillo, .5) * min(1., aModo.y * 2.) * uEnfocado : 0.;
+  vec3 color = mix(la.color, lb.color, .5);
+  if (juntos) color = mix(color, fa == 1. || fb == 1. ? ORIGEN : DESTINO, .9 * uEnfocado);
+  // Si la rama es muy corta en pantalla no cabe una flecha.
+  float largo = length(aPuntas.zw - aPuntas.xy) * uCamara.z / uDpr;
+  float cabe = smoothstep(13., 24., largo);
+  vColor = mix(color, vec3(1.), .15) * brillo * cabe;
+  float grosor = mix(aDatos.x, aDatos.y, .5) * pow(uCamara.z / uDpr / .25, .5) * .5;
+  float talla = min(grosor * 1.4 + 2.3, largo * .22) * uDpr;
+  const float t = .56;
+  vec2 p = (1. - t) * (1. - t) * aPuntas.xy + 2. * (1. - t) * t * aControl + t * t * aPuntas.zw;
+  vec2 d = (1. - t) * (aControl - aPuntas.xy) + t * (aPuntas.zw - aControl);
+  d /= max(length(d), .0001);
+  // Tres esquinas: la punta y las dos de atrás.
+  vPunta = gl_VertexID == 0 ? vec2(1.4, 0.) : vec2(-1., gl_VertexID == 1 ? 1. : -1.);
+  gl_Position = cabe * brillo <= 0. ? vec4(2., 2., 0., 1.) : aPantalla(lugar(p) + (d * vPunta.x + vec2(-d.y, d.x) * vPunta.y) * talla);
+}`;
+
+export const FLECHAS_F = `#version 300 es
+precision mediump float;
+in vec3 vColor; in vec2 vPunta;
+out vec4 sale;
+void main() {
+  // Hueca por detrás, para que se lea como flecha y no como un nodo.
+  float muesca = smoothstep(.0, .25, vPunta.x + 1. - .8 * (1. - abs(vPunta.y) / max(.001, (1.4 - vPunta.x) / 2.4)));
+  sale = vec4(vColor * muesca, 0.);
+}`;
+
 export const ESTRELLAS_V = `${COMUN}
 uniform float uTope;                 // tamaño máximo de un punto
 layout(location=0) in vec4 aPos;     // x, y, índice, radio
@@ -139,7 +186,9 @@ void main() {
   vNucleo = radio * pow(uCamara.z / uDpr / .25, .42) * uDpr * (1. + .5 * l.destello);
   float picos = puesta || aModo.x > .5 ? 1. : 0.;
   vMitad = min(picos > 0. ? vNucleo * 6. : vNucleo * 3.4 + 2. * uDpr, uTope * .5);
-  vColor = l.color * l.brillo * mix(1., f > 0. ? 1.25 : .12, uEnfocado) * (1. + 2.2 * l.destello) * aModo.y;
+  vec3 color = l.color;
+  if (!puesta && f > 0. && f < 3.) color = mix(color, f == 1. ? ORIGEN : DESTINO, .75 * uEnfocado);
+  vColor = color * l.brillo * mix(1., f > 0. ? 1.25 : .12, uEnfocado) * (1. + 2.2 * l.destello) * aModo.y;
   vForma = vec2(l.estado == 2. || l.estado == 5. ? 1. : 0., picos * (l.estado == 0. ? .25 : 1.));
   gl_PointSize = vMitad * 2.;
   gl_Position = aPantalla(lugar(aPos.xy));

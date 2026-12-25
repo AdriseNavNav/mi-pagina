@@ -170,20 +170,20 @@ export default function Panel({ nodo, teoria, deduccion, eleccion, alElegir, alD
           )}
         </section>
       )}
-      <Vecinos titulo="Usa" lista={requiere[nodo]} teoria={teoria} deduccion={deduccion} alElegir={alElegir} />
-      <Vecinos titulo="Lo usan" lista={usan} teoria={teoria} deduccion={deduccion} alElegir={alElegir} />
+      <Vecinos lado="origen" titulo="Usa" lista={requiere[nodo]} teoria={teoria} deduccion={deduccion} alElegir={alElegir} />
+      <Vecinos lado="destino" titulo="Lo usan" lista={usan} teoria={teoria} deduccion={deduccion} alElegir={alElegir} />
     </aside>
   );
 }
 
 const plural = (n: number) => (n === 1 ? "un paso" : `${n} pasos`);
 
-function Vecinos({ titulo, lista, teoria, deduccion, alElegir }: { titulo: string; lista: number[]; teoria: Teoria; deduccion: Deduccion; alElegir: (i: number) => void }) {
+function Vecinos({ lado, titulo, lista, teoria, deduccion, alElegir }: { lado: "origen" | "destino"; titulo: string; lista: number[]; teoria: Teoria; deduccion: Deduccion; alElegir: (i: number) => void }) {
   const { nodos } = teoria.grafo;
   if (lista.length === 0) return null;
   const orden = [...lista].sort((a, b) => nodos[b].peso - nodos[a].peso);
   return (
-    <details className="grafo-vecinos">
+    <details className="grafo-vecinos" data-lado={lado}>
       <summary>
         {titulo} <span>{lista.length.toLocaleString("es-MX")}</span>
       </summary>

@@ -48,6 +48,6 @@ En un `.tex` se puede insertar un componente de React con `\web{<Componente prop
 - `src/lib/grafo/teorias/` tiene una fuente por teoría. Para añadir otra, escribe su `FuenteTeoria` (el modelo es `zfc.ts`) y ponla en `index.ts`. Posiciones, ramas, nombres a la vista, colores y lógica se calculan solos.
 - En `zfc.ts`, las dependencias se leen de `requiere.axiomas` y `requiere.resultados` de cada `ficha.json`. Las definiciones no son nodos: el panel las menciona. Los metarresultados (`"estado": "no_aplica"`) no entran porque no registran dependencias.
 - Si `axiomas_totales` incluye un axioma que no llega por ningún resultado citado (suele venir de una definición), `datos.ts` lo enlaza directamente. Así lo demostrado coincide con el libro.
-- `src/lib/grafo/trazado.ts` calcula dónde va cada nodo, y `teoria.ts` decide qué se demuestra y qué se refuta.
-- `src/components/grafo/cielo.ts` es el dibujo en WebGL. Solo dibuja cuando algo cambia, solo lo que está en pantalla y, de lejos, solo las ramas principales (`DE_LEJOS`).
+- `src/lib/grafo/trazado.ts` calcula dónde va cada nodo. Cada resultado cuelga del axioma que introduce (el que no usaba nada de lo que cita) o, si no introduce ninguno, del resultado menos usado entre los que usa. Lo primero que se demuestra queda hacia el centro. Por su parte, `teoria.ts` decide qué se demuestra y qué se refuta.
+- `src/components/grafo/cielo.ts` es el dibujo en WebGL. Solo dibuja cuando algo cambia, solo lo que está en pantalla y, de lejos, solo las ramas principales (`DE_LEJOS`). Las flechas van de lo que se usa a lo que se demuestra con ello; al elegir un nodo, lo que usa se ve dorado y lo que lo usa, violeta.
 - La imagen de la tarjeta de Proyectos es `public/images/grafo-formal.webp`.
