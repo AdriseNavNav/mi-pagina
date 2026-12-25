@@ -8,7 +8,7 @@
 
 import { ACEPTADO, CONTRADICCION, NEGADO, OSCURO, REFUTADO, type Deduccion, type Grafo } from "@/lib/grafo/teoria";
 import { Nombres, type Candidato } from "./nombres";
-import { colorDeNivel, ESTRELLAS_F, ESTRELLAS_V, FILA, NIEBLA_F, NIEBLA_V, RAMAS_F, RAMAS_V } from "./sombreadores";
+import { colorDeNivel, ESTRELLAS_F, ESTRELLAS_V, FILA, FLECHAS_F, FLECHAS_V, NIEBLA_F, NIEBLA_V, RAMAS_F, RAMAS_V } from "./sombreadores";
 
 type Camara = { x: number; y: number; z: number };
 export type Margen = { arriba: number; derecha: number; abajo: number; izquierda: number };
@@ -30,6 +30,9 @@ const ZOOM_MAXIMO = 7;
 const DE_LEJOS = 1400;
 /** Arcos que se dibujan hacia los que usan el nodo elegido. */
 const ARCOS = 160;
+/** Hilos que salen de cada axioma, y lo que se ven. */
+const HILOS = 6;
+const TENUE = 0.3;
 /** Lo que tarda la luz en llegar al último nivel, y los pulsos en apagarse, en segundos. */
 const OLEADA = 2.6;
 const PULSOS = 5;
@@ -40,9 +43,11 @@ const ANCHO_NIEBLA = 160;
 
 export class Cielo {
   private gl: WebGL2RenderingContext;
-  private programas: Record<"ramas" | "estrellas" | "niebla", Programa>;
+  private programas: Record<"ramas" | "flechas" | "estrellas" | "niebla", Programa>;
   private ramas: Lote;
   private arcos: Lote;
+  /** De cada axioma a los resultados más importantes que lo usan y no cuelgan de él. Se ven siempre. */
+  private hilos: Lote;
   private estrellas: Lote;
   private texturas: Record<"antes" | "ahora" | "foco" | "nieblaAntes" | "niebla", WebGLTexture>;
   private filas: number;
@@ -60,6 +65,7 @@ export class Cielo {
   private hijos: Int32Array;
   private visibles: number[] = [];
   private vecinos: number[] = [];
+  private origenes = new Set<number>();
 
   private camara: Camara = { x: 0, y: 0, z: 0.2 };
   private meta: Camara = { x: 0, y: 0, z: 0.2 };
@@ -107,7 +113,7 @@ export class Cielo {
     if (lienzo.clientHeight > lienzo.clientWidth) this.grafo = { ...grafo, nodos: grafo.nodos.map((n) => ({ ...n, x: -n.y, y: n.x })) };
     this.nombres = new Nombres(capa);
     this.topePunto = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as Float32Array)[1];
-    this.programas = { ramas: this.programa(RAMAS_V, RAMAS_F), estrellas: this.programa(ESTRELLAS_V, ESTRELLAS_F), niebla: this.programa(NIEBLA_V, NIEBLA_F) };
+    this.programas = { ramas: this.programa(RAMAS_V, RAMAS_F), flechas: this.programa(FLECHAS_V, FLECHAS_F), estrellas: this.programa(ESTRELLAS_V, ESTRELLAS_F), niebla: this.programa(NIEBLA_V, NIEBLA_F) };
 
     const { nodos } = this.grafo;
     for (const n of nodos) {
@@ -134,6 +140,18 @@ export class Cielo {
     this.ramas = this.loteDeCurvas(SEGMENTOS, nodos.length);
     this.arcos = this.loteDeCurvas(SEGMENTOS_ARCO, 0);
     this.estrellas = this.loteDeEstrellas(nodos.length);
+
+    const usan: number[][] = nodos.map(() => []);
+    grafo.requiere.forEach((r, i) => r.forEach((p) => nodos[p].axioma && nodos[i].padre !== p && usan[p].push(i)));
+    const hilos = usan.flatMap((l, a) => l.sort((p, q) => this.puesto[p] - this.puesto[q]).slice(0, HILOS).map((i) => [a, i]));
+    const datos = new Float32Array(hilos.length * RAMA);
+    hilos.forEach(([a, i], k) => {
+      this.curva(datos, k, a, i, 0.1);
+      datos[k * RAMA + 10] = TENUE;
+      datos[k * RAMA + 11] = 0;
+    });
+    this.hilos = this.loteDeCurvas(SEGMENTOS_ARCO, 0);
+    this.llenar(this.hilos, datos, hilos.length);
 
     this.filas = Math.ceil(nodos.length / FILA);
     this.estados = new Uint8Array(FILA * this.filas * 4);
@@ -211,6 +229,7 @@ export class Cielo {
     const principales = [...usan].sort((a, b) => this.puesto[a] - this.puesto[b]).slice(0, ARCOS);
     const { nodos } = this.grafo;
     this.vecinos = [nodo, ...usa, ...principales];
+    this.origenes = new Set(usa);
     const pares = [...usa.map((p) => [p, nodo]), ...principales.map((h) => [nodo, h])].filter(([a, b]) => nodos[b].padre !== a);
     const fuerza = 0.8 * Math.min(1, (14 / Math.max(1, pares.length)) ** 0.6);
     const datos = new Float32Array(pares.length * RAMA);
@@ -538,9 +557,16 @@ export class Cielo {
     gl.uniform1f(u("uPulso"), latiendo ? Math.min(1, PULSOS - (tiempo - this.pulsos) / 1000) : 0);
     gl.bindVertexArray(this.ramas.vao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTOS + 1) * 2, this.ramas.cuantos);
-    if (this.elegido >= 0 && this.arcos.cuantos > 0) {
-      gl.bindVertexArray(this.arcos.vao);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTOS_ARCO + 1) * 2, this.arcos.cuantos);
+    const largos = this.elegido >= 0 ? [this.hilos, this.arcos] : [this.hilos];
+    for (const lote of largos) {
+      gl.bindVertexArray(lote.vao);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTOS_ARCO + 1) * 2, lote.cuantos);
+    }
+
+    usar(programas.flechas);
+    for (const lote of [this.ramas, ...largos]) {
+      gl.bindVertexArray(lote.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, lote.cuantos);
     }
 
     u = usar(programas.estrellas);
@@ -579,17 +605,19 @@ export class Cielo {
       const e = this.estado[i];
       return e === ACEPTADO ? "aceptado" : e === NEGADO ? "negado" : e === REFUTADO ? "refutado" : e === CONTRADICCION ? "contradiccion" : e === OSCURO ? "oscuro" : "demostrado";
     };
+    const vecinos = new Set(this.vecinos);
+    // Con un nodo elegido, el color del nombre dice de qué lado está.
+    const lado = (i: number) => (i === this.elegido || !vecinos.has(i) ? tono(i) : this.origenes.has(i) ? "origen" : "destino");
     const uno = (nodo: number, extra: Partial<Candidato> = {}): Candidato => {
       const n = nodos[nodo];
       const [x, y] = donde(nodo);
-      return { nodo, texto: n.sigla ?? n.nombre ?? n.rotulo, x, y, tono: tono(nodo), ...extra };
+      return { nodo, texto: n.sigla ?? n.nombre ?? n.rotulo, x, y, tono: lado(nodo), ...extra };
     };
     if (this.elegido >= 0) yield uno(this.elegido, { grande: true, fijo: true });
     if (this.sobre >= 0 && this.sobre !== this.elegido) yield uno(this.sobre, { fijo: true });
     const resto = this.visibles.filter((i) => i !== this.elegido && i !== this.sobre);
     const decididos = resto.filter((i) => nodos[i].axioma || this.estado[i] === ACEPTADO || this.estado[i] === NEGADO || this.estado[i] === CONTRADICCION);
     for (const i of decididos) yield uno(i);
-    const vecinos = new Set(this.vecinos);
     const interesan = this.elegido >= 0 ? resto.filter((i) => vecinos.has(i)) : resto;
     for (const i of interesan) if (!nodos[i].axioma && nodos[i].nombre) yield uno(i);
     // Los que no tienen nombre propio solo se rotulan de cerca.
@@ -616,7 +644,8 @@ export class Cielo {
     }
     const grosor = (peso: number) => 0.7 + Math.log2(peso) * 0.42;
     const fino = 0.5 + 1.25 * arco;
-    const ga = arco > 0 ? fino : Math.min(grosor(p.peso), grosor(q.peso) * 1.5);
+    // Donde salen muchas ramas juntas empiezan finas, para que no se fundan en una mancha.
+    const ga = arco > 0 ? fino : Math.min(grosor(p.peso), grosor(q.peso) * (this.hijos[a] > 40 ? 0.45 : 1.5));
     const gb = arco > 0 ? fino : grosor(q.peso);
     datos.set([p.x, p.y, q.x, q.y, p.x + tx * largo * 0.5, p.y + ty * largo * 0.5, ga, gb, a, b, 1, arco], k * RAMA);
   }

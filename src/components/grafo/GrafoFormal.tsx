@@ -262,7 +262,7 @@ function Ayuda() {
   return (
     <div className="grafo-ayuda">
       <p>
-        Cada luz es un axioma o un resultado, y cada rama lleva a algo que se demuestra con él. Acércate para que se abran las ramas más finas. Toca cualquiera y acéptalo o niégalo, aunque sea un teorema: el resto se enciende según lo que se siga.
+        Cada luz es un axioma o un resultado, y las flechas van hacia lo que se demuestra con él: la construcción empieza en el centro y crece hacia fuera. Acércate para que se abran las ramas más finas. Toca cualquiera y acéptalo o niégalo, aunque sea un teorema: el resto se enciende según lo que se siga.
       </p>
       <ul>
         <li><i data-luz="aceptado" />Lo aceptas</li>
@@ -271,8 +271,13 @@ function Ayuda() {
         <li><i data-luz="refutado" />Se demuestra su negación</li>
         <li><i data-luz="oscuro" />No se sigue de lo que aceptas por las demostraciones que hay</li>
       </ul>
+      <p>Al tocar un nodo:</p>
+      <ul>
+        <li><i data-luz="origen" />Lo que usa su demostración</li>
+        <li><i data-luz="destino" />Lo que se demuestra con él</li>
+      </ul>
       <p>
-        Las dependencias salen de la ficha de cada resultado. Las definiciones no son resultados: se mencionan en el enunciado que las usa.
+        Cada resultado cuelga del axioma que introduce o, si no introduce ninguno, de lo menos usado entre lo que usa. Las dependencias salen de la ficha de cada resultado. Las definiciones no son resultados: se mencionan en el enunciado que las usa.
       </p>
     </div>
   );
