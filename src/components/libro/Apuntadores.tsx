@@ -6,7 +6,8 @@ import { useEffect, useSyncExternalStore } from "react";
 /**
  * Los enlaces del libro como apuntadores: llevan a su destino sin recargar la página y se
  * recuerda de dónde se salió, para poder regresar paso a paso aunque se hayan seguido varios.
- * Un enlace a la misma página solo lleva a su posición, y cada resultado está una sola vez en el camino.
+ * Si el enlace lleva a un resultado de esta página que ya es el último del camino (el que dice el botón),
+ * solo se va a su posición, sin apuntar otra salida. Tampoco se apunta dos veces seguidas el mismo resultado.
  *
  * Cuentan como apuntadores los enlaces dentro de un elemento con data-apuntadores="nombre de la página".
  */
@@ -30,7 +31,7 @@ const MAXIMO = 50;
 const VACIO: Salida[] = [];
 let camino: Salida[] | undefined;
 const oyentes = new Set<() => void>();
-/** Saltos dentro de una página, por entrada del historial: no están en el camino, solo los usa «atrás» del navegador. */
+/** Saltos que no se apuntaron en el camino, por entrada del historial: solo los usa «atrás» del navegador. */
 const saltos = new Map<string, Salida>();
 
 function leer(): Salida[] {
@@ -61,6 +62,13 @@ const aqui = () => location.pathname + location.search;
 /** Next guarda ocultas las páginas anteriores: solo vale lo que se ve. */
 const aLaVista = (el: Element | null | undefined): el is HTMLElement => el instanceof HTMLElement && el.getClientRects().length > 0;
 const porId = (id: string) => [...document.querySelectorAll(`[id="${CSS.escape(id)}"]`)].find(aLaVista);
+/** El enlace lleva a un resultado de esta página, y es el mismo que ya ofrece el botón. */
+const yaApuntado = (a: HTMLAnchorElement) => {
+  if (a.pathname + a.search !== aqui() || !a.hash) return false;
+  const resultado = porId(decodeURIComponent(a.hash.slice(1)))?.closest<HTMLElement>("[data-origen]")?.dataset.origen;
+  const ultima = leer().at(-1);
+  return resultado !== undefined && ultima?.url === aqui() && ultima.titulo === resultado;
+};
 const region = () => [...document.querySelectorAll("[data-apuntadores]")].find(aLaVista);
 
 let cancelar: (() => void) | undefined;
@@ -141,11 +149,14 @@ export default function Apuntadores() {
         titulo: a.closest<HTMLElement>("[data-origen]")?.dataset.origen ?? pagina.dataset.apuntadores ?? "",
         clave: navegacion()?.currentEntry?.key,
       };
-      if (a.pathname + a.search === salida.url) {
+      if (yaApuntado(a)) {
         if (salida.clave) saltos.set(salida.clave, salida);
         return;
       }
-      guardar([...leer().filter((s) => s.url !== salida.url || s.titulo !== salida.titulo), salida]);
+      const pila = leer();
+      const ultima = pila.at(-1);
+      const repetida = ultima?.url === salida.url && ultima.titulo === salida.titulo;
+      guardar([...(repetida ? pila.slice(0, -1) : pila), salida]);
     };
     const alSeguir = (e: MouseEvent) => {
       const a = enlaceDe(e);
@@ -199,8 +210,9 @@ export default function Apuntadores() {
   function regresar() {
     if (!ultima) return;
     const nav = navegacion();
-    // Si ya se está en esa página, basta con ir a la posición.
-    if (ultima.url !== aqui() && ultima.clave && nav?.entries().some((e) => e.key === ultima.clave)) {
+    // Si el enlace llevaba a donde ya se estaba, el historial no cambió y no hay adónde retroceder.
+    const enElSitio = ultima.clave !== undefined && ultima.clave === nav?.currentEntry?.key;
+    if (!enElSitio && ultima.clave && nav?.entries().some((e) => e.key === ultima.clave)) {
       nav.traverseTo(ultima.clave); // popstate hace lo demás
       return;
     }
