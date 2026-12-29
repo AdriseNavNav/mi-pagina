@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MenuMovil from "@/components/MenuMovil";
 import { navegacion, site } from "@/lib/site";
 
 export default function Header() {
@@ -23,21 +24,7 @@ export default function Header() {
           </ul>
         </nav>
 
-        {/* Menú móvil sin JavaScript */}
-        <details className="relative md:hidden">
-          <summary className="cursor-pointer list-none rounded px-2 py-1 text-2xl leading-none text-white" aria-label="Abrir menú">
-            ☰
-          </summary>
-          <ul className="absolute right-0 mt-2 w-52 rounded-lg border border-white/10 bg-muro p-2 shadow-xl">
-            {navegacion.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="block rounded px-3 py-2 text-sm text-texto-suave hover:bg-white/5 hover:text-texto">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <MenuMovil />
       </div>
     </header>
   );

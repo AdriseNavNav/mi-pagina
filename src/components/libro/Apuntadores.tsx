@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 /**
  * Los enlaces del libro como apuntadores: llevan a su destino sin recargar la página y se
  * recuerda de dónde se salió, para poder regresar paso a paso aunque se hayan seguido varios.
+ * Un enlace a la misma página solo lleva a su posición, y cada resultado está una sola vez en el camino.
  *
  * Cuentan como apuntadores los enlaces dentro de un elemento con data-apuntadores="nombre de la página".
  */
@@ -29,6 +30,8 @@ const MAXIMO = 50;
 const VACIO: Salida[] = [];
 let camino: Salida[] | undefined;
 const oyentes = new Set<() => void>();
+/** Saltos dentro de una página, por entrada del historial: no están en el camino, solo los usa «atrás» del navegador. */
+const saltos = new Map<string, Salida>();
 
 function leer(): Salida[] {
   if (!camino) {
@@ -118,8 +121,6 @@ export default function Apuntadores() {
   const pila = useSyncExternalStore(suscribir, leer, () => VACIO);
 
   useEffect(() => {
-    if (location.hash) irAlAncla(new URL(location.href));
-
     const enlaceDe = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
       const a = (e.target as Element).closest?.("a");
@@ -132,17 +133,19 @@ export default function Apuntadores() {
       const pagina = a?.closest<HTMLElement>("[data-apuntadores]");
       if (!a || !pagina) return;
       const marco = a.closest<HTMLElement>("[id]") ?? pagina;
-      guardar([
-        ...leer(),
-        {
-          url: aqui(),
-          id: marco.id || undefined,
-          enlace: [...marco.querySelectorAll("a")].indexOf(a),
-          alto: a.getBoundingClientRect().top,
-          titulo: a.closest<HTMLElement>("[data-origen]")?.dataset.origen ?? pagina.dataset.apuntadores ?? "",
-          clave: navegacion()?.currentEntry?.key,
-        },
-      ]);
+      const salida: Salida = {
+        url: aqui(),
+        id: marco.id || undefined,
+        enlace: [...marco.querySelectorAll("a")].indexOf(a),
+        alto: a.getBoundingClientRect().top,
+        titulo: a.closest<HTMLElement>("[data-origen]")?.dataset.origen ?? pagina.dataset.apuntadores ?? "",
+        clave: navegacion()?.currentEntry?.key,
+      };
+      if (a.pathname + a.search === salida.url) {
+        if (salida.clave) saltos.set(salida.clave, salida);
+        return;
+      }
+      guardar([...leer().filter((s) => s.url !== salida.url || s.titulo !== salida.titulo), salida]);
     };
     const alSeguir = (e: MouseEvent) => {
       const a = enlaceDe(e);
@@ -161,17 +164,32 @@ export default function Apuntadores() {
       const pila = leer();
       const clave = navegacion()?.currentEntry?.key;
       const i = pila.findLastIndex((s, k) => (s.clave ? s.clave === clave : k === pila.length - 1 && s.url === aqui()));
-      if (i < 0) return;
+      if (i < 0) {
+        const salto = clave && saltos.get(clave);
+        if (salto) volverA(salto);
+        return;
+      }
       guardar(pila.slice(0, i));
       volverA(pila[i]);
     };
+    // Si se regresó cargando la página de nuevo, o el navegador la tenía guardada entera, no hay popstate.
+    const alMostrar = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      camino = undefined;
+      for (const o of oyentes) o();
+      alRetroceder();
+    };
+    if (location.hash) irAlAncla(new URL(location.href));
+    alRetroceder();
     document.addEventListener("click", alSalir, true);
     document.addEventListener("click", alSeguir);
     addEventListener("popstate", alRetroceder);
+    addEventListener("pageshow", alMostrar);
     return () => {
       document.removeEventListener("click", alSalir, true);
       document.removeEventListener("click", alSeguir);
       removeEventListener("popstate", alRetroceder);
+      removeEventListener("pageshow", alMostrar);
     };
   }, [router]);
 
@@ -181,9 +199,8 @@ export default function Apuntadores() {
   function regresar() {
     if (!ultima) return;
     const nav = navegacion();
-    // Si el enlace llevaba a donde ya se estaba, el historial no cambió y no hay adónde retroceder.
-    const enElSitio = ultima.clave !== undefined && ultima.clave === nav?.currentEntry?.key;
-    if (!enElSitio && ultima.clave && nav?.entries().some((e) => e.key === ultima.clave)) {
+    // Si ya se está en esa página, basta con ir a la posición.
+    if (ultima.url !== aqui() && ultima.clave && nav?.entries().some((e) => e.key === ultima.clave)) {
       nav.traverseTo(ultima.clave); // popstate hace lo demás
       return;
     }
