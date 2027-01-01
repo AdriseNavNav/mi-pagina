@@ -6,6 +6,7 @@ export const site = {
     "Estudiante de Matemáticas Aplicadas y Física en la Facultad de Ciencias, UABC. Investigación, proyectos y documentos.",
   ubicacion: "Playas de Rosarito, Baja California",
   github: "https://github.com/AdriseNavNav",
+  blog: "https://blogpleyades.wordpress.com/",
 };
 
 export const navegacion = [
@@ -19,7 +20,7 @@ export const navegacion = [
 
 // Redes sociales. Deja la URL vacía ("") para ocultar una red.
 export type Red = {
-  id: "github" | "linkedin" | "instagram" | "youtube" | "wattpad";
+  id: "github" | "linkedin" | "instagram" | "youtube" | "wattpad" | "wordpress";
   nombre: string;
   url: string;
 };
@@ -30,4 +31,5 @@ export const redes: Red[] = [
   { id: "youtube", nombre: "YouTube", url: "https://www.youtube.com/@YetAnotherAlgebra" },
   { id: "instagram", nombre: "Instagram", url: "https://www.instagram.com/axiomandtheorem" },
   { id: "wattpad", nombre: "Wattpad", url: "https://www.wattpad.com/user/AdriseNav" },
+  { id: "wordpress", nombre: "WordPress", url: site.blog },
 ];
